@@ -27,10 +27,10 @@
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 4,
           "declaredBy": [
-            "exarchos_orchestrate.check_contract_drift",
-            "exarchos_orchestrate.check_integration_suite",
-            "exarchos_orchestrate.check_mock_boundary",
-            "exarchos_orchestrate.check_static_analysis"
+            "remit_orchestrate.check_contract_drift",
+            "remit_orchestrate.check_integration_suite",
+            "remit_orchestrate.check_mock_boundary",
+            "remit_orchestrate.check_static_analysis"
           ]
         },
         {
@@ -42,13 +42,13 @@
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 7,
           "declaredBy": [
-            "exarchos_orchestrate.check_contract_drift",
-            "exarchos_orchestrate.check_integration_suite",
-            "exarchos_orchestrate.check_invariant_conformance",
-            "exarchos_orchestrate.check_mock_boundary",
-            "exarchos_orchestrate.check_review_verdict",
-            "exarchos_orchestrate.check_security_scan",
-            "exarchos_orchestrate.check_static_analysis"
+            "remit_orchestrate.check_contract_drift",
+            "remit_orchestrate.check_integration_suite",
+            "remit_orchestrate.check_invariant_conformance",
+            "remit_orchestrate.check_mock_boundary",
+            "remit_orchestrate.check_review_verdict",
+            "remit_orchestrate.check_security_scan",
+            "remit_orchestrate.check_static_analysis"
           ]
         },
         {
@@ -60,8 +60,8 @@
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 2,
           "declaredBy": [
-            "exarchos_orchestrate.prepare",
-            "exarchos_orchestrate.settle"
+            "remit_orchestrate.prepare",
+            "remit_orchestrate.settle"
           ]
         },
         {
@@ -73,8 +73,8 @@
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 2,
           "declaredBy": [
-            "exarchos_orchestrate.prepare",
-            "exarchos_orchestrate.settle"
+            "remit_orchestrate.prepare",
+            "remit_orchestrate.settle"
           ]
         },
         {
@@ -86,8 +86,8 @@
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 2,
           "declaredBy": [
-            "exarchos_orchestrate.prepare",
-            "exarchos_orchestrate.settle"
+            "remit_orchestrate.prepare",
+            "remit_orchestrate.settle"
           ]
         }
       ],
@@ -169,63 +169,63 @@
       "multiPrimaryCount": 0,
       "zeroPrimary": [
         {
-          "key": "onboard.executed@exarchos_orchestrate.doctor",
+          "key": "onboard.executed@remit_orchestrate.doctor",
           "primaryEdges": 0,
           "primaryOwners": [],
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 1,
           "declaredBy": [
-            "exarchos_orchestrate.doctor"
+            "remit_orchestrate.doctor"
           ]
         },
         {
-          "key": "onboard.requested@exarchos_orchestrate.doctor",
+          "key": "onboard.requested@remit_orchestrate.doctor",
           "primaryEdges": 0,
           "primaryOwners": [],
           "unattributedPrimaryEdges": 0,
           "declaringEdges": 1,
           "declaredBy": [
-            "exarchos_orchestrate.doctor"
+            "remit_orchestrate.doctor"
           ]
         }
       ],
       "unownedPrimary": [],
       "multiPrimary": [],
       "satisfyingKeys": [
-        "admission.evidence-recorded@exarchos_orchestrate.check_contract_drift",
-        "admission.evidence-recorded@exarchos_orchestrate.check_integration_suite",
-        "admission.evidence-recorded@exarchos_orchestrate.check_mock_boundary",
-        "admission.evidence-recorded@exarchos_orchestrate.check_static_analysis",
-        "capsule.recompiled@exarchos_orchestrate.prepare",
-        "design.revised@exarchos_orchestrate.settle",
-        "deviation.decided@exarchos_orchestrate.settle",
-        "deviation.proposed@exarchos_orchestrate.settle",
-        "diagnostic.executed@exarchos_orchestrate.doctor",
-        "execution.settled@exarchos_orchestrate.settle",
-        "export.executed@exarchos_view.export",
-        "export.requested@exarchos_view.export",
-        "feedback.recorded@exarchos_workflow.feedback",
-        "gate.executed@exarchos_orchestrate.check_contract_drift",
-        "gate.executed@exarchos_orchestrate.check_integration_suite",
-        "gate.executed@exarchos_orchestrate.check_invariant_conformance",
-        "gate.executed@exarchos_orchestrate.check_mock_boundary",
-        "gate.executed@exarchos_orchestrate.check_review_verdict",
-        "gate.executed@exarchos_orchestrate.check_security_scan",
-        "gate.executed@exarchos_orchestrate.check_static_analysis",
-        "onboard.executed@exarchos_orchestrate.onboard",
-        "onboard.requested@exarchos_orchestrate.onboard",
-        "phase.entered@exarchos_orchestrate.prepare",
-        "phase.entered@exarchos_orchestrate.settle",
-        "phase.exited@exarchos_orchestrate.prepare",
-        "phase.exited@exarchos_orchestrate.settle",
-        "state.patched@exarchos_orchestrate.prepare",
-        "task.assigned@exarchos_orchestrate.prepare",
-        "task.completed@exarchos_orchestrate.task_complete",
-        "workflow.compound-entry@exarchos_orchestrate.prepare",
-        "workflow.prepared@exarchos_orchestrate.prepare",
-        "workflow.started@exarchos_orchestrate.prepare",
-        "workflow.transition@exarchos_orchestrate.prepare",
-        "workflow.transition@exarchos_orchestrate.settle"
+        "admission.evidence-recorded@remit_orchestrate.check_contract_drift",
+        "admission.evidence-recorded@remit_orchestrate.check_integration_suite",
+        "admission.evidence-recorded@remit_orchestrate.check_mock_boundary",
+        "admission.evidence-recorded@remit_orchestrate.check_static_analysis",
+        "capsule.recompiled@remit_orchestrate.prepare",
+        "design.revised@remit_orchestrate.settle",
+        "deviation.decided@remit_orchestrate.settle",
+        "deviation.proposed@remit_orchestrate.settle",
+        "diagnostic.executed@remit_orchestrate.doctor",
+        "execution.settled@remit_orchestrate.settle",
+        "export.executed@remit_view.export",
+        "export.requested@remit_view.export",
+        "feedback.recorded@remit_workflow.feedback",
+        "gate.executed@remit_orchestrate.check_contract_drift",
+        "gate.executed@remit_orchestrate.check_integration_suite",
+        "gate.executed@remit_orchestrate.check_invariant_conformance",
+        "gate.executed@remit_orchestrate.check_mock_boundary",
+        "gate.executed@remit_orchestrate.check_review_verdict",
+        "gate.executed@remit_orchestrate.check_security_scan",
+        "gate.executed@remit_orchestrate.check_static_analysis",
+        "onboard.executed@remit_orchestrate.onboard",
+        "onboard.requested@remit_orchestrate.onboard",
+        "phase.entered@remit_orchestrate.prepare",
+        "phase.entered@remit_orchestrate.settle",
+        "phase.exited@remit_orchestrate.prepare",
+        "phase.exited@remit_orchestrate.settle",
+        "state.patched@remit_orchestrate.prepare",
+        "task.assigned@remit_orchestrate.prepare",
+        "task.completed@remit_orchestrate.task_complete",
+        "workflow.compound-entry@remit_orchestrate.prepare",
+        "workflow.prepared@remit_orchestrate.prepare",
+        "workflow.started@remit_orchestrate.prepare",
+        "workflow.transition@remit_orchestrate.prepare",
+        "workflow.transition@remit_orchestrate.settle"
       ],
       "arms": {
         "multiArmReachable": false,
@@ -246,28 +246,28 @@
       "unownedPrimary": [],
       "multiPrimary": [],
       "satisfyingKeys": [
-        "admission.evidence-recorded@exarchos_orchestrate",
-        "capsule.recompiled@exarchos_orchestrate",
-        "design.revised@exarchos_orchestrate",
-        "deviation.decided@exarchos_orchestrate",
-        "deviation.proposed@exarchos_orchestrate",
-        "diagnostic.executed@exarchos_orchestrate",
-        "execution.settled@exarchos_orchestrate",
-        "export.executed@exarchos_view",
-        "export.requested@exarchos_view",
-        "feedback.recorded@exarchos_workflow",
-        "gate.executed@exarchos_orchestrate",
-        "onboard.executed@exarchos_orchestrate",
-        "onboard.requested@exarchos_orchestrate",
-        "phase.entered@exarchos_orchestrate",
-        "phase.exited@exarchos_orchestrate",
-        "state.patched@exarchos_orchestrate",
-        "task.assigned@exarchos_orchestrate",
-        "task.completed@exarchos_orchestrate",
-        "workflow.compound-entry@exarchos_orchestrate",
-        "workflow.prepared@exarchos_orchestrate",
-        "workflow.started@exarchos_orchestrate",
-        "workflow.transition@exarchos_orchestrate"
+        "admission.evidence-recorded@remit_orchestrate",
+        "capsule.recompiled@remit_orchestrate",
+        "design.revised@remit_orchestrate",
+        "deviation.decided@remit_orchestrate",
+        "deviation.proposed@remit_orchestrate",
+        "diagnostic.executed@remit_orchestrate",
+        "execution.settled@remit_orchestrate",
+        "export.executed@remit_view",
+        "export.requested@remit_view",
+        "feedback.recorded@remit_workflow",
+        "gate.executed@remit_orchestrate",
+        "onboard.executed@remit_orchestrate",
+        "onboard.requested@remit_orchestrate",
+        "phase.entered@remit_orchestrate",
+        "phase.exited@remit_orchestrate",
+        "state.patched@remit_orchestrate",
+        "task.assigned@remit_orchestrate",
+        "task.completed@remit_orchestrate",
+        "workflow.compound-entry@remit_orchestrate",
+        "workflow.prepared@remit_orchestrate",
+        "workflow.started@remit_orchestrate",
+        "workflow.transition@remit_orchestrate"
       ],
       "arms": {
         "multiArmReachable": false,

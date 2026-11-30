@@ -16,13 +16,13 @@ describe('delegate skill canonical event and CLI discipline', () => {
     expect(body).not.toContain('task.assigned');
   });
 
-  /** Every Exarchos call of the skill goes through the CLI placeholder: no MCP tool call and no MCP prefix. */
-  it('DelegateSkill_CallsExarchosThroughTheCliOnly', () => {
+  /** Every Remit call of the skill goes through the CLI placeholder: no MCP tool call and no MCP prefix. */
+  it('DelegateSkill_CallsRemitThroughTheCliOnly', () => {
     const body = fs.readFileSync(DELEGATE_SKILL, 'utf8');
-    expect(body).toMatch(/\{\{EXARCHOS_CLI\}\} prepare/);
-    expect(body).toMatch(/\{\{EXARCHOS_CLI\}\} settle/);
+    expect(body).toMatch(/\{\{REMIT_CLI\}\} prepare/);
+    expect(body).toMatch(/\{\{REMIT_CLI\}\} settle/);
     expect(body).not.toMatch(/\{\{MCP_PREFIX\}\}/);
-    expect(body).not.toMatch(/exarchos_(?:workflow|event|orchestrate|view)\b/);
+    expect(body).not.toMatch(/remit_(?:workflow|event|orchestrate|view)\b/);
   });
 
   /**

@@ -88,7 +88,7 @@ describe('canonical evidence-producing gate runner', () => {
         'fs:write',
         'shell:exec',
         'isolation:worktree',
-        'mcp:exarchos',
+        'mcp:remit',
       ]),
       () => FIXED_TIME,
     );
@@ -115,7 +115,7 @@ describe('canonical evidence-producing gate runner', () => {
   }
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'exarchos-gate-runner-'));
+    root = await mkdtemp(join(tmpdir(), 'remit-gate-runner-'));
     eventStore = new EventStore(join(root, 'events'));
     await eventStore.initialize();
     artifactStore = new ContentAddressedStore(join(root, 'artifacts'));
@@ -378,7 +378,7 @@ describe('DR-1 gate-executed signal ownership', () => {
   function trusted(sessionId: string): DispatchContext {
     const authorization = snapshotCallerAuthorization(
       deriveMcpCallerIdentity({ sessionId }),
-      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos']),
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:remit']),
       () => FIXED_TIME,
     );
     return mintDispatchContext(undefined, authorization);
@@ -417,7 +417,7 @@ describe('DR-1 gate-executed signal ownership', () => {
   }
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'exarchos-dr1-signal-'));
+    root = await mkdtemp(join(tmpdir(), 'remit-dr1-signal-'));
     eventStore = new EventStore(join(root, 'events'));
     await eventStore.initialize();
     artifactStore = new ContentAddressedStore(join(root, 'artifacts'));
@@ -797,7 +797,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     const ctx = await startedWorkflow(featureId, repoRoot);
 
     const gate = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_static_analysis', featureId, taskId, repoRoot },
       ctx,
     );
@@ -805,7 +805,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     expect((gate.data as { passed?: boolean }).passed).toBe(true);
 
     const complete = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'task_complete', taskId, streamId: featureId },
       ctx,
     );
@@ -825,7 +825,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     const ctx = await startedWorkflow(featureId, repoRoot);
 
     const gate = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_static_analysis', featureId, taskId, repoRoot },
       ctx,
     );
@@ -833,7 +833,7 @@ describe('DR-1 acceptance: check_static_analysis → task_complete', () => {
     expect((gate.data as { passed?: boolean }).passed).toBe(false);
 
     const complete = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'task_complete', taskId, streamId: featureId },
       ctx,
     );

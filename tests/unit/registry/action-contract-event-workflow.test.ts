@@ -10,8 +10,8 @@ import type { ToolAction } from '../../../src/registry/types.js';
 type ContractedAction = ToolAction & { readonly actionContract: ActionContract };
 
 const MIGRATED: readonly { readonly tool: string; readonly action: ToolAction }[] = [
-  ...eventActions.map((action) => ({ tool: 'exarchos_event', action })),
-  ...workflowActions.map((action) => ({ tool: 'exarchos_workflow', action })),
+  ...eventActions.map((action) => ({ tool: 'remit_event', action })),
+  ...workflowActions.map((action) => ({ tool: 'remit_workflow', action })),
 ];
 
 function isContracted(action: ToolAction): action is ContractedAction {

@@ -232,7 +232,7 @@ describe('ShippedSkillCitations — each @skills citation of a shipped file reso
       const reference = tree.files.find((file) => file.source === 'skills/delegate/references/testing-patterns.md');
       expect(reference, `${tree.runtime} ships no delegate testing reference`).toBeDefined();
       expect(reference?.text).toContain('npm run test:files -- <files>');
-      expect(reference?.text).toContain('The script comes first, also when `.exarchos.yml` sets `test`.');
+      expect(reference?.text).toContain('The script comes first, also when `.remit.yml` sets `test`.');
       expect(reference?.text).toContain('The verification profile resolves the probe command of the test files that the');
     }
   });

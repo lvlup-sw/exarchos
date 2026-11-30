@@ -10,13 +10,13 @@ export function resolveCliActionSchemas(ref: string) {
       .filter((action) =>
         action.cli?.topLevel === ref ||
         `${tool.name}.${action.name}` === ref ||
-        `${tool.name.replace(/^exarchos_/, '')}.${action.name}` === ref,
+        `${tool.name.replace(/^remit_/, '')}.${action.name}` === ref,
       )
       .map((action) => ({ tool, action })),
   );
   const match = matches[0];
   if (!match || matches.length > 1) {
-    throw new Error(`Unknown or ambiguous action "${ref}". Run exarchos --json to list commands.`);
+    throw new Error(`Unknown or ambiguous action "${ref}". Run remit --json to list commands.`);
   }
   return {
     actionId: `${match.tool.name}.${match.action.name}`,
@@ -26,7 +26,7 @@ export function resolveCliActionSchemas(ref: string) {
 }
 /**
  * Resolves a `<tool>.<action>` ref, such as `workflow.init`, to the JSON Schema of
- * that action. The tool part maps to `exarchos_<tool>` in the registry.
+ * that action. The tool part maps to `remit_<tool>` in the registry.
  *
  * @throws Error if the ref format is not valid, or the tool or the action is not found.
  */
@@ -40,7 +40,7 @@ export function resolveSchemaRef(ref: string): Record<string, unknown> {
 
   const toolShort = parts[0];
   const actionName = parts[1];
-  const toolFullName = `exarchos_${toolShort}`;
+  const toolFullName = `remit_${toolShort}`;
 
   const tool = getFullRegistry().find((t) => t.name === toolFullName);
   if (!tool) {

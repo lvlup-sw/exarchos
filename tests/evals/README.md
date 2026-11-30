@@ -1,13 +1,13 @@
 # Eval Framework
 
-Deterministic and LLM-graded evaluation suites for Exarchos skills.
+Deterministic and LLM-graded evaluation suites for Remit skills.
 
 ## Running Evals
 
 The eval CLI entry points (`eval-run`, `eval-capture`, `eval-compare`,
 `eval-calibrate`) were removed in v2.9 install-rewrite task 3.8 alongside the
-unreachable `servers/exarchos-mcp/src/cli.ts`. The eval framework libraries
-under `servers/exarchos-mcp/src/evals/` remain; invoke them directly in
+unreachable `servers/remit-mcp/src/cli.ts`. The eval framework libraries
+under `servers/remit-mcp/src/evals/` remain; invoke them directly in
 tests or via a new bespoke runner until a new CLI surface is designed.
 
 ## API Key Configuration

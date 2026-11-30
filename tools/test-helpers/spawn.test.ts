@@ -37,7 +37,7 @@ describe('execFileAsync', () => {
 
   /** A command that cannot start rejects. */
   it('MissingCommand_Rejects', async () => {
-    await expect(execFileAsync('exarchos-no-such-command-2029', [])).rejects.toBeInstanceOf(SpawnFailure);
+    await expect(execFileAsync('remit-no-such-command-2029', [])).rejects.toBeInstanceOf(SpawnFailure);
   });
 });
 
@@ -52,7 +52,7 @@ describe('spawnAsync', () => {
 
   /** A command that cannot start resolves with an error and no status. */
   it('MissingCommand_ResolvesWithAnError', async () => {
-    const result = await spawnAsync('exarchos-no-such-command-2029', []);
+    const result = await spawnAsync('remit-no-such-command-2029', []);
     expect(result.status).toBeNull();
     expect(result.error).toBeInstanceOf(Error);
   });

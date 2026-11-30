@@ -15,7 +15,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.review.dimensions.D3.value).toBe('warning');
-    expect(result.review.dimensions.D3.source).toBe('.exarchos.yml');
+    expect(result.review.dimensions.D3.source).toBe('.remit.yml');
     expect(result.review.dimensions.D1.source).toBe('default');
   });
 
@@ -27,7 +27,7 @@ describe('buildConfigDescription', () => {
 
   /**
    * `tdd-compliance` defaults to `blocking: false`. The override must use `blocking: true`, so it
-   * differs from the default and shows the `.exarchos.yml` source.
+   * differs from the default and shows the `.remit.yml` source.
    */
   it('DescribeConfig_GateOverride_ShowsGateAndDimension', () => {
     const config = resolveConfig({
@@ -36,7 +36,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.review.gates['tdd-compliance'].blocking.value).toBe(true);
-    expect(result.review.gates['tdd-compliance'].blocking.source).toBe('.exarchos.yml');
+    expect(result.review.gates['tdd-compliance'].blocking.source).toBe('.remit.yml');
   });
 
   /** The retired `vcs` key gives no description section. */
@@ -62,7 +62,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.tools.autoMerge.value).toBe(false);
-    expect(result.tools.autoMerge.source).toBe('.exarchos.yml');
+    expect(result.tools.autoMerge.source).toBe('.remit.yml');
     expect(result.tools.commitStyle.source).toBe('default');
   });
 
@@ -79,7 +79,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.workflow.maxFixCycles.value).toBe(5);
-    expect(result.workflow.maxFixCycles.source).toBe('.exarchos.yml');
+    expect(result.workflow.maxFixCycles.source).toBe('.remit.yml');
   });
 
   it('DescribeConfig_HooksDefaults_AllDefault', () => {
@@ -94,7 +94,7 @@ describe('buildConfigDescription', () => {
     });
     const result = buildConfigDescription(config);
 
-    expect(result.hooks.on.source).toBe('.exarchos.yml');
+    expect(result.hooks.on.source).toBe('.remit.yml');
   });
 
   it('DescribeConfig_PruneDefaults_AllDefault', () => {
@@ -110,7 +110,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.prune.maxBatchSize.value).toBe(7);
-    expect(result.prune.maxBatchSize.source).toBe('.exarchos.yml');
+    expect(result.prune.maxBatchSize.source).toBe('.remit.yml');
     expect(result.prune.requireDryRun.source).toBe('default');
   });
 
@@ -134,7 +134,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.checkpoint.operationThreshold.value).toBe(10);
-    expect(result.checkpoint.operationThreshold.source).toBe('.exarchos.yml');
+    expect(result.checkpoint.operationThreshold.source).toBe('.remit.yml');
   });
 
   it('DescribeConfig_AgentsDefaults_AllDefault', () => {
@@ -151,8 +151,8 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.agents.defaultModel.value).toBe('sonnet');
-    expect(result.agents.defaultModel.source).toBe('.exarchos.yml');
-    expect(result.agents.models.source).toBe('.exarchos.yml');
+    expect(result.agents.defaultModel.source).toBe('.remit.yml');
+    expect(result.agents.models.source).toBe('.remit.yml');
   });
 
   it('DescribeConfig_PluginsDefaults_AllDefault', () => {
@@ -166,7 +166,7 @@ describe('buildConfigDescription', () => {
     const result = buildConfigDescription(config);
 
     expect(result.plugins.impeccable.enabled.value).toBe(false);
-    expect(result.plugins.impeccable.enabled.source).toBe('.exarchos.yml');
+    expect(result.plugins.impeccable.enabled.source).toBe('.remit.yml');
   });
 });
 

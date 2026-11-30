@@ -397,9 +397,9 @@ describe('DR-4: outputSchema vacuity census', () => {
     });
 
     for (const id of [
-      'exarchos_event.describe',
-      'exarchos_workflow.describe',
-      'exarchos_workflow.feedback',
+      'remit_event.describe',
+      'remit_workflow.describe',
+      'remit_workflow.feedback',
     ]) {
       expect(report.substantive).toContain(id);
       expect(report.vacuous).not.toContain(id);

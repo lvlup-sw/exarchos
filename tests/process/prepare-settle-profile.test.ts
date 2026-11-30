@@ -5,7 +5,7 @@
  * one module with a passing test and breaks another module's existing test.
  * Settlement records the failing suite and leaves the task unaccepted.
  *
- * The case tests the `exarchos` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
+ * The case tests the `remit` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
  * Under another binary a red run of this case says nothing.
  *
  * @oracle-sources: ../../src/verbs/settle/handler.ts, the receipts that the spawned binary returns through the CLI
@@ -125,7 +125,7 @@ describe('the packaged chain of prepare and settle', () => {
       await seedDelegation(env.stateDir);
       const prepared = PreparedCapsuleReceiptData.parse(await dataOf(env, 'prepare', { repoRoot: env.gitDir, intent }));
       expect(prepared.capsule).toMatchObject({
-        provenance: { compilerVersion: 'exarchos-prepare-10' },
+        provenance: { compilerVersion: 'remit-prepare-10' },
         settlementContract: {
           verificationMode: 'immutable-task-diff-v1',
           verificationProfileApproval: intent.approval.verificationProfileDigest,

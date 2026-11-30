@@ -40,25 +40,25 @@ When a task is high-tier (or you have chosen to write a test for a medium-tier b
 | Framework | Vitest | TUnit |
 | Test files | `foo.test.ts` (co-located) | `Foo.Tests.cs` (co-located) |
 | Naming | `Method_Scenario_Outcome` | `Method_Scenario_Outcome` |
-| Run | see `.exarchos.yml` for project-specific commands | see `.exarchos.yml` for project-specific commands |
+| Run | see `.remit.yml` for project-specific commands | see `.remit.yml` for project-specific commands |
 | Pattern | Arrange / Act / Assert | Arrange / Act / Assert |
 | Mocking | `vi.mock()`, `vi.fn()` | NSubstitute (`Substitute.For<T>()`) |
 | PBT | `@fast-check/vitest` | FsCheck |
 
 ### Test commands
 
-Remit resolves test/typecheck/install commands from your project's `.exarchos.yml`
+Remit resolves test/typecheck/install commands from your project's `.remit.yml`
 (seeded from filesystem detection at workflow init). To override the auto-detected
 defaults, edit the file:
 
 ```yaml
-# .exarchos.yml
+# .remit.yml
 test: bun test
 typecheck: tsc --noEmit
 install: bun install
 ```
 
-When no `.exarchos.yml` is present and detection cannot resolve a command (e.g.,
+When no `.remit.yml` is present and detection cannot resolve a command (e.g.,
 an npm project missing a `test:run` script), the relevant gate is skipped with
 remediation text rather than failed.
 

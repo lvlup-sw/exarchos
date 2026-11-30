@@ -8,10 +8,10 @@
  * repository invariants catalog binds on top of these statements.
  */
 
-import type { ExarchosCapsuleAuthorityV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleAuthorityV1 } from '../../contract/capsule/remit-capsule.js';
 
 /** The authority block shared by every built-in workflow's compiled work. */
-export function builtInWorkflowAuthority(): ExarchosCapsuleAuthorityV1 {
+export function builtInWorkflowAuthority(): RemitCapsuleAuthorityV1 {
   return {
     invariants: [
       {

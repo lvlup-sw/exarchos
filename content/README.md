@@ -34,7 +34,7 @@ workflow needs is in one place.
 frontmatter is treated as an entry point by every runtime that scans this tree.
 
 **A skill that calls Remit tools must declare it.** Set
-`metadata.mcp-server: exarchos` in the frontmatter. Utility and standards
+`metadata.mcp-server: remit` in the frontmatter. Utility and standards
 skills that invoke nothing are exempt.
 
 After editing, run `npm run build:skills` and commit BOTH the source here and

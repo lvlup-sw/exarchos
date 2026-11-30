@@ -116,7 +116,7 @@ describe('the admission IR that derives from the built-in definitions', () => {
   /** A clone of feature with another guard id on its first edge changes that edge only. */
   it('DerivedIR_ASwappedGuardId_ChangesOnlyThatEdge', () => {
     const clone = featureClone();
-    const authored = clone.exarchos.edges['plan->plan-review'];
+    const authored = clone.remit.edges['plan->plan-review'];
     expect(authored?.guardId).toBe('plan-artifact-exists');
     if (authored === undefined) return;
     authored.guardId = 'design-artifact-exists';
@@ -136,7 +136,7 @@ describe('the admission IR that derives from the built-in definitions', () => {
   /** A route that names a fact outside the vocabulary stops the derivation with an error that names the edge. */
   it('DerivedIR_AnUndeclaredFactInARoute_ThrowsAndNamesTheEdge', () => {
     const clone = featureClone();
-    const authored = clone.exarchos.edges['review->delegate'];
+    const authored = clone.remit.edges['review->delegate'];
     expect(authored?.route).toBeDefined();
     if (authored === undefined) return;
     authored.route = { kind: 'factEquals', field: 'reviews.noSuchFact', value: true };

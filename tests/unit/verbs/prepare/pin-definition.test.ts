@@ -1,4 +1,4 @@
-// These tests check the pin of a full definition. The pin keeps the `exarchos` extension, and its digest covers it.
+// These tests check the pin of a full definition. The pin keeps the `remit` extension, and its digest covers it.
 // The five built-in digests are literals in this file. A change of a definition file or of the pin moves them,
 // and the process pins of the compiler change with them.
 //
@@ -7,14 +7,14 @@
 import { describe, expect, it } from 'vitest';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { lowerBuiltInDefinition, lowerDefinition, pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { decodePreparedBundle, encodePreparedBundle } from '../../../../src/verbs/prepare/prepared-record.js';
 import {
   BUILT_IN_WORKFLOW_TYPES,
   builtInDefinition,
 } from '../../../../src/workflow/definitions/built-in.js';
-import { checkDefinitionDocument, type ExarchosDefinition } from '../../../../src/workflow/definitions/extension.js';
+import { checkDefinitionDocument, type RemitDefinition } from '../../../../src/workflow/definitions/extension.js';
 import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
 
 /**
@@ -41,7 +41,7 @@ function recordAt(value: unknown, at: string): Record<string, unknown> {
 }
 
 /** Checks one raw user document with no own rules, or throws with its findings. */
-function checked(raw: unknown): ExarchosDefinition {
+function checked(raw: unknown): RemitDefinition {
   const result = checkDefinitionDocument(raw, () => []);
   if (!result.ok) throw new Error(`the user definition fails its checks: ${JSON.stringify(result.findings)}`);
   return result.definition;
@@ -62,7 +62,7 @@ describe('the pin of a full definition', () => {
   it('PinDefinition_AUserExtensionEdit_MovesTheDefinitionVersion', () => {
     const original = releaseCheckDefinition();
     const edited = releaseCheckDefinition();
-    const edges = recordAt(recordAt(edited.exarchos, 'exarchos').edges, 'edges');
+    const edges = recordAt(recordAt(edited.remit, 'remit').edges, 'edges');
     recordAt(recordAt(edges['build->verify'], 'build->verify').obligation, 'obligation').gateId = 'release-gate';
 
     const before = pinDefinition('release-check', checked(original));
@@ -79,7 +79,7 @@ describe('the pin of a full definition', () => {
     const pinned = pinDefinition('feature', definition);
     expect(Object.keys(pinned).sort()).toStrictEqual(['definition', 'definitionVersion', 'workflowType']);
     expect(pinned.workflowType).toBe('feature');
-    expect(pinned.definition.exarchos).toStrictEqual(definition.exarchos);
+    expect(pinned.definition.remit).toStrictEqual(definition.remit);
     expect(pinned.definition.name).toBe(definition.name);
     expect(pinned.definitionVersion).toBe(contentDigest(pinned.definition));
   });
@@ -89,7 +89,7 @@ describe('the pin of a full definition', () => {
     const pinned = pinDefinition('feature', builtInDefinition('feature'));
     const decoded = decodePreparedBundle(encodePreparedBundle({ capsule: baseValidCapsule(), definition: pinned.definition }));
     expect(decoded.definition).toStrictEqual(pinned.definition);
-    expect(decoded.definition.exarchos).toStrictEqual(builtInDefinition('feature').exarchos);
+    expect(decoded.definition.remit).toStrictEqual(builtInDefinition('feature').remit);
     expect(contentDigest(decoded.definition)).toBe(PINNED_DIGESTS.feature);
   });
 });

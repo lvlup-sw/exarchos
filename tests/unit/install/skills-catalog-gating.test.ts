@@ -23,7 +23,7 @@ const CATALOG_REGISTRATION_RE =
   /invariants\.catalogs|catalog[- ]registration|catalog is registered|no catalog is registered/i;
 
 /** The dev-invariants catalog a gated Constraints step anchors to. */
-const CATALOG_PATH_RE = /\.exarchos\/invariants\.md/;
+const CATALOG_PATH_RE = /\.remit\/invariants\.md/;
 
 /** A Constraints step — the surface the catalog gate applies to. */
 const CONSTRAINTS_STEP_RE = /\bConstraints\b/;
@@ -101,7 +101,7 @@ describe('catalog-registration gating lint (DR-33)', () => {
    * Synthetic text shows this, so the proof does not depend on the live corpus.
    */
   it('SkillsSrcGating_DiscriminantIsIndependentOfTheAssertedVocabulary', () => {
-    const gatedButSilent = 'Load `.exarchos/invariants.md` and emit Constraints before the brief.';
+    const gatedButSilent = 'Load `.remit/invariants.md` and emit Constraints before the brief.';
     expect(CATALOG_PATH_RE.test(gatedButSilent) && CONSTRAINTS_STEP_RE.test(gatedButSilent)).toBe(
       true,
     );

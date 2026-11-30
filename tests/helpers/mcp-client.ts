@@ -15,8 +15,8 @@ import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 /** Options for `spawnMcpClient`. */
 export interface SpawnMcpClientOpts {
   /**
-   * Executable name, resolved on PATH. The default is `'exarchos'`, the one shipped binary.
-   * `exarchos mcp` starts the MCP server. No separate `exarchos-mcp` binary exists.
+   * Executable name, resolved on PATH. The default is `'remit'`, the one shipped binary.
+   * `remit mcp` starts the MCP server. No separate `remit-mcp` binary exists.
    * An explicit `command` spawns a different server, such as a mock stdio server.
    */
   command?: string;
@@ -33,7 +33,7 @@ export interface SpawnMcpClientOpts {
    */
   env?: Record<string, string>;
   /**
-   * Sets `WORKFLOW_STATE_DIR`, which the binary reads, and `EXARCHOS_STATE_DIR` in the
+   * Sets `WORKFLOW_STATE_DIR`, which the binary reads, and `REMIT_STATE_DIR` in the
    * child environment.
    */
   stateDir?: string;
@@ -60,7 +60,7 @@ export interface SpawnedMcpClient {
   stderr: string[];
 }
 
-const DEFAULT_COMMAND = 'exarchos';
+const DEFAULT_COMMAND = 'remit';
 const DEFAULT_SUBCOMMAND = 'mcp';
 const DEFAULT_TIMEOUT_MS = 10_000;
 const FORCE_KILL_GRACE_MS = 3_000;
@@ -92,7 +92,7 @@ export async function spawnMcpClient(
     ? [DEFAULT_SUBCOMMAND, '--operator', ...callerArgs]
     : callerArgs;
 
-  const scratchHome = extraEnv?.HOME === undefined ? mkdtempSync(join(tmpdir(), 'exarchos-mcp-home-')) : undefined;
+  const scratchHome = extraEnv?.HOME === undefined ? mkdtempSync(join(tmpdir(), 'remit-mcp-home-')) : undefined;
   const env: Record<string, string> = {
     ...(scratchHome === undefined ? {} : { HOME: scratchHome, USERPROFILE: scratchHome }),
     ...(extraEnv ?? {}),
@@ -106,7 +106,7 @@ export async function spawnMcpClient(
   };
   if (stateDir !== undefined) {
     env.WORKFLOW_STATE_DIR = stateDir;
-    env.EXARCHOS_STATE_DIR = stateDir;
+    env.REMIT_STATE_DIR = stateDir;
   }
 
   const transport = new StdioClientTransport({
@@ -162,7 +162,7 @@ export async function spawnMcpClient(
   child.once('exit', removeScratchHome);
 
   const client = new Client(
-    { name: 'exarchos-test-harness', version: '0.0.0' },
+    { name: 'remit-test-harness', version: '0.0.0' },
     { capabilities: {} },
   );
 

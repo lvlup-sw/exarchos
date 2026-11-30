@@ -12,7 +12,7 @@ import { logger } from '../../logger.js';
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
 
 /** The executable configuration files that startup no longer evaluates. */
-const EXECUTABLE_CONFIG_FILES: readonly string[] = ['exarchos.config.ts', 'exarchos.config.js'];
+const EXECUTABLE_CONFIG_FILES: readonly string[] = ['remit.config.ts', 'remit.config.js'];
 
 /**
  * The migration finding of a project that still holds executable configuration or configured event hooks.
@@ -25,14 +25,14 @@ function warnRetiredExecutableConfiguration(projectRoot: string, projectConfig: 
   if (files.length === 0 && hookEvents.length === 0) return;
   logger.warn(
     { finding: 'executable-configuration-retired', projectRoot, files, hookEvents },
-    'Exarchos does not evaluate executable configuration or run configured event hooks. ' +
-      'Startup ignored the files and hooks that this finding names. Move each workflow definition to .exarchos/workflows/.',
+    'Remit does not evaluate executable configuration or run configured event hooks. ' +
+      'Startup ignored the files and hooks that this finding names. Move each workflow definition to .remit/workflows/.',
   );
 }
 
 /**
  * Resolves the process capability set. The local operator CLI changes this machine, so the grant is
- * the shared-mutating posture and the cache-hint token. `EXARCHOS_DISABLE_CACHE_HINTS=1` drops only the hint token.
+ * the shared-mutating posture and the cache-hint token. `REMIT_DISABLE_CACHE_HINTS=1` drops only the hint token.
  * An MCP session does not inherit this set. `createMcpServer` gives each session the grant of its launch configuration.
  */
 function buildDefaultCapabilityResolver(): CapabilityResolver {
@@ -69,7 +69,7 @@ export async function initializeContext(
   const eventStore = new EventStore(stateDir, backend !== undefined ? { backend } : {});
   await eventStore.initialize();
 
-  const enableTelemetry = process.env.EXARCHOS_TELEMETRY !== 'false';
+  const enableTelemetry = process.env.REMIT_TELEMETRY !== 'false';
   const capabilityResolver = buildDefaultCapabilityResolver();
   const base = {
     stateDir,

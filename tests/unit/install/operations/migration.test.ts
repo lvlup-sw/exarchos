@@ -14,7 +14,7 @@ describe('V1 Migration', () => {
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'migration-test-'));
     claudeHome = path.join(tmpDir, '.claude');
-    fakeRepoRoot = path.join(tmpDir, 'exarchos-repo');
+    fakeRepoRoot = path.join(tmpDir, 'remit-repo');
     fs.mkdirSync(claudeHome, { recursive: true });
     fs.mkdirSync(fakeRepoRoot, { recursive: true });
     fs.mkdirSync(path.join(fakeRepoRoot, 'skills'), { recursive: true });
@@ -107,7 +107,7 @@ describe('V1 Migration', () => {
       expect(result.repoPath).toBe(fakeRepoRoot);
     });
 
-    it('migrateV1_PreservesNonExarchosFiles_InClaudeDir', () => {
+    it('migrateV1_PreservesNonRemitFiles_InClaudeDir', () => {
       fs.symlinkSync(
         path.join(fakeRepoRoot, 'skills'),
         path.join(claudeHome, 'skills'),

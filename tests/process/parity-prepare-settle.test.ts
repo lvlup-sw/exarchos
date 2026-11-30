@@ -75,7 +75,7 @@ function isRecord(value: unknown): value is Envelope {
 /** Runs the JSON input path on the same state directory as the flag input path. */
 async function withRequest<T>(env: HermeticEnv, work: (call: (group: string, args: Envelope) => Promise<Envelope>) => Promise<T>): Promise<T> {
   return work(async (group, args) => (await runCliAction(group, args, {
-    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_TELEMETRY: 'true' },
+    env: { WORKFLOW_STATE_DIR: env.stateDir, REMIT_TELEMETRY: 'true' },
     timeout: CASE_TIMEOUT_MS,
   })).envelope);
 }
@@ -84,7 +84,7 @@ async function withRequest<T>(env: HermeticEnv, work: (call: (group: string, arg
 async function cli(env: HermeticEnv, args: readonly string[]): Promise<{ exitCode: number; envelope: Envelope }> {
   const result = await runCli({
     args: [...args, '--json'],
-    env: { WORKFLOW_STATE_DIR: env.stateDir, EXARCHOS_STATE_DIR: env.stateDir, EXARCHOS_TELEMETRY: 'true' },
+    env: { WORKFLOW_STATE_DIR: env.stateDir, REMIT_STATE_DIR: env.stateDir, REMIT_TELEMETRY: 'true' },
     timeout: CASE_TIMEOUT_MS,
   });
   const envelope: unknown = JSON.parse(result.stdout);
@@ -220,7 +220,7 @@ async function withBootstrapRepository(
           scripts: { lint: OK, typecheck: OK, 'test:files': OK, 'test:run': OK },
         }),
         [PLAN_PATH]: text,
-        '.exarchos/workflows/release-check.json': JSON.stringify({ ...releaseCheckDefinition(), entryStepId: 'build' }),
+        '.remit/workflows/release-check.json': JSON.stringify({ ...releaseCheckDefinition(), entryStepId: 'build' }),
       },
     });
     try {
@@ -261,7 +261,7 @@ describe('packaged bootstrap parity', () => {
         capsule: {
           graph: { tasks: [{ taskId: 'T-01', stepId: 'delegate' }], stages: [
             { kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }, { kind: 'boundary', stepId: 'synthesize' }] },
-          provenance: { compilerVersion: 'exarchos-prepare-10' },
+          provenance: { compilerVersion: 'remit-prepare-10' },
           settlementContract: { integration: { ref: `refs/heads/${INTEGRATION_BRANCH}` } },
         },
       });
@@ -303,7 +303,7 @@ describe('packaged bootstrap parity', () => {
       expect(dataOf(prepared.envelope)).toMatchObject({
         capsule: { graph: { tasks: [{ taskId: 'T-01', stepId: 'build' }] } },
       });
-      await unlink(path.join(checkout, '.exarchos/workflows/release-check.json'));
+      await unlink(path.join(checkout, '.remit/workflows/release-check.json'));
       const fixture = { env, featureId, worktree: checkout };
       expect(await rowCount(fixture, 'workflow.transition')).toBe(0);
       await withRequest(env, async (call) => {
@@ -314,7 +314,7 @@ describe('packaged bootstrap parity', () => {
   }, CASE_TIMEOUT_MS);
 });
 
-describe('parity: exarchos orchestrate prepare and settle — flags and stdin', () => {
+describe('parity: remit orchestrate prepare and settle — flags and stdin', () => {
   it('Prepare_StdinIntentAndCliFlag_ReplayOneAcceptedCapsule', async () => {
     await withDelegatingWorkflow(async (fixture, { checkout }) => {
       const text = textOf([task('T-01', { title: 'Misleading task 999' })]);
@@ -380,7 +380,7 @@ describe('parity: exarchos orchestrate prepare and settle — flags and stdin', 
       const prepared = await prepareOverStdin(fixture, calls);
       expect(prepared.capsuleVersion).toBe(1);
       expect(dataOf(prepared.envelope)).toMatchObject({
-        capsule: { provenance: { compilerVersion: 'exarchos-prepare-10' }, graph: { tasks: [{ taskId: TASK }] } },
+        capsule: { provenance: { compilerVersion: 'remit-prepare-10' }, graph: { tasks: [{ taskId: TASK }] } },
       });
 
       const retried = await cli(fixture.env, calls.flags);

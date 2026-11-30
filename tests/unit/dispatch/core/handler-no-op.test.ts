@@ -39,7 +39,7 @@ afterEach(async () => {
 /** One transition call that declares `workflow.transition` with `condition: 'always'`. */
 function transitionCall(operationId: string, reply: unknown, handlerSucceeded: boolean): EmissionVerifierCall {
   return {
-    tool: 'exarchos_workflow',
+    tool: 'remit_workflow',
     action: 'transition',
     operationId,
     streamId: STREAM,

@@ -53,7 +53,7 @@ export function checkExplorationDepth(markdown: string): ExplorationCheckResult 
       citesCorrelationId: false,
       reason:
         "deep-depth spec is missing the required '### Exploration' section " +
-        '(deep specs must cite the /exarchos:discover research pass by path + correlationId).',
+        '(deep specs must cite the /remit:discover research pass by path + correlationId).',
     };
   }
 
@@ -63,10 +63,10 @@ export function checkExplorationDepth(markdown: string): ExplorationCheckResult 
 
   let reason: string;
   if (passed) {
-    reason = "'### Exploration' section cites the /exarchos:discover pass by path + correlationId.";
+    reason = "'### Exploration' section cites the /remit:discover pass by path + correlationId.";
   } else {
     const missing: string[] = [];
-    if (!citesPath) missing.push('a /exarchos:discover report path');
+    if (!citesPath) missing.push('a /remit:discover report path');
     if (!citesCorrelationId) missing.push('a correlationId');
     reason =
       "'### Exploration' section is present but does not cite " +

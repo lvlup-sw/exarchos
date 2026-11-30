@@ -218,12 +218,12 @@ const DEPCRUISE_CONFIG = path.join(REPO_ROOT, '.dependency-cruiser.cjs');
  * Runs the root depcruise binary from the repo root, so module paths are
  * repo-relative (`src/…`) like {@link SRC_PREFIX} and the baseline. A spawn
  * error, for example on win32, returns `found: false`, and the gate fails
- * closed. `EXARCHOS_DEPCRUISE_BIN` overrides the binary path, so the shell
+ * closed. `REMIT_DEPCRUISE_BIN` overrides the binary path, so the shell
  * self-test can reach the tool-missing and unparseable-output paths. The gate
  * reads stdout for each exit code, because `no-circular` is only `warn`.
  */
 function defaultRunDepcruise(): DepcruiseRun {
-  const binPath = process.env.EXARCHOS_DEPCRUISE_BIN ?? path.join(REPO_ROOT, 'node_modules', '.bin', 'depcruise');
+  const binPath = process.env.REMIT_DEPCRUISE_BIN ?? path.join(REPO_ROOT, 'node_modules', '.bin', 'depcruise');
   const res = spawnSync(
     binPath,
     ['--config', DEPCRUISE_CONFIG, '--output-type', 'json', SRC_PREFIX],

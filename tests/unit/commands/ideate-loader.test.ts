@@ -11,12 +11,12 @@ const IDEATE_SKILL = path.join(
   REPO_ROOT,
   'content/design/skills/ideate/SKILL.md',
 );
-const INVARIANTS_DOC = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const INVARIANTS_DOC = path.join(REPO_ROOT, '.remit/invariants.md');
 
 describe('ideate first-turn invariant surfacing (#1260)', () => {
   /**
    * The `ideate` command is a shim that points to the ideate skill. The skill holds the
-   * reference to `.exarchos/invariants.md`.
+   * reference to `.remit/invariants.md`.
    */
   it('Ideate_FirstTurn_LoadsInvariantsDoc', () => {
     const ideate = fs.readFileSync(IDEATE_COMMAND, 'utf8');
@@ -24,14 +24,14 @@ describe('ideate first-turn invariant surfacing (#1260)', () => {
 
     expect(ideate).toContain('@skills/ideate/SKILL.md');
 
-    expect(skill).toContain('.exarchos/invariants.md');
+    expect(skill).toContain('.remit/invariants.md');
     expect(skill.toLowerCase()).toContain('constraint anchoring');
   });
 
   /**
    * The catalog and the ideate skill must both name the two CLI-design invariant ids, and
    * the catalog must hold no `DIM-` id. The test registers the catalog in an explicit
-   * config, so the result does not depend on the root `.exarchos.yml`.
+   * config, so the result does not depend on the root `.remit.yml`.
    */
   it('Ideate_FirstTurn_SurfacesRelevantInvariants', () => {
     const entries = loadInvariants(INVARIANTS_DOC, undefined, {

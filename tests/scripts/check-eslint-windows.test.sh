@@ -35,50 +35,50 @@ if npx eslint "$FX" >/dev/null 2>&1; then echo "  ok: fixed form is clean"; else
 cat > "$GX" <<'EOF'
 import { execFileSync } from 'node:child_process';
 import * as path from 'node:path';
-import { loadExarchosConfig } from '../../config/load-exarchos-config.js';
+import { loadRemitConfig } from '../../config/load-remit-config.js';
 export const a = execFileSync('npm', ['run', 'test']);
 export const b = path.dirname(new URL(import.meta.url).pathname);
-export const c = loadExarchosConfig;
+export const c = loadRemitConfig;
 EOF
 gout="$(npx eslint "$GX" 2>&1 || true)"
 gerrs="$(printf '%s\n' "$gout" | grep -c 'no-restricted-syntax' || true)"
-gcfg="$(printf '%s\n' "$gout" | grep -c 'loadExarchosConfigOutcome' || true)"
+gcfg="$(printf '%s\n' "$gout" | grep -c 'loadRemitConfigOutcome' || true)"
 if [ "$gerrs" -eq 3 ] && [ "$gcfg" -eq 1 ]; then echo "  ok: gate module flags the config loader and both anti-patterns (3)"; else echo "  FAIL: expected 3 gate flags with 1 config-loader flag, got $gerrs and $gcfg"; fail=1; fi
 
 cat > "$GX" <<'EOF'
-import { loadExarchosConfigOutcome } from '../../config/load-exarchos-config.js';
-export const c = loadExarchosConfigOutcome;
+import { loadRemitConfigOutcome } from '../../config/load-remit-config.js';
+export const c = loadRemitConfigOutcome;
 EOF
 if npx eslint "$GX" >/dev/null 2>&1; then echo "  ok: gate module with the outcome reader is clean"; else echo "  FAIL: gate module with the outcome reader unexpectedly flagged"; fail=1; fi
 
 cat > "$GX" <<'EOF'
-import * as config from '../../config/load-exarchos-config.js';
-export const c = config.loadExarchosConfig;
+import * as config from '../../config/load-remit-config.js';
+export const c = config.loadRemitConfig;
 EOF
 mout="$(npx eslint "$GX" 2>&1 || true)"
-mcfg="$(printf '%s\n' "$mout" | grep -c 'loadExarchosConfigOutcome' || true)"
+mcfg="$(printf '%s\n' "$mout" | grep -c 'loadRemitConfigOutcome' || true)"
 if [ "$mcfg" -eq 1 ]; then echo "  ok: gate module flags a member access of the config loader (1)"; else echo "  FAIL: expected 1 config-loader flag for a member access, got $mcfg"; fail=1; fi
 
 cat > "$GX" <<'EOF'
-import * as config from '../../config/load-exarchos-config.js';
-export const c = config.loadExarchosConfigOutcome;
+import * as config from '../../config/load-remit-config.js';
+export const c = config.loadRemitConfigOutcome;
 EOF
 if npx eslint "$GX" >/dev/null 2>&1; then echo "  ok: gate module with a member access of the outcome reader is clean"; else echo "  FAIL: gate module with a member access of the outcome reader unexpectedly flagged"; fail=1; fi
 
 cat > "$GX" <<'EOF'
 export async function c(): Promise<unknown> {
-  const { loadExarchosConfig } = await import('../../config/load-exarchos-config.js');
-  return loadExarchosConfig;
+  const { loadRemitConfig } = await import('../../config/load-remit-config.js');
+  return loadRemitConfig;
 }
 EOF
 dout="$(npx eslint "$GX" 2>&1 || true)"
-dcfg="$(printf '%s\n' "$dout" | grep -c 'loadExarchosConfigOutcome' || true)"
+dcfg="$(printf '%s\n' "$dout" | grep -c 'loadRemitConfigOutcome' || true)"
 if [ "$dcfg" -eq 1 ]; then echo "  ok: gate module flags a destructured config loader (1)"; else echo "  FAIL: expected 1 config-loader flag for a destructured property, got $dcfg"; fail=1; fi
 
 cat > "$GX" <<'EOF'
 export async function c(): Promise<unknown> {
-  const { loadExarchosConfigOutcome } = await import('../../config/load-exarchos-config.js');
-  return loadExarchosConfigOutcome;
+  const { loadRemitConfigOutcome } = await import('../../config/load-remit-config.js');
+  return loadRemitConfigOutcome;
 }
 EOF
 if npx eslint "$GX" >/dev/null 2>&1; then echo "  ok: gate module with a destructured outcome reader is clean"; else echo "  FAIL: gate module with a destructured outcome reader unexpectedly flagged"; fail=1; fi

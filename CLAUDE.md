@@ -25,13 +25,13 @@ lane step or gives a post-merge reason.
 
 ## Tooling (use the plugins/MCP available in this repo)
 
-Global tooling (rtk/sem/weave/serena, context7/exa research) is covered by USER-CONTEXT — not repeated here. Exarchos-specific note:
+Global tooling (rtk/sem/weave/serena, context7/exa research) is covered by USER-CONTEXT — not repeated here. Remit-specific note:
 
-- **Dogfood Exarchos itself.** Drive non-trivial features through the workflow commands
-  (`/exarchos:ideate` → `/plan` → `/delegate` → `/review` → `/synthesize`); the `exarchos` MCP
-  server (`exarchos_workflow`, `exarchos_event`, `exarchos_orchestrate`, `exarchos_view`) is the
-  state surface. Run `/exarchos:dogfood` to triage tool failures into code/doc/user-error.
-- For serena symbol tools, call `activate_project` with project `exarchos` first (it errors otherwise).
+- **Dogfood Remit itself.** Drive non-trivial features through the workflow commands
+  (`/remit:ideate` → `/plan` → `/delegate` → `/review` → `/synthesize`); the `remit` MCP
+  server (`remit_workflow`, `remit_event`, `remit_orchestrate`, `remit_view`) is the
+  state surface. Run `/remit:dogfood` to triage tool failures into code/doc/user-error.
+- For serena symbol tools, call `activate_project` with project `remit` first (it errors otherwise).
 
 ## Architecture
 
@@ -46,13 +46,13 @@ repository; `npm run docs:mount` symlinks them back into `docs/` if you want
 them locally.
 
 - **Semantic workflow plane (the adopted target)** — `prepare` compiles one immutable capsule per
-  workflow, the harness executes it with zero Exarchos calls, and `settle` judges the evidence.
+  workflow, the harness executes it with zero Remit calls, and `settle` judges the evidence.
   Before planning or changing prepare/settle, phases, gates, events, knowledge binding, runtime
-  adapters or the roadmap trackers, read `.exarchos/knowledge/semantic-plane.context.yaml`. It holds
+  adapters or the roadmap trackers, read `.remit/knowledge/semantic-plane.context.yaml`. It holds
   the design, the dated decisions, the design-vs-built drift, re-checkable facts and the issue map.
   Update it in the same PR as any leg or decision.
-- **Installer** — `tools/release/get-exarchos.{sh,ps1}` download the single-file binary from GitHub
-  Releases; `.claude-plugin/` packaging registers commands/skills/rules/agents + the `exarchos`
+- **Installer** — `tools/release/get-remit.{sh,ps1}` download the single-file binary from GitHub
+  Releases; `.claude-plugin/` packaging registers commands/skills/rules/agents + the `remit`
   MCP server.
 - **Content layers** — Skills, commands and rules are authored under `content/<domain>/`
   (`{{TOKEN}}` placeholders + `references/`) and rendered per-runtime into `rendered/`. Structured
@@ -70,7 +70,7 @@ them locally.
 - **Toolchain resolution** — `src/config/toolchains.ts` is the single source of truth for toolchain
   *identity*; consumers (`test-runtime-resolver.ts`, `static-analysis.ts`) hold no
   independent marker/command lists. `resolveTestRuntime` is a synchronous, per-field **layered
-  resolver**: override > `.exarchos.yml` direct > user `toolchains:` > task-runner > built-in
+  resolver**: override > `.remit.yml` direct > user `toolchains:` > task-runner > built-in
   registry > unresolved. The resolver's own header states the layer order.
 - **State surfaces (two, and the distinction is load-bearing)** —
   (1) the **SQLite event store** (`events` + projected `workflow_state` + `streams`) is the
@@ -101,7 +101,7 @@ them locally.
   both the source and the regenerated `rendered/` tree. Direct edits under `rendered/**` fail
   `render:guard`.
 - **Skill frontmatter** — `name` (kebab-case), `description` (≤1,024 chars), `metadata`. Skills that
-  invoke Exarchos MCP tools MUST set `metadata.mcp-server: exarchos`; utility/standards skills are exempt.
+  invoke Remit MCP tools MUST set `metadata.mcp-server: remit`; utility/standards skills are exempt.
 - **Reference files** (`content/<domain>/skills/<name>/references/*.md`) MUST NOT carry YAML
   frontmatter — frontmatter is reserved for entry points (`SKILL.md`, commands, rules).
 - **No directory holds more than 25 non-test files at its own level** — exemptions exist but each
@@ -117,7 +117,7 @@ them locally.
   no filler words. A file header holds at most 15 lines of text, and a description at most 10.
 - **Comments name no planning ordinal** — no `DR-<n>`, `task <n>`, `INV-<n>`, `wave <n>`, or
   `docs/specs/…` path. State the constraint in words; the policy and its rationale are in
-  `.exarchos/comment-policy.json`. `npm run lint:comments` enforces all three rules. Existing
+  `.remit/comment-policy.json`. `npm run lint:comments` enforces all three rules. Existing
   violations sit in `tools/audit/comment-quality/baseline.tsv`, which only shrinks: an edited
   comment must pass.
 
@@ -134,7 +134,7 @@ them locally.
 
 - New feature designs follow **agent-first CLI patterns (Aspire-inspired)** — not config-file-centric
   or human-first designs.
-- Validate every design against the invariants catalog (`.exarchos/invariants.md`), Aspire, and
+- Validate every design against the invariants catalog (`.remit/invariants.md`), Aspire, and
   roadmap conventions before presenting.
 
 ## Local Repro & Verification

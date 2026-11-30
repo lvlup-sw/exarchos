@@ -9,7 +9,7 @@ const validFixture: RuntimeMap = {
     hasSubagents: true,
     hasSlashCommands: true,
     hasSkillChaining: true,
-    mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+    mcpPrefix: 'mcp__plugin_remit_remit__',
   },
   preferredFacade: 'mcp',
   skillsInstallPath: '~/.claude/skills',
@@ -29,7 +29,7 @@ describe('RuntimeMapSchema', () => {
     expect(parsed).toEqual(validFixture);
     expect(parsed.name).toBe('claude');
     expect(parsed.capabilities.hasSubagents).toBe(true);
-    expect(parsed.capabilities.mcpPrefix).toBe('mcp__plugin_exarchos_exarchos__');
+    expect(parsed.capabilities.mcpPrefix).toBe('mcp__plugin_remit_remit__');
     expect(parsed.skillsInstallPath).toBe('~/.claude/skills');
     expect(parsed.detection.binaries).toEqual(['claude']);
     expect(parsed.placeholders.agentLabel).toBe('subagent');

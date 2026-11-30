@@ -2,7 +2,7 @@
 
 **Date:** 2026-07-10
 
-The enforcement-floor measurement #1670 left open. #1670 measured verification *depth calibration* but never asked the prior question: **do the mechanical gates actually catch the defects they exist to catch?** This document answers it by driving the **five real `exarchos_orchestrate` gate handlers** over a purpose-built **seeded-defect corpus** — inputs that *should* fail verification, with matched known-good controls — and measuring, per gate, the true-positive catch rate on defects and the false-positive rate on controls, plus the per-cell cost columns the DR-5 Pareto plane consumes.
+The enforcement-floor measurement #1670 left open. #1670 measured verification *depth calibration* but never asked the prior question: **do the mechanical gates actually catch the defects they exist to catch?** This document answers it by driving the **five real `remit_orchestrate` gate handlers** over a purpose-built **seeded-defect corpus** — inputs that *should* fail verification, with matched known-good controls — and measuring, per gate, the true-positive catch rate on defects and the false-positive rate on controls, plus the per-cell cost columns the DR-5 Pareto plane consumes.
 
 **Headline:** on this corpus every gate is a clean separator — **catch rate 100% (5/5) and false-positive rate 0% (0/5) for all five gates, with zero invalid cells** — so **no gate is flagged for redesign or removal**. Read this as a *floor on the easy center*, not a proof of gate quality: the seeded defects are **canonical clean-hits** for each gate's detector and the controls are authored to be **unambiguously clean** (they avoid each gate's known false-positive trigger), so 100%/0% here is close to guaranteed-by-construction — it establishes that no gate is anywhere near the redesign threshold, **not** that the gates are proven on the precision/recall **failure tail**. Probing that tail (harder defects, near-miss controls, non-saturating metrics) is the job of the Bundle-B harder corpus (DR-4); the DR-9 "which gates earn their keep" verdict must draw on that tail, not on this floor. §Verdict states the N=5 confidence bound and the one known precision caveat, and §Honest scope states what the small hermetic fixtures structurally cannot see.
 
@@ -26,7 +26,7 @@ The enforcement-floor measurement #1670 left open. #1670 measured verification *
 
 | | |
 |---|---|
-| Corpus | `servers/exarchos-mcp/src/evals/benchmarks/seeded-defects/` — 6 classes × (5 seeded defects + 5 matched controls) = **60 fixtures**; inert JSON file-map assets materialized into disposable worktrees at load time. **Deterministic, offline, model-free** (no LLM). |
+| Corpus | `servers/remit-mcp/src/evals/benchmarks/seeded-defects/` — 6 classes × (5 seeded defects + 5 matched controls) = **60 fixtures**; inert JSON file-map assets materialized into disposable worktrees at load time. **Deterministic, offline, model-free** (no LLM). |
 | Tier stamps | Classifier-derived: `deriveRiskTier` / `deriveBoundaryTouching` over each fixture's real changed-file paths — never hand-assigned. Corpus spans **medium + high** tiers and **both** boundary states. |
 | Driver | `.../seeded-defects/catch-rate-driver.ts` — each fixture materialized into a throwaway git worktree; its class's **real handler** (`handleTestAdequacy` / `handleStaticAnalysis` / `handleContractDrift` / `handleMockBoundary` / `handleCheckIntegrationSuite`) called directly against an **ephemeral event store** (never the project store). |
 | Verdict convention | `check_mock_boundary` is advisory (a catch = `findings > 0`); the other four signal a catch via `passed === false`. A skipped/unparseable gate or a handler crash → an explicit `invalid` cell, never a fabricated verdict. |
@@ -79,7 +79,7 @@ The committed CSV is stamped `{ binaryTag: v2.12.0-preview.2, gitSha, modelIds: 
 ## Reproduce
 
 ```bash
-cd servers/exarchos-mcp && npm install    # nested node_modules (fresh worktree)
+cd servers/remit-mcp && npm install    # nested node_modules (fresh worktree)
 
 # Unit + integration coverage (corpus loader, derived tiers, real-gate driver):
 npx vitest run src/evals/benchmarks/seeded-defects/corpus.test.ts

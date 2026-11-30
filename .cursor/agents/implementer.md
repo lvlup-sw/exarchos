@@ -12,8 +12,8 @@ description: >-
 
   user: "Implement the agent spec handler (task-003)"
 
-  assistant: "I'll dispatch the exarchos-implementer agent to implement this
-  task on the verification ladder in an isolated worktree."
+  assistant: "I'll dispatch the remit-implementer agent to implement this task
+  on the verification ladder in an isolated worktree."
 
   <commentary>
 

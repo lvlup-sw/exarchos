@@ -1,4 +1,4 @@
-// Tests that the `exarchos_view` registry and the action switch in `projections/views/composite.ts` hold the same actions.
+// Tests that the `remit_view` registry and the action switch in `projections/views/composite.ts` hold the same actions.
 // The dispatch core refuses a routed action that has no registration, and `describe` cannot return its schema.
 // A registered action with no `case` arm returns `UNKNOWN_ACTION` at runtime.
 // The tests parse `composite.ts` for the `case` arms, so a new arm with no registration fails here.
@@ -43,15 +43,15 @@ function collectDispatchedActionNames(): string[] {
 }
 
 /**
- * Returns the sorted action names registered on `exarchos_view`, without `describe`.
+ * Returns the sorted action names registered on `remit_view`, without `describe`.
  * `describe` is registered and routed, but it is the introspection action, not a view.
  * Both collectors drop it, so the two sets compare on equal terms.
  */
 function collectRegisteredViewActionNames(): string[] {
-  const view = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view');
+  const view = TOOL_REGISTRY.find((t) => t.name === 'remit_view');
   if (!view) {
     throw new Error(
-      'collectRegisteredViewActionNames: exarchos_view composite not found in TOOL_REGISTRY',
+      'collectRegisteredViewActionNames: remit_view composite not found in TOOL_REGISTRY',
     );
   }
   return view.actions
@@ -65,7 +65,7 @@ function collectRegisteredViewActionNames(): string[] {
  * A registered action with no `case` arm can pass its unit tests, which call the handler directly.
  * At runtime, that action returns `UNKNOWN_ACTION`.
  */
-describe('ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA fence)', () => {
+describe('RemitView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA fence)', () => {
   /**
    * Both sets must be non-empty and must hold `inspect` and `export`, because two empty sets are equal.
    * The test then checks each direction separately, so the failure message names the action and the missing side.
@@ -80,14 +80,14 @@ describe('ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view D
       expect(routed, `handleView must route '${name}'`).toContain(name);
       expect(
         registered,
-        `exarchos_view must register '${name}'`,
+        `remit_view must register '${name}'`,
       ).toContain(name);
     }
 
     const registeredNotRouted = registered.filter((n) => !routed.includes(n));
     expect(
       registeredNotRouted,
-      `View action(s) registered on exarchos_view but NOT routed by handleView ` +
+      `View action(s) registered on remit_view but NOT routed by handleView ` +
         `(would ship DOA → UNKNOWN_ACTION): [${registeredNotRouted.join(', ')}]. ` +
         `Add a matching 'case' arm in views/composite.ts.`,
     ).toEqual([]);
@@ -95,7 +95,7 @@ describe('ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view D
     const routedNotRegistered = routed.filter((n) => !registered.includes(n));
     expect(
       routedNotRegistered,
-      `View action(s) routed by handleView but NOT registered on exarchos_view ` +
+      `View action(s) routed by handleView but NOT registered on remit_view ` +
         `(Zod validation skipped + invisible to describe): ` +
         `[${routedNotRegistered.join(', ')}]. ` +
         `Add it to TOOL_REGISTRY.viewActions in src/registry.ts.`,
@@ -105,11 +105,11 @@ describe('ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view D
   });
 });
 
-describe('ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)', () => {
+describe('RemitViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)', () => {
   let tempStateDir: string;
 
   beforeEach(() => {
-    tempStateDir = mkdtempSync(join(tmpdir(), 'exarchos-describe-coverage-'));
+    tempStateDir = mkdtempSync(join(tmpdir(), 'remit-describe-coverage-'));
   });
 
   afterEach(() => {
@@ -121,7 +121,7 @@ describe('ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residu
    * `describe` returns `UNKNOWN_ACTION` for the first unregistered name, so one missing registration fails the call.
    * The last loop is a superset check: the `describe` response must hold a key for each dispatched name.
    */
-  it('ExarchosViewDescribe_ListsEveryDispatchedAction', async () => {
+  it('RemitViewDescribe_ListsEveryDispatchedAction', async () => {
     const dispatched = collectDispatchedActionNames();
 
     expect(dispatched.length).toBeGreaterThan(0);

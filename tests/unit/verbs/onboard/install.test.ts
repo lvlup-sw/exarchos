@@ -9,7 +9,7 @@
  * `cli` surface and gives an advisory on other surfaces.
  *
  * `onboardMigrate` removes an old-name skill directory only when provenance proves that
- * Exarchos installed it.
+ * Remit installed it.
  */
 
 import { describe, it, expect, vi } from 'vitest';
@@ -278,7 +278,7 @@ describe('installStep (local skills copy)', () => {
         writerDeps: fixtureWriterDeps(fx),
         writers: [],
         runDoctorChecks,
-        seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') })),
+        seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') })),
         detectOptions: { detectRuntimes: async () => [], vcs: 'git' },
       };
 

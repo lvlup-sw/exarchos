@@ -39,7 +39,7 @@ const OK = 'node -e ""';
 
 /** The green fixture: a Node project whose static-analysis scripts each exit 0. */
 const GREEN_PROJECT: FixtureFiles = {
-  '.gitignore': 'approved-fixture-plan.md\n.exarchos.yml\n',
+  '.gitignore': 'approved-fixture-plan.md\n.remit.yml\n',
   'package.json': JSON.stringify(
     { name: 'scope-same-name-tag-fixture', version: '1.0.0', private: true, scripts: { lint: OK, typecheck: OK, 'quality-check': OK } },
     null,
@@ -73,7 +73,7 @@ function agentContext(): DispatchContext {
     eventStore,
     enableTelemetry: true,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
   };
 }
 
@@ -86,7 +86,7 @@ const CallResultSchema = z.object({
 type CallResult = z.infer<typeof CallResultSchema>;
 
 async function call(action: string, args: Record<string, unknown>): Promise<CallResult> {
-  return CallResultSchema.parse(await dispatch('exarchos_orchestrate', { action, ...args }, agentContext()));
+  return CallResultSchema.parse(await dispatch('remit_orchestrate', { action, ...args }, agentContext()));
 }
 
 /** The fields of a prepare receipt that the cases read. */

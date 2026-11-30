@@ -8,27 +8,27 @@ import { fileURLToPath } from 'node:url';
 
 /**
  * Build-time injected version. `tools/release/build-binary.ts` passes
- * `--define EXARCHOS_BUILD_VERSION="<version>"` to `bun build --compile`
+ * `--define REMIT_BUILD_VERSION="<version>"` to `bun build --compile`
  * so the compiled binary advertises the right version even though the
  * bundle has no on-disk `package.json` to walk up to. Stays `undefined`
  * for `bun run` / `node` invocations, which fall through to the runtime
  * `package.json` walk below.
  */
-declare const EXARCHOS_BUILD_VERSION: string | undefined;
+declare const REMIT_BUILD_VERSION: string | undefined;
 
 /**
  * Resolves the version of the running binary, in this order:
- *   1. The build-time `EXARCHOS_BUILD_VERSION` constant. It is the source for the compiled binary.
+ *   1. The build-time `REMIT_BUILD_VERSION` constant. It is the source for the compiled binary.
  *   2. The `version` field of the nearest `package.json` at or above this module.
  *   3. `'unknown'`.
  * `--version` and the `version` subcommand both use it, so they always agree.
  */
 export function resolvePackageVersion(): string {
   if (
-    typeof EXARCHOS_BUILD_VERSION === 'string' &&
-    EXARCHOS_BUILD_VERSION.length > 0
+    typeof REMIT_BUILD_VERSION === 'string' &&
+    REMIT_BUILD_VERSION.length > 0
   ) {
-    return EXARCHOS_BUILD_VERSION;
+    return REMIT_BUILD_VERSION;
   }
   try {
     const here = path.dirname(fileURLToPath(import.meta.url));

@@ -32,7 +32,7 @@ Add `--json` to get the full result envelope. The exit code is `0` for success, 
 4. **Workers.** A worker prompt holds no Remit call. Only the coordinator calls `remit prepare` and `remit settle`.
 5. **Retries.** A retry of the same settle request with the same `batchId` returns the recorded verdict and appends nothing. A correction takes a new `batchId`.
 
-> Additional tool guidance (Serena, GitHub MCP, Context7) comes from optional companions. Install: `npx create-exarchos`
+> Additional tool guidance (Serena, GitHub MCP, Context7) comes from optional companions. Install: `npx create-remit`
 
 ## Read the help before you guess
 

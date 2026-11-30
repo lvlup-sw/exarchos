@@ -6,15 +6,15 @@
 // two tests: the schema accepts the document, and the resolver rejects it and
 // names the broken reference.
 //
-// @oracle-sources: ../../../../src/contract/capsule/exarchos-capsule.ts, the published workflow kernel read from node_modules whose own graph rules decide every delegation case and are not reimplemented here
+// @oracle-sources: ../../../../src/contract/capsule/remit-capsule.ts, the published workflow kernel read from node_modules whose own graph rules decide every delegation case and are not reimplemented here
 
 import { describe, it, expect } from 'vitest';
 
 import {
-  ExarchosCapsuleV1Schema,
-  type ExarchosCapsuleV1,
-} from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+  RemitCapsuleV1Schema,
+  type RemitCapsuleV1,
+} from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import {
   CAPSULE_REFERENCE_VIOLATION_KINDS,
   type CapsuleReferenceViolationKind,
@@ -47,7 +47,7 @@ interface ReferenceCase {
   readonly name: string;
   readonly kind: CapsuleReferenceViolationKind;
   readonly at: string;
-  readonly document: ExarchosCapsuleV1;
+  readonly document: RemitCapsuleV1;
   readonly definition?: unknown;
 }
 
@@ -55,7 +55,7 @@ function bend(
   name: string,
   kind: CapsuleReferenceViolationKind,
   at: string,
-  mutate: (base: ExarchosCapsuleV1) => ExarchosCapsuleV1,
+  mutate: (base: RemitCapsuleV1) => RemitCapsuleV1,
   definition?: unknown,
 ): ReferenceCase {
   return { name, kind, at, document: mutate(baseValidCapsule()), definition };
@@ -63,7 +63,7 @@ function bend(
 
 const REFERENCE_CASES: readonly ReferenceCase[] = [
   bend('compiler-eight-without-semantics', 'compiler-semantics', 'provenance.compilerVersion', base => ({
-    ...base, provenance: { ...base.provenance, compilerVersion: 'exarchos-prepare-8' },
+    ...base, provenance: { ...base.provenance, compilerVersion: 'remit-prepare-8' },
   })),
   bend(
     'two tasks sharing an id',
@@ -279,7 +279,7 @@ describe('capsule reference integrity', () => {
    * If this test fails, the schema already rejects the document, and the resolver verdict proves nothing.
    */
   it.each(REFERENCE_CASES)('CapsuleReferences_IsStructurallyValid_$name', ({ document }) => {
-    const parsed = ExarchosCapsuleV1Schema.safeParse(document);
+    const parsed = RemitCapsuleV1Schema.safeParse(document);
     expect(parsed.success, JSON.stringify(parsed.error?.issues ?? [])).toBe(true);
   });
 
@@ -354,7 +354,7 @@ describe('capsule reference integrity', () => {
   /** A capsule pins its definition by digest. Without the definition, the resolver has no target for a step id. */
   it('CapsuleReferences_WithNoDefinitionSupplied_StepRefsAreNotResolved', () => {
     const base = baseValidCapsule();
-    const document: ExarchosCapsuleV1 = {
+    const document: RemitCapsuleV1 = {
       ...base,
       graph: {
         ...base.graph,
@@ -447,29 +447,29 @@ describe('capsule reference integrity', () => {
 /** Only compiler 8-vcs pins an integration ref. Each other compiler keeps its historical result and refuses the term. */
 describe('compiler 8-vcs integration term', () => {
   const integration = { ref: 'refs/heads/integration' };
-  const named = (version: string, withTerm: boolean): ExarchosCapsuleV1 => {
+  const named = (version: string, withTerm: boolean): RemitCapsuleV1 => {
     const base = baseValidCapsule();
-    return ExarchosCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: version },
+    return RemitCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: version },
       settlementContract: { ...base.settlementContract, ...(withTerm ? { integration } : {}) } });
   };
-  const places = (capsule: ExarchosCapsuleV1): string[] =>
+  const places = (capsule: RemitCapsuleV1): string[] =>
     resolveCapsuleReferences(capsule).violations.map((v) => `${v.kind}@${v.at}`).sort();
 
   /** Compiler 8-vcs without the term refuses at the term, and with the term it keeps exactly the compiler 8 result. */
   it('CompilerPolicy_EightVcsRequiresTheIntegrationRef', () => {
-    const eight = places(named('exarchos-prepare-8', false));
+    const eight = places(named('remit-prepare-8', false));
     expect(eight).toContain('compiler-semantics@provenance.compilerVersion');
-    expect(places(named('exarchos-prepare-8-vcs', true))).toEqual(eight);
-    expect(places(named('exarchos-prepare-8-vcs', false))).toEqual([...eight, 'compiler-semantics@settlementContract.integration'].sort());
-    const missing = resolveCapsuleReferences(named('exarchos-prepare-8-vcs', false)).violations
+    expect(places(named('remit-prepare-8-vcs', true))).toEqual(eight);
+    expect(places(named('remit-prepare-8-vcs', false))).toEqual([...eight, 'compiler-semantics@settlementContract.integration'].sort());
+    const missing = resolveCapsuleReferences(named('remit-prepare-8-vcs', false)).violations
       .find((v) => v.at === 'settlementContract.integration');
-    expect(missing).toMatchObject({ ref: 'exarchos-prepare-8-vcs', message: 'Compiler 8-vcs and compiler 9 require the integration ref.' });
+    expect(missing).toMatchObject({ ref: 'remit-prepare-8-vcs', message: 'Compiler 8-vcs and compiler 9 require the integration ref.' });
   });
 
   /** Compiler 8 and the historical fixture compiler keep their results, and each refuses an integration term. */
   it('CompilerPolicy_OtherCompilersRefuseTheIntegrationRef', () => {
     expect(resolveCapsuleReferences(named('capsule-compiler-0', false))).toEqual({ ok: true, violations: [] });
-    for (const version of ['capsule-compiler-0', 'exarchos-prepare-7', 'exarchos-prepare-8']) {
+    for (const version of ['capsule-compiler-0', 'remit-prepare-7', 'remit-prepare-8']) {
       const withTerm = places(named(version, true));
       expect(withTerm, version).toEqual([...places(named(version, false)), 'compiler-semantics@settlementContract.integration'].sort());
     }
@@ -480,14 +480,14 @@ describe('compiler 8-vcs integration term', () => {
    * It maps 9 and 10 to stages, and only 10 to the workflow stages. It keeps each historical name.
    */
   it('CompilerPolicy_DecoderKeepsEveryHistoricalMapping', () => {
-    expect(compilerPolicy('exarchos-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false, workflowStages: false });
-    expect(compilerPolicy('exarchos-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: false, workflowStages: false });
-    expect(compilerPolicy('exarchos-prepare-9')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: false });
-    expect(compilerPolicy('exarchos-prepare-10')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: true });
-    for (const version of ['exarchos-prepare-7', 'exarchos-prepare-11', 'exarchos-prepare-99']) {
+    expect(compilerPolicy('remit-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false, workflowStages: false });
+    expect(compilerPolicy('remit-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: false, workflowStages: false });
+    expect(compilerPolicy('remit-prepare-9')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: false });
+    expect(compilerPolicy('remit-prepare-10')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: true });
+    for (const version of ['remit-prepare-7', 'remit-prepare-11', 'remit-prepare-99']) {
       expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: true, stages: false, workflowStages: false });
     }
-    for (const version of ['capsule-compiler-0', 'exarchos-prepare-5', 'exarchos-prepare-6', 'exarchos-prepare-8-other', 'new-compiler', '']) {
+    for (const version of ['capsule-compiler-0', 'remit-prepare-5', 'remit-prepare-6', 'remit-prepare-8-other', 'new-compiler', '']) {
       expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
     }
     expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
@@ -495,8 +495,8 @@ describe('compiler 8-vcs integration term', () => {
 
   /** The schema takes an empty task list and an empty result list. Only a compiler 10 capsule with no task stage passes the reference pass with them. */
   it('CompilerPolicy_OnlyCompilerTenHasNoTask', () => {
-    const base = named('exarchos-prepare-8-vcs', true);
-    const empty = ExarchosCapsuleV1Schema.parse({ ...base, graph: { ...base.graph, tasks: [], dependencies: [], joins: [] },
+    const base = named('remit-prepare-8-vcs', true);
+    const empty = RemitCapsuleV1Schema.parse({ ...base, graph: { ...base.graph, tasks: [], dependencies: [], joins: [] },
       contracts: { ...base.contracts, taskResults: {} },
       settlementContract: { ...base.settlementContract, requiredResults: [], taskVerification: {} } });
     expect(resolveCapsuleReferences(empty).violations.map((v) => v.message))
@@ -505,9 +505,9 @@ describe('compiler 8-vcs integration term', () => {
 
   /** The term is a full local branch ref. A short name, a remote ref, a range and a revision expression are refused by the schema pattern. */
   it('CompilerPolicy_IntegrationRefIsAFullBranchRefPattern', () => {
-    const base = named('exarchos-prepare-8-vcs', true);
+    const base = named('remit-prepare-8-vcs', true);
     for (const ref of ['integration', 'refs/heads/a..b', 'refs/remotes/origin/main', 'refs/heads/-x', 'refs/heads/a@{1}']) {
-      const parsed = ExarchosCapsuleV1Schema.safeParse({ ...base, settlementContract: { ...base.settlementContract, integration: { ref } } });
+      const parsed = RemitCapsuleV1Schema.safeParse({ ...base, settlementContract: { ...base.settlementContract, integration: { ref } } });
       expect(parsed.success, ref).toBe(false);
     }
   });
@@ -519,12 +519,12 @@ describe('compiler 8-vcs integration term', () => {
  */
 describe('compiler 10 stage list', () => {
   const integration = { ref: 'refs/heads/integration' };
-  const capsuleOf = (stages: readonly Record<string, unknown>[], kind: string, taskCount: number): ExarchosCapsuleV1 => {
+  const capsuleOf = (stages: readonly Record<string, unknown>[], kind: string, taskCount: number): RemitCapsuleV1 => {
     const base = baseValidCapsule();
     const step = String(stages[0]?.stepId ?? 'implementing');
     const tasks = base.graph.tasks.slice(0, taskCount).map((task) => ({ ...task, stepId: step, stage: { kind, stepId: step } }));
     const ids = new Set(tasks.map((task) => task.taskId));
-    return ExarchosCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: 'exarchos-prepare-10' },
+    return RemitCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: 'remit-prepare-10' },
       graph: { ...base.graph, tasks, dependencies: base.graph.dependencies.filter((edge) => ids.has(edge.from) && ids.has(edge.to)),
         joins: base.graph.joins.filter((join) => join.waitsFor.every((id) => ids.has(id))), stages },
       contracts: { ...base.contracts, taskResults: Object.fromEntries(Object.entries(base.contracts.taskResults).filter(([id]) => ids.has(id))) },
@@ -532,7 +532,7 @@ describe('compiler 10 stage list', () => {
         taskVerification: Object.fromEntries(Object.entries(base.settlementContract.taskVerification ?? {}).filter(([id]) => ids.has(id))),
         ...(taskCount > 0 ? { integration } : {}) } });
   };
-  const stageFindings = (capsule: ExarchosCapsuleV1): string[] =>
+  const stageFindings = (capsule: RemitCapsuleV1): string[] =>
     resolveCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')
       || (v.at === 'graph.tasks' && v.message.startsWith('A task batch holds'))
       || v.at === 'settlementContract.integration').map((v) => v.message).sort();
@@ -574,14 +574,14 @@ describe('compiler 9 stage list', () => {
     invariantIds: [] as string[],
     resultContractRef: 'critic-result-v1',
   };
-  const staged = (version: string, stages: readonly Record<string, unknown>[] | undefined): ExarchosCapsuleV1 => {
+  const staged = (version: string, stages: readonly Record<string, unknown>[] | undefined): RemitCapsuleV1 => {
     const base = baseValidCapsule();
     const tasks = base.graph.tasks.map((task) => ({ ...task, stepId: 'delegate', stage: { kind: 'task-batch', stepId: 'delegate' } }));
-    return ExarchosCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: version },
+    return RemitCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: version },
       graph: { ...base.graph, tasks, ...(stages === undefined ? {} : { stages }) },
       settlementContract: { ...base.settlementContract, integration } });
   };
-  const stageFindings = (capsule: ExarchosCapsuleV1): string[] =>
+  const stageFindings = (capsule: RemitCapsuleV1): string[] =>
     resolveCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')).map((v) => v.message).sort();
   const full = [
     { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
@@ -591,13 +591,13 @@ describe('compiler 9 stage list', () => {
 
   /** A compiler 9 capsule with the full ordered list has no stage finding, and one with no list is refused. */
   it('Stages_CompilerNineRequiresTheOrderedList', () => {
-    expect(stageFindings(staged('exarchos-prepare-9', full))).toEqual([]);
-    expect(stageFindings(staged('exarchos-prepare-9', undefined))).toEqual(['Compiler 9 requires the stage list.']);
+    expect(stageFindings(staged('remit-prepare-9', full))).toEqual([]);
+    expect(stageFindings(staged('remit-prepare-9', undefined))).toEqual(['Compiler 9 requires the stage list.']);
   });
 
   /** Each earlier compiler refuses a stage list. */
   it('Stages_EarlierCompilersRefuseTheList', () => {
-    for (const version of ['exarchos-prepare-8', 'exarchos-prepare-8-vcs', 'capsule-compiler-0']) {
+    for (const version of ['remit-prepare-8', 'remit-prepare-8-vcs', 'capsule-compiler-0']) {
       expect(stageFindings(staged(version, full)), version).toContain('Only compiler 9 and compiler 10 list the stages.');
     }
   });
@@ -609,19 +609,19 @@ describe('compiler 9 stage list', () => {
     ['two task batches', [full[0] ?? {}, full[0] ?? {}]],
     ['boundary before critic', [full[0] ?? {}, full[2] ?? {}, full[1] ?? {}]],
   ])('Stages_%s_IsRefused', (_name, stages) => {
-    expect(stageFindings(staged('exarchos-prepare-9', stages)))
+    expect(stageFindings(staged('remit-prepare-9', stages)))
       .toContain('The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
   });
 
   /** A stage id that differs from its step id, a stage id that names a task and an unbound review invariant are each refused. */
   it('Stages_IdentityAndReviewInvariantsAreChecked', () => {
-    expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'critic' }])))
+    expect(stageFindings(staged('remit-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'critic' }])))
       .toContain('A stage id equals its step id and names no task.');
-    expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'task-compile', stepId: 'task-compile' }])))
+    expect(stageFindings(staged('remit-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'task-compile', stepId: 'task-compile' }])))
       .toContain('A stage id equals its step id and names no task.');
-    expect(stageFindings(staged('exarchos-prepare-9', [full[0] ?? {}, { ...full[1], reviewContext: { ...review, invariantIds: ['INV-404'] } }])))
+    expect(stageFindings(staged('remit-prepare-9', [full[0] ?? {}, { ...full[1], reviewContext: { ...review, invariantIds: ['INV-404'] } }])))
       .toContain('A review invariant names an invariant of the authority.');
-    expect(stageFindings(staged('exarchos-prepare-9', [{ ...full[0], stageId: 'build', stepId: 'build' }])))
+    expect(stageFindings(staged('remit-prepare-9', [{ ...full[0], stageId: 'build', stepId: 'build' }])))
       .toContain('The task stage names the stage of each task.');
   });
 });

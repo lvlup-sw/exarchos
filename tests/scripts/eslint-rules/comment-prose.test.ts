@@ -16,7 +16,7 @@ const RULE_ID = 'comments/comment-prose';
 const OFFENDER = '/** The cache should be cleared; it is stale. */';
 
 afterEach(() => {
-  delete process.env.EXARCHOS_COMMENT_BASELINE;
+  delete process.env.REMIT_COMMENT_BASELINE;
   resetCaches();
 });
 
@@ -59,7 +59,7 @@ it('ProseRule_CommentInsideAFunction_IsNotReported', () => {
 it('ProseRule_BaselinedBlock_IsNotReported', () => {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'comment-baseline-')), 'baseline.tsv');
   fs.writeFileSync(file, `src/a.ts\t${fingerprint(OFFENDER)}\t1\n`);
-  process.env.EXARCHOS_COMMENT_BASELINE = file;
+  process.env.REMIT_COMMENT_BASELINE = file;
   resetCaches();
 
   expect(lint(`export const x = 1;\n${OFFENDER}\nexport const cache = new Map();\n`)).toEqual([]);

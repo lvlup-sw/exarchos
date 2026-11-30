@@ -5,7 +5,7 @@
  * The same reader observes the tree of each claimed document head of a compiler 10 settlement.
  */
 
-import type { CapsuleScope } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope } from '../../contract/capsule/remit-capsule.js';
 import { createGitObserver } from '../../utils/git-observer.js';
 import type { DocumentClaim, DocumentObservation } from './document-stage.js';
 

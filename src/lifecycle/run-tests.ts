@@ -1,12 +1,12 @@
 /**
- * `exarchos run-tests` resolves and runs the test command of the project in the consumer's cwd.
+ * `remit run-tests` resolves and runs the test command of the project in the consumer's cwd.
  * Shipped agent definitions point their post-test PostToolUse hook at this verb, not at a command fixed at build time.
  * Thus the same hook works for every toolchain.
  *
  * Exit contract:
  *   - Command resolved: the local approved-check executor runs it, and the verb returns the exit code of the child.
  *   - No command resolved: print the remediation to stderr and exit 0.
- *   - Malformed or unreadable `.exarchos.yml`: print the error to stderr and exit 1.
+ *   - Malformed or unreadable `.remit.yml`: print the error to stderr and exit 1.
  *   - A refused run exits 77: a working directory that is not a checkout root, or a program inside the checkout. A dirty tree runs.
  *   - A run with no verdict exits 75: a time cap, an output cap, a signal, or a program that does not start.
  *
@@ -70,7 +70,7 @@ export async function handleRunTests(argv: readonly string[], deps: RunTestsDeps
   try {
     resolved = resolve(cwd);
   } catch (err) {
-    stderr(`exarchos run-tests: ${err instanceof Error ? err.message : String(err)}`);
+    stderr(`remit run-tests: ${err instanceof Error ? err.message : String(err)}`);
     return 1;
   }
 
@@ -97,10 +97,10 @@ async function runLocalTests(
   const run = await host.run(cwd, argv);
   switch (run.kind) {
     case 'refused':
-      stderr(`exarchos run-tests: the executor refused the test run: ${run.message}`);
+      stderr(`remit run-tests: the executor refused the test run: ${run.message}`);
       return REFUSED_EXIT_CODE;
     case 'unavailable':
-      stderr(`exarchos run-tests: the test run gave no result: ${run.message}`);
+      stderr(`remit run-tests: the test run gave no result: ${run.message}`);
       return UNAVAILABLE_EXIT_CODE;
     case 'exited':
       if (run.stdout.length > 0) stdout(run.stdout);

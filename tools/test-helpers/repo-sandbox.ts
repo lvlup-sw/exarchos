@@ -51,8 +51,8 @@ export interface RepoSandbox {
 
 /** Fixed settings so a developer's global git config cannot change a sandbox commit. */
 const GIT_CONFIG = [
-  '-c', 'user.name=exarchos-sandbox',
-  '-c', 'user.email=sandbox@exarchos.invalid',
+  '-c', 'user.name=remit-sandbox',
+  '-c', 'user.email=sandbox@remit.invalid',
   '-c', 'commit.gpgsign=false',
   '-c', 'core.autocrlf=false',
   '-c', 'core.hooksPath=.git/no-hooks',
@@ -81,7 +81,7 @@ function gitEnv(): NodeJS.ProcessEnv {
 
 /** Creates a sandbox, copies `copy` from the live checkout into it, then writes `files`. */
 export async function makeRepoSandbox(options: RepoSandboxOptions): Promise<RepoSandbox> {
-  const root = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), `exarchos-sandbox-${options.prefix}-`)));
+  const root = realpathSync.native(mkdtempSync(path.join(os.tmpdir(), `remit-sandbox-${options.prefix}-`)));
   let removed = false;
   const sandbox: RepoSandbox = {
     root,

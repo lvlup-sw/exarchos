@@ -4,7 +4,7 @@ description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - triage
@@ -81,7 +81,7 @@ Use `references/investigation-checklist.md`.
 
 ## Step 3: Root cause and fix design (thorough track only)
 
-Before you select a fix approach, surface a **Constraints** section anchored to the invariants that apply to the fix. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section. The hotfix track skips this step.
+Before you select a fix approach, surface a **Constraints** section anchored to the invariants that apply to the fix. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.remit/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.remit.yml: invariants.catalogs`, surface no Constraints section. The hotfix track skips this step.
 
 1. Write the RCA document with `references/rca-template.md`. Save it to `docs/rca/YYYY-MM-DD-<issue-slug>.md`.
 2. Write a short fix design (two or three paragraphs, not a full design document). Save it beside the RCA, for example `docs/rca/YYYY-MM-DD-<issue-slug>-fix.md`.

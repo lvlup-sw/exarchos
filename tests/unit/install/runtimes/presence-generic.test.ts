@@ -23,7 +23,7 @@ describe('content/harness/runtimes/generic.yaml presence', () => {
     expect(runtime.capabilities.hasSubagents).toBe(false);
     expect(runtime.capabilities.hasSlashCommands).toBe(false);
     expect(runtime.capabilities.hasSkillChaining).toBe(false);
-    expect(runtime.capabilities.mcpPrefix).toBe('mcp__exarchos__');
+    expect(runtime.capabilities.mcpPrefix).toBe('mcp__remit__');
 
     expect(runtime.capabilities.hooks?.profile).toBe('none');
     expect(runtime.capabilities.hooks?.canInjectContext).toBe(false);

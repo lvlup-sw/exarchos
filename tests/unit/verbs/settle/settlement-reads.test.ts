@@ -10,8 +10,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -52,7 +52,7 @@ const SECOND = 'task-second';
 const DIGEST = { algorithm: 'sha256', value: 'a'.repeat(64) };
 
 /** The base capsule with a second task beside `task-verify`. Both tasks are required, and both have terms. */
-function twoTaskCapsule(): ExarchosCapsuleV1 {
+function twoTaskCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -83,7 +83,7 @@ function passing(taskId: string): SettlementClaim {
 }
 
 /** The inputs of one attempt with no deviation, no decision and no blob check. */
-function inputsOf(capsule: ExarchosCapsuleV1, claims: readonly SettlementClaim[]): SettlementInputs {
+function inputsOf(capsule: RemitCapsuleV1, claims: readonly SettlementClaim[]): SettlementInputs {
   return { capsule, claims, deviations: [], decided: () => undefined, round: 0, evidenceChecks: new Map() };
 }
 
@@ -351,9 +351,9 @@ const UNCITED_RECORD = {
 };
 
 /** A compiler 10 capsule whose tasks sit in the task batch `delegate` with no dependency, then a document stage `notes`. */
-function documentCapsule(): ExarchosCapsuleV1 {
+function documentCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
-  return { ...base, provenance: { ...base.provenance, compilerVersion: 'exarchos-prepare-10' },
+  return { ...base, provenance: { ...base.provenance, compilerVersion: 'remit-prepare-10' },
     graph: { ...base.graph, dependencies: [], joins: [], stages: [
       { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
       { kind: 'document', stageId: 'notes', stepId: 'notes', fact: 'validation.docsUpdated' },
@@ -436,7 +436,7 @@ describe('judgeSettlement — the cited evidence', () => {
 
 const STREAM = 'feat-settlement-reads';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 
 /** The live handler of one leaf of the orchestrate table. */
 function liveHandler(action: string): LeafHandler {
@@ -502,7 +502,7 @@ describe('settle — the read after the segments', () => {
     const run = (batchId: string, taskId: string, handlers = ACTION_HANDLERS): Promise<ToolResult> =>
       runWithDispatchContext(correlation(), () => handleSettle({
         featureId: STREAM, capsuleVersion: 7, batchId, claims: [claim(taskId)],
-      }, stateDir, wiring(), { execute: productionExecuteDeps(handlers, 'exarchos_orchestrate') }));
+      }, stateDir, wiring(), { execute: productionExecuteDeps(handlers, 'remit_orchestrate') }));
     const completesTheSecondTask: LeafHandler = async (args, leafStateDir, leafCtx) => {
       const completed = await run('completes-second', SECOND);
       expect(completed).toMatchObject({ success: true, data: { acceptedTasks: [SECOND] } });

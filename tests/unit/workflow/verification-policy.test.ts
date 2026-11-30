@@ -100,11 +100,11 @@ describe('verification-policy', () => {
   it('VerificationPolicy_Module_ReadsNoConfig', () => {
     const here = path.dirname(fileURLToPath(import.meta.url));
     const src = fs.readFileSync(path.join(here, '../../../src/workflow/verification-policy.ts'), 'utf-8');
-    expect(src).not.toMatch(/exarchos-config/);
+    expect(src).not.toMatch(/remit-config/);
     expect(src).not.toMatch(/config\/resolve/);
     expect(src).not.toMatch(/from ['"]node:fs['"]/);
     expect(src).not.toMatch(/from ['"]fs['"]/);
-    expect(src).not.toMatch(/\.exarchos\.yml/);
+    expect(src).not.toMatch(/\.remit\.yml/);
   });
 });
 

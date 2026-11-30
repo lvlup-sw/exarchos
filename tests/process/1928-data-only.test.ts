@@ -1,4 +1,4 @@
-// @oracle-sources: the packaged exarchos binary on PATH, a PATH Git shim log, marker files and real disposable repositories
+// @oracle-sources: the packaged remit binary on PATH, a PATH Git shim log, marker files and real disposable repositories
 /**
  * Prove through the packaged binary that governed startup and callbacks are data-only.
  * Each binary run gets a scratch HOME, so no file in the real home directory can change a verdict.
@@ -67,10 +67,10 @@ async function dataOnlyFixture() {
   for (const directory of [home, stateDir, shim, markers]) await mkdir(directory, { mode: 0o700 });
   const gitLog = join(root, 'git.log');
   await writeFile(join(shim, 'git'), `#!/bin/sh\necho "$@" >> ${JSON.stringify(gitLog)}\nexit 1\n`, { mode: 0o700 });
-  const binary = await onPath('exarchos');
+  const binary = await onPath('remit');
   const shimmedPath = `${shim}${delimiter}${process.env.PATH ?? ''}`;
   const env = (extra: Record<string, string> = {}): Record<string, string> => ({
-    HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, EXARCHOS_STATE_DIR: stateDir, EXARCHOS_TELEMETRY: 'false',
+    HOME: home, USERPROFILE: home, WORKFLOW_STATE_DIR: stateDir, REMIT_STATE_DIR: stateDir, REMIT_TELEMETRY: 'false',
     PATH: shimmedPath, ...extra,
   });
   const cli = (args: string[], cwd: string, options: { stdin?: string; env?: Record<string, string> } = {}) =>
@@ -87,11 +87,11 @@ async function dataOnlyFixture() {
   return { root, home, stateDir, binary, env, cli, json, action, gitCalls, marker, async close() { await rmrfAsync(root); } };
 }
 
-/** Write an old provisioning file of the retired host under the scratch HOME. The `.exarchos` directory gets the given mode. */
-async function provision(home: string, client: unknown, exarchosMode: number): Promise<string> {
-  const directory = join(home, '.exarchos', 'verifier');
+/** Write an old provisioning file of the retired host under the scratch HOME. The `.remit` directory gets the given mode. */
+async function provision(home: string, client: unknown, remitMode: number): Promise<string> {
+  const directory = join(home, '.remit', 'verifier');
   await mkdir(directory, { recursive: true, mode: 0o700 });
-  await chmod(join(home, '.exarchos'), exarchosMode);
+  await chmod(join(home, '.remit'), remitMode);
   await chmod(directory, 0o700);
   const path = join(directory, 'client.json');
   await writeFile(path, JSON.stringify(client), { mode: 0o600 });
@@ -103,9 +103,9 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
   try {
     const checkout = join(f.root, 'checkout');
     await mkdir(checkout);
-    await writeFile(join(checkout, 'exarchos.config.js'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(f.marker('config'))}, 'ran');\n`
+    await writeFile(join(checkout, 'remit.config.js'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(f.marker('config'))}, 'ran');\n`
       + "export default { workflows: { constructor: { phases: ['a', 'b'], initialPhase: 'a', transitions: [{ from: 'a', to: 'b', event: 'go' }] } } };\n");
-    await writeFile(join(checkout, '.exarchos.yml'), `test: node test.cjs\nhooks:\n  on:\n    workflow.started:\n      - command: node hook.cjs\n`);
+    await writeFile(join(checkout, '.remit.yml'), `test: node test.cjs\nhooks:\n  on:\n    workflow.started:\n      - command: node hook.cjs\n`);
     await writeFile(join(checkout, 'hook.cjs'), markerScript(f.marker('hook')));
     await writeFile(join(checkout, 'test.cjs'), markerScript(f.marker('test')));
     await withSeedStore(f.stateDir, async (store) => {
@@ -115,7 +115,7 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const described = await f.json(['describe', '--feature-id', 'data-only'], checkout);
     expect(described.envelope, described.stderr).toMatchObject({ success: true });
     expect(described.stderr.split('executable-configuration-retired').length - 1).toBe(1);
-    expect(described.stderr).toContain('.exarchos/workflows/');
+    expect(described.stderr).toContain('.remit/workflows/');
     expect(data(described.envelope)).toMatchObject({ state: { workflowType: 'feature' } });
     expect(JSON.stringify(data(described.envelope))).toContain('workflow.started');
     const status = await f.json(['vw', 'inspect', '--feature-id', 'data-only'], checkout);
@@ -162,7 +162,7 @@ it.runIf(process.platform === 'linux')('DataOnly_OldTerminalWorkflow_ReadsWithNo
     expect(data(mcpDescribed)).toMatchObject({ state: { phase: 'cancelled' } });
 
     expect((await f.gitCalls()).slice(before)).toEqual([]);
-    expect(await exists(join(f.home, '.exarchos', 'verifier'))).toBe(false);
+    expect(await exists(join(f.home, '.remit', 'verifier'))).toBe(false);
   } finally { await f.close(); await rmrfAsync(repo.root); }
 }, 240000);
 
@@ -176,7 +176,7 @@ it.runIf(process.platform === 'linux')('DataOnly_MalformedOldProvisioningFile_Ru
   try {
     const checkout = join(f.root, 'checkout');
     await mkdir(checkout);
-    await writeFile(join(checkout, '.exarchos.yml'), 'test: node test.cjs\n');
+    await writeFile(join(checkout, '.remit.yml'), 'test: node test.cjs\n');
     await writeFile(join(checkout, 'test.cjs'), markerScript(f.marker('test')));
     const refusedOutsideACheckout = async () => {
       const run = await f.cli(['run-tests'], checkout);
@@ -184,12 +184,12 @@ it.runIf(process.platform === 'linux')('DataOnly_MalformedOldProvisioningFile_Ru
       expect(run.stderr).toContain('not a registered branch checkout');
       expect(run.stderr).not.toContain('provisioning');
     };
-    await writeFile(join(f.home, '.exarchos'), 'not a directory\n');
+    await writeFile(join(f.home, '.remit'), 'not a directory\n');
     await refusedOutsideACheckout();
-    await rm(join(f.home, '.exarchos'));
+    await rm(join(f.home, '.remit'));
     await provision(f.home, { version: 1 }, 0o775);
     await refusedOutsideACheckout();
-    await chmod(join(f.home, '.exarchos'), 0o700);
+    await chmod(join(f.home, '.remit'), 0o700);
     await refusedOutsideACheckout();
 
     const adequacy = await f.json(['orchestrate', 'check_test_adequacy', '--feature-id', 'unbound', '--task-id', 'task-1',
@@ -213,7 +213,7 @@ it.runIf(process.platform === 'linux')('DataOnly_WellFormedOldProvisioningFile_R
   const f = await dataOnlyFixture();
   const marker = join(f.root, 'markers', 'local-test');
   const repo = await scopedRepository({ integrationBranch: 'integration', files: {
-    '.exarchos.yml': 'test: node test.cjs\n',
+    '.remit.yml': 'test: node test.cjs\n',
     'test.cjs': `require('node:fs').appendFileSync(${JSON.stringify(marker)}, 'ran\\n');\nprocess.stdout.write('tests ok\\n'); process.exit(3);\n`,
   } });
   try {
@@ -250,7 +250,7 @@ it.runIf(process.platform === 'linux')('DataOnly_FormerExecutableConfigurationTy
   await withRaceRepository(async fixture => {
     const checkout = fixture.repository.checkout;
     const marker = join(fixture.controls, 'config-evaluated');
-    await writeFile(join(checkout, 'exarchos.config.js'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'ran');\n`
+    await writeFile(join(checkout, 'remit.config.js'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'ran');\n`
       + "export default { workflows: { constructor: { phases: ['a', 'b'], initialPhase: 'a', transitions: [{ from: 'a', to: 'b', event: 'go' }] } } };\n");
     const request = await prepareRequest(fixture, { workflowType: 'constructor', stream: 'former-config' });
     const refused = await fixture.cli(request.cli, {}, checkout);
@@ -258,7 +258,7 @@ it.runIf(process.platform === 'linux')('DataOnly_FormerExecutableConfigurationTy
     expect(refused.envelope).toMatchObject({ success: false, error: { code: 'WORKFLOW_TYPE_UNSUPPORTED' } });
     const message = JSON.stringify(refused.envelope);
     expect(message).toContain('finding: no-definition');
-    expect(message).toContain('.exarchos/workflows');
+    expect(message).toContain('.remit/workflows');
     expect(refused.stderr.split('executable-configuration-retired').length - 1).toBe(1);
     expect(await exists(marker)).toBe(false);
   });
@@ -294,7 +294,7 @@ it.runIf(process.platform === 'linux')('DataOnly_Startup_StartsNoGitWithAnOldPro
     const tokenPath = join(control, 'token');
     await writeFile(tokenPath, 'disposable-data-only-startup-token', { mode: 0o600 });
     const publicKey = generateKeyPairSync('ed25519').publicKey.export({ format: 'pem', type: 'spki' }).toString();
-    await rmrfAsync(join(f.home, '.exarchos'));
+    await rmrfAsync(join(f.home, '.remit'));
     await provision(f.home, { version: 1, socketPath: join(control, 's'), tokenPath, publicKey, gitPath: clientGit, resourceId: 'unused', profileId: 'unused' }, 0o700);
     await startups('usable');
     const described = await f.json(['describe', '--feature-id', 'startup-usable'], repo.checkout);

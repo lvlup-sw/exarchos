@@ -1,21 +1,21 @@
 import { parse as parseYaml } from 'yaml';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
-import { projectConfigNames, LEGACY_CONFIG_NAMES, REMIT_CONFIG_NAMES } from './project-names.js';
-import { walkToRepoRoot } from './load-exarchos-config.js';
-import { ProjectConfigSchema, FullExarchosConfigSchema, type ProjectConfig } from './yaml-schema.js';
+import { projectConfigNames, REMIT_CONFIG_NAMES } from './project-names.js';
+import { walkToRepoRoot } from './load-remit-config.js';
+import { ProjectConfigSchema, FullRemitConfigSchema, type ProjectConfig } from './yaml-schema.js';
 import { logger } from '../logger.js';
 
 const configLogger = logger.child({ subsystem: 'config' });
 
 /** Project config names in load and digest order. */
-export const PROJECT_CONFIG_FILENAMES: readonly string[] = [...REMIT_CONFIG_NAMES, ...LEGACY_CONFIG_NAMES];
+export const PROJECT_CONFIG_FILENAMES: readonly string[] = REMIT_CONFIG_NAMES;
 
 /** Top-level sections that the fallback parser validates one at a time. */
 const SECTION_KEYS = ['agents', 'artifacts', 'review', 'workflow', 'tools', 'hooks', 'plugins'] as const;
 
 /**
- * Loads and validates `.exarchos.yml` (or `.exarchos.yaml`) from the project root.
+ * Loads and validates `.remit.yml` (or `.remit.yaml`) from the project root.
  * It returns an empty config if no file is found, or if the file cannot be read or parsed.
  */
 export function loadProjectConfig(projectRoot: string): ProjectConfig {
@@ -25,7 +25,7 @@ export function loadProjectConfig(projectRoot: string): ProjectConfig {
       try {
         return parseProjectConfig(readFileSync(configPath, 'utf-8'), configPath);
       } catch (err) {
-        configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to read .exarchos.yml');
+        configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to read .remit.yml');
         return {};
       }
     }
@@ -42,16 +42,16 @@ export function parseProjectConfig(raw: string, configPath: string): ProjectConf
   try {
     parsed = parseYaml(raw);
   } catch (err) {
-    configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to parse YAML in .exarchos.yml — using defaults');
+    configLogger.warn({ error: err instanceof Error ? err.message : String(err), path: configPath }, 'Failed to parse YAML in .remit.yml — using defaults');
     return {};
   }
 
   if (parsed === null || parsed === undefined) return {};
 
-  const result = FullExarchosConfigSchema.safeParse(parsed);
+  const result = FullRemitConfigSchema.safeParse(parsed);
   if (result.success) return projectSliceOf(result.data);
 
-  configLogger.warn({ issues: result.error.issues }, '.exarchos.yml validation errors');
+  configLogger.warn({ issues: result.error.issues }, '.remit.yml validation errors');
   return parseSections(parsed);
 }
 
@@ -89,16 +89,16 @@ function parseSections(parsed: unknown): ProjectConfig {
 /**
  * Discovers the project root directory using the following precedence:
  *
- * 1. `EXARCHOS_PROJECT_ROOT` environment variable
- * 2. Walk up from `cwd` looking for `.exarchos.yml` / `.exarchos.yaml`
+ * 1. `REMIT_PROJECT_ROOT` environment variable
+ * 2. Walk up from `cwd` looking for `.remit.yml` / `.remit.yaml`
  * 3. Git repository root, found by a walk up to a `.git` entry that starts no process
  * 4. Fall back to the provided `cwd` (or `process.cwd()`)
  */
 export function discoverProjectRoot(cwd?: string): string {
   const startDir = cwd ?? process.cwd();
 
-  if (process.env.EXARCHOS_PROJECT_ROOT) {
-    return process.env.EXARCHOS_PROJECT_ROOT;
+  if (process.env.REMIT_PROJECT_ROOT) {
+    return process.env.REMIT_PROJECT_ROOT;
   }
 
   let dir = startDir;

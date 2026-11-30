@@ -1,6 +1,6 @@
 /**
  * Resolves the test, typecheck and install commands of a repository, one field at a time.
- * The layer order, highest first: override > `.exarchos.yml` direct > user `toolchains:` > task runner > built-in registry > unresolved.
+ * The layer order, highest first: override > `.remit.yml` direct > user `toolchains:` > task runner > built-in registry > unresolved.
  * Toolchain identity and markers come from `./toolchains.ts`. The task-runner layer comes from `./task-runners.ts`.
  * The result is a {@link ResolvedRuntime} with the commands and the highest layer that supplied one.
  *
@@ -14,7 +14,7 @@ import { toPosix } from '../utils/paths.js';
 /** A `path.join` with POSIX separators. Marker paths are compared with config keys, so the separator must be the same on Windows. */
 const pjoin = (...segments: string[]): string => toPosix(path.join(...segments));
 import { logger } from '../logger.js';
-import { loadExarchosConfig, type LoadResult } from './load-exarchos-config.js';
+import { loadRemitConfig, type LoadResult } from './load-remit-config.js';
 import {
   detectToolchain,
   testFailureExitCodesFor,
@@ -29,7 +29,7 @@ import { LOCKS, INSTALL_METADATA } from './vendor/package-manager-detector/lockf
 const resolverLogger = logger.child({ subsystem: 'test-runtime-resolver' });
 
 /**
- * The layer that supplied a command. `config` is `.exarchos.yml` direct, and `toolchain-config` is a user `toolchains:` entry.
+ * The layer that supplied a command. `config` is `.remit.yml` direct, and `toolchain-config` is a user `toolchains:` entry.
  * `task-runner` is a committed Taskfile, justfile, mise or Makefile target. `detection` is the built-in registry.
  */
 export type ResolutionSource =
@@ -67,7 +67,7 @@ export interface ResolveOptions {
     lint?: string;
     contract?: { codegen?: string; diff?: string };
   };
-  /** A config loader for tests. The default is `loadExarchosConfig`. */
+  /** A config loader for tests. The default is `loadRemitConfig`. */
   loadConfig?: (worktreePath: string) => LoadResult | null;
 
   /**
@@ -88,15 +88,15 @@ export interface ResolveOptions {
 
 /**
  * The allowlist for command overrides. It rejects shell metacharacters and control whitespace, and allows a plain space between tokens.
- * It is equal to `SAFE_COMMAND_REGEX` in `exarchos-config-schema.ts`.
+ * It is equal to `SAFE_COMMAND_REGEX` in `remit-config-schema.ts`.
  */
 const SAFE_COMMAND_PATTERN = /^[a-zA-Z0-9_\- :.=\/+,@"'\\]+$/;
 
-/** The fix text when no project marker is found. It gives a minimal `.exarchos.yml` example and points to the verification-toolchain check of `exarchos doctor`. */
+/** The fix text when no project marker is found. It gives a minimal `.remit.yml` example and points to the verification-toolchain check of `remit doctor`. */
 const UNRESOLVED_REMEDIATION =
-  'No project markers detected. Add a .exarchos.yml at the repo root, ' +
+  'No project markers detected. Add a .remit.yml at the repo root, ' +
   'for example: `test: pytest`, `typecheck: pyright`, `install: pip install -e .`. ' +
-  'Run `exarchos doctor` to check the verification toolchain, ' +
+  'Run `remit doctor` to check the verification toolchain, ' +
   'or pass an override (test/typecheck/install) to this resolver.';
 
 function assertSafe(label: string, value: string): void {
@@ -337,7 +337,7 @@ function detect(repoRoot: string): DetectionResult {
         install: null,
         detected: true,
         unresolvedReason:
-          'Malformed package.json: failed to parse JSON. Fix the syntax error or add a .exarchos.yml with explicit test/typecheck/install commands.',
+          'Malformed package.json: failed to parse JSON. Fix the syntax error or add a .remit.yml with explicit test/typecheck/install commands.',
       };
     }
     if (pm === 'bun') {
@@ -358,7 +358,7 @@ function detect(repoRoot: string): DetectionResult {
         detected: true,
         unresolvedReason:
           `package.json is missing a "${profile.testScript}" script. Add a "${profile.testScript}" entry under scripts ` +
-          `(e.g., "${profile.testScript}": "vitest run") or define test/typecheck commands in .exarchos.yml.`,
+          `(e.g., "${profile.testScript}": "vitest run") or define test/typecheck commands in .remit.yml.`,
       };
     }
     return {
@@ -415,7 +415,7 @@ export function resolveTestRuntime(repoRoot: string, options?: ResolveOptions): 
 
   const det = detect(repoRoot);
 
-  const loadConfig = options?.loadConfig ?? loadExarchosConfig;
+  const loadConfig = options?.loadConfig ?? loadRemitConfig;
   const configResult = loadConfig(repoRoot);
   const config = configResult?.config;
 
@@ -488,7 +488,7 @@ export function resolveTestRuntime(repoRoot: string, options?: ResolveOptions): 
 
   const fieldUnresolvedRemediation = (field: 'typecheck' | 'install'): string =>
     `No ${field} command available for this project from detection. ` +
-    `Add a "${field}" entry to .exarchos.yml or pass an override.`;
+    `Add a "${field}" entry to .remit.yml or pass an override.`;
 
   const layerToSource = (layer: Layer | null): ResolutionSource =>
     layer === null ? 'unresolved' : layer;
@@ -617,7 +617,7 @@ export function resolveRunnableCommand(
       kind: 'unresolved',
       reason:
         runtime.remediation ??
-        `No ${field} command resolved for ${repoRoot}. Add a "${field}" entry to .exarchos.yml.`,
+        `No ${field} command resolved for ${repoRoot}. Add a "${field}" entry to .remit.yml.`,
     };
   }
   let parts: { cmd: string; args: readonly string[] };
@@ -674,7 +674,7 @@ export function resolveVerificationRuntime(
 
   const base = resolveTestRuntime(repoRoot, options);
 
-  const loadConfig = options?.loadConfig ?? loadExarchosConfig;
+  const loadConfig = options?.loadConfig ?? loadRemitConfig;
   const configResult = loadConfig(repoRoot);
   const config = configResult?.config;
 

@@ -207,7 +207,7 @@ function universalOf(validTargets: Record<string, unknown>, at: string): Record<
 
 /**
  * Returns the definition of each built-in workflow type of the golden, in golden order.
- * Each definition is the kernel part with one more key, `exarchos`.
+ * Each definition is the kernel part with one more key, `remit`.
  * @throws When the golden text does not have the shape that the renderer of the golden writes.
  */
 export function definitionsFromGolden(goldenText: string): Readonly<Record<string, Record<string, unknown>>> {
@@ -223,7 +223,7 @@ export function definitionsFromGolden(goldenText: string): Readonly<Record<strin
     );
     definitions[type] = {
       ...kernelPart(kernel, `${at}.kernel`),
-      exarchos: {
+      remit: {
         extensionVersion: '1',
         groups: groupsOf(states, `${at}.machine.states`),
         edges: edgesOf(

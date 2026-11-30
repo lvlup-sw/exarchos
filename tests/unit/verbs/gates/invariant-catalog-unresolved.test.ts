@@ -16,7 +16,7 @@ import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { z } from 'zod';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { scopedValidCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { scopedValidCapsule, baseValidDefinition } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { WorkflowPreparedData } from '../../../../src/events/schemas.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
@@ -81,7 +81,7 @@ function auditCatalog(id: string): string {
 
 /** Writes a config that registers one relative user catalog, and the catalog with one audit-mode entry of the given id. */
 async function registerCatalog(dir: string, file: string, id: string): Promise<void> {
-  await writeFile(path.join(dir, '.exarchos.yml'), `invariants:\n  catalogs:\n    - ${file}\n`);
+  await writeFile(path.join(dir, '.remit.yml'), `invariants:\n  catalogs:\n    - ${file}\n`);
   await writeFile(path.join(dir, file), auditCatalog(id));
 }
 
@@ -146,7 +146,7 @@ async function prepareOutOfCustody(featureId: string): Promise<void> {
       definitionVersion: 'definition-1',
       designVersion: 'design-v1',
       capsuleDigest: 'd'.repeat(64),
-      compilerVersion: 'exarchos-prepare-5',
+      compilerVersion: 'remit-prepare-5',
       taskCount: 1,
       requestDigest: `request:${featureId}`,
       bundleRefs: [
@@ -163,7 +163,7 @@ describe('check_invariant_conformance does not approve a source that does not lo
    */
   it('InvariantConformance_AnUnresolvedRegisteredCatalog_IsNotApproved', async () => {
     const root = await tempDir('inv-unresolved-catalog-');
-    await writeFile(path.join(root, '.exarchos.yml'), 'invariants:\n  catalogs:\n    - team-missing.md\n');
+    await writeFile(path.join(root, '.remit.yml'), 'invariants:\n  catalogs:\n    - team-missing.md\n');
 
     const view = viewOf(await conformance('feat-inv-unresolved', root));
     const finding = view.findings.find((f) => f.source === 'effective-catalog' && f.message.includes('team-missing.md'));
@@ -175,10 +175,10 @@ describe('check_invariant_conformance does not approve a source that does not lo
   /** The config of `repoRoot` holds a key that no schema knows, so it does not load. The finding is HIGH, and the verdict is not APPROVED. */
   it('InvariantConformance_AConfigThatDoesNotLoad_IsNotApproved', async () => {
     const root = await tempDir('inv-unresolved-config-');
-    await writeFile(path.join(root, '.exarchos.yml'), 'notARealKey: 1\n');
+    await writeFile(path.join(root, '.remit.yml'), 'notARealKey: 1\n');
 
     const view = viewOf(await conformance('feat-inv-config', root));
-    const finding = view.findings.find((f) => f.source === 'exarchos-config-load');
+    const finding = view.findings.find((f) => f.source === 'remit-config-load');
     expect(finding?.severity).toBe('HIGH');
     expect(finding?.message).toContain('notARealKey');
     expect(view.verdict).not.toBe('APPROVED');

@@ -521,7 +521,7 @@ export const ErrorCode = {
 
 /**
  * The keys that `applyDotPath` rejects with `ErrorCode.RESERVED_FIELD`, and the alternate write path for each.
- * `exarchos_workflow.describe` and the `data` block of a `RESERVED_FIELD` error show it to the caller.
+ * `remit_workflow.describe` and the `data` block of a `RESERVED_FIELD` error show it to the caller.
  * `isReservedField` takes its top-level set from `topLevelImmutable`, so the descriptor and the guard cannot drift.
  * `resolveAlternateWritePath` in `state-mutation.ts` matches the `alternateWritePaths` keys. All underscore paths share the `^_.*` key.
  */
@@ -544,8 +544,8 @@ export const RESERVED_FIELDS_DESCRIPTOR = {
     '_compensationCheckpoint',
   ],
   alternateWritePaths: {
-    phase: 'A settlement or the prepare bootstrap moves the phase. Submit the claims with `exarchos settle`, or run `exarchos prepare`.',
-    workflowType: 'Immutable after the start. Run `exarchos prepare` with a new typed plan if a different type is needed.',
+    phase: 'A settlement or the prepare bootstrap moves the phase. Submit the claims with `remit settle`, or run `remit prepare`.',
+    workflowType: 'Immutable after the start. Run `remit prepare` with a new typed plan if a different type is needed.',
     featureId: 'Immutable identity field. The featureId is fixed at the start.',
     createdAt: 'Immutable timestamp. The prepare bootstrap sets it.',
     version: 'Schema version. Bumped only by the migration pipeline.',

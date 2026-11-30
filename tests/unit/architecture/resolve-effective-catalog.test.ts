@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { resolveEffectiveCatalog } from '../../../src/architecture/resolve-effective-catalog.js';
-import type { ExarchosConfig } from '../../../src/config/exarchos-config-schema.js';
+import type { RemitConfig } from '../../../src/config/remit-config-schema.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 /**
@@ -11,12 +11,12 @@ import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
  * Each test that uses it puts it last in its `catalogs:` list.
  */
 const DEV_REGISTRATION = {
-  path: '.exarchos/invariants.md',
+  path: '.remit/invariants.md',
   tier: 'dev' as const,
 };
 
 /**
- * Builds an isolated repo fixture with a dev catalog at `.exarchos/invariants.md` and a user catalog.
+ * Builds an isolated repo fixture with a dev catalog at `.remit/invariants.md` and a user catalog.
  * The user catalog holds two entries with ids outside the reserved namespaces. The caller must run `cleanup`.
  */
 function makeRepoFixture(): {
@@ -25,7 +25,7 @@ function makeRepoFixture(): {
   cleanup: () => void;
 } {
   const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'resolve-cat-'));
-  const devCatalogDir = path.join(repoRoot, '.exarchos');
+  const devCatalogDir = path.join(repoRoot, '.remit');
   fs.mkdirSync(devCatalogDir, { recursive: true });
 
   const devCatalog = [
@@ -95,7 +95,7 @@ describe('resolveEffectiveCatalog', () => {
 
   /** `team-no-console` is a user-layer entry with no floor, so the disable override removes it. */
   it('ResolveEffectiveCatalog_DevSdlcUser_ReturnsMergedProjectedPayload', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: [fixture.userCatalogPath, DEV_REGISTRATION],
         overrides: {
@@ -146,7 +146,7 @@ describe('resolveEffectiveCatalog', () => {
       'utf8',
     );
 
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: ['invariants.user.yml', DEV_REGISTRATION],
       },
@@ -198,7 +198,7 @@ describe('resolveEffectiveCatalog', () => {
       'utf8',
     );
 
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: ['reserved.user.md', DEV_REGISTRATION],
       },
@@ -223,7 +223,7 @@ describe('resolveEffectiveCatalog', () => {
 
   /** A configured catalog path that does not exist is usually a typo, so it must give a warning. */
   it('ResolveEffectiveCatalog_MissingUserCatalogPath_WarnsNotSilent', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: ['does/not/exist.md', DEV_REGISTRATION],
       },
@@ -249,7 +249,7 @@ describe('resolveEffectiveCatalog', () => {
    * The dev layer degrades to empty with a warning, and the user layer still resolves.
    */
   it('ResolveEffectiveCatalog_MalformedDevCatalog_DegradesWithWarning', () => {
-    const devCatalogDir = path.join(fixture.repoRoot, '.exarchos');
+    const devCatalogDir = path.join(fixture.repoRoot, '.remit');
     fs.writeFileSync(
       path.join(devCatalogDir, 'invariants.md'),
       [
@@ -277,7 +277,7 @@ describe('resolveEffectiveCatalog', () => {
       'utf8',
     );
 
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: [fixture.userCatalogPath, DEV_REGISTRATION],
       },
@@ -300,7 +300,7 @@ describe('resolveEffectiveCatalog', () => {
 
   /** With no dev registration the dev layer is empty. The shipped SDLC baseline still resolves, tagged `sdlc`. */
   it('ResolveEffectiveCatalog_DevCatalogDisabled_StillReturnsSdlcEntries', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: { devCatalog: 'disabled' },
     };
     const { entries } = resolveEffectiveCatalog({
@@ -353,9 +353,9 @@ describe('resolveEffectiveCatalog', () => {
   });
 
   it('resolveEffectiveCatalog_DevViaRegistration_LoadsDevLayer', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
-        catalogs: [{ path: '.exarchos/invariants.md', tier: 'dev' }],
+        catalogs: [{ path: '.remit/invariants.md', tier: 'dev' }],
       },
     };
 
@@ -371,7 +371,7 @@ describe('resolveEffectiveCatalog', () => {
 
   /** A registered dev source with no file gives a warning and does not throw. The SDLC layer still resolves. */
   it('resolveEffectiveCatalog_MissingDevSource_DegradesWithWarning', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       invariants: {
         catalogs: [{ path: 'docs/architecture/does-not-exist.md', tier: 'dev' }],
       },
@@ -417,7 +417,7 @@ describe('resolveEffectiveCatalog', () => {
    * The config schema converts the key into a registration, and the last assertion does not use the schema.
    */
   it('RepoConfig_ExplicitDevRegistration_ResolvesRealCatalog', () => {
-    const devLayer = (config: ExarchosConfig): { ids: string[] } => {
+    const devLayer = (config: RemitConfig): { ids: string[] } => {
       const { entries } = resolveEffectiveCatalog({
         config,
         phase: 'ideate',
@@ -431,7 +431,7 @@ describe('resolveEffectiveCatalog', () => {
 
     const explicit = devLayer({
       invariants: {
-        catalogs: [{ path: '.exarchos/invariants.md', tier: 'dev' }],
+        catalogs: [{ path: '.remit/invariants.md', tier: 'dev' }],
       },
     });
 
@@ -452,7 +452,7 @@ describe('resolveEffectiveCatalog', () => {
     const asUser = resolveEffectiveCatalog({
       config: {
         invariants: {
-          catalogs: [{ path: '.exarchos/invariants.md', tier: 'user' }],
+          catalogs: [{ path: '.remit/invariants.md', tier: 'user' }],
         },
       },
       phase: 'ideate',

@@ -85,7 +85,7 @@ const CARRIED: readonly CarriedRecovery[] = [
   },
   {
     id: 'completion-rerun',
-    notes: 'Recovery: run `exarchos_orchestrate check_static_analysis`',
+    notes: 'Recovery: run `remit_orchestrate check_static_analysis`',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/tasks/tools.test.ts',
@@ -118,7 +118,7 @@ const CARRIED: readonly CarriedRecovery[] = [
   },
   {
     id: 'boundary-project-config',
-    notes: 'Recovery: correct `.exarchos.yml` or the cause of the read error',
+    notes: 'Recovery: correct `.remit.yml` or the cause of the read error',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/verbs/gates/static-analysis.test.ts',
@@ -335,7 +335,7 @@ const CARRIED: readonly CarriedRecovery[] = [
       kind: 'produced',
       test: 'tests/unit/verbs/gates/disabled-gate.test.ts',
       testCase: 'TaskComplete_AfterADisabledStaticAnalysis_IsRefusedWithTheConfigRecovery',
-      phrases: ['Enable check_static_analysis in the .exarchos.yml of the checkout'],
+      phrases: ['Enable check_static_analysis in the .remit.yml of the checkout'],
     },
   },
   {
@@ -418,7 +418,7 @@ const REGISTERED: readonly RegisteredRecovery[] = [
     notes: 'Recovery: when a fix on a new branch halts at the completion leaf',
     owner: 'the registry cut of #2218, which makes check_static_analysis an internal step of settle',
     reason:
-      'the delivery skills name no Exarchos call except prepare and settle, so no shipped skill names the check_static_analysis call. ' +
+      'the delivery skills name no Remit call except prepare and settle, so no shipped skill names the check_static_analysis call. ' +
       'The fix-mode reference carries the git recovery instead: move the fix commits onto the earlier branch of the task',
   },
   {

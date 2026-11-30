@@ -1,7 +1,7 @@
 /**
  * The five built-in workflow definitions, loaded from their checked-in files.
  *
- * Each file is one kernel definition with one more top-level key, `exarchos`. At module load, the
+ * Each file is one kernel definition with one more top-level key, `remit`. At module load, the
  * loader runs the one check path of `extension.ts` on each file, with the built-in rules as its own
  * rules. A finding stops the load with one error that names the type, the rule and the path of each
  * finding. So a build with a bad file does not start.
@@ -21,7 +21,7 @@ import { KIND_OBLIGATIONS, type PhaseKind } from '../phase-kind.js';
 import {
   checkDefinitionDocument,
   type DefinitionFinding,
-  type ExarchosDefinition,
+  type RemitDefinition,
 } from './extension.js';
 import debug from './debug.workflow.json' with { type: 'json' };
 import discovery from './discovery.workflow.json' with { type: 'json' };
@@ -42,13 +42,13 @@ export const BUILT_IN_WORKFLOW_TYPES: readonly BuiltInWorkflowType[] = Object.fr
 ]);
 
 /** A loaded built-in definition: the parsed kernel with its parsed extension. The loader deep-freezes it. */
-export type BuiltInDefinition = ExarchosDefinition;
+export type BuiltInDefinition = RemitDefinition;
 
 /** The key of the extension in a definition document. */
-const EXTENSION_KEY = 'exarchos';
+const EXTENSION_KEY = 'remit';
 
 /** The exact key set of a built-in step. */
-const STEP_KEYS: readonly string[] = ['kind', 'stepId', 'stepName', 'isTerminal', 'runtime', 'stepType'];
+const STEP_KEYS: readonly string[] = ['kind', 'stepId', 'stepName', 'isTerminal', 'stepType'];
 
 /** The exact key set of a built-in transition. */
 const TRANSITION_KEYS: readonly string[] = ['transitionId', 'fromStepId', 'toStepId', 'isDefault'];
@@ -128,7 +128,7 @@ function exactKeyFindings(
 
 /**
  * The `<prefix>-step-keys` and `<prefix>-step-type` rules. Each step has the exact key set, is a
- * `skill` step of the `exarchos` runtime, and has its id as its name. Its `stepType` is a phase kind
+ * local `skill` step, and has its id as its name. Its `stepType` is a phase kind
  * or `final`, and only a `final` step is terminal. A value check runs only when the step holds the key,
  * so an absent key gives one finding.
  */
@@ -143,9 +143,6 @@ function stepFindings(steps: readonly unknown[], prefix: string): DefinitionFind
     if (!isRecord(step)) return;
     const has = (key: string): boolean => Object.hasOwn(step, key);
     if (has('kind') && step.kind !== 'skill') keyFindings.push({ rule: keyRule, path: [...at, 'kind'] });
-    if (has('runtime') && step.runtime !== 'exarchos') {
-      keyFindings.push({ rule: keyRule, path: [...at, 'runtime'] });
-    }
     if (has('stepName') && has('stepId') && step.stepName !== step.stepId) {
       keyFindings.push({ rule: keyRule, path: [...at, 'stepName'] });
     }
@@ -282,7 +279,7 @@ export function validateBuiltInDefinition(type: BuiltInWorkflowType, raw: unknow
   const extensionValue = document[EXTENSION_KEY];
   const extension = isRecord(extensionValue) ? extensionValue : {};
   return [
-    ...(document.name === `exarchos.${type}` ? [] : [{ rule: 'built-in-name', path: ['name'] }]),
+    ...(document.name === `remit.${type}` ? [] : [{ rule: 'built-in-name', path: ['name'] }]),
     ...shapeFindings(raw, BUILT_IN_PREFIX),
     ...(sameJson(document.authority, builtInWorkflowAuthority())
       ? []
@@ -352,8 +349,8 @@ export function builtInWorkflowStepIds(): ReadonlySet<string> {
   return new Set(BUILT_IN_WORKFLOW_TYPES.flatMap((type) => builtInDefinition(type).steps.map((step) => step.stepId)));
 }
 
-/** Returns a deep copy of a definition without its `exarchos` key: the kernel part only. */
-export function kernelOf(definition: ExarchosDefinition): WorkflowDefinitionV1 {
-  const { exarchos: _extension, ...kernel } = definition;
+/** Returns a deep copy of a definition without its `remit` key: the kernel part only. */
+export function kernelOf(definition: RemitDefinition): WorkflowDefinitionV1 {
+  const { remit: _extension, ...kernel } = definition;
   return structuredClone(kernel);
 }

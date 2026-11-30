@@ -41,18 +41,18 @@ const DEFAULT_THRASHING_WINDOW_SIZE = 100;
  */
 export const isInternalSentinelStream = (id: string): boolean => id.startsWith('__');
 
-/** Read EXARCHOS_MAX_CACHE_ENTRIES from env, falling back to default on invalid/missing. */
+/** Read REMIT_MAX_CACHE_ENTRIES from env, falling back to default on invalid/missing. */
 function parseEnvMaxCacheEntries(): number {
-  const raw = process.env.EXARCHOS_MAX_CACHE_ENTRIES;
+  const raw = process.env.REMIT_MAX_CACHE_ENTRIES;
   if (raw === undefined) return DEFAULT_MAX_CACHE_ENTRIES;
   const parsed = parseInt(raw, 10);
   if (isNaN(parsed) || parsed <= 0) return DEFAULT_MAX_CACHE_ENTRIES;
   return parsed;
 }
 
-/** Read EXARCHOS_SNAPSHOT_INTERVAL from env, falling back to default on invalid/missing. */
+/** Read REMIT_SNAPSHOT_INTERVAL from env, falling back to default on invalid/missing. */
 function parseEnvSnapshotInterval(): number {
-  const raw = process.env.EXARCHOS_SNAPSHOT_INTERVAL;
+  const raw = process.env.REMIT_SNAPSHOT_INTERVAL;
   if (raw === undefined) return DEFAULT_SNAPSHOT_INTERVAL;
   const parsed = parseInt(raw, 10);
   if (isNaN(parsed) || parsed <= 0) return DEFAULT_SNAPSHOT_INTERVAL;
@@ -164,7 +164,7 @@ export class ViewMaterializer {
       if (this.recentMisses / this.recentTotal > 0.5) {
         viewLogger.warn(
           { missRate: (this.recentMisses / this.recentTotal).toFixed(2), cacheSize: this.states.size, maxCacheEntries: this.maxCacheEntries },
-          'View cache thrashing detected — miss rate exceeds 50% over last window. Consider increasing EXARCHOS_MAX_CACHE_ENTRIES',
+          'View cache thrashing detected — miss rate exceeds 50% over last window. Consider increasing REMIT_MAX_CACHE_ENTRIES',
         );
       }
       this.recentMisses = 0;

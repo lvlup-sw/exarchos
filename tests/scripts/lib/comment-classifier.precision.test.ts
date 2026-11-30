@@ -6,7 +6,7 @@ import { classifyText } from '../../../tools/audit/lib/comment-classifier.mjs';
 import { steFindings } from '../../../tools/audit/lib/comment-ste.mjs';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
-const policy = loadPolicy(path.join(REPO_ROOT, '.exarchos/comment-policy.json'));
+const policy = loadPolicy(path.join(REPO_ROOT, '.remit/comment-policy.json'));
 
 type PatternAudit = {
   totalMatches: number;

@@ -13,11 +13,11 @@
  */
 
 import type { z } from 'zod';
-import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import type { ToolResult } from '../../format.js';
 import { logger } from '../../logger.js';
 import type { EventStore } from '../../events/store.js';
-import type { ExarchosConfig } from '../../config/define.js';
+import type { RemitConfig } from '../../config/define.js';
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
 import type { ChannelEmitter } from '../../adapters/channel/emitter.js';
 import type { CapabilityResolver } from '../../workflow/capabilities/resolver.js';
@@ -99,13 +99,13 @@ export interface DispatchContext {
    * the local installation, never from action args.
    */
   readonly callerIdentity?: CallerIdentity;
-  readonly config?: ExarchosConfig;
+  readonly config?: RemitConfig;
   readonly projectConfig?: ResolvedProjectConfig;
   readonly channelEmitter?: ChannelEmitter;
   /**
    * The runtime capability resolver. A composite tool that emits cache-control hints asks it whether
    * the host understands the hint shape. The default resolver reports `anthropic_native_caching`.
-   * `EXARCHOS_DISABLE_CACHE_HINTS=1` drops that token, when the process builds its capability list.
+   * `REMIT_DISABLE_CACHE_HINTS=1` drops that token, when the process builds its capability list.
    */
   readonly capabilityResolver?: CapabilityResolver;
   /**
@@ -254,21 +254,21 @@ function ensureContractViolatedResult(
 }
 
 /**
- * The composite-tool actions that the `mcp:exarchos:readonly` tier admits. The readonly gate denies
+ * The composite-tool actions that the `mcp:remit:readonly` tier admits. The readonly gate denies
  * any other action with `CAPABILITY_DENIED` when the caller holds the readonly tier but not
- * `mcp:exarchos`. A caller with both tiers keeps full access. `'*'` marks a tool where every action
+ * `mcp:remit`. A caller with both tiers keeps full access. `'*'` marks a tool where every action
  * is read-only.
  */
 export const READ_ONLY_ACTIONS = {
-  /** `feedback` is absent, because it appends a row. A read-only viewer reads a workflow through `exarchos_view` `inspect`. */
-  exarchos_workflow: ['describe'],
-  exarchos_event: ['describe'],
+  /** `feedback` is absent, because it appends a row. A read-only viewer reads a workflow through `remit_view` `inspect`. */
+  remit_workflow: ['describe'],
+  remit_event: ['describe'],
   /**
    * Most actions that append events or change state are absent. `doctor` is absent, because its
    * handler appends an event on each call.
    */
-  exarchos_orchestrate: ['describe', 'read_prepared_capsule'],
-  exarchos_view: '*',
+  remit_orchestrate: ['describe', 'read_prepared_capsule'],
+  remit_view: '*',
 } as const;
 
 export type ReadOnlyActionsMap = typeof READ_ONLY_ACTIONS;
@@ -298,7 +298,7 @@ function isReadOnlyAction(tool: string, action: string): boolean {
 }
 /**
  * Applies the readonly capability gate. It returns `CAPABILITY_DENIED` when the caller holds
- * `mcp:exarchos:readonly` but not `mcp:exarchos`, and {@link READ_ONLY_ACTIONS} omits the action.
+ * `mcp:remit:readonly` but not `mcp:remit`, and {@link READ_ONLY_ACTIONS} omits the action.
  * Otherwise it returns `null`.
  */
 export function enforceReadonlyGate(
@@ -307,8 +307,8 @@ export function enforceReadonlyGate(
   resolver: CapabilityResolver | undefined,
 ): ToolResult | null {
   if (!resolver) return null;
-  if (!resolver.has('mcp:exarchos:readonly')) return null;
-  if (resolver.has('mcp:exarchos')) return null;
+  if (!resolver.has('mcp:remit:readonly')) return null;
+  if (resolver.has('mcp:remit')) return null;
 
   const allowed = (READ_ONLY_ACTIONS as Record<string, readonly string[] | '*'>)[tool];
   if (allowed === '*') return null;
@@ -318,7 +318,7 @@ export function enforceReadonlyGate(
     success: false,
     error: {
       code: 'CAPABILITY_DENIED',
-      message: `Action "${action}" on tool "${tool}" requires the mcp:exarchos capability; only mcp:exarchos:readonly is granted.`,
+      message: `Action "${action}" on tool "${tool}" requires the mcp:remit capability; only mcp:remit:readonly is granted.`,
       tool,
       action,
     },
@@ -369,10 +369,10 @@ export function stubCompositeHandler(
  * a throwing loader for the `COMPOSITE_LOAD_FAILED` path. Production code must not change it.
  */
 export const COMPOSITE_HANDLER_LOADERS: Record<string, () => Promise<CompositeHandler>> = {
-  exarchos_workflow: () => import('../../workflow/composite.js').then((m) => m.handleWorkflow),
-  exarchos_event: () => import('../../events/composite.js').then((m) => m.handleEvent),
-  exarchos_orchestrate: () => import('../../verbs/composite.js').then((m) => m.handleOrchestrate),
-  exarchos_view: () => import('../../projections/views/composite.js').then((m) => m.handleView),
+  remit_workflow: () => import('../../workflow/composite.js').then((m) => m.handleWorkflow),
+  remit_event: () => import('../../events/composite.js').then((m) => m.handleEvent),
+  remit_orchestrate: () => import('../../verbs/composite.js').then((m) => m.handleOrchestrate),
+  remit_view: () => import('../../projections/views/composite.js').then((m) => m.handleView),
 };
 
 /**
@@ -409,7 +409,7 @@ export async function dispatch(
   args: Record<string, unknown>,
   ctx: DispatchContext,
 ): Promise<ToolResult> {
-  const preparedDetailRead = tool === 'exarchos_orchestrate' && args.action === 'read_prepared_capsule';
+  const preparedDetailRead = tool === 'remit_orchestrate' && args.action === 'read_prepared_capsule';
   const taskAugmented = isTaskAugmented(args);
   const taskOptionsRaw = taskAugmented ? (args as { task?: unknown }).task : undefined;
   if (taskAugmented) {
@@ -729,10 +729,10 @@ export async function dispatch(
           'THE OPERATION COMPLETED AND ITS EFFECTS ARE PERFORMED — do NOT retry this ' +
           'call; retrying repeats a mutation that already succeeded. Its result is ' +
           'preserved on `data`. What failed is the bookkeeping: the declaration and ' +
-          'the handler have drifted, which is an Exarchos defect rather than a ' +
+          'the handler have drifted, which is an Remit defect rather than a ' +
           "malformed call. Reconcile the action's `autoEmits` with what its handler " +
           'appends; to surface the finding without failing the run, set ' +
-          '`events.emission-enforcement: advisory` in `.exarchos.yml`.',
+          '`events.emission-enforcement: advisory` in `.remit.yml`.',
       },
     });
   }
@@ -757,7 +757,7 @@ export async function dispatch(
             'failed is the verification, not the work: no evidence was read either way, ' +
             'so the run refuses to assert the contract held. Restore the event store and ' +
             'inspect the operation; to surface this without failing the run, set ' +
-            '`events.emission-enforcement: advisory` in `.exarchos.yml`.',
+            '`events.emission-enforcement: advisory` in `.remit.yml`.',
         },
       });
     }

@@ -1,4 +1,4 @@
-// RESERVED(issue: #1273, owner: exarchos, expires: 2027-01-31) — reserved dead stub. The module-intent gate fails at expiry if nobody adopts it.
+// RESERVED(issue: #1273, owner: remit, expires: 2027-01-31) — reserved dead stub. The module-intent gate fails at expiry if nobody adopts it.
 //
 // MCP `tasks/get`, `tasks/result`, `tasks/cancel`, and `tasks/follow` primitives over the
 // event-sourced task store. The MCP SDK installs its own `tasks/*` handlers when the server

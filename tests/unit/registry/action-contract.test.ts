@@ -159,7 +159,7 @@ describe('action-contract algebra', () => {
             frame: 'single-machine',
             resources: {
               kind: 'declared',
-              values: [{ kind: 'socket', selector: '/tmp/exarchos.sock' }],
+              values: [{ kind: 'socket', selector: '/tmp/remit.sock' }],
             },
           },
         }),
@@ -238,7 +238,7 @@ describe('action-contract algebra', () => {
 });
 
 describe('action-contract properties', () => {
-  const capabilityArb = fc.constantFrom('fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos');
+  const capabilityArb = fc.constantFrom('fs:read', 'fs:write', 'shell:exec', 'mcp:remit');
   const resourceArb = fc.record({
     kind: fc.constantFrom('stream', 'path', 'worktree', 'git-ref'),
     selector: fc.stringMatching(/^[A-Za-z0-9][A-Za-z0-9./_-]{0,31}$/),

@@ -19,8 +19,8 @@ export const SETTLE_ECONOMY_BUDGET_TOKENS = 1000;
  * Describes the reads for the details omitted from a settle summary.
  */
 export const SETTLE_DETAIL_READ =
-  'The settlement bundle that bundleRefs names holds each finding and outcome. exarchos export ' +
-  '(exarchos_view export) returns the stored record of the batch. These reads do not recover omitted phase-move targets.';
+  'The settlement bundle that bundleRefs names holds each finding and outcome. remit export ' +
+  '(remit_view export) returns the stored record of the batch. These reads do not recover omitted phase-move targets.';
 
 /** The most verification outcomes that a summary lists. */
 const SUMMARY_VERIFICATION_OUTCOMES = 4;
@@ -34,7 +34,7 @@ interface SummaryFinding {
 
 /**
  * One verification outcome in a summary. A failure also names its operation and the leaf that halted it.
- * The `orchestrate.intent_executed` row of that operation id holds the receipt of the halted segment, and `exarchos export` reads it.
+ * The `orchestrate.intent_executed` row of that operation id holds the receipt of the halted segment, and `remit export` reads it.
  */
 interface SummaryVerificationOutcome {
   readonly taskId: unknown;
@@ -272,7 +272,7 @@ export function summarizeSettlementReceipt(data: unknown): SettlementReceiptSumm
   const core = summaryCoreOf(receipt);
   const targets = admittedTargetsOf(receipt.phaseMove);
   const invocation = SettlementDetailInvocationSchema.safeParse({
-    tool: 'exarchos_view',
+    tool: 'remit_view',
     action: 'export',
     arguments: { featureId: receipt.streamId ?? receipt.capsule?.workflowId },
   });

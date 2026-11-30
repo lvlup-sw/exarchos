@@ -27,9 +27,9 @@ import {
   type InstallIdentity,
 } from '../../../src/install/install-identity.js';
 
-const PLUGIN_ROOT = '/opt/exarchos';
+const PLUGIN_ROOT = '/opt/remit';
 const HOME = '/home/u';
-const BASE_ENV = { EXARCHOS_PLUGIN_ROOT: PLUGIN_ROOT, EXARCHOS_CACHE_DIR: '/opt/cache' } as const;
+const BASE_ENV = { REMIT_PLUGIN_ROOT: PLUGIN_ROOT, REMIT_CACHE_DIR: '/opt/cache' } as const;
 
 function cacheDescriptorPath(): string {
   return path.join(resolveCacheDir({ env: BASE_ENV, homedir: HOME }), CACHE_DESCRIPTOR_FILENAME);
@@ -37,10 +37,10 @@ function cacheDescriptorPath(): string {
 
 function coherentFiles(pkgVersion = '2.12.0-preview.4'): Map<string, string> {
   return new Map<string, string>([
-    [path.join(PLUGIN_ROOT, 'package.json'), JSON.stringify({ name: 'exarchos', version: pkgVersion })],
-    [path.join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'exarchos' })],
+    [path.join(PLUGIN_ROOT, 'package.json'), JSON.stringify({ name: 'remit', version: pkgVersion })],
+    [path.join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'remit' })],
     [path.join(PLUGIN_ROOT, 'skills', 'claude', 'skill-a', 'SKILL.md'), '# Skill A\nbody\n'],
-    [cacheDescriptorPath(), JSON.stringify({ owner: 'exarchos', format: 1 })],
+    [cacheDescriptorPath(), JSON.stringify({ owner: 'remit', format: 1 })],
   ]);
 }
 
@@ -86,11 +86,11 @@ describe('Install freshness is invariant under WORKFLOW_STATE_DIR (#1840)', () =
   it('Freshness_SameInstallTwoStores_ReportsTheSameVerdict', () => {
     const files = coherentFiles();
 
-    const bootstrap = evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.exarchos/state'));
+    const bootstrap = evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.remit/state'));
     expect(bootstrap.status).toBe('bootstrapped');
 
     resetInstallFreshnessGateForTest();
-    const underA = evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.exarchos/state'));
+    const underA = evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.remit/state'));
 
     resetInstallFreshnessGateForTest();
     const underB = evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.claude/workflow-state'));
@@ -105,7 +105,7 @@ describe('Install freshness is invariant under WORKFLOW_STATE_DIR (#1840)', () =
    */
   it('Freshness_PinningTheStore_DoesNotBlockMutations', () => {
     const files = coherentFiles();
-    evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.exarchos/state'));
+    evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.remit/state'));
 
     resetInstallFreshnessGateForTest();
     const pinned = evaluateInstallFreshness(depsWithStateDir(files, '/home/u/.claude/workflow-state'));
@@ -128,7 +128,7 @@ describe('Install freshness is invariant under WORKFLOW_STATE_DIR (#1840)', () =
     expect(a).not.toContain('/store/b');
     expect(a.startsWith(resolveInstallIdentityDir({ env: BASE_ENV, homedir: HOME }))).toBe(true);
 
-    const other = installIdentityLockPath('/opt/exarchos-next', { env: BASE_ENV, homedir: HOME });
+    const other = installIdentityLockPath('/opt/remit-next', { env: BASE_ENV, homedir: HOME });
     expect(other).not.toBe(a);
   });
 });

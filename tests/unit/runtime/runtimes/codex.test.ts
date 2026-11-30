@@ -4,7 +4,7 @@
  * definition files, so the two must agree.
  *
  * The Codex levels:
- * - native: `fs:read`, `fs:write`, `shell:exec`, `subagent:spawn`, `mcp:exarchos`, `mcp:exarchos:readonly`
+ * - native: `fs:read`, `fs:write`, `shell:exec`, `subagent:spawn`, `mcp:remit`, `mcp:remit:readonly`
  * - advisory: `isolation:worktree`, `session:resume`
  * - unsupported: `subagent:completion-signal`, `subagent:start-signal`, `team:agent-teams`
  *
@@ -56,8 +56,8 @@ describe('content/harness/runtimes/codex.yaml supportedCapabilities (Task 7b)', 
     expect(map['fs:write']).toBe('native');
     expect(map['shell:exec']).toBe('native');
     expect(map['subagent:spawn']).toBe('native');
-    expect(map['mcp:exarchos']).toBe('native');
-    expect(map['mcp:exarchos:readonly']).toBe('native');
+    expect(map['mcp:remit']).toBe('native');
+    expect(map['mcp:remit:readonly']).toBe('native');
 
     expect(map['isolation:worktree']).toBe('advisory');
     expect(map['session:resume']).toBe('advisory');

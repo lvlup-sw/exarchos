@@ -47,7 +47,7 @@ export interface CliExitMapping {
 /** The generated CLI client's view of ONE API action. */
 export interface CliCommand {
   readonly actionId: string;
-  /** Registry tool group, `exarchos_`-stripped (the top-level command group). */
+  /** Registry tool group, `remit_`-stripped (the top-level command group). */
   readonly group: string;
   readonly action: string;
   /** Action alias used at the CLI (`get` → `status`), or the action name. */
@@ -135,7 +135,7 @@ function deriveCommand(descriptor: ActionDescriptor, input: JsonSchema | undefin
   const actionContract = projectCliActionContract(descriptor);
   return {
     actionId: descriptor.actionId,
-    group: descriptor.tool.replace(/^exarchos_/, ''),
+    group: descriptor.tool.replace(/^remit_/, ''),
     action: descriptor.action,
     commandName: presentation.cliAlias ?? descriptor.action,
     description: descriptor.description,

@@ -24,7 +24,7 @@ export const CheckCategorySchema = z.enum([
 /**
  * One resolved verification-policy cell: a `(riskTier, boundaryTouching)`
  * profile and the source of its gate sequence. `builtin` is the frozen
- * built-in table, and `config` is a `.exarchos.yml` override. The values
+ * built-in table, and `config` is a `.remit.yml` override. The values
  * mirror `VerificationPolicySource` in `workflow/verification-policy-resolver.ts`.
  */
 export const VerificationPolicyCellSchema = z.object({

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exarchos Phase-Gate Taxonomy</title>
+<title>Remit Phase-Gate Taxonomy</title>
 <style>
   *, *::before, *::after { box-sizing: border-box; }
   :where(.grid, .flex, .kpi-row, .cards, .spine) > * { min-width: 0; }
@@ -351,10 +351,10 @@
 <div class="wrap">
 
 <header class="masthead">
-  <p class="eyebrow">Exarchos &middot; architecture study</p>
+  <p class="eyebrow">Remit &middot; architecture study</p>
   <h1>The phase-gate taxonomy</h1>
   <p class="standfirst">
-    What a gate <em>is</em> in Exarchos, where it is declared, how it is selected, how it runs,
+    What a gate <em>is</em> in Remit, where it is declared, how it is selected, how it runs,
     what it does to the world, and what it leaves behind. Six axes, measured from the live source
     rather than from prose &mdash; because the interesting failures are all places where two of the six disagree.
   </p>
@@ -1351,7 +1351,7 @@
       <div class="sbar-label">Whole catalog<small>n = 176</small></div>
       <div class="sbar">
         <div class="seg" style="flex:137;background:var(--axis)" data-tip="auto: 137, emitted by server code paths"><b style="color:var(--ink-1)">137 auto</b></div>
-        <div class="seg" style="flex:25;background:var(--axis);opacity:.6" data-tip="model: 25, written by the agent via exarchos_event"><b style="color:var(--ink-1)">25 model</b></div>
+        <div class="seg" style="flex:25;background:var(--axis);opacity:.6" data-tip="model: 25, written by the agent via remit_event"><b style="color:var(--ink-1)">25 model</b></div>
         <div class="seg" style="flex:13;background:var(--s1)" data-tip="planned: 13, registered but never emitted&#10;includes promotion.executed"><b style="color:var(--on-dark-fill)">13</b></div>
         <div class="seg" style="flex:1;background:var(--axis);opacity:.35" data-tip="retired: 1 (merge.rollback)"></div>
       </div>
@@ -1512,7 +1512,7 @@
 <!-- ════════════ 8 · TARGET STATE ════════════ -->
 <section id="target">
   <h2><span class="num">08</span> The optimal state</h2>
-  <p class="section-title">Exarchos has independently built three of the four roles in the standard policy architecture. The missing one is the decision.</p>
+  <p class="section-title">Remit has independently built three of the four roles in the standard policy architecture. The missing one is the decision.</p>
   <p class="lede">
     Read against the industry frame, the phase-gate system is not idiosyncratic &mdash; it is a
     <strong>policy architecture with the decision point left implicit</strong>. Every gate action is
@@ -1585,19 +1585,19 @@
     <p class="dg-cap">
       The role names are the OASIS XACML vocabulary (PAP / PIP / PDP / PEP), which Kubernetes admission
       control, OPA Gatekeeper and Cedar all instantiate. The point of borrowing it is not conformance &mdash;
-      it is that the vocabulary already has a word for each thing Exarchos currently leaves unnamed.
+      it is that the vocabulary already has a word for each thing Remit currently leaves unnamed.
     </p>
   </div>
 
   <h3>Role mapping: what already exists, and what is missing</h3>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Role</th><th>Industry instance</th><th>Exarchos today</th><th>Gap</th></tr></thead>
+      <thead><tr><th>Role</th><th>Industry instance</th><th>Remit today</th><th>Gap</th></tr></thead>
       <tbody>
         <tr>
           <td><strong>PAP</strong> &mdash; administration</td>
           <td>Gatekeeper <code>ConstraintTemplate</code>; K8s <code>ValidatingAdmissionPolicy</code></td>
-          <td>4 pure policy tables + invariants catalog + <code>.exarchos.yml</code></td>
+          <td>4 pure policy tables + invariants catalog + <code>.remit.yml</code></td>
           <td><span class="rec rec-signal"><span class="rec-chip"></span>present</span> &mdash; but no declared <em>combining algorithm</em> across the four</td>
         </tr>
         <tr>
@@ -1633,23 +1633,23 @@
     <p>
       The durable runner's design is an independent re-derivation of the in-toto attestation shape. in-toto's
       <code>Statement</code> binds a <code>predicate</code> to a <code>subject</code> whose elements MUST carry a
-      digest and are <em>assumed immutable</em>; Exarchos's <code>selectSubject</code> picks a task, a commit SHA,
+      digest and are <em>assumed immutable</em>; Remit's <code>selectSubject</code> picks a task, a commit SHA,
       or a content-addressed artifact digest &mdash; explicitly refusing to let mutable workflow state stand in for
       a commit. SLSA's Verification Summary Attestation records <code>policy: {uri, digest}</code> alongside the
       result; the gate runner already carries <code>policyId</code> + <code>policyDigest</code>. The remaining
       distance to a portable, verifiable attestation is small, and it is worth closing because it is what makes a
-      gate result meaningful <em>outside</em> the Exarchos process &mdash; to Basileus, to CI, to an auditor.
+      gate result meaningful <em>outside</em> the Remit process &mdash; to Basileus, to CI, to an auditor.
     </p>
   </div>
 
   <div class="callout warn">
     <p class="callout-title"><span class="ico">&#9650;</span>What the frame does <em>not</em> license</p>
     <p>
-      INV-15 fixes Exarchos as a single-machine process manager with cooperative agents &mdash; concurrent, not
+      INV-15 fixes Remit as a single-machine process manager with cooperative agents &mdash; concurrent, not
       distributed. So: no policy server, no network PDP, no Rego or CEL interpreter, no sidecar. The PDP here is a
       <strong>pure in-process function</strong>. That is not a compromise; it is the same conclusion Kubernetes
       reached in KEP-3488, which moved policy in-process precisely because &ldquo;it is far safer to use in a
-      fail-closed mode because it removes the network as a possible failure domain.&rdquo; Exarchos never had the
+      fail-closed mode because it removes the network as a possible failure domain.&rdquo; Remit never had the
       network in that domain to begin with, so it gets fail-closed for free &mdash; and already relies on it
       (<code>phase.blocked</code> on resolver fault).
     </p>
@@ -1662,7 +1662,7 @@
   <p class="section-title">Eight, ordered so each one unblocks the next.</p>
   <p class="lede">
     R1&ndash;R3 are the load-bearing set: they close every finding in &sect;7 and are prerequisites for the planned
-    taxonomy-v2 work. R4&ndash;R6 are the architecture. R7&ndash;R8 are debts against invariants Exarchos already
+    taxonomy-v2 work. R4&ndash;R6 are the architecture. R7&ndash;R8 are debts against invariants Remit already
     declares. Nothing here requires the v3.0 SDK.
   </p>
 
@@ -1733,7 +1733,7 @@
           <td>Makes proof portable</td>
           <td>SLSA VSA fields: <code>verifier.id</code>, <code>timeVerified</code>, <code>policy{uri,digest}</code>,
             <code>inputAttestations[]</code>, <code>verificationResult</code>. in-toto predicate types already
-            exist for <code>test-result</code> and <code>human-review</code> &mdash; the two things Exarchos gates
+            exist for <code>test-result</code> and <code>human-review</code> &mdash; the two things Remit gates
             actually produce.</td>
           <td>R3</td>
         </tr>
@@ -1743,7 +1743,7 @@
             pair; tree-mutating gates emit the <code>*.requested</code> intent row before the effect; every gate
             takes an <code>operationId</code>.</td>
           <td>A measured invariant debt</td>
-          <td>Exarchos's own catalog. Measured: <strong>7 of 8</strong> long-running gates emit no
+          <td>Remit's own catalog. Measured: <strong>7 of 8</strong> long-running gates emit no
             <code>*.executing_started</code>; <strong>0 of 28</strong> emit an intent row; only
             <strong>4 of 28</strong> accept an idempotency key.</td>
           <td>&mdash;</td>
@@ -2037,11 +2037,11 @@
     </p>
     <p>
       <strong>Note, 2026-10-20.</strong> This build closes the hand-append route in the parenthesis above. The
-      generic append and the batch append of <code>exarchos_event</code> now refuse <code>gate.executed</code> with
+      generic append and the batch append of <code>remit_event</code> now refuse <code>gate.executed</code> with
       <code>RESERVED_EVENT_TYPE</code>, and the refusal tells the caller to run the gate. Only the handlers
       of the server write the row. An earlier build that uses the same state directory, such as 2.12.x, still
       accepts a generic append of <code>gate.executed</code> into the shared store. The route is closed only when
-      every server, hook and CLI of the store runs this build (the CHANGELOG note &ldquo;Use one Exarchos build
+      every server, hook and CLI of the store runs this build (the CHANGELOG note &ldquo;Use one Remit build
       for each store&rdquo;).
     </p>
   </div>
@@ -2050,7 +2050,7 @@
     <p class="callout-title"><span class="ico">&#9650;</span>But the dimension field itself is NOT dead &mdash; it has a second, live consumer</p>
     <p>
       <code>gate.dimension</code> is also the key for <code>resolveGateSeverity</code>, which reads
-      <code>review.dimensions.D1&hellip;D5</code> from <code>.exarchos.yml</code> to disable a dimension outright or
+      <code>review.dimensions.D1&hellip;D5</code> from <code>.remit.yml</code> to disable a dimension outright or
       downgrade it to a warning. That is a documented, user-facing knob
       (<code>yaml-schema.ts</code> exposes <code>DimensionKey</code> as an enum). <strong>Deleting the dimension
       field would break it.</strong>
@@ -2206,7 +2206,7 @@
     Kubernetes SIG-Security <em>Policy Management</em> paper (PolicyReport CRD; inform vs enforce modes) &middot;
     <em>in-toto Attestation Framework</em> v1 Statement spec (subject / digest / predicateType) and
     <em>SLSA v1.0 Verifying artifacts</em> + Verification Summary Attestation.
-    Internal grounding: <code>.exarchos/invariants.md</code> (INV-1, 6, 8, 9, 10, 13, 14, 15) and the
+    Internal grounding: <code>.remit/invariants.md</code> (INV-1, 6, 8, 9, 10, 13, 14, 15) and the
     filed <em>event-taxonomy-v2</em> and <em>design-knowledge-graph</em> design set.
   </p>
 </div>

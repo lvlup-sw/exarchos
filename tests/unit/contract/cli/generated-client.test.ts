@@ -73,12 +73,12 @@ describe('Runtime addressing (packaged-binary environment)', () => {
     const known = await contractActionIds();
     expect(known.size).toBeGreaterThan(0);
 
-    const ctx = { stateDir: '/tmp/exarchos-packaged-guard' } as unknown as DispatchContext;
-    const unaddressable = await invokeContractAction('exarchos_workflow.no_such_action', {}, ctx);
+    const ctx = { stateDir: '/tmp/remit-packaged-guard' } as unknown as DispatchContext;
+    const unaddressable = await invokeContractAction('remit_workflow.no_such_action', {}, ctx);
     expect(unaddressable.success).toBe(false);
     expect(unaddressable.error?.code).toBe('UNKNOWN_ACTION');
 
-    const knownId = 'exarchos_workflow.feedback';
+    const knownId = 'remit_workflow.feedback';
     expect(known.has(knownId)).toBe(true);
     const invalid = await invokeContractAction(knownId, {}, ctx);
     expect(invalid.success).toBe(false);

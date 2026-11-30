@@ -67,7 +67,7 @@ describe('CodexAdapter', () => {
     expect(contents).toContain('fs:read');
     expect(contents).toContain('fs:write');
     expect(contents).toContain('shell:exec');
-    expect(contents).not.toContain('mcp:exarchos');
+    expect(contents).not.toContain('mcp:remit');
     expect(contents).toContain('isolation:worktree');
   });
 
@@ -87,7 +87,7 @@ describe('CodexAdapter', () => {
 
   /** The support level of the readonly tier is not `unsupported`, so a spec with that tier passes validation. */
   it('CodexAdapter_ValidateSupport_AcceptsReadonlyCapability', () => {
-    forceCapabilities(['fs:read', 'mcp:exarchos:readonly']);
+    forceCapabilities(['fs:read', 'mcp:remit:readonly']);
     const result = codexAdapter.validateSupport(baseSpec);
     expect(result.ok).toBe(true);
   });

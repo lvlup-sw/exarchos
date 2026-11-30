@@ -4,7 +4,7 @@ description: "Read workflow state after a context break and restore the working 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
   phase-affinity:
     - plan

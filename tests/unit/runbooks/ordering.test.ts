@@ -17,7 +17,7 @@ describe('Runbook ordering invariant (DR-1 / WFQ-004)', () => {
 
     for (const runbook of ALL_RUNBOOKS) {
       const completeIndex = runbook.steps.findIndex(
-        (step) => step.tool === 'exarchos_orchestrate' && step.action === 'task_complete',
+        (step) => step.tool === 'remit_orchestrate' && step.action === 'task_complete',
       );
       if (completeIndex === -1) continue;
 
@@ -48,7 +48,7 @@ describe('Runbook ordering invariant (DR-1 / WFQ-004)', () => {
   it('RunbookOrdering_TaskCompletionAndTaskFix_HaveTaskCompleteAsLastStep', () => {
     const runbooksWithTaskComplete = ALL_RUNBOOKS.filter((runbook) =>
       runbook.steps.some(
-        (step) => step.tool === 'exarchos_orchestrate' && step.action === 'task_complete',
+        (step) => step.tool === 'remit_orchestrate' && step.action === 'task_complete',
       ),
     );
 

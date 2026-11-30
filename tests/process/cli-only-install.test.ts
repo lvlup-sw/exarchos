@@ -9,7 +9,7 @@ import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 const RETIRED_TESTGEN = { command: 'testgen-mcp', args: [] };
 const OTHER_SERVER = { command: 'my-local-server', args: [] };
 const CUSTOM_TESTGEN = { type: 'http', url: 'https://example.invalid/testgen' };
-const RETIRED = { command: 'exarchos', args: ['mcp', '--operator'] };
+const RETIRED = { command: 'remit', args: ['mcp', '--operator'] };
 const OTHER_HOOK = { type: 'command', command: 'my-own-check' };
 
 function cli(env: HermeticEnv, args: string[]) {
@@ -20,7 +20,7 @@ function cli(env: HermeticEnv, args: string[]) {
       HOME: env.homeDir,
       USERPROFILE: env.homeDir,
       WORKFLOW_STATE_DIR: env.stateDir,
-      EXARCHOS_PLUGIN_ROOT: '',
+      REMIT_PLUGIN_ROOT: '',
       CLAUDE_PLUGIN_ROOT: '',
     },
   });
@@ -72,8 +72,8 @@ describe('CLI-only installed behavior', () => {
 
   it('repairs upgraded settings and preserves unrelated wiring across a retry', async () => {
     await withHermeticEnv(async (env) => {
-      const shared = { testgen: RETIRED_TESTGEN, exarchos: RETIRED, other: OTHER_SERVER };
-      const custom = { exarchos: { type: 'http', url: 'https://example.invalid/custom' }, testgen: CUSTOM_TESTGEN };
+      const shared = { testgen: RETIRED_TESTGEN, remit: RETIRED, other: OTHER_SERVER };
+      const custom = { remit: { type: 'http', url: 'https://example.invalid/custom' }, testgen: CUSTOM_TESTGEN };
       const userConfig = path.join(env.homeDir, '.claude.json');
       const otherProject = path.join(env.cwdDir, 'other-project');
       const stateConfig = path.join(env.homeDir, '.claude', 'settings.json');
@@ -92,18 +92,18 @@ describe('CLI-only installed behavior', () => {
       });
       await seed(stateConfig, {
         hooks: {
-          SessionStart: [{ hooks: [{ type: 'command', command: 'exarchos session-start' }] }],
-          SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'exarchos subagent-stop' }, OTHER_HOOK] }],
+          SessionStart: [{ hooks: [{ type: 'command', command: 'remit session-start' }] }],
+          SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'remit subagent-stop' }, OTHER_HOOK] }],
         },
       });
       await seed(localSettings, {
         hooks: {
-          PreToolUse: [{ hooks: [{ type: 'command', command: 'exarchos verify-worktree-boundary' }] }],
-          PostToolUse: [{ hooks: [{ type: 'command', command: 'exarchos run-tests' }, OTHER_HOOK] }],
+          PreToolUse: [{ hooks: [{ type: 'command', command: 'remit verify-worktree-boundary' }] }],
+          PostToolUse: [{ hooks: [{ type: 'command', command: 'remit run-tests' }, OTHER_HOOK] }],
         },
       });
       await seed(projectMcp, { mcpServers: shared });
-      await seed(cursorMcp, { mcpServers: { ...custom, 'exarchos-readonly': { command: 'exarchos', args: ['mcp'] } } });
+      await seed(cursorMcp, { mcpServers: { ...custom, 'remit-readonly': { command: 'remit', args: ['mcp'] } } });
       await seed(vscodeMcp, { servers: { ...shared, 'testgen-mcp': { command: 'testgen-mcp' } } });
 
       const diagnostic = await cli(env, ['doctor', '--json']);

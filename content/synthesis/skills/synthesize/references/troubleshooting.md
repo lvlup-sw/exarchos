@@ -64,7 +64,7 @@ If the user receives PR review comments:
 ```
 
 ## The Workflow Is Not Completed
-If `{{EXARCHOS_CLI}} describe -f <featureId>` does not show the phase `completed`:
+If `{{REMIT_CLI}} describe -f <featureId>` does not show the phase `completed`:
 1. The synthesis boundary is open. Read the last settle receipt: `boundary` and `critic` say which leg failed.
 2. Go back to the delegate skill or the review skill, fix the cause and settle again.
 3. Do not open a PR for an open boundary.
@@ -73,7 +73,7 @@ If `{{EXARCHOS_CLI}} describe -f <featureId>` does not show the phase `completed
 If the branch to submit holds commits after the boundary tip:
 1. Those commits are work that no settle judged, and the workflow is already `completed`.
 2. Leave them out of the PR, or test and review them yourself.
-3. A change that needs governance is a new workflow with `{{EXARCHOS_CLI}} prepare`.
+3. A change that needs governance is a new workflow with `{{REMIT_CLI}} prepare`.
 
 ## PR Creation Failed
 If the harness PR creation fails:

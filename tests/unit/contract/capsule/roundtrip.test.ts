@@ -11,20 +11,20 @@ import Ajv2020, { type ValidateFunction } from 'ajv/dist/2020.js';
 import { describe, it, expect } from 'vitest';
 
 import { ExecuteIntentInputSchema, SegmentInputBindingV1Schema, encodeExecuteIntentBundle, decodeExecuteIntentBundle } from '../../../../src/verbs/execute/run-bundle.js';
-import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { CAPSULE_ROUNDTRIP_FIXTURES } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { serializeExarchosCapsuleJsonSchema } from '../../../../src/contract/capsule/exarchos-capsule-schema.js';
+import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
+import { CAPSULE_ROUNDTRIP_FIXTURES } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { serializeRemitCapsuleJsonSchema } from '../../../../src/contract/capsule/remit-capsule-schema.js';
 
 const ajv = new Ajv2020({ strict: false, formats: { 'date-time': true } });
 const validate: ValidateFunction = ajv.compile(
-  JSON.parse(serializeExarchosCapsuleJsonSchema()) as object,
+  JSON.parse(serializeRemitCapsuleJsonSchema()) as object,
 );
 
 describe('the capsule contract, validated both ways', () => {
   it.each(CAPSULE_ROUNDTRIP_FIXTURES)('Capsule_Zod_$name', ({ valid, document }) => {
-    expect(ExarchosCapsuleV1Schema.safeParse(document).success).toBe(valid);
+    expect(RemitCapsuleV1Schema.safeParse(document).success).toBe(valid);
   });
 
   it.each(CAPSULE_ROUNDTRIP_FIXTURES)('Capsule_Ajv_$name', ({ valid, document }) => {
@@ -32,7 +32,7 @@ describe('the capsule contract, validated both ways', () => {
   });
 
   it.each(CAPSULE_ROUNDTRIP_FIXTURES)('Capsule_BothValidatorsAgree_$name', ({ document }) => {
-    expect(validate(document)).toBe(ExarchosCapsuleV1Schema.safeParse(document).success);
+    expect(validate(document)).toBe(RemitCapsuleV1Schema.safeParse(document).success);
   });
 
   /** A corpus with only one verdict passes the three parameterized tests and proves nothing about either validator. */
@@ -63,7 +63,7 @@ describe('the capsule contract, validated both ways', () => {
     } as const;
     expect(decodeExecuteIntentBundle(encodeExecuteIntentBundle({ ...run, leaves: [], interaction: { ...run.interaction, deferred: [] } })).input).toEqual(input);
     const binding = {
-      namespace: 'exarchos.segment-input.v1', bindingVersion: '1', operationId: 'segment:a', streamId: input.streamId,
+      namespace: 'remit.segment-input.v1', bindingVersion: '1', operationId: 'segment:a', streamId: input.streamId,
       callerDigest: { algorithm: 'sha256', value: 'a'.repeat(64) },
       inputDigest: { algorithm: 'sha256', value: 'b'.repeat(64) },
       inputRef: { artifactId: 'run-bundle:input:segment:a', digest: { algorithm: 'sha256', value: 'c'.repeat(64) } },
@@ -114,7 +114,7 @@ describe('the capsule contract, validated both ways', () => {
     };
     const first = { ...base.graph.tasks[0], stage: { kind: 'task-batch', stepId: 'step-verify' }, taskContext: context };
     const document = { ...base, graph: { ...base.graph, tasks: [first, ...base.graph.tasks.slice(1)] } };
-    expect(ExarchosCapsuleV1Schema.safeParse(document).success).toBe(true);
+    expect(RemitCapsuleV1Schema.safeParse(document).success).toBe(true);
     expect(validate(document)).toBe(true);
     for (const taskContext of [
       { ...context, unknown: true },
@@ -124,7 +124,7 @@ describe('the capsule contract, validated both ways', () => {
       { ...context, acceptance: [] },
     ]) {
       const broken = { ...document, graph: { ...document.graph, tasks: [{ ...first, taskContext }] } };
-      expect(ExarchosCapsuleV1Schema.safeParse(broken).success).toBe(false);
+      expect(RemitCapsuleV1Schema.safeParse(broken).success).toBe(false);
       expect(validate(broken)).toBe(false);
     }
   });

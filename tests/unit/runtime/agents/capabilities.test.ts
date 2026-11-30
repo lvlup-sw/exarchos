@@ -6,8 +6,8 @@ describe('Capability vocabulary', () => {
     expect(() => Capability.parse('bogus')).toThrow();
   });
 
-  it('Capability_Parses_MCPExarchosReadonly', () => {
-    expect(Capability.parse('mcp:exarchos:readonly')).toBe('mcp:exarchos:readonly');
+  it('Capability_Parses_MCPRemitReadonly', () => {
+    expect(Capability.parse('mcp:remit:readonly')).toBe('mcp:remit:readonly');
   });
 
   it('Capability_AllVocabularyMembersValid_AllParse', () => {
@@ -18,7 +18,7 @@ describe('Capability vocabulary', () => {
       'subagent:spawn',
       'subagent:completion-signal',
       'subagent:start-signal',
-      'mcp:exarchos',
+      'mcp:remit',
       'isolation:worktree',
       'team:agent-teams',
       'session:resume',

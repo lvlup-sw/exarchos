@@ -1,7 +1,7 @@
 /**
  * The shared admission IR: the cross-product wire model for admission policies, the closed
  * edge-condition nodes, evidence requirements, waivers, approvals and action references.
- * These Zod schemas are the one authored source and the Exarchos runtime validators.
+ * These Zod schemas are the one authored source and the Remit runtime validators.
  * `admission-ir-schema.ts` derives the checked-in JSON Schema from them.
  *
  * Every object is `.strict()`, and every leaf is a scalar, a closed enum, a stable id or a closed
@@ -34,7 +34,7 @@ export const PolicyRefSchema = SharedStableIdSchema;
 /** A reference to a requirement DEFINED in the same document. */
 export const RequirementRefSchema = SharedStableIdSchema;
 /**
- * A reference to an Exarchos action by its `<tool>.<action>` ActionId. It is a stable id.
+ * A reference to an Remit action by its `<tool>.<action>` ActionId. It is a stable id.
  * `references.ts` resolves it against the real ActionId set.
  */
 export const ActionRefSchema = SharedStableIdSchema;
@@ -196,7 +196,7 @@ export const RequirementDefinitionSchema = z.discriminatedUnion('kind', [
 ]);
 export type RequirementDefinition = z.infer<typeof RequirementDefinitionSchema>;
 
-/** A reference to the Exarchos action that effects a transition. */
+/** A reference to the Remit action that effects a transition. */
 const EdgeEffectSchema = z.object({ actionRef: ActionRefSchema }).strict();
 
 /**

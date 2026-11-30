@@ -36,7 +36,7 @@ function memFs(seed: Record<string, string> = {}): {
   return { store, deps };
 }
 
-const CANON = 'Route Exarchos workflow operations through the exarchos MCP tools.';
+const CANON = 'Route Remit workflow operations through the remit MCP tools.';
 
 describe('checkBlockDrift (Task 013, DR-5)', () => {
   /** The installed block has a body that differs from the canonical body. */

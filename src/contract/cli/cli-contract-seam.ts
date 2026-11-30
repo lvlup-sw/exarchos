@@ -123,8 +123,8 @@ export const HOST_LOCAL_COMMANDS: readonly string[] = Object.freeze([
 ]);
 
 /**
- * Presentation aliases that `adapters/cli/cli.ts` hard-wires, such as `exarchos doctor` for
- * `exarchos_orchestrate.doctor`. The registry cannot derive them, so they are declared here. A
+ * Presentation aliases that `adapters/cli/cli.ts` hard-wires, such as `remit doctor` for
+ * `remit_orchestrate.doctor`. The registry cannot derive them, so they are declared here. A
  * registry `cli.topLevel` promotion must not go here. The stale-rule ratchet fails on an alias
  * with no live command.
  */
@@ -692,7 +692,7 @@ export function deriveCliClassification(
   const toolGroups: string[] = [];
   const registryPromotions: string[] = [];
   for (const tool of registry) {
-    toolGroups.push(tool.cli?.alias ?? tool.name.replace(/^exarchos_/, ''));
+    toolGroups.push(tool.cli?.alias ?? tool.name.replace(/^remit_/, ''));
     for (const action of tool.actions) {
       if (action.cli?.topLevel !== undefined) registryPromotions.push(action.cli.topLevel);
     }
@@ -713,7 +713,7 @@ export function deriveCliClassification(
 export async function collectLiveCliCommands(): Promise<readonly LiveCliCommand[]> {
   const { buildCli } = await import('../../adapters/cli/cli.js');
   const program = buildCli({
-    stateDir: '/tmp/exarchos-cli-census',
+    stateDir: '/tmp/remit-cli-census',
     eventStore: {} as never,
     enableTelemetry: false,
   } as never);

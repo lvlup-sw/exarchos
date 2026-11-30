@@ -27,10 +27,10 @@ function readInstallSection(content: string): string {
 }
 
 describe('README validation', () => {
-  /** The Install section must document `get-exarchos.sh`, the one-line installer for the standalone CLI. */
+  /** The Install section must document `get-remit.sh`, the one-line installer for the standalone CLI. */
   it('Readme_InstallSection_DocumentsPrimaryInstaller', () => {
     const installSection = readInstallSection(readFileSync(README_PATH, 'utf8'));
 
-    expect(installSection).toContain('get-exarchos.sh');
+    expect(installSection).toContain('get-remit.sh');
   });
 });

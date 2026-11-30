@@ -1,6 +1,6 @@
 /**
  * A CLI invoker for the process-fidelity harness. It runs any command, and the default is the
- * one `exarchos` binary with its subcommands.
+ * one `remit` binary with its subcommands.
  * Each call gets a fresh scratch home directory unless the caller env sets `HOME`, so no child reads the real home.
  * The setup file of the `process` project loads this module before a test file mocks `bun:sqlite`.
  * Thus this module does not import the temp-dir helper, because that helper loads the storage backend.
@@ -14,7 +14,7 @@ import { register, unregister } from './process-tracker.js';
 
 export interface RunCliOpts {
   /**
-   * The binary or interpreter to run. The default is `'exarchos'`, the one shipped binary.
+   * The binary or interpreter to run. The default is `'remit'`, the one shipped binary.
    * A test passes a different value, such as `'node'` for an inline script.
    */
   command?: string;
@@ -60,7 +60,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
  */
 export function runCli(opts: RunCliOpts): Promise<CliResult> {
   const {
-    command = 'exarchos',
+    command = 'remit',
     args = [],
     env,
     cwd = process.cwd(),
@@ -68,7 +68,7 @@ export function runCli(opts: RunCliOpts): Promise<CliResult> {
     timeout = DEFAULT_TIMEOUT_MS,
   } = opts;
 
-  const scratchHome = env?.HOME === undefined ? mkdtempSync(join(tmpdir(), 'exarchos-cli-home-')) : undefined;
+  const scratchHome = env?.HOME === undefined ? mkdtempSync(join(tmpdir(), 'remit-cli-home-')) : undefined;
   const mergedEnv: NodeJS.ProcessEnv = {
     ...process.env,
     ...(scratchHome === undefined ? {} : { HOME: scratchHome, USERPROFILE: scratchHome }),

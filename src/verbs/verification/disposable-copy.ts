@@ -37,7 +37,7 @@ const MAXIMUM_COPY_ENTRIES = 32768;
 const MAXIMUM_COPY_BYTES = 256 * 1024 * 1024;
 
 /** The prefix of each copy directory under the temporary directory of the operating system. */
-const DISPOSABLE_COPY_PREFIX = 'exarchos-check-';
+const DISPOSABLE_COPY_PREFIX = 'remit-check-';
 
 /** The exact head of one observed checkout and the constrained reads of its Git directory. */
 export interface DisposableCopySource {

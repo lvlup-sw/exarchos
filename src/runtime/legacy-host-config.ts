@@ -1,4 +1,4 @@
-/** Identifies the retired Exarchos and Testgen stdio registrations. */
+/** Identifies the retired Remit and Testgen stdio registrations. */
 
 import { join } from 'node:path';
 
@@ -17,13 +17,13 @@ function isRetiredServer(id: string, value: unknown, home: string): boolean {
     return server.command === 'testgen-mcp' && (server.args === undefined ||
       (Array.isArray(server.args) && server.args.length === 0));
   }
-  if (!['exarchos', 'exarchos-readonly'].includes(id) || !Array.isArray(server.args)) return false;
+  if (!['remit', 'remit-readonly'].includes(id) || !Array.isArray(server.args)) return false;
   const args: unknown[] = server.args;
-  if (server.command === 'exarchos') {
+  if (server.command === 'remit') {
     return args[0] === 'mcp' && (args.length === 1 || (args.length === 2 && args[1] === '--operator'));
   }
   if (server.command === 'node' && typeof args[0] === 'string' && home) {
-    return args[0].replaceAll('\\', '/') === join(home, '.claude', 'mcp-servers', 'exarchos-mcp.js').replaceAll('\\', '/');
+    return args[0].replaceAll('\\', '/') === join(home, '.claude', 'mcp-servers', 'remit-mcp.js').replaceAll('\\', '/');
   }
   return server.command === 'npx' && args.some(
     (arg) => typeof arg === 'string' && /^@anthropic-ai\/claude-code(?:@[^\s]+)?$/.test(arg),

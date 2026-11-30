@@ -105,8 +105,8 @@ describe('content/harness/runtimes/copilot.yaml — local task --agent primitive
       'fs:write',
       'shell:exec',
       'subagent:spawn',
-      'mcp:exarchos',
-      'mcp:exarchos:readonly',
+      'mcp:remit',
+      'mcp:remit:readonly',
     ];
     const expectedAdvisory = ['isolation:worktree', 'session:resume'];
 

@@ -74,7 +74,7 @@ function generatePhaseMappings(registry: readonly CompositeTool[], allPhases: st
   }
 
   for (const composite of registry) {
-    const shortName = composite.name.replace('exarchos_', '');
+    const shortName = composite.name.replace('remit_', '');
     for (const action of composite.actions) {
       for (const phase of action.phases) {
         const list = phaseMap.get(phase);
@@ -107,7 +107,7 @@ function generatePhaseMappings(registry: readonly CompositeTool[], allPhases: st
 export function generateDocsMarkdown(): string {
   const allPhases = collectPhasesFromRegistry(TOOL_REGISTRY);
   const sections: string[] = [
-    '# Exarchos MCP Tool Reference',
+    '# Remit MCP Tool Reference',
     '',
     '> Auto-generated from tool registry. Do not edit manually.',
     '',

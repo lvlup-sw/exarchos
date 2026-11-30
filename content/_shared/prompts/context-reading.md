@@ -12,7 +12,7 @@ Read the task context from your dispatch prompt. If the prompt names the design 
 Read({ file_path: "<design-record-path>" })
 ```
 
-Your task is the entry of the `exarchos-plan-v1` block whose `id` is `<task-id>`. The capsule terms in your prompt win over the current plan text.
+Your task is the entry of the `remit-plan-v1` block whose `id` is `<task-id>`. The capsule terms in your prompt win over the current plan text.
 
 ## Reading for Review
 

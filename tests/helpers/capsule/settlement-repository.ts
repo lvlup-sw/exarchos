@@ -7,7 +7,7 @@ export async function settlementRepository(integrationBranch: string) {
     integrationBranch,
     files: {
       'package.json': JSON.stringify({ name: 'settlement-fixture', private: true, scripts }),
-      '.gitignore': '.exarchos.yml\n',
+      '.gitignore': '.remit.yml\n',
     },
   });
   const trees = new Map<string, string>();

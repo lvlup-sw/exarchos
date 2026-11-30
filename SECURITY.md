@@ -11,7 +11,7 @@
 
 **Do not open a public issue for security vulnerabilities.**
 
-Report vulnerabilities in Remit or the Exarchos compatibility command through [GitHub Security Advisories](https://github.com/lvlup-sw/exarchos/security/advisories/new). This ensures the report remains private while we work on a fix.
+Report vulnerabilities in Remit or the Remit compatibility command through [GitHub Security Advisories](https://github.com/lvlup-sw/remit/security/advisories/new). This ensures the report remains private while we work on a fix.
 
 Include the following in your report:
 

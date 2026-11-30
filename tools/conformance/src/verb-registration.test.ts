@@ -34,10 +34,10 @@ function registeredActionIds(): string[] {
  * statements a regrouping can orphan.
  */
 const COMPOSITES: Readonly<Record<string, string>> = {
-  exarchos_workflow: 'workflow/composite.ts',
-  exarchos_event: 'events/composite.ts',
-  exarchos_orchestrate: 'verbs/composite.ts',
-  exarchos_view: 'projections/views/composite.ts',
+  remit_workflow: 'workflow/composite.ts',
+  remit_event: 'events/composite.ts',
+  remit_orchestrate: 'verbs/composite.ts',
+  remit_view: 'projections/views/composite.ts',
 };
 
 /** Action names a composite has a `case '<name>'` branch for. */
@@ -53,7 +53,7 @@ describe('VerbRegistration_AfterRegrouping_EveryActionStillRegisters', () => {
 
   it('the registry is non-empty and every id is well formed', () => {
     expect(ids.length).toBeGreaterThanOrEqual(12);
-    for (const id of ids) expect(id).toMatch(/^exarchos_[a-z]+\.[a-z0-9_-]+$/);
+    for (const id of ids) expect(id).toMatch(/^remit_[a-z]+\.[a-z0-9_-]+$/);
   });
 
   it('no duplicate action ids', () => {
@@ -128,7 +128,7 @@ describe('VerbRegistration_DroppedHandler_FailsTheSnapshot', () => {
 
   /** Seeds the exact defect: an action name that no composite routes. */
   it('the orphan check really detects an unroutable action', () => {
-    const routed = routedActionNames(COMPOSITES.exarchos_workflow as string);
+    const routed = routedActionNames(COMPOSITES.remit_workflow as string);
     expect(routed.size).toBeGreaterThan(0);
     expect(routed.has('an_action_no_composite_routes')).toBe(false);
   });
@@ -138,7 +138,7 @@ describe('VerbRegistration_DroppedHandler_FailsTheSnapshot', () => {
    * different tool is not.
    */
   it('the composite scan is reading real switch branches, not matching everything', () => {
-    const routed = routedActionNames(COMPOSITES.exarchos_workflow as string);
+    const routed = routedActionNames(COMPOSITES.remit_workflow as string);
     expect(routed.has('feedback')).toBe(true);
     expect(routed.has('task_claim')).toBe(false);
   });

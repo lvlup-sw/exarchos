@@ -1004,7 +1004,7 @@ describe('DR-26 — SDK seam rule: fail-closed teeth', () => {
       exemptions: [
         {
           module: ROGUE_MODULE,
-          owner: 'exarchos',
+          owner: 'remit',
           expires: '2099-01-01',
           reason: 'unit-test fixture',
         },
@@ -1031,7 +1031,7 @@ describe('DR-26 — SDK seam rule: fail-closed teeth', () => {
         exemptions: [
           {
             module: ROGUE_MODULE,
-            owner: 'exarchos',
+            owner: 'remit',
             expires: '2026-01-01',
             reason: 'unit-test fixture',
           },

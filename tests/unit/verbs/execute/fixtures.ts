@@ -46,7 +46,7 @@ import {
 } from '../../../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 
-export const FIXTURE_TOOL = 'exarchos_orchestrate';
+export const FIXTURE_TOOL = 'remit_orchestrate';
 
 /** The schema every fixture leaf declares: a stream, a task, and nothing else. */
 export const fixtureLeafSchema = z
@@ -102,7 +102,7 @@ export function fixtureAction(input: FixtureActionInput): ToolAction {
       requires:
         input.requires ?? none('fixture leaf consumes no prior resolved gate or approval floor'),
       ensures: input.ensures ?? none('fixture leaf promises no observable postcondition'),
-      needs: declared('mcp:exarchos'),
+      needs: declared('mcp:remit'),
       touches: {
         frame: 'single-machine',
         resources: declared({ kind: 'stream', selector: 'featureId' }),
@@ -334,7 +334,7 @@ const FIXTURE_CAPABILITIES = [
   'fs:write',
   'shell:exec',
   'isolation:worktree',
-  'mcp:exarchos',
+  'mcp:remit',
   'admission:issue-gate-evidence',
 ];
 

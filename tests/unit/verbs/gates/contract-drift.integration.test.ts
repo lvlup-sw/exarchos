@@ -5,7 +5,7 @@
  * typecheck passes. With no contract tool, the gate skips and passes as
  * advisory. `contract-drift.test.ts` holds the unit tests.
  *
- * Shell stubs replace the real codegen and diff tools. `.exarchos.yml` wires
+ * Shell stubs replace the real codegen and diff tools. `.remit.yml` wires
  * them through `contract: { codegen, diff }`.
  */
 
@@ -84,7 +84,7 @@ const DIFF_STUB = [
 
 /**
  * Commits a fixture project on `main`: an OpenAPI artifact, the stub scripts,
- * and an `.exarchos.yml` with the given `typecheck` command. With
+ * and an `.remit.yml` with the given `typecheck` command. With
  * `wireContract`, the file also wires `contract.codegen` and `contract.diff` to
  * the stubs.
  */
@@ -102,7 +102,7 @@ async function writeBaseProject(
 
   writeFileSync(path.join(repoRoot, 'openapi.yaml'), OPENAPI_BASE);
 
-  const exarchosYml = opts.wireContract
+  const remitYml = opts.wireContract
     ? [
         'contract:',
         '  codegen: sh stubs/codegen.sh',
@@ -111,7 +111,7 @@ async function writeBaseProject(
         '',
       ].join('\n')
     : ['# no contract wired', `typecheck: '${opts.typecheck}'`, ''].join('\n');
-  writeFileSync(path.join(repoRoot, '.exarchos.yml'), exarchosYml);
+  writeFileSync(path.join(repoRoot, '.remit.yml'), remitYml);
 
   await git(repoRoot, ['add', '.']);
   await git(repoRoot, ['commit', '-m', 'base: openapi + contract stubs', '-q']);

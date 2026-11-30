@@ -184,7 +184,7 @@ export function computeAuthorities(inputs: AuthorityInputs): AuthorityValue[] {
       version: inputs.invariantCatalogSchemaVersion,
       versionSpec: inputs.invariantCatalogSchemaVersion,
       digest: digestText(inputs.invariantCatalogSource),
-      source: '.exarchos/invariants.md pinned at frontmatter schema-version',
+      source: '.remit/invariants.md pinned at frontmatter schema-version',
     },
     {
       id: 'contract-surface',
@@ -230,7 +230,7 @@ export interface AuthorityVerdict {
  * version only when neither side has a digest. A digest moves exactly when the frozen content moves, so
  * the version of a digest authority is provenance for the reviewer. The `strategos-contracts`
  * version and digest come from different sources, and a version comparison fails on every
- * release (lvlup-sw/exarchos#1837).
+ * release (lvlup-sw/remit#1837).
  */
 export function verifyAuthorities(
   live: readonly AuthorityValue[],

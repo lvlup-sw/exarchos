@@ -4,7 +4,7 @@
  * - `supportedCapabilities` must be a YAML mapping that agrees with `OpenCodeAdapter.supportLevels`.
  *   It holds six native and two advisory entries. It omits the three `unsupported` capabilities, which are
  *   Claude-only: `subagent:completion-signal`, `subagent:start-signal` and `team:agent-teams`.
- * - `SPAWN_AGENT_CALL` must set `subagent_type` to the `{{agent}}` token, not to `exarchos-implementer`.
+ * - `SPAWN_AGENT_CALL` must set `subagent_type` to the `{{agent}}` token, not to `remit-implementer`.
  *   The adapter writes each agent file to `.opencode/agents/<id>.md` with no plugin prefix.
  */
 
@@ -30,8 +30,8 @@ const EXPECTED_NATIVE = [
   'fs:write',
   'shell:exec',
   'subagent:spawn',
-  'mcp:exarchos',
-  'mcp:exarchos:readonly',
+  'mcp:remit',
+  'mcp:remit:readonly',
 ] as const;
 
 const EXPECTED_ADVISORY = [
@@ -131,7 +131,7 @@ describe('content/harness/runtimes/opencode.yaml supportedCapabilities', () => {
 
   /**
    * `subagent_type` must hold the `{{agent}}` token in single or double quotes, with any whitespace.
-   * It must not hold `exarchos-implementer`, because the adapter writes no agent file with that name.
+   * It must not hold `remit-implementer`, because the adapter writes no agent file with that name.
    * The last check pins only the path form: the file name of the implementer agent path is `implementer`.
    */
   it('OpencodeYaml_SpawnAgentCall_ReferencesGeneratedAgentName', () => {
@@ -145,7 +145,7 @@ describe('content/harness/runtimes/opencode.yaml supportedCapabilities', () => {
     expect(spawnCall).toMatch(subagentTypePattern);
 
     expect(spawnCall).not.toMatch(
-      /subagent_type\s*:\s*['"]exarchos-implementer['"]/,
+      /subagent_type\s*:\s*['"]remit-implementer['"]/,
     );
 
     const agentPath = OpenCodeAdapter.agentFilePath('implementer');

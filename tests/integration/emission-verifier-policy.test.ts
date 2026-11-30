@@ -78,7 +78,7 @@ describe('emission verifier policy', () => {
    */
   it('EmissionVerifier_AllIndeterminateRun_FailsRatherThanReportingClean', async () => {
     const noContract = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'get',
       operationId: 'op-1',
       streamId: 'feature-a',
@@ -87,7 +87,7 @@ describe('emission verifier policy', () => {
     });
 
     const noStream = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-2',
       streamId: undefined,
@@ -100,7 +100,7 @@ describe('emission verifier policy', () => {
       append: () => Promise.reject(new Error('store unavailable')),
     } as unknown as EventStore;
     const unreadable = await runEmissionVerifierInterceptor(brokenStore, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-3',
       streamId: 'feature-a',
@@ -134,7 +134,7 @@ describe('emission verifier policy', () => {
    */
   it('EmissionPolicy_SeededSkippedEmission_FailsTheSuite', async () => {
     const skipped = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-skip',
       streamId: 'feature-b',
@@ -166,7 +166,7 @@ describe('emission verifier policy', () => {
     });
 
     const kept = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-kept',
       streamId: 'feature-c',
@@ -198,7 +198,7 @@ describe('emission verifier policy', () => {
     });
 
     const verdict = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-lifecycle',
       streamId: 'feature-lifecycle',
@@ -237,7 +237,7 @@ describe('emission verifier policy', () => {
     const unkeyed = await store.append(stream, { type: 'workflow.started', operationId: 'op-other', data });
     const verify = (operationId: string, reply: unknown) =>
       runEmissionVerifierInterceptor(store, {
-        tool: 'exarchos_workflow',
+        tool: 'remit_workflow',
         action: 'init',
         operationId,
         streamId: stream,
@@ -279,7 +279,7 @@ describe('emission verifier policy', () => {
     });
 
     const verdict = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-combined',
       streamId: 'feature-combined',
@@ -310,7 +310,7 @@ describe('emission verifier policy', () => {
   it('EmissionViolatedData refuses a report with both axes empty', () => {
     expect(() =>
       EmissionViolatedData.parse({
-        action: 'exarchos_workflow.init',
+        action: 'remit_workflow.init',
         missingEvents: [],
         lifecycleViolations: [],
         operationId: 'op-empty',
@@ -319,14 +319,14 @@ describe('emission verifier policy', () => {
 
     expect(() =>
       EmissionViolatedData.parse({
-        action: 'exarchos_workflow.init',
+        action: 'remit_workflow.init',
         missingEvents: ['workflow.started'],
         operationId: 'op-missing-only',
       }),
     ).not.toThrow();
     expect(() =>
       EmissionViolatedData.parse({
-        action: 'exarchos_workflow.init',
+        action: 'remit_workflow.init',
         missingEvents: [],
         lifecycleViolations: [{ event: 'merge.rollback', lifecycle: 'retired' }],
         operationId: 'op-lifecycle-only',
@@ -367,7 +367,7 @@ describe('emission verifier policy', () => {
  * is the verifier read. The ensures observer also filters by type, so it still reaches the store.
  */
 describe('emission enforcement reaches the dispatch result', () => {
-  const TOOL = 'exarchos_workflow';
+  const TOOL = 'remit_workflow';
   const FEEDBACK_STREAM = 'meta/feedback';
   const silentHandler = async (): Promise<ToolResult> => ({
     success: true,
@@ -512,7 +512,7 @@ describe('emission enforcement reaches the dispatch result', () => {
   it('EmissionVerifier_NoContract_RemainsBenignNotApplicable', async () => {
     const querySpy = vi.spyOn(store, 'query');
     const verdict = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'reconcile',
       operationId: 'op-no-contract',
       streamId: 'feature-no-contract',
@@ -538,7 +538,7 @@ describe('emission enforcement reaches the dispatch result', () => {
       .spyOn(store, 'query')
       .mockRejectedValue(new Error('synthetic store failure'));
     const verdict = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'cleanup',
       operationId: 'op-refused',
       streamId: 'feature-refused',

@@ -1,7 +1,7 @@
 /**
  * `prepare` and `settle` run approved plans for a user definition and the refactor definition through real dispatch and Git.
  *
- * The user definition `release-check` is a file under `.exarchos/workflows/` of the checkout. The case commits it on the integration branch before it makes the task worktrees.
+ * The user definition `release-check` is a file under `.remit/workflows/` of the checkout. The case commits it on the integration branch before it makes the task worktrees.
  * The fixture starts each stream at its task stage in the event store and commits its approved plan.
  *
  * Each call keeps the shipped defaults: telemetry is on, and real git observes the repository of `repoRoot` and each claimed worktree.
@@ -21,7 +21,7 @@ import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
@@ -44,7 +44,7 @@ const INTEGRATION_BRANCH = 'feature/registered-definitions';
 const USER_TYPE = 'release-check';
 
 /** The file of the fixture under the checkout, with `/` separators. */
-const DEFINITION_FILE = '.exarchos/workflows/release-check.workflow.json';
+const DEFINITION_FILE = '.remit/workflows/release-check.workflow.json';
 
 /** The budget of one case. Each case spawns git for the repository, each worktree and each gate. */
 const CASE_TIMEOUT_MS = 90_000 * WIN32_SPAWN_HEADROOM;
@@ -94,7 +94,7 @@ function callerContext(): DispatchContext {
     eventStore,
     enableTelemetry: true,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec', 'admission:issue-gate-evidence', 'isolation:worktree']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec', 'admission:issue-gate-evidence', 'isolation:worktree']),
   };
 }
 
@@ -108,11 +108,11 @@ type CallResult = z.infer<typeof CallResultSchema>;
 
 /** One call of an orchestrate action through the dispatcher. */
 async function orchestrate(args: Record<string, unknown>): Promise<CallResult> {
-  return CallResultSchema.parse(await dispatch('exarchos_orchestrate', args, callerContext()));
+  return CallResultSchema.parse(await dispatch('remit_orchestrate', args, callerContext()));
 }
 
 /** The fields of a prepare receipt that the cases read. The parse checks them, so no case trusts the shape of the data. */
-const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: ExarchosCapsuleV1Schema });
+const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: RemitCapsuleV1Schema });
 
 type Receipt = z.infer<typeof ReceiptView>;
 
@@ -284,7 +284,7 @@ describe('a registered definition goes from prepare to settle', () => {
     const inCustody = decodePreparedBundle(await eventStore.bundleStore.resolve(pinned.digest));
     expect(contentDigest(inCustody.definition)).toBe(fileDigest);
     expect(inCustody.definition.name).toBe(USER_TYPE);
-    expect(inCustody.definition.exarchos).toStrictEqual(releaseCheckDefinition().exarchos);
+    expect(inCustody.definition.remit).toStrictEqual(releaseCheckDefinition().remit);
   }, CASE_TIMEOUT_MS);
 
   /**
@@ -319,7 +319,7 @@ describe('a registered definition goes from prepare to settle', () => {
    */
   it('RegisteredDefinitions_ACommandCondition_IsRefusedBeforeAnyEffect', async () => {
     const document = releaseCheckDefinition();
-    const edges = recordAt(recordAt(document.exarchos, 'exarchos').edges, 'edges');
+    const edges = recordAt(recordAt(document.remit, 'remit').edges, 'edges');
     const obligation = recordAt(recordAt(edges['build->verify'], 'build->verify').obligation, 'obligation');
     const presence = recordAt(obligation.presence, 'presence');
     const operands = presence.operands;
@@ -333,7 +333,7 @@ describe('a registered definition goes from prepare to settle', () => {
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: definition-invalid)');
     expect(refusal.message.split('\n').slice(1)).toStrictEqual([
-      `${DEFINITION_FILE} extension-schema exarchos.edges.build->verify.obligation.presence`,
+      `${DEFINITION_FILE} extension-schema remit.edges.build->verify.obligation.presence`,
     ]);
     expect(await planeRows()).toStrictEqual([]);
     expect(await blobCount()).toBe(0);

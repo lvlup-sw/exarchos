@@ -1,10 +1,10 @@
 ---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.remit/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: authoring
 ---
 
@@ -90,11 +90,11 @@ This step is a **gate, not a formality**. Always:
 1. Draft the full entry, with its id, and show it to the author as the YAML that you will add, with the catalog path.
 2. Ask explicitly: "Add this entry to `<catalog>`?" Do not write before the author confirms.
 3. After the confirmation, append the entry to the `invariants:` list of the front matter. Keep the indentation and the field order of the existing entries.
-4. If the catalog is new, create it from the starter below, and register it in `.exarchos.yml` under `invariants.catalogs`.
+4. If the catalog is new, create it from the starter below, and register it in `.remit.yml` under `invariants.catalogs`.
 5. Run `remit doctor`. If `invariants-catalog` is a Warning, fix the cause that it names and run doctor again.
-6. Commit the catalog (and `.exarchos.yml`) with git.
+6. Commit the catalog (and `.remit.yml`) with git.
 
-**Starter for a new user catalog** (for example `.exarchos/invariants.md`):
+**Starter for a new user catalog** (for example `.remit/invariants.md`):
 
 ```markdown
 ---
@@ -111,7 +111,7 @@ invariants: []
 ```yaml
 invariants:
   catalogs:
-    - { path: .exarchos/invariants.md, tier: user }
+    - { path: .remit/invariants.md, tier: user }
 ```
 
 Never overwrite an existing catalog with the starter.

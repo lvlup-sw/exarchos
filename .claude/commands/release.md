@@ -36,7 +36,7 @@ Follow the tag's [Release workflow](../../.github/workflows/release.yml). It sig
 
 ## Update the plugin catalogs
 
-Codex and Claude install `remit@lvlup-sw` from the release Git tag. Verify that the published tag resolves to the tested commit. Preserve the existing `exarchos@lvlup-sw` catalog entry through v3.x.
+Codex and Claude install `remit@lvlup-sw` from the release Git tag. Verify that the published tag resolves to the tested commit. Preserve the existing `remit@lvlup-sw` catalog entry through v3.x.
 
 Use an up-to-date clone of `lvlup-sw/.github` at `~/.claude/plugins/marketplaces/lvlup-sw`. Run the sync from the release checkout. The first command commits both catalog changes locally for review.
 

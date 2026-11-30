@@ -36,6 +36,6 @@ describe('Local request binding validation', () => {
   /** The ctx is valid, so the only reason to throw is the seeded binding gate. */
   it('LinkedRequest_RefusesToStart_WhenBindingGateFails', async () => {
     const { callLinkedAction } = await import('../../../../src/contract/cli/linked-request.js');
-    await expect(callLinkedAction('exarchos_view', { action: 'inspect', featureId: 'test' }, ctx)).rejects.toThrow(SEEDED);
+    await expect(callLinkedAction('remit_view', { action: 'inspect', featureId: 'test' }, ctx)).rejects.toThrow(SEEDED);
   });
 });

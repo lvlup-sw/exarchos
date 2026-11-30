@@ -5,7 +5,7 @@
  */
 
 import type { z } from 'zod';
-import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { execFileSync } from 'node:child_process';
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
 import type { EventStore } from '../../events/store.js';
@@ -21,7 +21,7 @@ import type { PinnedVerificationProfile, VerificationProfile } from '../../workf
 import type { PhaseKind } from '../../workflow/phase-kind.js';
 import type { EvidenceArtifactReferenceV1 } from '../../workflow/admission/evidence-artifact.js';
 import type { AdmissionEvidenceRecorded } from '../../events/schemas.js';
-import { walkToRepoRoot } from '../../config/load-exarchos-config.js';
+import { walkToRepoRoot } from '../../config/load-remit-config.js';
 import { createGitObserver, type ObservedCheckout } from '../../utils/git-observer.js';
 import { constrainedCommitId, processObservationalGitPath } from '../../utils/git-tree.js';
 

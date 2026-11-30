@@ -16,8 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
 import { DEFAULTS, type ResolvedProjectConfig } from '../../../../src/config/resolve.js';
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -77,7 +77,7 @@ const SECOND = 'task-second';
 /** The version of the capsule of each case. Each case prepares one capsule. */
 const VERSION = 7;
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 /** The deviation of each held batch. The capsule lists its kind as material, so the batch waits on a decision. */
 const MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
 /** The bytes of the config that prepare read, in the cases that edit the config. A comment loads as an empty config. */
@@ -96,7 +96,7 @@ function worktreeOf(taskId: string): string {
  * The capsule of each case, with no scope. It requires `task-verify` and can verify `task-second` too.
  * Its envelope lists `invalidated-assumption` as material and requires approval, so a batch with that deviation is held.
  */
-function batchCapsule(): ExarchosCapsuleV1 {
+function batchCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   const shape = base.contracts.taskResults[VERIFY] ?? [];
   return {
@@ -176,7 +176,7 @@ function gateLeaf(): GateLeaf {
 }
 
 /** Records one capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1, typed = true): Promise<void> {
+async function seedPrepared(capsule: RemitCapsuleV1, typed = true): Promise<void> {
   const fixture = typed ? settlementFixture({
     capsule, scope, baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
     profile: nodeTestProfile(), tasks: [task(VERIFY), task(SECOND)],
@@ -196,7 +196,7 @@ async function seedPrepared(capsule: ExarchosCapsuleV1, typed = true): Promise<v
 
 /** Writes the config file of the checkout. */
 async function writeCheckoutConfig(text: string): Promise<void> {
-  await writeFile(path.join(checkoutDir, '.exarchos.yml'), text, 'utf-8');
+  await writeFile(path.join(checkoutDir, '.remit.yml'), text, 'utf-8');
 }
 
 /** Pins the scope of the checkout as it is now, and prepares the scoped capsule with it. */
@@ -218,7 +218,7 @@ async function settle(
 ): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, capsuleVersion: VERSION, ...raw }, stateDir, wiring(projectConfig), {
-      execute: productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'exarchos_orchestrate'),
+      execute: productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'remit_orchestrate'),
     }),
   );
 }

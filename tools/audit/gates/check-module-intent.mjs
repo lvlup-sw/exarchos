@@ -100,109 +100,109 @@ const ALLOWLIST_CLASSES = [
     /** Keys are root-relative in one namespace for every scanned root, so they must stay unambiguous. */
     members: {
       'architecture/import-cycles.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Pure Tarjan-SCC runtime import-cycle detector (DR-4, debloat task 009); its co-located test shells dependency-cruiser and feeds the JSON graph here. Gate machinery — the analysis analog of contract-seam. NOTE: added by task 009 AFTER the 005 baseline, so it is the one dead-in-prod module not in 005’s disposition table.',
       },
       'projections/gwt.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Given-When-Then test-harness DSL for projection reducers (T044, DR-10). Pure test infrastructure.',
       },
       'verbs/gates/gate-ownership-census.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Evidence-ownership census (P01-05): a static scan proving gate-runner.ts is the sole durable evidence emitter, plus a behavioural durability witness. Its co-located test runs it against the live tree. Gate machinery — the census analog of contract-seam, and the enforcement point for P01-05’s exit proof.',
       },
       'architecture/effect-ledger.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Effect-ownership census (P04-01): statically classifies every filesystem/process/network occurrence in shipped source against EFFECT_OWNERSHIP and fails on an indeterminate owner. Test-invoked structural gate; the ledger itself is the declared authority, not a production import target.',
       },
       'architecture/vcs-ownership.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'VCS mutation bypass census (P04-05): fails when git/worktree mutation occurs outside the declared owner surface. Test-invoked structural gate, same class as effect-ledger.',
       },
       'projections/quality/skill-example-validator.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Documentation-vs-schema drift gate (P02-07): extracts tool-invocation examples from skills-src/ and commands/ and validates them against the live TOOL_REGISTRY projection. Test-invoked gate machinery — deliberately not a production import target so shipped code never depends on doc parsing.',
       },
       'contract/compiler/generate.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Contract-artifact generator entry point (P03-03): regenerates the checked-in proof-fixture baseline and is invoked by its co-located drift guard. Build/gate machinery — the shipped server consumes the generated baseline, never the generator.',
       },
       'workflow/admission/remediation-purity.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Remediation no-mutation census (P06-06): a source-import audit proving remediation.ts imports no event-store, atomic-appender, or filesystem API — i.e. that remediation is pure data and can never patch pass-state. Test-invoked structural gate, same class as effect-ledger.',
       },
       'architecture/delivery-safety.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Silent-swallow static check for required delivery paths (P04-01): its co-located test runs auditDeliverySafety against the live channel modules and fails on any empty catch / empty .catch() around a required delivery. Test-invoked structural gate, same class as effect-ledger.',
       },
       'architecture/output-schema-census.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'outputSchema vacuity census (DR-4): enumerates every TOOL_REGISTRY action declaration and partitions each declared outputSchema into vacuous (data accepts every value) vs substantive, failing closed on an empty subject. Its co-located test runs it against the live registry. Test-invoked structural gate, same class as effect-ledger — deliberately not a production import target so the shipped server never depends on the census.',
       },
       'architecture/audit-delivery-closure.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Audit-delivery closure audit (DR-4/DR-24, task 069): holds every obligation in audit-delivery-closure.data.ts to BOTH halves — the producing action’s live outputSchema must declare the delivered field and its enumerator as required typed properties, and a declared reader document must carry the whole instruction inside one section. It exists because check_invariant_conformance computed an `auditPrompt` nothing was directed to read, delivered through a vacuityWaiver schema. Its only consumers are its co-located test and that test’s kill fixtures, both test-invoked gate machinery, so it never gains a production importer. NOTE the DATA file is production-imported (the handler renders its report directive from the same record) and so is not dead — only the mechanism is.',
       },
       'architecture/authority-census.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'The G5 closure verdict over the authority topology (DR-6, task 025): evaluates every boundary row along the authority / binding / enforcement hops and fails on an unbound representation, more than one authority, or a stale `already-enforced` claim — per row, from the wave that remediates it. Its only consumers are its co-located test and task 026’s kill fixtures, both test-invoked gate machinery, so it never gains a production importer. Deliberately not a production import target so the shipped server never depends on the governance verdict.',
       },
       'architecture/authority-topology.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Authority topology as data (DR-6, gate G5): the eight contract-boundary rows — one authority each (or an explicit contested/none), their bound and unbound representations, and the wave from which each is enforced — plus the rows’ own totality check. Its consumer is the task-025 closure census, which is ITSELF test-invoked gate machinery, so it never gains a production importer. Deliberately not a production import target so the shipped server never depends on the governance model.',
       },
 
       'events/emitter-closure-audit.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Emission-closure audit: compares the measured append-site census against BOTH declaration surfaces (an action\u2019s autoEmits and MODULE_EMISSIONS), reporting an undeclared append site in one direction and a phantom module emission in the other. The undeclared direction is the one a declaration table can never find on its own. Its only consumers are its co-located test and that test\u2019s kill fixtures, both test-invoked gate machinery, so it never gains a production importer.',
       },
       'events/provider-area-audit.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Provider-area consistency audit: checks a registration\u2019s `provider` claim against the area the event is actually appended from, separating a contradiction (the append sits inside a DIFFERENT provider\u2019s area, so exactly one claim is false) from an ungoverned area (no provider owns it, so the vocabulary has no right answer yet). Test-invoked structural gate, same class as emitter-closure-audit \u2014 deliberately not a production import target so the shipped server never depends on the audit.',
       },
       'events/consumer-closure-audit.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Consumer-closure audit: reconciles every capability/harness `consumedBy` against an injected live consumer population (reducer ids + view names), closing the open `ConsumerId` reference that lets a registration outlive its deleted consumer. The population is injected because enumerating it from the events layer is the layering inversion event-registration.ts refuses; the co-located test assembles it from the projections, where those imports are legal. Test-invoked structural gate, same class as emitter-closure-audit \u2014 deliberately not a production import target so the shipped server never depends on the audit.',
       },
 
       'architecture/contract-seam.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Source-lint seam for the contract layer: exports the lint functions its own co-located test runs against production SOURCE. The archetype of the class — gate machinery, never a production import target.',
       },
       'architecture/layer-boundaries-seam.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Layer-boundary census: proves no module reaches across a declared architectural layer, deriving its population from `git ls-files` as a second authority. Test-invoked structural gate.',
       },
       'architecture/adapter-ownership-seam.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Adapter-ownership census (DR-26): proves each adapter surface has exactly one owning module. Test-invoked structural gate, same class as effect-ledger.',
       },
       'architecture/effect-port-seam.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Effect-port census: proves every declared effect port is reached through its owning port module rather than by a direct import. Test-invoked structural gate, same class as effect-ledger.',
       },
       'dispatch/core/dispatch.economy-seam.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         rationale:
           'Dispatch token-economy seam: exports the source-lint the composite dispatch layer is measured against, run by its own co-located test. Gate machinery, not a production import target.',
       },
@@ -223,28 +223,28 @@ const ALLOWLIST_CLASSES = [
        * `install-skills.ts`. `OUT_OF_SUBJECT` skips `install/`, but each entry keeps an expiry.
        */
       'install/wizard/wizard.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:
-          'Interactive installer wizard flow, root of the `wizard/` + `manifest/loader` subtree. Superseded by the single-file binary install path; retained while `exarchos init` remains a roadmap surface that would re-adopt the prompt flow rather than re-author it. Delete the subtree at expiry if unadopted.',
+          'Interactive installer wizard flow, root of the `wizard/` + `manifest/loader` subtree. Superseded by the single-file binary install path; retained while `remit init` remains a roadmap surface that would re-adopt the prompt flow rather than re-author it. Delete the subtree at expiry if unadopted.',
       },
       'install/operations/copy.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:
           '`smartCopyDirectory` for the wizard installer. `build-skills.ts` names it in a comment to explain why IT does not use it (dotfile handling differs), which is the only mention left in the tree. Delete with the wizard subtree at expiry.',
       },
       'install/operations/settings.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:
           'Wizard-era `settings.json` merge/rollback operations. The live settings path is the onboard handler (`verbs/onboard/hooks.ts`). Delete with the wizard subtree at expiry.',
       },
       'install/operations/migration.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:
@@ -256,21 +256,21 @@ const ALLOWLIST_CLASSES = [
        * not in `declared-gate-machinery`. The deadline forces a check that the subject still exists.
        */
       'install/shim-registry.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:
           'Thin-shim inventory + ratchet (P03-07): structurally discovers per-runtime capability shims and fails when one outlives the capability gap that justified it. Its co-located test runs it against the live tree. Gate machinery, but ratchet-shaped — the expiry forces a re-read once the runtime capability matrix settles.',
       },
       'install/projection-containment.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:
           'Projection-containment proof (P05-03): every generated projection must be PRESENT and SELECTED in the shipped/installed artifact. Test-invoked structural gate over the packaging surface; the expiry forces a re-read whenever the shipped `files` set changes.',
       },
       'install/advisory-kill-probes.ts': {
-        owner: 'exarchos',
+        owner: 'remit',
         issue: '#1764',
         expires: '2027-02-28',
         rationale:

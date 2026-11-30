@@ -81,7 +81,7 @@ describe('fast paths of the compiled binary', () => {
     mkdirSync(project, { recursive: true });
     const marker = join(scratch, 'ran');
     writeFileSync(join(project, 'exit3.mjs'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'ran');\nprocess.exit(3);\n`);
-    writeFileSync(join(project, '.exarchos.yml'), 'test: node exit3.mjs\n');
+    writeFileSync(join(project, '.remit.yml'), 'test: node exit3.mjs\n');
     const env = { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 'Fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid',
       GIT_COMMITTER_NAME: 'Fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' };
 
@@ -101,7 +101,7 @@ describe('fast paths of the compiled binary', () => {
     expect(ran.status, ran.stderr).toBe(3);
     expect(existsSync(marker)).toBe(true);
 
-    writeFileSync(join(project, '.exarchos.yml'), 'test: exarchos-fixture-missing-program\n');
+    writeFileSync(join(project, '.remit.yml'), 'test: remit-fixture-missing-program\n');
     await git('commit', '-q', '-am', 'a missing program');
     const missing = await run(['run-tests'], { cwd: project });
     expect(missing.status).toBe(75);

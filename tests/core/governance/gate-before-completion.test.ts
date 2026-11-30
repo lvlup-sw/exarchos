@@ -141,7 +141,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     });
 
     const redGate = await harness.runAction(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       'check_static_analysis',
       { featureId: FEATURE_ID, taskId: 'T-red', repoRoot: redRepo },
       { timeoutMs: 180_000 },
@@ -156,7 +156,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     expect(redSignals[0]?.passed).toBe(false);
     expect(redSignals[0]?.__source).toBe('gate-runner/v1/static-analysis');
 
-    const blocked = await harness.runAction('exarchos_orchestrate', 'task_complete', {
+    const blocked = await harness.runAction('remit_orchestrate', 'task_complete', {
       taskId: 'T-red',
       streamId: FEATURE_ID,
     });
@@ -173,7 +173,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     ).toHaveLength(0);
 
     const greenGate = await harness.runAction(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       'check_static_analysis',
       { featureId: FEATURE_ID, taskId: 'T-green', repoRoot: greenRepo },
       { timeoutMs: 180_000 },
@@ -184,7 +184,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     expect(greenSignals).toHaveLength(1);
     expect(greenSignals[0]?.passed).toBe(true);
 
-    const allowed = await harness.runAction('exarchos_orchestrate', 'task_complete', {
+    const allowed = await harness.runAction('remit_orchestrate', 'task_complete', {
       taskId: 'T-green',
       streamId: FEATURE_ID,
     });
@@ -204,7 +204,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
   it('Governance_Dr1Dr2_CallerSuppliedEvidence_CannotSatisfyBlockingGate', async () => {
     expect(await gateSignalsFor('T-selfattested')).toHaveLength(0);
 
-    const selfAttested = await harness.runAction('exarchos_orchestrate', 'task_complete', {
+    const selfAttested = await harness.runAction('remit_orchestrate', 'task_complete', {
       taskId: 'T-selfattested',
       streamId: FEATURE_ID,
       evidence: {
@@ -222,7 +222,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
 
     const repo = await makeNodeFixture({ lint: OK, typecheck: OK, 'quality-check': OK });
     await harness.runAction(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       'check_static_analysis',
       { featureId: FEATURE_ID, taskId: 'T-attested', repoRoot: repo },
       { timeoutMs: 180_000 },
@@ -233,7 +233,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     expect(signals[0]?.__source).toBe('gate-runner/v1/static-analysis');
     expect(String((signals[0]?.details as Rec | undefined)?.evidenceId)).toMatch(/^evidence:/);
 
-    const accepted = await harness.runAction('exarchos_orchestrate', 'task_complete', {
+    const accepted = await harness.runAction('remit_orchestrate', 'task_complete', {
       taskId: 'T-attested',
       streamId: FEATURE_ID,
     });
@@ -253,7 +253,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     const partial = await makeNodeFixture({ lint: OK, typecheck: OK });
 
     const degraded = await harness.runAction(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       'check_static_analysis',
       { featureId: FEATURE_ID, taskId: 'T-skip', repoRoot: partial, skipLint: true },
       { timeoutMs: 180_000 },
@@ -272,7 +272,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     expect(degradedSignals[0]?.passed).toBe(false);
     expect((degradedSignals[0]?.details as Rec | undefined)?.verdict).toBe('indeterminate');
 
-    const refused = await harness.runAction('exarchos_orchestrate', 'task_complete', {
+    const refused = await harness.runAction('remit_orchestrate', 'task_complete', {
       taskId: 'T-skip',
       streamId: FEATURE_ID,
     });
@@ -280,7 +280,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
     expect(refused.result?.error?.unmetGates).toEqual(['static-analysis']);
 
     const complete = await harness.runAction(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       'check_static_analysis',
       { featureId: FEATURE_ID, taskId: 'T-noskip', repoRoot: partial },
       { timeoutMs: 180_000 },
@@ -319,7 +319,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
       expect(params, runbookId).toMatchObject({ repoRoot: 'auto', worktreePath: repo });
 
       const gate = await harness.runAction(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         'check_static_analysis',
         { featureId: FEATURE_ID, ...params },
         { timeoutMs: 180_000 },
@@ -327,7 +327,7 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
       expect(gate.result?.success, runbookId).toBe(true);
       expect(payload(gate).passed, runbookId).toBe(true);
 
-      const completed = await harness.runAction('exarchos_orchestrate', 'task_complete', {
+      const completed = await harness.runAction('remit_orchestrate', 'task_complete', {
         taskId,
         streamId: FEATURE_ID,
       });
@@ -388,9 +388,9 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
    */
   it('Governance_GateTier_DrivesRealCompositeHandlers', async () => {
     verifiedComposites = await assertNoStubbedCompositeHandlers();
-    expect(verifiedComposites).toContain('exarchos_orchestrate');
-    expect(harness.reachedActionIds()).toContain('exarchos_orchestrate.task_complete');
-    expect(harness.reachedActionIds()).toContain('exarchos_orchestrate.check_static_analysis');
+    expect(verifiedComposites).toContain('remit_orchestrate');
+    expect(harness.reachedActionIds()).toContain('remit_orchestrate.task_complete');
+    expect(harness.reachedActionIds()).toContain('remit_orchestrate.check_static_analysis');
   });
 });
 
@@ -411,15 +411,15 @@ describe('task_complete retry through dispatch', () => {
     const taskId = 'task-fixed';
     const seed = { streamId: RETRY_FEATURE_ID, taskId, stateDir: harness.stateDir } as const;
     await seedStaticAnalysisVerdict(harness.eventStore, seed);
-    const first = await harness.runAction('exarchos_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
+    const first = await harness.runAction('remit_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
     expect(first.result?.success, JSON.stringify(first.result)).toBe(true);
 
     await seedStaticAnalysisVerdict(harness.eventStore, { ...seed, verdict: 'fail' });
-    const refused = await harness.runAction('exarchos_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
+    const refused = await harness.runAction('remit_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
     expect(refused.errorCode).toBe('GATE_NOT_PASSED');
 
     await seedStaticAnalysisVerdict(harness.eventStore, seed);
-    const fixed = await harness.runAction('exarchos_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
+    const fixed = await harness.runAction('remit_orchestrate', 'task_complete', { taskId, streamId: RETRY_FEATURE_ID });
 
     expect(fixed.errorCode, JSON.stringify(fixed.result)).toBeUndefined();
     expect(fixed.result?.data).toEqual(first.result?.data);

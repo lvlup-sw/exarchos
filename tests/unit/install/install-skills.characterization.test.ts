@@ -7,7 +7,7 @@
  *      and to which expanded destination. `installSkills()` creates the real
  *      destination root itself, so a temp dir stands in for `$HOME`. An injected
  *      `copyDir` recorder captures each skill copy.
- *   2. The JSON object that `registerExarchosInClaudeJson()` merges into
+ *   2. The JSON object that `registerRemitInClaudeJson()` merges into
  *      `~/.claude.json`.
  *
  * The tests replace the absolute home path with a `<HOME>` token, so the pinned
@@ -21,14 +21,14 @@ import * as path from 'node:path';
 import type { RuntimeMap } from '../../../src/install/runtimes/types.js';
 import {
   installSkills,
-  registerExarchosInClaudeJson,
+  registerRemitInClaudeJson,
   type SpawnResult,
 } from '../../../src/install/install-skills.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 /** Create a fresh, writable temp dir to stand in for `$HOME`. */
 function makeTmpHome(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-char-home-'));
+  return fs.mkdtempSync(path.join(os.tmpdir(), 'remit-char-home-'));
 }
 
 /** Build a normalizer that replaces each occurrence of `home` with a `<HOME>` token. */
@@ -47,7 +47,7 @@ function makeRuntime(overrides: Partial<RuntimeMap> = {}): RuntimeMap {
       hasSubagents: true,
       hasSlashCommands: true,
       hasSkillChaining: true,
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+      mcpPrefix: 'mcp__plugin_remit_remit__',
     },
     skillsInstallPath: '~/.claude/skills',
     detection: {
@@ -73,7 +73,7 @@ function makeSkillsSource(
   runtimeName: string,
   skills: string[],
 ): { skillsSource: string; dispose: () => void } {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-char-skills-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-char-skills-'));
   const skillsSource = path.join(tmp, 'skills');
   for (const skill of skills) {
     const dir = path.join(skillsSource, runtimeName, skill);

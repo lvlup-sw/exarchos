@@ -73,7 +73,7 @@ const NU1510_BUILD_OUTPUT = fs.readFileSync(
 const NODE_SCRIPTS = { lint: 'eslint .', typecheck: 'tsc --noEmit' };
 
 /** The reason of a static-analysis term that does not resolve, as a config that does not load gives it. */
-const UNRESOLVED_TERM_REASON = 'staticAnalysis: .exarchos.yml does not load, so its keys cannot be read. Fix the file.';
+const UNRESOLVED_TERM_REASON = 'staticAnalysis: .remit.yml does not load, so its keys cannot be read. Fix the file.';
 
 /** One call of the stub runner: the program and its arguments. */
 type RunnerCall = readonly [string, readonly string[]];
@@ -165,7 +165,7 @@ describe('runStaticAnalysis — the checks of the profile', () => {
    * The old runner runs the same argv and fails on the same output, so the label of the FAIL line kills this case on revert.
    */
   it('StaticAnalysis_ARepositoryWarnAsErrorTypecheck_RunsVerbatimAndFailsOnTheSameOutput', async () => {
-    const repoRoot = projectAt({ 'App.sln': '', '.exarchos.yml': 'typecheck: dotnet build --no-restore -warnaserror\n' });
+    const repoRoot = projectAt({ 'App.sln': '', '.remit.yml': 'typecheck: dotnet build --no-restore -warnaserror\n' });
     const { staticAnalysis } = await isolatedSync(() => resolveVerificationProfile(repoRoot));
     const { runner, calls } = recordingRunner((line) =>
       line === 'dotnet build --no-restore -warnaserror' ? { exitCode: 1, stdout: NU1510_BUILD_OUTPUT, stderr: '' } : undefined,
@@ -323,7 +323,7 @@ describe('runStaticAnalysis — a term that does not resolve', () => {
   /** An unresolved term stops no advisory leg, so the FAIL of a boundary leg on a config that does not load still gives FAIL. */
   it('StaticAnalysis_AnUnresolvedTermBesideABoundaryFail_GivesFail', () => {
     const repoRoot = projectAt({ '.dependency-cruiser.cjs': 'module.exports = {};\n' });
-    const source = path.join(repoRoot, '.exarchos.yml');
+    const source = path.join(repoRoot, '.remit.yml');
 
     const result = runStaticAnalysis({
       repoRoot,
@@ -383,7 +383,7 @@ describe('handleStaticAnalysis — the profile of a call', () => {
 
   /** A direct call has no pin, so the resolved keys of its root decide. The old gate reads no `lint:` key and runs the script. */
   it('StaticAnalysis_ADirectCall_RunsTheKeysOfItsRootAndNamesTheRoot', async () => {
-    const repoRoot = nodeProject(NODE_SCRIPTS, { '.exarchos.yml': 'lint: npm run lint:strict\n' });
+    const repoRoot = nodeProject(NODE_SCRIPTS, { '.remit.yml': 'lint: npm run lint:strict\n' });
 
     const result = await handleStaticAnalysis({ featureId: 'feat-direct', repoRoot }, tmpDir, new EventStore(tmpDir), fakeExecutor(processRunner).executor);
 

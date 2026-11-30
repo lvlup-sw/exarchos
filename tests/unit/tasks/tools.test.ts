@@ -636,7 +636,7 @@ describe('handleTaskComplete gate enforcement', () => {
       source: evidence.source,
       data: evidence.data,
     });
-    await store.append('wf-gate-src', { type: 'gate.executed', source: 'exarchos-mcp', data: signal.data }, runnerKeyOf(signal));
+    await store.append('wf-gate-src', { type: 'gate.executed', source: 'remit-mcp', data: signal.data }, runnerKeyOf(signal));
 
     const result = await handleTaskComplete(
       { taskId: 'T-01', streamId: 'wf-gate-src' },
@@ -1204,9 +1204,9 @@ describe('handleTaskComplete names the cause and the recovery of a refusal', () 
     const refusal = await handleTaskComplete({ taskId: 'T-07', streamId: 'wf-gate-msg' }, tempDir, store);
     const guidance = getReservedEventAppendRegistration('gate.executed')?.guidance ?? '';
     const delegateSkill = await readFile('content/delivery/skills/delegate/SKILL.md', 'utf-8');
-    const completion = findStepOrAction('exarchos_orchestrate', 'task_complete')?.description ?? '';
+    const completion = findStepOrAction('remit_orchestrate', 'task_complete')?.description ?? '';
     const taskIdField =
-      findStepOrAction('exarchos_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
+      findStepOrAction('remit_orchestrate', 'check_static_analysis')?.schema.shape.taskId?.description ?? '';
 
     expect(Object.keys(STATIC_ANALYSIS_STEP_PARAMS)).toEqual(['repoRoot', 'worktreePath', 'taskId']);
     expect(unnamedStepParams(refusal.error?.message ?? '', { rerunFor: 'T-07' })).toEqual([]);

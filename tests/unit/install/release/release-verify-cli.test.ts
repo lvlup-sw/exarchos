@@ -30,7 +30,7 @@ function makeKeyPair(): { publicKeyPem: string; privateKeyPem: string } {
 function makeSigned(privateKeyPem: string): SignedReleaseManifest {
   const install = buildInstallIdentity({
     binaryVersion: '2.12.0',
-    binaryEntries: [{ path: 'bin/exarchos', content: 'x' }],
+    binaryEntries: [{ path: 'bin/remit', content: 'x' }],
     pluginManifest: '{}',
     skillEntries: [{ path: 'skills/a', content: 'a' }],
     schemaVersion: 7,
@@ -42,7 +42,7 @@ function makeSigned(privateKeyPem: string): SignedReleaseManifest {
     source: SOURCE,
     contract: CONTRACT,
     install,
-    assets: [releaseAssetFromBytes('exarchos-linux-x64', 'linux', 'x64', ASSET_BYTES)],
+    assets: [releaseAssetFromBytes('remit-linux-x64', 'linux', 'x64', ASSET_BYTES)],
   });
   return signReleaseManifest(manifest, 'publisher.a', privateKeyPem);
 }
@@ -72,7 +72,7 @@ function baseArgs(): string[] {
     '--trust-root', 'publisher.a=pub.pem',
     '--expect-source', `${SOURCE.commit}#${SOURCE.treeDigest}`,
     '--expect-contract', CONTRACT.digest,
-    '--asset', 'exarchos-linux-x64=asset.bin',
+    '--asset', 'remit-linux-x64=asset.bin',
   ];
 }
 

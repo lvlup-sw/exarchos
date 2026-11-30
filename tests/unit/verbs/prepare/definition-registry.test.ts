@@ -2,7 +2,7 @@
  * The registry of workflow definitions resolves a type to one registered definition, or to a refusal of prepare.
  *
  * A built-in type reads no file. A type of the server config refuses before the locate step and the read.
- * Each other type reads `.exarchos/workflows/` at the checkout that the locate step gives.
+ * Each other type reads `.remit/workflows/` at the checkout that the locate step gives.
  * Each checkout is a temp directory with real files. A read failure and the read order use a seam of three reads.
  * The expected findings and messages are written by hand from the files that each case writes.
  *
@@ -75,12 +75,12 @@ function jsonOf(document: unknown): string {
   return `${JSON.stringify(document, null, 2)}\n`;
 }
 
-/** A new checkout whose `.exarchos/workflows/` directory holds each named file with its text. */
+/** A new checkout whose `.remit/workflows/` directory holds each named file with its text. */
 async function checkoutWith(files: Readonly<Record<string, string>>): Promise<string> {
   const checkout = await tempDir('definition-registry-');
-  await mkdir(path.join(checkout, '.exarchos', 'workflows'), { recursive: true });
+  await mkdir(path.join(checkout, '.remit', 'workflows'), { recursive: true });
   for (const [name, text] of Object.entries(files)) {
-    await writeFile(path.join(checkout, '.exarchos', 'workflows', name), text);
+    await writeFile(path.join(checkout, '.remit', 'workflows', name), text);
   }
   return checkout;
 }
@@ -119,12 +119,12 @@ function editedFixture(): Record<string, unknown> {
 
 /**
  * The fixture document with the presence of the approval of `verify->completed` inside a chain of `not` nodes.
- * The document, `exarchos`, `edges`, the edge, the obligation and the outer presence node are six levels.
+ * The document, `remit`, `edges`, the edge, the obligation and the outer presence node are six levels.
  * Each `not` node below the outer node adds one level, so the document nests `6 + count` levels deep.
  */
 function deepFixture(count: number): Record<string, unknown> {
   const document = structuredClone(releaseCheckDefinition());
-  const edges = recordAt(recordAt(document.exarchos, 'exarchos').edges, 'exarchos.edges');
+  const edges = recordAt(recordAt(document.remit, 'remit').edges, 'remit.edges');
   const obligation = recordAt(recordAt(edges['verify->completed'], 'verify->completed').obligation, 'obligation');
   let presence: unknown = obligation.presence;
   for (let index = 0; index < count; index += 1) presence = { kind: 'not', operand: presence };
@@ -253,7 +253,7 @@ describe('the registry of workflow definitions', () => {
       ok: true,
       registered: {
         workflowType: USER_TYPE,
-        source: { kind: 'checkout', file: '.exarchos/workflows/checks.json' },
+        source: { kind: 'checkout', file: '.remit/workflows/checks.json' },
         digest: contentDigest(definition),
         definition,
       },
@@ -272,12 +272,12 @@ describe('the registry of workflow definitions', () => {
 
     expect(read.findings).toStrictEqual([]);
     expect([...read.entries.keys()]).toStrictEqual([USER_TYPE]);
-    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.exarchos/workflows/a-first.json' });
+    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.remit/workflows/a-first.json' });
 
     const held = read.entries;
     const again = registerDefinition(held, {
       workflowType: USER_TYPE,
-      source: { kind: 'checkout', file: '.exarchos/workflows/c-third.json' },
+      source: { kind: 'checkout', file: '.remit/workflows/c-third.json' },
       digest: contentDigest(checkedDefinition(releaseCheckDefinition())),
       definition: checkedDefinition(releaseCheckDefinition()),
     });
@@ -294,15 +294,15 @@ describe('the registry of workflow definitions', () => {
     const read = await readCheckoutDefinitions(checkout);
 
     expect(read.findings).toStrictEqual([
-      { file: '.exarchos/workflows/b-second.json', rule: 'duplicate-name', path: ['.exarchos/workflows/a-first.json'] },
+      { file: '.remit/workflows/b-second.json', rule: 'duplicate-name', path: ['.remit/workflows/a-first.json'] },
     ]);
-    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.exarchos/workflows/a-first.json' });
+    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.remit/workflows/a-first.json' });
 
     const refusal = refusalOf(
       await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.message.split('\n').slice(1)).toStrictEqual([
-      '.exarchos/workflows/b-second.json duplicate-name .exarchos/workflows/a-first.json',
+      '.remit/workflows/b-second.json duplicate-name .remit/workflows/a-first.json',
     ]);
   });
 
@@ -317,8 +317,8 @@ describe('the registry of workflow definitions', () => {
     const read = await readCheckoutDefinitions(checkout, reads);
 
     expect(read.findings).toStrictEqual([
-      { file: '.exarchos/workflows/Z.json', rule: 'definition-json', path: [] },
-      { file: '.exarchos/workflows/a.json', rule: 'definition-json', path: [] },
+      { file: '.remit/workflows/Z.json', rule: 'definition-json', path: [] },
+      { file: '.remit/workflows/a.json', rule: 'definition-json', path: [] },
     ]);
   });
 
@@ -334,11 +334,11 @@ describe('the registry of workflow definitions', () => {
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(lines[0]).toContain('(finding: definition-invalid)');
     expect(lines.slice(1)).toStrictEqual([
-      '.exarchos/workflows/a.json definition-json',
-      '.exarchos/workflows/b.json definition-json',
-      '.exarchos/workflows/c.json definition-json',
-      '.exarchos/workflows/d.json definition-json',
-      '.exarchos/workflows/e.json definition-json',
+      '.remit/workflows/a.json definition-json',
+      '.remit/workflows/b.json definition-json',
+      '.remit/workflows/c.json definition-json',
+      '.remit/workflows/d.json definition-json',
+      '.remit/workflows/e.json definition-json',
       'and 1 more',
     ]);
     expect(refusal.message).not.toContain('f.json');
@@ -353,7 +353,7 @@ describe('the registry of workflow definitions', () => {
 
     expect(read).toStrictEqual({
       entries: new Map(),
-      findings: [{ file: '.exarchos/workflows/feature.json', rule: 'user-name', path: ['name'] }],
+      findings: [{ file: '.remit/workflows/feature.json', rule: 'user-name', path: ['name'] }],
     });
 
     const reads = spyReads();
@@ -374,7 +374,7 @@ describe('the registry of workflow definitions', () => {
 
     expect(read).toStrictEqual({
       entries: new Map(),
-      findings: [{ file: '.exarchos/workflows/broken.json', rule: 'definition-json', path: [] }],
+      findings: [{ file: '.remit/workflows/broken.json', rule: 'definition-json', path: [] }],
     });
   });
 
@@ -387,20 +387,20 @@ describe('the registry of workflow definitions', () => {
     const read = await readCheckoutDefinitions(checkout);
 
     expect([...read.entries.keys()]).toStrictEqual([USER_TYPE]);
-    expect(read.findings).toStrictEqual([{ file: '.exarchos/workflows/zz-other.json', rule: 'user-authority', path: ['authority'] }]);
+    expect(read.findings).toStrictEqual([{ file: '.remit/workflows/zz-other.json', rule: 'user-authority', path: ['authority'] }]);
 
     const refusal = refusalOf(
       await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: definition-invalid)');
-    expect(refusal.message.split('\n').slice(1)).toStrictEqual(['.exarchos/workflows/zz-other.json user-authority authority']);
+    expect(refusal.message.split('\n').slice(1)).toStrictEqual(['.remit/workflows/zz-other.json user-authority authority']);
   });
 
   /** `ENOENT` from the `lstat` of either directory is absence. It gives no entry and no finding. */
   it.each<[string, (checkout: string) => Promise<void>]>([
-    ['NoExarchos', async () => undefined],
-    ['NoWorkflows', async (checkout) => mkdir(path.join(checkout, '.exarchos')).then(() => undefined)],
+    ['NoRemit', async () => undefined],
+    ['NoWorkflows', async (checkout) => mkdir(path.join(checkout, '.remit')).then(() => undefined)],
   ])('DefinitionRegistry_%s_NoDirectory_GivesNoEntry', async (_row, arrange) => {
     const checkout = await tempDir('definition-registry-absent-');
     await arrange(checkout);
@@ -423,8 +423,8 @@ describe('the registry of workflow definitions', () => {
     });
     const read = await readCheckoutDefinitions(checkout);
 
-    expect(read.findings).toStrictEqual([{ file: '.exarchos/workflows/big.json', rule: 'definition-file', path: ['size'] }]);
-    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.exarchos/workflows/fit.json' });
+    expect(read.findings).toStrictEqual([{ file: '.remit/workflows/big.json', rule: 'definition-file', path: ['size'] }]);
+    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.remit/workflows/fit.json' });
   });
 
   /**
@@ -442,14 +442,14 @@ describe('the registry of workflow definitions', () => {
 
     expect(read).toStrictEqual({
       entries: new Map(),
-      findings: [{ file: '.exarchos/workflows/deep.json', rule: 'definition-file', path: ['depth'] }],
+      findings: [{ file: '.remit/workflows/deep.json', rule: 'definition-file', path: ['depth'] }],
     });
     const refusal = refusalOf(
       await resolveDefinition({ streamId: STREAM, workflowType: USER_TYPE, locateCheckout: locateAt(checkout) }),
     );
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: definition-invalid)');
-    expect(refusal.message.split('\n').slice(1)).toStrictEqual(['.exarchos/workflows/deep.json definition-file depth']);
+    expect(refusal.message.split('\n').slice(1)).toStrictEqual(['.remit/workflows/deep.json definition-file depth']);
   });
 
   /** A file of exactly 64 levels, with a condition that the user rules accept at that depth, registers. */
@@ -461,7 +461,7 @@ describe('the registry of workflow definitions', () => {
     const read = await readCheckoutDefinitions(checkout);
 
     expect(read.findings).toStrictEqual([]);
-    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.exarchos/workflows/deep.json' });
+    expect(read.entries.get(USER_TYPE)?.source).toStrictEqual({ kind: 'checkout', file: '.remit/workflows/deep.json' });
     expect(read.entries.get(USER_TYPE)?.digest).toBe(contentDigest(checkedDefinition(document)));
   });
 
@@ -473,35 +473,35 @@ describe('the registry of workflow definitions', () => {
     const outside = await tempDir('definition-registry-outside-');
     await writeFile(path.join(outside, 'release-check.json'), jsonOf(releaseCheckDefinition()));
     const checkout = await checkoutWith({});
-    const link = path.join(checkout, '.exarchos', 'workflows', 'link.json');
+    const link = path.join(checkout, '.remit', 'workflows', 'link.json');
     if (process.platform === 'win32') await symlink(outside, link, 'junction');
     else await symlink(path.join(outside, 'release-check.json'), link, 'file');
     const read = await readCheckoutDefinitions(checkout);
 
     expect(read).toStrictEqual({
       entries: new Map(),
-      findings: [{ file: '.exarchos/workflows/link.json', rule: 'definition-file', path: ['not-a-regular-file'] }],
+      findings: [{ file: '.remit/workflows/link.json', rule: 'definition-file', path: ['not-a-regular-file'] }],
     });
   });
 
-  /** A link or a regular file at `.exarchos` or at `.exarchos/workflows` gives `not-a-directory` at that path. */
+  /** A link or a regular file at `.remit` or at `.remit/workflows` gives `not-a-directory` at that path. */
   it.each<[string, string, (checkout: string, outside: string) => Promise<void>]>([
-    ['ALinkAtExarchos', '.exarchos', async (checkout, outside) => linkDirectory(outside, path.join(checkout, '.exarchos'))],
+    ['ALinkAtRemit', '.remit', async (checkout, outside) => linkDirectory(outside, path.join(checkout, '.remit'))],
     [
       'ALinkAtWorkflows',
-      '.exarchos/workflows',
+      '.remit/workflows',
       async (checkout, outside) => {
-        await mkdir(path.join(checkout, '.exarchos'));
-        await linkDirectory(path.join(outside, 'workflows'), path.join(checkout, '.exarchos', 'workflows'));
+        await mkdir(path.join(checkout, '.remit'));
+        await linkDirectory(path.join(outside, 'workflows'), path.join(checkout, '.remit', 'workflows'));
       },
     ],
-    ['AFileAtExarchos', '.exarchos', async (checkout) => writeFile(path.join(checkout, '.exarchos'), 'a file')],
+    ['AFileAtRemit', '.remit', async (checkout) => writeFile(path.join(checkout, '.remit'), 'a file')],
     [
       'AFileAtWorkflows',
-      '.exarchos/workflows',
+      '.remit/workflows',
       async (checkout) => {
-        await mkdir(path.join(checkout, '.exarchos'));
-        await writeFile(path.join(checkout, '.exarchos', 'workflows'), 'a file');
+        await mkdir(path.join(checkout, '.remit'));
+        await writeFile(path.join(checkout, '.remit', 'workflows'), 'a file');
       },
     ],
   ])('DefinitionRegistry_%s_InPlaceOfADirectory_IsRefused', async (_row, file, arrange) => {
@@ -518,12 +518,12 @@ describe('the registry of workflow definitions', () => {
   /** A read error other than an absent directory refuses, and the path of the finding names the code. */
   it.each<[string, string, string, (checkout: string) => DefinitionReads]>([
     [
-      'TheLstatOfExarchos',
-      '.exarchos',
+      'TheLstatOfRemit',
+      '.remit',
       'EACCES',
       (checkout) => ({
         lstat: async (file) => {
-          if (file === path.join(checkout, '.exarchos')) throw readError('EACCES');
+          if (file === path.join(checkout, '.remit')) throw readError('EACCES');
           return lstat(file);
         },
         readdir: (dir) => readdir(dir),
@@ -532,7 +532,7 @@ describe('the registry of workflow definitions', () => {
     ],
     [
       'TheReaddir',
-      '.exarchos/workflows',
+      '.remit/workflows',
       'EACCES',
       () => ({
         lstat: (file) => lstat(file),
@@ -544,7 +544,7 @@ describe('the registry of workflow definitions', () => {
     ],
     [
       'TheReadFile',
-      '.exarchos/workflows/release-check.json',
+      '.remit/workflows/release-check.json',
       'EISDIR',
       () => ({
         lstat: (file) => lstat(file),
@@ -568,7 +568,7 @@ describe('the registry of workflow definitions', () => {
       'notes.md': 'not json',
       'release-check.json.bak': '{',
     });
-    await mkdir(path.join(checkout, '.exarchos', 'workflows', 'drafts'));
+    await mkdir(path.join(checkout, '.remit', 'workflows', 'drafts'));
     const reads = spyReads();
     const read = await readCheckoutDefinitions(checkout, reads);
 
@@ -576,7 +576,7 @@ describe('the registry of workflow definitions', () => {
     expect([...read.entries.keys()]).toStrictEqual([USER_TYPE]);
     expect(reads.lstat.mock.calls.map(([file]) => path.basename(file))).toStrictEqual([
       '.remit',
-      '.exarchos',
+      '.remit',
       'workflows',
       'release-check.json',
     ]);
@@ -588,19 +588,19 @@ describe('the registry of workflow definitions', () => {
    */
   it('DefinitionRegistry_TheDigest_CoversTheExtension', async () => {
     const edited = structuredClone(releaseCheckDefinition());
-    const edges = recordAt(recordAt(edited.exarchos, 'exarchos').edges, 'exarchos.edges');
+    const edges = recordAt(recordAt(edited.remit, 'remit').edges, 'remit.edges');
     recordAt(edges['scope->build'], 'scope->build').category = 'admission-requirement';
     const checkout = await checkoutWith({ 'a.json': jsonOf(releaseCheckDefinition()), 'b.json': jsonOf(edited) });
     const read = await readCheckoutDefinitions(checkout);
     const definition = checkedDefinition(releaseCheckDefinition());
-    const { exarchos: _extension, ...kernel } = definition;
-    const { exarchos: _editedExtension, ...editedKernel } = checkedDefinition(edited);
+    const { remit: _extension, ...kernel } = definition;
+    const { remit: _editedExtension, ...editedKernel } = checkedDefinition(edited);
 
     expect(editedKernel).toStrictEqual(kernel);
     expect(read.entries.get(USER_TYPE)?.digest).toBe(contentDigest(definition));
     expect(read.entries.get(USER_TYPE)?.digest).not.toBe(contentDigest(kernel));
     expect(read.findings).toStrictEqual([
-      { file: '.exarchos/workflows/b.json', rule: 'duplicate-name', path: ['.exarchos/workflows/a.json'] },
+      { file: '.remit/workflows/b.json', rule: 'duplicate-name', path: ['.remit/workflows/a.json'] },
     ]);
   });
 
@@ -617,12 +617,12 @@ describe('the registry of workflow definitions', () => {
 
     expect(reads.lstat.mock.calls.map(([file]) => file)).toStrictEqual([
       path.join(checkout, '.remit'),
-      path.join(checkout, '.exarchos'),
-      path.join(checkout, '.exarchos', 'workflows'),
-      path.join(checkout, '.exarchos', 'workflows', 'release-check.json'),
+      path.join(checkout, '.remit'),
+      path.join(checkout, '.remit', 'workflows'),
+      path.join(checkout, '.remit', 'workflows', 'release-check.json'),
     ]);
-    expect(reads.readdir.mock.calls).toStrictEqual([[path.join(checkout, '.exarchos', 'workflows')]]);
-    expect(registeredOf(resolution).source).toStrictEqual({ kind: 'checkout', file: '.exarchos/workflows/release-check.json' });
+    expect(reads.readdir.mock.calls).toStrictEqual([[path.join(checkout, '.remit', 'workflows')]]);
+    expect(registeredOf(resolution).source).toStrictEqual({ kind: 'checkout', file: '.remit/workflows/release-check.json' });
   });
 
   /** The refusal of the locate step is the refusal of the result, the same object. The reads do not run. */
@@ -652,7 +652,7 @@ describe('the registry of workflow definitions', () => {
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: no-definition)');
     expect(refusal.message).toContain(`'other-flow'`);
-    expect(refusal.message).toContain(path.join(checkout, '.exarchos', 'workflows'));
+    expect(refusal.message).toContain(path.join(checkout, '.remit', 'workflows'));
   });
 
   /** A stream with no type refuses with `untyped`, before the locate step. */

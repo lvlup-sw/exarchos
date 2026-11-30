@@ -1,10 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { defineConfig } from '../../../src/config/define.js';
-import type { ExarchosConfig } from '../../../src/config/define.js';
+import type { RemitConfig } from '../../../src/config/define.js';
 
 describe('defineConfig', () => {
   it('DefineConfig_EmptyConfig_ReturnsPassthrough', () => {
-    const config: ExarchosConfig = {};
+    const config: RemitConfig = {};
 
     const result = defineConfig(config);
 
@@ -13,7 +13,7 @@ describe('defineConfig', () => {
   });
 
   it('DefineConfig_WithEventsAndViews_ReturnsPassthrough', () => {
-    const config: ExarchosConfig = {
+    const config: RemitConfig = {
       events: { observed: { source: 'hook' } },
       views: { summary: { events: ['observed'], handler: './summary.js' } },
     };

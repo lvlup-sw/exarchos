@@ -42,7 +42,7 @@ const ALLOWED_DOT_DIRS: Record<string, string> = {
   '.codex': 'Codex harness config.',
   '.cursor': 'Cursor harness config.',
   '.opencode': 'OpenCode harness config.',
-  '.exarchos': 'Exarchos dev catalog: invariants, comment policy, topology.',
+  '.remit': 'Remit dev catalog: invariants, comment policy, topology.',
 };
 
 /**

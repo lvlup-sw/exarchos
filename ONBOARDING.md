@@ -7,4 +7,4 @@ Remit checks whether an agent implemented the design you planned. Start with a f
 3. Have the agent run `prepare` with the approved plan. Keep the capsule version while the harness implements the tasks.
 4. Settle the work against the reviewed revision. Inspect the receipt for requirements that still need evidence.
 
-See the [worked example](README.md#what-is-design-verification) and the [design-to-capsule workflow](README.md#from-your-design-to-a-capsule). For an existing Exarchos installation, follow the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade) before changing the store.
+See the [worked example](README.md#what-is-design-verification) and the [design-to-capsule workflow](README.md#from-your-design-to-a-capsule). For an existing Remit installation, follow the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade) before changing the store.

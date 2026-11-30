@@ -43,7 +43,7 @@ async function withTmpHome<T>(fn: (home: string) => Promise<T>): Promise<T>
 
 ### Contract
 
-- Creates a fresh tmpdir under `os.tmpdir()` (`exarchos-outcome-*`).
+- Creates a fresh tmpdir under `os.tmpdir()` (`remit-outcome-*`).
 - Sets `process.env.HOME` to that tmpdir for the duration of `fn`.
 - On callback return *or throw*, restores the prior `HOME` value — or
   `delete process.env.HOME` if HOME was unset on entry.
@@ -99,7 +99,7 @@ async function addSiblingWorktree(
 
 ### `withTmpGit` contract
 
-- Creates a fresh tmpdir (`exarchos-outcome-git-*`).
+- Creates a fresh tmpdir (`remit-outcome-git-*`).
 - Runs `git init -b main` inside it.
 - Sets `user.email=test@example.com` and `user.name=test` locally.
 - Creates an empty initial commit on `main` so the repo has a valid HEAD.
@@ -281,7 +281,7 @@ Notes:
 
 - #1362 has two distinct concerns. The Linux outcome tier covers the
   **instrumentation contract** for the Phase-1 debug payload —
-  `preflight-debug.test.ts` asserts that `EXARCHOS_PREFLIGHT_DEBUG=1` attaches
+  `preflight-debug.test.ts` asserts that `REMIT_PREFLIGHT_DEBUG=1` attaches
   the structured debug block to `merge.preflight` events when ancestry fails,
   and that the gate is no-op when the env var is unset or ancestry passes.
   The Linux outcome tier is **out of scope for reproducing the Windows-

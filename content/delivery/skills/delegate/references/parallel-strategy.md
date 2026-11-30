@@ -91,4 +91,4 @@ When a runtime does not support subagent spawn, each shape resolves to its fallb
 
 ## Model Selection Guide
 
-Model selection comes from `.exarchos.yml`. The tier is the capsule term `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback). Override the model of one task through the `model` parameter of the dispatch primitive when needed.
+Model selection comes from `.remit.yml`. The tier is the capsule term `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback). Override the model of one task through the `model` parameter of the dispatch primitive when needed.

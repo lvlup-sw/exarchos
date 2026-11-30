@@ -103,7 +103,7 @@ const TYPED_APPEND_HANDLERS: ReadonlyMap<string, string> = new Map([
  * An agent cannot call that step, so the refusal names settle and no typed handler.
  */
 const COMPLETION_APPEND_GUIDANCE =
-  'Settle the batch with exarchos settle. Its task-completion segment records this row after its checks pass.';
+  'Settle the batch with remit settle. Its task-completion segment records this row after its checks pass.';
 
 /**
  * The refusal guidance of a gate signal. Many gate steps write the row, so no single typed handler exists.
@@ -112,14 +112,14 @@ const COMPLETION_APPEND_GUIDANCE =
  * cannot import the runbooks, so a test compares the two.
  */
 const GATE_SIGNAL_APPEND_GUIDANCE =
-  'Settle the batch with exarchos settle. Its task-completion segment runs the step check_static_analysis with ' +
+  'Settle the batch with remit settle. Its task-completion segment runs the step check_static_analysis with ' +
   "taskId, repoRoot 'auto' and worktreePath, as the task-completion runbook binds them. The step records this row.";
 
 const GATE_SIGNAL_TYPES: ReadonlySet<string> = new Set(INTERNAL_GATE_SIGNAL_EVENT_TYPES);
 
-/** The refusal guidance of a prune record. Exarchos no longer prunes, so no action writes the record, and a stored record is history. */
+/** The refusal guidance of a prune record. Remit no longer prunes, so no action writes the record, and a stored record is history. */
 const PRUNE_RECORD_APPEND_GUIDANCE =
-  'Exarchos no longer prunes workflows, so no action writes this row. A stored prune record stays readable as history.';
+  'Remit no longer prunes workflows, so no action writes this row. A stored prune record stays readable as history.';
 
 const PRUNE_RECORD_TYPES: ReadonlySet<string> = new Set(INTERNAL_PRUNE_EVENT_TYPES);
 

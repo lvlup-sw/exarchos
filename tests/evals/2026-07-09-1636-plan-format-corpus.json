@@ -544,7 +544,7 @@
     {
       "spec": "2026-06-26-wlm-operational-core.md",
       "id": "004",
-      "title": "Liveness emission + `exarchos_view{ps|wait|worktrees}` read path **through `handleView`**",
+      "title": "Liveness emission + `remit_view{ps|wait|worktrees}` read path **through `handleView`**",
       "fileCount": 4,
       "planTier": "high",
       "heuristicTier": "high",
@@ -673,7 +673,7 @@
     {
       "spec": "2026-06-29-risk-verification-closeout.md",
       "id": "002",
-      "title": "HSM revise flag + precedence + `.exarchos.yml` cap (default 1)",
+      "title": "HSM revise flag + precedence + `.remit.yml` cap (default 1)",
       "fileCount": 6,
       "planTier": "high",
       "heuristicTier": "high",
@@ -953,7 +953,7 @@
     {
       "spec": "2026-07-02-harness-launcher.md",
       "id": "004",
-      "title": "`exarchos <harness>` verb — schema + CLI adapter + `--dry-run`",
+      "title": "`remit <harness>` verb — schema + CLI adapter + `--dry-run`",
       "fileCount": 3,
       "planTier": "medium",
       "heuristicTier": "high",

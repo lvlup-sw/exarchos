@@ -33,7 +33,7 @@ export type SettlementTraceQualifier =
  * its claim, or when the capsule requires it and the stream already shows it complete.
  *
  * `operationId` names the task-completion segment. Its `orchestrate.intent_executed` row holds the
- * receipt, and `exarchos export` reads it. It is absent under `already-complete`, because the stream
+ * receipt, and `remit export` reads it. It is absent under `already-complete`, because the stream
  * holds the completion of the task.
  *
  * `bundleRefs` is the run bundle of a segment that committed a record.

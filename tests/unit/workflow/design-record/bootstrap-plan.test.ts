@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as emission from '../../../../src/workflow/decide/emit.js';
 import * as adapter from '../../../../src/workflow/decide/rows.js';
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
-import type { ExarchosDefinition } from '../../../../src/workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../../../src/workflow/definitions/extension.js';
 import { checkUserDefinition } from '../../../../src/workflow/definitions/user.js';
 import { planBootstrapPrefix, type BootstrapPlanInput } from '../../../../src/workflow/design-record/bootstrap-plan.js';
 import { INITIAL_ATTEMPT, prefixInput, seed } from '../../../helpers/capsule/bootstrap-prefix.js';
@@ -25,43 +25,43 @@ const PLAN_GATES = ['check_task_decomposition', 'check_plan_coverage', 'spec_cov
 type EntryKind = 'PLAN' | 'GATHER' | 'REVIEW' | 'SYNTHESIZE';
 
 /** The authored user fixture passes the real registration rules before planning. */
-function checked(raw: unknown): ExarchosDefinition {
+function checked(raw: unknown): RemitDefinition {
   const result = checkUserDefinition(raw);
   if (!result.ok) throw new Error(JSON.stringify(result.findings));
   return result.definition;
 }
 
 /** Add ordered source steps before the task batch. */
-function userPrefix(kinds: readonly EntryKind[]): ExarchosDefinition {
+function userPrefix(kinds: readonly EntryKind[]): RemitDefinition {
   const base = checked(releaseCheckDefinition());
   const phases = kinds.map((_, index) => `source-${index}`);
   const sources = kinds.map((stepType, index) => ({
     kind: 'skill', stepId: phases[index]!, stepName: phases[index]!,
-    isTerminal: false, runtime: 'exarchos', stepType,
+    isTerminal: false, stepType,
   }));
   const hops = phases.map((fromStepId, index) => {
     const toStepId = phases[index + 1] ?? 'build';
     return { ...BASE_TRANSITION, fromStepId, toStepId, transitionId: `${fromStepId}->${toStepId}` };
   });
-  const edges = { ...base.exarchos.edges };
+  const edges = { ...base.remit.edges };
   delete edges['scope->build'];
   return checked({
     ...base,
     entryStepId: phases[0] ?? 'build',
     steps: [...sources, ...base.steps.slice(1)],
     transitions: [...hops, ...base.transitions.slice(1)],
-    exarchos: { ...base.exarchos, edges: {
+    remit: { ...base.remit, edges: {
       ...edges, ...Object.fromEntries(hops.map(({ transitionId }) => [transitionId, EMPTY_EDGE])),
     } },
   });
 }
 
 /** A registered user prefix with a second branch. */
-function withAlternative(definition: ExarchosDefinition, edge: ExarchosDefinition['exarchos']['edges'][string]): ExarchosDefinition {
+function withAlternative(definition: RemitDefinition, edge: RemitDefinition['remit']['edges'][string]): RemitDefinition {
   return checked({
     ...definition,
     transitions: [...definition.transitions, { ...BASE_TRANSITION, fromStepId: 'source-0', toStepId: 'verify', transitionId: 'source-0->verify' }],
-    exarchos: { ...definition.exarchos, edges: { ...definition.exarchos.edges, 'source-0->verify': edge } },
+    remit: { ...definition.remit, edges: { ...definition.remit.edges, 'source-0->verify': edge } },
   });
 }
 
@@ -145,8 +145,8 @@ describe('bootstrap prefix routing', () => {
   it('Bootstrap_NegatedUnsupportedUserPredicateRefuses', () => {
     const original = userPrefix(['PLAN']);
     const definition = checked({
-      ...original, exarchos: { ...original.exarchos, edges: {
-        ...original.exarchos.edges, 'source-0->build': {
+      ...original, remit: { ...original.remit, edges: {
+        ...original.remit.edges, 'source-0->build': {
           ...EMPTY_EDGE, route: { kind: 'not', operand: { kind: 'factEquals', field: 'reviews.allPassed', value: true } },
         },
       } },
@@ -164,8 +164,8 @@ describe('bootstrap prefix routing', () => {
   it('Bootstrap_NoAdmittedEdgeRefuses', () => {
     const original = userPrefix(['PLAN']);
     const definition = checked({
-      ...original, exarchos: { ...original.exarchos, edges: {
-        ...original.exarchos.edges, 'source-0->build': { ...EMPTY_EDGE, route: { kind: 'any', operands: [] } },
+      ...original, remit: { ...original.remit, edges: {
+        ...original.remit.edges, 'source-0->build': { ...EMPTY_EDGE, route: { kind: 'any', operands: [] } },
       } },
     });
     expectRefusal(prefixInput('release-check', definition));
@@ -173,14 +173,14 @@ describe('bootstrap prefix routing', () => {
 
   it('Bootstrap_LoopRefuses', () => {
     const original = userPrefix(['PLAN', 'GATHER']);
-    const edges = { ...original.exarchos.edges };
+    const edges = { ...original.remit.edges };
     delete edges['source-1->build'];
     const definition = checked({
       ...original,
       transitions: original.transitions.map((transition) => transition.fromStepId === 'source-1'
         ? { ...transition, toStepId: 'source-0', transitionId: 'source-1->source-0' }
         : transition),
-      exarchos: { ...original.exarchos, edges: { ...edges, 'source-1->source-0': EMPTY_EDGE } },
+      remit: { ...original.remit, edges: { ...edges, 'source-1->source-0': EMPTY_EDGE } },
     });
     expectRefusal(prefixInput('release-check', definition));
   });
@@ -194,34 +194,34 @@ describe('bootstrap prefix routing', () => {
 
   it.each(['isFixCycle', 'isRevision'] as const)('Bootstrap_NonPlainEdge_%s_Refuses', (flag) => {
     const original = builtInDefinition('feature');
-    const definition = { ...original, exarchos: { ...original.exarchos, edges: {
-      ...original.exarchos.edges, 'plan->plan-review': { ...EMPTY_EDGE, [flag]: true },
+    const definition = { ...original, remit: { ...original.remit, edges: {
+      ...original.remit.edges, 'plan->plan-review': { ...EMPTY_EDGE, [flag]: true },
     } } };
     expectRefusal(prefixInput('feature', definition));
   });
 
   it.each(['checkpoint', 'increment-fix-cycle'] as const)('Bootstrap_UnsupportedGroupEffect_%s_Refuses', (effect) => {
     const original = builtInDefinition('feature');
-    const definition: ExarchosDefinition = { ...original, exarchos: { ...original.exarchos,
-      groups: original.exarchos.groups.map((group) => ({ ...group, onEntry: [effect] })),
+    const definition: RemitDefinition = { ...original, remit: { ...original.remit,
+      groups: original.remit.groups.map((group) => ({ ...group, onEntry: [effect] })),
     } };
     expectRefusal(prefixInput('feature', definition));
   });
 
   it('Bootstrap_LogDescriptorsKeepDuplicatesAndOrder', () => {
     const original = builtInDefinition('feature');
-    const definition: ExarchosDefinition = { ...original, exarchos: { ...original.exarchos,
-      groups: original.exarchos.groups.map((group) => ({ ...group, onEntry: ['log', 'log'] })),
-      edges: { ...original.exarchos.edges, 'plan->plan-review': { ...EMPTY_EDGE, effects: ['log'] } },
+    const definition: RemitDefinition = { ...original, remit: { ...original.remit,
+      groups: original.remit.groups.map((group) => ({ ...group, onEntry: ['log', 'log'] })),
+      edges: { ...original.remit.edges, 'plan->plan-review': { ...EMPTY_EDGE, effects: ['log'] } },
     } };
     expect(planBootstrapPrefix(prefixInput('feature', definition))).toMatchObject({ ok: true, effects: ['log', 'log', 'log'] });
   });
 
   it('Bootstrap_GroupExitRefusesWithoutDurableHistory', () => {
     const original = builtInDefinition('feature');
-    const definition: ExarchosDefinition = { ...original, exarchos: { ...original.exarchos,
+    const definition: RemitDefinition = { ...original, remit: { ...original.remit,
       groups: [{ groupId: 'plan-group', initial: 'plan', members: ['plan'], history: 'shallow', onExit: ['log'] },
-        ...original.exarchos.groups],
+        ...original.remit.groups],
     } };
     const result = planBootstrapPrefix(prefixInput('feature', definition));
     expect(result).toMatchObject({ ok: false, code: 'BOOTSTRAP_UNSUPPORTED', message: expect.stringContaining('history') });
@@ -246,13 +246,13 @@ describe('bootstrap prefix routing', () => {
         const ambiguous = checked({
           ...definition,
           transitions: [...definition.transitions, { ...first, toStepId: 'verify', transitionId: 'source-0->verify' }],
-          exarchos: { ...definition.exarchos, edges: { ...definition.exarchos.edges, 'source-0->verify': EMPTY_EDGE } },
+          remit: { ...definition.remit, edges: { ...definition.remit.edges, 'source-0->verify': EMPTY_EDGE } },
         });
         expectRefusal({ ...input, definition: ambiguous });
-        const sameTarget: ExarchosDefinition = {
+        const sameTarget: RemitDefinition = {
           ...definition,
           transitions: [...definition.transitions, { ...first, transitionId: 'alternative' }],
-          exarchos: { ...definition.exarchos, edges: { ...definition.exarchos.edges, alternative: EMPTY_EDGE } },
+          remit: { ...definition.remit, edges: { ...definition.remit.edges, alternative: EMPTY_EDGE } },
         };
         expectRefusal({ ...input, definition: sameTarget });
 
@@ -395,7 +395,7 @@ function testPathRecord(testPath: string): string {
     riskTier: 'high', boundaryTouching: true, testLayer: 'acceptance', acceptance: ['The relation stays intact.'],
     instructions: 'Implement the authored edges.', parallelizable: false,
   };
-  return '# Design & Rationale\n### DR-1: First\n### DR-2: Second\n## Tasks\n```exarchos-plan-v1\n'
+  return '# Design & Rationale\n### DR-1: First\n### DR-2: Second\n## Tasks\n```remit-plan-v1\n'
     + JSON.stringify({ version: 1, requirements: ['DR-1', 'DR-2'], tasks: [task] }) + '\n```\n';
 }
 

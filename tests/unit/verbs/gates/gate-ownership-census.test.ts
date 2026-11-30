@@ -347,7 +347,7 @@ describe('real evidence emitter scan', () => {
   }, 60_000);
 
   it('detects a planted alternate emitter under a scanned root', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-census-scan-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-census-scan-'));
     try {
       await writeFile(
         join(root, 'rogue-emitter.ts'),
@@ -384,7 +384,7 @@ describe('real evidence emitter scan', () => {
 
   /** Runs the real tree walk over a rogue emitter on disk, written the way the admission consumers in this package write one. */
   it('EmitterScan_IdiomaticRogueEmitterPlantedOnDisk_IsCaught', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-census-idiom-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-census-idiom-'));
     try {
       await writeFile(
         join(root, 'idiomatic-rogue.ts'),

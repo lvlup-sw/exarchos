@@ -795,7 +795,7 @@ function registerLedger(): readonly EffectOwnershipRule[] {
       'install/host-plugins.ts',
       `${INSTALL_PROBE_OWNER_PREFIX}host-plugin-install`,
       'idempotent: the host CLI checks user-scoped registration before installing the verified marketplace plugin',
-      'retry: completed hosts keep their registration and the legacy Claude cache remains available for rollback',
+      'retry: completed hosts keep their registration when another host needs a retry',
     ),
     rule(
       'process',

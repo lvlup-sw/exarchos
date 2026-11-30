@@ -1,6 +1,6 @@
 // @oracle-sources: real Git merges on the integration branch observed by the constrained observer, the local check executor that runs the suite at the observed tip, and the stored stream rows folded by the workflow-state projection
 /**
- * One typed feature workflow runs with two Exarchos calls: prepare, then settle.
+ * One typed feature workflow runs with two Remit calls: prepare, then settle.
  * Prepare compiles compiler 10 by default, so the capsule lists the task batch, the critic and the boundary.
  * The harness lands every task on the integration ref, and one settle judges the tasks, the critic claim and the synthesis boundary.
  * The settle walks delegate, review, synthesize and completed in one commit, with no transition call.
@@ -13,7 +13,7 @@ import { realpathSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema, type RemitCapsuleV1 } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
@@ -42,7 +42,7 @@ afterEach(async () => {
 /** The dispatch context of the fixture: a trusted caller with the capabilities that prepare, settle and the segment leaves need. */
 function fixtureWiring(stateDir: string, eventStore: EventStore): DispatchContext {
   return { stateDir, eventStore, enableTelemetry: true, callerIdentity: deriveMcpCallerIdentity({ sessionId: 'two-call-feature' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence']) };
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence']) };
 }
 
 /** The canonical path of the Git executable of the fixture. */
@@ -74,7 +74,7 @@ const COMMAND = [
   "if(queue&&fs.existsSync(queue)){const lines=fs.readFileSync(queue,'utf8').split('\\n').filter(Boolean);const next=lines.shift();",
   "fs.writeFileSync(queue,lines.join('\\n')+(lines.length?'\\n':''));const id=['-c','user.name=Fixture','-c','user.email=fixture@example.invalid'];",
   "if(next==='commit')cp.execFileSync('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);",
-  "if(next==='config')fs.writeFileSync('.exarchos.yaml','# added during integration\\n');}",
+  "if(next==='config')fs.writeFileSync('.remit.yaml','# added during integration\\n');}",
   "if(fs.existsSync('FAIL'))process.exit(1);}",
 ].join('');
 
@@ -93,7 +93,7 @@ function catalogConfig(invariants: Record<string, unknown> = {}): string {
   return JSON.stringify({ ...JSON.parse(CONFIG), invariants: { catalogs: [{ path: 'team-invariants.md', tier: 'user' }], ...invariants } });
 }
 
-/** The settle calls and the prepare call that a case makes, so the case can count its Exarchos calls. */
+/** The settle calls and the prepare call that a case makes, so the case can count its Remit calls. */
 interface CallCount { prepare: number; settle: number }
 
 /** The extra checkout files, the config and the task source of a fixture. Each option has a default. */
@@ -116,7 +116,7 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
     ...(options.policyChecks === undefined ? {} : { policyChecks: options.policyChecks }) }));
   const text = textOf(tasks);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND,
-    '.exarchos.yml': options.config ?? CONFIG, ...(options.files ?? {}) } });
+    '.remit.yml': options.config ?? CONFIG, ...(options.files ?? {}) } });
   cleanup.push(() => rmrfAsync(repo.root));
   const stateDir = makeTempDir('two-call-feature-');
   const outside = makeTempDir('two-call-feature-log-');
@@ -144,7 +144,7 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
   const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
-  const capsule: ExarchosCapsuleV1 = ExarchosCapsuleV1Schema.parse(receipt.capsule);
+  const capsule: RemitCapsuleV1 = RemitCapsuleV1Schema.parse(receipt.capsule);
   const scope = capsule.settlementContract.scope;
   if (scope === undefined) throw new Error('The prepared capsule lacks its scope');
   const trees = new Map<string, string>();
@@ -157,7 +157,7 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
     return runAsTrustedCaller(stateDir, () => handleSettle({ featureId: stream, capsuleVersion, batchId,
       ...(critic === undefined ? {} : { critic }),
       ...(claimed.length === 0 ? {} : { claims: claimed.map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }) },
-    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
   };
   const land = async (...landed: string[]) => {
     for (const id of landed) await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
@@ -246,12 +246,12 @@ describe('the two-call feature workflow', () => {
   });
 
   /**
-   * Prepare then settle (every task and the critic claim) reaches completed with two Exarchos calls and no transition call.
+   * Prepare then settle (every task and the critic claim) reaches completed with two Remit calls and no transition call.
    * A retry of the batch replays its receipt, and the same batch with another critic claim is a different request.
    */
   it('TwoCallFeature_PrepareThenSettle_ReachesCompleted', async () => {
     const f = await fixture(['alpha', 'beta']);
-    expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(f.capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(['task-batch:delegate', 'critic:review', 'boundary:synthesize']);
     expect(await f.phase()).toBe('delegate');
     const bootstrapRows = (await f.rows()).length;
@@ -470,7 +470,7 @@ describe('the two-call feature workflow', () => {
     const g = await fixture(['alpha'], { files, config: catalogConfig() });
     const gTip = await g.land('alpha');
     await g.settle(['alpha'], 'first', g.critic(gTip, { high: 2 }));
-    const flipped = await g.commitOnIntegration('.exarchos.yml', catalogConfig({ enforcement: { review: 'advisory' } }));
+    const flipped = await g.commitOnIntegration('.remit.yml', catalogConfig({ enforcement: { review: 'advisory' } }));
     const refused = await g.settle([], 'advisory', g.critic(flipped));
     expect(refused).toMatchObject({ success: false, error: { code: 'CAPSULE_UNRESOLVED' } });
     expect(JSON.stringify(refused)).toContain('changed after prepare');
@@ -492,7 +492,7 @@ describe('the two-call feature workflow', () => {
 
   /** The alternate config is ignored by Git and still part of the prepared config digest. */
   it('TwoCallFeature_ConfigChangedDuringIntegration_RefusesCritic', async () => {
-    const f = await fixture(['alpha'], { files: { '.gitignore': '.exarchos.yaml\n' } });
+    const f = await fixture(['alpha'], { files: { '.gitignore': '.remit.yaml\n' } });
     const tip = await f.land('alpha');
     await f.queue('config');
     const result = await f.settle(['alpha'], 'config-edited', f.critic(tip));

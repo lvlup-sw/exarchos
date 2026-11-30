@@ -3,7 +3,7 @@ import { handleDescribe } from '../../../src/describe/handler.js';
 import { DEFAULTS, resolveConfig } from '../../../src/config/resolve.js';
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 
-const workflowActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!.actions;
+const workflowActions = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!.actions;
 
 describe('handleDescribe — config wiring (R8)', () => {
   it('describe_ConfigTrue_ReturnsAnnotatedConfig', async () => {
@@ -27,12 +27,12 @@ describe('handleDescribe — config wiring (R8)', () => {
     const tools = config.tools as Record<string, unknown>;
     const defaultBranch = tools.defaultBranch as { value: string; source: string };
     expect(defaultBranch.value).toBe('trunk');
-    expect(defaultBranch.source).toBe('.exarchos.yml');
+    expect(defaultBranch.source).toBe('.remit.yml');
 
     const workflow = config.workflow as Record<string, unknown>;
     const maxFixCycles = workflow.maxFixCycles as { value: number; source: string };
     expect(maxFixCycles.value).toBe(5);
-    expect(maxFixCycles.source).toBe('.exarchos.yml');
+    expect(maxFixCycles.source).toBe('.remit.yml');
   });
 
   it('describe_ConfigTrue_NoProjectConfig_ReturnsMessage', async () => {
@@ -47,7 +47,7 @@ describe('handleDescribe — config wiring (R8)', () => {
     expect(data.config).toBeDefined();
 
     const config = data.config as Record<string, unknown>;
-    expect(config.message).toContain('No .exarchos.yml');
+    expect(config.message).toContain('No .remit.yml');
   });
 
   it('describe_ConfigTrueWithDefaults_AllSourcesAreDefault', async () => {
@@ -100,6 +100,6 @@ describe('handleDescribe — config wiring (R8)', () => {
     const tools = config.tools as Record<string, unknown>;
     const autoMerge = tools.autoMerge as { value: boolean; source: string };
     expect(autoMerge.value).toBe(false);
-    expect(autoMerge.source).toBe('.exarchos.yml');
+    expect(autoMerge.source).toBe('.remit.yml');
   });
 });

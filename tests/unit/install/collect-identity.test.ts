@@ -53,8 +53,8 @@ function readSeams(files: ReadonlyMap<string, string>): Pick<IdentityDeps, 'read
  * Plugin root of the fixture install. The fixture builds its map keys with `path.join` and
  * `resolveCacheDir`, as the collector does, so the keys match on every platform.
  */
-const PLUGIN_ROOT = '/opt/exarchos';
-const ENV = { EXARCHOS_CACHE_DIR: '/opt/cache' } as const;
+const PLUGIN_ROOT = '/opt/remit';
+const ENV = { REMIT_CACHE_DIR: '/opt/cache' } as const;
 
 function cacheDescriptorPath(): string {
   return path.join(resolveCacheDir({ env: ENV, homedir: '/home/u' }), CACHE_DESCRIPTOR_FILENAME);
@@ -66,10 +66,10 @@ function coherentFiles(overrides?: Partial<{
   skill: string;
   cache: string;
 }>): Map<string, string> {
-  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'exarchos', version: '2.11.0' });
-  const manifest = overrides?.manifest ?? JSON.stringify({ name: 'exarchos', commands: ['wf'] });
+  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'remit', version: '2.11.0' });
+  const manifest = overrides?.manifest ?? JSON.stringify({ name: 'remit', commands: ['wf'] });
   const skill = overrides?.skill ?? '# Skill A\nbody\n';
-  const cache = overrides?.cache ?? JSON.stringify({ owner: 'exarchos@2.11.0', format: 1 });
+  const cache = overrides?.cache ?? JSON.stringify({ owner: 'remit@2.11.0', format: 1 });
   return new Map<string, string>([
     [path.join(PLUGIN_ROOT, 'package.json'), pkg],
     [path.join(PLUGIN_ROOT, '.claude-plugin', 'plugin.json'), manifest],
@@ -83,9 +83,9 @@ function collectFrom(files: Map<string, string>) {
 }
 
 describe('detectInstallPosture', () => {
-  it('installed via EXARCHOS_PLUGIN_ROOT', () => {
-    const posture = detectInstallPosture({ env: { EXARCHOS_PLUGIN_ROOT: '/plug' }, homedir: '/home/u' });
-    expect(posture).toEqual({ kind: 'installed', pluginRoot: '/plug', source: 'env-exarchos' });
+  it('installed via REMIT_PLUGIN_ROOT', () => {
+    const posture = detectInstallPosture({ env: { REMIT_PLUGIN_ROOT: '/plug' }, homedir: '/home/u' });
+    expect(posture).toEqual({ kind: 'installed', pluginRoot: '/plug', source: 'env-remit' });
   });
 
   it('installed via CLAUDE_PLUGIN_ROOT', () => {
@@ -94,7 +94,7 @@ describe('detectInstallPosture', () => {
   });
 
   it('installed via Claude plugin cache directory', () => {
-    const cacheRoot = path.join('/home/u', '.claude', 'plugins', 'cache', 'lvlup-sw', 'exarchos');
+    const cacheRoot = path.join('/home/u', '.claude', 'plugins', 'cache', 'lvlup-sw', 'remit');
     const posture = detectInstallPosture({
       env: {},
       homedir: '/home/u',
@@ -110,7 +110,7 @@ describe('detectInstallPosture', () => {
 
   it('empty/whitespace plugin-root env does not count as installed', () => {
     const posture = detectInstallPosture({
-      env: { EXARCHOS_PLUGIN_ROOT: '   ', CLAUDE_PLUGIN_ROOT: '' },
+      env: { REMIT_PLUGIN_ROOT: '   ', CLAUDE_PLUGIN_ROOT: '' },
       homedir: '/home/u',
       pathExists: () => false,
     });
@@ -133,7 +133,7 @@ describe('collectInstallIdentity', () => {
 
   it('binary digest changes when package.json changes but other dimensions do not', () => {
     const base = collectFrom(coherentFiles());
-    const changed = collectFrom(coherentFiles({ pkg: JSON.stringify({ name: 'exarchos', version: '2.12.0' }) }));
+    const changed = collectFrom(coherentFiles({ pkg: JSON.stringify({ name: 'remit', version: '2.12.0' }) }));
     expect(changed.binary).not.toEqual(base.binary);
     expect(changed.plugin).toEqual(base.plugin);
     expect(changed.skill).toEqual(base.skill);
@@ -142,7 +142,7 @@ describe('collectInstallIdentity', () => {
 
   it('plugin digest changes when the manifest changes but other dimensions do not', () => {
     const base = collectFrom(coherentFiles());
-    const changed = collectFrom(coherentFiles({ manifest: JSON.stringify({ name: 'exarchos', commands: ['wf', 'x'] }) }));
+    const changed = collectFrom(coherentFiles({ manifest: JSON.stringify({ name: 'remit', commands: ['wf', 'x'] }) }));
     expect(changed.plugin).not.toEqual(base.plugin);
     expect(changed.binary).toEqual(base.binary);
     expect(changed.skill).toEqual(base.skill);
@@ -158,7 +158,7 @@ describe('collectInstallIdentity', () => {
 
   it('cache digest changes when the descriptor changes but other dimensions do not', () => {
     const base = collectFrom(coherentFiles());
-    const changed = collectFrom(coherentFiles({ cache: JSON.stringify({ owner: 'exarchos@2.12.0', format: 1 }) }));
+    const changed = collectFrom(coherentFiles({ cache: JSON.stringify({ owner: 'remit@2.12.0', format: 1 }) }));
     expect(changed.cache).not.toEqual(base.cache);
     expect(changed.binary).toEqual(base.binary);
   });
@@ -214,14 +214,14 @@ describe('recorded install-identity lock', () => {
   /**
    * `readRecordedIdentity` treats a torn lock as no lock. Thus a crash during a plain write
    * can change a blocked freshness verdict into `bootstrapped`. To prevent this, the default
-   * write seam must call `atomicWriteFile`. `EXARCHOS_INSTALL_STATE_DIR` sends the lock to a
+   * write seam must call `atomicWriteFile`. `REMIT_INSTALL_STATE_DIR` sends the lock to a
    * temp directory. Without it, the default path is in the real home directory.
    * The publish must leave no staged temp file beside the lock.
    */
   it('default lock write publishes atomically (tmp+fsync+rename), never a torn plain write', () => {
     const installDir = fs.mkdtempSync(path.join(os.tmpdir(), 'identity-lock-'));
-    const env = { EXARCHOS_INSTALL_STATE_DIR: installDir } as const;
-    const pluginRoot = '/opt/exarchos';
+    const env = { REMIT_INSTALL_STATE_DIR: installDir } as const;
+    const pluginRoot = '/opt/remit';
     try {
       const id = collectFrom(coherentFiles());
       writeRecordedIdentity(pluginRoot, id, { env });

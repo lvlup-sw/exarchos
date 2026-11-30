@@ -11,8 +11,8 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { WIN32_SPAWN_HEADROOM } from '../../../../vitest.config.js';
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { scopedValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { scopedValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -62,7 +62,7 @@ function scopedValidCapsule() {
 const FIRST = 'task-first';
 const SECOND = 'task-second';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 /** The budget of the case that makes a real git tree. */
 const GIT_CASE_TIMEOUT_MS = 30_000 * WIN32_SPAWN_HEADROOM;
 
@@ -92,7 +92,7 @@ const SCOPE = fixtureScope();
 const { baseRef: BASE_REF, baseCommit: BASE_COMMIT } = fixtureBase();
 
 /** The scoped fixture capsule with two more tasks of the same result shape and base. Settlement requires both. */
-function scopedCapsule(): ExarchosCapsuleV1 {
+function scopedCapsule(): RemitCapsuleV1 {
   const shape = FIXTURE.contracts.taskResults['task-verify'] ?? [];
   return {
     ...FIXTURE,
@@ -171,7 +171,7 @@ function gateLeaf(block = false): GateLeaf {
 }
 
 function executeDeps(gate: GateLeaf): ExecuteIntentDeps {
-  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'exarchos_orchestrate');
+  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'remit_orchestrate');
   return {
     ...production,
     runbookTable: ALL_RUNBOOKS.map((runbook) => runbook.id === 'task-completion' ? {
@@ -295,7 +295,7 @@ class RacingBundleStore extends RunBundleStore {
 }
 
 /** Record the capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
   const fixture = settlementFixture({
     capsule, scope, baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
     profile: nodeTestProfile(), tasks: [task(FIRST), task(SECOND)],

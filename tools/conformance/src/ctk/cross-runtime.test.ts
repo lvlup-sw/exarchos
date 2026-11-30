@@ -1,6 +1,6 @@
 // The admission decision path is a pure fold. This suite proves that Node (this vitest
 // process) and Bun (`bun run` on the standalone CLI) produce the same corpus digest.
-// The shipped `exarchos` binary has no command for the admission decision, so the suite
+// The shipped `remit` binary has no command for the admission decision, so the suite
 // cannot get a digest from the binary. The binary is a `bun build --compile` artifact,
 // so the Bun run uses the same module resolution and standard library as the binary.
 

@@ -38,7 +38,7 @@ const LOCK_NOTE =
   'authorities now read from `@modelcontextprotocol/server`. The protocol ' +
   'VERSION is unchanged across that move, which is the freeze corroborating ' +
   "DR-0's no-wire-change claim rather than merely restating it); re-approved " +
-  'again after the `servers/exarchos-mcp` package was folded into the ' +
+  'again after the `servers/remit-mcp` package was folded into the ' +
   'repo root — the catalog cited 54 file paths inside the dissolved package, ' +
   'and a citation that resolves to nothing governs nothing. The retarget is ' +
   'MECHANICAL: every reference was mapped through the fold\'s own move table ' +
@@ -67,12 +67,12 @@ const LOCK_NOTE =
   'RE-APPROVED for the effect-ledger remedy that moved two writers off the read surface. ' +
   'Unlike the preview.4 bump above, this one is a REAL surface change and the ' +
   '`action-id-registry` digest moves because the action set moved: ' +
-  '`exarchos_orchestrate.reconcile_worktrees` is NEW (the reservation reclaim and the ' +
-  'launch / merge reconcilers that rode `exarchos_view.ps probe:true`), and `stack_place` ' +
-  'is re-parented from `exarchos_view` to `exarchos_orchestrate`. Both moves close a ' +
+  '`remit_orchestrate.reconcile_worktrees` is NEW (the reservation reclaim and the ' +
+  'launch / merge reconcilers that rode `remit_view.ps probe:true`), and `stack_place` ' +
+  'is re-parented from `remit_view` to `remit_orchestrate`. Both moves close a ' +
   'provider disagreement rather than introducing capability: every event involved — ' +
   '`worktree.orphan_detected`, `launch.executed`, `stack.position-filled` — was ALREADY ' +
-  'registered to `exarchos_orchestrate` while being appended from a `exarchos_view` ' +
+  'registered to `remit_orchestrate` while being appended from a `remit_view` ' +
   'action, so the registry and the tree disagreed about who performs the effect. No event ' +
   'schema, no invariant and no wire format changed; `ps` loses its `probe` parameter and ' +
   'becomes genuinely read-only, which is the user-visible half.' +
@@ -92,7 +92,7 @@ const LOCK_NOTE =
   'reject both live catalogs — including Strategos\'s own — so the seam cannot close until ' +
   'lvlup-sw/strategos#231 lands.' +
   ' RE-APPROVED for the settlement endpoint. Two things moved and both are real. ' +
-  'The `action-id-registry` digest moves because `exarchos_orchestrate.settle` is NEW — the ' +
+  'The `action-id-registry` digest moves because `remit_orchestrate.settle` is NEW — the ' +
   'semantic plane\'s adjudication endpoint, which reads one batch of returned claims against ' +
   'the capsule pinned when the work was compiled and commits one `execution.settled` record. ' +
   'It adds capability rather than closing a disagreement, which is the opposite of the ' +
@@ -104,7 +104,7 @@ const LOCK_NOTE =
   'describes a tree that no longer exists is the failure mode this file keeps warning about. ' +
   'No event schema, no invariant and no wire format changed for an EXISTING action.' +
   ' RE-APPROVED for the compilation endpoint. The `action-id-registry` digest moves because ' +
-  '`exarchos_orchestrate.prepare` is NEW — it compiles a feature workflow\'s outstanding ' +
+  '`remit_orchestrate.prepare` is NEW — it compiles a feature workflow\'s outstanding ' +
   'delegation batch into a capsule, puts the capsule and the kernel definition it pins into ' +
   'content-addressed custody, and commits one reserved `workflow.prepared` record pinning the ' +
   'capsule\'s digest. Two EXISTING surfaces change with it, and a reviewer should read both: ' +
@@ -126,44 +126,44 @@ const LOCK_NOTE =
   'catalog uses them. The schema shape, every field name, the action set and the wire format ' +
   'are unchanged.' +
   ' RE-APPROVED for #1928 S2 T-23 under the slice plan that Reed approved: ' +
-  'exarchos_orchestrate.mutation-adequacy is the sole removed ActionId. The closed ' +
+  'remit_orchestrate.mutation-adequacy is the sole removed ActionId. The closed ' +
   'retired-action table refuses a call of it before dispatch, with the code ' +
   'MUTATION_TESTING_RETIRED. All other authority pins remain unchanged.' +
   ' RE-APPROVED for the retirement of the source-revert kill probe under Reed\'s decision of ' +
-  '2026-11-25: exarchos_orchestrate.check_test_adequacy is the sole removed ActionId. The closed ' +
+  '2026-11-25: remit_orchestrate.check_test_adequacy is the sole removed ActionId. The closed ' +
   'retired-action table refuses a call of it before dispatch, with the code TEST_ADEQUACY_RETIRED. ' +
   'All other authority pins remain unchanged.' +
   ' RE-APPROVED for #1928 S3 T-27 under the slice plan that Reed approved, for Reed ' +
   're-approval at the pull request: the `invariant-catalog` digest moves because INV-11 ' +
   'names no launcher. Process lifecycle and worktree placement belong to the harness, the ' +
-  'audit prompt flags a claim that Exarchos owns them, and the reference to the launcher ' +
+  'audit prompt flags a claim that Remit owns them, and the reference to the launcher ' +
   'worktree module is removed. No ActionId, event schema or other invariant changed.' +
   ' RE-APPROVED for #1928 S4 T-29 under the slice plan that Reed approved, for Reed ' +
-  're-approval at the pull request: exarchos_orchestrate.create_pr, merge_pr, ' +
+  're-approval at the pull request: remit_orchestrate.create_pr, merge_pr, ' +
   'add_pr_comment and create_issue are the removed ActionIds. The closed retired-action ' +
   'table refuses a call of each before dispatch, with the code PROVIDER_WRITE_RETIRED. ' +
   'All other authority pins remain unchanged.' +
   ' RE-APPROVED for #1928 S4 T-31 under the slice plan that Reed approved, for Reed ' +
-  're-approval at the pull request: exarchos_orchestrate.check_ci, list_prs and ' +
+  're-approval at the pull request: remit_orchestrate.check_ci, list_prs and ' +
   'get_pr_comments are the removed ActionIds. The closed retired-action table refuses a ' +
   'call of each before dispatch, with the code PROVIDER_READ_RETIRED. All other authority ' +
   'pins remain unchanged.' +
   ' RE-APPROVED for #1928 S4 T-32 under the slice plan that Reed approved, for Reed ' +
-  're-approval at the pull request: exarchos_orchestrate.check_pr_comments, check_coderabbit ' +
+  're-approval at the pull request: remit_orchestrate.check_pr_comments, check_coderabbit ' +
   'and validate_pr_stack are the removed ActionIds. The closed retired-action table refuses a ' +
   'call of each before dispatch, with the code PROVIDER_READ_RETIRED. All other authority ' +
   'pins remain unchanged.' +
   ' RE-APPROVED for #1928 S4 T-33 under the slice plan that Reed approved, for Reed ' +
-  're-approval at the pull request: exarchos_orchestrate.assess_stack is the removed ActionId. ' +
+  're-approval at the pull request: remit_orchestrate.assess_stack is the removed ActionId. ' +
   'The closed retired-action table refuses a call of it before dispatch, with the code ' +
   'PROVIDER_READ_RETIRED. All other authority pins remain unchanged.' +
   ' RE-APPROVED for #1928 S5 T-35 under the slice plan that Reed approved, for Reed ' +
-  're-approval at the pull request: exarchos_orchestrate.setup_worktree and prune_worktrees ' +
+  're-approval at the pull request: remit_orchestrate.setup_worktree and prune_worktrees ' +
   'are the removed ActionIds. The closed retired-action table refuses a call of each before ' +
   'dispatch, with the code PROVIDER_WRITE_RETIRED and a message that names the harness. All ' +
   'other authority pins remain unchanged.' +
   ' RE-APPROVED for #1928 S5 T-36 under the slice plan that Reed approved, for Reed ' +
-  're-approval at the pull request: exarchos_orchestrate.merge_orchestrate and serialize_merge ' +
+  're-approval at the pull request: remit_orchestrate.merge_orchestrate and serialize_merge ' +
   'are the removed ActionIds, and the merge-orchestrate top-level verb leaves the CLI. The closed ' +
   'retired-action table refuses a call of each before dispatch, with the code ' +
   'PROVIDER_WRITE_RETIRED and a message that names the harness landing. The ' +
@@ -173,7 +173,7 @@ const LOCK_NOTE =
   'No invariant summary, dimension, enforcement mode or audit prompt changed. All other ' +
   'authority pins remain unchanged.' +
   ' RE-APPROVED for #1928 S5 under Reed\'s decision of 2026-11-25 to delete the worktree ' +
-  'lifecycle manager, pre-approved for the authority lock: exarchos_orchestrate.acquire_worktree, ' +
+  'lifecycle manager, pre-approved for the authority lock: remit_orchestrate.acquire_worktree, ' +
   'release_worktree and reconcile_worktrees are the removed ActionIds. The closed retired-action ' +
   'table refuses a call of each before dispatch, with the code PROVIDER_WRITE_RETIRED and the ' +
   'worktree provisioning message that names the harness. All other authority pins remain unchanged.' +
@@ -183,15 +183,15 @@ const LOCK_NOTE =
   'recovery runbook of the merge-orchestrator skill. No ActionId, invariant summary, dimension, ' +
   'enforcement mode or audit prompt changed. All other authority pins remain unchanged.' +
   ' PENDING Reed re-approval at the pull request for the two-verb stack slice 5 (#2218), under ' +
-  'the lead recommendation of 2026-11-27 (R1, R4): 35 exarchos_orchestrate ' +
+  'the lead recommendation of 2026-11-27 (R1, R4): 35 remit_orchestrate ' +
   'ActionIds are removed. Eight checks become internal steps of settle, six become plan checks ' +
   'of prepare, and 21 retire with their handlers. The closed retired-action table refuses a call ' +
   'of each before dispatch, with the code ACTION_RETIRED and the message of its successor. All ' +
   'other authority pins remain unchanged.' +
   ' PENDING Reed re-approval at the pull request for the two-verb stack slice 6 (#2218), under ' +
-  'the lead recommendation of 2026-11-27 (R3, R9, R13): 25 exarchos_orchestrate ' +
-  'ActionIds are removed, the coordination and helper rows. Nine go to exarchos prepare, five to ' +
-  'exarchos settle, one to exarchos describe, seven to skill text and three to the harness. The ' +
+  'the lead recommendation of 2026-11-27 (R3, R9, R13): 25 remit_orchestrate ' +
+  'ActionIds are removed, the coordination and helper rows. Nine go to remit prepare, five to ' +
+  'remit settle, one to remit describe, seven to skill text and three to the harness. The ' +
   'closed retired-action table refuses a call of each before dispatch, with the code ACTION_RETIRED ' +
   'and the message of its successor. All other authority pins remain unchanged.' +
   ' PENDING Reed review for #2219: the CLI exit contract adds codes for storage and concurrency ' +
@@ -243,10 +243,10 @@ export const CURRENT_APPROVER =
   'project decision, 2026-11-14). Previously: ' +
   'Reed (re-approved for the INV-3 edit: the reference to the deleted remote-MCP skeleton ' +
   'removed; decision of 2026-10-23). Previously: ' +
-  'Reed (re-approved for the compilation endpoint: exarchos_orchestrate.prepare added, ' +
+  'Reed (re-approved for the compilation endpoint: remit_orchestrate.prepare added, ' +
   'workflow.prepared reserved, and settle narrowed to prepared capsules; decision recorded on ' +
   'their instruction). Previously: Reed (re-approved for the settlement endpoint: ' +
-  'exarchos_orchestrate.settle added, and the stale "nothing imports strategos-contracts" ' +
+  'remit_orchestrate.settle added, and the stale "nothing imports strategos-contracts" ' +
   'sentence in the note corrected; decision recorded on their instruction)';
 
 export function regenerateAuthorityLock(approvedBy = CURRENT_APPROVER): string {

@@ -13,7 +13,7 @@ import {
   kernelOf,
   type BuiltInWorkflowType,
 } from '../../../../src/workflow/definitions/built-in.js';
-import type { ExarchosDefinition } from '../../../../src/workflow/definitions/extension.js';
+import type { RemitDefinition } from '../../../../src/workflow/definitions/extension.js';
 import { compileDecideDefinition, type DecideDefinition } from '../../../../src/workflow/decide/edges.js';
 import { decide, type DecideOutcome } from '../../../../src/workflow/decide/decide.js';
 import { pinnedExtensionOf } from '../../../../src/workflow/decide/pinned.js';
@@ -70,16 +70,16 @@ function nonFinalSteps(type: BuiltInWorkflowType): readonly string[] {
 }
 
 /** Returns a copy of the discovery definition whose first edge routes on a string fact that can be absent. */
-function discoveryWithAbsentRoute(): ExarchosDefinition {
+function discoveryWithAbsentRoute(): RemitDefinition {
   const definition = builtInDefinition('discovery');
-  const edge = definition.exarchos.edges['gathering->synthesizing'];
+  const edge = definition.remit.edges['gathering->synthesizing'];
   if (edge === undefined) throw new Error('the discovery definition has no gathering edge');
   return {
     ...definition,
-    exarchos: {
-      ...definition.exarchos,
+    remit: {
+      ...definition.remit,
       edges: {
-        ...definition.exarchos.edges,
+        ...definition.remit.edges,
         'gathering->synthesizing': {
           ...edge,
           route: { kind: 'factEquals', field: 'triage.symptom', value: 'seen' },
@@ -191,6 +191,6 @@ describe('the pure decide over a definition', () => {
 
   it('PinnedExtensionOf_ABuiltInDefinition_GivesItsExtension', () => {
     const definition = builtInDefinition('feature');
-    expect(pinnedExtensionOf(definition)).toEqual(definition.exarchos);
+    expect(pinnedExtensionOf(definition)).toEqual(definition.remit);
   });
 });

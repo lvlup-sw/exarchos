@@ -5,22 +5,22 @@ import { runCli } from './cli-runner.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 /** The binary that the install flow puts on PATH. */
-const BINARY_NAME = 'exarchos';
+const BINARY_NAME = 'remit';
 
 /**
- * Throws if `command` (default `exarchos`) does not resolve on PATH. A setup file of the
+ * Throws if `command` (default `remit`) does not resolve on PATH. A setup file of the
  * `process` vitest project calls it. Thus a missing binary fails before the first test,
  * not as an `ENOENT` inside one. The lookup is `which` on POSIX and `where` on Windows.
  * Each lookup failure counts as not found.
  *
  * `npm link` does not provide the binary. The `bin` map of `package.json` holds only
- * `exarchos-release-verify`, and the build emits `dist/bin/exarchos-<os>-<arch>`.
- * To test the working tree, build the host target and link it on PATH as `exarchos`:
+ * `remit-release-verify`, and the build emits `dist/bin/remit-<os>-<arch>`.
+ * To test the working tree, build the host target and link it on PATH as `remit`:
  *
  *   bun run tools/release/build-binary.ts --target <os>-<arch>
- *   ln -s "$PWD/dist/bin/exarchos-<os>-<arch>" <dir-on-PATH>/exarchos
+ *   ln -s "$PWD/dist/bin/remit-<os>-<arch>" <dir-on-PATH>/remit
  */
-export async function assertExarchosOnPath(command: string = BINARY_NAME): Promise<void> {
+export async function assertRemitOnPath(command: string = BINARY_NAME): Promise<void> {
   const lookup = process.platform === 'win32' ? 'where' : 'which';
   try {
     await execFileAsync(lookup, [command]);
@@ -28,11 +28,11 @@ export async function assertExarchosOnPath(command: string = BINARY_NAME): Promi
     throw new Error(
       `${command} not found on PATH. To test the working tree, build the host ` +
         'target and link it under the bare name: `bun run tools/release/build-binary.ts ' +
-        '--target <os>-<arch>` then symlink `dist/bin/exarchos-<os>-<arch>` onto PATH as ' +
-        '`exarchos`. To test a published release, install via ' +
-        '`tools/release/get-exarchos.sh` (POSIX) or `tools/release/get-exarchos.ps1` ' +
+        '--target <os>-<arch>` then symlink `dist/bin/remit-<os>-<arch>` onto PATH as ' +
+        '`remit`. To test a published release, install via ' +
+        '`tools/release/get-remit.sh` (POSIX) or `tools/release/get-remit.ps1` ' +
         '(Windows). `npm link` does NOT provide this binary — package.json maps only ' +
-        '`exarchos-release-verify`.',
+        '`remit-release-verify`.',
     );
   }
 }
@@ -77,8 +77,8 @@ function parseMajorMinor(version: string): string {
   return `${m[1]}.${m[2]}`;
 }
 
-export interface AssertExarchosVersionOpts {
-  /** Override the binary name (default: `exarchos`). */
+export interface AssertRemitVersionOpts {
+  /** Override the binary name (default: `remit`). */
   command?: string;
   /**
    * A different version resolver. The default runs `<command> version` and parses stdout.
@@ -95,11 +95,11 @@ export interface AssertExarchosVersionOpts {
 /**
  * Throws if the major.minor of the binary on PATH differs from the major.minor in the
  * root `package.json`. The error names the expected version and the actual version.
- * The usual cause is an `exarchos` symlink that points at the build of an older checkout.
+ * The usual cause is an `remit` symlink that points at the build of an older checkout.
  * Without this check, the process tests run against stale behavior.
  */
-export async function assertExarchosVersion(
-  opts: AssertExarchosVersionOpts = {},
+export async function assertRemitVersion(
+  opts: AssertRemitVersionOpts = {},
 ): Promise<void> {
   const command = opts.command ?? BINARY_NAME;
   const resolve = opts.resolveVersion ?? defaultResolveVersion;
@@ -110,7 +110,7 @@ export async function assertExarchosVersion(
 
   if (actualMajorMinor !== expected) {
     throw new Error(
-      `${command} version mismatch: expected ${expected}.x but found ${actualRaw} (major.minor=${actualMajorMinor}). Rebuild the host target from the v${expected} checkout and re-point the \`exarchos\` symlink at it, or reinstall via \`tools/release/get-exarchos.sh\` (POSIX) or \`tools/release/get-exarchos.ps1\` (Windows).`,
+      `${command} version mismatch: expected ${expected}.x but found ${actualRaw} (major.minor=${actualMajorMinor}). Rebuild the host target from the v${expected} checkout and re-point the \`remit\` symlink at it, or reinstall via \`tools/release/get-remit.sh\` (POSIX) or \`tools/release/get-remit.ps1\` (Windows).`,
     );
   }
 }

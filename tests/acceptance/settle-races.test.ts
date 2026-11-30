@@ -102,7 +102,7 @@ function callerContext(): DispatchContext {
     eventStore,
     enableTelemetry: false,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
   };
 }
 
@@ -138,7 +138,7 @@ interface PreparedFacts {
 /** Runs `prepare` and reads its receipt. */
 async function prepare(taskIds: readonly string[]): Promise<PreparedFacts> {
   const intent = await approvedPlanIntent(repository.checkout, taskIds.map(id => task(id)), INTEGRATION_BRANCH);
-  const prepared = await call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
+  const prepared = await call('remit_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent });
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const data = prepared.data;
   const capsule = isRecord(data) ? data.capsule : undefined;
@@ -163,7 +163,7 @@ function isReceipt(value: unknown): value is SettlementReceipt {
 
 /** Runs one `settle` call and reads its receipt. */
 async function settle(args: Record<string, unknown>): Promise<SettlementReceipt> {
-  const result = await call('exarchos_orchestrate', { action: 'settle', featureId: STREAM, ...args });
+  const result = await call('remit_orchestrate', { action: 'settle', featureId: STREAM, ...args });
   expect(result.success, JSON.stringify(result)).toBe(true);
   if (!isReceipt(result.data)) throw new Error(`settle returned no receipt: ${JSON.stringify(result)}`);
   return result.data;
@@ -327,7 +327,7 @@ describe('settle races, through the dispatcher', () => {
       decided.push(await decideTheDeviation(first.capsuleVersion, held));
     });
 
-    const stale = await call('exarchos_orchestrate', {
+    const stale = await call('remit_orchestrate', {
       action: 'settle', featureId: STREAM, capsuleVersion: first.capsuleVersion, batchId: 'batch-racing',
       claims: [await completedClaim(TASK_A), await completedClaim(TASK_B)],
     });

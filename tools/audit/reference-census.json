@@ -6,7 +6,7 @@
     ".github/CODEOWNERS",
     ".gitattributes",
     ".npmignore",
-    ".exarchos.yml"
+    ".remit.yml"
   ],
   "subtrees": {
     "docs/designs": {
@@ -23,7 +23,7 @@
       },
       "liveReferrers": 19,
       "sampleReferrers": [
-        ".exarchos/invariants.md",
+        ".remit/invariants.md",
         "CHANGELOG.md",
         "content/design/skills/discover/SKILL.md",
         "content/design/skills/plan/references/plan-document-template.md",
@@ -95,7 +95,7 @@
       },
       "liveReferrers": 13,
       "sampleReferrers": [
-        ".exarchos/invariants.md",
+        ".remit/invariants.md",
         "CHANGELOG.md",
         "agent-principles.md",
         "content/design/skills/discover/SKILL.md",
@@ -198,9 +198,9 @@
       },
       "liveReferrers": 12,
       "sampleReferrers": [
-        ".exarchos/invariants.md",
+        ".remit/invariants.md",
         ".github/workflows/ci.yml",
-        "src/verbs/init/seed-exarchos-config.ts",
+        "src/verbs/init/seed-remit-config.ts",
         "tests/evals/Building_resilient_prompts_using_an_evaluation_flywheel.md",
         "tests/evals/mcp_eval_notebook.md",
         "tests/evals/receipt_inspection.md",
@@ -212,7 +212,7 @@
         "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
       ],
       "sampleLiveCodeReferrers": [
-        "src/verbs/init/seed-exarchos-config.ts",
+        "src/verbs/init/seed-remit-config.ts",
         "tests/scripts/ci-topology.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
@@ -234,7 +234,7 @@
       },
       "liveReferrers": 2,
       "sampleReferrers": [
-        ".exarchos/knowledge/semantic-plane.context.yaml",
+        ".remit/knowledge/semantic-plane.context.yaml",
         "CHANGELOG.md"
       ],
       "sampleLiveCodeReferrers": []
@@ -473,7 +473,7 @@
       },
       "liveReferrers": 48,
       "sampleReferrers": [
-        ".exarchos/invariants.md",
+        ".remit/invariants.md",
         "CHANGELOG.md",
         "content/harness/runtimes/claude.yaml",
         "content/harness/runtimes/codex.yaml",

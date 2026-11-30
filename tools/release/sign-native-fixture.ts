@@ -10,7 +10,7 @@ const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const signed = buildSignedReleaseManifest({
   repoRoot: process.cwd(),
   assetsDir: dir,
-  keyId: 'exarchos.release.v1',
+  keyId: 'remit.release.v1',
   privateKeyPem: privateKey.export({ format: 'pem', type: 'pkcs8' }).toString(),
 });
 for (const asset of signed.manifest.assets) {

@@ -10,9 +10,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { profiledValidCapsule, } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule, } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';
 import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
@@ -47,7 +47,7 @@ class InterruptedStore extends RunBundleStore {
 
 /** The fixture uses approved source bytes, a real clean checkout and actual operation claims. */
 async function setup(unsafe = false, enforcement: 'block' | 'advisory' = 'block', quiet = false, pinnedConfig = false, declarePath = true,
-  compilerVersion = 'exarchos-prepare-8') {
+  compilerVersion = 'remit-prepare-8') {
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'file.txt': 'base' } });
   const worktree = await repo.worktreeFor('root');
   closes.push(() => rmrfAsync(repo.root));
@@ -80,7 +80,7 @@ async function setup(unsafe = false, enforcement: 'block' | 'advisory' = 'block'
   capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['root'], skipPhases: [], verificationProfileApproval: contentDigest(profiledValidCapsule().settlementContract.verificationProfile),
     verificationMode: 'immutable-task-diff-v1', scope: { repository: repository.repository, checkout: repo.checkout, configDigest: pinnedConfig ? await configDigestAt(repo.checkout) : 'c'.repeat(64) },
     taskVerification: Object.fromEntries(['root'].map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])),
-    ...(compilerVersion === 'exarchos-prepare-8-vcs' ? { integration: { ref: 'refs/heads/integration' } } : {}) };
+    ...(compilerVersion === 'remit-prepare-8-vcs' ? { integration: { ref: 'refs/heads/integration' } } : {}) };
   const preparedDigest = await events.bundleStore.put(encodePreparedBundle(bundle));
   const initial = prepared(bundle);
   await events.append(streamId, { type: 'workflow.prepared', schemaVersion: '1.0', timestamp: TIME, data: {
@@ -103,7 +103,7 @@ async function setup(unsafe = false, enforcement: 'block' | 'advisory' = 'block'
   const action = fixtureAction({ name: 'fixture_effect', replay: quiet ? { kind: 'safe-repeat' } : unsafe ? { kind: 'claim-required', scope: 'stream-subject-request' } : { kind: 'reject-replay', because: 'the persisted event proves this fixture effect' },
     emissions: quiet ? none('the safe-repeat fixture has no event effects') : declared({ event: 'task.completed', condition: 'always', owner: 'orchestrate', role: 'primary' }) });
   const deps: ExecuteIntentDeps = { runbookTable: [fixtureRunbook('task-completion', [fixtureStep('fixture_effect', 'stop')])],
-    findAction: findFixtureAction([action]), argSchemas: { 'task-completion': TaskCompletionArgs }, handlerTool: 'exarchos_orchestrate',
+    findAction: findFixtureAction([action]), argSchemas: { 'task-completion': TaskCompletionArgs }, handlerTool: 'remit_orchestrate',
     handlers: { fixture_effect: async (_args, _state, ctx) => {
       calls++; profiles.push(ctx?.verificationProfile);
       if (ctx === undefined) throw new Error('Missing context');
@@ -171,7 +171,7 @@ describe('immutable segment input', () => {
 
   /** A compiler 8-vcs segment keeps the immutable input across a restart, as compiler 8 does. The leaf runs once. */
   it('LeafCommittedBeforeCrash_EightVcsRestartReplaysOriginalInput', async () => {
-    const f = await setup(false, 'block', false, false, true, 'exarchos-prepare-8-vcs'); f.bundles.failTerminal = true;
+    const f = await setup(false, 'block', false, false, true, 'remit-prepare-8-vcs'); f.bundles.failTerminal = true;
     expect((await f.run()).success).toBe(false); expect(f.calls()).toBe(1);
     expect(f.backend().lookupOperationClaim(f.operationId)).toBeUndefined();
     const held = f.backend().lookupSegmentInput(f.operationId); expect(held).toBeDefined();
@@ -272,7 +272,7 @@ describe('immutable segment input', () => {
       const input = ExecuteIntentInputSchema.parse({ intent: 'task-completion', streamId: f.streamId,
         args: { ...f.args, coordinate: { ...f.coordinate, observedHeadCommit: head } } });
       const digest = await f.bundles.put(Buffer.from(canonicalJson(input)));
-      payloads.push(canonicalJson(SegmentInputBindingV1Schema.parse({ namespace: 'exarchos.segment-input.v1', bindingVersion: '1',
+      payloads.push(canonicalJson(SegmentInputBindingV1Schema.parse({ namespace: 'remit.segment-input.v1', bindingVersion: '1',
         operationId: f.operationId, streamId: f.streamId, callerDigest: { algorithm: 'sha256', value: f.deps.verificationInput?.callerDigest.slice(7) },
         inputDigest: { algorithm: 'sha256', value: normalizedExecuteRequestDigest(input.intent, input.streamId, input.args).slice(7) },
         inputRef: { artifactId: `segment-input:${f.operationId}`, digest } })));

@@ -34,7 +34,7 @@ async function setup(count = 30, large = false) {
   }));
   const text = textOf(tasks); const bundle = fixture(text); const capsule = bundle.capsule;
   const read = readDesignRecord(Buffer.from(text), 'unavailable/plan.md'); if (read.kind !== 'typed') throw new Error('Invalid fixture');
-  capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate', stage: { kind: 'task-batch', stepId: 'delegate' },
     taskContext: { taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
       acceptance: [...entry.acceptance], riskTier: entry.riskTier, boundaryTouching: entry.boundaryTouching, testLayer: entry.testLayer,
@@ -62,7 +62,7 @@ async function setup(count = 30, large = false) {
   const ctx = { stateDir: root, eventStore: events, treeObserver: async () => { throw new Error('Unexpected checkout read'); } };
   const call = (extra: Record<string, unknown> = {}) => handleReadPreparedCapsule({ ...args, ...extra }, root, ctx);
   const snapshot = () => {
-    const db = new Database(join(root, 'exarchos.db'), { readonly: true });
+    const db = new Database(join(root, 'remit.db'), { readonly: true });
     try { return { events: db.query('SELECT * FROM events ORDER BY streamId, sequence').all(), claims: db.query('SELECT * FROM idempotency_claims ORDER BY streamId, idempotencyKey').all(), state: db.query('SELECT * FROM workflow_state ORDER BY 1').all(), streams: db.query('SELECT * FROM streams ORDER BY 1').all() }; }
     finally { db.close(); }
   };
@@ -142,7 +142,7 @@ describe('authenticated prepared detail', () => {
       if (mode === 'foreign') {
         const altered = structuredClone(f.bundle); altered.capsule.identity.workflowId = 'foreign';
         const digest = await f.events.bundleStore.put(encodePreparedBundle(altered));
-        const db = new Database(join(f.root, 'exarchos.db'));
+        const db = new Database(join(f.root, 'remit.db'));
         try {
           const stored = db.query('SELECT payload FROM events WHERE streamId=? AND sequence=?').get(f.args.streamId, rows[0]?.sequence);
           if (typeof stored !== 'object' || stored === null || !('payload' in stored) || typeof stored.payload !== 'string') throw new Error('Missing payload');

@@ -170,7 +170,7 @@ export interface BinaryRef {
   readonly buildDate: string;
   readonly has1659: boolean;
   readonly has1669: boolean;
-  /** Absolute path to the built `dist/bin/exarchos-linux-x64`. */
+  /** Absolute path to the built `dist/bin/remit-linux-x64`. */
   readonly binaryPath: string;
 }
 
@@ -263,7 +263,7 @@ export const RELEASED_WINDOW_CONFOUNDS: readonly ConfoundCommit[] = [
 
 /** Resolve one ref's built-binary path under a binaries directory. */
 export function resolveBinaryPath(binariesDir: string, label: string): string {
-  return path.join(binariesDir, label, 'dist/bin/exarchos-linux-x64');
+  return path.join(binariesDir, label, 'dist/bin/remit-linux-x64');
 }
 
 /** The role string for a ref, used in the provenance artifact. */
@@ -444,7 +444,7 @@ function toSnapshots(env: EnvelopeShape): ClassificationSnapshot[] {
 /**
  * Spawns `<binary> mcp` and drives each corpus spec through it. For each spec, it seeds a ready
  * delegation stream: a plan-review transition, the plan artifact, and one `task.assigned` per task.
- * Then it calls `exarchos_orchestrate prepare_delegation`, with `planPath` for the after arm only.
+ * Then it calls `remit_orchestrate prepare_delegation`, with `planPath` for the after arm only.
  * A spec that does not dispatch records a `blocked` result.
  *
  * Each binary gets one server process and one fresh event store (`WORKFLOW_STATE_DIR`). Each spec
@@ -481,7 +481,7 @@ export async function runArmOverCorpus(
         .replace(/^-|-$/g, '');
       const append = (event: unknown): Promise<unknown> =>
         client.callTool({
-          name: 'exarchos_event',
+          name: 'remit_event',
           arguments: { action: 'append', stream: featureId, event },
         });
 
@@ -502,7 +502,7 @@ export async function runArmOverCorpus(
       };
       if (ref.arm === 'after') args['planPath'] = spec.specPath;
 
-      const res = await client.callTool({ name: 'exarchos_orchestrate', arguments: args });
+      const res = await client.callTool({ name: 'remit_orchestrate', arguments: args });
       const parsed = parseEnvelope(res as { content?: Array<{ type: string; text?: string }> });
       if (!parsed.ok) {
         results.set(spec.specId, {

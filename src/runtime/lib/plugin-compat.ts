@@ -1,7 +1,7 @@
 // ─── Plugin-Root Compatibility Library ─────────────────────────────────────
 //
 // Sole call site:
-//   - `exarchos version --check-plugin-root <path>` — standalone CI
+//   - `remit version --check-plugin-root <path>` — standalone CI
 //     diagnostic that exits 1 on detected drift.
 //
 // The compat policy (what counts as incompatible vs. non-fatal warning vs.
@@ -78,7 +78,7 @@ export interface CompatResult {
  * yield a best-effort comparison: after `v`-prefix strip and segment
  * normalization they are treated as `NaN` components, which compare equal
  * to each other and less than any numeric component. This library is not
- * a general-purpose semver parser; it is scoped to compare Exarchos binary
+ * a general-purpose semver parser; it is scoped to compare Remit binary
  * and plugin versions, which are controlled by our own release process.
  */
 export function compareSemver(a: string, b: string): number {
@@ -149,7 +149,7 @@ function parseSemver(raw: string): ParsedSemver {
 
   // Pad missing segments with 0. `parseInt` with a non-numeric segment
   // yields NaN; we normalize NaN to 0 so invalid tails compare equal
-  // rather than throwing. (Real Exarchos releases always include all
+  // rather than throwing. (Real Remit releases always include all
   // three segments; this is defensive.)
   const segments = coreStr.split('.');
   const major = toInt(segments[0]);
@@ -177,7 +177,7 @@ function toInt(s: string | undefined): number {
  * ## Non-fatal-vs-fatal policy
  *
  * This is the single source of truth for what counts as drift vs. an
- * advisory. The sole call site (`exarchos version --check-plugin-root`)
+ * advisory. The sole call site (`remit version --check-plugin-root`)
  * responds to the structured `CompatResult` rather than duplicating the
  * policy, and any future caller is expected to do the same.
  *
@@ -268,7 +268,7 @@ export function checkPluginRootCompatibility(
     actual: binaryVersion,
     message:
       `binary ${binaryVersion} is older than plugin minBinaryVersion ${minRequired} — ` +
-      `upgrade the Exarchos binary or pin to a plugin version that supports ${binaryVersion}`,
+      `upgrade the Remit binary or pin to a plugin version that supports ${binaryVersion}`,
   };
 }
 

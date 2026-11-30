@@ -1,10 +1,10 @@
 /**
- * Maps the Exarchos slash commands to the invocation syntax of each runtime.
- * Copilot gets a mapping table in `.github/copilot-instructions.md`, and Cursor gets one in `.cursor/rules/exarchos-commands.md`.
+ * Maps the Remit slash commands to the invocation syntax of each runtime.
+ * Copilot gets a mapping table in `.github/copilot-instructions.md`, and Cursor gets one in `.cursor/rules/remit-commands.md`.
  * Claude Code, Codex, and OpenCode are skipped. Claude Code reads `commands/*.md` directly.
  */
 
-// RESERVED(issue: #1590, owner: exarchos, expires: 2027-01-31) — a dead stub. The module-intent gate requires
+// RESERVED(issue: #1590, owner: remit, expires: 2027-01-31) — a dead stub. The module-intent gate requires
 // its deletion at expiry if no caller adopts it. See also #1609.
 // SHIM(runtimes: copilot+cursor, capability: slash-command-native) — a per-runtime command-discovery adapter.
 // Cursor has no native slash-command loader, and Copilot reads its commands from `.github/copilot-instructions.md`.
@@ -44,7 +44,7 @@ export interface ShimEmitterDeps {
  */
 export const COMMAND_DESCRIPTIONS: Record<string, string> = {
   ideate: 'Start collaborative design exploration for a feature or problem',
-  onboard: 'Set up Exarchos in an existing repository',
+  onboard: 'Set up Remit in an existing repository',
   plan: 'Create TDD implementation plan from design document',
   review: 'Run two-stage review (spec compliance + code quality)',
   synthesize: 'Create pull request from feature branch',
@@ -65,7 +65,7 @@ export const CANONICAL_COMMANDS: readonly CommandMapping[] = Object.entries(
   COMMAND_DESCRIPTIONS,
 ).map(([name, description]) => ({
   name,
-  skill: `exarchos:${name}`,
+  skill: `remit:${name}`,
   description,
 }));
 
@@ -131,7 +131,7 @@ async function emitCursorShim(
   fs: ShimEmitterFs,
 ): Promise<CommandShimResult> {
   const dir = toPosix(join(projectRoot, '.cursor', 'rules'));
-  const filePath = toPosix(join(dir, 'exarchos-commands.md'));
+  const filePath = toPosix(join(dir, 'remit-commands.md'));
 
   await fs.mkdir(dir, { recursive: true });
   await fs.writeFile(filePath, renderCommandTable());
@@ -146,7 +146,7 @@ async function emitCursorShim(
 
 function renderCommandTable(): string {
   const lines: string[] = [
-    '## Exarchos Commands',
+    '## Remit Commands',
     '',
   ];
 

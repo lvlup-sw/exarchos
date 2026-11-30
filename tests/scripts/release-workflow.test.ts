@@ -148,11 +148,10 @@ describe('Release workflow (task 2.7)', () => {
     const expectedAssets = [
       ...TARGETS.flatMap((t) => {
         const ext = t.os === 'windows' ? '.exe' : '';
-        const binary = `dist/release/exarchos-${t.os}-${t.arch}${ext}`;
-        const alias = binary.replace('/exarchos-', '/remit-');
-        return [alias, `${alias}.sha512`, binary, `${binary}.sha512`, binary.replace('/exarchos-', '/testgen-')];
+        const binary = `dist/release/remit-${t.os}-${t.arch}${ext}`;
+        return [binary, `${binary}.sha512`, binary.replace('/remit-', '/testgen-')];
       }),
-      'dist/release/exarchos-release-manifest.json',
+      'dist/release/remit-release-manifest.json',
     ];
     expect(advertisedAssets.slice().sort()).toEqual(expectedAssets.slice().sort());
     expect(new Set(advertisedAssets).size).toBe(advertisedAssets.length);
@@ -207,13 +206,13 @@ describe('Release workflow (task 2.7)', () => {
     const uploads = jobs?.['binary-matrix']?.steps?.filter(
       ({ uses }) => uses?.startsWith('actions/upload-artifact@'),
     ) ?? [];
-    expect(uploads.map((step) => step.with?.['name'])).toEqual(['exarchos-${{ matrix.target }}']);
+    expect(uploads.map((step) => step.with?.['name'])).toEqual(['remit-${{ matrix.target }}']);
 
     const downloads = jobs?.['stage-signed-release']?.steps?.filter(
       ({ uses }) => uses?.startsWith('actions/download-artifact@'),
     ) ?? [];
     expect(downloads.map((step) => step.with)).toEqual([
-      { pattern: 'exarchos-*', path: 'release-assets' },
+      { pattern: 'remit-*', path: 'release-assets' },
     ]);
   });
 
@@ -234,10 +233,8 @@ describe('Release workflow (task 2.7)', () => {
     expect(downloadIndex).toBeGreaterThanOrEqual(0);
     expect(copyIndex).toBeGreaterThan(downloadIndex);
     expect(publishIndex).toBeGreaterThan(copyIndex);
-    expect(steps[copyIndex]?.run).toContain('-name "${PACKAGE_NAME##*/}-*"');
-    expect(loadReleaseWorkflow().jobs?.['release']?.strategy?.matrix?.['package']).toEqual([
-      '@lvlup-sw/remit', '@lvlup-sw/exarchos',
-    ]);
+    expect(steps[copyIndex]?.run).toContain('-name "remit-*"');
+    expect(loadReleaseWorkflow().jobs?.['release']?.strategy?.matrix).toBeUndefined();
     expect(steps[copyIndex]?.run).not.toContain('testgen-');
     expect(pkg.scripts?.['build']).toContain('npm run build:binary');
     expect(pkg.scripts?.['build:binary']).toContain('tools/release/build-binary.ts');
@@ -267,7 +264,7 @@ describe('Release workflow (task 2.7)', () => {
    */
   it('ReleaseWorkflow_BodyMentionsBootstrapUrls', () => {
     const raw = loadReleaseWorkflowRaw();
-    expect(raw).toContain('get-exarchos.sh');
-    expect(raw).toContain('get-exarchos.ps1');
+    expect(raw).toContain('get-remit.sh');
+    expect(raw).toContain('get-remit.ps1');
   });
 });

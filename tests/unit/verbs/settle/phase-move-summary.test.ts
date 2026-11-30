@@ -46,7 +46,7 @@ describe('admitted targets in capped settlement output', () => {
   it('SettleSummary_TwoAdmittedTargets_SurviveTheCapAndReplay', async () => {
     const dir = makeTempDir('summary-claim-');
     releases.push(() => rmrfAsync(dir));
-    const backend = new SqliteBackend(path.join(dir, 'exarchos.db'));
+    const backend = new SqliteBackend(path.join(dir, 'remit.db'));
     backend.initialize();
     releases.push(() => backend.close());
     const store = new EventStore(dir, { backend });

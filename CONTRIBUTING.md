@@ -3,7 +3,7 @@
 ## Getting Started
 
 ```bash
-git clone https://github.com/lvlup-sw/exarchos.git remit
+git clone https://github.com/lvlup-sw/remit.git remit
 cd remit
 npm ci
 npm run build
@@ -12,8 +12,8 @@ npm run test:run
 
 ## Building the binary locally
 
-For contributors debugging the bootstrap script (`tools/release/get-exarchos.sh` /
-`tools/release/get-exarchos.ps1`) or the compiled-binary install path end-to-end,
+For contributors debugging the bootstrap script (`tools/release/get-remit.sh` /
+`tools/release/get-remit.ps1`) or the compiled-binary install path end-to-end,
 produce a local binary instead of waiting for a release build in CI:
 
 ```bash
@@ -22,11 +22,11 @@ bun run tools/release/build-binary.ts                     # host-platform binary
 bun run tools/release/build-binary.ts --target linux-x64  # single named target
 ```
 
-The resulting artifacts land in `dist/bin/` as `exarchos-<os>-<arch>` (plus
+The resulting artifacts land in `dist/bin/` as `remit-<os>-<arch>` (plus
 `.exe` on Windows). Verify with:
 
 ```bash
-dist/bin/exarchos-<os>-<arch> --version
+dist/bin/remit-<os>-<arch> --version
 ```
 
 The cross-compile target matrix and Bun `--compile` flags live in
@@ -88,9 +88,9 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/) format:
 
 Example: `feat: add workflow status command`
 
-## Exarchos Workflow
+## Remit Workflow
 
-This project uses Exarchos for SDLC governance. The standard workflow is:
+This project uses Remit for SDLC governance. The standard workflow is:
 
 `/ideate` → `/plan` → `/delegate` → `/review` → `/synthesize`
 

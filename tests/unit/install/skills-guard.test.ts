@@ -121,8 +121,8 @@ async function provisionProject(): Promise<string> {
 }
 
 /**
- * Provision a temp project like `provisionProject`, with a `{{CALL exarchos_workflow set {...}}}` macro in the skill source.
- * `exarchos_workflow` is a known tool name, so `parseCallMacro` accepts the macro.
+ * Provision a temp project like `provisionProject`, with a `{{CALL remit_workflow set {...}}}` macro in the skill source.
+ * `remit_workflow` is a known tool name, so `parseCallMacro` accepts the macro.
  * The macro has three arg keys, so an unstable key order changes the rendered bytes.
  * `{{TASK_TOOL}}` keeps `foo` an orchestration skill, and the determinism test reads its claude render.
  */
@@ -137,7 +137,7 @@ async function provisionProjectWithCallMacro(): Promise<string> {
       '',
       'Invoke the workflow:',
       '',
-      '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan","stage":"begin"}}}',
+      '{{CALL remit_workflow set {"featureId":"X","phase":"plan","stage":"begin"}}}',
       '',
     ].join('\n'),
   );
@@ -360,7 +360,7 @@ describe('skills-guard — task 011 CALL macro determinism', () => {
       'utf8',
     );
     expect(rendered).toContain(
-      'mcp__claude__exarchos_workflow(',
+      'mcp__claude__remit_workflow(',
     );
     expect(rendered).toContain('"action": "set"');
 

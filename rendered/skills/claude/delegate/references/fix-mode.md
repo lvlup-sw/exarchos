@@ -21,7 +21,7 @@ The coordinator also starts a fix after a settle receipt that names unresolved w
 
    ```typescript
    Task({
-     subagent_type: "exarchos-fixer",
+     subagent_type: "remit-fixer",
      run_in_background: true,
      description: "Fix: [issue summary]",
      prompt: "[fixer-prompt template with issue details]"

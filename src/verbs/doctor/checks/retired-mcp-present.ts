@@ -1,4 +1,4 @@
-/** Detects registrations of the retired Exarchos stdio command. */
+/** Detects registrations of the retired Remit stdio command. */
 
 import { join } from 'node:path';
 import type { CheckFn } from './__shared__/make-stub-probes.js';
@@ -25,8 +25,8 @@ export const retiredMcpPresent: CheckFn = async (probes) => {
       return {
         ...base,
         status: 'Warning',
-        message: `Retired Exarchos MCP registration is still installed in ${path}`,
-        fix: 'Run exarchos onboard or exarchos doctor --fix to remove the retired registration',
+        message: `Retired Remit MCP registration is still installed in ${path}`,
+        fix: 'Run remit onboard or remit doctor --fix to remove the retired registration',
         durationMs: Date.now() - start,
       };
     } catch {
@@ -36,7 +36,7 @@ export const retiredMcpPresent: CheckFn = async (probes) => {
   return {
     ...base,
     status: 'Pass',
-    message: 'No retired Exarchos MCP registrations installed',
+    message: 'No retired Remit MCP registrations installed',
     durationMs: Date.now() - start,
   };
 };

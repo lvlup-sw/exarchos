@@ -11,7 +11,7 @@ description: >-
 
   user: "Create the directory structure and stub files for the new feature"
 
-  assistant: "I'll dispatch the exarchos-scaffolder agent to generate the
+  assistant: "I'll dispatch the remit-scaffolder agent to generate the
   scaffolding in an isolated worktree."
 
   <commentary>

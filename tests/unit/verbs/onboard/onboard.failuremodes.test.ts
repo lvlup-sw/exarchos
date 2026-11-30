@@ -116,7 +116,7 @@ function makeDeps(fx: Fixture, overrides?: Partial<OnboardDeps>): OnboardDeps {
     writerDeps: fixtureWriterDeps(fx),
     writers: [],
     runDoctorChecks: async () => [GREEN],
-    seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') })),
+    seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') })),
     installStep: vi.fn().mockResolvedValue(undefined),
     installHook: vi.fn().mockResolvedValue(undefined),
     detectOptions: { detectRuntimes: async () => [], vcs: 'git' },
@@ -153,7 +153,7 @@ describe('onboard failure modes (DR-10, task 019)', () => {
           errLog: () => {},
         }),
       );
-      const seed = vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') }));
+      const seed = vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') }));
       const deps = makeDeps(fx, {
         runDoctorChecks: phasedChecks([CONFIG_FAIL, INSTALL_FAIL], [INSTALL_FAIL]),
         installStep,
@@ -237,7 +237,7 @@ describe('onboard failure modes (DR-10, task 019)', () => {
       expect(result.error).toBeDefined();
       expect(result.error?.code).toBe('ONBOARD_RESIDUAL_BLOCKING');
       expect(result.error?.suggestedFix).toBeDefined();
-      expect(result.error?.suggestedFix?.tool).toBe('exarchos_orchestrate');
+      expect(result.error?.suggestedFix?.tool).toBe('remit_orchestrate');
       expect((result.error?.suggestedFix?.params as { action?: string })?.action).toBe('doctor');
 
       expect(result.error?.message).toContain('plugin-version-match');
@@ -254,7 +254,7 @@ describe('onboard failure modes (DR-10, task 019)', () => {
 
   /**
    * A repo with no toolchain markers resolves no test, typecheck, or install command. DETECT must omit these fields, not make up a default.
-   * With nothing to fix, the full run succeeds and writes no `.exarchos.yml`.
+   * With nothing to fix, the full run succeeds and writes no `.remit.yml`.
    */
   it('Detect_UnresolvedToolchain_WarnsWritesNoFabricatedCommand', async () => {
     const fx = await createFixture();
@@ -284,7 +284,7 @@ describe('onboard failure modes (DR-10, task 019)', () => {
       expect(result.success).toBe(true);
 
       const entries = await readdir(bare);
-      expect(entries).not.toContain('.exarchos.yml');
+      expect(entries).not.toContain('.remit.yml');
     } finally {
       await cleanup(fx);
     }

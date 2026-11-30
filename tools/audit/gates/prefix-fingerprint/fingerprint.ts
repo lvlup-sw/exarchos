@@ -31,12 +31,12 @@ export interface PrefixFingerprintInputs {
   schemaJson?: string;
   /**
    * The MCP tool-description bytes that a consuming agent sees. Defaults to the
-   * non-slim {@link buildToolDescription} output for `exarchos_workflow`.
+   * non-slim {@link buildToolDescription} output for `remit_workflow`.
    */
   toolDescriptionBytes?: string;
 }
 
-const WORKFLOW_TOOL_NAME = 'exarchos_workflow';
+const WORKFLOW_TOOL_NAME = 'remit_workflow';
 
 /**
  * Serialize a JSON-safe value with the keys sorted at every object level. The

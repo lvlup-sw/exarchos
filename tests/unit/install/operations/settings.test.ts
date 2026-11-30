@@ -8,7 +8,7 @@ import {
 describe('Settings.json Generation (C3)', () => {
   function createSelections(overrides: Partial<WizardSelections> = {}): WizardSelections {
     return {
-      mcpServers: ['exarchos'],
+      mcpServers: ['remit'],
       plugins: ['serena', 'github'],
       ruleSets: ['typescript'],
       model: 'claude-opus-4-6',

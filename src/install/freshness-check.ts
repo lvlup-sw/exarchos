@@ -1,5 +1,5 @@
 /**
- * Freshness gate. It blocks a stale or mixed Exarchos installation before a workflow runs.
+ * Freshness gate. It blocks a stale or mixed Remit installation before a workflow runs.
  *
  * It compares an `expected` identity (what the running binary requires) with an
  * `observed` identity (what is installed: plugin manifest, rendered skills,
@@ -75,20 +75,20 @@ export class InstallFreshnessError extends Error {
 
 const REMEDIATION: Record<FreshnessDimension, string> = {
   binary:
-    'Reinstall the exarchos binary (scripts/get-exarchos.{sh,ps1}) so the running version and ' +
+    'Reinstall the remit binary (scripts/get-remit.{sh,ps1}) so the running version and ' +
     'its distributed artifact match the recorded install identity.',
   plugin:
-    'Reinstall the exarchos plugin so its manifest matches the running binary ' +
+    'Reinstall the remit plugin so its manifest matches the running binary ' +
     '(the plugin cache is stale relative to the upgraded binary).',
   skill:
     'Re-render the skills (npm run build:skills) so the installed skill tree matches the ' +
     'running binary; the skills/<runtime> output is stale.',
   schema:
-    'Upgrade the exarchos binary to a release that understands the store schema, or point ' +
+    'Upgrade the remit binary to a release that understands the store schema, or point ' +
     'WORKFLOW_STATE_DIR at a store written by this binary — a newer store must not be opened ' +
     'by an older binary (downgrade is unsupported).',
   cache:
-    'Clear the exarchos cache directory so it is rebuilt by the running binary; the cached ' +
+    'Clear the remit cache directory so it is rebuilt by the running binary; the cached ' +
     'content is stale relative to the upgraded install.',
 };
 

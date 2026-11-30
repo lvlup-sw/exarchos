@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -32,7 +32,7 @@ vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOri
 
 const STREAM = 'feat-settlement-parity';
 const TASK_IDS = ['task-one', 'task-two'] as const;
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 
 let repository: Awaited<ReturnType<typeof settlementRepository>>;
 const stores: DispatchContext[] = [];
@@ -83,7 +83,7 @@ async function settle(ctx: DispatchContext, batchId: string, taskIds: readonly s
     capsuleVersion: baseValidCapsule().identity.capsuleVersion,
     batchId,
     claims: taskIds.map((taskId) => ({ taskId, fields: { worktreePath: repository.treeOf(taskId) }, evidence: [] })),
-  }, ctx.stateDir, ctx, { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+  }, ctx.stateDir, ctx, { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
   expect(result.success, JSON.stringify(result)).toBe(true);
   expect(result.data).toMatchObject({ outcome: 'settled', acceptedTasks: taskIds });
 }

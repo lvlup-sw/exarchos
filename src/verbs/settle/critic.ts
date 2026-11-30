@@ -7,7 +7,7 @@
  */
 
 import type { InvariantAuditReview, InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
-import type { CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleStage, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { computeVerdict, type ReviewVerdict } from '../review/verdict-rule.js';
 import type { IntegrationFailure, SettlementFinding } from './adjudicate.js';
 
@@ -63,7 +63,7 @@ export interface CriticJudgement {
 type CriticStage = Extract<CapsuleStage, { readonly kind: 'critic' }>;
 
 /** The critic stage of a capsule with the stage id, or undefined. */
-export function criticStageOf(capsule: ExarchosCapsuleV1, stageId: string): CriticStage | undefined {
+export function criticStageOf(capsule: RemitCapsuleV1, stageId: string): CriticStage | undefined {
   return capsule.graph.stages?.find((stage): stage is CriticStage => stage.kind === 'critic' && stage.stageId === stageId);
 }
 
@@ -71,7 +71,7 @@ export function criticStageOf(capsule: ExarchosCapsuleV1, stageId: string): Crit
  * The findings of the shape pass for a critic claim. A claim for a stage that the capsule does not name refuses the batch.
  * A claim with a blocked reason holds the batch, because the review cannot judge the work.
  */
-export function criticShapeFindings(capsule: ExarchosCapsuleV1, claim: CriticClaim): SettlementFinding[] {
+export function criticShapeFindings(capsule: RemitCapsuleV1, claim: CriticClaim): SettlementFinding[] {
   if (criticStageOf(capsule, claim.stageId) === undefined) {
     return [{
       kind: 'unknown-stage',
@@ -123,7 +123,7 @@ function dimensionsOf(claim: CriticClaim): Readonly<Record<string, boolean>> | u
  * A claim that marks a dimension as failed also gives NEEDS_FIXES.
  */
 export function judgeCritic(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   claim: CriticClaim,
   tip: string | undefined,
   segment?: CriticSegmentOutcome,

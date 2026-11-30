@@ -17,7 +17,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
 const RULE_ID = 'comments/comment-content';
 
 afterEach(() => {
-  delete process.env.EXARCHOS_COMMENT_BASELINE;
+  delete process.env.REMIT_COMMENT_BASELINE;
   resetCaches();
 });
 
@@ -45,7 +45,7 @@ function lint(code: string, filename = 'src/a.ts'): Linter.LintMessage[] {
 function useBaseline(lines: string[]): void {
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'comment-baseline-')), 'baseline.tsv');
   fs.writeFileSync(file, lines.length === 0 ? '' : `${lines.join('\n')}\n`);
-  process.env.EXARCHOS_COMMENT_BASELINE = file;
+  process.env.REMIT_COMMENT_BASELINE = file;
   resetCaches();
 }
 
@@ -93,7 +93,7 @@ it('Rule_DirectiveComment_Skipped', () => {
 
 it('Rule_AllowedReference_NotReported', () => {
   expect(lint('// see https://example.com/x#DR-7 for context\n')).toEqual([]);
-  expect(lint('// fixed in lvlup-sw/exarchos#1755\n')).toEqual([]);
+  expect(lint('// fixed in lvlup-sw/remit#1755\n')).toEqual([]);
 });
 
 it('Rule_ChangelogNarration_Reported', () => {

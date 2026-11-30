@@ -4,7 +4,7 @@ description: "Shepherd PRs through CI and reviews to merge readiness, after the 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -16,7 +16,7 @@ metadata:
 Remit reads no PR, CI or review state, and it does no VCS write.
 Read PR, CI and review state with your own tools: `gh` or the GitHub MCP server for GitHub, `glab` for GitLab, `az repos` for Azure DevOps.
 The coordinator posts each comment, enables auto-merge and merges each PR through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Remit action.
+If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to a Remit action.
 
 > A PR merge in this skill is a remote operation that the coordinator runs through its harness. It is distinct from the integration merge. During delegation the coordinator lands each accepted head on the integration branch through its harness (`@skills/delegate/SKILL.md`). Settle observes each landing by ancestry. This skill lands no integration commit.
 
@@ -97,7 +97,7 @@ Then decide the next step:
 
 ### Step 2 — Fix
 
-**Anchor every change to the invariant catalog (evaluation-time Constraints).** Before composing any code fix, load `.exarchos/invariants.md` (entries marked `cost-of-load: always-load`) and surface a **Constraints** section naming the invariants the fix must preserve, then probe each proposed change against them. This is the shepherd evaluation-time equivalent of `ideate`'s Phase 0 and uses the **same single shared source of truth** for the selection rules and catalog-registration gating: `@skills/ideate/references/constraint-anchoring.md`. **Catalog-registration gated:** when no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section and fix directly. This makes "when evaluating changes, apply `.exarchos/invariants.md`" the default — there is no need to request it per invocation.
+**Anchor every change to the invariant catalog (evaluation-time Constraints).** Before composing any code fix, load `.remit/invariants.md` (entries marked `cost-of-load: always-load`) and surface a **Constraints** section naming the invariants the fix must preserve, then probe each proposed change against them. This is the shepherd evaluation-time equivalent of `ideate`'s Phase 0 and uses the **same single shared source of truth** for the selection rules and catalog-registration gating: `@skills/ideate/references/constraint-anchoring.md`. **Catalog-registration gated:** when no catalog is registered under `.remit.yml: invariants.catalogs`, surface no Constraints section and fix directly. This makes "when evaluating changes, apply `.remit/invariants.md`" the default — there is no need to request it per invocation.
 
 Before you iterate over the action items, group them by file, and choose one strategy for each group:
 
@@ -140,7 +140,7 @@ When the reads of Step 1 show every check green and every comment addressed:
 
 > **Guard:** Confirm there are no remaining `comment-reply` action items before requesting approval. Per the [Default Objective](#default-objective), every inline comment — including minor/nit-level — must be addressed first. If any remain, return to Step 2 instead of requesting approval.
 
-> **Invariant read (when a catalog is registered, before merge):** when `.exarchos.yml` registers an invariant catalog under `invariants.catalogs`, read the PR diff against the invariants of `.exarchos/invariants.md` before you request approval. A fix after the boundary is outside the settled workflow, so no settle judged it. This read is not a gate, and it does not block the merge.
+> **Invariant read (when a catalog is registered, before merge):** when `.remit.yml` registers an invariant catalog under `invariants.catalogs`, read the PR diff against the invariants of `.remit/invariants.md` before you request approval. A fix after the boundary is outside the settled workflow, so no settle judged it. This read is not a gate, and it does not block the merge.
 
 1. Request review with your own tools: `gh pr edit <number> --add-reviewer <approver>`
 
@@ -177,7 +177,7 @@ When the iteration limit is reached or CI fails again and again, read `reference
 | Force-merge with failing CI | Fix the failures first |
 | Ignore inline comments | Address every thread with a reply |
 | Skip minor/nit comments because CI is green and a review approved | Address every `comment-reply` item first (see Default Objective) |
-| Compose fixes without checking invariants | Anchor each change to `.exarchos/invariants.md` (Step 2) |
+| Compose fixes without checking invariants | Anchor each change to `.remit/invariants.md` (Step 2) |
 | Merge without a diff-vs-invariants read when a catalog is registered | Read the PR diff against the invariants before approval (Step 4) |
 | Loop indefinitely | Respect iteration limits, escalate |
 | Call Remit to record a fix or an iteration | Record nothing in Remit. The PR history is the record |

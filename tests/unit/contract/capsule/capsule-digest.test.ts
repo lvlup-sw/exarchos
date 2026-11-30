@@ -4,8 +4,8 @@
 import { describe, it, expect } from 'vitest';
 
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 
 /** A deep copy with every object's keys written in reverse order. */
 function reverseKeys(value: unknown): unknown {
@@ -44,6 +44,6 @@ describe('capsule content addresses', () => {
     expect(digest).toMatch(/^[0-9a-f]{64}$/);
     const base = baseValidCapsule();
     const pinned = { ...base, identity: { ...base.identity, definitionVersion: digest } };
-    expect(ExarchosCapsuleV1Schema.safeParse(pinned).success).toBe(true);
+    expect(RemitCapsuleV1Schema.safeParse(pinned).success).toBe(true);
   });
 });

@@ -65,7 +65,7 @@ describe('check_contract_drift registration + dispatch + steer', () => {
    * When the import of `registry.ts` throws, the test fails before it reaches an assertion.
    */
   it('CheckContractDrift_Registration_DoesNotThrow', () => {
-    const action = findInternalStep('exarchos_orchestrate', 'check_contract_drift');
+    const action = findInternalStep('remit_orchestrate', 'check_contract_drift');
     expect(action).toBeDefined();
     expect(action!.outputSchema).toBeDefined();
   });
@@ -97,7 +97,7 @@ describe('check_contract_drift registration + dispatch + steer', () => {
     expect(typeof data.passed).toBe('boolean');
   });
 
-  /** `contractRepo()` writes an `.exarchos.yml` that resolves a contract, so a clean pass carries the steer. */
+  /** `contractRepo()` writes an `.remit.yml` that resolves a contract, so a clean pass carries the steer. */
   it('NextActions_OnPass_CarriesOneSemanticTestSteer', async () => {
     const arm = await makeArm('contract-steer-');
     arms.push(arm);
@@ -159,7 +159,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
 const _repos: string[] = [];
-/** Creates a temporary repo whose `.exarchos.yml` resolves a contract to stub scripts. */
+/** Creates a temporary repo whose `.remit.yml` resolves a contract to stub scripts. */
 function contractRepo(): string {
   const dir = mkdtempSync(path.join(os.tmpdir(), 'contract-repo-'));
   _repos.push(dir);
@@ -167,7 +167,7 @@ function contractRepo(): string {
   writeFileSync(path.join(dir, 'stubs', 'codegen.sh'), '#!/bin/sh\nexit 0\n');
   writeFileSync(path.join(dir, 'stubs', 'diff.sh'), '#!/bin/sh\nexit 0\n');
   writeFileSync(
-    path.join(dir, '.exarchos.yml'),
+    path.join(dir, '.remit.yml'),
     ['contract:', '  codegen: sh stubs/codegen.sh', '  diff: sh stubs/diff.sh', "typecheck: 'true'", ''].join('\n'),
   );
   return dir;

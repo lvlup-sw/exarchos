@@ -27,7 +27,7 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-{{EXARCHOS_CLI}} prepare --input prepare-request.json --json
+{{REMIT_CLI}} prepare --input prepare-request.json --json
 ```
 
 To recover the first receipt, resend the identical saved bootstrap request, with its original approval and depth. If the plan changes later, ask the user to approve its new raw bytes, and use their digest as `approvedCurrentFileSha256` in a compile request:
@@ -116,7 +116,7 @@ The review skill dispatches one reviewer on the diff from the capsule base to `9
 ```
 
 ```bash
-{{EXARCHOS_CLI}} settle --input settle-request.json --json
+{{REMIT_CLI}} settle --input settle-request.json --json
 ```
 
 The receipt, abridged:

@@ -559,7 +559,7 @@ describe('EventTypes', () => {
 
     const full = schema!.safeParse({
       agentId: 'agent-abc',
-      agentType: 'exarchos-implementer',
+      agentType: 'remit-implementer',
       outputTokens: 5000,
       teammateName: 'alice',
       taskId: 'W2-6',
@@ -841,10 +841,10 @@ describe('WorkflowStartedData repoRoot (DR-5)', () => {
     const result = WorkflowStartedData.safeParse({
       featureId: 'f1',
       workflowType: 'feature',
-      repoRoot: '/home/user/exarchos',
+      repoRoot: '/home/user/remit',
     });
     expect(result.success).toBe(true);
-    if (result.success) expect(result.data.repoRoot).toBe('/home/user/exarchos');
+    if (result.success) expect(result.data.repoRoot).toBe('/home/user/remit');
   });
 
   /** Old stored events carry no `repoRoot`, so the field is optional. */
@@ -2561,7 +2561,7 @@ describe('MergePreflightData', () => {
 
   /**
    * The `debug` block is optional.
-   * The emitter adds it only when `EXARCHOS_PREFLIGHT_DEBUG=1` and the ancestry check fails.
+   * The emitter adds it only when `REMIT_PREFLIGHT_DEBUG=1` and the ancestry check fails.
    */
   it('MergePreflightData_WithoutDebugBlock_ValidatesAgainstSchema', () => {
     const result = MergePreflightData.safeParse({
@@ -2855,13 +2855,13 @@ describe('CommandResolvedEventSchema', () => {
       command: null,
       source: 'unresolved',
       repoRoot: '/x',
-      remediation: 'set commands.test in .exarchos.yml',
+      remediation: 'set commands.test in .remit.yml',
     });
     expect(result.success, JSON.stringify(result)).toBe(true);
     if (result.success) {
       expect(result.data.command).toBeNull();
       expect(result.data.source).toBe('unresolved');
-      expect(result.data.remediation).toBe('set commands.test in .exarchos.yml');
+      expect(result.data.remediation).toBe('set commands.test in .remit.yml');
     }
   });
 
@@ -3053,7 +3053,7 @@ describe('MigrationLegacyJsonlImportedData', () => {
   /** An absolute path puts a machine-specific name in the log and blocks replay on another machine. */
   it('EventSchemas_MigrationLegacyJsonlImported_AbsolutePosixPath_Rejects', () => {
     const result = MigrationLegacyJsonlImportedData.safeParse({
-      sourcePath: '/var/exarchos/streams/wf-1.events.jsonl',
+      sourcePath: '/var/remit/streams/wf-1.events.jsonl',
       eventCount: 0,
       durationMs: 0,
     });
@@ -3066,7 +3066,7 @@ describe('MigrationLegacyJsonlImportedData', () => {
 
   it('EventSchemas_MigrationLegacyJsonlImported_AbsoluteWindowsPath_Rejects', () => {
     const result = MigrationLegacyJsonlImportedData.safeParse({
-      sourcePath: 'C:\\Users\\dev\\.exarchos\\wf-1.events.jsonl',
+      sourcePath: 'C:\\Users\\dev\\.remit\\wf-1.events.jsonl',
       eventCount: 0,
       durationMs: 0,
     });
@@ -3284,7 +3284,7 @@ describe('EventSchemaRegistry_RegistersAllNewTwoEventSplitTypes', () => {
     const result = PrCreateExecutedData.safeParse({
       operationId: '11111111-1111-4111-8111-111111111111',
       prNumber: 42,
-      url: 'https://github.com/lvlup-sw/exarchos/pull/42',
+      url: 'https://github.com/lvlup-sw/remit/pull/42',
     });
     expect(result.success, JSON.stringify(result)).toBe(true);
   });
@@ -3302,7 +3302,7 @@ describe('EventSchemaRegistry_RegistersAllNewTwoEventSplitTypes', () => {
     const result = PrCommentExecutedData.safeParse({
       operationId: '22222222-2222-4222-8222-222222222222',
       commentId: 99001,
-      url: 'https://github.com/lvlup-sw/exarchos/pull/42#issuecomment-99001',
+      url: 'https://github.com/lvlup-sw/remit/pull/42#issuecomment-99001',
     });
     expect(result.success, JSON.stringify(result)).toBe(true);
   });
@@ -3322,7 +3322,7 @@ describe('EventSchemaRegistry_RegistersAllNewTwoEventSplitTypes', () => {
     const result = IssueCreateExecutedData.safeParse({
       operationId: '33333333-3333-4333-8333-333333333333',
       issueNumber: 1342,
-      url: 'https://github.com/lvlup-sw/exarchos/issues/1342',
+      url: 'https://github.com/lvlup-sw/remit/issues/1342',
     });
     expect(result.success, JSON.stringify(result)).toBe(true);
   });
@@ -3434,7 +3434,7 @@ describe('EventStoreSchemas_ToolActionErrored_HasRegisteredType', () => {
     expect(schema).toBeDefined();
     if (!schema) return;
     const valid = schema.safeParse({
-      tool: 'exarchos_orchestrate',
+      tool: 'remit_orchestrate',
       durationMs: 12,
       errorCode: 'RESERVED_FIELD',
       responseBytes: 220,
@@ -3443,7 +3443,7 @@ describe('EventStoreSchemas_ToolActionErrored_HasRegisteredType', () => {
     expect(valid.success).toBe(true);
 
     const missingCode = schema.safeParse({
-      tool: 'exarchos_orchestrate',
+      tool: 'remit_orchestrate',
       durationMs: 12,
       responseBytes: 220,
       tokenEstimate: 55,
@@ -3467,7 +3467,7 @@ describe('EventStoreSchemas_ToolActionErrored_HasRegisteredType', () => {
       type: 'tool.action_errored',
       schemaVersion: '1.0',
       data: {
-        tool: 'exarchos_orchestrate',
+        tool: 'remit_orchestrate',
         durationMs: 12,
         errorCode: 'MERGE_ROLLED_BACK',
         responseBytes: 220,
@@ -3821,7 +3821,7 @@ describe('WLM operational-core merge lease schemas', () => {
 
   /**
    * The catalog declares the three ledger names as built-in types with a data schema, so old logs still parse.
-   * No module writes them, because Exarchos performs no git mutation. They stay reserved, so a caller cannot mint one.
+   * No module writes them, because Remit performs no git mutation. They stay reserved, so a caller cannot mint one.
    * A runtime registration puts a name in the custom set.
    * That name has no `EventDataMap` entry and no coupling annotation.
    * A custom name still registers, so the two `toThrow` checks are facts about these three names.
@@ -3932,7 +3932,7 @@ describe('WLM operational-core merge lease schemas', () => {
     });
 
     const report = {
-      action: 'exarchos_workflow.transition',
+      action: 'remit_workflow.transition',
       missingEvents: ['workflow.transition', 'phase.blocked'],
       operationId: 'op-8f21c4',
     };
@@ -3959,7 +3959,7 @@ describe('WLM operational-core merge lease schemas', () => {
     expect(() => EmissionViolatedData.parse({ ...report, operationId: '' })).toThrow();
 
     const promotionPayload = {
-      target: '/tmp/exarchos-skills',
+      target: '/tmp/remit-skills',
       treeDigest: 'sha256-abc',
       owner: 'install/atomic-promotion',
       recoveredPriorAttempt: false,
@@ -4321,7 +4321,7 @@ describe('DR-2 liveness instanceId retrofit', () => {
 });
 
 /**
- * `export` writes a zip bundle outside `.exarchos/`, which is a non-idempotent external effect.
+ * `export` writes a zip bundle outside `.remit/`, which is a non-idempotent external effect.
  * `export.requested` records the resolved path before the write.
  * `export.executed` records the content hash after the write.
  * The composite handler appends both, so each one is `auto`.

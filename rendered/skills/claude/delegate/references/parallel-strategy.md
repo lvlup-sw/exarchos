@@ -26,14 +26,14 @@ Dispatch Group B only after the heads of Group A have landed on the integration 
 ```typescript
 // CORRECT: Single message, parallel execution
 Task({
-  subagent_type: "exarchos-implementer",
+  subagent_type: "remit-implementer",
   run_in_background: true,
   description: "Task 001",
   prompt: "<full context for Task 001>"
 })
 
 Task({
-  subagent_type: "exarchos-implementer",
+  subagent_type: "remit-implementer",
   run_in_background: true,
   description: "Task 002",
   prompt: "<full context for Task 002>"
@@ -63,14 +63,14 @@ Reviewers, plan-review panels and researchers are `read-only`. Worktree isolatio
 ```typescript
 // CORRECT — anonymous fan-out of a read-only panel, no name on any spawn
 Task({
-  subagent_type: "exarchos-reviewer",
+  subagent_type: "remit-reviewer",
   run_in_background: true,
   description: "Plan review voter 1",
   prompt: "<provisioned review prompt>"
 })
 
 Task({
-  subagent_type: "exarchos-reviewer",
+  subagent_type: "remit-reviewer",
   run_in_background: true,
   description: "Plan review voter 2",
   prompt: "<provisioned review prompt>"
@@ -112,4 +112,4 @@ TaskOutput({ task_id, block: true })
 
 ## Model Selection Guide
 
-Model selection comes from `.exarchos.yml`. The tier is the capsule term `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback). Override the model of one task through the `model` parameter of the dispatch primitive when needed.
+Model selection comes from `.remit.yml`. The tier is the capsule term `settlementContract.taskVerification[taskId].riskTier`, resolved through `agents.tier-models` (per-agent override, then default-model, then fallback). Override the model of one task through the `model` parameter of the dispatch primitive when needed.

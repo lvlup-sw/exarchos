@@ -1,7 +1,7 @@
 /**
  * The canonical list of runtime-config writers for the GENERATE stage. The
- * `buildWriterDeps` factory is in `./probes.js`, and the `.exarchos.yml`
- * seeder is in `./seed-exarchos-config.js`.
+ * `buildWriterDeps` factory is in `./probes.js`, and the `.remit.yml`
+ * seeder is in `./seed-remit-config.js`.
  */
 
 import type { RuntimeConfigWriter } from './writers/writer.js';

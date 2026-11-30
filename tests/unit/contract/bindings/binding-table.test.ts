@@ -44,23 +44,23 @@ describe('binding-table — non-serializable implementation bindings (P03-04)', 
     for (const entry of forged) {
       expect(isImplementationBinding(entry)).toBe(false);
     }
-    expect(isImplementationBinding('exarchos_workflow')).toBe(false);
-    expect(isImplementationBinding({ tool: 'exarchos_workflow', load: 'handleWorkflow' })).toBe(false);
+    expect(isImplementationBinding('remit_workflow')).toBe(false);
+    expect(isImplementationBinding({ tool: 'remit_workflow', load: 'handleWorkflow' })).toBe(false);
     expect(isImplementationBinding(null)).toBe(false);
   });
 
   it('BuildBindingTable_DerivesFromAnInjectedLoaderMap', () => {
     const table: readonly ImplementationBinding[] = buildBindingTable({
-      exarchos_beta: noopLoader,
-      exarchos_alpha: noopLoader,
+      remit_beta: noopLoader,
+      remit_alpha: noopLoader,
     });
-    expect(table.map((b) => b.tool)).toEqual(['exarchos_alpha', 'exarchos_beta']);
+    expect(table.map((b) => b.tool)).toEqual(['remit_alpha', 'remit_beta']);
     for (const b of table) expect(typeof b.load).toBe('function');
   });
 
   it('ImplementationBinding_HoldsTheProvidedFunction', () => {
-    const b = implementationBinding('exarchos_x', noopLoader);
-    expect(b.tool).toBe('exarchos_x');
+    const b = implementationBinding('remit_x', noopLoader);
+    expect(b.tool).toBe('remit_x');
     expect(b.load).toBe(noopLoader);
     expect(isImplementationBinding(b)).toBe(true);
   });

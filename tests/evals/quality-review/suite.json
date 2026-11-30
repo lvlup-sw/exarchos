@@ -12,9 +12,9 @@
       "threshold": 1.0,
       "config": {
         "required": [
-          { "tool": "exarchos_workflow", "action": "get" },
-          { "tool": "exarchos_orchestrate", "action": "check_static_analysis" },
-          { "tool": "exarchos_orchestrate", "action": "check_review_verdict" }
+          { "tool": "remit_workflow", "action": "get" },
+          { "tool": "remit_orchestrate", "action": "check_static_analysis" },
+          { "tool": "remit_orchestrate", "action": "check_review_verdict" }
         ]
       }
     },

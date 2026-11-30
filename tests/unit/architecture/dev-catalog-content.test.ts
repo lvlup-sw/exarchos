@@ -1,5 +1,5 @@
 /**
- * Characterizes the authored content of the live dev catalog at `.exarchos/invariants.md`.
+ * Characterizes the authored content of the live dev catalog at `.remit/invariants.md`.
  * The machinery tests inject synthetic entries. These tests load the real catalog and assert its
  * v3 fields. The fields are the schema version, the enforcement modes, the projection metadata
  * and the audit prompts.
@@ -51,7 +51,7 @@ import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../..');
-const INVARIANTS_DOC = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const INVARIANTS_DOC = path.join(REPO_ROOT, '.remit/invariants.md');
 const ENABLED_CONFIG = {
   invariants: { catalogs: [{ path: INVARIANTS_DOC, tier: 'dev' as const }] },
 };
@@ -288,7 +288,7 @@ describe('dev-catalog v3 content — CR-3 projection', () => {
 
 /**
  * Runs `handleCheckInvariantConformance` with the real repo root, the enabled config and no
- * injected loader, so the handler loads the authored `.exarchos/invariants.md`.
+ * injected loader, so the handler loads the authored `.remit/invariants.md`.
  * `arm` creates a temp state directory and an initialized event store.
  */
 describe('dev-catalog v3 content — CR-5 end-to-end gate bite', () => {

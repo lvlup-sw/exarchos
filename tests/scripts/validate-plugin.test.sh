@@ -50,12 +50,12 @@ seed_conforming_tree() {
   local root="$1"
   mkdir -p "$root/.claude-plugin" "$root/skills" "$root/hooks"
   mkdir -p "$root/binding/standard"
-  echo "Exarchos orientation" > "$root/binding/standard/block.md"
+  echo "Remit orientation" > "$root/binding/standard/block.md"
   cat > "$root/.claude-plugin/plugin.json" << 'JSON'
-{"name":"exarchos","version":"9.9.9","skills":"./skills/"}
+{"name":"remit","version":"9.9.9","skills":"./skills/"}
 JSON
   cat > "$root/plugin.json" << 'JSON'
-{"$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json","name":"exarchos","version":"9.9.9"}
+{"$schema":"https://agent-plugins.org/schemas/1.0.0/plugin.schema.json","name":"remit","version":"9.9.9"}
 JSON
 }
 
@@ -94,7 +94,7 @@ assert_exit "missing plugin.json fails" 1 bash "$GATE" --repo-root "$T_NOMANIFES
 # 4. A forbidden file → fail. A `.mcp.json` registers the MCP server a second
 #    time.
 mktree T_MCP
-echo '{"mcpServers":{"exarchos":{"type":"stdio"}}}' > "$T_MCP/.mcp.json"
+echo '{"mcpServers":{"remit":{"type":"stdio"}}}' > "$T_MCP/.mcp.json"
 assert_exit "forbidden .mcp.json fails" 1 bash "$GATE" --repo-root "$T_MCP" --policy "$POLICY"
 
 # 5. An enforcement hook (`PreToolUse`) → fail. The hook layer is observe-only.
@@ -102,9 +102,9 @@ mktree T_HOOK
 cat > "$T_HOOK/hooks/hooks.json" << 'JSON'
 {
   "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "exarchos session-start" }] }],
-    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "exarchos subagent-stop" }] }],
-    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "exarchos guard" }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "remit session-start" }] }],
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "remit subagent-stop" }] }],
+    "PreToolUse": [{ "hooks": [{ "type": "command", "command": "remit guard" }] }]
   }
 }
 JSON
@@ -117,7 +117,7 @@ cat > "$T_TOKEN/hooks/hooks.json" << 'JSON'
 {
   "hooks": {
     "SessionStart": [{ "hooks": [{ "type": "command", "command": "node \"{{CLI_PATH}}\" session-start" }] }],
-    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "exarchos subagent-stop" }] }]
+    "SubagentStop": [{ "hooks": [{ "type": "command", "command": "remit subagent-stop" }] }]
   }
 }
 JSON

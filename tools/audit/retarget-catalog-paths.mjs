@@ -1,4 +1,4 @@
-// Rewrites the `servers/exarchos-mcp/...` references in the invariants catalog to the paths
+// Rewrites the `servers/remit-mcp/...` references in the invariants catalog to the paths
 // that `move-table.mjs` gives. The catalog is Markdown, and `dev-catalog-ref-paths.test.ts`
 // requires each reference to resolve on disk.
 //
@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { mapLiteral } from './move-table.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const STALE_RE = /servers\/exarchos-mcp(?:\/[A-Za-z0-9_.@\-/*]*)?/g;
+const STALE_RE = /servers\/remit-mcp(?:\/[A-Za-z0-9_.@\-/*]*)?/g;
 
 const targets = process.argv.slice(2);
 if (targets.length === 0) {

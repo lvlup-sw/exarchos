@@ -348,7 +348,7 @@ describe('check-measured-premises (task 054, DR-27)', () => {
       '--document',
       'docs/specs/__never-mounted__.md',
       '--document',
-      '.exarchos/invariants.md',
+      '.remit/invariants.md',
     ]);
     expect(report.verdict).toBe('skipped');
     expect(status).toBe(EXIT_SKIPPED);
@@ -428,7 +428,7 @@ describe('check-measured-premises (task 054, DR-27)', () => {
       .slice(source.indexOf('export const DEFAULT_DOCUMENTS'))
       .slice(0, 400);
     expect(scope).toContain('docs/specs/2026-08-06-internal-mechanics-overhaul.md');
-    expect(scope).toContain('.exarchos/invariants.md');
+    expect(scope).toContain('.remit/invariants.md');
     expect(scope).not.toContain('docs/**');
   });
 
@@ -659,7 +659,7 @@ describe('check-measured-premises (task 054, DR-27)', () => {
     const names = new Set<string>();
     for (const relative of [
       'docs/specs/2026-08-06-internal-mechanics-overhaul.md',
-      '.exarchos/invariants.md',
+      '.remit/invariants.md',
     ]) {
       const abs = path.join(REPO_ROOT, relative);
       if (!existsSync(abs)) continue;

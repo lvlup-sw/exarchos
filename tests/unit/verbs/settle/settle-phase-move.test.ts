@@ -18,8 +18,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../../../src/config/resolve.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -84,7 +84,7 @@ const MOVE_ROW_TYPES: readonly string[] = ['workflow.transition', 'phase.exited'
 const RECORD_TYPE = 'execution.settled';
 
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 
 /** The guard of the feature edge `delegate -> review`. */
 const FEATURE_REVIEW_GUARD = 'all-tasks-complete+team-disbanded';
@@ -127,7 +127,7 @@ function recordOf(value: unknown): Record<string, unknown> {
 async function openStore(): Promise<MoveStore> {
   const stateDir = makeTempDir('settle-phase-move-');
   releases.push(() => rmrfAsync(stateDir));
-  const backend = new SqliteBackend(path.join(stateDir, 'exarchos.db'));
+  const backend = new SqliteBackend(path.join(stateDir, 'remit.db'));
   backend.initialize();
   releases.push(() => backend.close());
   const eventStore = new EventStore(stateDir, { backend });
@@ -166,7 +166,7 @@ function liveHandler(action: string): LeafHandler {
 }
 
 function executeDeps(): ExecuteIntentDeps {
-  return productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate');
+  return productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate');
 }
 
 /** The pinned full definition of a built-in type, as a compiler of this build pins it. */
@@ -229,7 +229,7 @@ function capsuleOf(
   stepId: string,
   capsuleVersion: number,
   materialKinds: readonly string[] = [],
-): ExarchosCapsuleV1 {
+): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -418,11 +418,11 @@ function featureWithMergePendingDetour(): WorkflowDefinitionV1 {
   const document: Record<string, unknown> = structuredClone({ ...builtInDefinition('feature') });
   const steps = Array.isArray(document.steps) ? document.steps : [];
   const transitions = Array.isArray(document.transitions) ? document.transitions : [];
-  const extension = recordOf(document.exarchos);
-  const edges = recordAt(document.exarchos, 'edges');
+  const extension = recordOf(document.remit);
+  const edges = recordAt(document.remit, 'edges');
   const groups = Array.isArray(extension.groups) ? extension.groups : [];
   const reviewIndex = steps.findIndex((step: unknown) => recordOf(step).stepId === 'review');
-  const mergePending = { kind: 'skill', stepId: 'merge-pending', stepName: 'merge-pending', isTerminal: false, runtime: 'exarchos', stepType: 'MERGE' };
+  const mergePending = { kind: 'skill', stepId: 'merge-pending', stepName: 'merge-pending', isTerminal: false, stepType: 'MERGE' };
   const gate = (gateId: string, field: string): Record<string, unknown> => ({
     guardId: gateId,
     category: 'admission-requirement',
@@ -441,7 +441,7 @@ function featureWithMergePendingDetour(): WorkflowDefinitionV1 {
       { transitionId: 'delegate->merge-pending', fromStepId: 'delegate', toStepId: 'merge-pending', isDefault: false },
       { transitionId: 'merge-pending->delegate', fromStepId: 'merge-pending', toStepId: 'delegate', isDefault: false },
     ],
-    exarchos: {
+    remit: {
       ...extension,
       groups: regrouped,
       edges: {
@@ -459,20 +459,20 @@ function releaseCheckWithTwoExits(): Record<string, unknown> {
   const steps = document.steps;
   const transitions = document.transitions;
   if (!Array.isArray(steps) || !Array.isArray(transitions)) throw new Error('the fixture holds no steps or transitions');
-  const audit = { kind: 'skill', stepId: 'audit', stepName: 'audit', isTerminal: false, runtime: 'exarchos', stepType: 'REVIEW' };
-  const edges = recordAt(document.exarchos, 'edges');
+  const audit = { kind: 'skill', stepId: 'audit', stepName: 'audit', isTerminal: false, stepType: 'REVIEW' };
+  const edges = recordAt(document.remit, 'edges');
   return {
     ...document,
     steps: [...steps.slice(0, 3), audit, ...steps.slice(3)],
     transitions: [...transitions, { transitionId: 'build->audit', fromStepId: 'build', toStepId: 'audit', isDefault: false }],
-    exarchos: { ...recordOf(document.exarchos), edges: { ...edges, 'build->audit': edges['build->verify'] } },
+    remit: { ...recordOf(document.remit), edges: { ...edges, 'build->audit': edges['build->verify'] } },
   };
 }
 
 /** The feature definition whose `delegate` step leaves the group `implementation`. The group keeps `review` as its initial member. */
 function featureWithDelegateOutsideItsGroup(): WorkflowDefinitionV1 {
   const document: Record<string, unknown> = structuredClone({ ...builtInDefinition('feature') });
-  const extension = recordOf(document.exarchos);
+  const extension = recordOf(document.remit);
   const groups = Array.isArray(extension.groups) ? extension.groups : [];
   const regrouped = groups.map((group: unknown) => {
     const entry = recordOf(group);
@@ -480,7 +480,7 @@ function featureWithDelegateOutsideItsGroup(): WorkflowDefinitionV1 {
     const members = Array.isArray(entry.members) ? entry.members : [];
     return { ...entry, members: members.filter((member: unknown) => member !== 'delegate'), initial: 'review' };
   });
-  return WorkflowDefinitionV1Schema.parse({ ...document, exarchos: { ...extension, groups: regrouped } });
+  return WorkflowDefinitionV1Schema.parse({ ...document, remit: { ...extension, groups: regrouped } });
 }
 
 describe('settle moves the phase on one plain edge', () => {
@@ -610,7 +610,7 @@ describe('settle moves the phase on one plain edge', () => {
     const capsuleVersion = await featureBatchAtDelegate(store);
     const before = await tailOf(store);
     receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-    const action = findActionInRegistry('exarchos_orchestrate', 'settle');
+    const action = findActionInRegistry('remit_orchestrate', 'settle');
     if (action === undefined) throw new Error('the registry holds no settle action');
     const declared = contractEmissionsOf(action);
 
@@ -699,7 +699,7 @@ describe('settle keeps the phase when the decide does not admit one plain edge',
     const store = await openStore();
     await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
     const kernel = lowerDefinition('feature', builtInDefinition('feature')).definition;
-    expect(Object.keys(kernel)).not.toContain('exarchos');
+    expect(Object.keys(kernel)).not.toContain('remit');
     const capsuleVersion = await prepareBatch(store, { definition: kernel, taskIds: ['task-a'], stepId: 'delegate', legacy: true });
     const before = await tailOf(store);
     expect(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] })).toMatchObject({

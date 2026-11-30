@@ -12,9 +12,9 @@ const NATIVE_TOOLS = new Set([
   'WebFetch', 'WebSearch', 'NotebookEdit', 'ToolSearch',
 ]);
 
-function categorizeTool(toolName: string): 'native' | 'mcp_exarchos' | 'mcp_other' {
+function categorizeTool(toolName: string): 'native' | 'mcp_remit' | 'mcp_other' {
   if (NATIVE_TOOLS.has(toolName)) return 'native';
-  if (toolName.startsWith('mcp__plugin_exarchos') || toolName.startsWith('mcp__exarchos')) return 'mcp_exarchos';
+  if (toolName.startsWith('mcp__plugin_remit') || toolName.startsWith('mcp__remit')) return 'mcp_remit';
   return 'mcp_other';
 }
 
@@ -62,10 +62,10 @@ interface ToolResultBlock {
   envelopeText: string | undefined;
 }
 
-/** The four fields that only the event of an Exarchos call carries. */
-type ExarchosCallFields = Pick<SessionToolEvent, 'action' | 'featureId' | 'failed' | 'toolUseId'>;
+/** The four fields that only the event of an Remit call carries. */
+type RemitCallFields = Pick<SessionToolEvent, 'action' | 'featureId' | 'failed' | 'toolUseId'>;
 
-/** The input fields that name the workflow of an Exarchos call, in their order of precedence. */
+/** The input fields that name the workflow of an Remit call, in their order of precedence. */
 const WORKFLOW_INPUT_FIELDS: readonly string[] = ['featureId', 'streamId', 'stream', 'workflowId'];
 
 /**
@@ -105,8 +105,8 @@ function workflowOf(input: Record<string, unknown>): string | undefined {
   return undefined;
 }
 
-/** Builds the four fields of the event of an Exarchos call. A call with no result is not failed. */
-function exarchosCallFields(toolUse: ToolUseBlock, result: ToolResultBlock | undefined): ExarchosCallFields {
+/** Builds the four fields of the event of an Remit call. A call with no result is not failed. */
+function remitCallFields(toolUse: ToolUseBlock, result: ToolResultBlock | undefined): RemitCallFields {
   const action = toolUse.input.action;
   const featureId = workflowOf(toolUse.input);
   const failed = result !== undefined && isFailedResult(result);
@@ -180,7 +180,7 @@ export function extractToolCalls(lines: unknown[], metadata: SessionMetadata): S
       sid: metadata.sessionId,
       ...(metadata.workflowId ? { wid: metadata.workflowId } : {}),
       ...(filePaths.length > 0 ? { files: filePaths } : {}),
-      ...(category === 'mcp_exarchos' ? exarchosCallFields(tu, result) : {}),
+      ...(category === 'mcp_remit' ? remitCallFields(tu, result) : {}),
     };
     events.push(event);
   }

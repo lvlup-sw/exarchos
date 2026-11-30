@@ -1,7 +1,7 @@
 // A class that owns a SQLite handle and has a `close()` method must not open a
 // handle after `close()` runs. Without a barrier, an append that is still in
 // flight reaches the lazy open after the owner closes and opens a new handle.
-// That handle has no owner, and on Windows it keeps `exarchos.db` locked.
+// That handle has no owner, and on Windows it keeps `remit.db` locked.
 //
 // This guard reads every tracked source file under `src/` that is not a test
 // file, and parses each one that names an opener. In each class that

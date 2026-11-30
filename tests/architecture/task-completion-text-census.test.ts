@@ -299,14 +299,14 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
   });
 
   it('TaskCompletionTextCensus_LiveGuidance_RoutesCompletionThroughSettle', () => {
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'exarchos_orchestrate');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
     const settle = orchestrate?.actions.find((action) => action.name === 'settle');
     expect(completionDescriptionProblems(settle?.description ?? '')).toEqual([]);
-    expect(retiredActionOf('exarchos_orchestrate', { action: 'task_complete' })?.successor).toBe('settle internal step');
-    expect(retiredActionOf('exarchos_workflow', { action: 'update' })?.code).toBe('ACTION_RETIRED');
+    expect(retiredActionOf('remit_orchestrate', { action: 'task_complete' })?.successor).toBe('settle internal step');
+    expect(retiredActionOf('remit_workflow', { action: 'update' })?.code).toBe('ACTION_RETIRED');
 
     const delegation = readFileSync(join(REPO_ROOT, CONTENT_ROOT, 'delivery/skills/delegate/SKILL.md'), 'utf8');
-    expect(delegation).toContain('{{EXARCHOS_CLI}} settle --input settle-request.json');
+    expect(delegation).toContain('{{REMIT_CLI}} settle --input settle-request.json');
   });
 
   /** Each payload shape has one seeded violation and one clean twin. */
@@ -336,7 +336,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
   /** A list element in a YAML block sequence of a `set` payload, with a bare value, is found. Its twins are clean. */
   it('TaskCompletionTextCensus_SeededBlockSequenceElement_IsFoundAndItsTwinsAreClean', () => {
     const block = (status: string): string =>
-      ['```yaml', 'exarchos_workflow set:', '  updates:', '    tasks:', '      - id: T-001', `        status: ${status}`, '```'].join(
+      ['```yaml', 'remit_workflow set:', '  updates:', '    tasks:', '      - id: T-001', `        status: ${status}`, '```'].join(
         '\n',
       );
     expect(findingsIn(markdownUnits('seed.md', block('complete')))).toEqual([
@@ -367,7 +367,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     const seeded = [
       'const reply = {',
       '  suggestedFix: {',
-      "    tool: 'exarchos_workflow',",
+      "    tool: 'remit_workflow',",
       "    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
       '  },',
       '};',
@@ -377,8 +377,8 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
     ]);
 
     const twin = seeded.replace(
-      "tool: 'exarchos_workflow',\n    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
-      "tool: 'exarchos_orchestrate',\n    params: { action: 'settle' },",
+      "tool: 'remit_workflow',\n    params: { action: 'update', updates: { tasks: open.map((t) => ({ id: t.id, status: 'complete' })) } },",
+      "tool: 'remit_orchestrate',\n    params: { action: 'settle' },",
     );
     expect(twin).not.toBe(seeded);
     expect(findingsIn(guardReplyUnits('guard.ts', twin))).toEqual([]);

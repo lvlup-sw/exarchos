@@ -18,7 +18,7 @@ let tmpDir: string;
 let counter = 0;
 
 beforeEach(() => {
-  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-managed-block-'));
+  tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-managed-block-'));
 });
 
 afterEach(() => {
@@ -69,7 +69,7 @@ describe('insertManagedBlock', () => {
     const original = `# Consumer notes\n${BINDING_MARKER_START}\nleftover fragment\n`;
     fs.writeFileSync(filePath, original, 'utf8');
 
-    const result = insertManagedBlock({ filePath, content: 'Use Exarchos for SDLC.', provenance: 'binding.md' });
+    const result = insertManagedBlock({ filePath, content: 'Use Remit for SDLC.', provenance: 'binding.md' });
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -82,7 +82,7 @@ describe('insertManagedBlock', () => {
     expect(written).toContain('leftover fragment');
     expect(occurrences(written, BINDING_MARKER_END)).toBe(1);
     expect(occurrences(written, BINDING_MARKER_START)).toBe(2);
-    expect(written).toContain('Use Exarchos for SDLC.');
+    expect(written).toContain('Use Remit for SDLC.');
   });
 
   /**
@@ -95,7 +95,7 @@ describe('insertManagedBlock', () => {
     const original = `# Consumer notes\n${BINDING_MARKER_START}\nleftover fragment\n`;
     fs.writeFileSync(filePath, original, 'utf8');
 
-    const first = insertManagedBlock({ filePath, content: 'Use Exarchos for SDLC.', provenance: 'binding.md' });
+    const first = insertManagedBlock({ filePath, content: 'Use Remit for SDLC.', provenance: 'binding.md' });
     expect(first.ok).toBe(true);
     if (!first.ok) return;
     expect(first.action).toBe('created');
@@ -105,7 +105,7 @@ describe('insertManagedBlock', () => {
 
     let writes = 0;
     const second = insertManagedBlock(
-      { filePath, content: 'Use Exarchos for SDLC.', provenance: 'binding.md' },
+      { filePath, content: 'Use Remit for SDLC.', provenance: 'binding.md' },
       { writeFileAtomic: () => { writes += 1; } },
     );
     expect(second.ok).toBe(true);
@@ -144,7 +144,7 @@ describe('insertManagedBlock', () => {
     expect(writes).toBe(0);
     expect(copies).toBe(0);
     expect(fs.readFileSync(filePath, 'utf8')).toBe(seededBytes);
-    expect(fs.existsSync(`${filePath}.exarchos.bak`)).toBe(false);
+    expect(fs.existsSync(`${filePath}.remit.bak`)).toBe(false);
   });
 
   /**
@@ -171,7 +171,7 @@ describe('insertManagedBlock', () => {
     if (!result.ok) return;
     expect(result.action).toBe('replaced');
     expect(copies).toBe(1);
-    expect(result.backupPath).toBe(`${filePath}.exarchos.bak`);
+    expect(result.backupPath).toBe(`${filePath}.remit.bak`);
     expect(fs.readFileSync(result.backupPath!, 'utf8')).toBe(beforeReplace);
 
     const after = fs.readFileSync(filePath, 'utf8');
@@ -250,7 +250,7 @@ describe('insertManagedBlock', () => {
     const result = insertManagedBlock({ filePath, content: 'B', provenance: 'binding.md v9' });
     expect(result.ok).toBe(true);
     const written = fs.readFileSync(filePath, 'utf8');
-    expect(written).toContain('exarchos-managed:');
+    expect(written).toContain('remit-managed:');
     expect(written).toContain('binding.md v9');
     expect(written).toMatch(/content-sha256:[0-9a-f]{16}/);
   });
@@ -279,12 +279,12 @@ describe('fence constants', () => {
 
 describe('managed block properties', () => {
   /**
-   * The generated consumer content and payloads hold no Exarchos marker. After
+   * The generated consumer content and payloads hold no Remit marker. After
    * each sequence of inserts, the trimmed consumer content is the same and the
    * file holds one clean block.
    */
   it('outsideContent_InvariantUnderAnyBlockOperationSequence', () => {
-    const noMarker = (s: string): boolean => !s.includes('exarchos:binding');
+    const noMarker = (s: string): boolean => !s.includes('remit:binding');
     const arbConsumer = fc.string({ maxLength: 200 }).filter(noMarker);
     const arbPayloads = fc.array(fc.string({ maxLength: 120 }).filter(noMarker), {
       minLength: 1,

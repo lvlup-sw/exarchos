@@ -1,9 +1,9 @@
 /**
- * Setup file that points `EXARCHOS_INSTALL_STATE_DIR` at a scratch directory, so no test
+ * Setup file that points `REMIT_INSTALL_STATE_DIR` at a scratch directory, so no test
  * writes the install-identity lock into the real home of the developer.
  *
  * The lock belongs to the installation, not to the event store, so it does not follow the
- * temp `stateDir` of a test. A checkout on a machine that has the Exarchos plugin detects
+ * temp `stateDir` of a test. A checkout on a machine that has the Remit plugin detects
  * as `installed`, so a mutating dispatch writes the lock.
  *
  * Each run has one directory, named with the pid of the vitest host and the run id from
@@ -24,7 +24,7 @@ import { isMainThread } from 'node:worker_threads';
 import { sweepOrphanScratchDirs } from '../../tools/test-helpers/scratch-sweep.js';
 
 /** The name prefix of each scratch directory. */
-export const INSTALL_IDENTITY_SCRATCH_PREFIX = 'exarchos-test-install-identity-';
+export const INSTALL_IDENTITY_SCRATCH_PREFIX = 'remit-test-install-identity-';
 
 /**
  * The pid of the process that owns this vitest run. Under `pool: 'forks'` a worker is a
@@ -72,9 +72,9 @@ export function sweepOrphanInstallIdentityDirs(
 const TMP = os.tmpdir();
 const HOST_PID = runHostPid();
 /** `vitest.config.ts` sets the run id in the host process, and each worker inherits it. */
-const RUN_ID = process.env['EXARCHOS_TEST_RUN_ID'] ?? 'unstamped';
+const RUN_ID = process.env['REMIT_TEST_RUN_ID'] ?? 'unstamped';
 const SCRATCH_NAME = scratchNameFor(HOST_PID, RUN_ID);
 const SCRATCH = path.join(TMP, SCRATCH_NAME);
 sweepOrphanInstallIdentityDirs(TMP, SCRATCH_NAME, HOST_PID);
 fs.mkdirSync(SCRATCH, { recursive: true });
-process.env['EXARCHOS_INSTALL_STATE_DIR'] = SCRATCH;
+process.env['REMIT_INSTALL_STATE_DIR'] = SCRATCH;

@@ -44,7 +44,7 @@ independent builds from identical source produce byte-identical text:
     "install": { /* P05-04 InstallIdentity — consumed verbatim by freshness-check */ },
     "assets": [
       {
-        "name": "exarchos-linux-x64",       // release filename an installer downloads
+        "name": "remit-linux-x64",       // release filename an installer downloads
         "os": "linux",                       // linux | darwin | windows
         "arch": "x64",                       // x64 | arm64
         "size": 98000000,                    // exact byte length
@@ -99,7 +99,7 @@ rejected for exactly that reason). No throw escapes as a pass.
 
 ### CLI seam (`release-verify-cli.ts`)
 
-`tools/release/get-exarchos.ps1` / `.sh` delegate to this CLI. Exit codes:
+`tools/release/get-remit.ps1` / `.sh` delegate to this CLI. Exit codes:
 
 | Code | Meaning |
 | --- | --- |
@@ -139,5 +139,5 @@ published yet, and the network path is untestable here). To build on it:
 2. The release workflow publishes `serializeSignedManifest(...)` alongside the
    assets.
 3. The installer downloads the manifest + asset, then calls the CLI (already
-   wired as tested helpers in `get-exarchos.ps1` / `.sh`) to fail closed on any
+   wired as tested helpers in `get-remit.ps1` / `.sh`) to fail closed on any
    of the four mismatches before installing.

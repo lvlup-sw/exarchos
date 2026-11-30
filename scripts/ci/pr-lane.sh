@@ -111,8 +111,8 @@ phase "Running ci:pr:${suite} --mode ${mode}"
 unset https_proxy HTTPS_PROXY http_proxy HTTP_PROXY no_proxy NO_PROXY npm_config_proxy npm_config_https_proxy
 export npm_config_offline=true
 status=0
-npm run "ci:pr:${suite}" -- --base "$base" --mode "$mode" --summary "$work/exarchos-summary.json" || status=$?
-if [[ -f "$work/exarchos-summary.json" ]] && command -v buildkite-agent >/dev/null; then
-  (cd "$work" && buildkite-agent artifact upload exarchos-summary.json)
+npm run "ci:pr:${suite}" -- --base "$base" --mode "$mode" --summary "$work/remit-summary.json" || status=$?
+if [[ -f "$work/remit-summary.json" ]] && command -v buildkite-agent >/dev/null; then
+  (cd "$work" && buildkite-agent artifact upload remit-summary.json)
 fi
 exit "$status"

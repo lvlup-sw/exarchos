@@ -30,7 +30,7 @@ const DECLARED_PACKAGES: Readonly<
   'package.json': {
     role: 'product',
     disposition: 'retained',
-    why: 'The exarchos CLI, the MCP server, and their build/test entry points — the one package a user installs. Task 019 dissolved the nested `servers/exarchos-mcp` workspace into this manifest; its dependency closure merged in, and the vitest policy it carried became the root `core` project rather than being dropped.',
+    why: 'The remit CLI, the MCP server, and their build/test entry points — the one package a user installs. Task 019 dissolved the nested `servers/remit-mcp` workspace into this manifest; its dependency closure merged in, and the vitest policy it carried became the root `core` project rather than being dropped.',
   },
   'tools/evals-pkg/package.json': {
     role: 'tool',
@@ -209,7 +209,7 @@ describe('BuildGraph_BunSqliteAlias_ResolvesInEveryProject', () => {
     expect(block.length).toBeGreaterThan(0);
     const globs = [...block.matchAll(/'([^']+)'/g)].map((m) => m[1] as string);
     expect(globs.length).toBeGreaterThan(5);
-    expect(globs.filter((g) => g.includes('servers/exarchos-mcp'))).toEqual([]);
+    expect(globs.filter((g) => g.includes('servers/remit-mcp'))).toEqual([]);
   });
 });
 

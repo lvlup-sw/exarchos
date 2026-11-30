@@ -32,7 +32,7 @@ const REPO_ROOT = path.resolve(SCRIPT_DIR, '..', '..', '..');
 /** The declared scope: two documents and no others. */
 export const DEFAULT_DOCUMENTS = Object.freeze([
   'docs/specs/2026-08-06-internal-mechanics-overhaul.md',
-  '.exarchos/invariants.md',
+  '.remit/invariants.md',
 ]);
 
 /** Verdict exit codes. They are exported, so a test reads the same constants that the process exits with. */

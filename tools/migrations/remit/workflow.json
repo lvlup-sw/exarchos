@@ -1,84 +1,60 @@
 {
-  "name": "Migrate Exarchos to Remit end to end (#2316)",
+  "name": "Release Remit",
   "stages": [
     {
       "id": "contract",
-      "prompt": "Coordinator: read the adjacent README and issue #2316. Pin the execution base above PR #2317, refresh inventory.sh, org consumers and project tracking. Obtain the release owner's compatibility window, target release, approved names/availability, owners for publishing and rollback. Record a shared name/alias/precedence matrix, path/conflict policy, unchanged wire IDs, release asset/trust policy and per-file owners. Capture original signed release and a prepare-capable pre-rename v3 build, active workflow, pending WAL and historical receipt as immutable test inputs with hashes. Check all three downstream owners can build and test from the same commit. Deliver matrix, fixture references and base SHA."
-    },
-    {
-      "id": "destinations",
-      "after": [
-        "contract"
-      ],
-      "prompt": "In parallel, use a separate worktree or draft changes in each owning repo. Prepare the Pages old-path bridge, archived docs mount, org marketplace/catalog entries, CI image/routing/OIDC and downstream contract/command changes. Prepare issue/PR/milestone/project edit list and support note. Own docs, README and docs.yml. Check links and build Pages at both project bases. Record real destination URLs, owners, staged catalog and redirect probes. Return coordinated drafts and a reversible cutover order. Share catalog fixtures with install-proof. Keep live defaults until cutover."
+      "prompt": "Record release and rollback owners, candidate version, signed upgrade fixtures and the previous product spelling for the inventory."
     },
     {
       "id": "runtime",
       "after": [
         "contract"
       ],
-      "prompt": "In an isolated worktree implement CLI/environment aliases, resolver and doctor migration using the matrix. Own CLI, config, storage, workflow and verification runtime plus their tests; distribution workers own installers and package scripts. Keep one dispatch core. Preserve prepare/settle wire IDs, pinned rule references and historical receipts. Cover WAL-safe backup, override priority, conflicting roots, interrupted retries, read-only preview, concurrent invocation and restore. Test child-env isolation, old/new argv, JSON, stderr and exit codes. Deliver commit and test evidence, including old prepare/new settle and byte-identical replay."
+      "prompt": "Convert the CLI, configuration, protocol, package and plugins to Remit. Import previous stores from explicit paths. Regenerate projections and verify custody and replay."
     },
     {
-      "id": "plugin",
+      "id": "distribution",
       "after": [
         "contract"
       ],
-      "prompt": "In an isolated worktree implement the Remit plugin identity, source content, managed settings upgrade, binding and installed-skill detection. Own plugin manifests, authoring/generators and their projections; native owner has package files and installer entry points. Use supported app registration paths; supply a callable registration adapter or documented host interface and fixtures to installer integration. Preserve user edits, recognize old managed hashes, clean retired hooks/MCP safely, and reconcile shared Claude Code/Desktop local Code settings once. Check render and runtime guards plus single-host and multi-host fixture tests. Deliver commit, catalog changes required and adapter contract."
-    },
-    {
-      "id": "native",
-      "after": [
-        "contract"
-      ],
-      "prompt": "In an isolated worktree implement the native and npm distribution bridge. Own package manifest/lock, release verifier, Testgen pairing, release build, Bash/PowerShell bootstraps, signed manifest and native CI. Preserve old signing and downloads. Build five target pairs and validate SHA-512, trust lookup, online/offline install, pinning and old verifier fixtures. Reject tampered, wrong-version and wrong-target assets. Deliver commit, artifact matrix and verifier evidence. Reserve changes to app registration in the shared scripts for the later integration stage."
+      "prompt": "Implement signed native installers and host selection. Build the public Astro site with both scripts at its root. Stage marketplace changes."
     },
     {
       "id": "integrate",
       "after": [
         "runtime",
-        "plugin",
-        "native"
+        "distribution"
       ],
-      "prompt": "Coordinator: integrate verified worker commits bottom-up on gh-stack child layers runtime compatibility, plugin integration, then native distribution above this planning PR. Resolve generated/package collisions once. Wire host registration only after CLI verification in both bootstraps. Cover CLI-only and explicit selection, Claude only, Codex only, both and neither, Desktop shared registration and partial failure/retry. Run version, render, typecheck, build, package and fresh-install checks on the actual tip. Return draft PRs, immutable integrated SHA and artifacts. Do not publish a release."
+      "prompt": "Publish one implementation PR above the planning PR. Run the full tracked-path and blob census, typecheck, render, build and package validation locally."
     },
     {
       "id": "upgrade-proof",
       "after": [
         "integrate"
       ],
-      "prompt": "Independent verification, using the integrated SHA and captured inputs. On disposable copies run pinned old v3 prepare then new settle, inspect with both aliases, replay/export and compare original receipt bytes, hashes, workflow IDs and pinned provenance. Run v2 store migration separately. Rehearse interrupted migration, rerun, conflict and restore with WAL and overrides; reopen restored store with original binary. Run full test:run. Deliver commands, exit statuses and hashes. Fail on a mismatch."
+      "prompt": "Run the previous signed release and seed a workflow. Import into Remit, compare receipt and evidence bytes, settle active work and verify rollback."
     },
     {
       "id": "install-proof",
       "after": [
-        "integrate",
-        "destinations"
+        "integrate"
       ],
-      "prompt": "Independent verification of the same packaged SHA. Exercise fresh, upgrade, repeated, offline and uninstall scenarios on the five signed native targets with supported host combinations. Use real hosted environments for qualified hosts; identify conditional host support. Verify old release and new paired Testgen binaries, negative signature/version cases, and prepare/settle from a fresh install. Check detection and recovery after partial plugin registration. Attach host, artifact digest and outcome; fail or mark blocked when required proof is missing."
+      "prompt": "Exercise fresh, repeat, CLI-only, selected hosts and partial failure on Bash and PowerShell. Verify the signed release and record artifact digests."
     },
     {
       "id": "rehearse",
       "after": [
-        "destinations",
         "upgrade-proof",
         "install-proof"
       ],
-      "prompt": "Coordinator: stack documentation changes above verified code, run final render/schema/version/typecheck/build/Pages checks against the combined SHA, and rerun affected proofs for any code drift. Rehearse fresh and existing users through staged public endpoints, marketplace, repo redirects and both Pages script URLs. Exercise rollback to the pinned prior binary, settings and data backup. Return green evidence, rollback owner, release window, and the remaining old-name ledger grouped by reason. Fail if a required external endpoint, host or owner is unavailable."
+      "prompt": "Fetch both installer scripts from the public site without credentials. Verify release downloads and plugin registration. Record exact revision and host evidence."
     },
     {
       "id": "cutover",
       "after": [
         "rehearse"
       ],
-      "prompt": "Release owner: obtain authorization for live publication and repository changes. Record previous endpoints, settings and package tags. In the approved window stage signed assets and both package/catalog entries; exercise old/new URLs before switching defaults. Coordinate the slug, Pages bridge, downstream integrations and active tracking updates without losing issue numbers or archival links. Probe new install and old pinned install after each switch. If a probe fails restore previous defaults and use the rehearsed restore procedure for affected installs. Deliver links, versions, probe results, rollback state and compatibility end date."
-    },
-    {
-      "id": "retirement",
-      "after": [
-        "cutover"
-      ],
-      "prompt": "Deferred release-owner stage. Keep the run checkpointed until the announced compatibility window expires and a breaking release is approved. Refresh the repository, org, endpoint and tracking censuses; resolve live users of aliases. Remove only expired adapters in that release, retain historical verification material, announce the change and rerun fresh install, replay and old pinned-release probes. Close #2316 only when all acceptance evidence and justified exceptions are linked."
+      "prompt": "Release owner publishes the signed release, repository name and catalog after the gates pass. Verify public endpoints and restore the previous default if a check fails."
     }
   ]
 }

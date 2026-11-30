@@ -157,7 +157,7 @@ describe('describe action-contract projection', () => {
 });
 
 describe('describe and registry normalize identically', () => {
-  const capabilityArb = fc.constantFrom('fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos');
+  const capabilityArb = fc.constantFrom('fs:read', 'fs:write', 'shell:exec', 'mcp:remit');
   const resourceArb = fc.record({
     kind: fc.constantFrom('stream', 'path', 'worktree', 'git-ref'),
     selector: fc.stringMatching(/^[A-Za-z0-9][A-Za-z0-9./_-]{0,31}$/),

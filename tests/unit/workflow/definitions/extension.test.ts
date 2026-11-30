@@ -1,4 +1,4 @@
-// These tests check the strict schema of the `exarchos` extension and the four reference rules.
+// These tests check the strict schema of the `remit` extension and the four reference rules.
 // Each document is written by hand in this file, and each test states the findings that it expects.
 // A finding names its rule and its path from the root of the document.
 //
@@ -30,7 +30,6 @@ function step(stepId: string, stepType: string): Record<string, unknown> {
     stepId,
     stepName: stepId,
     isTerminal: stepType === 'final',
-    runtime: 'exarchos',
     stepType,
   };
 }
@@ -165,7 +164,7 @@ interface SampleParts {
 function sampleDocument(parts: SampleParts = {}): Record<string, unknown> {
   return structuredClone({
     schemaVersion: '1.0',
-    name: 'exarchos.sample',
+    name: 'remit.sample',
     steps: STEPS,
     transitions: TRANSITIONS,
     branchPoints: [],
@@ -175,7 +174,7 @@ function sampleDocument(parts: SampleParts = {}): Record<string, unknown> {
     approvalPoints: [],
     entryStepId: 'plan',
     ...parts.topLevel,
-    exarchos: {
+    remit: {
       extensionVersion: '1',
       groups: parts.groups ?? [IMPLEMENTATION_GROUP],
       edges: parts.edges ?? SAMPLE_EDGES,
@@ -197,7 +196,7 @@ function schemaFinding(...findingPath: (string | number)[]): DefinitionFinding {
   return { rule: 'extension-schema', path: findingPath };
 }
 
-describe('the exarchos extension of a definition', () => {
+describe('the remit extension of a definition', () => {
   /**
    * The valid sample parses with the kernel schema and with the strict extension schema, and no reference rule refuses it.
    * The parse adds no field, so an absent optional field stays absent. Each of the five edge categories parses.
@@ -208,7 +207,7 @@ describe('the exarchos extension of a definition', () => {
     const parsed = parseExtension(document);
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
-    expect(parsed.extension).toStrictEqual(document.exarchos);
+    expect(parsed.extension).toStrictEqual(document.remit);
     expect(findingsOf(document)).toEqual([]);
 
     for (const category of EDGE_CATEGORIES) {
@@ -217,7 +216,7 @@ describe('the exarchos extension of a definition', () => {
     }
     const unknownCategory = { ...SAMPLE_EDGES, 'plan->delegate': { ...PLAN_EDGE, category: 'advisory' } };
     expect(findingsOf(sampleDocument({ edges: unknownCategory }))).toEqual([
-      schemaFinding('exarchos', 'edges', 'plan->delegate', 'category'),
+      schemaFinding('remit', 'edges', 'plan->delegate', 'category'),
     ]);
   });
 
@@ -225,26 +224,26 @@ describe('the exarchos extension of a definition', () => {
   it('Extension_TheKernelSchema_AcceptsABrokenExtension', () => {
     const broken = { extensionVersion: '2', groups: 'none', command: 'rm -rf /' };
     const document = sampleDocument();
-    document.exarchos = broken;
+    document.remit = broken;
     const kernel = WorkflowDefinitionV1Schema.safeParse(document);
     expect(kernel.success).toBe(true);
-    expect(kernel.data).toMatchObject({ exarchos: broken });
+    expect(kernel.data).toMatchObject({ remit: broken });
     expect(parseExtension(document).ok).toBe(false);
   });
 
   /** An unknown key fails the strict parse in each object of the extension, and the finding path ends at the object or the key. */
   it('Extension_AnUnknownKey_IsRefusedAtEveryLevel', () => {
     const cases: readonly { readonly label: string; readonly parts: SampleParts; readonly path: (string | number)[] }[] = [
-      { label: 'extension', parts: { extension: { extra: true } }, path: ['exarchos', 'extra'] },
+      { label: 'extension', parts: { extension: { extra: true } }, path: ['remit', 'extra'] },
       {
         label: 'group',
         parts: { groups: [{ ...IMPLEMENTATION_GROUP, extra: true }] },
-        path: ['exarchos', 'groups', 0, 'extra'],
+        path: ['remit', 'groups', 0, 'extra'],
       },
       {
         label: 'edge',
         parts: { edges: { ...SAMPLE_EDGES, 'review->delegate': { ...FIX_CYCLE_EDGE, extra: true } } },
-        path: ['exarchos', 'edges', 'review->delegate', 'extra'],
+        path: ['remit', 'edges', 'review->delegate', 'extra'],
       },
       {
         label: 'route condition',
@@ -254,21 +253,21 @@ describe('the exarchos extension of a definition', () => {
             'review->delegate': { ...FIX_CYCLE_EDGE, route: { ...FIX_CYCLE_EDGE.route, extra: true } },
           },
         },
-        path: ['exarchos', 'edges', 'review->delegate', 'route'],
+        path: ['remit', 'edges', 'review->delegate', 'route'],
       },
       {
         label: 'none obligation',
         parts: {
           edges: { ...SAMPLE_EDGES, 'review->delegate': { ...FIX_CYCLE_EDGE, obligation: { kind: 'none', extra: true } } },
         },
-        path: ['exarchos', 'edges', 'review->delegate', 'obligation', 'extra'],
+        path: ['remit', 'edges', 'review->delegate', 'obligation', 'extra'],
       },
       {
         label: 'gate obligation',
         parts: {
           edges: { ...SAMPLE_EDGES, 'plan->delegate': { ...PLAN_EDGE, obligation: { ...PLAN_EDGE.obligation, extra: true } } },
         },
-        path: ['exarchos', 'edges', 'plan->delegate', 'obligation', 'extra'],
+        path: ['remit', 'edges', 'plan->delegate', 'obligation', 'extra'],
       },
       {
         label: 'approval obligation',
@@ -278,17 +277,17 @@ describe('the exarchos extension of a definition', () => {
             'review->synthesize': { ...REVIEW_EDGE, obligation: { ...REVIEW_EDGE.obligation, extra: true } },
           },
         },
-        path: ['exarchos', 'edges', 'review->synthesize', 'obligation', 'extra'],
+        path: ['remit', 'edges', 'review->synthesize', 'obligation', 'extra'],
       },
       {
         label: 'cancel edge',
         parts: { universal: [{ ...CANCEL_EDGE, extra: true }, CLEANUP_EDGE] },
-        path: ['exarchos', 'universal', 0, 'extra'],
+        path: ['remit', 'universal', 0, 'extra'],
       },
       {
         label: 'cleanup edge',
         parts: { universal: [CANCEL_EDGE, { ...CLEANUP_EDGE, extra: true }] },
-        path: ['exarchos', 'universal', 1, 'extra'],
+        path: ['remit', 'universal', 1, 'extra'],
       },
     ];
     for (const { label, parts, path: findingPath } of cases) {
@@ -300,7 +299,7 @@ describe('the exarchos extension of a definition', () => {
   it('Extension_AConditionWithACommandKey_IsRefused', () => {
     const route = { ...FIX_CYCLE_EDGE, route: { ...FIX_CYCLE_EDGE.route, command: 'rm -rf /' } };
     expect(findingsOf(sampleDocument({ edges: { ...SAMPLE_EDGES, 'review->delegate': route } }))).toEqual([
-      schemaFinding('exarchos', 'edges', 'review->delegate', 'route'),
+      schemaFinding('remit', 'edges', 'review->delegate', 'route'),
     ]);
 
     const presence = {
@@ -314,7 +313,7 @@ describe('the exarchos extension of a definition', () => {
       },
     };
     expect(findingsOf(sampleDocument({ edges: { ...SAMPLE_EDGES, 'plan->delegate': presence } }))).toEqual([
-      schemaFinding('exarchos', 'edges', 'plan->delegate', 'obligation', 'presence'),
+      schemaFinding('remit', 'edges', 'plan->delegate', 'obligation', 'presence'),
     ]);
   });
 
@@ -322,7 +321,7 @@ describe('the exarchos extension of a definition', () => {
   it('Extension_AnEdgeWithNoTransition_IsRefused', () => {
     const edges = { ...SAMPLE_EDGES, 'plan->synthesize': PLAN_EDGE };
     expect(findingsOf(sampleDocument({ edges }))).toEqual([
-      { rule: 'edge-keys', path: ['exarchos', 'edges', 'plan->synthesize'] },
+      { rule: 'edge-keys', path: ['remit', 'edges', 'plan->synthesize'] },
     ]);
   });
 
@@ -335,7 +334,7 @@ describe('the exarchos extension of a definition', () => {
       Object.entries(SAMPLE_EDGES).filter(([transitionId]) => transitionId !== 'synthesize->completed'),
     );
     expect(findingsOf(sampleDocument({ edges }))).toEqual([
-      { rule: 'edge-keys', path: ['exarchos', 'edges', 'synthesize->completed'] },
+      { rule: 'edge-keys', path: ['remit', 'edges', 'synthesize->completed'] },
     ]);
 
     const transitions = [...TRANSITIONS, transition('plan', 'delegate')];
@@ -348,7 +347,7 @@ describe('the exarchos extension of a definition', () => {
   it('Extension_AStepInTwoGroups_IsRefused', () => {
     const second = { groupId: 'review-loop', members: ['review'], initial: 'review', history: 'shallow' };
     expect(findingsOf(sampleDocument({ groups: [IMPLEMENTATION_GROUP, second] }))).toEqual([
-      { rule: 'group-members', path: ['exarchos', 'groups', 1, 'members', 0] },
+      { rule: 'group-members', path: ['remit', 'groups', 1, 'members', 0] },
     ]);
   });
 
@@ -356,12 +355,12 @@ describe('the exarchos extension of a definition', () => {
   it('Extension_ANonContiguousGroup_IsRefused', () => {
     const gap = { ...IMPLEMENTATION_GROUP, members: ['delegate', 'synthesize'] };
     expect(findingsOf(sampleDocument({ groups: [gap] }))).toEqual([
-      { rule: 'group-members', path: ['exarchos', 'groups', 0, 'members', 1] },
+      { rule: 'group-members', path: ['remit', 'groups', 0, 'members', 1] },
     ]);
 
     const reversed = { ...IMPLEMENTATION_GROUP, members: ['review', 'delegate'] };
     expect(findingsOf(sampleDocument({ groups: [reversed] }))).toEqual([
-      { rule: 'group-members', path: ['exarchos', 'groups', 0, 'members', 1] },
+      { rule: 'group-members', path: ['remit', 'groups', 0, 'members', 1] },
     ]);
   });
 
@@ -369,27 +368,27 @@ describe('the exarchos extension of a definition', () => {
   it('Extension_AHistoryOtherThanShallow_IsRefused', () => {
     const deep = { ...IMPLEMENTATION_GROUP, history: 'deep' };
     expect(findingsOf(sampleDocument({ groups: [deep] }))).toEqual([
-      schemaFinding('exarchos', 'groups', 0, 'history'),
+      schemaFinding('remit', 'groups', 0, 'history'),
     ]);
 
     const { history: _history, ...absent } = IMPLEMENTATION_GROUP;
     expect(findingsOf(sampleDocument({ groups: [absent] }))).toEqual([
-      schemaFinding('exarchos', 'groups', 0, 'history'),
+      schemaFinding('remit', 'groups', 0, 'history'),
     ]);
   });
 
   /** A universal edge goes to a terminal step. A non-terminal step and an unknown step are each refused at `to`. */
   it('Extension_AUniversalEdgeToANonTerminalStep_IsRefused', () => {
     expect(findingsOf(sampleDocument({ universal: [{ ...CANCEL_EDGE, to: 'synthesize' }, CLEANUP_EDGE] }))).toEqual([
-      { rule: 'universal-targets', path: ['exarchos', 'universal', 0, 'to'] },
+      { rule: 'universal-targets', path: ['remit', 'universal', 0, 'to'] },
     ]);
     expect(findingsOf(sampleDocument({ universal: [CANCEL_EDGE, { ...CLEANUP_EDGE, to: 'archived' }] }))).toEqual([
-      { rule: 'universal-targets', path: ['exarchos', 'universal', 1, 'to'] },
+      { rule: 'universal-targets', path: ['remit', 'universal', 1, 'to'] },
     ]);
   });
 
   /**
-   * A top-level key that is not a kernel key or `exarchos` is refused, and the path names that key.
+   * A top-level key that is not a kernel key or `remit` is refused, and the path names that key.
    * The rule reads the key set of the kernel schema, so each optional kernel key passes.
    */
   it('Extension_ATopLevelKeyOutsideTheKernel_IsRefused', () => {
@@ -420,7 +419,7 @@ describe('the exarchos extension of a definition', () => {
     for (const guardId of ['all-tasks-complete+', '+team-disbanded', 'All-Tasks-Complete', 'a++b']) {
       const malformed = { ...DELEGATE_EDGE, guardId };
       expect(findingsOf(sampleDocument({ edges: { ...SAMPLE_EDGES, 'delegate->review': malformed } })), guardId).toEqual([
-        schemaFinding('exarchos', 'edges', 'delegate->review', 'guardId'),
+        schemaFinding('remit', 'edges', 'delegate->review', 'guardId'),
       ]);
     }
   });
@@ -435,9 +434,9 @@ describe('the exarchos extension of a definition', () => {
     });
     expect(findingsOf(document)).toEqual([
       { rule: 'kernel-keys', path: ['notes'] },
-      { rule: 'edge-keys', path: ['exarchos', 'edges', 'plan->synthesize'] },
-      { rule: 'group-members', path: ['exarchos', 'groups', 0, 'initial'] },
-      { rule: 'universal-targets', path: ['exarchos', 'universal', 2, 'edgeKind'] },
+      { rule: 'edge-keys', path: ['remit', 'edges', 'plan->synthesize'] },
+      { rule: 'group-members', path: ['remit', 'groups', 0, 'initial'] },
+      { rule: 'universal-targets', path: ['remit', 'universal', 2, 'edgeKind'] },
     ]);
   });
 

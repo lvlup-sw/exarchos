@@ -55,8 +55,8 @@ const MAX_TOOLCHAINS = 16;
 const MAX_BOUNDARY_CHECKS = 4;
 
 /**
- * One argv token in the safe-command class of `.exarchos.yml`. It holds no shell metacharacter and no control character.
- * The class is equal to `SAFE_COMMAND_REGEX` of `src/config/exarchos-config-schema.ts`.
+ * One argv token in the safe-command class of `.remit.yml`. It holds no shell metacharacter and no control character.
+ * The class is equal to `SAFE_COMMAND_REGEX` of `src/config/remit-config-schema.ts`.
  */
 const ArgvTokenSchema = z
   .string()

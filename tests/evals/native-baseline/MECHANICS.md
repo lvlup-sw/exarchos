@@ -6,13 +6,13 @@
 
 This is the spike write-up DR-3 requires as a first-class deliverable. It documents the *proven* mechanics of measuring native Claude Code's delegation behavior, and records the measurement that retires the `NATIVE_FLAT_MODEL='opus'` assumption the prior #1636 benchmark shipped unmeasured.
 
-The spike was deliberately minimal — a synthetic 3-task plan (`Sum 2+2`, `Sum 10+15`, `Uppercase 'exarchos'`) — because its job is to prove the *mechanics*, not to benchmark real work: can headless CC be driven to delegate reproducibly, and can per-subagent model + tokens be harvested? Both were proven, across two real runs, with the model-attribution mechanism exercised in both of its observed shapes.
+The spike was deliberately minimal — a synthetic 3-task plan (`Sum 2+2`, `Sum 10+15`, `Uppercase 'remit'`) — because its job is to prove the *mechanics*, not to benchmark real work: can headless CC be driven to delegate reproducibly, and can per-subagent model + tokens be harvested? Both were proven, across two real runs, with the model-attribution mechanism exercised in both of its observed shapes.
 
 ---
 
 ## 1. How headless CC was made to treat a spec as its plan and enter delegation
 
-Native CC is driven through the standard headless entry point — no exarchos code in the loop:
+Native CC is driven through the standard headless entry point — no remit code in the loop:
 
 ```
 claude -p "<prompt>" --output-format stream-json --verbose \
@@ -46,10 +46,10 @@ Per-*message* model linkage is therefore not reliable across runs. The always-pr
 
 ## 3. How both pipelines were driven over an identical task set
 
-The comparison the whole feature turns on — *native vs. exarchos over the same work* — holds the **task set constant** and varies only the driver:
+The comparison the whole feature turns on — *native vs. remit over the same work* — holds the **task set constant** and varies only the driver:
 
 - **Native (this harness):** the plan is handed to `claude -p` via `buildDelegationPrompt`; native decides model + verification per subagent; the transcript is parsed for what native actually did.
-- **Exarchos (Exp 1 / Exp 3 harnesses):** the *same* task set flows through `prepare_delegation` (Exp 1, the classification surface) and the `quality-ab` dispatcher (Exp 3, the implementation surface).
+- **Remit (Exp 1 / Exp 3 harnesses):** the *same* task set flows through `prepare_delegation` (Exp 1, the classification surface) and the `quality-ab` dispatcher (Exp 3, the implementation surface).
 
 Because both sides consume the identical task set, the model-selection and verification claims are apples-to-apples. This harness's parser is transport-agnostic — it consumes stream-json *events*, not a `claude`-specific object — so the Claude Agent SDK fallback (held in reserve, §5) can emit the same event shape and reuse the parser unchanged.
 
@@ -68,7 +68,7 @@ Because both sides consume the identical task set, the model-selection and verif
 
 This corrects the prior benchmark on two counts:
 
-1. **Native is flat, not a mix.** The provisional worry that native might route a *mix* (making exarchos's flat routing *less* differentiated) is not borne out: with `distinctModelCount = 1` and zero unattributed subagents, native inherited a single model. The "model selection vs native ≈ no-op" reading strengthens rather than flips — exarchos's flat routing matches native's flat inheritance.
+1. **Native is flat, not a mix.** The provisional worry that native might route a *mix* (making remit's flat routing *less* differentiated) is not borne out: with `distinctModelCount = 1` and zero unattributed subagents, native inherited a single model. The "model selection vs native ≈ no-op" reading strengthens rather than flips — remit's flat routing matches native's flat inheritance.
 2. **The flat model is the *session* model, not a fixed `opus`.** The specific literal `NATIVE_FLAT_MODEL='opus'` is retired: native's flat model is *whatever `--model` selected* (here `sonnet`), inherited by every subagent — not a hardcoded opus. Any "vs native" model comparison must pin native to the session model of the run, not to a constant.
 
 The distribution is derived **only** from subagents actually observed in a real transcript. There is no code path that fabricates one.

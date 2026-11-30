@@ -8,7 +8,7 @@
  * The module reads no store and no clock. The adjudication runs it on each pass, and the handler supplies the tree observations.
  */
 
-import type { CapsuleDocumentFact, CapsuleStage, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleDocumentFact, CapsuleStage, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { SettlementFinding } from './adjudicate.js';
 
 /** The claim of one document stage: the stage, the head commit that holds the documents and the produced paths. */
@@ -39,7 +39,7 @@ export interface SettledDocument {
 type DocumentStage = Extract<CapsuleStage, { readonly kind: 'document' }>;
 
 /** The document stage of a capsule with the stage id, or undefined. */
-export function documentStageOf(capsule: ExarchosCapsuleV1, stageId: string): DocumentStage | undefined {
+export function documentStageOf(capsule: RemitCapsuleV1, stageId: string): DocumentStage | undefined {
   return capsule.graph.stages?.find((stage): stage is DocumentStage => stage.kind === 'document' && stage.stageId === stageId);
 }
 
@@ -47,7 +47,7 @@ export function documentStageOf(capsule: ExarchosCapsuleV1, stageId: string): Do
  * The findings of the shape pass for the document claims. A claim for a stage that the capsule does not name refuses the batch.
  * A second claim for one stage refuses the batch, because settle cannot judge one stage twice.
  */
-export function documentShapeFindings(capsule: ExarchosCapsuleV1, claims: readonly DocumentClaim[]): SettlementFinding[] {
+export function documentShapeFindings(capsule: RemitCapsuleV1, claims: readonly DocumentClaim[]): SettlementFinding[] {
   const findings: SettlementFinding[] = [];
   const seen = new Set<string>();
   claims.forEach((claim, index) => {
@@ -72,7 +72,7 @@ export function documentShapeFindings(capsule: ExarchosCapsuleV1, claims: readon
  * A claim for an unknown stage gets no final finding, because the shape pass gave one.
  */
 export function judgeDocuments(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   claims: readonly DocumentClaim[],
   observations: ReadonlyMap<string, DocumentObservation> | undefined,
 ): { readonly findings: SettlementFinding[]; readonly accepted: SettledDocument[] } {

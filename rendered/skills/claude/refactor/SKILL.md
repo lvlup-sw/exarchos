@@ -4,7 +4,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -83,7 +83,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 ```
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.remit/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.remit.yml: invariants.catalogs`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 

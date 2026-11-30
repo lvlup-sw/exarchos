@@ -74,7 +74,7 @@ describe('consumer closure', () => {
       'seeded.event': {
         lifecycle: 'active',
         tier: 'capability',
-        provider: 'exarchos_orchestrate',
+        provider: 'remit_orchestrate',
         consumedBy: ['ghost-consumer@v1'],
       },
     };

@@ -15,7 +15,7 @@ export interface CliActionHints {
   readonly format?: 'table' | 'json' | 'tree';
   /**
    * A top-level CLI command name for this action, in addition to `<tool> <action>`.
-   * For `'ps'`, the CLI registers `exarchos ps` next to `exarchos view ps`, with the same flags and
+   * For `'ps'`, the CLI registers `remit ps` next to `remit view ps`, with the same flags and
    * dispatch path. A name that collides with a top-level command fails in `buildCli`.
    */
   readonly topLevel?: string;

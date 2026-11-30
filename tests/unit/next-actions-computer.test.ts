@@ -8,14 +8,14 @@ import { findActionInRegistry } from '../../src/registry.js';
  */
 describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', () => {
   it('SafetyConsumerContract_ReadOnlyInspect_ResolvesToReadOnly', () => {
-    const action = findActionInRegistry('exarchos_view', 'inspect');
+    const action = findActionInRegistry('remit_view', 'inspect');
     expect(action).toBeDefined();
     expect(action?.annotations.safety).toBe('read-only');
   });
 
   /** `feedback` changes the local event store and no remote system. */
   it('SafetyConsumerContract_FeedbackAction_ResolvesToLocalMutation', () => {
-    const action = findActionInRegistry('exarchos_workflow', 'feedback');
+    const action = findActionInRegistry('remit_workflow', 'feedback');
     expect(action).toBeDefined();
     expect(action?.annotations.safety).toBe('local-mutation');
   });
@@ -25,7 +25,7 @@ describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', ()
    * consumer must check for that result.
    */
   it('SafetyConsumerContract_UnknownToolOrAction_ReturnsUndefined', () => {
-    expect(findActionInRegistry('exarchos_workflow', 'not-a-real-action')).toBeUndefined();
+    expect(findActionInRegistry('remit_workflow', 'not-a-real-action')).toBeUndefined();
     expect(findActionInRegistry('not_a_real_tool', 'get')).toBeUndefined();
   });
 
@@ -40,7 +40,7 @@ describe('D.8 — annotations.safety is queryable from registry (DIM-1 SoT)', ()
       'local-mutation',
     ];
 
-    const toolNames = ['exarchos_workflow', 'exarchos_event', 'exarchos_orchestrate', 'exarchos_view'] as const;
+    const toolNames = ['remit_workflow', 'remit_event', 'remit_orchestrate', 'remit_view'] as const;
     const sampleActions = [
       'feedback', 'describe', 'inspect', 'export', 'prepare', 'settle', 'doctor',
     ] as const;

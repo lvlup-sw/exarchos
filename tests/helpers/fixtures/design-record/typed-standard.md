@@ -8,7 +8,7 @@ Keep exact task identifiers and source bytes, including café and 🧭.
 
 ````markdown
 ### DR-99: This is only an example
-```exarchos-plan-v1
+```remit-plan-v1
 {"not":"a plan"}
 ```
 ````
@@ -19,7 +19,7 @@ A shared snapshot supplies all later validators.
 
 ## Tasks
 
-~~~exarchos-plan-v1
+~~~remit-plan-v1
 {
   "version": 1,
   "requirements": ["DR-1", "DR-2"],

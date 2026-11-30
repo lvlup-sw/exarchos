@@ -17,7 +17,7 @@ import { observeSelectedCheckout } from '../gates/durable-gate-producer.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { canonicalJson } from '../../contract/request-context.js';
-import { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { HostedAdequacyPending } from '../gates/gate-runner.js';
 import { recheckPreparedAuthority, type PreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
 import { verificationOperationId, settlementClaimKey } from '../settle/settlement-reads.js';
@@ -576,7 +576,7 @@ async function executeBoundInput(intent: string, streamId: string, operationId: 
       await requireBoundTree(parsed);
       const bytes = Buffer.from(canonicalJson(parsed), 'utf8');
       const content = await bundles.put(bytes);
-      const payload = SegmentInputBindingV1Schema.parse({ namespace: 'exarchos.segment-input.v1', bindingVersion: '1',
+      const payload = SegmentInputBindingV1Schema.parse({ namespace: 'remit.segment-input.v1', bindingVersion: '1',
         operationId, streamId, callerDigest: digestValue(authority.callerDigest), inputDigest: digestValue(normalizedExecuteRequestDigest(intent, streamId, parsed.args)),
         inputRef: { artifactId: `segment-input:${operationId}`, digest: content } });
       backend.bindSegmentInput(operationId, canonicalJson(payload));

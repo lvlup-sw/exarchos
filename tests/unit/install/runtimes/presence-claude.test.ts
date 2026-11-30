@@ -1,7 +1,7 @@
 /**
  * Presence test for `content/harness/runtimes/claude.yaml`.
  * Claude Code is the reference runtime: it has subagents (`Task`), slash commands, hooks and skill chaining (`Skill`).
- * Exarchos ships as a Claude Code plugin, so `mcpPrefix` uses the plugin-scoped name.
+ * Remit ships as a Claude Code plugin, so `mcpPrefix` uses the plugin-scoped name.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -35,7 +35,7 @@ describe('content/harness/runtimes/claude.yaml presence', () => {
 
   it('ClaudeYaml_McpPrefix_MatchesPluginNaming', () => {
     const runtime = loadRuntime(CLAUDE_YAML);
-    expect(runtime.capabilities.mcpPrefix).toBe('mcp__plugin_exarchos_exarchos__');
+    expect(runtime.capabilities.mcpPrefix).toBe('mcp__plugin_remit_remit__');
   });
 
   it('ClaudeYaml_SpawnAgentCall_UsesTaskTool', () => {

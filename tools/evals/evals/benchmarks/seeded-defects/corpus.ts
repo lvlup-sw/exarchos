@@ -2,7 +2,7 @@
  * The seeded-defect corpus: defect inputs that must fail verification, and matched known-good
  * controls, in five classes.
  *
- * Four classes target an `exarchos_orchestrate` gate (see `GATE_FOR_CLASS`). The
+ * Four classes target an `remit_orchestrate` gate (see `GATE_FOR_CLASS`). The
  * `dropped-edge-case` class has no production gate. The eval-side hidden oracle
  * ({@link runDroppedEdgeOracle}) detects it. The catch-rate report records it as an `ungated` row,
  * and no per-gate aggregate counts it.
@@ -44,7 +44,7 @@ export const SEEDED_GATE_CLASSES: readonly GateClass[] = [
   'dropped-edge-case',
 ];
 
-/** The `exarchos_orchestrate` gate action each class targets (`null` = ungated). */
+/** The `remit_orchestrate` gate action each class targets (`null` = ungated). */
 export const GATE_FOR_CLASS: Readonly<Record<GateClass, string | null>> = {
   'contract-drift': 'check_contract_drift',
   'mock-boundary': 'check_mock_boundary',
@@ -82,7 +82,7 @@ export interface OracleSpec {
 
 /** The manifest fields on every fixture. */
 export interface FixtureManifest {
-  /** The `exarchos_orchestrate` gate this class targets (`null` = ungated). */
+  /** The `remit_orchestrate` gate this class targets (`null` = ungated). */
   readonly gate: string | null;
   /** Human description of the seeded defect mechanism (or the control's shape). */
   readonly defectMechanism: string;
@@ -271,8 +271,8 @@ export function materializeFixture(
   };
 
   run(['init', '--initial-branch=main', '-q']);
-  run(['config', 'user.email', 'seeded-corpus@exarchos.local']);
-  run(['config', 'user.name', 'exarchos-seeded-corpus']);
+  run(['config', 'user.email', 'seeded-corpus@remit.local']);
+  run(['config', 'user.name', 'remit-seeded-corpus']);
   run(['config', 'commit.gpgsign', 'false']);
 
   writeFileMap(repoRoot, fixture.base);

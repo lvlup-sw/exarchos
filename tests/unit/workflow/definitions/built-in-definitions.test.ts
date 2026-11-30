@@ -86,7 +86,7 @@ function cloneAll(): Record<BuiltInWorkflowType, Record<string, unknown>> {
 
 /** The extension of a raw document. */
 function extensionOf(document: Record<string, unknown>): Record<string, unknown> {
-  return recordAt(document.exarchos, 'exarchos');
+  return recordAt(document.remit, 'remit');
 }
 
 /** The message of the error that the call throws, or `undefined` when it returns. */
@@ -159,14 +159,14 @@ describe('the built-in workflow definitions', () => {
     expect(parsed.ok).toBe(true);
     if (!kernel.success || !parsed.ok) return;
     expect(validateExtension(raw, kernel.data, parsed.extension)).toEqual([]);
-    expect(builtInDefinition(type)).toStrictEqual({ ...kernel.data, exarchos: parsed.extension });
+    expect(builtInDefinition(type)).toStrictEqual({ ...kernel.data, remit: parsed.extension });
   });
 
-  /** Each file passes the built-in rules, and its name is `exarchos.<type>`. */
+  /** Each file passes the built-in rules, and its name is `remit.<type>`. */
   it.each(BUILT_IN_WORKFLOW_TYPES)('BuiltInDefinitions_%s_PassesTheBuiltInRules', (type) => {
     expect(validateBuiltInDefinition(type, RAW[type])).toEqual([]);
-    expect(builtInDefinition(type).name).toBe(`exarchos.${type}`);
-    expect(validateBuiltInDefinition(type, { ...rawClone(type), name: 'exarchos.custom' })).toEqual([
+    expect(builtInDefinition(type).name).toBe(`remit.${type}`);
+    expect(validateBuiltInDefinition(type, { ...rawClone(type), name: 'remit.custom' })).toEqual([
       { rule: 'built-in-name', path: ['name'] },
     ]);
   });
@@ -225,10 +225,10 @@ describe('the built-in workflow definitions', () => {
     expect(parsed.ok).toBe(true);
 
     expect(validateBuiltInDefinition('feature', document)).toEqual([
-      { rule: 'built-in-edge', path: ['exarchos', 'edges', 'plan->plan-review', 'guardId'] },
+      { rule: 'built-in-edge', path: ['remit', 'edges', 'plan->plan-review', 'guardId'] },
     ]);
     expect(findingLines(thrownMessage(() => loadBuiltInDefinitions({ ...cloneAll(), feature: document })))).toEqual([
-      'feature built-in-edge exarchos.edges.plan->plan-review.guardId',
+      'feature built-in-edge remit.edges.plan->plan-review.guardId',
     ]);
   });
 
@@ -238,7 +238,7 @@ describe('the built-in workflow definitions', () => {
    */
   it('BuiltInDefinitions_TheUniversalEdges_AreTheExecutorUniversals', () => {
     for (const type of BUILT_IN_WORKFLOW_TYPES) {
-      const universal = builtInDefinition(type).exarchos.universal;
+      const universal = builtInDefinition(type).remit.universal;
       expect(universal, type).toStrictEqual(EXECUTOR_UNIVERSAL_EDGES);
       const keys = universal.map((edge) => `${edge.to}|${edge.edgeKind === 'cleanup' ? edge.guardId : ''}`).sort();
       expect(keys, type).toEqual(goldenUniversalKeys(type));
@@ -254,7 +254,7 @@ describe('the built-in workflow definitions', () => {
       const document = rawClone('oneshot');
       extensionOf(document).universal = universal;
       expect(validateBuiltInDefinition('oneshot', document), JSON.stringify(universal)).toEqual([
-        { rule: 'built-in-universal', path: ['exarchos', 'universal'] },
+        { rule: 'built-in-universal', path: ['remit', 'universal'] },
       ]);
     }
   });
@@ -266,19 +266,19 @@ describe('the built-in workflow definitions', () => {
       expect(objects.length, type).toBeGreaterThan(30);
       expect(objects.filter((value) => !Object.isFrozen(value)), type).toEqual([]);
     }
-    const groups = builtInDefinition('feature').exarchos.groups;
+    const groups = builtInDefinition('feature').remit.groups;
     expect(() => Object.defineProperty(groups, 'extra', { value: 1 })).toThrow(TypeError);
   });
 
-  /** The kernel copy has no `exarchos` key, and it equals the lowered kernel that the golden recorded. The copy does not change the definition. */
+  /** The kernel copy has no `remit` key, and it equals the lowered kernel that the golden recorded. The copy does not change the definition. */
   it('BuiltInDefinitions_TheKernelCopy_HoldsNoExtensionKey', () => {
     for (const type of BUILT_IN_WORKFLOW_TYPES) {
       const definition = builtInDefinition(type);
       const kernel = kernelOf(definition);
-      expect(Object.hasOwn(kernel, 'exarchos'), type).toBe(false);
+      expect(Object.hasOwn(kernel, 'remit'), type).toBe(false);
       expect(kernel, type).toStrictEqual(JSON.parse(String(goldenWorkflow(type).kernel)));
       expect(Object.isFrozen(kernel), type).toBe(false);
-      expect(Object.hasOwn(definition, 'exarchos'), type).toBe(true);
+      expect(Object.hasOwn(definition, 'remit'), type).toBe(true);
     }
   });
 
@@ -305,11 +305,11 @@ describe('the built-in workflow definitions', () => {
 
     const message = thrownMessage(() => loadBuiltInDefinitions(raws));
     expect(message).toBeDefined();
-    expect(message).toContain('feature edge-keys exarchos.edges');
-    expect(message).toContain('debug built-in-universal exarchos.universal');
+    expect(message).toContain('feature edge-keys remit.edges');
+    expect(message).toContain('debug built-in-universal remit.universal');
     expect(findingLines(message)).toEqual([
-      'feature edge-keys exarchos.edges.plan->plan-review',
-      'debug built-in-universal exarchos.universal',
+      'feature edge-keys remit.edges.plan->plan-review',
+      'debug built-in-universal remit.universal',
     ]);
   });
 
@@ -363,7 +363,7 @@ describe('the built-in workflow definitions', () => {
     expect(parseExtension(document).ok).toBe(true);
 
     expect(loadWithFeature(document)).toEqual({
-      findings: ['feature built-in-edge exarchos.edges.plan->plan-review.isFixCycle'],
+      findings: ['feature built-in-edge remit.edges.plan->plan-review.isFixCycle'],
       loadedTypes: [],
     });
   });
@@ -377,7 +377,7 @@ describe('the built-in workflow definitions', () => {
     expect(parseExtension(document).ok).toBe(true);
 
     expect(loadWithFeature(document)).toEqual({
-      findings: ['feature built-in-edge exarchos.edges.plan->plan-review.route'],
+      findings: ['feature built-in-edge remit.edges.plan->plan-review.route'],
       loadedTypes: [],
     });
   });
@@ -409,7 +409,7 @@ describe('the built-in workflow definitions', () => {
     expect(validateBuiltInDefinition('feature', document)).toEqual([]);
 
     expect(loadWithFeature(document)).toEqual({
-      findings: ['feature extension-schema exarchos.bogus'],
+      findings: ['feature extension-schema remit.bogus'],
       loadedTypes: [],
     });
   });
@@ -424,7 +424,7 @@ describe('the built-in workflow definitions', () => {
     recordAt(listAt(document.steps, 'steps')[2], 'steps.2').note = 'free text';
 
     expect(loadWithFeature(document)).toEqual({
-      findings: ['feature edge-keys exarchos.edges.plan->plan-review', 'feature built-in-step-keys steps.2.note'],
+      findings: ['feature edge-keys remit.edges.plan->plan-review', 'feature built-in-step-keys steps.2.note'],
       loadedTypes: [],
     });
   });

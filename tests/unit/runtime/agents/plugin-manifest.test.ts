@@ -17,7 +17,7 @@ const __dirname = path.dirname(__filename);
 describe('PluginManifestSchema', () => {
   it('PluginManifestSchema_AcceptsCanonicalShape', () => {
     const valid = {
-      name: 'exarchos',
+      name: 'remit',
       description: 'Test description',
       version: '0.0.0',
       author: { name: 'Test Author' },
@@ -29,9 +29,9 @@ describe('PluginManifestSchema', () => {
       commands: './rendered/commands/',
       skills: './rendered/skills/',
       mcpServers: {
-        exarchos: {
+        remit: {
           type: 'stdio',
-          command: 'exarchos',
+          command: 'remit',
           args: ['mcp'],
           env: { FOO: 'bar' },
         },
@@ -48,7 +48,7 @@ describe('PluginManifestSchema', () => {
   it('PluginManifestSchema_RejectsAgentEntryWithBadShape', () => {
     expect(() =>
       PluginManifestSchema.parse({
-        name: 'exarchos',
+        name: 'remit',
         agents: ['not-a-relative-md-path'],
       }),
     ).toThrow();
@@ -87,7 +87,7 @@ describe('readPluginManifest', () => {
 
   it('ReadPluginManifest_ParsesValidFile', () => {
     const valid = {
-      name: 'exarchos',
+      name: 'remit',
       description: 'Test',
       version: '0.0.0',
       agents: ['./rendered/agents/implementer.md', './rendered/agents/reviewer.md'],
@@ -95,7 +95,7 @@ describe('readPluginManifest', () => {
     };
     const file = makeTmpFile(JSON.stringify(valid));
     const result = readPluginManifest(file);
-    expect(result.name).toBe('exarchos');
+    expect(result.name).toBe('remit');
     expect(result.agents).toEqual(['./rendered/agents/implementer.md', './rendered/agents/reviewer.md']);
     expect(result.version).toBe('0.0.0');
   });
@@ -137,7 +137,7 @@ describe('writePluginManifest', () => {
   const createdDirs: string[] = [];
 
   function makeTmpDir(): string {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-plugin-manifest-'));
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-plugin-manifest-'));
     createdDirs.push(dir);
     return dir;
   }
@@ -153,7 +153,7 @@ describe('writePluginManifest', () => {
   });
 
   const validManifest: PluginManifest = {
-    name: 'exarchos',
+    name: 'remit',
     description: 'Test description',
     version: '0.0.0',
     author: { name: 'Test Author' },
@@ -176,7 +176,7 @@ describe('writePluginManifest', () => {
     const dir = makeTmpDir();
     const target = path.join(dir, 'plugin.json');
     const invalid = {
-      name: 'exarchos',
+      name: 'remit',
       agents: ['not-a-valid-path'],
     } as unknown as PluginManifest;
     expect(() => writePluginManifest(target, invalid)).toThrow();

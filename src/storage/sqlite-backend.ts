@@ -401,12 +401,12 @@ export class SqliteBackend implements StorageBackend {
           BEFORE INSERT ON events
           WHEN NEW.writer_epoch IS NOT 7
           BEGIN
-            SELECT RAISE(ABORT, 'The event store requires an Exarchos v3 writer. Upgrade the older client.');
+            SELECT RAISE(ABORT, 'The event store requires an Remit v3 writer. Upgrade the older client.');
           END;
         CREATE TRIGGER preserve_event_history
           BEFORE DELETE ON events
           BEGIN
-            SELECT RAISE(ABORT, 'Exarchos v3 preserves event history. Close older clients.');
+            SELECT RAISE(ABORT, 'Remit v3 preserves event history. Close older clients.');
           END;
       `);
       this.db.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (7, ?)')

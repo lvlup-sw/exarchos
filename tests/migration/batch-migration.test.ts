@@ -8,8 +8,8 @@
  * The three tests assert:
  * 1. The render at the class path is byte-identical to the baseline in
  *    `__fixtures__/batch-baselines/<name>.md`.
- * 2. The runtime-neutral variant holds no Claude-native text: `mcp__plugin_exarchos_exarchos__`,
- *    `/exarchos:` or `Skill({`.
+ * 2. The runtime-neutral variant holds no Claude-native text: `mcp__plugin_remit_remit__`,
+ *    `/remit:` or `Skill({`.
  * 3. No rendered `SKILL.md` holds an unresolved `{{...}}` token.
  */
 
@@ -191,12 +191,12 @@ describe('task 016 — batch migration of simple skills', () => {
       expect(
         rendered,
         `${skill}: neutral variant contains Claude plugin MCP prefix`,
-      ).not.toContain('mcp__plugin_exarchos_exarchos__');
+      ).not.toContain('mcp__plugin_remit_remit__');
 
       expect(
         rendered,
-        `${skill}: neutral variant contains /exarchos: slash command`,
-      ).not.toContain('/exarchos:');
+        `${skill}: neutral variant contains /remit: slash command`,
+      ).not.toContain('/remit:');
 
       expect(
         rendered,

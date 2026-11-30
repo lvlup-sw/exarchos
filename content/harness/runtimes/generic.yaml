@@ -14,8 +14,8 @@
 #     carried by the AGENTS.md orientation block only (no executable hook).
 #   - `hasSkillChaining: false` → chain tokens are replaced with a plain
 #     "invoke the next skill" directive.
-#   - `mcpPrefix: "mcp__exarchos__"` → canonical stdio-MCP tool prefix used
-#     when exarchos is installed as a bare MCP server (no plugin wrapping).
+#   - `mcpPrefix: "mcp__remit__"` → canonical stdio-MCP tool prefix used
+#     when remit is installed as a bare MCP server (no plugin wrapping).
 name: generic
 # preferredFacade: cli — unknown runtimes have no guaranteed MCP client, so
 # CLI is the safest lowest-common-denominator invocation surface.
@@ -31,17 +31,17 @@ capabilities:
     sessionStartEvent: null
     sessionEndEvent: null
   hasSkillChaining: false
-  mcpPrefix: "mcp__exarchos__"
+  mcpPrefix: "mcp__remit__"
 skillsInstallPath: "~/.agents/skills"
 detection:
   binaries: []
   envVars: []
 placeholders:
-  MCP_PREFIX: "mcp__exarchos__"
+  MCP_PREFIX: "mcp__remit__"
   COMMAND_PREFIX: ""
-  # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
+  # `REMIT_CLI` is the command of the remit binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "remit"
+  REMIT_CLI: "remit"
   TASK_TOOL: "the agent's native subagent tool, or sequential execution when unavailable"
   CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
   SPAWN_AGENT_CALL: "Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available."

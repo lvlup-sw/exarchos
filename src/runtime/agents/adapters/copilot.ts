@@ -4,8 +4,8 @@
  * YAML frontmatter. The Copilot loader reads only the `.agent.md` extension.
  * The file is at project scope, because the repo versions agent definitions.
  *
- * Copilot declares the allowed tools as an array of names. `mcp:exarchos` maps to
- * `mcp__exarchos`. `mcp:exarchos:readonly` maps to `mcp__exarchos-readonly`, the
+ * Copilot declares the allowed tools as an array of names. `mcp:remit` maps to
+ * `mcp__remit`. `mcp:remit:readonly` maps to `mcp__remit-readonly`, the
  * server whose sessions hold no write grant. The readonly gate in dispatch limits it per action.
  * Format reference:
  * https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/create-custom-agents-for-cli
@@ -38,8 +38,8 @@ const CAPABILITY_TO_TOOL: Record<Capability, string | null> = {
   'fs:write': 'write',
   'shell:exec': 'shell',
   'subagent:spawn': 'task',
-  'mcp:exarchos': null,
-  'mcp:exarchos:readonly': null,
+  'mcp:remit': null,
+  'mcp:remit:readonly': null,
   'isolation:worktree': null,
   'subagent:start-signal': null,
   'subagent:completion-signal': null,

@@ -4,17 +4,17 @@ import type { RunbookStep, RunbookDefinition, ResolvedRunbookStep } from '../../
 describe('Runbook types', () => {
   it('RunbookStep_ValidStep_Compiles', () => {
     const step: RunbookStep = {
-      tool: 'exarchos_orchestrate',
+      tool: 'remit_orchestrate',
       action: 'check_tdd_compliance',
       onFail: 'stop',
     };
-    expect(step.tool).toBe('exarchos_orchestrate');
+    expect(step.tool).toBe('remit_orchestrate');
     expect(step.onFail).toBe('stop');
   });
 
   it('RunbookStep_WithOptionalFields_Compiles', () => {
     const step: RunbookStep = {
-      tool: 'exarchos_event',
+      tool: 'remit_event',
       action: 'append',
       onFail: 'continue',
       params: { type: 'team.spawned' },
@@ -30,7 +30,7 @@ describe('Runbook types', () => {
       phase: 'delegate',
       description: 'A test runbook',
       steps: [
-        { tool: 'exarchos_orchestrate', action: 'task_complete', onFail: 'stop' },
+        { tool: 'remit_orchestrate', action: 'task_complete', onFail: 'stop' },
       ],
       templateVars: ['taskId'],
       autoEmits: ['task.completed'],
@@ -42,7 +42,7 @@ describe('Runbook types', () => {
   it('ResolvedRunbookStep_HasSeqAndSchema', () => {
     const resolved: ResolvedRunbookStep = {
       seq: 1,
-      tool: 'exarchos_orchestrate',
+      tool: 'remit_orchestrate',
       action: 'check_tdd_compliance',
       onFail: 'stop',
       schema: { type: 'object', properties: {} },
@@ -74,7 +74,7 @@ describe('Runbook types', () => {
 
   it('RunbookStep_WithoutDecide_StillValid', () => {
     const step: RunbookStep = {
-      tool: 'exarchos_orchestrate',
+      tool: 'remit_orchestrate',
       action: 'check_tdd_compliance',
       onFail: 'stop' as const,
     };

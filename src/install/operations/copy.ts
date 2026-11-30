@@ -1,5 +1,5 @@
 /**
- * Hash and copy operations for the Exarchos installer.
+ * Hash and copy operations for the Remit installer.
  * SHA-256 hashes of files and directory trees support drift detection: a
  * comparison of installed file hashes with the manifest finds manual changes.
  */

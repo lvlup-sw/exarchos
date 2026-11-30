@@ -39,7 +39,7 @@ export const onboardingActions: readonly BuiltinToolAction[] = [
       }),
       phases: ALL_PHASES,
       roles: ROLE_ANY,
-      outputSchema: vacuityWaiver('exarchos_orchestrate.onboard'),
+      outputSchema: vacuityWaiver('remit_orchestrate.onboard'),
       annotations: LOCAL_MUTATION,
     },
     {
@@ -52,12 +52,12 @@ export const onboardingActions: readonly BuiltinToolAction[] = [
       touches: {
         frame: 'single-machine',
         /**
-         * Onboard has no featureId, so its two events land on the reserved `exarchos-onboard` stream.
+         * Onboard has no featureId, so its two events land on the reserved `remit-onboard` stream.
          * Post-dispatch observation finds the ensured appends through this stream.
          */
         resources: declared(
-          { kind: 'stream', selector: 'exarchos-onboard' },
-          { kind: 'path', selector: '.exarchos' },
+          { kind: 'stream', selector: 'remit-onboard' },
+          { kind: 'path', selector: '.remit' },
         ),
       },
       executionAuthority: { kind: 'local' },

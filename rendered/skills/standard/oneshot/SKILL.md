@@ -4,7 +4,7 @@ description: "Lightweight workflow for straightforward changes: a short typed pl
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: plan
 ---
@@ -61,7 +61,7 @@ Prepare refuses `on-request`, because no settlement can record a later request. 
 Write a short design record at `docs/specs/YYYY-MM-DD-<feature>.md`, in the format of `@skills/plan/references/spec-template.md`, at `thin` depth:
 
 - One `DR-N` requirement with its acceptance criteria.
-- One task in the `exarchos-plan-v1` block, in the format of `@skills/plan/references/task-template.md`. Give it the files to change, the test files, the risk tier and the acceptance criteria.
+- One task in the `remit-plan-v1` block, in the format of `@skills/plan/references/task-template.md`. Give it the files to change, the test files, the risk tier and the acceptance criteria.
 - The workflow block with the synthesis policy:
 
 ```json

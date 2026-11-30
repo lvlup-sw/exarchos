@@ -18,9 +18,9 @@ import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../..');
-const INVARIANTS_DOC = path.join(REPO_ROOT, '.exarchos/invariants.md');
+const INVARIANTS_DOC = path.join(REPO_ROOT, '.remit/invariants.md');
 
-/** Registers the catalog as a dev source, so the tests do not depend on the `.exarchos.yml` of the repo. */
+/** Registers the catalog as a dev source, so the tests do not depend on the `.remit.yml` of the repo. */
 const ENABLED_CONFIG = {
   invariants: { catalogs: [{ path: INVARIANTS_DOC, tier: 'dev' as const }] },
 };
@@ -150,7 +150,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_BogusInvToken_IsFlagged', async () => {
     const loader = fixtureLoader([
       {
-        name: 'exarchos_orchestrate',
+        name: 'remit_orchestrate',
         actions: [
           {
             name: 'do_thing',
@@ -166,13 +166,13 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
     expect(findings.length).toBe(1);
     expect(findings[0]!.token).toBe('INV-99');
     expect(findings[0]!.kind).toBe('unknown-invariant');
-    expect(findings[0]!.file).toBe('registry.ts#exarchos_orchestrate.do_thing');
+    expect(findings[0]!.file).toBe('registry.ts#remit_orchestrate.do_thing');
   });
 
   it('scanRegistryActions_ValidInvToken_IsNotFlagged', async () => {
     const loader = fixtureLoader([
       {
-        name: 'exarchos_workflow',
+        name: 'remit_workflow',
         actions: [
           {
             name: 'get',
@@ -196,7 +196,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_ScansActionNameToo_NotJustDescription', async () => {
     const loader = fixtureLoader([
       {
-        name: 'exarchos_view',
+        name: 'remit_view',
         actions: [
           { name: 'action-citing-INV-99-in-its-name', description: 'harmless prose' },
         ],
@@ -213,19 +213,19 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_MultipleCompositeTools_AreAllEnumerated', async () => {
     const loader = fixtureLoader([
       {
-        name: 'exarchos_workflow',
+        name: 'remit_workflow',
         actions: [{ name: 'a', description: 'cites INV-101' }],
       },
       {
-        name: 'exarchos_event',
+        name: 'remit_event',
         actions: [{ name: 'b', description: 'cites INV-102' }],
       },
       {
-        name: 'exarchos_orchestrate',
+        name: 'remit_orchestrate',
         actions: [{ name: 'c', description: 'cites INV-103' }],
       },
       {
-        name: 'exarchos_view',
+        name: 'remit_view',
         actions: [{ name: 'd', description: 'cites INV-104' }],
       },
     ]);
@@ -273,7 +273,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
 
   it('scanRegistryActions_MalformedToolMissingActions_FailsClosed', async () => {
     const malformedLoader = (() =>
-      [{ name: 'exarchos_workflow' }] as unknown) as RegistryLoader;
+      [{ name: 'remit_workflow' }] as unknown) as RegistryLoader;
     await expect(
       scanRegistryActions(malformedLoader, {
         invariantsDoc: INVARIANTS_DOC,
@@ -285,7 +285,7 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
   it('scanRegistryActions_MalformedActionMissingDescription_FailsClosed', async () => {
     const malformedLoader = (() =>
       [
-        { name: 'exarchos_workflow', actions: [{ name: 'only_a_name' }] },
+        { name: 'remit_workflow', actions: [{ name: 'only_a_name' }] },
       ] as unknown) as RegistryLoader;
     await expect(
       scanRegistryActions(malformedLoader, {

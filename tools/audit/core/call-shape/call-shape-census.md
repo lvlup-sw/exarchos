@@ -4,9 +4,9 @@
 
 > Source-derived: this counts the calls the canonical skills PRESCRIBE for each workflow, not the calls agents were observed to make. It is a hypothesis baseline, not production evidence. The observed half, replayed from real transcripts, is not part of this file.
 
-One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Exarchos calls, counted apart from the work calls. Harness calls are not Exarchos calls and are in no Exarchos total. Conditional reads count the Exarchos calls prescribed only under a condition, such as a recovery read.
+One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Remit calls, counted apart from the work calls. Harness calls are not Remit calls and are in no Remit total. Conditional reads count the Remit calls prescribed only under a condition, such as a recovery read.
 
-| Workflow | Ends at | Exarchos, normal | N=1 | Exception paths, Exarchos (N=1) | Describe | Conditional reads | Harness |
+| Workflow | Ends at | Remit, normal | N=1 | Exception paths, Remit (N=1) | Describe | Conditional reads | Harness |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | feature | the settle that judges the synthesis boundary walks the workflow to completed | 2 | 2 | phase-not-moved: 3 (3)<br>corrective-capsule: 3 (3)<br>critic-needs-fixes: 3 (3)<br>settlement-rejected: 3 (3)<br>deviation-pending: 3 (3)<br>critic-blocked-retry: 3 (3)<br>critic-blocked-reprepare: 3 (3)<br>recompile-required: 4 (4)<br>material-revision: 5 (5)<br>context-compaction: 2 (2) | 0 | 2 | 3 + 3*tasks |
 | debug | the settle of the fix walks the stage path of the track to completed | 2 | 2 | corrective-capsule: 3 (3) | 0 | 3 | hotfix: 2<br>thorough: 3 |
@@ -22,69 +22,69 @@ Ends at: the settle that judges the synthesis boundary walks the workflow to com
 
 1. `native:CHAIN` (native) `content/design/skills/ideate/SKILL.md:38`
 2. `native:SPAWN_AGENT_CALL` (native, via mention) `content/design/skills/plan/SKILL.md:24`
-3. `exarchos_orchestrate.prepare` (work) `content/delivery/skills/delegate/SKILL.md:81`
+3. `remit_orchestrate.prepare` (work) `content/delivery/skills/delegate/SKILL.md:81`
 4. `native:SPAWN_AGENT_CALL` (native, perTask) `content/delivery/skills/delegate/SKILL.md:197`
 5. `native:SUBAGENT_RESULT_API` (native, perTask) `content/delivery/skills/delegate/SKILL.md:225`
 6. `native:Bash` (native, perTask) `content/delivery/skills/delegate/SKILL.md:236`
 7. `native:CHAIN` (native) `content/delivery/skills/delegate/SKILL.md:250`
-8. `exarchos_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:308`
+8. `remit_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:308`
 
-Exarchos calls outside the completed workflow budget:
-- `exarchos_view.inspect` at `content/synthesis/skills/synthesize/SKILL.md:43` — a read of the completed workflow when the coordinator does not hold the last settle receipt
-- `exarchos_orchestrate.prepare` at `content/synthesis/skills/synthesize/SKILL.md:48` — a new workflow for work after the boundary tip
-- `exarchos_orchestrate.prepare` at `content/synthesis/skills/synthesize/SKILL.md:124` — a new workflow for an edit after the boundary tip
+Remit calls outside the completed workflow budget:
+- `remit_view.inspect` at `content/synthesis/skills/synthesize/SKILL.md:43` — a read of the completed workflow when the coordinator does not hold the last settle receipt
+- `remit_orchestrate.prepare` at `content/synthesis/skills/synthesize/SKILL.md:48` — a new workflow for work after the boundary tip
+- `remit_orchestrate.prepare` at `content/synthesis/skills/synthesize/SKILL.md:124` — a new workflow for an edit after the boundary tip
 
 Exception `phase-not-moved`: the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled (`content/delivery/skills/delegate/SKILL.md:337`)
 
-- Runs the whole normal path, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 3 + 3*tasks.
+- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 3 + 3*tasks.
 
 Exception `corrective-capsule`: a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule (`content/delivery/skills/delegate/SKILL.md:349`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 6 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 6 + 3*tasks.
 
 Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:419`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `exarchos_orchestrate.settle`.
-- Through the first correction round: Exarchos 3, describe 0, harness 6 + 3*tasks.
-- Each additional round adds Exarchos 1, describe 0, harness 3.
+- Runs the normal path through `remit_orchestrate.settle`, adds `native:SPAWN_AGENT_CALL`, `native:Bash`, `native:CHAIN`, `remit_orchestrate.settle`.
+- Through the first correction round: Remit 3, describe 0, harness 6 + 3*tasks.
+- Each additional round adds Remit 1, describe 0, harness 3.
 - At most 5 correction rounds (`content/review/skills/review/SKILL.md:140`).
 
 Exception `settlement-rejected`: settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:362`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 3 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 3 + 3*tasks.
 
 Exception `deviation-pending`: a worker proposed a deviation, so the batch is held for a decision and settled again with it (`content/delivery/skills/delegate/SKILL.md:370`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 3 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 3 + 3*tasks.
 
 Exception `critic-blocked-retry`: a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch (`content/delivery/skills/delegate/SKILL.md:346`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `native:CHAIN`, `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 4 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `native:CHAIN`, `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 4 + 3*tasks.
 
 Exception `critic-blocked-reprepare`: a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again (`content/delivery/skills/delegate/SKILL.md:346`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.prepare`.
-- Exarchos 3, describe 0, harness 3 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.prepare`.
+- Remit 3, describe 0, harness 3 + 3*tasks.
 
 Exception `recompile-required`: the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns (`content/delivery/skills/delegate/SKILL.md:385`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.prepare`, `exarchos_orchestrate.settle`.
-- Exarchos 4, describe 0, harness 3 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.prepare`, `remit_orchestrate.settle`.
+- Remit 4, describe 0, harness 3 + 3*tasks.
 
 Exception `material-revision`: a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled (`content/delivery/skills/delegate/SKILL.md:383`)
 
-- Runs the normal path through `exarchos_orchestrate.settle`, adds `exarchos_orchestrate.settle`, `exarchos_orchestrate.prepare`, `exarchos_orchestrate.settle`.
-- Exarchos 5, describe 0, harness 3 + 3*tasks.
+- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.settle`, `remit_orchestrate.prepare`, `remit_orchestrate.settle`.
+- Remit 5, describe 0, harness 3 + 3*tasks.
 
 Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:435`)
 
-- Runs the whole normal path, adds `exarchos_view.inspect`.
-- Exarchos 2, describe 1, harness 3 + 3*tasks.
+- Runs the whole normal path, adds `remit_view.inspect`.
+- Remit 2, describe 1, harness 3 + 3*tasks.
 
 ## debug
 
@@ -92,15 +92,15 @@ Skills: `content/remediation/skills/debug/SKILL.md`, `content/review/skills/revi
 
 Ends at: the settle of the fix walks the stage path of the track to completed (`content/remediation/skills/debug/SKILL.md:168`)
 
-1. `exarchos_orchestrate.prepare` (work) `content/remediation/skills/debug/SKILL.md:120`
+1. `remit_orchestrate.prepare` (work) `content/remediation/skills/debug/SKILL.md:120`
 2. `native:Bash` (native) `content/remediation/skills/debug/SKILL.md:129`
 3. `native:Bash` (native) `content/remediation/skills/debug/SKILL.md:142`
-4. `exarchos_orchestrate.settle` (work) `content/remediation/skills/debug/SKILL.md:165`
+4. `remit_orchestrate.settle` (work) `content/remediation/skills/debug/SKILL.md:165`
 
 Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/remediation/skills/debug/SKILL.md:168`)
 
-- Runs the whole normal path, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 2.
+- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 2.
 
 ## refactor
 
@@ -109,13 +109,13 @@ Skills: `content/remediation/skills/refactor/SKILL.md`, `content/delivery/skills
 Ends at: the settle of the task and documentation claims walks the polish stage path to completed (`content/remediation/skills/refactor/SKILL.md:156`)
 
 1. `native:Bash` (native) `content/remediation/skills/refactor/SKILL.md:128`
-2. `exarchos_orchestrate.prepare` (work) `content/remediation/skills/refactor/SKILL.md:109`
-3. `exarchos_orchestrate.settle` (work) `content/remediation/skills/refactor/SKILL.md:139`
+2. `remit_orchestrate.prepare` (work) `content/remediation/skills/refactor/SKILL.md:109`
+3. `remit_orchestrate.settle` (work) `content/remediation/skills/refactor/SKILL.md:139`
 
 Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/remediation/skills/refactor/SKILL.md:142`)
 
-- Runs the whole normal path, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 1.
+- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 1.
 
 ## oneshot
 
@@ -123,15 +123,15 @@ Skills: `content/delivery/skills/oneshot/SKILL.md`
 
 Ends at: the settle of the one task walks the workflow to completed (`content/delivery/skills/oneshot/SKILL.md:141`)
 
-1. `exarchos_orchestrate.prepare` (work) `content/delivery/skills/oneshot/SKILL.md:99`
+1. `remit_orchestrate.prepare` (work) `content/delivery/skills/oneshot/SKILL.md:99`
 2. `native:Bash` (native) `content/delivery/skills/oneshot/SKILL.md:108`
 3. `native:Bash` (native) `content/delivery/skills/oneshot/SKILL.md:120`
-4. `exarchos_orchestrate.settle` (work) `content/delivery/skills/oneshot/SKILL.md:136`
+4. `remit_orchestrate.settle` (work) `content/delivery/skills/oneshot/SKILL.md:136`
 
 Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/delivery/skills/oneshot/SKILL.md:142`)
 
-- Runs the whole normal path, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 2.
+- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 2.
 
 ## discovery
 
@@ -139,13 +139,13 @@ Skills: `content/design/skills/discover/SKILL.md`
 
 Ends at: the settle of the two document claims walks the workflow to completed (`content/design/skills/discover/SKILL.md:105`)
 
-1. `exarchos_orchestrate.prepare` (work) `content/design/skills/discover/SKILL.md:63`
-2. `exarchos_orchestrate.settle` (work) `content/design/skills/discover/SKILL.md:102`
+1. `remit_orchestrate.prepare` (work) `content/design/skills/discover/SKILL.md:63`
+2. `remit_orchestrate.settle` (work) `content/design/skills/discover/SKILL.md:102`
 
 Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/design/skills/discover/SKILL.md:105`)
 
-- Runs the whole normal path, adds `exarchos_orchestrate.settle`.
-- Exarchos 3, describe 0, harness 0.
+- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Remit 3, describe 0, harness 0.
 
 ## Findings
 
@@ -153,7 +153,7 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 ## Scope
 
-- Exarchos calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.
+- Remit calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.
 - The references/ files a SKILL.md names are not read. A call whose only recipe lives there is not counted, so every path here is a lower bound on what the full skill tree prescribes.
 - Not read, named by `content/design/skills/ideate/SKILL.md`: `references/constraint-anchoring.md`, `references/design-template.md`, `references/spec-template.md`, `references/worked-example.md`.
 - Not read, named by `content/design/skills/plan/SKILL.md`: `references/rationalization-refutation.md`, `references/spec-template.md`, `references/spec-tracing-guide.md`, `references/task-template.md`, `references/testing-strategy-guide.md`, `references/worked-example.md`.

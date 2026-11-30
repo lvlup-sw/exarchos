@@ -14,11 +14,11 @@ import {
  */
 const BASE_RAW: RawInstallInputs = {
   binaryVersion: '2.12.0',
-  binaryEntries: [{ path: 'bin/exarchos', content: 'BINARY-BYTES' }],
-  pluginManifest: '{"name":"exarchos","version":"2.12.0"}',
+  binaryEntries: [{ path: 'bin/remit', content: 'BINARY-BYTES' }],
+  pluginManifest: '{"name":"remit","version":"2.12.0"}',
   skillEntries: [{ path: 'skills/claude/a/SKILL.md', content: 'skill a\n' }],
   schemaVersion: 6,
-  cacheLocation: '/home/u/.exarchos/cache',
+  cacheLocation: '/home/u/.remit/cache',
   cacheEntries: [{ path: 'index.json', content: '{}' }],
 };
 
@@ -37,7 +37,7 @@ const SEEDS: Record<Exclude<FreshnessDimension, 'schema'>, Partial<RawInstallInp
   schema: Partial<RawInstallInputs>;
 } = {
   binary: { binaryVersion: '2.13.0' },
-  plugin: { pluginManifest: '{"name":"exarchos","version":"2.11.0"}' },
+  plugin: { pluginManifest: '{"name":"remit","version":"2.11.0"}' },
   skill: { skillEntries: [{ path: 'skills/claude/a/SKILL.md', content: 'STALE skill a\n' }] },
   schema: { schemaVersion: 7 },
   cache: { cacheEntries: [{ path: 'index.json', content: '{"stale":true}' }] },

@@ -1,5 +1,5 @@
 /**
- * Consumer on-ramp writers. They write the runtime-neutral Exarchos orientation block into the
+ * Consumer on-ramp writers. They write the runtime-neutral Remit orientation block into the
  * `AGENTS.md` of a consumer, and a `CLAUDE.md` shim whose managed block holds one `@AGENTS.md`
  * import line. Claude Code follows that import to the same block.
  *
@@ -41,13 +41,13 @@ export const CODEX_WARN_BYTES = Math.floor(CODEX_FILE_CAP_BYTES * 0.9);
 export const MAX_BLOCK_BYTES = 4 * 1024;
 
 /** Provenance descriptor recorded in the `AGENTS.md` managed block. */
-export const AGENTS_MD_PROVENANCE = 'exarchos on-ramp | source binding/standard/block.md';
+export const AGENTS_MD_PROVENANCE = 'remit on-ramp | source binding/standard/block.md';
 
 /** Provenance descriptor recorded in the `CLAUDE.md` shim block. */
-export const CLAUDE_MD_PROVENANCE = 'exarchos on-ramp shim | imports AGENTS.md';
+export const CLAUDE_MD_PROVENANCE = 'remit on-ramp shim | imports AGENTS.md';
 
 /** Leading provenance comment insertManagedBlock renders inside a block. */
-const PROVENANCE_PREFIX = '<!-- exarchos-managed:';
+const PROVENANCE_PREFIX = '<!-- remit-managed:';
 
 /**
  * Extracts the trimmed body between {@link BINDING_MARKER_START} and {@link BINDING_MARKER_END},
@@ -95,7 +95,7 @@ export function sizeGuardWarnings(params: {
   const warnings: string[] = [];
   if (params.blockBytes > MAX_BLOCK_BYTES) {
     warnings.push(
-      `Exarchos on-ramp block is ${params.blockBytes} bytes, over the ${MAX_BLOCK_BYTES}-byte (4 KiB) budget for ${params.filePath}.`,
+      `Remit on-ramp block is ${params.blockBytes} bytes, over the ${MAX_BLOCK_BYTES}-byte (4 KiB) budget for ${params.filePath}.`,
     );
   }
   if (params.fileBytes >= CODEX_WARN_BYTES) {
@@ -106,7 +106,7 @@ export function sizeGuardWarnings(params: {
   return warnings;
 }
 
-declare const EXARCHOS_EMBEDDED_BINDING: string;
+declare const REMIT_EMBEDDED_BINDING: string;
 
 /** Injected reads for the canonical block loader (defaults to real `fs`). */
 export interface CanonicalBlockDeps {
@@ -143,8 +143,8 @@ export function resolveCanonicalBlockPath(existsSync: (p: string) => boolean = f
  */
 export function loadCanonicalBlockBody(deps: CanonicalBlockDeps = {}): string | null {
   if (deps.blockPath === undefined && deps.readFileSync === undefined && deps.existsSync === undefined
-    && typeof EXARCHOS_EMBEDDED_BINDING === 'string') {
-    return stripBindingFences(EXARCHOS_EMBEDDED_BINDING);
+    && typeof REMIT_EMBEDDED_BINDING === 'string') {
+    return stripBindingFences(REMIT_EMBEDDED_BINDING);
   }
 
   const readFileSync = deps.readFileSync ?? ((p: string) => fs.readFileSync(p, 'utf8'));
@@ -276,7 +276,7 @@ export function deployOnrampBlocks(
       wrote: false,
       failed: true,
       warnings: [
-        `Exarchos on-ramp skipped: canonical ${AGENTS_MD_FILENAME} block source (binding/standard/block.md) not found.`,
+        `Remit on-ramp skipped: canonical ${AGENTS_MD_FILENAME} block source (binding/standard/block.md) not found.`,
       ],
     };
   }

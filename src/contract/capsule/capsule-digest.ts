@@ -11,7 +11,7 @@
 import { createHash } from 'node:crypto';
 
 import { canonicalJson } from '../request-context.js';
-import type { ExarchosCapsuleV1 } from './exarchos-capsule.js';
+import type { RemitCapsuleV1 } from './remit-capsule.js';
 
 /** The bare 64-hex sha256 of a document's canonical JSON. */
 export function contentDigest(document: unknown): string {
@@ -19,6 +19,6 @@ export function contentDigest(document: unknown): string {
 }
 
 /** The content address of one compiled capsule. */
-export function capsuleDigest(capsule: ExarchosCapsuleV1): string {
+export function capsuleDigest(capsule: RemitCapsuleV1): string {
   return contentDigest(capsule);
 }

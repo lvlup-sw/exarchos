@@ -15,7 +15,7 @@ import { SUBJECT_SRC_ROOT, fromRepoRoot } from './subject-root.js';
  * `docs/` trees, as `scanRepoDefaults` in the vocabulary lint does.
  */
 const SCAN_ROOTS = [SUBJECT_SRC_ROOT, fromRepoRoot('content'), fromRepoRoot('commands')];
-const CONFIG_FILE = fromRepoRoot('.exarchos.yml');
+const CONFIG_FILE = fromRepoRoot('.remit.yml');
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', 'build', 'coverage']);
 
@@ -72,7 +72,7 @@ const PLUGINS_AXIOM_YAML_BLOCK = /plugins\s*:[\s\S]*?\baxiom\s*:/;
 
 /**
  * Returns one entry for each functional axiom reference in the scan roots and in
- * `.exarchos.yml`. It skips this guard file, which names the patterns that it forbids.
+ * `.remit.yml`. It skips this guard file, which names the patterns that it forbids.
  */
 function findFunctionalAxiomRefs(): string[] {
   const hits: string[] = [];
@@ -105,8 +105,8 @@ describe('axiom retirement (#1477)', () => {
     ).toEqual([]);
   });
 
-  it('ExarchosYml_NoPluginsAxiomBlock_Removed', () => {
-    expect(fs.existsSync(CONFIG_FILE), '.exarchos.yml must exist').toBe(true);
+  it('RemitYml_NoPluginsAxiomBlock_Removed', () => {
+    expect(fs.existsSync(CONFIG_FILE), '.remit.yml must exist').toBe(true);
     const yml = fs.readFileSync(CONFIG_FILE, 'utf8');
     expect(/plugins\s*:[\s\S]*?\baxiom\s*:/.test(yml)).toBe(false);
   });

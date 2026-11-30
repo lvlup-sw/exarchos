@@ -26,7 +26,7 @@ import type { WriterDeps } from '../init/probes.js';
 import { buildWriterDeps } from '../init/probes.js';
 import { getAllWriters } from '../init/index.js';
 import type { RuntimeConfigWriter } from '../init/writers/writer.js';
-import type { SeedResult } from '../init/seed-exarchos-config.js';
+import type { SeedResult } from '../init/seed-remit-config.js';
 import type { PlanStep } from '../../dispatch/core/onboarding/types.js';
 
 import { runtimeNodeVersion } from './checks/runtime-node-version.js';
@@ -174,7 +174,7 @@ export interface DoctorFixDeps {
   readonly writerDeps: WriterDeps;
   /** Init writers GENERATE routes through (the production set by default). */
   readonly writers: ReadonlyArray<RuntimeConfigWriter>;
-  /** Config seeder (defaults to the real `seedExarchosConfig` via `apply`). */
+  /** Config seeder (defaults to the real `seedRemitConfig` via `apply`). */
   readonly seed?: (repoRoot: string, force: boolean) => SeedResult;
   /** CLI-only install hook. If not set, the reconciler uses a no-op. */
   readonly installStep?: (step: PlanStep, ctx: ApplyCtx) => Promise<void>;

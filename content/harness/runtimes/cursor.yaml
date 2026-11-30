@@ -18,7 +18,7 @@
 # `supportedCapabilities` mirrors `cursorAdapter.supportLevels` in
 # `src/runtime/agents/adapters/cursor.ts` (a capability-support
 # signal for the prose renderer, not a space or write guarantee):
-#   - 5 native: `fs:read`, `fs:write`, `shell:exec`, `subagent:spawn`, `mcp:exarchos`
+#   - 5 native: `fs:read`, `fs:write`, `shell:exec`, `subagent:spawn`, `mcp:remit`
 #   - 2 advisory: `isolation:worktree` (harness-managed lifecycle — see the
 #     inline note by that key below), `session:resume` (Cursor has session
 #     continuity but no first-class resume primitive Remit can bind to)
@@ -39,14 +39,14 @@ capabilities:
     sessionStartEvent: sessionStart
     sessionEndEvent: sessionEnd
   hasSkillChaining: false
-  mcpPrefix: "mcp__exarchos__"
+  mcpPrefix: "mcp__remit__"
 supportedCapabilities:
   fs:read: native
   fs:write: native
   shell:exec: native
   subagent:spawn: native
-  mcp:exarchos: native
-  mcp:exarchos:readonly: native
+  mcp:remit: native
+  mcp:remit:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
   # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
@@ -60,11 +60,11 @@ detection:
     - cursor
   envVars: []
 placeholders:
-  MCP_PREFIX: "mcp__exarchos__"
+  MCP_PREFIX: "mcp__remit__"
   COMMAND_PREFIX: ""
-  # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
+  # `REMIT_CLI` is the command of the remit binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "remit"
+  REMIT_CLI: "remit"
   TASK_TOOL: "Task"
   CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
   # `{{agent}}` is filled in by the dispatcher with the spec id

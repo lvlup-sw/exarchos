@@ -61,7 +61,7 @@ function renderAliasBody(command: string, skills: readonly string[]): string {
   return (
     `# /${command}\n` +
     `\n` +
-    `Canonical alias for the Exarchos \`/${command}\` workflow command.\n` +
+    `Canonical alias for the Remit \`/${command}\` workflow command.\n` +
     `\n` +
     `Invoke ${skillList} to handle: $ARGUMENTS\n`
   );

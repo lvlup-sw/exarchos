@@ -53,7 +53,7 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/workflow/capabilities/shared-mutating-gate.test.ts',
   'tests/unit/lifecycle/install-skills-bridge.test.ts',
   'tests/unit/coerce.test.ts',
-  'tests/unit/config/exarchos-config-schema.test.ts',
+  'tests/unit/config/remit-config-schema.test.ts',
   'tests/unit/config/resolve.test.ts',
   'tests/unit/contract/authority-collector.test.ts',
   'tests/unit/contract/authority-pin.test.ts',

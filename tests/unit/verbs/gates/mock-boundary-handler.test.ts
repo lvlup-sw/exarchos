@@ -57,7 +57,7 @@ describe('check_mock_boundary registration + dispatch + steer', () => {
    * advisory in dimension `D1`. The test does not call `buildRegistrationSchema`.
    */
   it('CheckMockBoundary_Registration_DoesNotThrow', () => {
-    const action = findInternalStep('exarchos_orchestrate', 'check_mock_boundary');
+    const action = findInternalStep('remit_orchestrate', 'check_mock_boundary');
     expect(action).toBeDefined();
     expect(action!.outputSchema).toBeDefined();
     expect(action!.gate?.blocking).toBe(false);

@@ -1,7 +1,7 @@
 // Tests for the `inspect` lifecycle verb. The handler tests use a real
 // `EventStore`, and the last test reads only the tool registry. An unknown
 // featureId gives a success result with `workflowExists: false` and appends no
-// event. `inspect` is an action of `exarchos_view`, not a visible tool.
+// event. `inspect` is an action of `remit_view`, not a visible tool.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as path from 'node:path';
@@ -199,27 +199,27 @@ describe('inspect (DR-4 single-workflow projection)', () => {
   });
 
   /**
-   * `inspect` is an action of `exarchos_view`, so the visible tool surface stays at four tools.
+   * `inspect` is an action of `remit_view`, so the visible tool surface stays at four tools.
    * The slim description of each visible tool equals its `slimDescription`. Only the view tool lists `inspect`, with `export`, because the workflow views are retired.
    */
   it('Inspect_SchemaDescribe_AllFourCompositeTools_ByteUnchanged', () => {
     const visible = TOOL_REGISTRY.filter((t) => !t.hidden);
     expect(visible.map((t) => t.name).sort()).toEqual([
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
+      'remit_workflow',
     ]);
     expect(TOOL_REGISTRY).toHaveLength(4);
 
-    const view = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view')!;
+    const view = TOOL_REGISTRY.find((t) => t.name === 'remit_view')!;
     expect(view.actions.map((a) => a.name)).toContain('inspect');
     expect(TOOL_REGISTRY.map((t) => t.name)).not.toContain('inspect');
 
     for (const t of visible) {
       const slim = buildToolDescription(t, true);
       expect(slim).toBe(t.slimDescription);
-      if (t.name === 'exarchos_view') expect(advertisedActions(slim)).toEqual(['inspect', 'export']);
+      if (t.name === 'remit_view') expect(advertisedActions(slim)).toEqual(['inspect', 'export']);
       else expect(advertisedActions(slim)).not.toContain('inspect');
     }
   });

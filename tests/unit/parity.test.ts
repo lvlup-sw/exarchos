@@ -110,7 +110,7 @@ describe('CLI/MCP parity — inspect (C9, #1109)', () => {
 
     const mcpResult: ToolResult = await harnessCallMcp(
       mcpArm.ctx,
-      'exarchos_view',
+      'remit_view',
       { action: 'inspect', featureId },
     );
 

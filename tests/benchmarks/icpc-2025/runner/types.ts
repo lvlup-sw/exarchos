@@ -12,7 +12,7 @@ export const VerdictSchema = z.enum([
 
 export const SampleVerdictSchema = z.enum(['pass', 'fail', 'tle', 'rte']);
 
-export const ArmIdSchema = z.enum(['exarchos', 'vanilla-plan', 'hn-manual']);
+export const ArmIdSchema = z.enum(['remit', 'vanilla-plan', 'hn-manual']);
 
 export const MetricsSchema = z.object({
   totalTokens: z.number().int().nonnegative(),

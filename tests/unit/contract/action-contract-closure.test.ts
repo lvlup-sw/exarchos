@@ -57,7 +57,7 @@ function codes(findings: readonly ActionContractClosureFinding[]): string[] {
 describe('action-contract closure', () => {
   it('Closure_OmittedDimension_IsReported', () => {
     const { requires: _requires, ...rest } = closedContract();
-    const result = evaluate([subject('exarchos_workflow.get', { contract: rest })]);
+    const result = evaluate([subject('remit_workflow.get', { contract: rest })]);
     expect(result.closed).toBe(false);
     expect(codes(result.findings)).toContain('OMITTED_DIMENSION');
     expect(result.findings.some((finding) => finding.dimension === 'requires')).toBe(true);
@@ -65,7 +65,7 @@ describe('action-contract closure', () => {
 
   it('Closure_BlankAbstention_IsReported', () => {
     const result = evaluate([
-      subject('exarchos_view.pipeline', {
+      subject('remit_view.pipeline', {
         contract: closedContract({ emissions: { kind: 'none', because: '   ' } }),
       }),
     ]);
@@ -76,7 +76,7 @@ describe('action-contract closure', () => {
 
   it('Closure_StaleReference_IsReported', () => {
     const result = evaluate([
-      subject('exarchos_orchestrate.spawn', {
+      subject('remit_orchestrate.spawn', {
         contract: closedContract({
           needs: { kind: 'declared', values: ['host:browser'] },
         }),
@@ -89,7 +89,7 @@ describe('action-contract closure', () => {
 
   it('Closure_RoleExpiryConflict_IsReported', () => {
     const result = evaluate([
-      subject('exarchos_event.append', {
+      subject('remit_event.append', {
         contract: closedContract({
           emissions: {
             kind: 'declared',
@@ -97,7 +97,7 @@ describe('action-contract closure', () => {
               {
                 event: 'workflow.transitioned',
                 condition: 'always',
-                owner: 'exarchos_event.append',
+                owner: 'remit_event.append',
                 role: 'recovery',
                 recoveryExpiresAt: '2020-01-01T00:00:00.000Z',
               },
@@ -112,7 +112,7 @@ describe('action-contract closure', () => {
 
   it('Closure_OrphanProjection_IsReported', () => {
     const result = evaluate([
-      subject('exarchos_workflow.describe', {
+      subject('remit_workflow.describe', {
         contract: undefined,
         projections: [{ name: 'compiler', contract: closedContract() }],
       }),
@@ -123,7 +123,7 @@ describe('action-contract closure', () => {
 
   it('Closure_ProjectionDrift_IsReported', () => {
     const result = evaluate([
-      subject('exarchos_workflow.init', {
+      subject('remit_workflow.init', {
         contract: closedContract(),
         projections: [
           {
@@ -146,7 +146,7 @@ describe('action-contract closure', () => {
 
   it('Closure_ParityDisagreement_IsReported', () => {
     const result = evaluate([
-      subject('exarchos_view.status', {
+      subject('remit_view.status', {
         advertised: allowDecision(),
         executed: { verdict: 'deny', digest: ALLOW_DIGEST },
       }),
@@ -156,7 +156,7 @@ describe('action-contract closure', () => {
   });
 
   it('a well-formed subject closes', () => {
-    const result = evaluate([subject('exarchos_view.pipeline')]);
+    const result = evaluate([subject('remit_view.pipeline')]);
     expect(result.closed).toBe(true);
     expect(result.subjectCount).toBe(1);
     expect(result.findings).toEqual([]);
@@ -165,21 +165,21 @@ describe('action-contract closure', () => {
 
 describe('action-contract closure properties', () => {
   const mixedSubjects: readonly ActionContractClosureSubject[] = [
-    subject('exarchos_workflow.get', { contract: (({ requires: _r, ...rest }) => rest)(closedContract()) }),
-    subject('exarchos_view.pipeline', {
+    subject('remit_workflow.get', { contract: (({ requires: _r, ...rest }) => rest)(closedContract()) }),
+    subject('remit_view.pipeline', {
       contract: closedContract({ ensures: { kind: 'none', because: '' } }),
     }),
-    subject('exarchos_orchestrate.spawn', {
+    subject('remit_orchestrate.spawn', {
       contract: closedContract({ needs: { kind: 'declared', values: ['host:browser'] } }),
     }),
-    subject('exarchos_event.append', {
+    subject('remit_event.append', {
       projections: [{ name: 'compiler', contract: closedContract({ replay: { kind: 'claim-required' } }) }],
     }),
-    subject('exarchos_workflow.init', {
+    subject('remit_workflow.init', {
       advertised: allowDecision(),
       executed: { verdict: 'deny', digest: ALLOW_DIGEST },
     }),
-    subject('exarchos_view.status'),
+    subject('remit_view.status'),
   ];
 
   it('input ordering does not change findings', () => {

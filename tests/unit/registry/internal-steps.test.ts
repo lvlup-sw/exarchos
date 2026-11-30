@@ -59,7 +59,7 @@ describe('the internal step table', () => {
       expect(row?.code, name).toBe('ACTION_RETIRED');
       expect(row?.successor, name).toBe('settle internal step');
     }
-    expect(findInternalStep('exarchos_view', 'check_static_analysis')).toBeUndefined();
+    expect(findInternalStep('remit_view', 'check_static_analysis')).toBeUndefined();
     expect(findInternalStep(INTERNAL_STEP_TOOL, 'task_claim')).toBeUndefined();
   });
 

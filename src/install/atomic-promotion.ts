@@ -181,9 +181,9 @@ function stagePlanFor(target: string): StagePlan {
   const base = path.basename(target);
   return {
     target,
-    stagingDir: path.join(parent, `.${base}.exarchos-stage`),
-    backupDir: path.join(parent, `.${base}.exarchos-backup`),
-    journalPath: path.join(parent, `.${base}.exarchos-promote.json`),
+    stagingDir: path.join(parent, `.${base}.remit-stage`),
+    backupDir: path.join(parent, `.${base}.remit-backup`),
+    journalPath: path.join(parent, `.${base}.remit-promote.json`),
   };
 }
 
@@ -214,7 +214,7 @@ const ATTEMPT_SUFFIX = /^\d+\.[0-9a-f]+$/;
  * The names are the tree stage, the tree stage with a per-attempt suffix, and `<base>.tmp`, which the Claude config uses.
  */
 function isDerivedStagingName(base: string, name: string): boolean {
-  const tree = `.${base}.exarchos-stage`;
+  const tree = `.${base}.remit-stage`;
   if (name === tree || name === `${base}.tmp`) return true;
   return name.startsWith(`${tree}.`) && ATTEMPT_SUFFIX.test(name.slice(tree.length + 1));
 }

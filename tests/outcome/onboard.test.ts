@@ -1,8 +1,8 @@
 /**
- * Outcome test for `exarchos onboard`, run as the compiled platform binary with an isolated HOME
+ * Outcome test for `remit onboard`, run as the compiled platform binary with an isolated HOME
  * and a new git repo.
  *
- * Onboarding removes retired Exarchos bindings and preserves other hook commands on repeat runs.
+ * Onboarding removes retired Remit bindings and preserves other hook commands on repeat runs.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -19,7 +19,7 @@ const __dirname = path.dirname(__filename);
 const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 /**
- * The file name of the platform binary, in the `exarchos-<os>-<arch>` form that
+ * The file name of the platform binary, in the `remit-<os>-<arch>` form that
  * `tools/release/build-binary.ts` writes. Windows adds `.exe`.
  */
 function platformBinaryName(): string {
@@ -33,7 +33,7 @@ function platformBinaryName(): string {
         ? 'windows'
         : 'linux';
   const archPart = arch === 'arm64' ? 'arm64' : 'x64';
-  return `exarchos-${osPart}-${archPart}${ext}`;
+  return `remit-${osPart}-${archPart}${ext}`;
 }
 
 const CLI_BINARY = path.join(REPO_ROOT, 'dist', 'bin', platformBinaryName());
@@ -44,7 +44,7 @@ interface OnboardRun {
 }
 
 /**
- * Runs `exarchos onboard --runtime claude` with an isolated repo and HOME. `--runtime claude` skips
+ * Runs `remit onboard --runtime claude` with an isolated repo and HOME. `--runtime claude` skips
  * runtime detection, so the run is deterministic. `execFileAsync` rejects on a non-zero exit. This
  * function returns the status instead, so the test can assert on it with a clear message.
  */
@@ -92,17 +92,17 @@ function bindingCount(home: string, event: string, marker: string): number {
 describe('onboard outcome', () => {
   it('Onboard_claude_RemovesRetiredHooksAndPreservesOtherHooks', async () => {
     await withTmpHome(async (home) => {
-      const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-onboard-repo-'));
+      const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-onboard-repo-'));
       try {
         await execFileAsync('git', ['init', '-q', repo]);
         const settingsDir = path.join(home, '.claude');
         fs.mkdirSync(settingsDir, { recursive: true });
         fs.writeFileSync(path.join(settingsDir, 'settings.json'), JSON.stringify({
           hooks: {
-            SessionStart: [{ hooks: [{ type: 'command', command: 'exarchos session-start' }] }],
-            SessionEnd: [{ hooks: [{ type: 'command', command: 'exarchos session-end' }] }],
+            SessionStart: [{ hooks: [{ type: 'command', command: 'remit session-start' }] }],
+            SessionEnd: [{ hooks: [{ type: 'command', command: 'remit session-end' }] }],
             SubagentStop: [{ hooks: [
-              { type: 'command', command: 'exarchos subagent-stop' },
+              { type: 'command', command: 'remit subagent-stop' },
               { type: 'command', command: 'echo user-owned-hook' },
             ] }],
           },
@@ -111,9 +111,9 @@ describe('onboard outcome', () => {
         for (let run = 0; run < 2; run += 1) {
           const result = await runOnboard(home, repo);
           expect(result.status, result.stderr.slice(0, 800)).toBe(0);
-          expect(bindingCount(home, 'SessionStart', 'exarchos session-start')).toBe(0);
-          expect(bindingCount(home, 'SessionEnd', 'exarchos session-end')).toBe(0);
-          expect(bindingCount(home, 'SubagentStop', 'exarchos subagent-stop')).toBe(0);
+          expect(bindingCount(home, 'SessionStart', 'remit session-start')).toBe(0);
+          expect(bindingCount(home, 'SessionEnd', 'remit session-end')).toBe(0);
+          expect(bindingCount(home, 'SubagentStop', 'remit subagent-stop')).toBe(0);
           expect(bindingCount(home, 'SubagentStop', 'echo user-owned-hook')).toBe(1);
         }
       } finally {

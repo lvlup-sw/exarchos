@@ -4,7 +4,7 @@ description: "Review failed Remit CLI calls from the current session, diagnose r
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
 ---
 
@@ -16,15 +16,15 @@ This skill makes no VCS provider call through Remit. It drafts issues, and the c
 
 ## Overview
 
-Retrospective analysis of the Remit calls of a session. A workflow makes two Remit calls, `{{EXARCHOS_CLI}} prepare` and `{{EXARCHOS_CLI}} settle`, so a failure is a refusal of one of them, a receipt that the agent misread, or a read that failed. The skill uses the read commands of the CLI as its diagnostic instruments:
+Retrospective analysis of the Remit calls of a session. A workflow makes two Remit calls, `{{REMIT_CLI}} prepare` and `{{REMIT_CLI}} settle`, so a failure is a refusal of one of them, a receipt that the agent misread, or a read that failed. The skill uses the read commands of the CLI as its diagnostic instruments:
 
 | Command | What it shows |
 |---------|---------------|
-| `{{EXARCHOS_CLI}} describe -f <featureId> --json` | The stored workflow: phase, tasks, artifacts, recent events |
-| `{{EXARCHOS_CLI}} capsule --stream-id <id> --capsule-version <n>` | The pinned task contexts and terms of a capsule |
-| `{{EXARCHOS_CLI}} export -f <featureId>` | A replayable bundle: every event, the folded state and the artifacts |
-| `{{EXARCHOS_CLI}} prepare --help`, `{{EXARCHOS_CLI}} settle --help` | Every flag of the two verbs with its description |
-| `{{EXARCHOS_CLI}} doctor` | The install, the config, the runtime and the invariant catalog |
+| `{{REMIT_CLI}} describe -f <featureId> --json` | The stored workflow: phase, tasks, artifacts, recent events |
+| `{{REMIT_CLI}} capsule --stream-id <id> --capsule-version <n>` | The pinned task contexts and terms of a capsule |
+| `{{REMIT_CLI}} export -f <featureId>` | A replayable bundle: every event, the folded state and the artifacts |
+| `{{REMIT_CLI}} prepare --help`, `{{REMIT_CLI}} settle --help` | Every flag of the two verbs with its description |
+| `{{REMIT_CLI}} doctor` | The install, the config, the runtime and the invariant catalog |
 
 Three failure modes need three different fixes: code changes, documentation updates, or better agent behavior. Do not mix them.
 
@@ -53,14 +53,14 @@ Group a retry sequence as one finding.
 
 For each workflow in scope (the `$ARGUMENTS` feature ID, or the workflows of the session):
 
-1. Read the workflow with `{{EXARCHOS_CLI}} describe -f <featureId> --json`. Check `workflowExists` first.
-2. For a settle failure, recover the prepare receipt for the capsule version named by the batch. Compare the claims with `contracts.taskResults`, the critic claim with the `critic` stage, and the documentation claims with the `document` stages in that receipt. Use `{{EXARCHOS_CLI}} capsule` for paged task details and follow its continuation as needed. Record any full-capsule evidence you could not recover.
-3. For a sequence question, write the bundle with `{{EXARCHOS_CLI}} export` and read `events.jsonl`: the `workflow.prepared`, `execution.settled` and `workflow.transition` rows, in order.
-4. Run `{{EXARCHOS_CLI}} doctor` when the failure points at the install, the config or the catalog.
+1. Read the workflow with `{{REMIT_CLI}} describe -f <featureId> --json`. Check `workflowExists` first.
+2. For a settle failure, recover the prepare receipt for the capsule version named by the batch. Compare the claims with `contracts.taskResults`, the critic claim with the `critic` stage, and the documentation claims with the `document` stages in that receipt. Use `{{REMIT_CLI}} capsule` for paged task details and follow its continuation as needed. Record any full-capsule evidence you could not recover.
+3. For a sequence question, write the bundle with `{{REMIT_CLI}} export` and read `events.jsonl`: the `workflow.prepared`, `execution.settled` and `workflow.transition` rows, in order.
+4. Run `{{REMIT_CLI}} doctor` when the failure points at the install, the config or the catalog.
 
 ### Step 3: Read the friction reports
 
-Agents file friction reports with `{{EXARCHOS_CLI}} feedback`, at the moment a call hurts. Each report is a `feedback.recorded` event in the local event store, on its own feedback stream. Collect the feedback calls of the session from the transcript. Treat each report as a pre-seeded finding: its message is the account of the agent, and its session context names the workflow, the command and the error code. Merge a report and its trace evidence into one finding.
+Agents file friction reports with `{{REMIT_CLI}} feedback`, at the moment a call hurts. Each report is a `feedback.recorded` event in the local event store, on its own feedback stream. Collect the feedback calls of the session from the transcript. Treat each report as a pre-seeded finding: its message is the account of the agent, and its session context names the workflow, the command and the error code. Merge a report and its trace evidence into one finding.
 
 ### Step 4: Diagnose each failure
 
@@ -116,8 +116,8 @@ For the **Code Bug** and **Documentation Issue** findings, offer to file issues.
 ```json
 {
   "session_summary": {
-    "total_exarchos_calls": 0,
-    "failed_exarchos_calls": 0,
+    "total_remit_calls": 0,
+    "failed_remit_calls": 0,
     "failure_rate": "0%",
     "trace": {
       "workflows_inspected": 0,

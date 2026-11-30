@@ -112,7 +112,7 @@ const CAUSAL_BEFORE: BinaryRef = {
   buildDate: '2026-07-09T18:50:14-07:00',
   has1659: true,
   has1669: false,
-  binaryPath: '/tmp/1670-exp1/causal-before/dist/bin/exarchos-linux-x64',
+  binaryPath: '/tmp/1670-exp1/causal-before/dist/bin/remit-linux-x64',
 };
 
 describe('stampBinaryProvenance — task-001 shape, no ambient clock', () => {
@@ -248,8 +248,8 @@ describe('loadCorpusTasks', () => {
  * the real-binary test skips when they are absent.
  */
 const BIN_DIR = process.env['EXP1_BINARIES_DIR'] ?? '/tmp/1670-exp1';
-const beforeBin = path.join(BIN_DIR, 'causal-before/dist/bin/exarchos-linux-x64');
-const afterBin = path.join(BIN_DIR, 'causal-after/dist/bin/exarchos-linux-x64');
+const beforeBin = path.join(BIN_DIR, 'causal-before/dist/bin/remit-linux-x64');
+const afterBin = path.join(BIN_DIR, 'causal-after/dist/bin/remit-linux-x64');
 const binariesPresent = fs.existsSync(beforeBin) && fs.existsSync(afterBin);
 
 function seqHas(snap: ClassificationSnapshot | undefined, gate: string): boolean {

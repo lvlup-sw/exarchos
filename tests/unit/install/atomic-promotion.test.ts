@@ -101,7 +101,7 @@ const OLD_DIGEST = digestTree(OLD_TREE);
 const NEW_DIGEST = digestTree(NEW_TREE);
 
 beforeEach(() => {
-  root = makeTempDir('exarchos-promote-');
+  root = makeTempDir('remit-promote-');
   target = path.join(root, 'skills');
 });
 
@@ -110,9 +110,9 @@ afterEach(() => {
 });
 
 /** Absolute path of a scaffolding dir/file for the current `target`. */
-const stageDir = () => path.join(root, '.skills.exarchos-stage');
-const backupDir = () => path.join(root, '.skills.exarchos-backup');
-const journalFile = () => path.join(root, '.skills.exarchos-promote.json');
+const stageDir = () => path.join(root, '.skills.remit-stage');
+const backupDir = () => path.join(root, '.skills.remit-backup');
+const journalFile = () => path.join(root, '.skills.remit-promote.json');
 
 /** Assert no promotion scaffolding lingers after a converged run. */
 function expectNoScaffolding(): void {
@@ -159,7 +159,7 @@ describe('promoteTreeSync — fault injection leaves no torn state', () => {
     writeTree(target, OLD_TREE);
     let writes = 0;
     const io = wrapIo(defaultPromotionIo(), (op, first) => {
-      if (op === 'writeFile' && first.includes('.exarchos-stage')) {
+      if (op === 'writeFile' && first.includes('.remit-stage')) {
         writes += 1;
         if (writes === 2) throw new InjectedFault('mid-stage write failed');
       }
@@ -204,7 +204,7 @@ describe('promoteTreeSync — fault injection leaves no torn state', () => {
   it('FAULT after-stage (target→backup rename): target stays fully OLD; retry converges', () => {
     writeTree(target, OLD_TREE);
     const io = wrapIo(defaultPromotionIo(), (op, _from, to) => {
-      if (op === 'rename' && to?.includes('.exarchos-backup')) {
+      if (op === 'rename' && to?.includes('.remit-backup')) {
         throw new InjectedFault('backup rename failed');
       }
     });
@@ -225,7 +225,7 @@ describe('promoteTreeSync — fault injection leaves no torn state', () => {
   it('FAULT mid-promote (staging→target rename): in-line rollback restores fully OLD', () => {
     writeTree(target, OLD_TREE);
     const io = wrapIo(defaultPromotionIo(), (op, from) => {
-      if (op === 'rename' && from.includes('.exarchos-stage')) {
+      if (op === 'rename' && from.includes('.remit-stage')) {
         throw new InjectedFault('promote rename failed');
       }
     });
@@ -247,7 +247,7 @@ describe('promoteTreeSync — fault injection leaves no torn state', () => {
   it('FAULT finalize (backup cleanup after commit): destination is fully NEW', () => {
     writeTree(target, OLD_TREE);
     const io = wrapIo(defaultPromotionIo(), (op, first) => {
-      if (op === 'removeTree' && first.includes('.exarchos-backup')) {
+      if (op === 'removeTree' && first.includes('.remit-backup')) {
         throw new InjectedFault('backup cleanup failed');
       }
     });
@@ -330,8 +330,8 @@ describe('promoteTreeSync — hard crash + idempotent recovery (EFF-012)', () =>
   it('double fault (promote AND rollback) leaves the OLD tree recoverable; retry converges', () => {
     writeTree(target, OLD_TREE);
     const io = wrapIo(defaultPromotionIo(), (op, from) => {
-      if (op === 'rename' && from.includes('.exarchos-stage')) throw new InjectedFault('commit killed');
-      if (op === 'rename' && from.includes('.exarchos-backup')) throw new InjectedFault('rollback killed');
+      if (op === 'rename' && from.includes('.remit-stage')) throw new InjectedFault('commit killed');
+      if (op === 'rename' && from.includes('.remit-backup')) throw new InjectedFault('rollback killed');
     });
 
     expect(() => promoteTreeSync({ target, entries: NEW_TREE }, io)).toThrow(PromotionError);
@@ -350,8 +350,8 @@ describe('promoteTreeSync — hard crash + idempotent recovery (EFF-012)', () =>
   it('recoverInterruptedPromotion alone restores the OLD tree after a crash (no re-promote)', () => {
     writeTree(target, OLD_TREE);
     const io = wrapIo(defaultPromotionIo(), (op, from) => {
-      if (op === 'rename' && from.includes('.exarchos-stage')) throw new InjectedFault('commit killed');
-      if (op === 'rename' && from.includes('.exarchos-backup')) throw new InjectedFault('rollback killed');
+      if (op === 'rename' && from.includes('.remit-stage')) throw new InjectedFault('commit killed');
+      if (op === 'rename' && from.includes('.remit-backup')) throw new InjectedFault('rollback killed');
     });
     expect(() => promoteTreeSync({ target, entries: NEW_TREE }, io)).toThrow(PromotionError);
     expect(fs.existsSync(target)).toBe(false);
@@ -401,7 +401,7 @@ describe('atomicCopyTreeSync — the atomic copyDir seam', () => {
     const dest = path.join(root, 'dest');
     let writes = 0;
     const io = wrapIo(defaultPromotionIo(), (op, first) => {
-      if (op === 'writeFile' && first.includes('.exarchos-stage')) {
+      if (op === 'writeFile' && first.includes('.remit-stage')) {
         writes += 1;
         if (writes === 2) throw new InjectedFault('copy killed mid-stage');
       }
@@ -459,7 +459,7 @@ describe('EFF-012 — onboarding install converges per supported runtime', () =>
       writeTree(runtimeDir, oldTree);
 
       const io = wrapIo(defaultPromotionIo(), (op, from) => {
-        if (op === 'rename' && from.includes('.exarchos-stage')) {
+        if (op === 'rename' && from.includes('.remit-stage')) {
           throw new InjectedFault(`[${runtime}] install interrupted mid-promote`);
         }
       });

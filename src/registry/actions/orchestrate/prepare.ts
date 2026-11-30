@@ -123,7 +123,7 @@ export const prepareActions: readonly BuiltinToolAction[] = [
     /**
      * `fs:read` reads the repository config, the invariants catalog, and the settlement bundles of
      * the design revisions that the capsule binds. For a type that is not built in, it also
-     * reads the definition files in `.exarchos/workflows/` of the checkout. `fs:write` puts the
+     * reads the definition files in `.remit/workflows/` of the checkout. `fs:write` puts the
      * capsule into content-addressed custody before the record commits. `shell:exec` runs git to
      * pin the repository and the base commit.
      */

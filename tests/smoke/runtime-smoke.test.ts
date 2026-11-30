@@ -197,7 +197,7 @@ const smokeAll = process.env.SMOKE === '1';
 describe('task 026 — tier-1 runtime smoke tests', () => {
   /**
    * The delegate body must hold the `Task({ ... })` call of `claude.yaml`.
-   * That call names the `exarchos-implementer` agent and sets `run_in_background: true`.
+   * That call names the `remit-implementer` agent and sets `run_in_background: true`.
    */
   it('Smoke_Claude_FullWorkflow_CompletesWithGreenGates', () => {
     const skills = loadRuntimeSkills('claude');
@@ -208,7 +208,7 @@ describe('task 026 — tier-1 runtime smoke tests', () => {
     }
     const delegate = findDelegateSkill(skills);
     expect(delegate.body).toContain('Task({');
-    expect(delegate.body).toContain('subagent_type: "exarchos-implementer"');
+    expect(delegate.body).toContain('subagent_type: "remit-implementer"');
     expect(delegate.body).toContain('run_in_background: true');
   });
 
@@ -224,7 +224,7 @@ describe('task 026 — tier-1 runtime smoke tests', () => {
       const delegate = findDelegateSkill(skills);
       expect(delegate.body).toContain('Task({');
       expect(delegate.body).toContain(
-        'subagent_type: "exarchos-implementer"',
+        'subagent_type: "remit-implementer"',
       );
     },
   );

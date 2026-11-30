@@ -38,7 +38,7 @@ describe('plugin-compat library', () => {
 
     it('CheckCompat_MinVersionSatisfied_ReturnsCompatible', async () => {
       await writePluginJson(tmpDir, {
-        name: 'exarchos',
+        name: 'remit',
         version: '2.9.0',
         metadata: { compat: { minBinaryVersion: '2.8.0' } },
       });
@@ -52,7 +52,7 @@ describe('plugin-compat library', () => {
 
     it('CheckCompat_MinVersionUnsatisfied_ReturnsIncompatible', async () => {
       await writePluginJson(tmpDir, {
-        name: 'exarchos',
+        name: 'remit',
         metadata: { compat: { minBinaryVersion: '3.0.0' } },
       });
 
@@ -66,7 +66,7 @@ describe('plugin-compat library', () => {
 
     it('CheckCompat_NoCompatMetadata_ReturnsNonFatal', async () => {
       await writePluginJson(tmpDir, {
-        name: 'exarchos',
+        name: 'remit',
         version: '2.8.3',
       });
 

@@ -1,7 +1,7 @@
 /** Builds immutable settlement custody from approved test terms. */
 import { contentDigest } from '../../../src/contract/capsule/capsule-digest.js';
 import { IMMUTABLE_COMPILER_VERSION } from '../../../src/contract/capsule/compiler-policy.js';
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../src/contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../../src/contract/capsule/remit-capsule.js';
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { partitionTypedGraph } from '../../../src/verbs/prepare/partition-tasks.js';
 import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
@@ -11,7 +11,7 @@ import type { VerificationProfile } from '../../../src/workflow/verification/pro
 import { textOf } from './prepared-authority.js';
 
 interface SettlementFixtureOptions {
-  readonly capsule: ExarchosCapsuleV1;
+  readonly capsule: RemitCapsuleV1;
   readonly scope: CapsuleScope;
   readonly baseCommit: string;
   readonly baseRef: string;

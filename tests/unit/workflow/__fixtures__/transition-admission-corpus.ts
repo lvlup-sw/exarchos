@@ -142,7 +142,7 @@ const featureCases: readonly LegacyTransitionFixture[] = [
     fail: { tasks: [{ id: '001', status: 'in_progress' }], _events: [] },
     failReason:
       'all-tasks-complete not satisfied: 1 task(s) incomplete (001). Only settle marks a task complete. ' +
-      'Settle the batch that holds each task with exarchos settle.',
+      'Settle the batch that holds each task with remit settle.',
   }),
   ...edgeCases({
     workflowType: 'feature',
@@ -516,7 +516,7 @@ const refactorCases: readonly LegacyTransitionFixture[] = [
     fail: { tasks: [{ id: '001', status: 'in_progress' }] },
     failReason:
       'all-tasks-complete not satisfied: 1 task(s) incomplete (001). Only settle marks a task complete. ' +
-      'Settle the batch that holds each task with exarchos settle.',
+      'Settle the batch that holds each task with remit settle.',
   }),
   ...edgeCases({
     workflowType: 'refactor',

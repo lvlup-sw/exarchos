@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-08-11",
   "tree": "b88df6f47",
-  "runner": "cd servers/exarchos-mcp && npx vitest bench --run",
+  "runner": "cd servers/remit-mcp && npx vitest bench --run",
   "environment": {
     "platform": "linux",
     "release": "7.0.11-76070011-generic",

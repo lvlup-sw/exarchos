@@ -1,11 +1,11 @@
 /**
  * The skill text speaks only the two workflow verbs and the CLI reads beside them.
  * The guard reads the authored skills, rendered instructions, and portable plugin stubs.
- * It refuses an Exarchos MCP tool call, a next_actions read, a playbook and a runbook lookup.
+ * It refuses a Remit MCP tool call, a next_actions read, a playbook and a runbook lookup.
  * It also refuses an execute_intent call and a transition call recipe.
  *
  * It checks recipes, not the word transition: a sentence that says "there is no phase verb" passes.
- * Each exarchos command in a code span or a fenced block names a shipped CLI command.
+ * Each remit command in a code span or a fenced block names a shipped CLI command.
  * The controls prove that each pattern refuses a sample recipe and that the scan reads the shipped skills.
  * The delegate cases bind the phase-move text of the settle receipt and the land order to the skill.
  */
@@ -25,24 +25,24 @@ const CLI_VERBS: ReadonlySet<string> = new Set(['prepare', 'settle', 'capsule', 
 
 /** Each refused recipe, with a sample text that the pattern refuses. */
 const REFUSED: readonly { readonly id: string; readonly pattern: RegExp; readonly sample: string }[] = [
-  { id: 'mcp-tool-call', pattern: /(?<![A-Za-z0-9])exarchos_(?:workflow|event|view|orchestrate|sync)\b/, sample: 'exarchos:exarchos_workflow({ action: "get" })' },
+  { id: 'mcp-tool-call', pattern: /(?<![A-Za-z0-9])remit_(?:workflow|event|view|orchestrate|sync)\b/, sample: 'remit:remit_workflow({ action: "get" })' },
   { id: 'next-actions-read', pattern: /\bnext_actions\b/, sample: 'read the next_actions of the envelope' },
   { id: 'execute-intent', pattern: /\bexecute_intent\b/, sample: 'call execute_intent with the intent' },
   { id: 'playbook', pattern: /\bplaybooks?\b/i, sample: 'describe(playbook: "debug")' },
   {
     id: 'runbook-lookup',
-    pattern: /\baction:\s*["']runbook["']|"action"\s*:\s*"runbook"|\brunbook\s*\(|\bexarchos\s+(?:[a-z]+\s+)?runbook\b/,
-    sample: 'exarchos_orchestrate({ action: "runbook", id: "triage-decision" })',
+    pattern: /\baction:\s*["']runbook["']|"action"\s*:\s*"runbook"|\brunbook\s*\(|\bremit\s+(?:[a-z]+\s+)?runbook\b/,
+    sample: 'remit_orchestrate({ action: "runbook", id: "triage-decision" })',
   },
   {
     id: 'transition-call',
-    pattern: /\baction:\s*["']transition["']|"action"\s*:\s*"transition"|\bexarchos\s+(?:wf|workflow)\s+transition\b|\btransition\s*\(\s*\{/,
+    pattern: /\baction:\s*["']transition["']|"action"\s*:\s*"transition"|\bremit\s+(?:wf|workflow)\s+transition\b|\btransition\s*\(\s*\{/,
     sample: 'action: "transition", featureId: "<id>", target: "review"',
   },
 ];
 
-/** An exarchos command and the word after it. The look-behind skips package names such as @lvlup-sw/exarchos and create-exarchos. */
-const COMMAND = /(?:\{\{EXARCHOS_CLI\}\}|(?<![\w@/.:-])(?:exarchos|remit))[ \t]+([a-z][a-z-]*)/g;
+/** An remit command and the word after it. The look-behind skips package names such as @lvlup-sw/remit and create-remit. */
+const COMMAND = /(?:\{\{REMIT_CLI\}\}|(?<![\w@/.:-])(?:remit|remit))[ \t]+([a-z][a-z-]*)/g;
 
 /** The delegate skill and its worked example, as authored. `render:guard` pins `rendered/` to them. */
 const DELEGATE_SKILL = 'content/delivery/skills/delegate/SKILL.md';
@@ -89,7 +89,7 @@ function refusalsOf(text: string): string[] {
   return REFUSED.filter((entry) => entry.pattern.test(text)).map((entry) => entry.id);
 }
 
-/** The exarchos commands of a text whose word is not a CLI verb. */
+/** The remit commands of a text whose word is not a CLI verb. */
 function foreignCommandsOf(text: string): string[] {
   return codeOf(text).flatMap((code) => [...code.matchAll(COMMAND)].filter((match) => !CLI_VERBS.has(match[1] ?? '')).map((match) => match[0]));
 }
@@ -103,8 +103,8 @@ describe('the skill protocol guard', () => {
     expect(offenders).toEqual([]);
   });
 
-  /** Each exarchos command in code names a shipped CLI command. */
-  it('SkillProtocolGuard_ExarchosCommands_NameOnlyShippedCommands', () => {
+  /** Each remit command in code names a shipped CLI command. */
+  it('SkillProtocolGuard_RemitCommands_NameOnlyShippedCommands', () => {
     const offenders = FILES.flatMap((file) => foreignCommandsOf(readFileSync(join(REPO_ROOT, file), 'utf8')).map((command) => `${file}: ${command}`));
     expect(offenders).toEqual([]);
   });
@@ -116,22 +116,22 @@ describe('the skill protocol guard', () => {
 
   /** The full MCP tool name of each runtime is refused, although an underscore comes before the tool name. */
   it('SkillProtocolGuard_PrefixedMcpToolName_IsRefused', () => {
-    expect(refusalsOf('mcp__plugin_exarchos_exarchos__exarchos_event({ action: "append" })')).toContain('mcp-tool-call');
-    expect(refusalsOf('call mcp__exarchos__exarchos_workflow with action get')).toContain('mcp-tool-call');
-    expect(refusalsOf('{{MCP_PREFIX}}exarchos_view')).toContain('mcp-tool-call');
+    expect(refusalsOf('mcp__plugin_remit_remit__remit_event({ action: "append" })')).toContain('mcp-tool-call');
+    expect(refusalsOf('call mcp__remit__remit_workflow with action get')).toContain('mcp-tool-call');
+    expect(refusalsOf('{{MCP_PREFIX}}remit_view')).toContain('mcp-tool-call');
   });
 
   /** The guard checks recipes, not words: a sentence about the absent phase verb and a recovery by settle pass. */
   it('SkillProtocolGuard_WordsWithoutARecipe_Pass', () => {
     const prose = 'There is no phase verb, no runbook and no transition call. Settle again to recover.';
     expect(refusalsOf(prose)).toEqual([]);
-    expect(foreignCommandsOf(`Run \`exarchos settle --input settle-request.json\`, then \`{{EXARCHOS_CLI}} describe -f <id>\`.`)).toEqual([]);
+    expect(foreignCommandsOf(`Run \`remit settle --input settle-request.json\`, then \`{{REMIT_CLI}} describe -f <id>\`.`)).toEqual([]);
   });
 
   /** A command outside the shipped commands is refused in a code span and in a fenced block. */
   it('SkillProtocolGuard_ForeignCommand_IsRefused', () => {
-    expect(foreignCommandsOf('Run `exarchos wf transition --target review`.')).toEqual(['exarchos wf']);
-    expect(foreignCommandsOf('```bash\n{{EXARCHOS_CLI}} schema\n```\n')).toEqual(['{{EXARCHOS_CLI}} schema']);
+    expect(foreignCommandsOf('Run `remit wf transition --target review`.')).toEqual(['remit wf']);
+    expect(foreignCommandsOf('```bash\n{{REMIT_CLI}} schema\n```\n')).toEqual(['{{REMIT_CLI}} schema']);
   });
 
   /** The scan reads the authored and the rendered workflow skills, so an empty tree cannot pass. */
@@ -175,7 +175,7 @@ describe('the delegate skill reads the phase move of the settle receipt', () => 
     expect(lineWith(skill, '| `moved` |')).toContain('phaseMove.to');
     expect(lineWith(skill, 'Settle records the phase move')).toContain('Read `phaseMove.to` for the new phase.');
     const recovery = skill.split('## Context Compaction Recovery\n')[1]?.split('\n## ')[0];
-    expect(recovery).toContain('`{{EXARCHOS_CLI}} describe -f <featureId> --json`');
+    expect(recovery).toContain('`{{REMIT_CLI}} describe -f <featureId> --json`');
     expect(skill).not.toContain('PHASE_LEVEL_FAILED');
   });
 

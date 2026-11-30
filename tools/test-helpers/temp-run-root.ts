@@ -14,10 +14,10 @@ import os from 'node:os';
 import path from 'node:path';
 
 /** The environment variable that gives the run root to the workers. */
-export const TEST_TMP_ROOT_ENV = 'EXARCHOS_TEST_TMP_ROOT';
+export const TEST_TMP_ROOT_ENV = 'REMIT_TEST_TMP_ROOT';
 
 /** The name prefix of every run root. */
-export const RUN_ROOT_PREFIX = 'exarchos-run-';
+export const RUN_ROOT_PREFIX = 'remit-run-';
 
 /** The variables that `os.tmpdir()` reads on POSIX and on Windows. */
 export const TEMP_VARIABLES: readonly string[] = ['TMPDIR', 'TEMP', 'TMP'];
@@ -55,7 +55,7 @@ export function sweepRunRoot(
     const code = err instanceof Error && 'code' in err ? String(err.code) : String(err);
     const left = leftoverNames(root);
     const shown = left.slice(0, REPORTED_LEFTOVERS).join(', ');
-    return `[exarchos] temp run root ${root} not removed (${code}); ${left.length} entries left: ${shown}`;
+    return `[remit] temp run root ${root} not removed (${code}); ${left.length} entries left: ${shown}`;
   }
 }
 

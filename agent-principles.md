@@ -223,7 +223,7 @@ Static closure checks fail on:
 
 Static closure is followed by a small production-path test that uses the real public entry point, transport, dependency graph, persistence, configuration, and packaged artifact.
 
-Exarchos [PR #1424](https://github.com/lvlup-sw/exarchos/pull/1424), [issue #1436](https://github.com/lvlup-sw/exarchos/issues/1436), and [issue #1451](https://github.com/lvlup-sw/exarchos/issues/1451) demonstrate the failure: schemas, helpers, adapters, and unit tests existed, but the production path never fired.
+Remit [PR #1424](https://github.com/lvlup-sw/remit/pull/1424), [issue #1436](https://github.com/lvlup-sw/remit/issues/1436), and [issue #1451](https://github.com/lvlup-sw/remit/issues/1451) demonstrate the failure: schemas, helpers, adapters, and unit tests existed, but the production path never fired.
 
 ## Principle 5: Assign every claim to the cheapest sound proof
 
@@ -353,7 +353,7 @@ Every gate has three outcomes: pass, fail, and indeterminate. For protected acti
 - Its scope, subject, and resource limits are explicit.
 - Temporary exceptions have an owner and expiry.
 
-Exarchos [issue #1701](https://github.com/lvlup-sw/exarchos/issues/1701) and [issue #1721](https://github.com/lvlup-sw/exarchos/issues/1721) show why gates need these guarantees. A required job could be skipped and treated as passing; another gate scanned the wrong checkout and exhausted memory.
+Remit [issue #1701](https://github.com/lvlup-sw/remit/issues/1701) and [issue #1721](https://github.com/lvlup-sw/remit/issues/1721) show why gates need these guarantees. A required job could be skipped and treated as passing; another gate scanned the wrong checkout and exhausted memory.
 
 ## Repository application
 
@@ -421,10 +421,10 @@ Repository evidence:
 - [Event-sourced task-store audit](docs/research/2026-05-16-event-sourced-task-store-audit.md)
 - [Methodology drift audit](docs/research/2026-06-21-methodology-drift-audit.md)
 - [Phase-gate redesign strategy](docs/research/2026-07-21-phase-gate-redesign-strategy.md)
-- [Issue #1370](https://github.com/lvlup-sw/exarchos/issues/1370): prose and state-transition drift
-- [Issue #1696](https://github.com/lvlup-sw/exarchos/issues/1696): repeated authoritative claims
-- [Issues #1436](https://github.com/lvlup-sw/exarchos/issues/1436) and [#1451](https://github.com/lvlup-sw/exarchos/issues/1451): components present without a working production path
-- [Issues #1701](https://github.com/lvlup-sw/exarchos/issues/1701) and [#1721](https://github.com/lvlup-sw/exarchos/issues/1721): verification controls that did not reliably verify
+- [Issue #1370](https://github.com/lvlup-sw/remit/issues/1370): prose and state-transition drift
+- [Issue #1696](https://github.com/lvlup-sw/remit/issues/1696): repeated authoritative claims
+- [Issues #1436](https://github.com/lvlup-sw/remit/issues/1436) and [#1451](https://github.com/lvlup-sw/remit/issues/1451): components present without a working production path
+- [Issues #1701](https://github.com/lvlup-sw/remit/issues/1701) and [#1721](https://github.com/lvlup-sw/remit/issues/1721): verification controls that did not reliably verify
 
 Supporting research:
 

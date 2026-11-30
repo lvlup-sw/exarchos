@@ -4,7 +4,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { RETIRED_VERIFICATION_GATE_NAMES } from '../../../src/workflow/verification-policy.js';
-import { ProjectConfigSchema, FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+import { ProjectConfigSchema, FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -301,24 +301,24 @@ describe('ProjectConfigSchema', () => {
     });
   });
 
-  describe('default .exarchos.yml', () => {
+  describe('default .remit.yml', () => {
     /**
-     * The committed `.exarchos.yml` holds project keys of `ProjectConfigSchema` and toolchain keys of
-     * `ExarchosConfigSchema`. Only `FullExarchosConfigSchema` accepts both sets of keys.
+     * The committed `.remit.yml` holds project keys of `ProjectConfigSchema` and toolchain keys of
+     * `RemitConfigSchema`. Only `FullRemitConfigSchema` accepts both sets of keys.
      */
-    it('FullExarchosConfigSchema_DefaultExarchosYml_ParsesSuccessfully', () => {
-      const content = readFileSync(resolve(__dirname, '../../../.exarchos.yml'), 'utf-8');
+    it('FullRemitConfigSchema_DefaultRemitYml_ParsesSuccessfully', () => {
+      const content = readFileSync(resolve(__dirname, '../../../.remit.yml'), 'utf-8');
       const parsed = parseYaml(content);
-      expect(FullExarchosConfigSchema.safeParse(parsed).success).toBe(true);
+      expect(FullRemitConfigSchema.safeParse(parsed).success).toBe(true);
     });
 
     /** The merged schema is strict: it rejects a top-level key that is valid in neither schema. */
-    it('FullExarchosConfigSchema_TypoTopLevelKey_StillRejected', () => {
-      const content = readFileSync(resolve(__dirname, '../../../.exarchos.yml'), 'utf-8');
+    it('FullRemitConfigSchema_TypoTopLevelKey_StillRejected', () => {
+      const content = readFileSync(resolve(__dirname, '../../../.remit.yml'), 'utf-8');
       const parsed = parseYaml(content) as Record<string, unknown>;
       const withTypo = { ...parsed, mutaton: parsed.mutation };
       delete (withTypo as { mutation?: unknown }).mutation;
-      const result = FullExarchosConfigSchema.safeParse(withTypo);
+      const result = FullRemitConfigSchema.safeParse(withTypo);
       expect(result.success).toBe(false);
       if (!result.success) {
         expect(
@@ -330,7 +330,7 @@ describe('ProjectConfigSchema', () => {
 
   describe('verification section', () => {
     /**
-     * A cell can still name a retired gate, so an existing `.exarchos.yml` keeps loading. The parse
+     * A cell can still name a retired gate, so an existing `.remit.yml` keeps loading. The parse
      * removes each retired name and keeps the order of the other names.
      */
     it('ProjectConfigSchema_VerificationRetiredGateName_RemovedFromParsedCell', () => {

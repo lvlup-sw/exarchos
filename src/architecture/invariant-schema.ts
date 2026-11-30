@@ -1,4 +1,4 @@
-/** Strategos owns the catalog wire shape. Exarchos applies its local evaluation limits. */
+/** Strategos owns the catalog wire shape. Remit applies its local evaluation limits. */
 import { CheckNodeSchema as GeneratedCheckNodeSchema, EnforcementSchema as GeneratedEnforcementSchema, InvariantEntrySchema, type CheckNode, type InvariantEntry } from '@lvlup-sw/strategos-contracts';
 import type { z } from 'zod';
 

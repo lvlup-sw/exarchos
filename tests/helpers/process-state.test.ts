@@ -25,12 +25,12 @@ function probeFile(root: string): string {
     "import os from 'node:os';",
     "it('starts clean and leaves state behind', () => {",
     '  vi.unstubAllEnvs();',
-    '  expect(process.env.EXARCHOS_FILE_BOUNDARY_PROBE).toBeUndefined();',
-    '  expect(process.env.EXARCHOS_FILE_BOUNDARY_STUB).toBeUndefined();',
+    '  expect(process.env.REMIT_FILE_BOUNDARY_PROBE).toBeUndefined();',
+    '  expect(process.env.REMIT_FILE_BOUNDARY_STUB).toBeUndefined();',
     `  expect(process.cwd()).toBe(${JSON.stringify(root)});`,
-    "  process.env.EXARCHOS_FILE_BOUNDARY_PROBE = 'leaked';",
-    "  process.env.EXARCHOS_FILE_BOUNDARY_STUB = 'own';",
-    "  vi.stubEnv('EXARCHOS_FILE_BOUNDARY_STUB', 'stubbed');",
+    "  process.env.REMIT_FILE_BOUNDARY_PROBE = 'leaked';",
+    "  process.env.REMIT_FILE_BOUNDARY_STUB = 'own';",
+    "  vi.stubEnv('REMIT_FILE_BOUNDARY_STUB', 'stubbed');",
     '  process.chdir(os.tmpdir());',
     '});',
     '',
@@ -51,7 +51,7 @@ function vitestConfig(setupFiles: readonly string[]): string {
 function childEnv(): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [key, value] of Object.entries(process.env)) {
-    if (!key.toUpperCase().startsWith('VITEST') && !key.startsWith('EXARCHOS_FILE_BOUNDARY_')) env[key] = value;
+    if (!key.toUpperCase().startsWith('VITEST') && !key.startsWith('REMIT_FILE_BOUNDARY_')) env[key] = value;
   }
   return env;
 }

@@ -64,7 +64,7 @@ function entry(over: Partial<AdvisoryEntry> = {}): AdvisoryEntry {
     id: 'sample-advisory',
     file: 'scripts/sample-advisory.mjs',
     control: 'sample-control',
-    owner: 'exarchos',
+    owner: 'remit',
     promotionThreshold: 'measured evidence X over two release trains',
     removalThreshold: 'the checked seam is retired',
     issue: '#1590',
@@ -171,7 +171,7 @@ function memFs(files: Readonly<Record<string, string>>): SofteningDiscoveryFs {
 
 /** The package.json shape discovery needs. */
 function pkg(scripts: Readonly<Record<string, string>>): string {
-  return JSON.stringify({ name: 'exarchos', scripts }, null, 2);
+  return JSON.stringify({ name: 'remit', scripts }, null, 2);
 }
 
 /**

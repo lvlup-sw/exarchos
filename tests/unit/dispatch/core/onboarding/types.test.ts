@@ -21,7 +21,7 @@ const validStep: PlanStep = {
   kind: 'install',
   surface: 'cli-only',
   key: 'install-skills',
-  description: 'Install the Exarchos skills bundle',
+  description: 'Install the Remit skills bundle',
   target: 'skills/',
 };
 
@@ -43,14 +43,14 @@ describe('ReconcileTypes_PlanStepSurface_TaggedCliOnly', () => {
     expect(parsed.kind).toBe('install');
     expect(parsed.surface).toBe('cli-only');
     expect(parsed.key).toBe('install-skills');
-    expect(parsed.description).toBe('Install the Exarchos skills bundle');
+    expect(parsed.description).toBe('Install the Remit skills bundle');
     expect(parsed.target).toBe('skills/');
 
     const noTarget = PlanStepSchema.parse({
       kind: 'config',
       surface: 'any',
-      key: 'write-exarchos-yml',
-      description: 'Reconcile .exarchos.yml',
+      key: 'write-remit-yml',
+      description: 'Reconcile .remit.yml',
     });
     expect(noTarget.target).toBeUndefined();
 
@@ -159,13 +159,13 @@ describe('ReconcileTypes_PlanStepSurface_TaggedCliOnly', () => {
   it('Advisory parses the cli-only install advisory and rejects malformed', () => {
     const advisory: Advisory = {
       surface: 'cli-only',
-      message: 'Install the Exarchos MCP server via the CLI',
-      commands: ['exarchos onboard'],
+      message: 'Install the Remit MCP server via the CLI',
+      commands: ['remit onboard'],
     };
     const parsed = AdvisorySchema.parse(advisory);
     expect(parsed.surface).toBe('cli-only');
-    expect(parsed.message).toBe('Install the Exarchos MCP server via the CLI');
-    expect(parsed.commands).toEqual(['exarchos onboard']);
+    expect(parsed.message).toBe('Install the Remit MCP server via the CLI');
+    expect(parsed.commands).toEqual(['remit onboard']);
 
     const noCommands = AdvisorySchema.parse({ surface: 'any', message: 'fyi' });
     expect(noCommands.commands).toBeUndefined();
@@ -194,7 +194,7 @@ describe('ReconcileTypes_PlanStepSurface_TaggedCliOnly', () => {
       applied: [validStep],
       skipped: [],
       residual: [],
-      advisories: [{ surface: 'cli-only', message: 'install via CLI', commands: ['exarchos onboard'] }],
+      advisories: [{ surface: 'cli-only', message: 'install via CLI', commands: ['remit onboard'] }],
     };
     const parsed = ReconcileResultSchema.parse(result);
     expect(parsed.applied).toHaveLength(1);

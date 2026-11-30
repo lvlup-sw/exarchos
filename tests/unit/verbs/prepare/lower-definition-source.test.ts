@@ -24,7 +24,7 @@ describe('the source of the lowered kernel', () => {
   it.each(BUILT_IN_WORKFLOW_TYPES)('LowerDefinition_%s_IsTheDefinitionWithoutItsExtension', (type) => {
     const lowered = lowerBuiltInDefinition(type);
     expect(lowered?.definition).toStrictEqual(kernelOf(builtInDefinition(type)));
-    expect(Object.hasOwn(lowered?.definition ?? {}, 'exarchos')).toBe(false);
+    expect(Object.hasOwn(lowered?.definition ?? {}, 'remit')).toBe(false);
     expect(lowered?.definitionVersion).toBe(PRE_RETIREMENT_KERNELS[type]);
   });
 });

@@ -13,7 +13,7 @@ import {
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 
 function viewActions() {
-  const tool = TOOL_REGISTRY.find((entry) => entry.name === 'exarchos_view');
+  const tool = TOOL_REGISTRY.find((entry) => entry.name === 'remit_view');
   expect(tool).toBeDefined();
   return tool!.actions;
 }
@@ -22,7 +22,7 @@ function contractOf(action: {
   name: string;
   annotations: { readonly idempotent: boolean };
 }): ActionContract {
-  expect('actionContract' in action, `exarchos_view.${action.name} is missing actionContract`).toBe(true);
+  expect('actionContract' in action, `remit_view.${action.name} is missing actionContract`).toBe(true);
   return normalizeActionContract(Reflect.get(action, 'actionContract'), {
     annotations: action.annotations,
   });

@@ -14,7 +14,7 @@ function makeRuntime(overrides: Partial<RuntimeMap> = {}): RuntimeMap {
       hasSubagents: true,
       hasSlashCommands: true,
       hasSkillChaining: true,
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+      mcpPrefix: 'mcp__plugin_remit_remit__',
     },
     skillsInstallPath: '~/.claude/skills',
     detection: { binaries: ['claude'], envVars: ['CLAUDECODE'] },

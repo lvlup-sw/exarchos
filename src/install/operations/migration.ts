@@ -1,6 +1,6 @@
 /**
- * Detect and remove a v1 Exarchos install.
- * A v1 install has symbolic links from `~/.claude/` into the Exarchos repo. This module removes them before the v2 install.
+ * Detect and remove a v1 Remit install.
+ * A v1 install has symbolic links from `~/.claude/` into the Remit repo. This module removes them before the v2 install.
  */
 
 import * as fs from 'node:fs';
@@ -11,7 +11,7 @@ import { removeSymlink } from './symlink.js';
 export interface V1Detection {
   /** Whether a v1 installation was detected. */
   readonly isV1: boolean;
-  /** The Exarchos repo path from {@link getV1RepoPath}, or null. */
+  /** The Remit repo path from {@link getV1RepoPath}, or null. */
   readonly repoPath: string | null;
 }
 
@@ -19,18 +19,18 @@ export interface V1Detection {
 export interface MigrationResult {
   /** Absolute paths of symlinks that were removed. */
   readonly removedSymlinks: string[];
-  /** Absolute paths of non-Exarchos files/dirs that were preserved. */
+  /** Absolute paths of non-Remit files/dirs that were preserved. */
   readonly preservedFiles: string[];
-  /** The Exarchos repo path from {@link getV1RepoPath}, or null. */
+  /** The Remit repo path from {@link getV1RepoPath}, or null. */
   readonly repoPath: string | null;
 }
 
-/** Known Exarchos v1 symlink names within ~/.claude/. */
+/** Known Remit v1 symlink names within ~/.claude/. */
 const V1_SYMLINK_NAMES = ['skills', 'commands', 'rules', 'scripts', 'settings.json'] as const;
 
 /**
  * Detect a v1 install. The only signal is that `skills` in `claudeHome` is a symbolic link.
- * A v2 dev install also creates symbolic links. It also writes an `exarchos.json` config, but this function does not read that config.
+ * A v2 dev install also creates symbolic links. It also writes an `remit.json` config, but this function does not read that config.
  *
  * @param claudeHome - Absolute path to the `~/.claude/` directory.
  */

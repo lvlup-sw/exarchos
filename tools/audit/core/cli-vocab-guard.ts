@@ -124,7 +124,7 @@ const KNOWN_EXCEPTIONS: ReadonlySet<string> = new Set([
 ]);
 
 export interface SurfaceVerb {
-  /** Full command path, for example `exarchos vw ls`. */
+  /** Full command path, for example `remit vw ls`. */
   readonly path: string;
   /** The token under test (command name OR a single alias). */
   readonly token: string;
@@ -144,7 +144,7 @@ export interface CliSurface {
 
 /**
  * Walks a built Commander program and collects each command name, command alias and long
- * flag as a `{path, token}` record. It skips the root name, because `exarchos` is not a verb.
+ * flag as a `{path, token}` record. It skips the root name, because `remit` is not a verb.
  */
 export function extractCliSurface(program: Command): CliSurface {
   const verbs: SurfaceVerb[] = [];
@@ -227,7 +227,7 @@ export function findVocabViolations(
  */
 export function findLiveCliViolations(): VocabViolation[] {
   const ctx: DispatchContext = {
-    stateDir: '/tmp/exarchos-vocab-guard',
+    stateDir: '/tmp/remit-vocab-guard',
     eventStore: {} as DispatchContext['eventStore'],
     enableTelemetry: false,
   };

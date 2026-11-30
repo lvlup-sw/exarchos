@@ -439,7 +439,7 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/verbs/gates/cutover-readiness.test.ts', subject: 'src/verbs/gates/cutover-readiness.ts' },
   { path: 'tests/unit/verbs/invariants/add.test.ts', subject: 'src/verbs/invariants/add.ts' },
   { path: 'tests/unit/verbs/invariants/amend.test.ts', subject: 'src/verbs/invariants/amend.ts' },
-  { path: 'tests/unit/verbs/invariants/exarchos-yml-writer.test.ts', subject: 'src/verbs/invariants/exarchos-yml-writer.ts' },
+  { path: 'tests/unit/verbs/invariants/remit-yml-writer.test.ts', subject: 'src/verbs/invariants/remit-yml-writer.ts' },
   { path: 'tests/unit/verbs/invariants/id-uniqueness.test.ts', subject: 'src/verbs/invariants/catalog-file.ts' },
   { path: 'tests/unit/verbs/invariants/parity.test.ts', subject: 'src/registry/actions/orchestrate/invariants.ts' },
   { path: 'tests/unit/verbs/invariants/reserved-tier-guard.test.ts', subject: 'src/verbs/invariants/reserved-tier-guard.ts' },

@@ -66,7 +66,7 @@ const CANONICAL_SPECS: readonly AgentSpec[] = [
 
 function makeTempDir(): string {
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-  const dir = path.join(os.tmpdir(), `exarchos-generate-agents-${id}`);
+  const dir = path.join(os.tmpdir(), `remit-generate-agents-${id}`);
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -79,7 +79,7 @@ function makeTempPluginJson(dir: string): string {
     pluginJsonPath,
     JSON.stringify(
       {
-        name: 'exarchos',
+        name: 'remit',
         agents: [],
       },
       null,
@@ -165,7 +165,7 @@ describe('generateAgents', () => {
           'fs:read',
           'fs:write',
           'shell:exec',
-          'mcp:exarchos',
+          'mcp:remit',
           'isolation:worktree',
           'session:resume',
           'team:agent-teams',
@@ -305,7 +305,7 @@ describe('generateAgents', () => {
     const deepPluginJson = path.join(deepPluginDir, 'plugin.json');
     fs.writeFileSync(
       deepPluginJson,
-      JSON.stringify({ name: 'exarchos', agents: [] }, null, 2) + '\n',
+      JSON.stringify({ name: 'remit', agents: [] }, null, 2) + '\n',
       'utf-8',
     );
 
@@ -451,7 +451,7 @@ function expectNonEmptyString(
  * runtime reads. A typo in an adapter fails here, not when a user dispatches the agent.
  *
  * - Each pair: a non-empty path with an extension. Each Markdown runtime: a non-empty body.
- * - Claude and Cursor: YAML `name`, `description` and `model`. A Claude name is `exarchos-<id>`.
+ * - Claude and Cursor: YAML `name`, `description` and `model`. A Claude name is `remit-<id>`.
  * - OpenCode: YAML `mode` (`subagent`), `description`, and a `tools` map of booleans. OpenCode
  *   ignores a non-boolean entry silently.
  * - Copilot: YAML `description` and a `tools` array of strings. Copilot rejects an agent file
@@ -507,7 +507,7 @@ describe('Per-runtime smoke validation', () => {
         if (runtime === 'claude') {
           expectNonEmptyString(data.name, `claude/${spec} name`);
           expectNonEmptyString(data.model, `claude/${spec} model`);
-          expect(data.name).toBe(`exarchos-${agentSpec.id}`);
+          expect(data.name).toBe(`remit-${agentSpec.id}`);
         } else if (runtime === 'cursor') {
           expectNonEmptyString(data.name, `cursor/${spec} name`);
           expectNonEmptyString(data.model, `cursor/${spec} model`);

@@ -16,14 +16,14 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '../../..');
 
 /**
- * The removed verbs as live commands. `exarchos init` needs the `exarchos`
+ * The removed verbs as live commands. `remit init` needs the `remit`
  * prefix, so the noun "init" in prose does not match. The other two verbs are
  * distinct enough to match without a prefix.
  */
 const STALE_VERB_PATTERNS: ReadonlyArray<{ readonly label: string; readonly re: RegExp }> = [
   { label: 'install-skills', re: /\binstall-skills\b/ },
   { label: 'new-project', re: /\bnew-project\b/ },
-  { label: 'exarchos init', re: /\bexarchos\s+init\b/ },
+  { label: 'remit init', re: /\bremit\s+init\b/ },
 ];
 
 /**
@@ -36,7 +36,7 @@ function isMigrationNoteLine(line: string): boolean {
   const flagsRename = /\b(renamed|removed|retired|consolidat|deprecat|replaced|no longer|former|legacy)\b/.test(
     lower,
   );
-  const pointsAtReplacement = /exarchos\s+onboard|`onboard`|\bonboard\b.*\bverb\b|doctor\s+--fix/.test(
+  const pointsAtReplacement = /remit\s+onboard|`onboard`|\bonboard\b.*\bverb\b|doctor\s+--fix/.test(
     lower,
   );
   return flagsRename && pointsAtReplacement;
@@ -50,8 +50,8 @@ function isMigrationNoteLine(line: string): boolean {
 function liveSurfaceFiles(): readonly string[] {
   const files: string[] = [
     join(REPO_ROOT, 'README.md'),
-    join(REPO_ROOT, 'tools', 'release', 'get-exarchos.sh'),
-    join(REPO_ROOT, 'tools', 'release', 'get-exarchos.ps1'),
+    join(REPO_ROOT, 'tools', 'release', 'get-remit.sh'),
+    join(REPO_ROOT, 'tools', 'release', 'get-remit.ps1'),
   ];
 
   const docsGuidesDir = join(REPO_ROOT, 'docs', 'guides');
@@ -88,8 +88,8 @@ describe('docs onboard sweep (DR-5 / T8, task 020)', () => {
     expect(
       offenders,
       `live doc/bootstrap surfaces must not reference retired onboarding verbs ` +
-        `(install-skills / new-project / exarchos init) as live commands — use ` +
-        `'exarchos onboard' / 'doctor --fix'. Offenders:\n${offenders.join('\n')}`,
+        `(install-skills / new-project / remit init) as live commands — use ` +
+        `'remit onboard' / 'doctor --fix'. Offenders:\n${offenders.join('\n')}`,
     ).toEqual([]);
   });
 });

@@ -65,7 +65,7 @@ describe('Tasks dispatch-core lifecycle (#1273 / T29)', () => {
     await eventStore.initialize();
     const taskStore = new EventSourcedTaskStore(eventStore);
 
-    const restore = stubCompositeHandler('exarchos_workflow', async () => ({
+    const restore = stubCompositeHandler('remit_workflow', async () => ({
       success: true as const,
       data: { kind: 'composite-output', value: 42 },
     }));
@@ -79,7 +79,7 @@ describe('Tasks dispatch-core lifecycle (#1273 / T29)', () => {
       };
 
       const result = await dispatch(
-        'exarchos_workflow',
+        'remit_workflow',
         { action: 'describe', task: { ttl: 60_000 } },
         ctx,
       );

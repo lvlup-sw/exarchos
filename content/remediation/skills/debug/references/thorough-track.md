@@ -33,7 +33,7 @@ Use `investigation-checklist.md`. There is no time limit:
 
 ## 3. Root cause analysis
 
-**Design-time constraints first.** Before you select a fix approach, surface a **Constraints** section anchored to `.exarchos/invariants.md` (only when a catalog is registered), with the rules of `@skills/ideate/references/constraint-anchoring.md`. Anchor the "Fix Approach" of the RCA and the fix design against these invariants.
+**Design-time constraints first.** Before you select a fix approach, surface a **Constraints** section anchored to `.remit/invariants.md` (only when a catalog is registered), with the rules of `@skills/ideate/references/constraint-anchoring.md`. Anchor the "Fix Approach" of the RCA and the fix design against these invariants.
 
 Write the RCA document with `rca-template.md`. Save it to `docs/rca/YYYY-MM-DD-<issue-slug>.md`.
 

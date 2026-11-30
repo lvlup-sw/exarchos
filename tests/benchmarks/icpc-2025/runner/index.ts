@@ -261,7 +261,7 @@ async function main(): Promise<void> {
   }
 
   const armList = getFlagList('arm');
-  const validArms: ArmId[] = ['exarchos', 'vanilla-plan', 'hn-manual'];
+  const validArms: ArmId[] = ['remit', 'vanilla-plan', 'hn-manual'];
   const arms = armList.length > 0
     ? armList.filter((a): a is ArmId => validArms.includes(a as ArmId))
     : validArms;

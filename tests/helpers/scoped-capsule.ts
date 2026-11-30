@@ -9,7 +9,7 @@
 import { mkdir } from 'node:fs/promises';
 import * as path from 'node:path';
 
-import type { CapsuleScope } from '../../src/contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope } from '../../src/contract/capsule/remit-capsule.js';
 import { canonicalPath, type TreeObserver } from '../../src/utils/git-tree.js';
 import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
 

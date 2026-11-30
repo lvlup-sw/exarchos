@@ -4,7 +4,7 @@ description: "Git worktree management for parallel agent team development. Trigg
 metadata:
   author: remit
   version: 1.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
   phase-affinity: delegate
 ---
@@ -73,7 +73,7 @@ Run the baseline tests with the project test command in the worktree, to confirm
 cd .worktrees/task-name && <project test command>
 ```
 
-Take the test command from `.exarchos.yml` (`test`), or from the task runner of the project (`npm run test:run`, `cargo test`, `go test ./...`, `pytest`, `dotnet test`).
+Take the test command from `.remit.yml` (`test`), or from the task runner of the project (`npm run test:run`, `cargo test`, `go test ./...`, `pytest`, `dotnet test`).
 
 **On a pass:** the worktree is ready for implementation.
 **On a failure, or no test command:** investigate before you continue.

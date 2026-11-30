@@ -8,7 +8,6 @@ type RunHost = (host: Host, args: string[]) => Promise<string> | string;
 const catalog = 'lvlup-sw';
 const source = 'lvlup-sw/.github';
 const plugin = 'remit@lvlup-sw';
-const legacy = 'exarchos@lvlup-sw';
 const usage = 'Usage: remit plugin install --targets auto|none|codex,claude-code,claude-desktop';
 const marketplace = z.object({
   name: z.string(),
@@ -60,13 +59,9 @@ async function install(host: Host, run: RunHost): Promise<void> {
 
   const installed = claudePlugin.array().parse(raw).filter(p => p.scope === 'user');
   const current = installed.find(p => p.id === plugin);
-  const old = installed.find(p => p.id === legacy);
-  if ((!current && old && !old.enabled) || (current && !current.enabled)) return;
-  if (!current) {
-    await run(host, ['plugin', 'marketplace', 'update', catalog]);
-    await run(host, ['plugin', 'install', plugin, '--scope', 'user']);
-  }
-  if (old?.enabled) await run(host, ['plugin', 'disable', legacy, '--scope', 'user']);
+  if (current) return;
+  await run(host, ['plugin', 'marketplace', 'update', catalog]);
+  await run(host, ['plugin', 'install', plugin, '--scope', 'user']);
 }
 
 export async function installHostPlugins(args: string[], run: RunHost = runHost): Promise<number> {

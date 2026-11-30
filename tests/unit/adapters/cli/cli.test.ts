@@ -44,7 +44,7 @@ vi.mock('../../../../src/adapters/cli/cli-format.js', () => ({
 vi.mock('../../../../src/adapters/cli/schema-introspection.js', () => ({
   listSchemas: vi.fn(() => [
     {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       hidden: false,
       actions: [
         { name: 'init', description: 'Initialize a new workflow' },
@@ -52,7 +52,7 @@ vi.mock('../../../../src/adapters/cli/schema-introspection.js', () => ({
       ],
     },
     {
-      tool: 'exarchos_hidden_fixture',
+      tool: 'remit_hidden_fixture',
       hidden: true,
       actions: [{ name: 'probe', description: 'A hidden fixture action' }],
     },
@@ -141,13 +141,13 @@ describe('buildCli', () => {
     expect(actionNames).not.toContain('set');
   });
 
-  /** Each tool group uses its `cli.alias`, or its name without the `exarchos_` prefix. */
+  /** Each tool group uses its `cli.alias`, or its name without the `remit_` prefix. */
   it('BuildCli_UsesCliAlias_WhenProvided', () => {
     const program = buildCli(ctx);
     const commandNames = program.commands.map((c) => c.name());
 
     for (const tool of TOOL_REGISTRY) {
-      const expectedName = tool.cli?.alias ?? tool.name.replace(/^exarchos_/, '');
+      const expectedName = tool.cli?.alias ?? tool.name.replace(/^remit_/, '');
       expect(commandNames).toContain(expectedName);
     }
   });
@@ -159,7 +159,7 @@ describe('buildCli', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'wf',
       'feedback',
       '--message',
@@ -167,7 +167,7 @@ describe('buildCli', () => {
     ]);
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_workflow',
+      'remit_workflow',
       expect.objectContaining({
         action: 'feedback',
         message: 'test-feature',
@@ -209,7 +209,7 @@ describe('buildCli', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'wf',
       'feedback',
       '--message',
@@ -228,9 +228,9 @@ describe('buildCli', () => {
   it('BuildCli_InspectFollow_RegistersFollowFlag', () => {
     const program = buildCli(ctx);
     const viewCmd = program.commands.find((c) => c.name() === 'vw');
-    expect(viewCmd, 'exarchos vw tool group not registered').toBeDefined();
+    expect(viewCmd, 'remit vw tool group not registered').toBeDefined();
     const inspectCmd = viewCmd?.commands.find((c) => c.name() === 'inspect');
-    expect(inspectCmd, 'exarchos vw inspect subcommand not registered').toBeDefined();
+    expect(inspectCmd, 'remit vw inspect subcommand not registered').toBeDefined();
     const optionFlags = inspectCmd?.options.map((o) => o.flags) ?? [];
     expect(optionFlags.some((f) => f.includes('--follow'))).toBe(true);
   });
@@ -240,7 +240,7 @@ describe('buildCli', () => {
     const program = buildCli(ctx);
     const viewCmd = program.commands.find((c) => c.name() === 'vw');
     const exportCmd = viewCmd?.commands.find((c) => c.name() === 'export');
-    expect(exportCmd, 'exarchos vw export subcommand not registered').toBeDefined();
+    expect(exportCmd, 'remit vw export subcommand not registered').toBeDefined();
     const optionFlags = exportCmd?.options.map((o) => o.flags) ?? [];
     expect(optionFlags.some((f) => f.includes('--follow'))).toBe(false);
   });
@@ -258,10 +258,10 @@ describe('schema command', () => {
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'schema']);
+    await program.parseAsync(['node', 'remit', 'schema']);
 
     const output = stdoutSpy.mock.calls.map(([s]) => s).join('');
-    expect(output).toContain('exarchos_workflow');
+    expect(output).toContain('remit_workflow');
     expect(output).toContain('init');
 
     stdoutSpy.mockRestore();
@@ -275,11 +275,11 @@ describe('schema command', () => {
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'schema']);
+    await program.parseAsync(['node', 'remit', 'schema']);
 
     const output = stdoutSpy.mock.calls.map(([s]) => s).join('');
-    expect(output).toMatch(/^exarchos_workflow:$/m);
-    expect(output).toMatch(/^exarchos_hidden_fixture \(hidden\):$/m);
+    expect(output).toMatch(/^remit_workflow:$/m);
+    expect(output).toMatch(/^remit_hidden_fixture \(hidden\):$/m);
 
     stdoutSpy.mockRestore();
   });
@@ -292,7 +292,7 @@ describe('schema command', () => {
 
     const program = buildCli(ctx);
 
-    await program.parseAsync(['node', 'exarchos', 'schema', 'bogus.ref']);
+    await program.parseAsync(['node', 'remit', 'schema', 'bogus.ref']);
 
     const { printError } = await import('../../../../src/adapters/cli/cli-format.js');
     expect(printError).toHaveBeenCalledWith(
@@ -307,7 +307,7 @@ describe('schema command', () => {
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'schema', 'workflow.init']);
+    await program.parseAsync(['node', 'remit', 'schema', 'workflow.init']);
 
     const output = stdoutSpy.mock.calls.map(([s]) => s).join('');
     const parsed = JSON.parse(output);
@@ -343,7 +343,7 @@ describe('version subcommand', () => {
         return true;
       });
 
-    await program.parseAsync(['node', 'exarchos', 'version']);
+    await program.parseAsync(['node', 'remit', 'version']);
 
     const expected = readPkgVersion();
     const printed = writes.join('').trim();
@@ -362,7 +362,7 @@ describe('version subcommand', () => {
         return true;
       });
 
-    await program.parseAsync(['node', 'exarchos', 'version']);
+    await program.parseAsync(['node', 'remit', 'version']);
     const subcommandOutput = writes.join('').trim();
     const programVersion = program.version();
 
@@ -373,7 +373,7 @@ describe('version subcommand', () => {
 });
 
 /**
- * `init` is a rename stub. It prints `renamed → use 'exarchos onboard'`, exits non-zero, and
+ * `init` is a rename stub. It prints `renamed → use 'remit onboard'`, exits non-zero, and
  * dispatches nothing.
  */
 describe('init command (DR-5 rename stub)', () => {
@@ -395,7 +395,7 @@ describe('init command (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init']);
+    await program.parseAsync(['node', 'remit', 'init']);
 
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
     expect(dispatch).not.toHaveBeenCalled();
@@ -407,7 +407,7 @@ describe('init command (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init']);
+    await program.parseAsync(['node', 'remit', 'init']);
 
     const written = stderrSpy.mock.calls.map((c) => String(c[0])).join('');
     expect(written).toMatch(/renamed/i);
@@ -421,7 +421,7 @@ describe('init command (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init', '--runtime', 'copilot']);
+    await program.parseAsync(['node', 'remit', 'init', '--runtime', 'copilot']);
 
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
     expect(dispatch).not.toHaveBeenCalled();
@@ -433,7 +433,7 @@ describe('init command (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init']);
+    await program.parseAsync(['node', 'remit', 'init']);
 
     expect(process.exitCode).toBe(CLI_EXIT_CODES.HANDLER_ERROR);
 
@@ -480,14 +480,14 @@ describe('CLI exit-code mapping (DR-3)', () => {
   it('reports missing required flags and the generated command tree as JSON', async () => {
     const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     try {
-      await runCli(buildCli(ctx), ['node', 'exarchos', 'prepare', '--json']);
+      await runCli(buildCli(ctx), ['node', 'remit', 'prepare', '--json']);
       expect(process.exitCode).toBe(CLI_EXIT_CODES.INVALID_INPUT);
       expect(stdout.mock.calls.map(([output]) => JSON.parse(String(output)))).toMatchObject([
         { success: false, error: { code: 'INVALID_INPUT', missingFlags: ['--repo-root'] } },
       ]);
 
       stdout.mockClear();
-      await runCli(buildCli(ctx), ['node', 'exarchos', '--json']);
+      await runCli(buildCli(ctx), ['node', 'remit', '--json']);
       expect(process.exitCode).toBe(CLI_EXIT_CODES.SUCCESS);
       expect(stdout.mock.calls.map(([output]) => JSON.parse(String(output)))).toMatchObject([
         {
@@ -515,7 +515,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
       error: { code: 'WORKFLOW_NOT_FOUND', message: 'No prepared workflow' },
     });
     await runCli(buildCli(ctx), [
-      'node', 'exarchos', 'prepare', '--feature-id', 'missing', '--repo-root', '/repo',
+      'node', 'remit', 'prepare', '--feature-id', 'missing', '--repo-root', '/repo',
     ]);
     expect(process.exitCode).toBe(CLI_EXIT_CODES.PREPARE_REFUSED);
 
@@ -528,7 +528,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
     for (const [outcome, exitCode] of cases) {
       vi.mocked(dispatch).mockResolvedValueOnce({ success: true, data: { outcome } });
       await runCli(buildCli(ctx), [
-        'node', 'exarchos', 'settle', '--stream-id', 'fixture',
+        'node', 'remit', 'settle', '--stream-id', 'fixture',
         '--capsule-version', '3',
         '--batch-id', 'batch',
       ]);
@@ -551,7 +551,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'wf',
       'feedback',
       '--message',
@@ -578,7 +578,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'vw',
       'inspect',
       '--feature-id',
@@ -616,7 +616,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'wf',
       'feedback',
       '--message',
@@ -649,7 +649,7 @@ describe('CLI exit-code mapping (DR-3)', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'wf',
       'feedback',
       '--message',
@@ -732,7 +732,7 @@ describe('commanderErrorToResult mapping table (F-024-CMDR)', () => {
 
     await runCli(program, [
       'node',
-      'exarchos',
+      'remit',
       'wf',
       'feedback',
       '--message',
@@ -788,7 +788,7 @@ describe('install-skills subcommand (DR-5 rename stub)', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'install-skills',
       '--agent',
       'claude',
@@ -824,14 +824,14 @@ function findHostBinary(): string | null {
   const repoRoot = path.resolve(
     path.dirname(fileURLToPath(import.meta.url)),
     '../../../..');
-  const candidate = path.join(repoRoot, 'dist', 'bin', `exarchos-${platform}-${arch}${ext}`);
+  const candidate = path.join(repoRoot, 'dist', 'bin', `remit-${platform}-${arch}${ext}`);
   return fs.existsSync(candidate) ? candidate : null;
 }
 
 const SMOKE_BINARY = findHostBinary();
 
 /**
- * An end-to-end probe of the compiled binary at `dist/bin/exarchos-<os>-<arch>`. The block skips
+ * An end-to-end probe of the compiled binary at `dist/bin/remit-<os>-<arch>`. The block skips
  * when the binary is absent.
  * `install-skills --help` must exit 0 and show the verb with the rename hint. Thus the stub and
  * its description are present in the output of `bun build --compile`.
@@ -843,8 +843,8 @@ describe.skipIf(!SMOKE_BINARY)(
     let stateTmp: string;
 
     beforeEach(() => {
-      homeTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-T18-home-'));
-      stateTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-T18-state-'));
+      homeTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-T18-home-'));
+      stateTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-T18-state-'));
     });
 
     /** Best-effort cleanup. The value of the smoke test is the spawn assertion, so the hook ignores a cleanup error. */
@@ -905,12 +905,12 @@ describe('CLI top-level promotion (DR-7)', () => {
   }
 
   /**
-   * Promotes the real `exarchos_workflow` `feedback` action to a top-level `fb`. The hoisted command
+   * Promotes the real `remit_workflow` `feedback` action to a top-level `fb`. The hoisted command
    * has the same flags as `wf feedback` and dispatches the same tool and action. `--message` is the
    * witness for a schema-derived flag.
    */
   it('Promotion_TopLevelStamp_CommandRegisteredAndDispatches', async () => {
-    const registry = registryWithTopLevel('exarchos_workflow', 'feedback', 'fb');
+    const registry = registryWithTopLevel('remit_workflow', 'feedback', 'fb');
     const program = buildCli(ctx, { registry });
 
     const topLevelNames = program.commands.map((c) => c.name());
@@ -928,11 +928,11 @@ describe('CLI top-level promotion (DR-7)', () => {
     expect(topLevelFlags.some((f) => f.includes('--message'))).toBe(true);
 
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', 'fb', '--message', 'hoisted']);
+    await program.parseAsync(['node', 'remit', 'fb', '--message', 'hoisted']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_workflow',
+      'remit_workflow',
       expect.objectContaining({ action: 'feedback' }),
       expect.objectContaining({
         ...ctx,
@@ -947,17 +947,17 @@ describe('CLI top-level promotion (DR-7)', () => {
    * A name with no collision must not throw, so the guard rejects only collisions.
    */
   it('Promotion_CollidingName_FailsRegistrationNotRuntime', () => {
-    const collideName = registryWithTopLevel('exarchos_workflow', 'feedback', 'wf');
+    const collideName = registryWithTopLevel('remit_workflow', 'feedback', 'wf');
     expect(() => buildCli(ctx, { registry: collideName })).toThrow(
       /topLevel 'wf'.*collides with the existing top-level command 'wf'/,
     );
 
-    const collideAlias = registryWithTopLevel('exarchos_workflow', 'feedback', 'workflow');
+    const collideAlias = registryWithTopLevel('remit_workflow', 'feedback', 'workflow');
     expect(() => buildCli(ctx, { registry: collideAlias })).toThrow(
       /topLevel 'workflow'.*collides with the existing top-level command/,
     );
 
-    const noCollide = registryWithTopLevel('exarchos_workflow', 'feedback', 'fb');
+    const noCollide = registryWithTopLevel('remit_workflow', 'feedback', 'fb');
     expect(() => buildCli(ctx, { registry: noCollide })).not.toThrow();
 
     expect(dispatch).not.toHaveBeenCalled();
@@ -965,7 +965,7 @@ describe('CLI top-level promotion (DR-7)', () => {
 
   /** A promotion must not change the `<tool> <action>` form: `wf feedback` still registers and dispatches. */
   it('Promotion_SubcommandForm_StillWorks', async () => {
-    const registry = registryWithTopLevel('exarchos_workflow', 'feedback', 'fb');
+    const registry = registryWithTopLevel('remit_workflow', 'feedback', 'fb');
     const program = buildCli(ctx, { registry });
 
     const wfCmd = program.commands.find((c) => c.name() === 'wf');
@@ -973,11 +973,11 @@ describe('CLI top-level promotion (DR-7)', () => {
     expect(wfFeedback, 'wf feedback subcommand missing after promotion').toBeDefined();
 
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', 'wf', 'feedback', '--message', 'nested']);
+    await program.parseAsync(['node', 'remit', 'wf', 'feedback', '--message', 'nested']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_workflow',
+      'remit_workflow',
       expect.objectContaining({ action: 'feedback' }),
       expect.objectContaining({
         ...ctx,
@@ -989,7 +989,7 @@ describe('CLI top-level promotion (DR-7)', () => {
 
 /**
  * The two verbs and the capsule read are real `cli.topLevel` hoists of the registry.
- * `exarchos prepare` and `exarchos settle` take `--input <path|->`, a JSON request object from a file or stdin.
+ * `remit prepare` and `remit settle` take `--input <path|->`, a JSON request object from a file or stdin.
  * The `orch` subcommand forms keep their schema flags only.
  */
 describe('CLI verbs prepare, settle and capsule', () => {
@@ -999,7 +999,7 @@ describe('CLI verbs prepare, settle and capsule', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     ctx = createTestContext();
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-cli-input-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-cli-input-'));
   });
 
   afterEach(() => {
@@ -1048,11 +1048,11 @@ describe('CLI verbs prepare, settle and capsule', () => {
     });
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', 'settle', '--input', file]);
+    await program.parseAsync(['node', 'remit', 'settle', '--input', file]);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       expect.objectContaining({
         action: 'settle',
         featureId: 'feat-a',
@@ -1074,11 +1074,11 @@ describe('CLI verbs prepare, settle and capsule', () => {
     const file = writeRequest('settle.json', { featureId: 'feat-a', capsuleVersion: 3, batchId: 'from-file' });
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'exarchos', 'settle', '--input', file, '--batch-id', 'from-flag']);
+    await program.parseAsync(['node', 'remit', 'settle', '--input', file, '--batch-id', 'from-flag']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       expect.objectContaining({ action: 'settle', batchId: 'from-flag', capsuleVersion: 3 }),
       expect.anything(),
     );
@@ -1095,14 +1095,14 @@ describe('CLI verbs prepare, settle and capsule', () => {
     try {
       const program = buildCli(ctx);
       const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-      await program.parseAsync(['node', 'exarchos', 'prepare', '--input', '-']);
+      await program.parseAsync(['node', 'remit', 'prepare', '--input', '-']);
       stdoutSpy.mockRestore();
     } finally {
       if (original) Object.defineProperty(process, 'stdin', original);
     }
 
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       expect.objectContaining({ action: 'prepare', featureId: 'feat-b', repoRoot: '/abs/repo' }),
       expect.anything(),
     );
@@ -1114,7 +1114,7 @@ describe('CLI verbs prepare, settle and capsule', () => {
     const program = buildCli(ctx);
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
     process.exitCode = undefined;
-    await program.parseAsync(['node', 'exarchos', 'settle', '--input', file, '--json']);
+    await program.parseAsync(['node', 'remit', 'settle', '--input', file, '--json']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).not.toHaveBeenCalled();
@@ -1133,7 +1133,7 @@ describe('CLI verbs prepare, settle and capsule', () => {
       const program = buildCli(ctx);
       const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
       process.exitCode = undefined;
-      await program.parseAsync(['node', 'exarchos', 'settle', '--input', file, '--json']);
+      await program.parseAsync(['node', 'remit', 'settle', '--input', file, '--json']);
       const written = stdoutSpy.mock.calls.map((c) => String(c[0])).join('');
       stdoutSpy.mockRestore();
       expect(process.exitCode, file).toBe(CLI_EXIT_CODES.INVALID_INPUT);
@@ -1157,7 +1157,7 @@ function fixtureDeviation(): ContractDeviation {
     module: FIXTURE_DEVIANT_MODULE,
     invariant: 'INV-2',
     kind: 'direct-dispatch-path',
-    owner: 'exarchos',
+    owner: 'remit',
     rationale:
       'Synthetic kill-arm fixture: a hypothetical module importing the runtime dispatch value.',
     retirement: 'The fixture module stops importing the runtime dispatch value.',
@@ -1377,15 +1377,15 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
    */
   it('GeneratedClient_UnknownActionId_FailsLoud_WithoutDispatching', async () => {
     const result = await invokeContractAction(
-      'exarchos_workflow.no_such_action',
+      'remit_workflow.no_such_action',
       {},
       createTestContext(),
     );
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('UNKNOWN_ACTION');
-    expect(result.error?.message).toContain('exarchos_workflow.no_such_action');
+    expect(result.error?.message).toContain('remit_workflow.no_such_action');
     expect(result.error?.message).toContain('compiled contract surface');
-    expect(new UnknownContractActionError('exarchos_workflow.no_such_action').message).toBe(
+    expect(new UnknownContractActionError('remit_workflow.no_such_action').message).toBe(
       result.error?.message,
     );
     expect(exitCodeForError(result.error?.code)).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
@@ -1395,10 +1395,10 @@ describe('DR-25: generated client addresses only compiled contract actions', () 
   /** The tool and the action come from the verified id. The payload has the shape `{ action, ...args }` that the shared handler expects. */
   it('GeneratedClient_SplitsVerifiedActionId_AndDispatchesTheContractPayload', async () => {
     const ctx = createTestContext();
-    const result = await invokeContractAction('exarchos_view.inspect', { featureId: 'wcfix' }, ctx);
+    const result = await invokeContractAction('remit_view.inspect', { featureId: 'wcfix' }, ctx);
     expect(dispatch).toHaveBeenCalledTimes(1);
     expect(dispatch).toHaveBeenCalledWith(
-      'exarchos_view',
+      'remit_view',
       { action: 'inspect', featureId: 'wcfix' },
       ctx,
     );

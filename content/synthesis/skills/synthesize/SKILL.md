@@ -4,7 +4,7 @@ description: "Create pull requests from a completed workflow with harness tools,
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -40,16 +40,16 @@ Activate this skill when:
 Read the last settle receipt. It must show `phaseMove.to: "completed"`, `critic.verdict: "APPROVED"` and a `boundary` with the integration ref and its tip. If you do not hold the receipt, read the workflow:
 
 ```bash
-{{EXARCHOS_CLI}} describe -f <featureId> --json
+{{REMIT_CLI}} describe -f <featureId> --json
 ```
 
 The phase must be `completed`. If it is not, the boundary is open: go back to the delegate skill or the review skill, and settle again. Do not open a PR for an open boundary.
 
-Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `{{EXARCHOS_CLI}} prepare`.
+Check that the branch to submit holds the boundary tip: `git merge-base --is-ancestor <boundary tip> <branch>`. A commit after the boundary tip is work that no settle judged. Leave it out of the PR, or start a new workflow for it with `{{REMIT_CLI}} prepare`.
 
 ### Step 2: Write the PR descriptions
 
-For each PR, write a structured description that follows `references/pr-descriptions.md`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with `.exarchos/pr-template.md`.
+For each PR, write a structured description that follows `references/pr-descriptions.md`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with `.remit/pr-template.md`.
 
 **Title format:** `<type>: <what>` (max 72 chars)
 
@@ -121,7 +121,7 @@ git push --force-with-lease=<ref>:<expected-sha>
 
 A bare lease anchors to the local remote-tracking ref, which can be stale, and it can overwrite a concurrent push. `<expected-sha>` is the remote SHA that you last read with `git ls-remote --heads origin <ref>`. Read it again before each push.
 
-An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `{{EXARCHOS_CLI}} prepare`.
+An edit after the boundary tip is outside the settled workflow, and no settle judges it. Run the project tests and the review checklist on it yourself. A change that needs governance is a new workflow with `{{REMIT_CLI}} prepare`.
 
 ## Completion Output
 
@@ -142,7 +142,7 @@ Tests: X pass | Build: 0 errors
 | Push new work after the boundary tip as if it were judged | Test and review it yourself, or start a new workflow |
 | Force push stack branches with a bare lease | Use the explicit-SHA lease |
 | Delete worktrees before merge | Wait for merge confirmation, then run the cleanup skill |
-| Fall back to an Remit call for a PR write | Use your own tools, or stop and report |
+| Fall back to a Remit call for a PR write | Use your own tools, or stop and report |
 
 ## Handling Failures
 

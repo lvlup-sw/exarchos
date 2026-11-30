@@ -18,7 +18,7 @@ export class OpenCodeWriter implements RuntimeConfigWriter {
       status: 'stub',
       componentsWritten: [],
       warnings: [
-        'OpenCode config format not yet finalized — run exarchos init again after OpenCode support is confirmed',
+        'OpenCode config format not yet finalized — run remit init again after OpenCode support is confirmed',
       ],
     };
   }

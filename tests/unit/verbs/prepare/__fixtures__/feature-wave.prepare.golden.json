@@ -2,8 +2,8 @@
   "inputs": {
     "streamId": "feat-prepare-golden",
     "workflowType": "feature",
-    "repoRoot": "/exarchos-prepare-golden",
-    "repository": "/exarchos-prepare-golden/.git",
+    "repoRoot": "/remit-prepare-golden",
+    "repository": "/remit-prepare-golden/.git",
     "fromPhase": "plan-review",
     "phase": "delegate",
     "integrationBranch": "feature/prepare-golden",
@@ -55,7 +55,7 @@
       "fs:read",
       "fs:write",
       "shell:exec",
-      "mcp:exarchos",
+      "mcp:remit",
       "subagent:spawn"
     ]
   },
@@ -229,7 +229,7 @@
       "capabilities": [
         "fs:read",
         "fs:write",
-        "mcp:exarchos",
+        "mcp:remit",
         "shell:exec"
       ]
     },
@@ -334,7 +334,7 @@
     },
     "provenance": {
       "compiledAt": "2026-11-10T00:00:00.000Z",
-      "compilerVersion": "exarchos-prepare-5",
+      "compilerVersion": "remit-prepare-5",
       "sources": [
         {
           "digest": "fb23880b4958b39590a7a3008c22bdbb819d944d8c2fee99fab512202eb46fc9",
@@ -360,9 +360,9 @@
         "T-3"
       ],
       "scope": {
-        "checkout": "/exarchos-prepare-golden",
+        "checkout": "/remit-prepare-golden",
         "configDigest": "7dd4ae1d1abfa5418123350045a21c80f9fb83d8ae1d97db443145724bfbc7a6",
-        "repository": "/exarchos-prepare-golden/.git"
+        "repository": "/remit-prepare-golden/.git"
       },
       "taskVerification": {
         "T-2": {
@@ -382,15 +382,15 @@
         "boundaryChecks": [],
         "contract": {
           "codegen": {
-            "reason": "contract.codegen: no contract command resolves. Set contract.codegen in .exarchos.yml.",
+            "reason": "contract.codegen: no contract command resolves. Set contract.codegen in .remit.yml.",
             "state": "unresolved"
           },
           "diff": {
-            "reason": "contract.diff: no contract command resolves. Set contract.diff in .exarchos.yml.",
+            "reason": "contract.diff: no contract command resolves. Set contract.diff in .remit.yml.",
             "state": "unresolved"
           },
           "typecheck": {
-            "reason": "contract.typecheck: no typecheck command resolves. Set typecheck: in .exarchos.yml.",
+            "reason": "contract.typecheck: no typecheck command resolves. Set typecheck: in .remit.yml.",
             "state": "unresolved"
           }
         },
@@ -404,7 +404,7 @@
         },
         "integration": {
           "command": {
-            "reason": "integration.command: no test command resolves at the checkout. Set verification.integration.command or test:. No project markers detected. Add a .exarchos.yml at the repo root, for example: `test: pytest`, `typecheck: pyright`, `install: pip install -e .`. See content/continuity/skills/checkpoint/SKILL.md for the fu...",
+            "reason": "integration.command: no test command resolves at the checkout. Set verification.integration.command or test:. No project markers detected. Add a .remit.yml at the repo root, for example: `test: pytest`, `typecheck: pyright`, `install: pip install -e .`. See content/continuity/skills/checkpoint/SKILL.md for the fu...",
             "state": "unresolved"
           },
           "failureExitCodes": {
@@ -431,7 +431,7 @@
           },
           "probe": {
             "command": {
-              "reason": "tests.probe.command: no test command resolves at the checkout. Set verification.tests.probe.command or test:. No project markers detected. Add a .exarchos.yml at the repo root, for example: `test: pytest`, `typecheck: pyright`, `install: pip install -e .`. See content/continuity/skills/checkpoint/SKILL.md for the fu...",
+              "reason": "tests.probe.command: no test command resolves at the checkout. Set verification.tests.probe.command or test:. No project markers detected. Add a .remit.yml at the repo root, for example: `test: pytest`, `typecheck: pyright`, `install: pip install -e .`. See content/continuity/skills/checkpoint/SKILL.md for the fu...",
               "state": "unresolved"
             },
             "failureExitCodes": {
@@ -521,13 +521,12 @@
     "failureHandlers": [],
     "forkPoints": [],
     "loops": [],
-    "name": "exarchos.feature",
+    "name": "remit.feature",
     "schemaVersion": "1.0",
     "steps": [
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "plan",
         "stepName": "plan",
         "stepType": "PLAN"
@@ -535,7 +534,6 @@
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "plan-review",
         "stepName": "plan-review",
         "stepType": "PLAN"
@@ -543,7 +541,6 @@
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "delegate",
         "stepName": "delegate",
         "stepType": "IMPLEMENT"
@@ -551,7 +548,6 @@
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "review",
         "stepName": "review",
         "stepType": "REVIEW"
@@ -559,7 +555,6 @@
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "merge-pending",
         "stepName": "merge-pending",
         "stepType": "MERGE"
@@ -567,7 +562,6 @@
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "synthesize",
         "stepName": "synthesize",
         "stepType": "SYNTHESIZE"
@@ -575,7 +569,6 @@
       {
         "isTerminal": true,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "completed",
         "stepName": "completed",
         "stepType": "final"
@@ -583,7 +576,6 @@
       {
         "isTerminal": true,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "cancelled",
         "stepName": "cancelled",
         "stepType": "final"
@@ -591,7 +583,6 @@
       {
         "isTerminal": false,
         "kind": "skill",
-        "runtime": "exarchos",
         "stepId": "blocked",
         "stepName": "blocked",
         "stepType": "GATHER"
@@ -684,7 +675,7 @@
     ],
     "capsuleDigest": "2140338630e0276526685d82afb15a7824b23fbfa6ebe4d215a04fd17aa4d2b0",
     "capsuleVersion": 1,
-    "compilerVersion": "exarchos-prepare-5",
+    "compilerVersion": "remit-prepare-5",
     "definitionVersion": "fb23880b4958b39590a7a3008c22bdbb819d944d8c2fee99fab512202eb46fc9",
     "designVersion": "design-v1",
     "operationId": "prepare:b6a9b7d2da969a54fa2774fc4fef0bc13b3bc47bbbfac80edc4f8192cf5dc36b",

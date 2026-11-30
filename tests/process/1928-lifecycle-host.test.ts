@@ -19,7 +19,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 /** The capabilities of the trusted fixture caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence'];
 
 /** A trusted caller context with a fresh operation identity. */
 function correlation() {
@@ -55,15 +55,15 @@ async function lifecycleFixture() {
   await mkdir(markers);
   const marker = (name: string) => join(markers, name);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: {
-    '.exarchos.yml': 'test: node test.cjs\ntypecheck: node typecheck.cjs\n',
+    '.remit.yml': 'test: node test.cjs\ntypecheck: node typecheck.cjs\n',
     'test.cjs': markerScript(marker('main-test'), "process.stdout.write('tests ok\\n');"),
     'typecheck.cjs': markerScript(marker('main-typecheck'), "process.stdout.write('types ok\\n');"),
   } });
   const taskA = await repo.worktreeFor('a', { 'test.cjs': markerScript(marker('a-test'), "process.stdout.write('a ok\\n');") });
   const taskB = await repo.worktreeFor('b', { 'test.cjs': markerScript(marker('b-test'), "process.stderr.write('b red\\n'); process.exit(1);") });
   const slow = await repo.worktreeFor('slow', { 'test.cjs': markerScript(marker('slow-test'), 'setTimeout(() => {}, 60000);') });
-  const inside = await repo.worktreeFor('inside', { '.exarchos.yml': 'test: ./inside.sh\n', 'inside.sh': `#!/bin/sh\necho ran >> '${marker('inside')}'\n` });
-  const missing = await repo.worktreeFor('missing', { '.exarchos.yml': 'test: exarchos-fixture-missing-program\n' });
+  const inside = await repo.worktreeFor('inside', { '.remit.yml': 'test: ./inside.sh\n', 'inside.sh': `#!/bin/sh\necho ran >> '${marker('inside')}'\n` });
+  const missing = await repo.worktreeFor('missing', { '.remit.yml': 'test: remit-fixture-missing-program\n' });
   const stateDir = join(root, 'state');
   const events = new EventStore(stateDir);
   await events.initialize();

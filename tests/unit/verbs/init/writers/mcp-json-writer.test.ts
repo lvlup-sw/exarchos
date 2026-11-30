@@ -36,7 +36,7 @@ import { rmrf } from '../../../../../tools/test-helpers/temp-dir.js';
 const tempRoots: string[] = [];
 
 function makeTempDir(): string {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-dr18-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-dr18-'));
   tempRoots.push(dir);
   return dir.replace(/\\/g, '/');
 }
@@ -58,7 +58,7 @@ function defaultOptions(projectRoot: string, overrides?: Partial<WriteOptions>):
 function scaffoldingIn(dir: string): string[] {
   return fs
     .readdirSync(dir)
-    .filter((n) => n.includes('exarchos-stage') || n.includes('exarchos-backup') || n.includes('exarchos-promote') || n.endsWith('.tmp'));
+    .filter((n) => n.includes('remit-stage') || n.includes('remit-backup') || n.includes('remit-promote') || n.endsWith('.tmp'));
 }
 
 /** The journal path the promotion writes for `configPath` (and recovery reads). */
@@ -71,7 +71,7 @@ function configJournalPath(configPath: string): string {
  * Thus the tests target the same step when the staged copy gets a different name.
  */
 function isStageWrite(p: string): boolean {
-  return !p.includes('exarchos-promote') && !p.includes('exarchos-backup');
+  return !p.includes('remit-promote') && !p.includes('remit-backup');
 }
 
 /** The `cause` chain of a wrapped `PromotionError`, flattened to text. */
@@ -214,7 +214,7 @@ function asPromotionFs(seam: McpJsonWriterFs): ConfigPromotionFs {
 /** An existing `.vscode/mcp.json` with a foreign server and an unrelated key. */
 const OLD_MCP_JSON = JSON.stringify(
   {
-    mcpServers: { exarchos: { command: 'exarchos', args: ['mcp', '--operator'] }, 'other-server': { command: 'node', args: ['server.js'], type: 'stdio' } },
+    mcpServers: { remit: { command: 'remit', args: ['mcp', '--operator'] }, 'other-server': { command: 'node', args: ['server.js'], type: 'stdio' } },
     unrelatedTopLevelKey: 'must survive',
   },
   null,
@@ -284,7 +284,7 @@ describe('DR-18 config promotion — injected failure', () => {
       },
       {
         name: 'backup write fails (journal already durable)',
-        faults: () => [{ op: 'writeFile', match: (p) => p.includes('exarchos-backup'), effect: 'throw' }],
+        faults: () => [{ op: 'writeFile', match: (p) => p.includes('remit-backup'), effect: 'throw' }],
         expected: 'old',
       },
       {
@@ -307,7 +307,7 @@ describe('DR-18 config promotion — injected failure', () => {
       },
       {
         name: 'post-commit finalize fails (best-effort, never observable)',
-        faults: () => [{ op: 'remove', match: (p) => p.includes('exarchos-backup'), effect: 'throw' }],
+        faults: () => [{ op: 'remove', match: (p) => p.includes('remit-backup'), effect: 'throw' }],
         expected: 'new',
       },
     ];
@@ -405,7 +405,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
   }
 
   /**
-   * The old config already registers exarchos, so the MCP phase of the writer skips. Thus only the startup recovery can repair the interruption.
+   * The old config already registers remit, so the MCP phase of the writer skips. Thus only the startup recovery can repair the interruption.
    * The writer has no injected seams, and `absent-project` turns off each phase except the config phase.
    * The repair keeps the unrelated user key, and the write then skips. Thus recovery runs before the already-registered check.
    */
@@ -414,7 +414,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
     const configPath = claudeConfigPath(home);
     const oldText = JSON.stringify(
       {
-        mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } },
+        mcpServers: { remit: { command: 'remit', args: ['mcp'] } },
         personalUserSetting: 'must survive an interrupted promotion',
       },
       null,
@@ -444,7 +444,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
   it('ConfigPromotionJournal_WrittenByTheWriter_IsConsumedByTheRealRecoveryEngine', async () => {
     const home = makeTempDir();
     const configPath = claudeConfigPath(home);
-    const oldText = JSON.stringify({ mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } }, keep: 1 }, null, 2);
+    const oldText = JSON.stringify({ mcpServers: { remit: { command: 'remit', args: ['mcp'] } }, keep: 1 }, null, 2);
     await leaveInterruptedClaudeConfig(home, oldText);
 
     expect(recoverInterruptedPromotion(configPath)).toBe(true);
@@ -474,7 +474,7 @@ describe('DR-18 config promotion — startup/doctor recovery', () => {
   it('RecoverInterruptedConfigPromotions_RepairFails_ReportsInsteadOfThrowing', async () => {
     const home = makeTempDir();
     const configPath = claudeConfigPath(home);
-    await leaveInterruptedClaudeConfig(home, JSON.stringify({ mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } } }, null, 2));
+    await leaveInterruptedClaudeConfig(home, JSON.stringify({ mcpServers: { remit: { command: 'remit', args: ['mcp'] } } }, null, 2));
 
     const brokenIo: PromotionIo = {
       ...defaultPromotionIo(),
@@ -638,7 +638,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
     };
     expect(parsed.unrelatedTopLevelKey).toBe('must survive');
     expect(parsed.mcpServers['other-server']).toEqual({ command: 'node', args: ['server.js'], type: 'stdio' });
-    expect(parsed.mcpServers.exarchos).toBeUndefined();
+    expect(parsed.mcpServers.remit).toBeUndefined();
     expect(fs.readFileSync(configPath, 'utf8').endsWith('}\n')).toBe(true);
   });
 
@@ -650,7 +650,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
       configPath,
       JSON.stringify(
         {
-          mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] }, 'my-other-server': { type: 'stdio', command: 'node', args: ['other.js'] } },
+          mcpServers: { remit: { command: 'remit', args: ['mcp'] }, 'my-other-server': { type: 'stdio', command: 'node', args: ['other.js'] } },
           someOtherKey: 'preserved',
         },
         null,
@@ -672,7 +672,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
     };
     expect(parsed.someOtherKey).toBe('preserved');
     expect(parsed.mcpServers['my-other-server']?.command).toBe('node');
-    expect(parsed.mcpServers.exarchos).toBeUndefined();
+    expect(parsed.mcpServers.remit).toBeUndefined();
     expect(fs.readFileSync(configPath, 'utf8').endsWith('}')).toBe(true);
     expect(scaffoldingIn(home)).toEqual([]);
   });
@@ -680,7 +680,7 @@ describe('DR-18 config promotion — existing merge semantics are unchanged', ()
   it('ClaudeConfigWriter_AlreadyRegistered_StillSkipsWithoutTouchingTheConfig', async () => {
     const home = makeTempDir();
     const configPath = claudeConfigPath(home);
-    const oldText = JSON.stringify({ mcpServers: { exarchos: { type: 'stdio', command: 'node' } } }, null, 2);
+    const oldText = JSON.stringify({ mcpServers: { remit: { type: 'stdio', command: 'node' } } }, null, 2);
     fs.writeFileSync(configPath, oldText, 'utf8');
 
     const result = await new ClaudeCodeWriter().write(

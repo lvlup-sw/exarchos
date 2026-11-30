@@ -39,7 +39,7 @@ describe('gate.executed append failure — durable evidence honesty', () => {
   let eventStore: EventStore;
 
   beforeEach(async () => {
-    root = await mkdtemp(join(tmpdir(), 'exarchos-gate-event-honesty-'));
+    root = await mkdtemp(join(tmpdir(), 'remit-gate-event-honesty-'));
     eventStore = new EventStore(join(root, 'events'));
     await eventStore.initialize();
   });
@@ -86,7 +86,7 @@ describe('gate.executed append failure — durable evidence honesty', () => {
         'fs:write',
         'shell:exec',
         'isolation:worktree',
-        'mcp:exarchos',
+        'mcp:remit',
       ]),
       () => FIXED_TIME,
     );

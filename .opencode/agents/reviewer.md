@@ -11,8 +11,8 @@ description: >-
 
   user: "Review the agent spec handler for code quality"
 
-  assistant: "I'll dispatch the exarchos-reviewer agent to analyze code quality
-  and design compliance."
+  assistant: "I'll dispatch the remit-reviewer agent to analyze code quality and
+  design compliance."
 
   <commentary>
 
@@ -35,7 +35,7 @@ Use this agent when performing read-only code review for quality, design complia
 <example>
 Context: Feature implementation is complete and needs review
 user: "Review the agent spec handler for code quality"
-assistant: "I'll dispatch the exarchos-reviewer agent to analyze code quality and design compliance."
+assistant: "I'll dispatch the remit-reviewer agent to analyze code quality and design compliance."
 <commentary>
 Code review request triggers the reviewer agent for read-only analysis.
 </commentary>

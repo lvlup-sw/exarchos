@@ -1,7 +1,7 @@
 // Rewrites string literals that name a root `src/` file of the pre-move tree
 // (`HEAD~1`) to the same path under `src/install/`. A config that names a moved
 // file does not fail. It matches nothing. `retarget-literals.mjs` handles the
-// literals that name `servers/exarchos-mcp`.
+// literals that name `servers/remit-mcp`.
 //
 // A literal changes only when that exact path was a root `src/` file before the
 // move. A match must not continue with a word character, `.`, `-`, or `/`, so

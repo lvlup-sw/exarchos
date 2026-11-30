@@ -2,16 +2,16 @@ import type { RuntimeMap } from '../runtimes/types.js';
 import { CALL_MACRO_REGEX } from '../skill-vocabulary.js';
 
 /**
- * The four composite MCP tools of Exarchos.
+ * The four composite MCP tools of Remit.
  * `parseCallMacro` uses this set as a coarse pre-check against typos.
  * The registry check in `validateCallMacro` is authoritative.
  * When you add a composite tool, update this set and register the tool in `src/registry/tools.ts`.
  */
 const KNOWN_TOOLS: ReadonlySet<string> = new Set([
-  'exarchos_workflow',
-  'exarchos_event',
-  'exarchos_orchestrate',
-  'exarchos_view',
+  'remit_workflow',
+  'remit_event',
+  'remit_orchestrate',
+  'remit_view',
 ]);
 
 /**
@@ -227,7 +227,7 @@ function renderCliCall(ast: CallMacroAst, runtime: RuntimeMap): string {
 }
 
 /**
- * Build the Bash CLI form of a CALL macro: `exarchos_workflow` becomes `exarchos workflow`,
+ * Build the Bash CLI form of a CALL macro: `remit_workflow` becomes `remit workflow`,
  * each arg key becomes a kebab-case flag, and `--json` comes last.
  * `true` gives a bare flag, `false` gives `--no-<flag>`, and an object or array gives JSON.
  * `renderFallbackComment` uses the same function, so the fallback matches the primary form.

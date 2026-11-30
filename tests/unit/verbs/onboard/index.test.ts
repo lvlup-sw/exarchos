@@ -32,7 +32,7 @@ interface Fixture {
 
 /**
  * A temp repo with a Node toolchain marker and an isolated EventStore, wired into a minimal DispatchContext.
- * By default it also writes an `.exarchos.yml` that declares the verification commands the Node toolchain resolves.
+ * By default it also writes an `.remit.yml` that declares the verification commands the Node toolchain resolves.
  * Without that file, the seed divergence path adds a `verification-command-*` config step to each plan.
  * With the file, each plan holds only the injected doctor-check drift. The dry-run test opts out.
  */
@@ -52,7 +52,7 @@ async function createFixture(declareConfig = true): Promise<Fixture> {
   );
   if (declareConfig) {
     await writeFile(
-      path.join(repoRoot, '.exarchos.yml'),
+      path.join(repoRoot, '.remit.yml'),
       'test: npm run test:run\nmutation: npx stryker run\n',
       'utf8',
     );
@@ -128,7 +128,7 @@ function makeDeps(fx: Fixture, overrides?: Partial<OnboardDeps>): OnboardDeps {
     writerDeps: fixtureWriterDeps(fx),
     writers: [],
     runDoctorChecks: async () => [GREEN],
-    seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') })),
+    seed: vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') })),
     installStep: vi.fn().mockResolvedValue(undefined),
     installHook: vi.fn().mockResolvedValue(undefined),
     detectOptions: { detectRuntimes: async () => [], vcs: 'git' },
@@ -193,7 +193,7 @@ describe('handleOnboard (DR-2 — onboard verb + pipeline)', () => {
       expect(firstData.plan.steps).toHaveLength(0);
 
       const { run } = twoPhaseChecks([CONFIG_FAIL], [GREEN]);
-      const seed = vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') }));
+      const seed = vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') }));
       const secondDeps = makeDeps(fx, { runDoctorChecks: run, seed });
       const second = await handleOnboard({ surface: 'cli' }, fx.ctx, secondDeps);
 
@@ -213,13 +213,13 @@ describe('handleOnboard (DR-2 — onboard verb + pipeline)', () => {
   });
 
   /**
-   * The fixture has no `.exarchos.yml`, so the test can prove that the dry run writes nothing.
+   * The fixture has no `.remit.yml`, so the test can prove that the dry run writes nothing.
    * The dry run returns the plan, calls no side-effect hook, and appends no events.
    */
   it('Onboard_DryRun_PrintsPlanWritesNothing', async () => {
     const fx = await createFixture(false);
     try {
-      const seed = vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.exarchos.yml') }));
+      const seed = vi.fn(() => ({ wrote: true, path: path.join(fx.repoRoot, '.remit.yml') }));
       const installStep = vi.fn().mockResolvedValue(undefined);
       const installHook = vi.fn().mockResolvedValue(undefined);
       const { run } = twoPhaseChecks([CONFIG_FAIL, INSTALL_FAIL], [GREEN]);
@@ -240,7 +240,7 @@ describe('handleOnboard (DR-2 — onboard verb + pipeline)', () => {
       expect(types).toHaveLength(0);
 
       const entries = await readdir(fx.repoRoot);
-      expect(entries).not.toContain('.exarchos.yml');
+      expect(entries).not.toContain('.remit.yml');
     } finally {
       await cleanup(fx);
     }

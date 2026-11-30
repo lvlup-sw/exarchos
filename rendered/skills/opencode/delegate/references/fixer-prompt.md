@@ -72,7 +72,7 @@ Continue the earlier branch of the task: `[earlier-branch]`. Do not start a new 
 
 After implementing the fix:
 
-1. **Run the project test command** (resolved from `.exarchos.yml`, or the
+1. **Run the project test command** (resolved from `.remit.yml`, or the
    project default). Use whatever your toolchain provides — for example
    `cargo test`, `pytest`, `dotnet test`, or `npm run test:run`. Ensure all
    tests pass.
@@ -177,7 +177,7 @@ db.query('SELECT * FROM users WHERE id = $1', [userId])
 
 After implementing the fix:
 
-1. Run the project test command (from `.exarchos.yml`, e.g. `cargo test` / `pytest` / `npm run test:run`)
+1. Run the project test command (from `.remit.yml`, e.g. `cargo test` / `pytest` / `npm run test:run`)
 2. Add test for SQL injection prevention
 3. Run quality checks
 

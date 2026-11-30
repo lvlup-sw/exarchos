@@ -15,7 +15,7 @@ rendered/ @rsalus
 tests/ @rsalus
 
 # Policy data, including the comment policy and its exemptions
-.exarchos/ @rsalus
+.remit/ @rsalus
 
 # The Buildkite pull request pipeline and the scripts it runs: the gate itself
 .buildkite/ @rsalus

@@ -2,17 +2,17 @@
 
 ## An Remit Call Failed
 
-`{{EXARCHOS_CLI}} prepare` and `{{EXARCHOS_CLI}} settle` return one JSON envelope with `--json`. A failed call has `success: false` and an `error.code`. The exit code is `1` for invalid input, `2` for a refusal of the handler and `3` for an uncaught failure.
+`{{REMIT_CLI}} prepare` and `{{REMIT_CLI}} settle` return one JSON envelope with `--json`. A failed call has `success: false` and an `error.code`. The exit code is `1` for invalid input, `2` for a refusal of the handler and `3` for an uncaught failure.
 
 1. Read `error.code` and `error.message`. The message names the cause and the recovery.
-2. Read the workflow with `{{EXARCHOS_CLI}} describe -f <featureId> --json`. `_meta.workflowExists` says whether the stream exists. A missing `.state.json` file is not a signal.
-3. Run `{{EXARCHOS_CLI}} doctor` when the cause is the install, the config or the runtime.
+2. Read the workflow with `{{REMIT_CLI}} describe -f <featureId> --json`. `_meta.workflowExists` says whether the stream exists. A missing `.state.json` file is not a signal.
+3. Run `{{REMIT_CLI}} doctor` when the cause is the install, the config or the runtime.
 4. A retry of the same request with the same `batchId` (settle) or the same bootstrap request (prepare) returns the recorded receipt and appends nothing.
 
 ## Workflow State Does Not Match Git
 
 The stream records what settlement accepted. Git records what the harness landed. When they disagree:
-1. Compare `{{EXARCHOS_CLI}} describe -f <featureId>` with `git log` of the integration ref and `git worktree list`.
+1. Compare `{{REMIT_CLI}} describe -f <featureId>` with `git log` of the integration ref and `git worktree list`.
 2. A task that settlement accepted and the harness did not land: land its head, then settle the critic for the new tip.
 3. A head that the harness landed and settlement did not accept: claim the task in a new batch on the same capsule.
 
@@ -57,7 +57,7 @@ Settlement runs the gates of each claimed task in its worktree. A halt gives the
 | `check_integration_suite` | The integration suite of the project at the tip that settlement observed |
 | `task_complete` | Nothing to run. Read the finding message: it names the refusal |
 
-When the config disables `check_static_analysis`, settlement refuses at prepare (`SCOPE_UNRESOLVED`). Make the gate enabled and blocking in the `.exarchos.yml` of the checkout. Then fix the task and settle the claim under a new `batchId`.
+When the config disables `check_static_analysis`, settlement refuses at prepare (`SCOPE_UNRESOLVED`). Make the gate enabled and blocking in the `.remit.yml` of the checkout. Then fix the task and settle the claim under a new `batchId`.
 
 ## `prepare` Refuses `SCOPE_UNRESOLVED` or `BASE_UNRESOLVED`
 
@@ -67,7 +67,7 @@ When the config disables `check_static_analysis`, settlement refuses at prepare 
 
 - `repoRoot` is not inside a git work tree. Pass as `repoRoot` an absolute worktree path in the repository that declares the workflow type.
 - The latest capsule of the workflow pins another repository. Run `prepare` with a `repoRoot` in a checkout of the pinned repository. A repository that moved, or a new clone, cannot continue the workflow: put the clone back at the pinned path, or start a new workflow for the rest of the work.
-- The `.exarchos.yml` of the checkout does not load or cannot be read. Repair or remove the file.
+- The `.remit.yml` of the checkout does not load or cannot be read. Repair or remove the file.
 - A registered invariant catalog does not resolve against the checkout. Put a valid catalog at the path that the message names, or remove its registration.
 - The config of the checkout makes `check_static_analysis` disabled or warning-only. Make it blocking, because a task completes only on a passing static-analysis record.
 
@@ -82,7 +82,7 @@ When the config disables `check_static_analysis`, settlement refuses at prepare 
 
 - **A capsule uses a retired verification policy.** Prepare an approved typed plan before settling new results. Claim the tasks and propose any outstanding deviations in a new batch.
 - **A capsule has no approved verification profile.** Prepare again with the approved profile digest, then submit the claims in a new batch.
-- **A config that changed after `prepare`.** The digest of `.exarchos.yml` and `.exarchos.yaml` at the checkout differs from `scope.configDigest`. On a submission, `prepare` again with the same `repoRoot`, then claim the tasks in a new batch. On a decision round, a new `prepare` does not help, because a held batch stays on its capsule version. Put the config files back to the bytes that `prepare` read and send the same decision again, or decide by rejecting, then `prepare` again and propose the deviation again in a new batch.
+- **A config that changed after `prepare`.** The digest of `.remit.yml` and `.remit.yaml` at the checkout differs from `scope.configDigest`. On a submission, `prepare` again with the same `repoRoot`, then claim the tasks in a new batch. On a decision round, a new `prepare` does not help, because a held batch stays on its capsule version. Put the config files back to the bytes that `prepare` read and send the same decision again, or decide by rejecting, then `prepare` again and propose the deviation again in a new batch.
 
 ## Subagent Not Responding
 If a spawned subagent does not respond:

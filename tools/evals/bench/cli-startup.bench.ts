@@ -1,10 +1,10 @@
 /**
- * Cold-start budgets for the compiled `exarchos` binary, the artifact that users run.
+ * Cold-start budgets for the compiled `remit` binary, the artifact that users run.
  *
- * Each case spawns the binary named by `EXARCHOS_BENCH_BIN` many times after two warmup runs, and
+ * Each case spawns the binary named by `REMIT_BENCH_BIN` many times after two warmup runs, and
  * checks the exit code of every sample. The cases are a full CLI command with telemetry off and on,
  * `--version`, and prepare contract discovery.
- * Each test skips from its body when `EXARCHOS_BENCH_BIN` is unset, so the parallel `core` lane does no timing.
+ * Each test skips from its body when `REMIT_BENCH_BIN` is unset, so the parallel `core` lane does no timing.
  * The `startup-budget` CI job sets it and `BENCH_STRICT`, and fails when a test skips.
  */
 import { spawn } from 'node:child_process';
@@ -16,7 +16,7 @@ import { execFileAsync } from '../../test-helpers/spawn.js';
 import { rmrfAsync } from '../../test-helpers/temp-dir.js';
 
 /** The binary under test. The tests skip without it. */
-const BENCH_BIN = process.env['EXARCHOS_BENCH_BIN'];
+const BENCH_BIN = process.env['REMIT_BENCH_BIN'];
 
 /** Timed samples per case, after the warmup runs. */
 const SAMPLE_COUNT = 40;
@@ -47,7 +47,7 @@ interface BenchCase {
 }
 
 /**
- * `exarchos describe` on a missing feature with telemetry off. The read is cold-probe safe, so it
+ * `remit describe` on a missing feature with telemetry off. The read is cold-probe safe, so it
  * exits 0 and reports that the workflow does not exist.
  */
 const STATUS_TELEMETRY_OFF: BenchCase = {
@@ -87,9 +87,9 @@ interface SpawnTiming {
 /** Spawns the binary once and measures the wall-clock time until its `close` event. */
 function spawnOnce(bin: string, benchCase: BenchCase, stateDir: string, fixture: string): Promise<SpawnTiming> {
   return new Promise((resolve, reject) => {
-    const { EXARCHOS_TELEMETRY: _stripped, ...baseEnv } = process.env;
+    const { REMIT_TELEMETRY: _stripped, ...baseEnv } = process.env;
     const env: NodeJS.ProcessEnv = { ...baseEnv, WORKFLOW_STATE_DIR: stateDir };
-    env['EXARCHOS_TELEMETRY'] = String(benchCase.telemetry);
+    env['REMIT_TELEMETRY'] = String(benchCase.telemetry);
 
     const t0 = performance.now();
     const child = spawn(bin, [...benchCase.args], { cwd: fixture, env, stdio: ['pipe', 'ignore', 'ignore'] });
@@ -117,7 +117,7 @@ function percentile(sortedAsc: readonly number[], p: number): number {
 
 /** Runs the warmup and the samples of one case in a fresh state directory and git repository. */
 async function measure(bin: string, benchCase: BenchCase): Promise<number[]> {
-  const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'exarchos-cold-bench-'));
+  const root = await fsp.mkdtemp(path.join(os.tmpdir(), 'remit-cold-bench-'));
   try {
     const stateDir = path.join(root, 'state');
     const fixture = path.join(root, 'repo');
@@ -143,7 +143,7 @@ async function measure(bin: string, benchCase: BenchCase): Promise<number[]> {
  * The skip is in the body, not in an `it.skipIf` wrapper, because the test inventory counts the wrapper call as a second case.
  */
 async function runCase(ctx: TestContext, benchCase: BenchCase): Promise<void> {
-  if (BENCH_BIN === undefined || BENCH_BIN === '') ctx.skip('EXARCHOS_BENCH_BIN is not set');
+  if (BENCH_BIN === undefined || BENCH_BIN === '') ctx.skip('REMIT_BENCH_BIN is not set');
   const samples = await measure(BENCH_BIN, benchCase);
   const p50 = percentile(samples, 0.5);
   const p95 = percentile(samples, 0.95);

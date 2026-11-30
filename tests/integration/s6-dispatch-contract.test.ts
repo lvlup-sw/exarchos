@@ -11,7 +11,7 @@ import path from 'node:path';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch } from '../../src/dispatch/core/dispatch.js';
 import { estimateOutputTokens } from '../../src/dispatch/core/economy.js';
@@ -40,7 +40,7 @@ vi.mock('../../src/registry.js', async (importOriginal) =>
 
 const BASE = 'integration';
 const PLAN = 'design.md';
-const DEFINITION = '.exarchos/workflows/release-check.json';
+const DEFINITION = '.remit/workflows/release-check.json';
 const START = 'workflow.started';
 const PREPARE = 'workflow.prepared';
 const TASK = 'T-01';
@@ -107,7 +107,7 @@ async function bootstrapArgs(s: Fixture, featureId: string, workflowType = 'feat
 }
 
 function prepareAction() {
-  const action = findActionInRegistry('exarchos_orchestrate', 'prepare');
+  const action = findActionInRegistry('remit_orchestrate', 'prepare');
   if (action === undefined) throw new Error('Missing prepare registration');
   return action;
 }
@@ -115,7 +115,7 @@ function prepareAction() {
 function receipt(result: Awaited<ReturnType<typeof dispatch>>) {
   expect(result.success, JSON.stringify(result)).toBe(true);
   prepareAction().outputSchema.parse(toEnvelope(result));
-  return PreparedCapsuleReceiptData.extend({ capsule: ExarchosCapsuleV1Schema }).parse(result.data);
+  return PreparedCapsuleReceiptData.extend({ capsule: RemitCapsuleV1Schema }).parse(result.data);
 }
 
 function operations(store: EventStore, stream: string): string[] {
@@ -174,10 +174,10 @@ describe('registered prepare', () => {
       ...[PREPARE, 'task.assigned', 'capsule.recompiled'].map(event => [event, 'orchestrate', 'conditional', 'primary']),
     ].sort());
 
-    const first = receipt(await call('exarchos_orchestrate', 'prepare', args));
+    const first = receipt(await call('remit_orchestrate', 'prepare', args));
     expect(estimateOutputTokens(first)).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
     expect(first.capsule.graph.tasks.map(({ taskId, stepId }) => [taskId, stepId])).toEqual([[TASK, 'delegate']]);
-    expect(first.capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+    expect(first.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(first.capsule.settlementContract.integration).toEqual({ ref: `refs/heads/${BASE}` });
     const before = await s.store.query(stream);
     expect(before.map(({ type }) => type)).toEqual(PREFIX);
@@ -197,7 +197,7 @@ describe('registered prepare', () => {
     const custody = await blobs(s.store);
     expect(custody.length).toBeGreaterThan(0);
 
-    const replay = receipt(await call('exarchos_orchestrate', 'prepare', args));
+    const replay = receipt(await call('remit_orchestrate', 'prepare', args));
     expect(replay).toEqual(first);
     expect(await s.store.query(stream)).toEqual(before);
     expect(operations(s.store, stream)).toEqual([first.operationId]);
@@ -209,10 +209,10 @@ describe('registered prepare', () => {
     const stream = 'approval-refused';
     const args = await bootstrapArgs(s, stream);
     const call = caller(s.store);
-    const invalid = await call('exarchos_orchestrate', 'prepare', { ...args, intent: { ...args.intent, approval: {} } });
+    const invalid = await call('remit_orchestrate', 'prepare', { ...args, intent: { ...args.intent, approval: {} } });
     expect(invalid).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
 
-    const refused = await call('exarchos_orchestrate', 'prepare', {
+    const refused = await call('remit_orchestrate', 'prepare', {
       ...args, intent: { ...args.intent, approval: { decision: 'approved', designDigest: '0'.repeat(64) } },
     });
     expect(refused).toMatchObject({ success: false, error: { code: 'DESIGN_APPROVAL_MISMATCH' } });
@@ -229,13 +229,13 @@ describe('registered prepare', () => {
     const stream = 'deep-exploration-refused';
     const args = await bootstrapArgs(s, stream);
     const call = caller(s.store);
-    const refused = await call('exarchos_orchestrate', 'prepare', { ...args, intent: { ...args.intent, designDepth: 'deep' } });
+    const refused = await call('remit_orchestrate', 'prepare', { ...args, intent: { ...args.intent, designDepth: 'deep' } });
     expect(refused).toMatchObject({ success: false, error: { code: 'PLAN_UNSOUND', message: expect.stringContaining('check_exploration_depth') } });
     expect(await s.store.query(stream)).toEqual([]);
     expect(operations(s.store, stream)).toEqual([]);
     expect(await blobs(s.store)).toEqual([]);
     await expect(readFile(statePath(s.store, stream))).rejects.toMatchObject({ code: 'ENOENT' });
-    expect(receipt(await call('exarchos_orchestrate', 'prepare', args)).capsuleVersion).toBe(1);
+    expect(receipt(await call('remit_orchestrate', 'prepare', args)).capsuleVersion).toBe(1);
   });
 
   it('Dispatch_BootstrapEconomy_KeepsReceiptIdentityAndCustody', async () => {
@@ -246,7 +246,7 @@ describe('registered prepare', () => {
     const stream = 'bootstrap-economy';
     const args = await bootstrapArgs(s, stream);
     const call = caller(s.store);
-    const first = await call('exarchos_orchestrate', 'prepare', args);
+    const first = await call('remit_orchestrate', 'prepare', args);
     expect(first.success, JSON.stringify(first.error)).toBe(true);
     prepareAction().outputSchema.parse(toEnvelope(first));
     const rows = await s.store.query(stream);
@@ -263,7 +263,7 @@ describe('registered prepare', () => {
     const authority = await loadPreparedCustody(selection, s.store.bundleStore);
     expect(estimateOutputTokens(authority.capsule)).toBeGreaterThan(PREPARE_ECONOMY_BUDGET_TOKENS);
     expect(authority.capsule.graph.tasks.map(({ taskId }) => taskId)).toEqual(tasks.map(({ id }) => id));
-    expect((await call('exarchos_orchestrate', 'prepare', args)).data).toEqual(first.data);
+    expect((await call('remit_orchestrate', 'prepare', args)).data).toEqual(first.data);
     expect(await s.store.query(stream)).toEqual(rows);
   }, 30_000);
 });
@@ -273,7 +273,7 @@ describe('bootstrap claim replay', () => {
     const s = await fixture();
     const stream = 'copied-bootstrap';
     const args = await bootstrapArgs(s, stream);
-    const first = receipt(await caller(s.store)('exarchos_orchestrate', 'prepare', args));
+    const first = receipt(await caller(s.store)('remit_orchestrate', 'prepare', args));
     const target = await scratchStore();
     const copied = await copyWorkflowStream(s.store, target, stream);
     const before = await target.query(stream);
@@ -288,7 +288,7 @@ describe('bootstrap claim replay', () => {
     }
     expect(operations(s.store, stream)).toEqual([first.operationId]);
     expect(operations(target, stream)).toEqual([]);
-    const refused = await caller(target)('exarchos_orchestrate', 'prepare', args);
+    const refused = await caller(target)('remit_orchestrate', 'prepare', args);
     expect(refused).toMatchObject({ success: false, error: { code: 'BOOTSTRAP_INTEGRITY', message: expect.stringMatching(/claim/i) } });
     expect(await target.query(stream)).toEqual(before);
     expect(operations(target, stream)).toEqual([]);
@@ -305,10 +305,10 @@ describe('bootstrap claim replay', () => {
     ]));
     await commitPlan(s);
     const original = await bootstrapArgs(s, stream);
-    const first = receipt(await call('exarchos_orchestrate', 'prepare', original));
+    const first = receipt(await call('remit_orchestrate', 'prepare', original));
     const worktreePath = await s.repository.worktreeFor(TASK, { 'src/task.ts': 'export const task = true;\n' });
     await land(s, TASK);
-    const settled = await call('exarchos_orchestrate', 'settle', {
+    const settled = await call('remit_orchestrate', 'settle', {
       featureId: stream, capsuleVersion: first.capsuleVersion, batchId: 'reopen',
       claims: [{ taskId: TASK, fields: { worktreePath, files: ['src/task.ts'] }, evidence: [] }],
     });
@@ -317,7 +317,7 @@ describe('bootstrap claim replay', () => {
     const { checkout } = s.repository;
     await writeFile(path.join(checkout, PLAN), textOf([task(TASK), task('T-02', { testFiles: ['tests/second.test.ts'] })]));
     const edited = await bootstrapArgs(s, stream);
-    const next = receipt(await caller(s.store)('exarchos_orchestrate', 'prepare', {
+    const next = receipt(await caller(s.store)('remit_orchestrate', 'prepare', {
       ...edited, intent: { ...edited.intent, mode: 'compile' },
     }));
     expect(next.capsuleVersion).toBe(2);
@@ -329,14 +329,14 @@ describe('bootstrap claim replay', () => {
     s.store.close();
     const reopened = await openStore(s.stateDir);
     expect(reopened.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId)).toEqual(originalClaim);
-    expect(receipt(await caller(reopened)('exarchos_orchestrate', 'prepare', original))).toEqual(first);
+    expect(receipt(await caller(reopened)('remit_orchestrate', 'prepare', original))).toEqual(first);
 
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'workflow:\n  skip-phases: [review]\n');
-    expect(receipt(await caller(reopened)('exarchos_orchestrate', 'prepare', original))).toEqual(first);
+    await writeFile(path.join(checkout, '.remit.yml'), 'workflow:\n  skip-phases: [review]\n');
+    expect(receipt(await caller(reopened)('remit_orchestrate', 'prepare', original))).toEqual(first);
     await unlink(path.join(checkout, PLAN));
     await rename(reopened.bundleStore.root, `${reopened.bundleStore.root}-removed`);
     await expect(readFile(statePath(reopened, stream))).rejects.toMatchObject({ code: 'ENOENT' });
-    expect(receipt(await caller(reopened)('exarchos_orchestrate', 'prepare', original))).toEqual(first);
+    expect(receipt(await caller(reopened)('remit_orchestrate', 'prepare', original))).toEqual(first);
     expect(await reopened.query(stream)).toEqual(before);
     const settlementRows = await reopened.query(stream, { type: 'execution.settled' });
     expect(settlementRows).toHaveLength(1);
@@ -376,7 +376,7 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
     definition,
   });
   const legacyTail = await s.store.query(legacy);
-  expect(await call('exarchos_orchestrate', 'prepare', { featureId: legacy, repoRoot: s.repository.checkout }))
+  expect(await call('remit_orchestrate', 'prepare', { featureId: legacy, repoRoot: s.repository.checkout }))
     .toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
   expect(await s.store.query(legacy)).toEqual(legacyTail);
 
@@ -387,11 +387,11 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
     testFiles: [`tests/${id}.test.ts`],
   }))));
   await commitPlan(s);
-  const typedReceipt = receipt(await call('exarchos_orchestrate', 'prepare', await bootstrapArgs(s, typed)));
+  const typedReceipt = receipt(await call('remit_orchestrate', 'prepare', await bootstrapArgs(s, typed)));
   expect(typedReceipt.capsule.graph.tasks.map(t => t.taskId)).toEqual(ids);
   const worktreePath = await s.repository.worktreeFor(TASK, { 'src/task.ts': 'export const task = true;\n' });
   await land(s, TASK);
-  const evidenceResult = await call('exarchos_orchestrate', 'check_static_analysis', {
+  const evidenceResult = await call('remit_orchestrate', 'check_static_analysis', {
     featureId: typed, taskId: TASK, repoRoot: 'auto', worktreePath,
   });
   expect(evidenceResult.success, JSON.stringify(evidenceResult.error)).toBe(true);
@@ -400,7 +400,7 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
   const evidenceRecord = AdmissionEvidenceRecordedData.parse(evidenceRows[0]?.data);
   expect(evidenceRecord.evidence).toMatchObject({ verdict: 'pass', requirementId: 'verification-ladder:static-analysis' });
   const citation = { kind: 'static-analysis', ref: evidenceRecord.evidence.evidenceId };
-  const settled = await call('exarchos_orchestrate', 'settle', {
+  const settled = await call('remit_orchestrate', 'settle', {
     featureId: typed, capsuleVersion: typedReceipt.capsuleVersion, batchId: 'mixed-batch',
     claims: [{ taskId: TASK, fields: { worktreePath, files: ['src/task.ts'] }, evidence: [citation] }],
   });
@@ -479,7 +479,7 @@ describe('mixed stored histories', () => {
         expect(rows[0]?.schemaVersion).toBe(schemaVersion);
         expect(rows[0]?.data).toEqual(data);
         expect(foldWorkflowState(rows).phase).toBe('plan');
-        const status = await call('exarchos_view', 'inspect', { featureId: stream });
+        const status = await call('remit_view', 'inspect', { featureId: stream });
         expect(status.success, JSON.stringify(status)).toBe(true);
         expect(status.data).toMatchObject({ workflowExists: true, state: { phase: 'plan' } });
       }
@@ -494,7 +494,7 @@ describe('mixed stored histories', () => {
 });
 
 async function directEntry(s: Fixture, stream: string) {
-  const result = receipt(await caller(s.store)('exarchos_orchestrate', 'prepare', await bootstrapArgs(s, stream, 'release-check')));
+  const result = receipt(await caller(s.store)('remit_orchestrate', 'prepare', await bootstrapArgs(s, stream, 'release-check')));
   const rows = await s.store.query(stream);
   expect(rows.filter(row => row.type === 'workflow.transition')).toEqual([]);
   expect(rows[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'build', workflowType: 'release-check' } });
@@ -516,7 +516,7 @@ describe('committing snapshots', () => {
     const prepared = await directEntry(s, settleStream);
     const worktreePath = await s.repository.worktreeFor(TASK, { 'src/task.ts': 'export const task = true;\n' });
     await land(s, TASK);
-    const settled = await call('exarchos_orchestrate', 'settle', {
+    const settled = await call('remit_orchestrate', 'settle', {
       featureId: settleStream, capsuleVersion: prepared.capsuleVersion, batchId: 'entry',
       claims: [{ taskId: TASK, fields: { worktreePath, files: ['src/task.ts'] }, evidence: [] }],
     });
@@ -529,7 +529,7 @@ describe('committing snapshots', () => {
     const call = caller(store);
     const valid = 'valid-start-recovery';
     await rawStart(store, valid, { featureId: valid, workflowType: 'release-check', initialPhase: 'build' });
-    expect(await call('exarchos_view', 'inspect', { featureId: valid })).toMatchObject({
+    expect(await call('remit_view', 'inspect', { featureId: valid })).toMatchObject({
       success: true, data: { state: { phase: 'build' } },
     });
     const malformed = [undefined, {}, { initialPhase: '' }, { initialPhase: 1 }, { initialPhase: null }, { initialPhase: {} }];
@@ -541,7 +541,7 @@ describe('committing snapshots', () => {
       expect(rows[0]?.schemaVersion).toBe('1.1');
       const validation = extra === undefined ? 'expected object' : 'initialPhase';
       expect(() => foldWorkflowState(rows)).toThrow(validation);
-      const view = await call('exarchos_view', 'inspect', { featureId: stream });
+      const view = await call('remit_view', 'inspect', { featureId: stream });
       expect(view).toMatchObject({ success: false, error: { code: 'EVENT_STORE_ERROR', message: expect.stringContaining(validation) } });
       await expect(readFile(statePath(store, stream))).rejects.toMatchObject({ code: 'ENOENT' });
     }

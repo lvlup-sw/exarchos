@@ -196,7 +196,7 @@ describe('DR-2 — the population derivation reads the SAME parse', () => {
    * real population.
    */
   it('DeliveryPopulation_TypeQueryEdge_IsEnlistedByTheParseAndWasMissedByTheRegex', async () => {
-    const root = await mkdtemp(join(tmpdir(), 'exarchos-delivery-typequery-'));
+    const root = await mkdtemp(join(tmpdir(), 'remit-delivery-typequery-'));
     try {
       await mkdir(join(root, dirname(DELIVERY_CONTRACT_MODULE)), { recursive: true });
       await writeFile(join(root, DELIVERY_CONTRACT_MODULE), 'export const deliver = () => {};\n');

@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$helper = Join-Path $env:EXARCHOS_PROOF_ROOT 'testgen-windows-x64.exe'
+$helper = Join-Path $env:REMIT_PROOF_ROOT 'testgen-windows-x64.exe'
 $digest = (Get-FileHash $helper -Algorithm SHA512).Hash.ToLowerInvariant()
 $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
 $targets = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
@@ -9,11 +9,11 @@ function Add-FirewallProgram([string]$Path) {
 }
 
 foreach ($scenario in @('clean', 'upgrade')) {
-    foreach ($name in @('remit.exe', 'exarchos.exe')) {
-        Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT "$scenario/package/dist/bin/$name")
+    foreach ($name in @('remit.exe')) {
+        Add-FirewallProgram (Join-Path $env:REMIT_PROOF_ROOT "$scenario/package/dist/bin/$name")
     }
 }
-Add-FirewallProgram (Join-Path $env:EXARCHOS_PROOF_ROOT "clean/home/.remit/testgen/$version/$digest/testgen-windows-x64.exe")
+Add-FirewallProgram (Join-Path $env:REMIT_PROOF_ROOT "clean/home/.remit/testgen/$version/$digest/testgen-windows-x64.exe")
 
 foreach ($name in @('node.exe', 'git.exe', 'gh.exe', 'glab.exe', 'az.exe')) {
     foreach ($command in @(Get-Command -Name $name -CommandType Application -All -ErrorAction SilentlyContinue)) {
@@ -34,7 +34,7 @@ foreach ($name in @('node.exe', 'git.exe', 'gh.exe', 'glab.exe', 'az.exe')) {
         }
     }
 }
-$group = 'Exarchos offline proof ' + [guid]::NewGuid().ToString()
+$group = 'Remit offline proof ' + [guid]::NewGuid().ToString()
 try {
     foreach ($program in $targets) {
         New-NetFirewallRule -DisplayName $group -Group $group -Program $program -Direction Outbound -Action Block | Out-Null

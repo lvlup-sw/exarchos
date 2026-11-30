@@ -66,7 +66,7 @@ jobs:
       - run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
 
       # Both installer shells must be present. `tests/scripts/installer-verify.test.ts`
-      # drives get-exarchos.sh under bash and get-exarchos.ps1 under pwsh; each
+      # drives get-remit.sh under bash and get-remit.ps1 under pwsh; each
       # absent shell silently dropped 11 tests while the run still reported
       # success. This lane owns that suite, so it owns the prerequisite.
       # PowerShell ships on the ubuntu-latest runner image — installing it here
@@ -233,7 +233,7 @@ jobs:
   # Runs the `core` vitest project (`npm run test:core`) on a real windows-latest
   # host, for two reasons:
   #   1. Linux-only tests miss Windows bugs (path separators, the ancestry preflight).
-  #   2. `EXARCHOS_PREFLIGHT_DEBUG=1` makes the ancestry preflight emit its structured
+  #   2. `REMIT_PREFLIGHT_DEBUG=1` makes the ancestry preflight emit its structured
   #      `merge.preflight` debug payload on a real Windows host. It is harmless on
   #      green runs.
   #
@@ -251,7 +251,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 35
     env:
-      EXARCHOS_PREFLIGHT_DEBUG: '1'
+      REMIT_PREFLIGHT_DEBUG: '1'
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       # Allow the Node 22 win32 better-sqlite3 prebuild. The workflow default
       # forces a source rebuild, which cannot succeed without a C++ toolchain.
@@ -375,7 +375,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   # binary-matrix
   # ─────────────────────────────────────────────────────────────────────
-  # Cross-compiles the Exarchos CLI and MCP server into one native binary per OS/arch
+  # Cross-compiles the Remit CLI and MCP server into one native binary per OS/arch
   # pair, with `bun build --compile --target=<bun-target>` from
   # `tools/release/build-binary.ts`.
   #
@@ -450,8 +450,8 @@ jobs:
       - name: Upload binary artifact
         uses: actions/upload-artifact@v4
         with:
-          name: exarchos-${{ matrix.target }}
-          path: dist/bin/exarchos-${{ matrix.target }}*
+          name: remit-${{ matrix.target }}
+          path: dist/bin/remit-${{ matrix.target }}*
           if-no-files-found: error
           retention-days: 7
 
@@ -782,7 +782,7 @@ jobs:
       # Fail-closed self-tests for the two tsx-backed audit gates. Their `.test.ts` cases
       # run only in the jobs filtered on `root`. These `.test.sh` files re-assert
       # the tool-missing and unparseable-output fail-closed paths here. They drive the
-      # REAL CLI through the EXARCHOS_{DEPCRUISE,KNIP}_BIN seam (a missing path or a stub
+      # REAL CLI through the REMIT_{DEPCRUISE,KNIP}_BIN seam (a missing path or a stub
       # that emits garbage), so depcruise and knip do not need to resolve.
       - name: Cycle-gate ratchet self-test (DR-8, task 015)
         run: bash tests/scripts/audit/cycle-gate.test.sh
@@ -1005,7 +1005,7 @@ jobs:
   # e2e-process
   # ─────────────────────────────────────────────────────────────────────
   # Runs the `process` vitest project against a real compiled binary. The setupFiles
-  # of the project assert that `exarchos` is on PATH, so the job builds the host
+  # of the project assert that `remit` is on PATH, so the job builds the host
   # (linux-x64) binary and symlinks it before vitest runs.
   #
   # The job covers the process-fidelity matrix of the e2e harness:
@@ -1022,7 +1022,7 @@ jobs:
   # DISPOSITION: BLOCKING, on lane `always`. On 2026-10-22 the last 100 completed
   # `ci.yml` runs (2026-10-02 to 2026-10-22) held 99 runs of this job and 0 failures.
   # One run was cancelled. That rate is below the 2% blocking threshold. Earlier, on
-  # 2026-07-17, the rate was 3.33%, and lvlup-sw/exarchos#1718 tracked it.
+  # 2026-07-17, the rate was 3.33%, and lvlup-sw/remit#1718 tracked it.
   # Host class: deps, unfiltered, suite-shaped. See docs/guides/ci-gate-hosting.md.
   # ─────────────────────────────────────────────────────────────────────
   e2e-process:
@@ -1051,11 +1051,11 @@ jobs:
       - name: Build host binary (linux-x64)
         run: bun run tools/release/build-binary.ts --target linux-x64
 
-      - name: Symlink exarchos onto PATH
-        run: sudo ln -s "$PWD/dist/bin/exarchos-linux-x64" /usr/local/bin/exarchos
+      - name: Symlink remit onto PATH
+        run: sudo ln -s "$PWD/dist/bin/remit-linux-x64" /usr/local/bin/remit
 
-      - name: Verify exarchos on PATH
-        run: which exarchos && exarchos --version
+      - name: Verify remit on PATH
+        run: which remit && remit --version
 
       # `test:process` passes with no tests. The floor is the executed-test count on
       # 2026-10-22, so a run that loses test files fails here.
@@ -1110,7 +1110,7 @@ jobs:
         env:
           BENCH_STRICT: '1'
         run: |
-          EXARCHOS_BENCH_BIN="$PWD/dist/bin/exarchos-linux-x64" npx --no-install vitest run --project core tools/evals/bench/cli-startup.bench.ts --reporter=default --reporter=json --outputFile=.startup-report.json
+          REMIT_BENCH_BIN="$PWD/dist/bin/remit-linux-x64" npx --no-install vitest run --project core tools/evals/bench/cli-startup.bench.ts --reporter=default --reporter=json --outputFile=.startup-report.json
           node -e "const r=require('./.startup-report.json');const bad=(r.numPendingTests||0)+(r.numTodoTests||0)+(r.numFailedTests||0);console.log('passed',r.numPassedTests,'not passed',bad);if(r.numPassedTests!==4||bad!==0)process.exit(1)"
 
   # ─────────────────────────────────────────────────────────────────────
@@ -1151,7 +1151,7 @@ jobs:
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
 
       # The install-skills outcome test invokes the platform binary at
-      # `dist/bin/exarchos-<os>-<arch>`. Without this build step the test
+      # `dist/bin/remit-<os>-<arch>`. Without this build step the test
       # silently degrades to "no on-disk effects → empty manifest →
       # assertion failure", which masks real regressions in the installer.
       - name: Build host binary (linux-x64)
@@ -1192,7 +1192,7 @@ jobs:
       - run: bun tools/release/codegen-testgen.ts --check
       - run: bun run tools/release/build-binary.ts
       - run: npm run testgen:smoke
-      - name: Run generated tests against Exarchos bindings
+      - name: Run generated tests against Remit bindings
         shell: bash
         run: |
           set -euo pipefail

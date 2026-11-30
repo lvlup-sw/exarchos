@@ -4,16 +4,16 @@ import { fileURLToPath } from 'node:url';
 
 import { spawnAsync } from '../../tools/test-helpers/spawn.js';
 
-const BOOTSTRAP_SCRIPT = fileURLToPath(new URL('../../tools/release/get-exarchos.sh', import.meta.url));
-const MOUNT_PATH = '/mnt/get-exarchos.sh';
-const VERSION = process.env.EXARCHOS_SMOKE_VERSION ?? 'v2.15.0';
+const BOOTSTRAP_SCRIPT = fileURLToPath(new URL('../../tools/release/get-remit.sh', import.meta.url));
+const MOUNT_PATH = '/mnt/get-remit.sh';
+const VERSION = process.env.REMIT_SMOKE_VERSION ?? 'v3.0.0-rc.2';
 const ENABLED = process.env.ENABLE_E2E_SMOKE === '1';
 
 function buildDockerArgs(image: string, command: string): string[] {
   return [
     'run', '--rm',
     '-v', `${BOOTSTRAP_SCRIPT}:${MOUNT_PATH}:ro`,
-    '-e', `EXARCHOS_SMOKE_VERSION=${VERSION}`,
+    '-e', `REMIT_SMOKE_VERSION=${VERSION}`,
     image, 'sh', '-ec', command,
   ];
 }
@@ -21,23 +21,23 @@ function buildDockerArgs(image: string, command: string): string[] {
 const GLIBC_INSTALL = [
   'apt-get update -qq',
   'apt-get install -y -qq curl ca-certificates >/dev/null',
-  `bash "${MOUNT_PATH}" --version "$EXARCHOS_SMOKE_VERSION"`,
+  `bash "${MOUNT_PATH}" --version "$REMIT_SMOKE_VERSION"`,
   'export PATH="$HOME/.local/bin:$PATH"',
-  'exarchos --version',
-  'exarchos --help',
+  'remit --version',
+  'remit --help',
 ].join(' && ');
 
 const MUSL_INSTALL = [
   'apk add --no-cache curl ca-certificates bash >/dev/null',
-  `bash "${MOUNT_PATH}" --version "$EXARCHOS_SMOKE_VERSION"`,
+  `bash "${MOUNT_PATH}" --version "$REMIT_SMOKE_VERSION"`,
 ].join(' && ');
 
 describe('signed bootstrap smoke', () => {
   it('passes the version as a container variable and mounts the bootstrap script read-only', () => {
     const args = buildDockerArgs('node:22-bookworm', GLIBC_INSTALL);
-    expect(args).toContain(`EXARCHOS_SMOKE_VERSION=${VERSION}`);
-    expect(args[args.indexOf('-v') + 1]).toMatch(/:\/mnt\/get-exarchos\.sh:ro$/);
-    expect(args.at(-1)).toContain('--version "$EXARCHOS_SMOKE_VERSION"');
+    expect(args).toContain(`REMIT_SMOKE_VERSION=${VERSION}`);
+    expect(args[args.indexOf('-v') + 1]).toMatch(/:\/mnt\/get-remit\.sh:ro$/);
+    expect(args.at(-1)).toContain('--version "$REMIT_SMOKE_VERSION"');
   });
 
   it.skipIf(!ENABLED)('installs and runs the requested public build on glibc', async () => {
@@ -54,6 +54,6 @@ describe('signed bootstrap smoke', () => {
       timeout: 180_000,
     });
     expect(status, stdout + stderr).toBe(1);
-    expect(stderr).toContain('unsupported Linux libc: musl detected; Exarchos requires glibc');
+    expect(stderr).toContain('unsupported Linux libc: musl detected; Remit requires glibc');
   }, 240_000);
 });

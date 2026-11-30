@@ -44,9 +44,9 @@ const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 const sortedUnique = (values: readonly string[]): string[] =>
   [...new Set(values)].sort(byString);
 
-/** Composite-tool → its CLI command name (`exarchos_workflow` → `wf`). */
+/** Composite-tool → its CLI command name (`remit_workflow` → `wf`). */
 export function toolCliName(tool: CompositeTool): string {
-  return tool.cli?.alias ?? tool.name.replace(/^exarchos_/, '');
+  return tool.cli?.alias ?? tool.name.replace(/^remit_/, '');
 }
 
 /**
@@ -79,7 +79,7 @@ export function derivePackagedCliPlan(
 
   const meta = deriveMetaModel(registry);
   const plan = meta.actions.map((a): PackagedActionPlan => {
-    const cliName = toolCliByName.get(a.tool) ?? a.tool.replace(/^exarchos_/, '');
+    const cliName = toolCliByName.get(a.tool) ?? a.tool.replace(/^remit_/, '');
     return {
       actionId: a.actionId,
       toolName: a.tool,

@@ -76,16 +76,16 @@ describe('Unknown actions and kept composite reads', () => {
  */
 describe('Describe_RetiredName_RefusesWithItsRow', () => {
   it.each([
-    ['exarchos_workflow', 'init', 'exarchos prepare'],
-    ['exarchos_workflow', 'transition', 'exarchos settle'],
-    ['exarchos_event', 'append', 'exarchos settle'],
-    ['exarchos_orchestrate', 'task_claim', 'exarchos prepare'],
-    ['exarchos_view', 'telemetry', 'exarchos export'],
+    ['remit_workflow', 'init', 'remit prepare'],
+    ['remit_workflow', 'transition', 'remit settle'],
+    ['remit_event', 'append', 'remit settle'],
+    ['remit_orchestrate', 'task_claim', 'remit prepare'],
+    ['remit_view', 'telemetry', 'remit export'],
   ] as const)('%s describe of %s refuses with ACTION_RETIRED and the %s successor', async (tool, action, successor) => {
     const row = retiredActionOf(tool, { action });
     expect(row?.code).toBe(ACTION_RETIRED);
     expect(row?.successor).toBe(successor);
-    const handler = tool === 'exarchos_workflow' ? handleWorkflow : tool === 'exarchos_event' ? handleEvent : tool === 'exarchos_view' ? handleView : handleOrchestrate;
+    const handler = tool === 'remit_workflow' ? handleWorkflow : tool === 'remit_event' ? handleEvent : tool === 'remit_view' ? handleView : handleOrchestrate;
 
     const result = await handler({ action: 'describe', actions: [action] }, ctx());
 

@@ -11,10 +11,10 @@ import { render } from './build-skills.js';
 export const BINDING_SOURCE_FILE = 'binding.md';
 
 /** Fence opening the generated binding region. */
-export const BINDING_MARKER_START = '<!-- exarchos:binding:start -->';
+export const BINDING_MARKER_START = '<!-- remit:binding:start -->';
 
 /** Fence closing the generated binding region. */
-export const BINDING_MARKER_END = '<!-- exarchos:binding:end -->';
+export const BINDING_MARKER_END = '<!-- remit:binding:end -->';
 
 /**
  * Wrap the binding directive `body` in the marker fence.

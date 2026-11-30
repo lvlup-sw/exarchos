@@ -67,8 +67,8 @@ const EXPECTED_LONG_RUNNING_ACTIONS: ReadonlySet<string> = new Set([
 
 describe('orchestrate action registry — longRunning metadata (DR-5)', () => {
   it('OrchestrateActionRegistry_LongRunningFlagPresent', () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
-    expect(orchestrate, 'exarchos_orchestrate must exist').toBeDefined();
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
+    expect(orchestrate, 'remit_orchestrate must exist').toBeDefined();
 
     const flaggedNames = new Set(
       orchestrate!.actions
@@ -148,7 +148,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
        * Stdout must hold no heartbeat and must parse as one JSON document.
        */
       it('LongRunningOrchestrateAction_CliInvocation_EmitsLineBufferedProgressOrExitsQuickly', async () => {
-        const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+        const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
         expect(orchestrate).toBeDefined();
         const flagged = orchestrate!.actions.find((a) => a.name === actionName);
         expect(flagged, `${actionName} must exist in registry`).toBeDefined();
@@ -164,7 +164,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
         await runOnFakeClock(() =>
           program.parseAsync([
             'node',
-            'exarchos',
+            'remit',
             orchestrate!.cli?.alias ?? 'orch',
             flagged!.cli?.alias ?? flagged!.name,
             '--feature-id',
@@ -204,7 +204,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
 
   /** The control case. `read_prepared_capsule` has no flag, so a slow dispatch must write no heartbeat. */
   it('NonLongRunningAction_CliInvocation_DoesNotEmitHeartbeats', async () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
     const nonFlagged = orchestrate!.actions.find((a) => a.name === 'read_prepared_capsule');
     expect(nonFlagged, 'need read_prepared_capsule for control case').toBeDefined();
     expect(nonFlagged!.longRunning).not.toBe(true);
@@ -214,7 +214,7 @@ describe('CLI long-running heartbeat emission (DR-5)', () => {
     const program = buildCli(ctx);
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'orch',
       nonFlagged!.cli?.alias ?? nonFlagged!.name,
       '--stream-id',

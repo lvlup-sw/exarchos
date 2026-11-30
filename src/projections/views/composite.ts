@@ -1,5 +1,5 @@
 /**
- * The `exarchos_view` composite handler. It routes `action` to the stored-workflow reads `inspect`
+ * The `remit_view` composite handler. It routes `action` to the stored-workflow reads `inspect`
  * and `export`, or to the shared `describe` action.
  */
 
@@ -11,10 +11,10 @@ import { envelopeWrap } from '../../envelope-wrap.js';
 import { handleViewInspect } from './lifecycle/inspect.js';
 import { handleViewExport } from './lifecycle/export.js';
 
-const viewActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_view')!.actions;
+const viewActions = TOOL_REGISTRY.find(t => t.name === 'remit_view')!.actions;
 
 /**
- * The `exarchos_view` composite handler. It dispatches `action` to its handler and wraps the result
+ * The `remit_view` composite handler. It dispatches `action` to its handler and wraps the result
  * in the envelope. An unknown action gives `UNKNOWN_ACTION`.
  */
 export async function handleView(
@@ -33,7 +33,7 @@ export async function handleView(
 
     case 'describe':
       return envelopeWrap(
-        await handleDescribe(rest as { actions: string[] }, viewActions, { tool: 'exarchos_view' }),
+        await handleDescribe(rest as { actions: string[] }, viewActions, { tool: 'remit_view' }),
         startedAt,
       );
 

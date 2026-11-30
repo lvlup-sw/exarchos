@@ -1,13 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "name": "exarchos.oneshot",
+  "name": "remit.oneshot",
   "steps": [
     {
       "kind": "skill",
       "stepId": "plan",
       "stepName": "plan",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "PLAN"
     },
     {
@@ -15,7 +14,6 @@
       "stepId": "implementing",
       "stepName": "implementing",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "IMPLEMENT"
     },
     {
@@ -23,7 +21,6 @@
       "stepId": "synthesize",
       "stepName": "synthesize",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "SYNTHESIZE"
     },
     {
@@ -31,7 +28,6 @@
       "stepId": "completed",
       "stepName": "completed",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     },
     {
@@ -39,7 +35,6 @@
       "stepId": "cancelled",
       "stepName": "cancelled",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     }
   ],
@@ -125,7 +120,7 @@
     ]
   },
   "entryStepId": "plan",
-  "exarchos": {
+  "remit": {
     "extensionVersion": "1",
     "groups": [],
     "edges": {

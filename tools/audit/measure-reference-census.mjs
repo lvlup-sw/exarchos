@@ -49,7 +49,7 @@ const SCAN_EXTENSIONS = new Set([
 ]);
 
 /** Extensionless governance files no extension filter can see. */
-const NAMED_FILES = ['.github/CODEOWNERS', '.gitattributes', '.npmignore', '.exarchos.yml'];
+const NAMED_FILES = ['.github/CODEOWNERS', '.gitattributes', '.npmignore', '.remit.yml'];
 
 /**
  * The output file of this script, which the scan skips.

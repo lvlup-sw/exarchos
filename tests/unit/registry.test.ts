@@ -291,7 +291,7 @@ describe('buildRegistrationSchema', () => {
   });
 
   it('should not collide on format across the real orchestrate registry (#1127 regression)', () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!;
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')!;
     expect(() => buildRegistrationSchema(orchestrate.actions)).not.toThrow();
   });
 
@@ -348,7 +348,7 @@ describe('buildRegistrationSchema', () => {
    * `agent_spec` names its field `outputFormat`. A `format` field there with `full` and `prompt-only` collides with those values.
    */
   it('should accept doctor format values against the real orchestrate registration schema', () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!;
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')!;
     const schema = buildRegistrationSchema(orchestrate.actions);
 
     expect(schema.safeParse({ action: 'doctor' }).success).toBe(true);
@@ -524,7 +524,7 @@ describe('buildRegistrationSchema JSON Schema', () => {
   });
 
   it('should emit type:integer for coercedPositiveInt fields', () => {
-    const view = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view')!;
+    const view = TOOL_REGISTRY.find((t) => t.name === 'remit_view')!;
     const schema = buildRegistrationSchema(view.actions);
     const json = zodToJsonSchema(schema) as unknown as Record<string, unknown>;
     const limitProp = findVariantPropertyShape(json, 'limit');
@@ -570,10 +570,10 @@ describe('TOOL_REGISTRY', () => {
     const names = TOOL_REGISTRY.map((c) => c.name);
     expect(names).toEqual(
       expect.arrayContaining([
-        'exarchos_workflow',
-        'exarchos_event',
-        'exarchos_orchestrate',
-        'exarchos_view',
+        'remit_workflow',
+        'remit_event',
+        'remit_orchestrate',
+        'remit_view',
       ]),
     );
   });
@@ -589,10 +589,10 @@ describe('TOOL_REGISTRY', () => {
     expect(visibleTools.length).toBe(4);
     expect(visibleTools.length).toBeLessThanOrEqual(15);
     expect(visibleTools.map((t) => t.name).sort()).toEqual([
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
+      'remit_workflow',
     ]);
     expect(TOOL_REGISTRY).toHaveLength(4);
   });
@@ -606,10 +606,10 @@ describe('TOOL_REGISTRY', () => {
   it('toolRegistry_PhaseKindWork_AddsNoVisibleToolOrVerb', () => {
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
     expect(visibleTools.map((t) => t.name).sort()).toEqual([
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
+      'remit_workflow',
     ]);
     expect(TOOL_REGISTRY).toHaveLength(4);
 
@@ -629,27 +629,27 @@ describe('TOOL_REGISTRY', () => {
     }
   });
 
-  describe('exarchos_workflow', () => {
+  describe('remit_workflow', () => {
     /** The workflow tool keeps only `feedback` and `describe`. The retired-action table refuses every other workflow action. */
     it('WorkflowActions_AfterTheWritersRetire_HoldFeedbackAndDescribe', () => {
-      const composite = findComposite('exarchos_workflow');
+      const composite = findComposite('remit_workflow');
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
       expect(actionNames).toEqual(['feedback', 'describe']);
       for (const retired of RETIRED_ACTIONS) {
-        if (retired.tool === 'exarchos_workflow') expect(actionNames).not.toContain(retired.action);
+        if (retired.tool === 'remit_workflow') expect(actionNames).not.toContain(retired.action);
       }
     });
   });
 
-  describe('exarchos_orchestrate', () => {
+  describe('remit_orchestrate', () => {
     /**
-     * Pins the action count of `exarchos_orchestrate` and names actions that must exist.
+     * Pins the action count of `remit_orchestrate` and names actions that must exist.
      * The count alone passes when a different action takes the place of a named action.
      * Each new capability is an action on this tool and not a new visible tool.
      */
     it('OrchestrateActions_AfterTheCoordinationRowsRetire_HoldTheSixLiveActions', () => {
-      const composite = findComposite('exarchos_orchestrate');
+      const composite = findComposite('remit_orchestrate');
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
       expect(actionNames).toEqual(['doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle', 'describe']);
@@ -666,7 +666,7 @@ describe('TOOL_REGISTRY', () => {
    * The suite of each handler covers its behavior.
    */
   it('OrchestrateActions_MatchCompositeHandlers_InSync', async () => {
-    const composite = findComposite('exarchos_orchestrate');
+    const composite = findComposite('remit_orchestrate');
     expect(composite).toBeDefined();
     const registryNames = new Set(composite!.actions.map((a) => a.name));
 
@@ -742,14 +742,14 @@ describe('TOOL_REGISTRY', () => {
   });
 
   /**
-   * `check_invariant_conformance` is an internal step of `exarchos_orchestrate`, not a new tool.
+   * `check_invariant_conformance` is an internal step of `remit_orchestrate`, not a new tool.
    * It declares a `gate.executed` emission, so it cannot be `readOnly`: `RegistryDrift_AutoEmitsImpliesNotReadOnly` forbids that.
    * Its safety class is `local-mutation`, and it is not destructive.
    * The visible tools must stay at 15 or fewer.
    */
   it('Registry_CheckInvariantConformance_RegisteredReadOnlyUnder15Tools', () => {
-    const action = findAction('exarchos_orchestrate', 'check_invariant_conformance');
-    expect(action, 'check_invariant_conformance must be an internal step of exarchos_orchestrate').toBeDefined();
+    const action = findAction('remit_orchestrate', 'check_invariant_conformance');
+    expect(action, 'check_invariant_conformance must be an internal step of remit_orchestrate').toBeDefined();
 
     expect(action!.annotations).toBeDefined();
     expect(action!.annotations!.safety).toBe('local-mutation');
@@ -769,7 +769,7 @@ describe('TOOL_REGISTRY', () => {
   /** `init` has no phases by design. Its guard checks that no workflow is active, and does not match a phase. */
   it('should have non-empty phases for every action except init', () => {
     const EMPTY_PHASE_ACTIONS = new Set([
-      'exarchos_workflow.init',
+      'remit_workflow.init',
     ]);
 
     for (const composite of TOOL_REGISTRY) {
@@ -834,7 +834,7 @@ describe('TOOL_REGISTRY', () => {
 
     /** The workflow views are retired. The view tool keeps inspect, export and the shared describe action. */
     it('TOOL_REGISTRY_ViewActions_AreInspectExportAndDescribe', () => {
-      const viewComposite = findComposite('exarchos_view');
+      const viewComposite = findComposite('remit_view');
       expect(viewComposite).toBeDefined();
       const actionNames = viewComposite!.actions.map((a) => a.name);
       expect(actionNames).toEqual(['inspect', 'export', 'describe']);
@@ -843,15 +843,15 @@ describe('TOOL_REGISTRY', () => {
   });
 
   /**
-   * Covers `inspect` and `export` on `exarchos_view`.
+   * Covers `inspect` and `export` on `remit_view`.
    * The registry runs `validateAction` on each action at module load.
    * Thus a missing `outputSchema` or a malformed `annotations` block throws at import.
    * These tests give that regression a named failure.
    */
   describe('stored-workflow read registration floor', () => {
     const NEW_ACTIONS: ReadonlyArray<readonly [string, string]> = [
-      ['exarchos_view', 'inspect'],
-      ['exarchos_view', 'export'],
+      ['remit_view', 'inspect'],
+      ['remit_view', 'export'],
     ];
 
     /**
@@ -896,8 +896,8 @@ describe('TOOL_REGISTRY', () => {
         ).toBe('boolean');
       }
 
-      const inspect = findAction('exarchos_view', 'inspect');
-      const exportAction = findAction('exarchos_view', 'export');
+      const inspect = findAction('remit_view', 'inspect');
+      const exportAction = findAction('remit_view', 'export');
       expect(inspect!.annotations!.safety).toBe('read-only');
       expect(inspect!.annotations!.readOnly).toBe(true);
       expect(inspect!.annotations!.destructive).toBe(false);
@@ -927,10 +927,10 @@ describe('TOOL_REGISTRY', () => {
       const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
       expect(visibleTools.length).toBe(4);
       expect(visibleTools.map((t) => t.name).sort()).toEqual([
-        'exarchos_event',
-        'exarchos_orchestrate',
-        'exarchos_view',
-        'exarchos_workflow',
+        'remit_event',
+        'remit_orchestrate',
+        'remit_view',
+        'remit_workflow',
       ]);
       expect(TOOL_REGISTRY).toHaveLength(4);
     });
@@ -938,7 +938,7 @@ describe('TOOL_REGISTRY', () => {
 
   describe('schema validation', () => {
     it('should accept valid workflow feedback input', () => {
-      const action = findAction('exarchos_workflow', 'feedback');
+      const action = findAction('remit_workflow', 'feedback');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ message: 'the hint named a retired action' });
@@ -946,7 +946,7 @@ describe('TOOL_REGISTRY', () => {
     });
 
     it('should reject an empty workflow feedback message', () => {
-      const action = findAction('exarchos_workflow', 'feedback');
+      const action = findAction('remit_workflow', 'feedback');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ message: '' });
@@ -954,7 +954,7 @@ describe('TOOL_REGISTRY', () => {
     });
 
     it('should accept valid view inspect input', () => {
-      const action = findAction('exarchos_view', 'inspect');
+      const action = findAction('remit_view', 'inspect');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ featureId: 'wf-123', limit: 10 });
@@ -962,7 +962,7 @@ describe('TOOL_REGISTRY', () => {
     });
 
     it('should coerce a string limit in the view inspect schema', () => {
-      const action = findAction('exarchos_view', 'inspect');
+      const action = findAction('remit_view', 'inspect');
       expect(action).toBeDefined();
 
       const result = action!.schema.safeParse({ featureId: 'wf-123', limit: '5' });
@@ -986,7 +986,7 @@ describe('CLI hints', () => {
       cli: {
         alias: 'ls',
         group: 'Inspection',
-        examples: ['exarchos test ls'],
+        examples: ['remit test ls'],
         flags: { id: { alias: 'i', description: 'The ID' } },
         format: 'table',
       },
@@ -998,7 +998,7 @@ describe('CLI hints', () => {
 
   it('CompositeTool_AcceptsCliHints_TypeChecks', () => {
     const tool: CompositeTool = {
-      name: 'exarchos_test',
+      name: 'remit_test',
       description: 'test tool',
       actions: [],
       cli: { alias: 'tst', group: 'Testing' },
@@ -1028,44 +1028,44 @@ describe('CLI hints', () => {
 
 describe('CLI hints on core workflow actions', () => {
   it('WorkflowTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_workflow');
+    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_workflow');
     expect(tool).toBeDefined();
     expect(tool!.cli?.alias).toBe('wf');
   });
 
   it('FeedbackAction_HasMessageFlagAlias', () => {
-    const action = findAction('exarchos_workflow', 'feedback');
+    const action = findAction('remit_workflow', 'feedback');
     expect(action).toBeDefined();
     expect(action!.cli?.flags?.message?.alias).toBe('m');
   });
 
   it('ViewTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view');
+    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_view');
     expect(tool).toBeDefined();
     expect(tool!.cli?.alias).toBe('vw');
   });
 
   it('InspectAction_HoistsToDescribe', () => {
-    const action = findAction('exarchos_view', 'inspect');
+    const action = findAction('remit_view', 'inspect');
     expect(action).toBeDefined();
     expect(action!.cli?.topLevel).toBe('describe');
   });
 
   it('ExportAction_HasFlagAliases', () => {
-    const action = findAction('exarchos_view', 'export');
+    const action = findAction('remit_view', 'export');
     expect(action).toBeDefined();
     expect(action!.cli?.flags?.featureId?.alias).toBe('f');
     expect(action!.cli?.flags?.output?.alias).toBe('o');
   });
 
   it('EventTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_event');
+    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_event');
     expect(tool).toBeDefined();
     expect(tool!.cli?.alias).toBe('ev');
   });
 
   it('OrchestrateTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
     expect(tool).toBeDefined();
     expect(tool!.cli?.alias).toBe('orch');
   });
@@ -1074,28 +1074,28 @@ describe('CLI hints on core workflow actions', () => {
 
 describe('CLI examples on common actions', () => {
   it('CliHints_ExamplesPresent_ForCommonActions', () => {
-    const feedbackAction = findAction('exarchos_workflow', 'feedback');
+    const feedbackAction = findAction('remit_workflow', 'feedback');
     expect(feedbackAction!.cli?.examples).toBeDefined();
     expect(feedbackAction!.cli!.examples!.length).toBeGreaterThan(0);
 
-    const inspectAction = findAction('exarchos_view', 'inspect');
+    const inspectAction = findAction('remit_view', 'inspect');
     expect(inspectAction!.cli?.examples).toBeDefined();
     expect(inspectAction!.cli!.examples!.length).toBeGreaterThan(0);
 
-    const exportAction = findAction('exarchos_view', 'export');
+    const exportAction = findAction('remit_view', 'export');
     expect(exportAction!.cli?.examples).toBeDefined();
     expect(exportAction!.cli!.examples!.length).toBeGreaterThan(0);
 
   });
 
   it('FeedbackAction_ExamplesContainExpectedContent', () => {
-    const action = findAction('exarchos_workflow', 'feedback');
-    expect(action!.cli!.examples!.some((e) => e.startsWith('exarchos feedback '))).toBe(true);
+    const action = findAction('remit_workflow', 'feedback');
+    expect(action!.cli!.examples!.some((e) => e.startsWith('remit feedback '))).toBe(true);
   });
 
   it('InspectAction_ExamplesContainExpectedContent', () => {
-    const action = findAction('exarchos_view', 'inspect');
-    expect(action!.cli!.examples).toContain('exarchos describe -f my-feature');
+    const action = findAction('remit_view', 'inspect');
+    expect(action!.cli!.examples).toContain('remit describe -f my-feature');
   });
 });
 
@@ -1103,8 +1103,8 @@ describe('CLI examples on common actions', () => {
 describe('Closed Tool Registry', () => {
   it('GetFullRegistry_ReturnsTheBuiltInRegistry', () => {
     expect(getFullRegistry()).toBe(TOOL_REGISTRY);
-    expect(findActionInRegistry('exarchos_orchestrate', 'settle')?.name).toBe('settle');
-    expect(findActionInRegistry('exarchos_deploy', 'trigger')).toBeUndefined();
+    expect(findActionInRegistry('remit_orchestrate', 'settle')?.name).toBe('settle');
+    expect(findActionInRegistry('remit_deploy', 'trigger')).toBeUndefined();
   });
 });
 
@@ -1140,7 +1140,7 @@ describe('Gate Metadata', () => {
 
   /** The gate blocks on a violation of a check-mode invariant, so its gate metadata must declare `blocking: true`. */
   it('GateMetadata_CheckInvariantConformance_IsBlocking', () => {
-    const action = findAction('exarchos_orchestrate', 'check_invariant_conformance');
+    const action = findAction('remit_orchestrate', 'check_invariant_conformance');
     expect(action, 'check_invariant_conformance must be an internal step').toBeDefined();
     expect(action!.gate, 'check_invariant_conformance must carry gate metadata').toBeDefined();
     expect(action!.gate!.blocking).toBe(true);
@@ -1160,20 +1160,20 @@ describe('Slim Description', () => {
 
 describe('buildToolDescription dual mode', () => {
   it('BuildToolDescription_SlimMode_ReturnsSlimDescription', () => {
-    const tool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!;
+    const tool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
     const desc = buildToolDescription(tool, true);
     expect(desc).toBe(tool.slimDescription);
   });
 
   it('BuildToolDescription_FullMode_ReturnsFullDescription', () => {
-    const tool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!;
+    const tool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
     const full = buildToolDescription(tool, false);
     expect(full).toContain('Actions:');
     expect(full).toContain('- feedback(');
   });
 
   it('BuildToolDescription_DefaultMode_ReturnsFullDescription', () => {
-    const tool = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!;
+    const tool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
     const desc = buildToolDescription(tool);
     expect(desc).toContain('Actions:');
     expect(desc).toContain('- feedback(');
@@ -1182,13 +1182,13 @@ describe('buildToolDescription dual mode', () => {
 
 describe('findActionInRegistry', () => {
   it('FindActionInRegistry_ValidAction_ReturnsAction', () => {
-    const action = findActionInRegistry('exarchos_workflow', 'feedback');
+    const action = findActionInRegistry('remit_workflow', 'feedback');
     expect(action).toBeDefined();
     expect(action!.name).toBe('feedback');
   });
 
   it('FindActionInRegistry_InvalidAction_ReturnsUndefined', () => {
-    expect(findActionInRegistry('exarchos_workflow', 'nonexistent')).toBeUndefined();
+    expect(findActionInRegistry('remit_workflow', 'nonexistent')).toBeUndefined();
   });
 
   it('FindActionInRegistry_InvalidTool_ReturnsUndefined', () => {
@@ -1294,7 +1294,7 @@ describe('AutoEmits Drift Tests', () => {
 describe('Plugin Integration Registry Wiring', () => {
   /** The parsed data must keep `pluginFindings`. A schema that does not declare the field strips it. */
   it('RegistryActions_CheckReviewVerdict_HasPluginFindingsInSchema', () => {
-    const action = findAction('exarchos_orchestrate', 'check_review_verdict');
+    const action = findAction('remit_orchestrate', 'check_review_verdict');
     expect(action).toBeDefined();
 
     const result = action!.schema.safeParse({
@@ -1381,7 +1381,7 @@ describe('Registry_OutputSchema (Wave 0 / G.2)', () => {
           rejectedPath: 'phase',
           rule: '`phase` is top-level immutable — set once at init, never directly mutated thereafter.',
           alternateWritePath:
-            'Use `exarchos_workflow.transition({featureId, toPhase})` — phase changes are HSM-validated and emit transition events.',
+            'Use `remit_workflow.transition({featureId, toPhase})` — phase changes are HSM-validated and emit transition events.',
         },
       },
       _meta: {},
@@ -1651,13 +1651,13 @@ describe('validateAction', () => {
     expect(() =>
       validateAction(
         { name: 'noOutput', annotations: validAnnotations },
-        'exarchos_workflow',
+        'remit_workflow',
       ),
-    ).toThrow(/exarchos_workflow\.noOutput/);
+    ).toThrow(/remit_workflow\.noOutput/);
     expect(() =>
       validateAction(
         { name: 'noOutput', annotations: validAnnotations },
-        'exarchos_workflow',
+        'remit_workflow',
       ),
     ).toThrow(/outputSchema/);
   });
@@ -1667,9 +1667,9 @@ describe('validateAction', () => {
     expect(() =>
       validateAction(
         { name: 'noAnnotations', outputSchema: z.object({}) },
-        'exarchos_view',
+        'remit_view',
       ),
-    ).toThrow(/exarchos_view\.noAnnotations/);
+    ).toThrow(/remit_view\.noAnnotations/);
   });
 
   it('ValidateAction_ValidAction_DoesNotThrow', async () => {
@@ -1691,7 +1691,7 @@ describe('validateAction', () => {
             emissions: reasonedNone,
           },
         },
-        'exarchos_event',
+        'remit_event',
       ),
     ).not.toThrow();
   });
@@ -1716,7 +1716,7 @@ describe('validateAction', () => {
           outputSchema: z.object({ success: z.boolean() }),
           annotations: validAnnotations,
         },
-        'exarchos_workflow',
+        'remit_workflow',
         'load',
       ),
     ).toThrow(ActionContractError);
@@ -1730,7 +1730,7 @@ describe('validateAction', () => {
           outputSchema: z.object({ success: z.boolean() }),
           annotations: validAnnotations,
         },
-        'exarchos_custom',
+        'remit_custom',
         'registration',
       ),
     ).toThrow(ActionContractError);
@@ -1741,14 +1741,14 @@ describe('validateAction', () => {
           outputSchema: z.object({ success: z.boolean() }),
           annotations: validAnnotations,
         },
-        'exarchos_custom',
+        'remit_custom',
         'registration',
       );
       expect.fail('expected missing actionContract to fail registration');
     } catch (error) {
       expect(error).toBeInstanceOf(ActionContractError);
       expect((error as ActionContractError).code).toBe('MISSING_DIMENSION');
-      expect((error as Error).message).toMatch(/exarchos_custom\.probe/);
+      expect((error as Error).message).toMatch(/remit_custom\.probe/);
       expect((error as Error).message).toMatch(/actionContract/);
     }
   });
@@ -1771,7 +1771,7 @@ describe('validateAction', () => {
             replay: { kind: 'claim-required', scope: 'stream-subject-request' },
           }),
         },
-        'exarchos_custom',
+        'remit_custom',
         'registration',
       ),
     ).toThrow(ActionContractError);
@@ -1783,7 +1783,7 @@ describe('validateAction', () => {
           annotations: validAnnotations,
           actionContract: completeContract({ replay: { kind: 'safe-repeat' } }),
         },
-        'exarchos_custom',
+        'remit_custom',
         'registration',
       );
       expect.fail('expected safe-repeat without idempotent to fail');
@@ -1795,8 +1795,8 @@ describe('validateAction', () => {
 
   it('DescribeFactory_EmitsCompleteContract', () => {
     const factories = [
-      makeDescribeAction('exarchos_view.describe'),
-      makeDescribeAction('exarchos_orchestrate.describe'),
+      makeDescribeAction('remit_view.describe'),
+      makeDescribeAction('remit_orchestrate.describe'),
       makeWorkflowDescribeAction(),
       makeEventDescribeAction(),
     ];
@@ -1883,10 +1883,10 @@ describe('no launcher in the registry + Windows CI lane', () => {
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
     expect(visibleTools.length).toBe(4);
     expect(visibleTools.map((t) => t.name).sort()).toEqual([
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
+      'remit_workflow',
     ]);
     expect(TOOL_REGISTRY).toHaveLength(4);
 
@@ -1897,7 +1897,7 @@ describe('no launcher in the registry + Windows CI lane', () => {
     const forbidden = [
       'launch',
       'launcher',
-      'exarchos <harness>',
+      'remit <harness>',
       'claude-code',
       'codex',
       'cursor',
@@ -1959,18 +1959,18 @@ describe('no launcher in the registry + Windows CI lane', () => {
  * Before you update the table, make sure that the change is intended.
  */
 const EXPECTED_EFFECTIVE_BUDGETS: Readonly<Record<string, number>> = {
-  'exarchos_workflow.feedback': 2000,
-  'exarchos_workflow.describe': 8000,
-  'exarchos_event.describe': 16000,
-  'exarchos_orchestrate.doctor': 2000,
-  'exarchos_orchestrate.onboard': 2000,
-  'exarchos_orchestrate.prepare': 8000,
-  'exarchos_orchestrate.read_prepared_capsule': 8000,
-  'exarchos_orchestrate.settle': 1000,
-  'exarchos_orchestrate.describe': 8000,
-  'exarchos_view.inspect': 2000,
-  'exarchos_view.export': 2000,
-  'exarchos_view.describe': 8000,
+  'remit_workflow.feedback': 2000,
+  'remit_workflow.describe': 8000,
+  'remit_event.describe': 16000,
+  'remit_orchestrate.doctor': 2000,
+  'remit_orchestrate.onboard': 2000,
+  'remit_orchestrate.prepare': 8000,
+  'remit_orchestrate.read_prepared_capsule': 8000,
+  'remit_orchestrate.settle': 1000,
+  'remit_orchestrate.describe': 8000,
+  'remit_view.inspect': 2000,
+  'remit_view.export': 2000,
+  'remit_view.describe': 8000,
 };
 
 /** Builds the effective-budget map from the live registry, keyed by `<tool>.<action>`. */
@@ -2021,10 +2021,10 @@ describe('registry economy budgets (DR-1)', () => {
     };
 
     const verbose: ReadonlyArray<{ tool: string; action: string; expected: number }> = [
-      { tool: 'exarchos_workflow', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'exarchos_orchestrate', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'exarchos_view', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'exarchos_event', action: 'describe', expected: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
+      { tool: 'remit_workflow', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
+      { tool: 'remit_orchestrate', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
+      { tool: 'remit_view', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
+      { tool: 'remit_event', action: 'describe', expected: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
     ];
 
     for (const { tool, action, expected } of verbose) {
@@ -2048,13 +2048,13 @@ describe('registry economy budgets (DR-1)', () => {
     ).sort();
     expect(declared).toEqual(
       [
-        'exarchos_event.describe',
-        'exarchos_orchestrate.describe',
-        'exarchos_orchestrate.prepare',
-        'exarchos_orchestrate.read_prepared_capsule',
-        'exarchos_orchestrate.settle',
-        'exarchos_view.describe',
-        'exarchos_workflow.describe',
+        'remit_event.describe',
+        'remit_orchestrate.describe',
+        'remit_orchestrate.prepare',
+        'remit_orchestrate.read_prepared_capsule',
+        'remit_orchestrate.settle',
+        'remit_view.describe',
+        'remit_workflow.describe',
       ].sort(),
     );
   });
@@ -2067,7 +2067,7 @@ describe('registry economy budgets (DR-1)', () => {
   it.each(['settle'])(
     'registryEconomy_%s_DeclaresAMeasuredBudgetAndARealSummarizer',
     (name) => {
-      const action = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')?.actions.find(
+      const action = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')?.actions.find(
         (a) => a.name === name,
       );
       expect(action).toBeDefined();
@@ -2079,7 +2079,7 @@ describe('registry economy budgets (DR-1)', () => {
 
   /** `describe` shows the declared budget of a verbose action and the registry default of any other action. */
   it('describeAction_WithBudget_SurfacesBudgetTokens', async () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate')!;
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')!;
     const result = await handleDescribe(
       { actions: ['describe', 'doctor'] },
       orchestrate.actions,
@@ -2112,7 +2112,7 @@ describe('registry economy budgets (DR-1)', () => {
       ),
     );
     expect(tools.map((tool) => tool.name).sort()).toEqual(
-      ['exarchos_orchestrate', 'exarchos_view', 'exarchos_workflow'].sort(),
+      ['remit_orchestrate', 'remit_view', 'remit_workflow'].sort(),
     );
 
     const measured = new Map<string, number>();
@@ -2135,7 +2135,7 @@ describe('registry economy budgets (DR-1)', () => {
     }
 
     expect(measured.size).toBe(tools.reduce((count, tool) => count + tool.actions.length, 0));
-    expect(measured.get('exarchos_orchestrate.settle')).toBeGreaterThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
+    expect(measured.get('remit_orchestrate.settle')).toBeGreaterThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
   });
 });
 
@@ -2184,26 +2184,26 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
   }
 
   const baselineDataByAction: Record<string, Record<string, unknown> | readonly Record<string, unknown>[]> = {
-    'exarchos_event.append': { streamId: 'f', sequence: 1, type: 'task.progressed' },
-    'exarchos_event.batch_append': [{ streamId: 'f', sequence: 1, type: 'task.assigned' }],
-    'exarchos_event.query': {
+    'remit_event.append': { streamId: 'f', sequence: 1, type: 'task.progressed' },
+    'remit_event.batch_append': [{ streamId: 'f', sequence: 1, type: 'task.assigned' }],
+    'remit_event.query': {
       events: [], page: { total: 0, offset: 0, limit: 20, hasMore: false },
     },
-    'exarchos_event.describe': {
+    'remit_event.describe': {
       eventTypes: { 'task.assigned': { schema: { type: 'object' }, source: 'model', isBuiltIn: true } },
     },
-    'exarchos_view.inspect': {
+    'remit_view.inspect': {
       featureId: 'f', workflowExists: false, recentEvents: [], eventCount: 0,
     },
-    'exarchos_view.export': {
+    'remit_view.export': {
       featureId: 'f', workflowExists: false, exported: false,
     },
-    'exarchos_orchestrate.check_invariant_conformance': {
+    'remit_orchestrate.check_invariant_conformance': {
       verdict: 'APPROVED', high: 0, medium: 0, low: 0, findings: [],
       auditPrompt: '', auditInvariantIds: [], auditProjection: 'no-audit-entries',
       applicableCount: 0, report: 'PASS',
     },
-    'exarchos_orchestrate.settle': {
+    'remit_orchestrate.settle': {
       operationId: 'op-1', streamId: 'feat-x',
       capsule: {
         workflowId: 'wf-1', definitionVersion: 'a'.repeat(64), designVersion: 'design-1',
@@ -2213,7 +2213,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       adjudicated: { claims: 0, requiredResults: 0, fields: 0, evidence: 0, deviations: 0 },
       requestDigest: `sha256:${'a'.repeat(64)}`, tailSequence: 0,
     },
-    'exarchos_orchestrate.read_prepared_capsule': {
+    'remit_orchestrate.read_prepared_capsule': {
       "operationId": "prepare:detail-fixture",
       "capsule": {
         "workflowId": "detail-fixture",
@@ -2287,7 +2287,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         }
       ],
       "continuation": {
-        "tool": "exarchos_orchestrate",
+        "tool": "remit_orchestrate",
         "action": "read_prepared_capsule",
         "arguments": {
           "streamId": "detail-fixture",
@@ -2297,29 +2297,29 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         }
       }
     },
-    'exarchos_orchestrate.prepare': {
+    'remit_orchestrate.prepare': {
       operationId: `prepare:${'a'.repeat(64)}`, streamId: 'feat-x', workflowId: 'feat-x',
       capsuleVersion: 1, capsuleDigest: 'a'.repeat(64), definitionVersion: 'a'.repeat(64),
       capsule: {}, tailSequence: 0,
     },
-    'exarchos_workflow.get': { phase: 'plan' },
-    'exarchos_workflow.init': { featureId: 'f', workflowType: 'feature', phase: 'plan', phaseAttemptId: 'p' },
-    'exarchos_workflow.transition': { phase: 'plan', updatedAt: '2026-10-24T00:00:00.000Z', idempotent: true },
-    'exarchos_workflow.update': { phase: 'plan', workflowType: 'feature', updatedAt: '2026-10-24T00:00:00.000Z' },
-    'exarchos_workflow.cancel': { dryRun: true, actions: [], currentPhase: 'plan', wouldTransitionTo: 'cancelled' },
-    'exarchos_workflow.cleanup': { phase: 'completed', previousPhase: 'review', phaseAttemptId: 'p' },
-    'exarchos_workflow.reconcile': { reconciled: false, eventsApplied: 0 },
-    'exarchos_workflow.checkpoint': { phase: 'plan', phasePlaybook: null },
-    'exarchos_workflow.feedback': {
+    'remit_workflow.get': { phase: 'plan' },
+    'remit_workflow.init': { featureId: 'f', workflowType: 'feature', phase: 'plan', phaseAttemptId: 'p' },
+    'remit_workflow.transition': { phase: 'plan', updatedAt: '2026-10-24T00:00:00.000Z', idempotent: true },
+    'remit_workflow.update': { phase: 'plan', workflowType: 'feature', updatedAt: '2026-10-24T00:00:00.000Z' },
+    'remit_workflow.cancel': { dryRun: true, actions: [], currentPhase: 'plan', wouldTransitionTo: 'cancelled' },
+    'remit_workflow.cleanup': { phase: 'completed', previousPhase: 'review', phaseAttemptId: 'p' },
+    'remit_workflow.reconcile': { reconciled: false, eventsApplied: 0 },
+    'remit_workflow.checkpoint': { phase: 'plan', phasePlaybook: null },
+    'remit_workflow.feedback': {
       recorded: true, stream: 'meta/feedback', sequence: 1, message: 'm',
       upstreamConfigured: false, configuredEndpoint: null, upstreamDelivered: false,
     },
-    'exarchos_workflow.rehydrate': {
+    'remit_workflow.rehydrate': {
       v: 4, projectionSequence: 0, workflowState: { featureId: '', phase: '', workflowType: '' },
       taskProgress: [], decisions: [], artifacts: {}, blockers: [], recentHandoffs: [], phasePlaybook: null,
     },
-    'exarchos_workflow.describe': {
-      config: { message: 'No .exarchos.yml project config loaded. Using all defaults.' },
+    'remit_workflow.describe': {
+      config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
     },
   };
   function baselineEnvelope(
@@ -2387,8 +2387,8 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      * A name outside the list is refused, so the list stays closed.
      */
     it('the settle output schema admits each of the six outcomes and refuses an unknown one', () => {
-      const settle = findAction('exarchos_orchestrate', 'settle');
-      const baseline = baselineDataByAction['exarchos_orchestrate.settle'];
+      const settle = findAction('remit_orchestrate', 'settle');
+      const baseline = baselineDataByAction['remit_orchestrate.settle'];
       expect(baseline).toBeDefined();
       const outcomes = [
         'settled',
@@ -2414,8 +2414,8 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      * schema declares the field.
      */
     it('the settle output schema admits a list of unresolved tasks and refuses a malformed one', () => {
-      const settle = findAction('exarchos_orchestrate', 'settle');
-      const baseline = baselineDataByAction['exarchos_orchestrate.settle'];
+      const settle = findAction('remit_orchestrate', 'settle');
+      const baseline = baselineDataByAction['remit_orchestrate.settle'];
       expect(baseline).toBeDefined();
       expect(baseline).not.toHaveProperty('unresolved');
       const withList = (unresolved: unknown): boolean =>
@@ -2454,7 +2454,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      * The outcome says that a claim records a choice, so the output schema declares no new field.
      */
     it('the settle input schema admits a rationale on a claim, and the receipt needs no new field', () => {
-      const settle = findAction('exarchos_orchestrate', 'settle');
+      const settle = findAction('remit_orchestrate', 'settle');
       const choice = { delegatedDecision: 'implementation-approach', statement: 'x'.repeat(280) };
       const admits = (rationale: unknown): boolean =>
         settle.schema.safeParse({
@@ -2477,7 +2477,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(admits([{ ...choice, grants: 'a waiver' }])).toBe(false);
       expect(admits(choice)).toBe(false);
 
-      const baseline = baselineDataByAction['exarchos_orchestrate.settle'];
+      const baseline = baselineDataByAction['remit_orchestrate.settle'];
       expect(baseline).toBeDefined();
       expect(baseline).not.toHaveProperty('rationales');
       const accepted = settle.outputSchema.safeParse(
@@ -2798,8 +2798,8 @@ describe('settle — the published input schema and the request reader', () => {
     expect([...tabled].sort()).toEqual(exportedBounds);
     expect(claimCodec.MAX_DELEGATED_DECISION_ID_LENGTH).toBe(256);
 
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'exarchos_orchestrate');
-    if (orchestrate === undefined) throw new Error('exarchos_orchestrate is not registered');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
+    if (orchestrate === undefined) throw new Error('remit_orchestrate is not registered');
     const described = await handleDescribe({ actions: ['settle'] }, orchestrate.actions);
     expect(described.success).toBe(true);
     const publishedForms: [string, unknown][] = [
@@ -2834,148 +2834,148 @@ describe('the closed retired-action table', () => {
    */
   it('RetiredActions_EachRowNamesAnUnregisteredActionOfARegisteredTool', () => {
     expect(RETIRED_ACTIONS.map((entry) => `${entry.tool}.${entry.action}`)).toEqual([
-      'exarchos_orchestrate.mutation-adequacy',
-      'exarchos_orchestrate.check_test_adequacy',
-      'exarchos_orchestrate.create_pr',
-      'exarchos_orchestrate.merge_pr',
-      'exarchos_orchestrate.add_pr_comment',
-      'exarchos_orchestrate.create_issue',
-      'exarchos_orchestrate.check_ci',
-      'exarchos_orchestrate.list_prs',
-      'exarchos_orchestrate.get_pr_comments',
-      'exarchos_orchestrate.check_pr_comments',
-      'exarchos_orchestrate.check_coderabbit',
-      'exarchos_orchestrate.validate_pr_stack',
-      'exarchos_orchestrate.assess_stack',
-      'exarchos_orchestrate.setup_worktree',
-      'exarchos_orchestrate.prune_worktrees',
-      'exarchos_orchestrate.merge_orchestrate',
-      'exarchos_orchestrate.serialize_merge',
-      'exarchos_orchestrate.acquire_worktree',
-      'exarchos_orchestrate.release_worktree',
-      'exarchos_orchestrate.reconcile_worktrees',
-      'exarchos_orchestrate.check_contract_drift',
-      'exarchos_orchestrate.check_mock_boundary',
-      'exarchos_orchestrate.check_integration_suite',
-      'exarchos_orchestrate.check_static_analysis',
-      'exarchos_orchestrate.task_complete',
-      'exarchos_orchestrate.check_security_scan',
-      'exarchos_orchestrate.check_invariant_conformance',
-      'exarchos_orchestrate.check_review_verdict',
-      'exarchos_orchestrate.check_task_decomposition',
-      'exarchos_orchestrate.check_plan_coverage',
-      'exarchos_orchestrate.spec_coverage_check',
-      'exarchos_orchestrate.check_provenance_chain',
-      'exarchos_orchestrate.generate_traceability',
-      'exarchos_orchestrate.check_exploration_depth',
-      'exarchos_orchestrate.check_context_economy',
-      'exarchos_orchestrate.check_operational_resilience',
-      'exarchos_orchestrate.check_workflow_determinism',
-      'exarchos_orchestrate.check_convergence',
-      'exarchos_orchestrate.check_design_completeness',
-      'exarchos_orchestrate.check_post_merge',
-      'exarchos_orchestrate.check_event_emissions',
-      'exarchos_orchestrate.check_coverage_thresholds',
-      'exarchos_orchestrate.check_polish_scope',
-      'exarchos_orchestrate.review_diff',
-      'exarchos_orchestrate.verify_worktree',
-      'exarchos_orchestrate.validate_pr_body',
-      'exarchos_orchestrate.debug_review_gate',
-      'exarchos_orchestrate.classify_review_items',
-      'exarchos_orchestrate.verify_worktree_baseline',
-      'exarchos_orchestrate.verify_delegation_saga',
-      'exarchos_orchestrate.post_delegation_check',
-      'exarchos_orchestrate.pre_synthesis_check',
-      'exarchos_orchestrate.needs_schema_sync',
-      'exarchos_orchestrate.verify_doc_links',
-      'exarchos_orchestrate.verify_review_triage',
-      'exarchos_orchestrate.prepare_delegation',
-      'exarchos_orchestrate.prepare_review',
-      'exarchos_orchestrate.extract_task',
-      'exarchos_orchestrate.task_claim',
-      'exarchos_orchestrate.runbook',
-      'exarchos_orchestrate.discover_bridge',
-      'exarchos_orchestrate.request_synthesize',
-      'exarchos_orchestrate.cutover_readiness',
-      'exarchos_orchestrate.cutover_decide',
-      'exarchos_orchestrate.execute_intent',
-      'exarchos_orchestrate.task_fail',
-      'exarchos_orchestrate.extract_fix_tasks',
-      'exarchos_orchestrate.prepare_synthesis',
-      'exarchos_orchestrate.finalize_oneshot',
-      'exarchos_orchestrate.reconcile_state',
-      'exarchos_orchestrate.review_triage',
-      'exarchos_orchestrate.select_debug_track',
-      'exarchos_orchestrate.investigation_timer',
-      'exarchos_orchestrate.assess_refactor_scope',
-      'exarchos_orchestrate.invariants_add',
-      'exarchos_orchestrate.invariants_amend',
-      'exarchos_orchestrate.invariants_scaffold',
-      'exarchos_orchestrate.agent_spec',
-      'exarchos_orchestrate.stack_place',
-      'exarchos_orchestrate.prune_stale_workflows',
-      'exarchos_workflow.init',
-      'exarchos_workflow.update',
-      'exarchos_workflow.transition',
-      'exarchos_workflow.get',
-      'exarchos_workflow.rehydrate',
-      'exarchos_workflow.reconcile',
-      'exarchos_workflow.cancel',
-      'exarchos_workflow.cleanup',
-      'exarchos_workflow.checkpoint',
-      'exarchos_event.append',
-      'exarchos_event.batch_append',
-      'exarchos_event.query',
-      'exarchos_view.code_quality',
-      'exarchos_view.convergence',
-      'exarchos_view.eval_results',
-      'exarchos_view.gate_reliability',
-      'exarchos_view.provenance',
-      'exarchos_view.quality_attribution',
-      'exarchos_view.quality_correlation',
-      'exarchos_view.quality_hints',
-      'exarchos_view.session_provenance',
-      'exarchos_view.team_performance',
-      'exarchos_view.telemetry',
-      'exarchos_view.delegation_readiness',
-      'exarchos_view.delegation_timeline',
-      'exarchos_view.invariants_effective',
-      'exarchos_view.shepherd_status',
-      'exarchos_view.stack_status',
-      'exarchos_view.synthesis_readiness',
-      'exarchos_view.tasks',
-      'exarchos_view.workflow_status',
-      'exarchos_view.pipeline',
-      'exarchos_view.ps',
-      'exarchos_view.wait',
-      'exarchos_view.worktrees',
-      'exarchos_workflow.topology',
-      'exarchos_sync.now',
+      'remit_orchestrate.mutation-adequacy',
+      'remit_orchestrate.check_test_adequacy',
+      'remit_orchestrate.create_pr',
+      'remit_orchestrate.merge_pr',
+      'remit_orchestrate.add_pr_comment',
+      'remit_orchestrate.create_issue',
+      'remit_orchestrate.check_ci',
+      'remit_orchestrate.list_prs',
+      'remit_orchestrate.get_pr_comments',
+      'remit_orchestrate.check_pr_comments',
+      'remit_orchestrate.check_coderabbit',
+      'remit_orchestrate.validate_pr_stack',
+      'remit_orchestrate.assess_stack',
+      'remit_orchestrate.setup_worktree',
+      'remit_orchestrate.prune_worktrees',
+      'remit_orchestrate.merge_orchestrate',
+      'remit_orchestrate.serialize_merge',
+      'remit_orchestrate.acquire_worktree',
+      'remit_orchestrate.release_worktree',
+      'remit_orchestrate.reconcile_worktrees',
+      'remit_orchestrate.check_contract_drift',
+      'remit_orchestrate.check_mock_boundary',
+      'remit_orchestrate.check_integration_suite',
+      'remit_orchestrate.check_static_analysis',
+      'remit_orchestrate.task_complete',
+      'remit_orchestrate.check_security_scan',
+      'remit_orchestrate.check_invariant_conformance',
+      'remit_orchestrate.check_review_verdict',
+      'remit_orchestrate.check_task_decomposition',
+      'remit_orchestrate.check_plan_coverage',
+      'remit_orchestrate.spec_coverage_check',
+      'remit_orchestrate.check_provenance_chain',
+      'remit_orchestrate.generate_traceability',
+      'remit_orchestrate.check_exploration_depth',
+      'remit_orchestrate.check_context_economy',
+      'remit_orchestrate.check_operational_resilience',
+      'remit_orchestrate.check_workflow_determinism',
+      'remit_orchestrate.check_convergence',
+      'remit_orchestrate.check_design_completeness',
+      'remit_orchestrate.check_post_merge',
+      'remit_orchestrate.check_event_emissions',
+      'remit_orchestrate.check_coverage_thresholds',
+      'remit_orchestrate.check_polish_scope',
+      'remit_orchestrate.review_diff',
+      'remit_orchestrate.verify_worktree',
+      'remit_orchestrate.validate_pr_body',
+      'remit_orchestrate.debug_review_gate',
+      'remit_orchestrate.classify_review_items',
+      'remit_orchestrate.verify_worktree_baseline',
+      'remit_orchestrate.verify_delegation_saga',
+      'remit_orchestrate.post_delegation_check',
+      'remit_orchestrate.pre_synthesis_check',
+      'remit_orchestrate.needs_schema_sync',
+      'remit_orchestrate.verify_doc_links',
+      'remit_orchestrate.verify_review_triage',
+      'remit_orchestrate.prepare_delegation',
+      'remit_orchestrate.prepare_review',
+      'remit_orchestrate.extract_task',
+      'remit_orchestrate.task_claim',
+      'remit_orchestrate.runbook',
+      'remit_orchestrate.discover_bridge',
+      'remit_orchestrate.request_synthesize',
+      'remit_orchestrate.cutover_readiness',
+      'remit_orchestrate.cutover_decide',
+      'remit_orchestrate.execute_intent',
+      'remit_orchestrate.task_fail',
+      'remit_orchestrate.extract_fix_tasks',
+      'remit_orchestrate.prepare_synthesis',
+      'remit_orchestrate.finalize_oneshot',
+      'remit_orchestrate.reconcile_state',
+      'remit_orchestrate.review_triage',
+      'remit_orchestrate.select_debug_track',
+      'remit_orchestrate.investigation_timer',
+      'remit_orchestrate.assess_refactor_scope',
+      'remit_orchestrate.invariants_add',
+      'remit_orchestrate.invariants_amend',
+      'remit_orchestrate.invariants_scaffold',
+      'remit_orchestrate.agent_spec',
+      'remit_orchestrate.stack_place',
+      'remit_orchestrate.prune_stale_workflows',
+      'remit_workflow.init',
+      'remit_workflow.update',
+      'remit_workflow.transition',
+      'remit_workflow.get',
+      'remit_workflow.rehydrate',
+      'remit_workflow.reconcile',
+      'remit_workflow.cancel',
+      'remit_workflow.cleanup',
+      'remit_workflow.checkpoint',
+      'remit_event.append',
+      'remit_event.batch_append',
+      'remit_event.query',
+      'remit_view.code_quality',
+      'remit_view.convergence',
+      'remit_view.eval_results',
+      'remit_view.gate_reliability',
+      'remit_view.provenance',
+      'remit_view.quality_attribution',
+      'remit_view.quality_correlation',
+      'remit_view.quality_hints',
+      'remit_view.session_provenance',
+      'remit_view.team_performance',
+      'remit_view.telemetry',
+      'remit_view.delegation_readiness',
+      'remit_view.delegation_timeline',
+      'remit_view.invariants_effective',
+      'remit_view.shepherd_status',
+      'remit_view.stack_status',
+      'remit_view.synthesis_readiness',
+      'remit_view.tasks',
+      'remit_view.workflow_status',
+      'remit_view.pipeline',
+      'remit_view.ps',
+      'remit_view.wait',
+      'remit_view.worktrees',
+      'remit_workflow.topology',
+      'remit_sync.now',
     ]);
     expect(new Set(RETIRED_ACTIONS.filter((entry) => entry.action !== 'mutation-adequacy' && entry.action !== 'check_test_adequacy').map((entry) => entry.code))).toEqual(new Set(['PROVIDER_WRITE_RETIRED', 'PROVIDER_READ_RETIRED', 'ACTION_RETIRED']));
     expect(RETIRED_ACTIONS.filter((entry) => entry.code === 'PROVIDER_WRITE_RETIRED').map((entry) => entry.action)).toEqual(['create_pr', 'merge_pr', 'add_pr_comment', 'create_issue', 'setup_worktree', 'prune_worktrees', 'merge_orchestrate', 'serialize_merge', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees']);
     expect(RETIRED_ACTIONS.filter((entry) => entry.action === 'merge_orchestrate' || entry.action === 'serialize_merge').map((entry) => entry.message)).toEqual([
-      'Exarchos retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
-      'Exarchos retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
+      'Remit retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
+      'Remit retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
     ]);
     expect(RETIRED_ACTIONS.filter((entry) => entry.topLevel !== undefined).map((entry) => [entry.action, entry.topLevel])).toEqual([['merge_orchestrate', 'merge-orchestrate'], ['ps', 'ps'], ['wait', 'wait'], ['topology', 'topology']]);
     expect(RETIRED_ACTIONS.filter((entry) => ['setup_worktree', 'prune_worktrees', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees'].includes(entry.action)).map((entry) => entry.message)).toEqual(
-      Array.from({ length: 5 }, () => 'Exarchos retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.'),
+      Array.from({ length: 5 }, () => 'Remit retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.'),
     );
     expect(RETIRED_ACTIONS.filter((entry) => entry.code === 'PROVIDER_READ_RETIRED').map((entry) => entry.action)).toEqual(['check_ci', 'list_prs', 'get_pr_comments', 'check_pr_comments', 'check_coderabbit', 'validate_pr_stack', 'assess_stack']);
     for (const entry of RETIRED_ACTIONS) {
       const tool = TOOL_REGISTRY.find((candidate) => candidate.name === entry.tool);
-      if (entry.tool === 'exarchos_sync') expect(tool, 'the sync tool is deleted with its one action').toBeUndefined();
+      if (entry.tool === 'remit_sync') expect(tool, 'the sync tool is deleted with its one action').toBeUndefined();
       else expect(tool, entry.tool).toBeDefined();
       expect(tool?.actions.map((action) => action.name) ?? []).not.toContain(entry.action);
       expect(retiredActionOf(entry.tool, { action: entry.action })).toBe(entry);
       expect(retiredActionResult(entry)).toEqual({ success: false, error: { code: entry.code, message: entry.message } });
     }
-    expect(retiredActionOf('exarchos_view', { action: 'pipeline' })?.aliases).toEqual(['ls']);
-    expect(retiredActionOf('exarchos_orchestrate', { action: 'settle' })).toBeUndefined();
-    expect(retiredActionOf('exarchos_view', { action: 'mutation-adequacy' })).toBeUndefined();
-    expect(retiredActionOf('exarchos_orchestrate', {})).toBeUndefined();
-    expect(retiredActionOf('exarchos_orchestrate', null)).toBeUndefined();
+    expect(retiredActionOf('remit_view', { action: 'pipeline' })?.aliases).toEqual(['ls']);
+    expect(retiredActionOf('remit_orchestrate', { action: 'settle' })).toBeUndefined();
+    expect(retiredActionOf('remit_view', { action: 'mutation-adequacy' })).toBeUndefined();
+    expect(retiredActionOf('remit_orchestrate', {})).toBeUndefined();
+    expect(retiredActionOf('remit_orchestrate', null)).toBeUndefined();
   });
 
   /**
@@ -2989,20 +2989,20 @@ describe('the closed retired-action table', () => {
     expect(bySuccessor('settle internal step').map((entry) => entry.action).sort()).toEqual(INTERNAL_STEPS.map((step) => step.name).sort());
     expect(bySuccessor('prepare plan check').map((entry) => entry.action)).toEqual(['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check', 'check_provenance_chain', 'generate_traceability', 'check_exploration_depth']);
     expect(bySuccessor('skill text')).toHaveLength(28);
-    expect(bySuccessor('exarchos prepare').map((entry) => entry.action)).toEqual(['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide', 'init', 'update']);
-    expect(bySuccessor('exarchos settle').map((entry) => entry.action)).toEqual(['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot', 'transition', 'append', 'batch_append']);
-    expect(bySuccessor('exarchos describe').map((entry) => entry.action)).toEqual(['reconcile_state', 'get', 'rehydrate', 'reconcile', 'delegation_readiness', 'delegation_timeline', 'invariants_effective', 'shepherd_status', 'stack_status', 'synthesis_readiness', 'tasks', 'workflow_status', 'topology']);
-    expect(bySuccessor('exarchos export').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['exarchos_event.query', 'exarchos_view.code_quality', 'exarchos_view.convergence', 'exarchos_view.eval_results', 'exarchos_view.gate_reliability', 'exarchos_view.provenance', 'exarchos_view.quality_attribution', 'exarchos_view.quality_correlation', 'exarchos_view.quality_hints', 'exarchos_view.session_provenance', 'exarchos_view.team_performance', 'exarchos_view.telemetry', 'exarchos_view.pipeline', 'exarchos_view.ps', 'exarchos_view.wait', 'exarchos_view.worktrees']);
-    expect(bySuccessor('harness').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['exarchos_orchestrate.agent_spec', 'exarchos_orchestrate.stack_place', 'exarchos_orchestrate.prune_stale_workflows', 'exarchos_workflow.cancel', 'exarchos_workflow.cleanup', 'exarchos_workflow.checkpoint', 'exarchos_sync.now']);
-    for (const successor of ['settle internal step', 'prepare plan check', 'skill text', 'exarchos prepare', 'exarchos settle', 'exarchos describe', 'exarchos export', 'harness']) {
+    expect(bySuccessor('remit prepare').map((entry) => entry.action)).toEqual(['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide', 'init', 'update']);
+    expect(bySuccessor('remit settle').map((entry) => entry.action)).toEqual(['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot', 'transition', 'append', 'batch_append']);
+    expect(bySuccessor('remit describe').map((entry) => entry.action)).toEqual(['reconcile_state', 'get', 'rehydrate', 'reconcile', 'delegation_readiness', 'delegation_timeline', 'invariants_effective', 'shepherd_status', 'stack_status', 'synthesis_readiness', 'tasks', 'workflow_status', 'topology']);
+    expect(bySuccessor('remit export').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['remit_event.query', 'remit_view.code_quality', 'remit_view.convergence', 'remit_view.eval_results', 'remit_view.gate_reliability', 'remit_view.provenance', 'remit_view.quality_attribution', 'remit_view.quality_correlation', 'remit_view.quality_hints', 'remit_view.session_provenance', 'remit_view.team_performance', 'remit_view.telemetry', 'remit_view.pipeline', 'remit_view.ps', 'remit_view.wait', 'remit_view.worktrees']);
+    expect(bySuccessor('harness').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['remit_orchestrate.agent_spec', 'remit_orchestrate.stack_place', 'remit_orchestrate.prune_stale_workflows', 'remit_workflow.cancel', 'remit_workflow.cleanup', 'remit_workflow.checkpoint', 'remit_sync.now']);
+    for (const successor of ['settle internal step', 'prepare plan check', 'skill text', 'remit prepare', 'remit settle', 'remit describe', 'remit export', 'harness']) {
       expect(new Set(bySuccessor(successor).map((entry) => entry.message)).size, successor).toBe(1);
     }
-    expect(bySuccessor('settle internal step')[0]?.message).toContain('exarchos settle');
-    expect(bySuccessor('prepare plan check')[0]?.message).toContain('exarchos prepare');
-    expect(bySuccessor('exarchos prepare')[0]?.message).toContain('exarchos prepare');
-    expect(bySuccessor('exarchos settle')[0]?.message).toContain('exarchos settle');
-    expect(bySuccessor('exarchos describe')[0]?.message).toContain('exarchos describe');
-    expect(bySuccessor('exarchos export')[0]?.message).toContain('exarchos export');
+    expect(bySuccessor('settle internal step')[0]?.message).toContain('remit settle');
+    expect(bySuccessor('prepare plan check')[0]?.message).toContain('remit prepare');
+    expect(bySuccessor('remit prepare')[0]?.message).toContain('remit prepare');
+    expect(bySuccessor('remit settle')[0]?.message).toContain('remit settle');
+    expect(bySuccessor('remit describe')[0]?.message).toContain('remit describe');
+    expect(bySuccessor('remit export')[0]?.message).toContain('remit export');
     expect(bySuccessor('harness')[0]?.message).toContain('harness');
     expect(RETIRED_ACTIONS.filter((entry) => entry.code !== ACTION_RETIRED).every((entry) => entry.successor === undefined)).toBe(true);
     const registered = new Set(TOOL_REGISTRY.flatMap((tool) => tool.actions.map((action) => `${tool.name}.${action.name}`)));

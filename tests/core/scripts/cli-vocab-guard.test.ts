@@ -32,21 +32,21 @@ function surface(
 describe('cli-vocab-guard: findVocabViolations (FAIL path)', () => {
   it('flags a banned verb alias (`info`) with its canonical replacement', () => {
     const violations = findVocabViolations(
-      surface([{ path: 'exarchos wf info', token: 'info' }]),
+      surface([{ path: 'remit wf info', token: 'info' }]),
       new Set(),
     );
     expect(violations).toHaveLength(1);
     expect(violations[0]).toMatchObject({
       kind: 'verb',
       token: 'info',
-      path: 'exarchos wf info',
+      path: 'remit wf info',
       canonical: 'get',
     });
   });
 
   it('flags a banned verb alias (`ls`) when not excepted', () => {
     const violations = findVocabViolations(
-      surface([{ path: 'exarchos something ls', token: 'ls' }]),
+      surface([{ path: 'remit something ls', token: 'ls' }]),
       new Set(),
     );
     expect(violations).toHaveLength(1);
@@ -56,7 +56,7 @@ describe('cli-vocab-guard: findVocabViolations (FAIL path)', () => {
 
   it('flags a banned destructive verb alias (`rm`)', () => {
     const violations = findVocabViolations(
-      surface([{ path: 'exarchos wf rm', token: 'rm' }]),
+      surface([{ path: 'remit wf rm', token: 'rm' }]),
       new Set(),
     );
     expect(violations).toHaveLength(1);
@@ -66,7 +66,7 @@ describe('cli-vocab-guard: findVocabViolations (FAIL path)', () => {
 
   it('flags a banned flag alias (`--format` as a JSON carrier) when not excepted', () => {
     const violations = findVocabViolations(
-      surface([], [{ path: 'exarchos wf get --format', token: '--format' }]),
+      surface([], [{ path: 'remit wf get --format', token: '--format' }]),
       new Set(),
     );
     expect(violations).toHaveLength(1);
@@ -79,7 +79,7 @@ describe('cli-vocab-guard: findVocabViolations (FAIL path)', () => {
 
   it('flags a banned confirmation-bypass flag (`--skip-confirmations`)', () => {
     const violations = findVocabViolations(
-      surface([], [{ path: 'exarchos wf cancel --skip-confirmations', token: '--skip-confirmations' }]),
+      surface([], [{ path: 'remit wf cancel --skip-confirmations', token: '--skip-confirmations' }]),
       new Set(),
     );
     expect(violations).toHaveLength(1);
@@ -90,10 +90,10 @@ describe('cli-vocab-guard: findVocabViolations (FAIL path)', () => {
     const violations = findVocabViolations(
       surface(
         [
-          { path: 'exarchos wf info', token: 'info' },
-          { path: 'exarchos vw ls', token: 'ls' },
+          { path: 'remit wf info', token: 'info' },
+          { path: 'remit vw ls', token: 'ls' },
         ],
-        [{ path: 'exarchos doctor --format', token: '--format' }],
+        [{ path: 'remit doctor --format', token: '--format' }],
       ),
       new Set(),
     );
@@ -107,14 +107,14 @@ describe('cli-vocab-guard: findVocabViolations (PASS path)', () => {
     const violations = findVocabViolations(
       surface(
         [
-          { path: 'exarchos wf get', token: 'get' },
-          { path: 'exarchos vw list', token: 'list' },
-          { path: 'exarchos wf list_prs', token: 'list_prs' },
+          { path: 'remit wf get', token: 'get' },
+          { path: 'remit vw list', token: 'list' },
+          { path: 'remit wf list_prs', token: 'list_prs' },
         ],
         [
-          { path: 'exarchos wf get --json', token: '--json' },
-          { path: 'exarchos wf cancel --force', token: '--force' },
-          { path: 'exarchos orch create_pr --skip-tests', token: '--skip-tests' },
+          { path: 'remit wf get --json', token: '--json' },
+          { path: 'remit wf cancel --force', token: '--force' },
+          { path: 'remit orch create_pr --skip-tests', token: '--skip-tests' },
         ],
       ),
       new Set(),
@@ -123,22 +123,22 @@ describe('cli-vocab-guard: findVocabViolations (PASS path)', () => {
   });
 
   it('honors KNOWN_EXCEPTIONS keyed by exact command path + token', () => {
-    const exceptions = new Set(['exarchos vw ls::ls']);
+    const exceptions = new Set(['remit vw ls::ls']);
     const violations = findVocabViolations(
-      surface([{ path: 'exarchos vw ls', token: 'ls' }]),
+      surface([{ path: 'remit vw ls', token: 'ls' }]),
       exceptions,
     );
     expect(violations).toEqual([]);
   });
 
   it('exception is surgical: same banned token on a DIFFERENT path still fails', () => {
-    const exceptions = new Set(['exarchos vw ls::ls']);
+    const exceptions = new Set(['remit vw ls::ls']);
     const violations = findVocabViolations(
-      surface([{ path: 'exarchos wf ls', token: 'ls' }]),
+      surface([{ path: 'remit wf ls', token: 'ls' }]),
       exceptions,
     );
     expect(violations).toHaveLength(1);
-    expect(violations[0]?.path).toBe('exarchos wf ls');
+    expect(violations[0]?.path).toBe('remit wf ls');
   });
 });
 
@@ -149,7 +149,7 @@ describe('cli-vocab-guard: extractCliSurface', () => {
    * flag has the path of the command that declares it.
    */
   it('walks command names, aliases, and long flags (skipping the program root)', () => {
-    const program = new Command('exarchos');
+    const program = new Command('remit');
     const wf = program.command('workflow').alias('wf');
     wf.command('get').option('--json', 'Output raw JSON').option('--feature-id <value>', 'id');
     const view = program.command('view').alias('vw');
@@ -158,12 +158,12 @@ describe('cli-vocab-guard: extractCliSurface', () => {
     const { verbs, flags } = extractCliSurface(program);
     const verbTokens = verbs.map((v) => v.token);
 
-    expect(verbTokens).not.toContain('exarchos');
+    expect(verbTokens).not.toContain('remit');
     expect(verbTokens).toEqual(expect.arrayContaining(['workflow', 'wf', 'get', 'view', 'vw', 'pipeline', 'ls']));
     expect(flags).toEqual(
       expect.arrayContaining([
-        { path: 'exarchos workflow get', token: '--json' },
-        { path: 'exarchos workflow get', token: '--feature-id' },
+        { path: 'remit workflow get', token: '--json' },
+        { path: 'remit workflow get', token: '--feature-id' },
       ]),
     );
   });
@@ -206,7 +206,7 @@ function registryDeclaredTopLevelNames(): readonly string[] {
  */
 function canonicalReplacementFor(bannedToken: string): string {
   const [violation] = findVocabViolations(
-    surface([], [{ path: 'exarchos probe', token: bannedToken }]),
+    surface([], [{ path: 'remit probe', token: bannedToken }]),
     new Set(),
   );
   if (violation === undefined) {
@@ -257,7 +257,7 @@ describe('G1 self-test: a clean-vocabulary hand-written command still fails (DR-
     expect(jsonFlag).toBe('--json');
     expect(forceFlag).toBe('--force');
 
-    const handWritten = new Command('exarchos');
+    const handWritten = new Command('remit');
     handWritten
       .command(SELF_TEST_COMMAND_NAME)
       .option(jsonFlag, 'Output raw JSON')
@@ -266,7 +266,7 @@ describe('G1 self-test: a clean-vocabulary hand-written command still fails (DR-
 
     const nameFromRegistry = declaredTopLevel.find((n) => n === SELF_TEST_COMMAND_NAME);
     if (nameFromRegistry === undefined) throw new Error('unreachable: membership asserted above');
-    const derivedTwin = new Command('exarchos');
+    const derivedTwin = new Command('remit');
     derivedTwin
       .command(nameFromRegistry)
       .option(jsonFlag, 'Output raw JSON')

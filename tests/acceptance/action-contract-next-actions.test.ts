@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { computeRegistryAdvertisements } from '../../src/action-advertisements.js';
 
-const READ = 'exarchos_view.inspect';
-const WRITE = 'exarchos_view.export';
+const READ = 'remit_view.inspect';
+const WRITE = 'remit_view.export';
 const SUBJECT = { featureId: 'feat-alpha', stream: 'stream-alpha' };
 const BASE = {
   subject: SUBJECT,

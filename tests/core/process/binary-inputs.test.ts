@@ -34,7 +34,7 @@ describe('the input scan of the compiled binary', () => {
    * definition file becomes newer than the binary, the next call builds once and puts the new binary in place.
    */
   it('EnsureBinaryBuilt_AJsonInputNewerThanTheBinary_RebuildsTheBinary', async () => {
-    const repoRoot = makeTempDir('exarchos-binary-inputs-');
+    const repoRoot = makeTempDir('remit-binary-inputs-');
     tempDirs.push(repoRoot);
     const source = path.join(repoRoot, 'src', 'workflow', 'state-machine.ts');
     const definition = path.join(repoRoot, 'src', 'workflow', 'definitions', 'feature.workflow.json');

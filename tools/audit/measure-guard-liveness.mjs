@@ -153,7 +153,7 @@ function main() {
     };
   }
 
-  const catalog = readIfPresent('.exarchos/invariants.md') ?? '';
+  const catalog = readIfPresent('.remit/invariants.md') ?? '';
   /** @type {string[]} */
   const refs = [];
   let inReferences = false;

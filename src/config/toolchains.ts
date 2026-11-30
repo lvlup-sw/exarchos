@@ -73,7 +73,7 @@ export interface Toolchain {
    * An absent field means {@link DEFAULT_TEST_FAILURE_EXIT_CODES}. Set the field for each runner that uses a different code.
    * A probe run reads exit 0 as green, these codes as red, and every other end of a run as no verdict.
    *
-   * Only the built-in registry sets the field. A `.exarchos.yml` toolchain entry has no key for it, so it gets the default.
+   * Only the built-in registry sets the field. A `.remit.yml` toolchain entry has no key for it, so it gets the default.
    */
   readonly testFailureExitCodes?: readonly number[];
   /**
@@ -345,7 +345,7 @@ export const DEFAULT_TEST_SUPPORT_SEGMENTS: readonly string[] = [
   'test-helpers',
 ];
 
-/** Shape of a `.exarchos.yml` `toolchains:` entry (see exarchos-config-schema). */
+/** Shape of a `.remit.yml` `toolchains:` entry (see remit-config-schema). */
 export interface ConfigToolchain {
   readonly id: string;
   readonly projectType?: string | undefined;
@@ -363,7 +363,7 @@ export interface ConfigToolchain {
 }
 
 /**
- * Converts a `.exarchos.yml` toolchain entry into a {@link Toolchain}. `projectType` defaults to the id, and an absent command becomes `null`.
+ * Converts a `.remit.yml` toolchain entry into a {@link Toolchain}. `projectType` defaults to the id, and an absent command becomes `null`.
  * Pass the result as the `extra` argument of {@link detectToolchain}, so user entries match before the built-ins.
  */
 export function toolchainFromConfig(entry: ConfigToolchain): Toolchain {

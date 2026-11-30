@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { TOOL_REGISTRY, withInternalSteps } from '../registry.js';
-import { CapsuleStageSchema } from '../contract/capsule/exarchos-capsule.js';
+import { CapsuleStageSchema } from '../contract/capsule/remit-capsule.js';
 import { extractEnvelopeDataSchema } from '../verbs/worktree/schemas.js';
 import {
   AUDIT_DELIVERY_OBLIGATIONS,

@@ -53,7 +53,7 @@
         "diffScope": {
           "why": "Every comment rule reads one file, the policy and the baseline. No rule is type-aware, so a change to one file cannot change the verdict on another. The full globs are the inputs that can.",
           "maxFiles": 300,
-          "fullGlobs": ["eslint.config.js", "tools/eslint-rules/**", "tools/audit/lib/**", "tools/audit/gates/lint-comments.mjs", "tools/audit/comment-quality/**", ".exarchos/comment-policy.json", "package.json", "package-lock.json"]
+          "fullGlobs": ["eslint.config.js", "tools/eslint-rules/**", "tools/audit/lib/**", "tools/audit/gates/lint-comments.mjs", "tools/audit/comment-quality/**", ".remit/comment-policy.json", "package.json", "package-lock.json"]
         }
       },
       { "id": "cycle-gate", "run": "npx --no-install tsx tools/audit/cycle-gate.ts", "exclusive": true },
@@ -77,7 +77,7 @@
       { "id": "validate-plugin-self-test", "run": "bash tests/scripts/validate-plugin.test.sh", "paths": ["tools/audit/gates/validate-plugin.sh"] },
       { "id": "npm-ci-retry-self-test", "run": "bash tests/scripts/npm-ci-retry.test.sh", "paths": ["tools/release/npm-ci-retry.sh"] },
       { "id": "lint-envelopes-self-test", "run": "bash tests/scripts/lint-envelopes.test.sh", "paths": ["tools/audit/gates/lint-envelopes.mjs", "tools/eslint-rules/**", "eslint.config.js"] },
-      { "id": "lint-comments-self-test", "run": "bash tests/scripts/lint-comments.test.sh", "paths": ["tools/audit/gates/lint-comments.mjs", "tools/audit/comment-quality/**", "tools/eslint-rules/**", ".exarchos/comment-policy.json", "eslint.config.js"] },
+      { "id": "lint-comments-self-test", "run": "bash tests/scripts/lint-comments.test.sh", "paths": ["tools/audit/gates/lint-comments.mjs", "tools/audit/comment-quality/**", "tools/eslint-rules/**", ".remit/comment-policy.json", "eslint.config.js"] },
       { "id": "eslint-windows-self-test", "run": "bash tests/scripts/check-eslint-windows.test.sh", "paths": ["eslint.config.js", "tools/eslint-rules/**"] },
       { "id": "cycle-gate-self-test", "run": "bash tests/scripts/audit/cycle-gate.test.sh", "paths": ["tools/audit/cycle-gate.ts"] },
       { "id": "knip-diff-self-test", "run": "bash tests/scripts/audit/knip-diff.test.sh", "paths": ["tools/audit/knip-diff.ts", "knip.json"] },
@@ -129,7 +129,7 @@
     "testgen: bun tools/release/codegen-testgen.ts --check": "Testgen needs five operating systems and .NET.",
     "testgen: bun run tools/release/build-binary.ts": "Testgen needs five operating systems and .NET.",
     "testgen: npm run testgen:smoke": "Testgen needs five operating systems and .NET.",
-    "testgen: Run generated tests against Exarchos bindings": "Testgen needs five operating systems and .NET."
+    "testgen: Run generated tests against Remit bindings": "Testgen needs five operating systems and .NET."
   },
   "ciCoverage": {
     "test-root: bash tools/release/npm-ci-retry.sh": "install",
@@ -206,8 +206,8 @@
     "grep-gates: bash tools/audit/gates/validate-no-legacy.sh": "tests:validate-no-legacy",
     "e2e-process: bash tools/release/npm-ci-retry.sh": "install",
     "e2e-process: bun run tools/release/build-binary.ts --target linux-x64": "tests:binary",
-    "e2e-process: sudo ln -s $PWD/dist/bin/exarchos-linux-x64 /usr/local/bin/exarchos": "tests:binary",
-    "e2e-process: which exarchos && exarchos --version": "tests:binary",
+    "e2e-process: sudo ln -s $PWD/dist/bin/remit-linux-x64 /usr/local/bin/remit": "tests:binary",
+    "e2e-process: which remit && remit --version": "tests:binary",
     "e2e-process: Run process-fidelity suite": "tests:process",
     "outcome-tests: bash tools/release/npm-ci-retry.sh": "install",
     "outcome-tests: bun run tools/release/build-binary.ts --target linux-x64": "tests:binary",

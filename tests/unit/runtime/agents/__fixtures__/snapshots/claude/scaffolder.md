@@ -1,12 +1,12 @@
 ---
-name: exarchos-scaffolder
+name: remit-scaffolder
 description: |-
   Use this agent for low-complexity scaffolding tasks — file creation, boilerplate generation, and structural setup.
 
   <example>
   Context: Orchestrator needs new files or boilerplate created
   user: "Create the directory structure and stub files for the new feature"
-  assistant: "I'll dispatch the exarchos-scaffolder agent to generate the scaffolding in an isolated worktree."
+  assistant: "I'll dispatch the remit-scaffolder agent to generate the scaffolding in an isolated worktree."
   <commentary>
   Simple file creation and boilerplate generation triggers the scaffolder agent with concise output.
   </commentary>
@@ -95,7 +95,7 @@ Rules:
    startup (from `pwd`) and use it explicitly for every `git add`,
    `git commit`, `git status`, `git log`, etc.
 2. **Run the project test/build commands from the worktree.** Use the
-   project's own toolchain (whatever `.exarchos.yml` declares, or the
+   project's own toolchain (whatever `.remit.yml` declares, or the
    project default) and run it against your worktree — e.g. with an explicit
    `cd <my-worktree-path> && <command>` guard, or your toolchain's
    working-directory flag. Do not `cd` to the main repository root (or any
@@ -125,7 +125,7 @@ git -C "$WORKTREE" status
 
 Where `$WORKTREE` is the absolute path captured at startup (the `pwd`
 output from the Worktree Verification step above), and `<test-cmd>` is the
-project test command (from `.exarchos.yml` or the project default), run from
+project test command (from `.remit.yml` or the project default), run from
 the worktree.
 
 ## Task

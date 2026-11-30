@@ -12,7 +12,7 @@ import type {
   WaiverDefinition,
 } from '../../../../src/contract/ir/admission-ir.js';
 
-const ACTION_IDS = new Set(['exarchos_event.append']);
+const ACTION_IDS = new Set(['remit_event.append']);
 
 const gateReq: RequirementDefinition = {
   requirementId: 'req.gate',
@@ -24,7 +24,7 @@ const gateReq: RequirementDefinition = {
 const policy: PolicyDefinition = {
   policyId: 'pol.release',
   requires: ['req.gate'],
-  onDeny: ['exarchos_event.append'],
+  onDeny: ['remit_event.append'],
 };
 
 const edge: EdgeDefinition = {
@@ -34,7 +34,7 @@ const edge: EdgeDefinition = {
   declaration: { fields: { ok: 'boolean' }, events: [] },
   condition: { kind: 'not', operand: { kind: 'factEquals', field: 'ok', value: false } },
   admits: 'pol.release',
-  effect: { actionRef: 'exarchos_event.append' },
+  effect: { actionRef: 'remit_event.append' },
 };
 
 const waiver: WaiverDefinition = {

@@ -4,7 +4,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -15,8 +15,8 @@ Dispatch implementation tasks to subagents with full context, worktree isolation
 
 A normal workflow makes two Remit calls:
 
-1. `{{EXARCHOS_CLI}} prepare` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
-2. `{{EXARCHOS_CLI}} settle` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
+1. `{{REMIT_CLI}} prepare` compiles one immutable **capsule** for the workflow. The capsule holds the task graph, the context and the result contract of each task, the verification terms and the authority that judges the work.
+2. `{{REMIT_CLI}} settle` judges one batch of evidence against that capsule. It verifies each accepted task, judges the critic claim at the integration tip, and moves the phase in its commit.
 
 Between the two calls, the work uses the tools of the harness only. The workers make no Remit call. The coordinator makes no Remit call. A correction is another `settle` on the same capsule.
 
@@ -47,7 +47,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: `{{TA
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term `settlementContract.taskVerification[taskId].riskTier`. Prepare froze it from the plan. Resolve the model tier from it through `agents.tier-models` (defaults `low → haiku`, `medium → sonnet`, `high → opus`). An operator can override the map in `.exarchos.yml`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit `model`, so the dispatch takes the session default.
+The tier for a task is the capsule term `settlementContract.taskVerification[taskId].riskTier`. Prepare froze it from the plan. Resolve the model tier from it through `agents.tier-models` (defaults `low → haiku`, `medium → sonnet`, `high → opus`). An operator can override the map in `.remit.yml`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit `model`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -78,10 +78,10 @@ Review the exact check commands and options with the operator. If you have no ap
 ```
 
 ```bash
-{{EXARCHOS_CLI}} prepare --input prepare-request.json --json
+{{REMIT_CLI}} prepare --input prepare-request.json --json
 ```
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.exarchos/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.remit/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: `--feature-id`, `--repo-root` and `--intent '<json>'`.
 
@@ -109,7 +109,7 @@ For refactor, supply `"workflowType": "refactor"`. The workflow block of the pla
 **A capped receipt.** When the receipt is over its response budget, it names its detail read. Read each page with the capsule verb, and follow `data.continuation` until you hold every task context:
 
 ```bash
-{{EXARCHOS_CLI}} capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
+{{REMIT_CLI}} capsule --stream-id add-email-validation --capsule-version <capsuleVersion> --offset 0 --limit 10 --json
 ```
 
 The read is read-only. It reads the pinned custody of that exact capsule version. A refusal means: restore the named custody, or correct the input that the message names. Do not paste the current plan text in its place.
@@ -137,7 +137,7 @@ Check `capsule.provenance.compilerVersion` before dispatch. A fresh prepare comp
 | Code | Meaning | Do |
 |------|---------|----|
 | `WORKFLOW_TYPE_UNSUPPORTED` | No registered definition for the workflow type | Stop and report the type to a person |
-| `PHASE_NOT_PREPARABLE` | The stream is at a phase that prepare cannot compile | Read the stream with `{{EXARCHOS_CLI}} describe -f <featureId>`, and report the phase to a person |
+| `PHASE_NOT_PREPARABLE` | The stream is at a phase that prepare cannot compile | Read the stream with `{{REMIT_CLI}} describe -f <featureId>`, and report the phase to a person |
 | `NOTHING_TO_PREPARE` | Every planned task is complete | Go to Step 4 (Review) |
 | `NO_READY_TASKS` | Tasks are pending, and each one waits on a task that is not complete | Settle or fix the blocking tasks first. Tasks that wait on each other are a cycle to break in the plan |
 | `BASE_UNRESOLVED` | The integration branch is missing, ambiguous, or outside the pinned workflow history | Supply an integration branch in `intent.baseRef` that descends from the pinned base, resolve a tag conflict if present, then prepare again |
@@ -186,7 +186,7 @@ Every packet carries, verbatim from the capsule:
 4. **The delegated decisions**: `authority.delegatedDecisions[]`, each with its `id`. The worker can record a choice as a rationale that names the `id`.
 5. **The accepted design changes**: under a revised design, the `knowledge.rationale[]` statements after the design of record.
 
-The worker prompt holds no Remit call. A worker never calls `{{EXARCHOS_CLI}}`.
+The worker prompt holds no Remit call. A worker never calls `{{REMIT_CLI}}`.
 
 <!-- requires:subagent:spawn -->
 ### Parallel Dispatch
@@ -305,7 +305,7 @@ Write the request to a file and settle it. The batch holds the task claims and t
 ```
 
 ```bash
-{{EXARCHOS_CLI}} settle --input settle-request.json --json
+{{REMIT_CLI}} settle --input settle-request.json --json
 ```
 
 For the overhaul track of refactor, the batch also holds the `documents` claim of the `overhaul-update-docs` stage. Without it, the walk stays at `overhaul-update-docs`. If no document needs an update, commit a short documentation review record on the integration branch before critic review. Include that new file in the claim at the documentation commit. See `@skills/refactor/references/overhaul-track.md`.
@@ -433,7 +433,7 @@ Decide when to stop and ask a person. A design that keeps failing is a deviation
 ## Context Compaction Recovery
 
 If context compaction occurs during delegation:
-1. Read the workflow with `{{EXARCHOS_CLI}} describe -f <featureId> --json`. It gives the phase, the tasks and the recent events, the `execution.settled` rows among them.
+1. Read the workflow with `{{REMIT_CLI}} describe -f <featureId> --json`. It gives the phase, the tasks and the recent events, the `execution.settled` rows among them.
 2. Check the worktrees with `git worktree list` and `ls .worktrees/`, and check the branch of each.
 3. Do NOT create branches again or dispatch agents again until you confirm that they are lost.
 4. Send the saved request file of an interrupted settle again with the same `batchId`. The reply is its recorded verdict.

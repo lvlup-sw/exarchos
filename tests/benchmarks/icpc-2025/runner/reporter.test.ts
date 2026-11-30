@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { generateReport } from './reporter.js';
 import type { BenchmarkRun } from './types.js';
 
-function makeArm(arm: 'exarchos' | 'vanilla-plan' | 'hn-manual', verdict: 'pass' | 'fail', tokens: number) {
+function makeArm(arm: 'remit' | 'vanilla-plan' | 'hn-manual', verdict: 'pass' | 'fail', tokens: number) {
   return {
     arm,
     verdict,
@@ -29,14 +29,14 @@ const fixture: BenchmarkRun = {
   commit: 'abc123',
   language: 'python',
   arms: [
-    { id: 'exarchos', name: 'Exarchos', description: 'With governance', promptTemplate: '{{statement}}', mcpEnabled: true },
+    { id: 'remit', name: 'Remit', description: 'With governance', promptTemplate: '{{statement}}', mcpEnabled: true },
     { id: 'vanilla-plan', name: 'Vanilla Plan', description: 'Plan mode', promptTemplate: '{{statement}}', mcpEnabled: false },
     { id: 'hn-manual', name: 'HN Manual', description: 'Human-guided', promptTemplate: '{{statement}}', mcpEnabled: false },
   ],
   problems: [
-    { problemId: 'A', title: 'Two Sum', arms: [makeArm('exarchos', 'pass', 1000), makeArm('vanilla-plan', 'fail', 2000), makeArm('hn-manual', 'pass', 500)] },
-    { problemId: 'B', title: 'Binary Search', arms: [makeArm('exarchos', 'pass', 1500), makeArm('vanilla-plan', 'pass', 1800), makeArm('hn-manual', 'fail', 600)] },
-    { problemId: 'C', title: 'Graph Coloring', arms: [makeArm('exarchos', 'fail', 3000), makeArm('vanilla-plan', 'fail', 2500), makeArm('hn-manual', 'pass', 400)] },
+    { problemId: 'A', title: 'Two Sum', arms: [makeArm('remit', 'pass', 1000), makeArm('vanilla-plan', 'fail', 2000), makeArm('hn-manual', 'pass', 500)] },
+    { problemId: 'B', title: 'Binary Search', arms: [makeArm('remit', 'pass', 1500), makeArm('vanilla-plan', 'pass', 1800), makeArm('hn-manual', 'fail', 600)] },
+    { problemId: 'C', title: 'Graph Coloring', arms: [makeArm('remit', 'fail', 3000), makeArm('vanilla-plan', 'fail', 2500), makeArm('hn-manual', 'pass', 400)] },
   ],
 };
 
@@ -45,7 +45,7 @@ describe('generateReport', () => {
     const report = generateReport(fixture);
     expect(report).toContain('|');
     expect(report).toContain('Problem');
-    expect(report).toContain('exarchos');
+    expect(report).toContain('remit');
     expect(report).toContain('vanilla-plan');
     expect(report).toContain('hn-manual');
     expect(report).toMatch(/\|[-:| ]+\|/);
@@ -67,8 +67,8 @@ describe('generateReport', () => {
   });
 
   /**
-   * The fixture gives `exarchos` and `hn-manual` 2 passes of 3, and `vanilla-plan` 1 pass of 3.
-   * The mean token count of `exarchos` is (1000 + 1500 + 3000) / 3, which rounds to 1833.
+   * The fixture gives `remit` and `hn-manual` 2 passes of 3, and `vanilla-plan` 1 pass of 3.
+   * The mean token count of `remit` is (1000 + 1500 + 3000) / 3, which rounds to 1833.
    */
   it('AggregateMetrics_CalculatesCorrectly', () => {
     const report = generateReport(fixture);

@@ -14,8 +14,8 @@ import {
 
 import { capsuleDigest } from '../../contract/capsule/capsule-digest.js';
 import {
-  type ExarchosCapsuleV1,
-} from '../../contract/capsule/exarchos-capsule.js';
+  type RemitCapsuleV1,
+} from '../../contract/capsule/remit-capsule.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import { outerCorrelation, stampFromAmbient } from '../../dispatch/core/outer-correlation.js';
 import { runWithDispatchContext } from '../../dispatch/dispatch-context.js';
@@ -63,7 +63,7 @@ export interface PreparedCommit {
   readonly operationId: string;
   readonly requestDigest: string;
   readonly workflowType: string;
-  readonly capsule: ExarchosCapsuleV1;
+  readonly capsule: RemitCapsuleV1;
   readonly definition: WorkflowDefinitionV1;
   readonly bootstrap?: {
     readonly requestDigest: string;
@@ -242,7 +242,7 @@ export type PreparedLookup =
       readonly record: WorkflowPrepared;
       /** The stream sequence of the record. A row with a higher sequence came after the compilation. */
       readonly sequence: number;
-      readonly capsule: ExarchosCapsuleV1;
+      readonly capsule: RemitCapsuleV1;
       readonly definition: WorkflowDefinitionV1;
     }
   | { readonly found: false };

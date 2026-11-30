@@ -41,9 +41,9 @@ import { resolvePackageVersion } from './version.js';
  * `cli-derivation-guard.test.ts` needs at least one comment line with the call form `.command(`. Each such line must start with `*` or `//` and hold the call form once.
  */
 export const CLI_PROMOTED_ACTION_IDS = Object.freeze({
-  doctor: 'exarchos_orchestrate.doctor',
-  feedback: 'exarchos_workflow.feedback',
-  onboard: 'exarchos_orchestrate.onboard',
+  doctor: 'remit_orchestrate.doctor',
+  feedback: 'remit_workflow.feedback',
+  onboard: 'remit_orchestrate.onboard',
 } as const);
 
 /**
@@ -52,8 +52,8 @@ export const CLI_PROMOTED_ACTION_IDS = Object.freeze({
  * An explicit flag wins over a key of the file, and the schema of the action validates the merged request.
  */
 export const INPUT_FILE_ACTION_IDS: ReadonlySet<string> = new Set([
-  'exarchos_orchestrate.prepare',
-  'exarchos_orchestrate.settle',
+  'remit_orchestrate.prepare',
+  'remit_orchestrate.settle',
 ]);
 
 export { CONTRACT_EXIT_CODES as CLI_EXIT_CODES };
@@ -150,7 +150,7 @@ export interface BuildCliOptions {
 }
 
 /**
- * Builds the Commander program. Each composite tool is a command group without the `exarchos_` prefix.
+ * Builds the Commander program. Each composite tool is a command group without the `remit_` prefix.
  * Each action is a subcommand with flags from its Zod schema. A tool with a short alias also accepts its full name.
  *
  * The hand-written verbs `doctor`, `feedback` and `onboard` dispatch the same registry action as their subcommand form.
@@ -174,7 +174,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
   const cliRegistry = options?.registry ?? getFullRegistry();
 
   for (const tool of cliRegistry) {
-    const toolName = tool.name.replace(/^exarchos_/, '');
+    const toolName = tool.name.replace(/^remit_/, '');
     const cliName = tool.cli?.alias ?? toolName;
     const toolCmd = program
       .command(cliName)
@@ -196,13 +196,13 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     }
   }
 
-  const orchestrateTool = getFullRegistry().find((t) => t.name === 'exarchos_orchestrate');
+  const orchestrateTool = getFullRegistry().find((t) => t.name === 'remit_orchestrate');
   const doctorAction = orchestrateTool?.actions.find((a) => a.name === 'doctor');
   if (doctorAction) {
     const doctorCmd = program
       .command('doctor')
       .description(doctorAction.description)
-      .option('--migrate-name', 'Back up an existing installation and link its Remit name (preview with --dry-run)')
+      .option('--import-store <database>', 'Import an existing SQLite store and its evidence into a new state directory (preview with --dry-run)')
       .option('--migrate-store', 'Move a closed legacy plugin store to the canonical state directory');
     addFlagsFromSchema(doctorCmd, doctorAction.schema, doctorAction.cli?.flags);
 
@@ -219,7 +219,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
         return;
       }
 
-      const parsed = parseCliFlags(flagOpts, doctorAction, 'exarchos_orchestrate/doctor');
+      const parsed = parseCliFlags(flagOpts, doctorAction, 'remit_orchestrate/doctor');
       if ('error' in parsed) {
         emitResult({ success: false, error: parsed.error }, isJson, defaultFormat);
         process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
@@ -276,7 +276,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       process.exitCode = exitCode;
     });
 
-  const workflowTool = getFullRegistry().find((t) => t.name === 'exarchos_workflow');
+  const workflowTool = getFullRegistry().find((t) => t.name === 'remit_workflow');
   const feedbackAction = workflowTool?.actions.find((a) => a.name === 'feedback');
   if (feedbackAction) {
     program
@@ -289,7 +289,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
 
         const flagOpts: Record<string, unknown> = { message };
         if (opts.sessionContext !== undefined) flagOpts.sessionContext = opts.sessionContext;
-        const parsed = parseCliFlags(flagOpts, feedbackAction, 'exarchos_workflow/feedback');
+        const parsed = parseCliFlags(flagOpts, feedbackAction, 'remit_workflow/feedback');
         if ('error' in parsed) {
           emitResult({ success: false, error: parsed.error }, isJson);
           process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
@@ -363,7 +363,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       const isJson = Boolean(json);
       const defaultFormat = onboardAction.cli?.format;
 
-      const parsed = parseCliFlags(flagOpts, onboardAction, 'exarchos_orchestrate/onboard');
+      const parsed = parseCliFlags(flagOpts, onboardAction, 'remit_orchestrate/onboard');
       if ('error' in parsed) {
         emitResult({ success: false, error: parsed.error }, isJson, defaultFormat);
         process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
@@ -405,7 +405,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     .argument('[ignored...]', 'legacy init arguments (ignored by the rename stub)')
     .action(() => {
       process.stderr.write(
-        "exarchos init: renamed → use 'remit onboard'\n",
+        "remit init: renamed → use 'remit onboard'\n",
       );
       process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
     });
@@ -418,7 +418,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     .argument('[ignored...]', 'legacy install-skills arguments (ignored by the rename stub)')
     .action(() => {
       process.stderr.write(
-        "exarchos install-skills: renamed → use 'remit onboard'\n",
+        "remit install-skills: renamed → use 'remit onboard'\n",
       );
       process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
     });
@@ -513,7 +513,7 @@ function registerActionCommand(
   }
 
   const isInspectFollow =
-    tool.name === 'exarchos_view' && action.name === 'inspect';
+    tool.name === 'remit_view' && action.name === 'inspect';
 
   async function runAction(opts: Record<string, unknown>): Promise<void> {
     const { json, follow, ...flagOpts } = opts;
@@ -690,8 +690,8 @@ async function readRequestInput(source: string): Promise<RequestInputRead> {
 /**
  * Converts a Commander error into a ToolResult and an exit code. Parity tests and {@link runCli} share this table.
  *
- * Help and version codes give success, so `exarchos --help` in a script is not a failure.
- * `commander.help` is in that set, because plain `exarchos` with no arguments shows help through that code.
+ * Help and version codes give success, so `remit --help` in a script is not a failure.
+ * `commander.help` is in that set, because plain `remit` with no arguments shows help through that code.
  * Parse errors give INVALID_INPUT, the same `error.code` as the MCP path. Other codes give UNCAUGHT_EXCEPTION.
  * The parse-error set keeps the older `commander.invalidOptionArgument`, because custom argument parsers can still throw it.
  */

@@ -79,14 +79,14 @@ git worktree add --detach .worktrees/task-002-domain 4f1c2e9a
 
 ```typescript
 Task({
-  subagent_type: "exarchos-implementer",
+  subagent_type: "remit-implementer",
   run_in_background: true,
   description: "Implement task-001: Email format validator",
   prompt: "<implementer prompt with the task-001 context and terms>"
 })
 
 Task({
-  subagent_type: "exarchos-implementer",
+  subagent_type: "remit-implementer",
   run_in_background: true,
   description: "Implement task-002: Domain MX check",
   prompt: "<implementer prompt with the task-002 context and terms>"

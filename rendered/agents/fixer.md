@@ -1,12 +1,12 @@
 ---
-name: exarchos-fixer
+name: remit-fixer
 description: |-
   Use this agent when a task has failed and needs diagnosis and repair with adversarial verification.
 
   <example>
   Context: A delegated task failed its quality gates or tests
   user: "Task-005 failed its static-analysis gate — fix it"
-  assistant: "I'll dispatch the exarchos-fixer agent to diagnose and repair the failure."
+  assistant: "I'll dispatch the remit-fixer agent to diagnose and repair the failure."
   <commentary>
   Failed task requiring root cause analysis and targeted fix triggers the fixer agent.
   </commentary>
@@ -103,7 +103,7 @@ Rules:
    startup (from `pwd`) and use it explicitly for every `git add`,
    `git commit`, `git status`, `git log`, etc.
 2. **Run the project test/build commands from the worktree.** Use the
-   project's own toolchain (whatever `.exarchos.yml` declares, or the
+   project's own toolchain (whatever `.remit.yml` declares, or the
    project default) and run it against your worktree — e.g. with an explicit
    `cd <my-worktree-path> && <command>` guard, or your toolchain's
    working-directory flag. Do not `cd` to the main repository root (or any
@@ -133,7 +133,7 @@ git -C "$WORKTREE" status
 
 Where `$WORKTREE` is the absolute path captured at startup (the `pwd`
 output from the Worktree Verification step above), and `<test-cmd>` is the
-project test command (from `.exarchos.yml` or the project default), run from
+project test command (from `.remit.yml` or the project default), run from
 the worktree.
 
 ## Failure Context

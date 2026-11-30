@@ -1158,7 +1158,7 @@ export const SDK_SEAM_BOUNDARY: SdkSeamBoundaryRule = Object.freeze({
   exemptions: Object.freeze([
     {
       module: 'tests/helpers/mcp-client.ts',
-      owner: 'exarchos-core',
+      owner: 'remit-core',
       expires: '2027-02-28',
       reason:
         'Root-package process fixture: spawns the shipped binary over stdio and drives it ' +
@@ -1167,7 +1167,7 @@ export const SDK_SEAM_BOUNDARY: SdkSeamBoundaryRule = Object.freeze({
     },
     {
       module: 'tests/helpers/__helpers__/mock-mcp-server.mjs',
-      owner: 'exarchos-core',
+      owner: 'remit-core',
       expires: '2027-02-28',
       reason:
         'The mock stdio SERVER the fixture above connects to; both ends must be the same ' +

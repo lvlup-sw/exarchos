@@ -49,7 +49,7 @@ async function download(asset: TestgenAsset) {
   if (!asset.tag) {
     throw new Error('This build has no release tag. Supply its matching Testgen asset with get --from.');
   }
-  const url = `https://github.com/lvlup-sw/exarchos/releases/download/${asset.tag}/${asset.file}`;
+  const url = `https://github.com/lvlup-sw/remit/releases/download/${asset.tag}/${asset.file}`;
   const response = await fetch(url, { signal: AbortSignal.timeout(120_000) });
   if (!response.ok || !response.body) throw new Error(`Testgen download failed (HTTP ${response.status}).`);
   return response.body;

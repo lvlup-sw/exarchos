@@ -85,7 +85,7 @@ describe('rmrf leak check (#2027)', () => {
 
   it('Rmrf_BackendWhoseCloseFails_FailsNamingThePath', () => {
     const dir = scratch('leak-backend-');
-    const backend = new SqliteBackend(path.join(dir, 'exarchos.db'));
+    const backend = new SqliteBackend(path.join(dir, 'remit.db'));
     backend.initialize();
     const db: unknown = Reflect.get(backend, 'db');
     if (!(db instanceof Database)) throw new Error('the backend did not open its connection through the shim');
@@ -97,7 +97,7 @@ describe('rmrf leak check (#2027)', () => {
     });
 
     expect(() => rmrf(dir)).toThrow(LeakedHandleError);
-    expect(() => rmrf(dir)).toThrow(/exarchos\.db \(close error: TypeError: This database connection is busy/);
+    expect(() => rmrf(dir)).toThrow(/remit\.db \(close error: TypeError: This database connection is busy/);
   });
 
   it('RmrfAsync_HandleThatCannotClose_RejectsNamingThePath', async () => {

@@ -1,6 +1,6 @@
 // @oracle-sources: real Git merges on the integration branch observed by the constrained observer, the local check executor that runs the suite at the observed tip, the trees of the claimed document heads, and the stored stream rows folded by the workflow-state projection
 /**
- * Every built-in workflow runs with two Exarchos calls: prepare, then settle. Prepare compiles compiler 10 by default.
+ * Every built-in workflow runs with two Remit calls: prepare, then settle. Prepare compiles compiler 10 by default.
  * The typed plan states the track and the synthesis policy in its workflow block, and bootstrap walks the prefix to the first stage.
  * The harness lands each task on the integration ref and commits each document. One settle judges every stage and walks to completed.
  * The refusal cases show a plan that prepare refuses: the synthesis policy on-request and a missing prefix fact.
@@ -10,7 +10,7 @@ import { realpathSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ExarchosCapsuleV1Schema, type ExarchosCapsuleV1 } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema, type RemitCapsuleV1 } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
@@ -39,7 +39,7 @@ afterEach(async () => {
 /** The dispatch context of the fixture: a trusted caller with the capabilities that prepare, settle and the segment leaves need. */
 function fixtureWiring(stateDir: string, eventStore: EventStore): DispatchContext {
   return { stateDir, eventStore, enableTelemetry: true, callerIdentity: deriveMcpCallerIdentity({ sessionId: 'two-call-builtins' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence']) };
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence']) };
 }
 
 /** The canonical path of the Git executable of the fixture. */
@@ -85,14 +85,14 @@ interface BuiltInCase {
 function recordText(tasks: readonly string[], workflow?: Record<string, unknown>): string {
   const plan = { version: 1, ...(workflow === undefined ? {} : { workflow }), requirements: ['DR-1'],
     tasks: tasks.map(id => task(id, { files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`] })) };
-  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`exarchos-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
+  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify(plan)}\n\`\`\`\n`;
 }
 
 /** Prepare one typed plan of a case with the default compiler, in a fresh repository and store. */
 async function preparedCase(workflowType: string, tasks: readonly string[], workflow?: Record<string, unknown>, refactor?: BuiltInCase['refactor'],
   files: Readonly<Record<string, string>> = {}) {
   const text = recordText(tasks, workflow);
-  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG, ...files } });
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.remit.yml': CONFIG, ...files } });
   cleanup.push(() => rmrfAsync(repo.root));
   const stateDir = makeTempDir('two-call-builtins-');
   const events = new EventStore(stateDir); await events.initialize();
@@ -115,7 +115,7 @@ async function compiledCase(
   options: { readonly recordedBranch?: boolean; readonly replay?: boolean } = {},
 ) {
   const text = recordText(['change'], workflow);
-  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.exarchos.yml': CONFIG } });
+  const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.remit.yml': CONFIG } });
   cleanup.push(() => rmrfAsync(repo.root));
   const stateDir = makeTempDir('two-call-builtins-');
   const events = new EventStore(stateDir); await events.initialize();
@@ -152,18 +152,18 @@ function valueAt(state: unknown, path: string): unknown {
 }
 
 /** The capsule that the bootstrap prepare of a case recorded. The capsule is of compiler 10. */
-async function preparedCapsuleOf(prepared: Awaited<ReturnType<typeof preparedCase>>): Promise<ExarchosCapsuleV1> {
+async function preparedCapsuleOf(prepared: Awaited<ReturnType<typeof preparedCase>>): Promise<RemitCapsuleV1> {
   expect(prepared.prepared.success, JSON.stringify(prepared.prepared)).toBe(true);
   const { events, stream } = prepared;
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
   const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
-  const capsule = ExarchosCapsuleV1Schema.parse(receipt.capsule);
-  expect(capsule.provenance.compilerVersion).toBe('exarchos-prepare-10');
+  const capsule = RemitCapsuleV1Schema.parse(receipt.capsule);
+  expect(capsule.provenance.compilerVersion).toBe('remit-prepare-10');
   return capsule;
 }
 
 /** A completed review reports every audit invariant of its critic stage. */
-function approvedCritic(capsule: ExarchosCapsuleV1, stageId: string, reviewedTip: string) {
+function approvedCritic(capsule: RemitCapsuleV1, stageId: string, reviewedTip: string) {
   const stage = capsule.graph.stages?.find(candidate => candidate.kind === 'critic' && candidate.stageId === stageId);
   const auditIds = stage?.kind === 'critic' ? stage.reviewContext.auditInvariantIds ?? [] : [];
   const dimensionResults = Object.fromEntries(auditIds.map(id => [id, { passed: true, findingCount: 0 }]));
@@ -174,7 +174,7 @@ function approvedCritic(capsule: ExarchosCapsuleV1, stageId: string, reviewedTip
  * Lands each task of the capsule on the integration ref, commits each document of the case, and settles every claim in one batch.
  * The critic claim and the document claims name the tip after the last commit.
  */
-async function settleEveryClaim(prepared: Awaited<ReturnType<typeof preparedCase>>, capsule: ExarchosCapsuleV1, entry: BuiltInCase) {
+async function settleEveryClaim(prepared: Awaited<ReturnType<typeof preparedCase>>, capsule: RemitCapsuleV1, entry: BuiltInCase) {
   const { repo, stateDir, events, stream } = prepared;
   const scope = capsule.settlementContract.scope;
   if (scope === undefined) throw new Error('The prepared capsule lacks its scope');
@@ -199,7 +199,7 @@ async function settleEveryClaim(prepared: Awaited<ReturnType<typeof preparedCase
       fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }),
     ...(entry.critic === undefined ? {} : { critic: approvedCritic(capsule, entry.critic, tip) }),
     ...(entry.documents === undefined ? {} : { documents: entry.documents.map(document => ({ ...document, head: tip })) }) },
-  stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+  stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
 }
 
 const CASES: readonly BuiltInCase[] = [
@@ -331,7 +331,7 @@ describe('the two-call built-in workflows', () => {
       ...(claims ? { claims: [...trees.keys()].map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) } : {}),
       critic: approvedCritic(capsule, 'overhaul-review', tip),
       documents: [{ stageId: 'overhaul-update-docs', paths: ['docs/notes.md'], head: tip }] },
-    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate') }));
+    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
 
     const first = await settle('all', await git(scope.checkout, 'rev-parse', 'HEAD'), true);
     expect(first.success, JSON.stringify(first)).toBe(true);
@@ -361,18 +361,18 @@ describe('the two-call built-in workflows', () => {
    */
   it('TwoCallBuiltins_UserDefinitionWithAStepThatIsNoStage_Compiles', async () => {
     const definition = structuredClone(releaseCheckDefinition());
-    const exarchos = definition.exarchos as { edges: Record<string, { obligation: { presence: unknown } }> };
-    const verify = exarchos.edges['verify->completed'];
+    const remit = definition.remit as { edges: Record<string, { obligation: { presence: unknown } }> };
+    const verify = remit.edges['verify->completed'];
     if (verify === undefined) throw new Error('The fixture lacks the verify exit');
     verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };
-    const build = exarchos.edges['build->verify'];
+    const build = remit.edges['build->verify'];
     if (build === undefined) throw new Error('The fixture lacks the build exit');
     build.obligation.presence = { kind: 'all', operands: [
       { kind: 'factEquals', field: 'tasks.allComplete', value: true },
       { kind: 'counterCompare', field: 'tasks.count', op: 'gte', value: 2 },
     ] };
     const prepared = await preparedCase('release-check', ['alpha', 'beta'], undefined, undefined,
-      { '.exarchos/workflows/release-check.json': `${JSON.stringify(definition, null, 2)}\n` });
+      { '.remit/workflows/release-check.json': `${JSON.stringify(definition, null, 2)}\n` });
     const capsule = await preparedCapsuleOf(prepared);
     expect(capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(['task-batch:build']);
     const result = await settleEveryClaim(prepared, capsule, { name: 'release-check', workflowType: 'release-check', tasks: ['alpha', 'beta'],

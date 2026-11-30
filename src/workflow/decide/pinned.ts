@@ -11,13 +11,13 @@
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
 import type { GuardConfigOptions } from '../../projections/guard-input/config.js';
 import type { CheckpointEnforcementConfig } from '../checkpoint.js';
-import { parseExtension, type ExarchosExtension } from '../definitions/extension.js';
+import { parseExtension, type RemitExtension } from '../definitions/extension.js';
 
 /**
  * Returns the parsed extension of a pinned definition. A kernel-only definition and an extension that does
  * not parse give `undefined`.
  */
-export function pinnedExtensionOf(definition: unknown): ExarchosExtension | undefined {
+export function pinnedExtensionOf(definition: unknown): RemitExtension | undefined {
   const parsed = parseExtension(definition);
   return parsed.ok ? parsed.extension : undefined;
 }

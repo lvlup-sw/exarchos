@@ -68,7 +68,7 @@ export async function withS7Repository(work: (f: S7Fixture) => Promise<void>, id
     await work({ ...fixture, journal, env, prepared, trees, args });
   }, { plan: textOf(tasks), files: { 'command.cjs': COMMAND,
     ...Object.fromEntries(ids.map(id => [`src/${id}.cjs`, 'module.exports = 0;\n'])),
-    '.exarchos.yml': JSON.stringify({ verification: { tests: { globs: ['tests/**/*.test.cjs'],
+    '.remit.yml': JSON.stringify({ verification: { tests: { globs: ['tests/**/*.test.cjs'],
       probe: { command: 'node command.cjs probe', files: 'as-arguments', failureExitCodes: [1] } },
       staticAnalysis: { lint: 'node command.cjs static' }, integration: { command: 'node command.cjs integration', report: 'exit-code' } }, typecheck: 'node command.cjs types' }),
   } });
@@ -122,8 +122,8 @@ export async function barrierFor(f: S7Fixture, taskId: string, mode: 'standing')
 
 /** Starts one detached group so an interrupt stops every owned gate and Git child before retry. */
 export function startSettle(f: S7Fixture, env: Record<string, string>) {
-  const child = spawn('exarchos', [...f.args, '--json'], { cwd: f.repository.checkout, detached: true,
-    env: { ...process.env, WORKFLOW_STATE_DIR: f.stateDir, EXARCHOS_STATE_DIR: f.stateDir, EXARCHOS_TELEMETRY: 'false', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const child = spawn('remit', [...f.args, '--json'], { cwd: f.repository.checkout, detached: true,
+    env: { ...process.env, WORKFLOW_STATE_DIR: f.stateDir, REMIT_STATE_DIR: f.stateDir, REMIT_TELEMETRY: 'false', ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
   register(child);
   let stdout = ''; let stderr = '';
   child.stdout.on('data', chunk => { stdout += String(chunk); }); child.stderr.on('data', chunk => { stderr += String(chunk); });

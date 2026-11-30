@@ -3,7 +3,7 @@
 //
 // - An unowned mock (`vi.mock('axios')`) gives an advisory pass with the finding and a steer.
 // - A first-party mock under `src/` gives a clean pass with no findings.
-// - A `.exarchos.yml` review-gate override makes the gate blocking.
+// - A `.remit.yml` review-gate override makes the gate blocking.
 // - A `reason` acknowledges an intentional unowned mock. The gate passes,
 //   and the durable evidence records the acknowledgement.
 
@@ -35,19 +35,19 @@ async function initRepo(prefix: string): Promise<string> {
 }
 
 /**
- * Commits a source module, a base test, and an optional `.exarchos.yml` on `main`.
+ * Commits a source module, a base test, and an optional `.remit.yml` on `main`.
  * The default first-party scope includes `src/**`. A bare `axios` mock is not a path
  * in that scope, so it is unowned.
  */
-async function writeBaseProject(repoRoot: string, exarchosYml?: string): Promise<void> {
+async function writeBaseProject(repoRoot: string, remitYml?: string): Promise<void> {
   mkdirSync(path.join(repoRoot, 'src'), { recursive: true });
   writeFileSync(path.join(repoRoot, 'src', 'foo.ts'), 'export const foo = () => 1;\n');
   writeFileSync(
     path.join(repoRoot, 'src', 'foo.test.ts'),
     "import { foo } from '../../orchestrate/foo.js';\nfoo();\n",
   );
-  if (exarchosYml !== undefined) {
-    writeFileSync(path.join(repoRoot, '.exarchos.yml'), exarchosYml);
+  if (remitYml !== undefined) {
+    writeFileSync(path.join(repoRoot, '.remit.yml'), remitYml);
   }
   await git(repoRoot, ['add', '.']);
   await git(repoRoot, ['commit', '-m', 'base: src + test', '-q']);
@@ -171,7 +171,7 @@ describe('check_mock_boundary acceptance (through handleOrchestrate)', () => {
     120_000,
   );
 
-  /** A `.exarchos.yml` review-gate override makes the gate blocking. With an unowned finding, the gate does not pass. */
+  /** A `.remit.yml` review-gate override makes the gate blocking. With an unowned finding, the gate does not pass. */
   it(
     'CheckMockBoundary_ConfigOverrideBlocking_StillHonored',
     async () => {

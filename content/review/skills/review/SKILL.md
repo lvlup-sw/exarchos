@@ -4,7 +4,7 @@ description: "Single adversarial review pass over the integrated diff at the tip
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: review
 ---
@@ -13,7 +13,7 @@ metadata:
 
 ## Overview
 
-One adversarial review pass over the **complete integrated diff**: the diff from the capsule base to the tip of the integration ref. A single fresh-context reviewer judges spec-compliance, code quality and test adequacy **together**. The pass returns **one critic claim**. The skill makes no Remit call. The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`, and settlement computes the verdict at the tip that it observes.
+One adversarial review pass over the **complete integrated diff**: the diff from the capsule base to the tip of the integration ref. A single fresh-context reviewer judges spec-compliance, code quality and test adequacy **together**. The pass returns **one critic claim**. The skill makes no Remit call. The coordinator submits the claim with `{{REMIT_CLI}} settle`, and settlement computes the verdict at the tip that it observes.
 
 > **Posture:** you are an ADVERSARIAL reviewer. Your job is to find what is wrong, not to confirm what is right.
 
@@ -124,7 +124,7 @@ A claim for another tip than the observed integration tip is stale and gets no v
 ```
 
 ```bash
-{{EXARCHOS_CLI}} settle --input critic-request.json --json
+{{REMIT_CLI}} settle --input critic-request.json --json
 ```
 
 Read the receipt as the delegate skill says (Step 5, Read the receipt):

@@ -40,7 +40,7 @@ async function setup(count = 30, large = false, stateRoot?: string, label = 'ori
   }));
   const text = textOf(tasks); const bundle = fixture(text); const capsule = bundle.capsule;
   const read = readDesignRecord(Buffer.from(text), 'unavailable/plan.md'); if (read.kind !== 'typed') throw new Error('Invalid fixture');
-  capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate', stage: { kind: 'task-batch', stepId: 'delegate' },
     taskContext: { taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
       acceptance: [...entry.acceptance], riskTier: entry.riskTier, boundaryTouching: entry.boundaryTouching, testLayer: entry.testLayer,
@@ -66,9 +66,9 @@ async function setup(count = 30, large = false, stateRoot?: string, label = 'ori
   await store();
   const args = { streamId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion };
   const ctx: DispatchContext = { stateDir: root, eventStore: events, enableTelemetry: true, treeObserver: async () => { throw new Error('Unexpected checkout read'); } };
-  const call = (extra: Record<string, unknown> = {}) => dispatch('exarchos_orchestrate', { action: 'read_prepared_capsule', ...args, ...extra }, ctx);
+  const call = (extra: Record<string, unknown> = {}) => dispatch('remit_orchestrate', { action: 'read_prepared_capsule', ...args, ...extra }, ctx);
   const snapshot = () => {
-    const db = new Database(join(root, 'exarchos.db'), { readonly: true });
+    const db = new Database(join(root, 'remit.db'), { readonly: true });
     try { return { events: db.query('SELECT * FROM events ORDER BY streamId, sequence').all(), claims: db.query('SELECT * FROM idempotency_claims ORDER BY streamId, idempotencyKey').all(), state: db.query('SELECT * FROM workflow_state ORDER BY 1').all(), streams: db.query('SELECT * FROM streams ORDER BY 1').all() }; }
     finally { db.close(); }
   };
@@ -90,7 +90,7 @@ async function cli(ctx: DispatchContext, args: Record<string, unknown>) {
   try {
     const program = buildCli(ctx); program.exitOverride();
     const argv = Object.entries(args).flatMap(([key, value]) => [`--${key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`, String(value)]);
-    await program.parseAsync(['node', 'exarchos', 'orchestrate', 'read_prepared_capsule', ...argv, '--json']);
+    await program.parseAsync(['node', 'remit', 'orchestrate', 'read_prepared_capsule', ...argv, '--json']);
   } finally { spy.mockRestore(); }
   return JSON.parse(chunks.join(''));
 }
@@ -157,29 +157,29 @@ describe('prepared detail public dispatch', () => {
     const f = await setup();
     await f.events.append(f.args.streamId, { type: 'workflow.rehydrated', data: {
       projectionSequence: 1, deliveryPath: 'direct', tokenEstimate: 100, phaseHasPlaybook: false, phasePlaybookComposed: false } });
-    const resolver = createInMemoryResolver(['mcp:exarchos:readonly']);
+    const resolver = createInMemoryResolver(['mcp:remit:readonly']);
     resolver.snapshot({ capabilities: { elicitation: {}, tasks: {} } });
     const elicit = vi.fn(async () => ({ value: f.args.streamId }));
     const ctx: DispatchContext = { ...f.ctx, callerIdentity: deriveMcpCallerIdentity({ sessionId: 'prepared-detail-readonly' }), capabilityResolver: resolver, taskStore: new EventSourcedTaskStore(f.events), elicitationClient: { create: elicit } };
     const before = f.snapshot();
-    const read = (args: Record<string, unknown>) => dispatch('exarchos_orchestrate', { action: 'read_prepared_capsule', ...args }, ctx);
+    const read = (args: Record<string, unknown>) => dispatch('remit_orchestrate', { action: 'read_prepared_capsule', ...args }, ctx);
     page(await read(f.args)); page(await read(f.args));
     for (const args of [{ capsuleVersion: 1 }, { ...f.args, capsuleVersion: 999 }, { ...f.args, task: {} }, { ...f.args, featureId: f.args.streamId }, { ...f.args, limit: 11 }]) {
       expect((await read(args)).success).toBe(false);
     }
-    expect((await dispatch('exarchos_orchestrate', { action: 'read_prepared_capsule', ...f.args, task: {} }, f.ctx)).success).toBe(false);
-    expect((await dispatch('exarchos_orchestrate', { action: 'prepare', streamId: f.args.streamId, repoRoot: '/isolated/repository' }, ctx)).error?.code).toBe('CAPABILITY_DENIED');
+    expect((await dispatch('remit_orchestrate', { action: 'read_prepared_capsule', ...f.args, task: {} }, f.ctx)).success).toBe(false);
+    expect((await dispatch('remit_orchestrate', { action: 'prepare', streamId: f.args.streamId, repoRoot: '/isolated/repository' }, ctx)).error?.code).toBe('CAPABILITY_DENIED');
     expect(elicit).not.toHaveBeenCalled(); expect(f.snapshot()).toEqual(before);
     const rows = await f.events.query(f.args.streamId); const ref = WorkflowPreparedData.parse(rows[0]?.data).bundleRefs[0];
     if (!ref) throw new Error('Missing ref');
     await rm(join(f.events.bundleStore.root, 'sha256', ref.digest.value.slice(0, 2), ref.digest.value.slice(2)));
     expect((await read(f.args)).error?.code).toBe('PREPARED_DETAIL_UNAVAILABLE'); expect(f.snapshot()).toEqual(before);
-    await dispatch('exarchos_view', { action: 'inspect', featureId: f.args.streamId }, f.ctx);
+    await dispatch('remit_view', { action: 'inspect', featureId: f.args.streamId }, f.ctx);
     expect(f.snapshot().events.length).toBeGreaterThan(before.events.length);
   });
 
   it('Compiler8_DeclaredShapeParity_ClosedInputsAndReadAuthority', async () => {
-    const action = findActionInRegistry('exarchos_orchestrate', 'read_prepared_capsule');
+    const action = findActionInRegistry('remit_orchestrate', 'read_prepared_capsule');
     if (!action) throw new Error('Missing detail declaration');
     expect(action.schema).toBe(ReadPreparedCapsuleArguments);
     const contract = normalizeActionContract(action.actionContract);
@@ -197,10 +197,10 @@ describe('prepared detail public dispatch', () => {
 
   it('FinalCarrier_CorrelationAndAmbientWarningFitBeforeReturn', async () => {
     const home = makeTempDir('detail-divergence-'); close.push(() => rmrfAsync(home));
-    vi.stubEnv('HOME', home); vi.stubEnv('CLAUDE_PLUGIN_ROOT', ''); vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
-    vi.stubEnv('WORKFLOW_STATE_DIR', ''); vi.stubEnv('XDG_STATE_HOME', ''); vi.stubEnv('EXARCHOS_ALLOW_STORE_DIVERGENCE', '');
-    const f = await setup(10, true, join(home, '.exarchos', 'state'));
-    const plugin = join(home, '.claude', 'workflow-state'); await mkdir(plugin, { recursive: true }); await writeFile(join(plugin, 'exarchos.db'), '');
+    vi.stubEnv('HOME', home); vi.stubEnv('CLAUDE_PLUGIN_ROOT', ''); vi.stubEnv('REMIT_PLUGIN_ROOT', '');
+    vi.stubEnv('WORKFLOW_STATE_DIR', ''); vi.stubEnv('XDG_STATE_HOME', ''); vi.stubEnv('REMIT_ALLOW_STORE_DIVERGENCE', '');
+    const f = await setup(10, true, join(home, '.remit', 'state'));
+    const plugin = join(home, '.claude', 'workflow-state'); await mkdir(plugin, { recursive: true }); await writeFile(join(plugin, 'remit.db'), '');
     const before = f.snapshot();
     const result = page(await f.call({ _meta: { correlationId: '界'.repeat(3000), causationId: 'quoted"'.repeat(50) } }));
     expect(result.warnings).toHaveLength(1); expect(result.warnings?.[0]).toContain('Event-store divergence');

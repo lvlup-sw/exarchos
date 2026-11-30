@@ -18,10 +18,10 @@ const sampleProblem: ProblemDefinition = {
 };
 
 describe('loadArm', () => {
-  it('loadArm_Exarchos_ReturnsFullWorkflowConfig', () => {
-    const arm = loadArm(ARMS_DIR, 'exarchos');
-    expect(arm.id).toBe('exarchos');
-    expect(arm.name).toBe('Exarchos-Governed Workflow');
+  it('loadArm_Remit_ReturnsFullWorkflowConfig', () => {
+    const arm = loadArm(ARMS_DIR, 'remit');
+    expect(arm.id).toBe('remit');
+    expect(arm.name).toBe('Remit-Governed Workflow');
     expect(arm.mcpEnabled).toBe(true);
     expect(arm.promptTemplate).toContain('{{PROBLEM_STATEMENT}}');
   });
@@ -47,7 +47,7 @@ describe('loadArm', () => {
 
 describe('buildPrompt', () => {
   it('buildPrompt_ProblemAndArm_IncludesSamplesAndStatement', () => {
-    const arm = loadArm(ARMS_DIR, 'exarchos');
+    const arm = loadArm(ARMS_DIR, 'remit');
     const prompt = buildPrompt(sampleProblem, arm, 'C++');
 
     expect(prompt).toContain('Given an array of integers');

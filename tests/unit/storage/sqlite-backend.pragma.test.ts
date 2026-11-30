@@ -38,7 +38,7 @@ describe('SqliteBackend connection PRAGMAs', () => {
    * (`timeout`, `busy_timeout`, or unnamed), so the test accepts all three.
    */
   it('SqliteBackend_AppliesBusyTimeoutPragmaOnInitialize', () => {
-    tempDir = mkdtempSync(join(tmpdir(), 'exarchos-pragma-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'remit-pragma-'));
     const dbPath = join(tempDir, 'test.db');
 
     const backend = new SqliteBackend(dbPath);

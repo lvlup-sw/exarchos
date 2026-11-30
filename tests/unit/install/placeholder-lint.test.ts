@@ -166,16 +166,16 @@ describe('placeholder-lint — task 024', () => {
 
 /**
  * A raw `mcp__...` reference is deprecated in favor of the `{{CALL ...}}` macro. The
- * lint warns by default, and it fails when `EXARCHOS_LINT_STRICT=1`.
+ * lint warns by default, and it fails when `REMIT_LINT_STRICT=1`.
  */
 describe('placeholder-lint — task 010 (DR-2/DR-8 mcp__ deprecation)', () => {
-  const originalStrict = process.env.EXARCHOS_LINT_STRICT;
+  const originalStrict = process.env.REMIT_LINT_STRICT;
 
   afterEach(() => {
     if (originalStrict === undefined) {
-      delete process.env.EXARCHOS_LINT_STRICT;
+      delete process.env.REMIT_LINT_STRICT;
     } else {
-      process.env.EXARCHOS_LINT_STRICT = originalStrict;
+      process.env.REMIT_LINT_STRICT = originalStrict;
     }
   });
 
@@ -190,13 +190,13 @@ describe('placeholder-lint — task 010 (DR-2/DR-8 mcp__ deprecation)', () => {
       join(sourcesDir, 'foo', 'SKILL.md'),
       [
         'Some intro text.',
-        'Call mcp__plugin_exarchos_exarchos__exarchos_workflow like so.',
+        'Call mcp__plugin_remit_remit__remit_workflow like so.',
         'More body.',
         '',
       ].join('\n'),
     );
 
-    delete process.env.EXARCHOS_LINT_STRICT;
+    delete process.env.REMIT_LINT_STRICT;
 
     const result = lintPlaceholders({ sourcesDir });
 
@@ -204,12 +204,12 @@ describe('placeholder-lint — task 010 (DR-2/DR-8 mcp__ deprecation)', () => {
     expect(result.deprecationWarnings.length).toBe(1);
     const warning = result.deprecationWarnings[0];
     expect(warning.pattern).toBe(
-      'mcp__plugin_exarchos_exarchos__exarchos_workflow',
+      'mcp__plugin_remit_remit__remit_workflow',
     );
     expect(warning.file).toMatch(/foo[\\/]SKILL\.md$/);
     expect(warning.line).toBe(2);
     expect(result.message).toContain(
-      'mcp__plugin_exarchos_exarchos__exarchos_workflow',
+      'mcp__plugin_remit_remit__remit_workflow',
     );
   });
 
@@ -220,13 +220,13 @@ describe('placeholder-lint — task 010 (DR-2/DR-8 mcp__ deprecation)', () => {
       join(sourcesDir, 'bar', 'SKILL.md'),
       [
         'Use the CALL macro to invoke:',
-        '{{CALL exarchos_workflow set {"key": "value"}}}',
+        '{{CALL remit_workflow set {"key": "value"}}}',
         'Done.',
         '',
       ].join('\n'),
     );
 
-    delete process.env.EXARCHOS_LINT_STRICT;
+    delete process.env.REMIT_LINT_STRICT;
 
     const result = lintPlaceholders({ sourcesDir });
 
@@ -239,17 +239,17 @@ describe('placeholder-lint — task 010 (DR-2/DR-8 mcp__ deprecation)', () => {
     mkdirSync(join(sourcesDir, 'foo'), { recursive: true });
     writeFileSync(
       join(sourcesDir, 'foo', 'SKILL.md'),
-      'Still raw: mcp__plugin_exarchos_exarchos__exarchos_event here.\n',
+      'Still raw: mcp__plugin_remit_remit__remit_event here.\n',
     );
 
-    process.env.EXARCHOS_LINT_STRICT = '1';
+    process.env.REMIT_LINT_STRICT = '1';
 
     const result = lintPlaceholders({ sourcesDir });
 
     expect(result.passed).toBe(false);
     expect(result.deprecationWarnings.length).toBe(1);
     expect(result.deprecationWarnings[0].pattern).toBe(
-      'mcp__plugin_exarchos_exarchos__exarchos_event',
+      'mcp__plugin_remit_remit__remit_event',
     );
   });
 });

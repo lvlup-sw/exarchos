@@ -151,7 +151,7 @@ describe('run-bundle-integrity', () => {
           { kind: 'unreadable-blob', streamId: 'feat-b', sequence: 3, digest, detail: 'EACCES' },
         ],
       },
-      { stateDir: '/var/exarchos/state' },
+      { stateDir: '/var/remit/state' },
     );
 
     const result = await runBundleIntegrity(probes, new AbortController().signal);
@@ -160,7 +160,7 @@ describe('run-bundle-integrity', () => {
     expect(result.message).toContain('2 run-bundle violation(s)');
     expect(result.message).toContain(`blob-missing at feat-a#12 (${digest})`);
     expect(result.message).toContain(`unreadable-blob at feat-b#3 (${digest}): EACCES`);
-    expect(result.fix).toContain(path.join('/var/exarchos/state', RUN_BUNDLE_DIRNAME));
+    expect(result.fix).toContain(path.join('/var/remit/state', RUN_BUNDLE_DIRNAME));
     expect(result.fix).toContain('cannot be recovered');
     expect(result.fix).not.toContain('defect in that writer');
   });
@@ -233,7 +233,7 @@ describe('run-bundle-integrity', () => {
     expect(result.message).toContain('did not complete');
     expect(result.message).toContain('timed out after 1500ms');
     expect(result.message).not.toContain('0 run-bundle violation');
-    expect(result.fix).toContain('exarchos doctor --timeout-ms');
+    expect(result.fix).toContain('remit doctor --timeout-ms');
     expect(result.fix).toContain('unknown, not zero');
   });
 

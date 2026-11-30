@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadInvariantIds } from './invariants-loader.js';
-import type { ExarchosConfig } from '../config/exarchos-config-schema.js';
+import type { RemitConfig } from '../config/remit-config-schema.js';
 
 export interface VocabularyFinding {
   file: string;
@@ -17,16 +17,16 @@ export interface VocabularyFinding {
 }
 
 export interface ScanOptions {
-  /** Absolute path to the invariants catalog. Defaults to `<repoRoot>/.exarchos/invariants.md`. */
+  /** Absolute path to the invariants catalog. Defaults to `<repoRoot>/.remit/invariants.md`. */
   invariantsDoc?: string;
   /** Skip these directory names while walking. */
   skipDirs?: string[];
   /**
    * Explicit config for tests. Without it, `loadInvariantIds` reads the closest
-   * `.exarchos.yml`. When that config does not register the catalog, the set of
+   * `.remit.yml`. When that config does not register the catalog, the set of
    * known ids is empty, and every token is a finding.
    */
-  config?: ExarchosConfig;
+  config?: RemitConfig;
 }
 
 /** Matches invariant ids and the retired `DIM-*` ids, so a stale `DIM-*` reference is a finding. */
@@ -47,7 +47,7 @@ function resolveRepoRoot(): string {
 }
 
 function defaultInvariantsDoc(): string {
-  return path.join(resolveRepoRoot(), '.exarchos/invariants.md');
+  return path.join(resolveRepoRoot(), '.remit/invariants.md');
 }
 
 /** Scans one file for unknown invariant references. */

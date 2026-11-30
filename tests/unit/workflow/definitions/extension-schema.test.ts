@@ -3,7 +3,7 @@
 // The bytes on disk match a fresh generation, and generation is deterministic. The serialization is canonical JSON
 // with a trailing newline. The bytes compile as a JSON Schema, and the extension of each built-in definition passes it.
 //
-// @oracle-sources: ../../../../src/workflow/definitions/generated/exarchos-extension.schema.json, the authored built-in definition files, and the Ajv 2020 compiler which reads those bytes with no knowledge of the Zod source that emitted them
+// @oracle-sources: ../../../../src/workflow/definitions/generated/remit-extension.schema.json, the authored built-in definition files, and the Ajv 2020 compiler which reads those bytes with no knowledge of the Zod source that emitted them
 
 import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -30,7 +30,7 @@ describe('the definition extension JSON Schema artifact', () => {
     const parsed: unknown = JSON.parse(readFileSync(EXTENSION_SCHEMA_FILE, 'utf8'));
     const validate = new Ajv2020({ strict: false }).compile(parsed as object);
     for (const type of BUILT_IN_WORKFLOW_TYPES) {
-      expect(validate(builtInDefinition(type).exarchos), `${type}: ${JSON.stringify(validate.errors)}`).toBe(true);
+      expect(validate(builtInDefinition(type).remit), `${type}: ${JSON.stringify(validate.errors)}`).toBe(true);
     }
   });
 });

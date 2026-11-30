@@ -22,7 +22,7 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { TELEMETRY_STREAM } from '../../src/dispatch/core/infra-streams.js';
@@ -106,7 +106,7 @@ function callerContext(options: { readonly telemetry?: boolean } = {}): Dispatch
     eventStore,
     enableTelemetry: options.telemetry ?? false,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec', 'subagent:spawn']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec', 'subagent:spawn']),
   };
 }
 
@@ -166,7 +166,7 @@ async function prepareApprovedBatch(
     files: entry.files ?? [`src/${entry.id}.ts`],
     testFiles: entry.testFiles ?? [],
   })), INTEGRATION_BRANCH);
-  return call('exarchos_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: checkout, intent }, context);
+  return call('remit_orchestrate', { action: 'prepare', featureId: STREAM, repoRoot: checkout, intent }, context);
 }
 
 /** A claim that one task is complete in one worktree: where the work is, and what it touched. */
@@ -202,21 +202,21 @@ async function completedClaims(taskIds: readonly string[] = TASKS.map((task) => 
 function expectRetiredGenericWrite(result: { readonly success: boolean; readonly error?: { readonly code?: string } }): void {
   expect(result.success).toBe(false);
   expect(result.error?.code).toBe('INVALID_INPUT');
-  for (const [tool, action] of [['exarchos_event', 'append'], ['exarchos_event', 'batch_append'], ['exarchos_workflow', 'update']] as const) {
+  for (const [tool, action] of [['remit_event', 'append'], ['remit_event', 'batch_append'], ['remit_workflow', 'update']] as const) {
     expect(retiredActionOf(tool, { action })?.code, `${tool} ${action}`).toBe('ACTION_RETIRED');
   }
 }
 
-/** The task list of the stream, as exarchos describe reads it. */
+/** The task list of the stream, as remit describe reads it. */
 async function described(): Promise<{ success: boolean; data: { tasks: { id: string; status: string }[] } }> {
-  const result = await call('exarchos_view', { action: 'inspect', featureId: STREAM });
+  const result = await call('remit_view', { action: 'inspect', featureId: STREAM });
   const progress = (result.data as { taskProgress?: { tasks?: { id: string; status: string }[] } } | undefined)?.taskProgress;
   return { success: result.success, data: { tasks: progress?.tasks ?? [] } };
 }
 
-/** The phase of the stream, as exarchos describe reads it. Settle moves the phase, and no operator call moves it. */
+/** The phase of the stream, as remit describe reads it. Settle moves the phase, and no operator call moves it. */
 async function phaseOf(): Promise<string | undefined> {
-  const result = await call('exarchos_view', { action: 'inspect', featureId: STREAM });
+  const result = await call('remit_view', { action: 'inspect', featureId: STREAM });
   return (result.data as { state?: { phase?: string } } | undefined)?.state?.phase;
 }
 
@@ -283,7 +283,7 @@ async function expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(
   const blobs = await blobCount();
   expect(before.length).toBeGreaterThan(0);
 
-  const replayed = await call('exarchos_orchestrate', { ...args }, context);
+  const replayed = await call('remit_orchestrate', { ...args }, context);
   expect(replayed.success, JSON.stringify(replayed)).toBe(true);
   expect(replayed.data).toEqual(first.data);
   expect(await eventStore.query(STREAM)).toEqual(before);
@@ -373,7 +373,7 @@ async function loopRows(): Promise<string[]> {
 }
 
 /** The compiler name that the build before the design version counter stamped. */
-const EARLIER_COMPILER_VERSION = 'exarchos-prepare-1';
+const EARLIER_COMPILER_VERSION = 'remit-prepare-1';
 
 /**
  * The design version id that the earlier compiler stamped for a workflow with no design reference.
@@ -568,7 +568,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const estimatedTokens = Math.ceil(Buffer.byteLength(JSON.stringify(prepared.data), 'utf8') / 4);
     expect(estimatedTokens).toBeLessThan(PREPARE_ECONOMY_BUDGET_TOKENS);
 
-    const settled = await call('exarchos_orchestrate', {
+    const settled = await call('remit_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion: receipt.capsuleVersion,
@@ -596,10 +596,10 @@ describe('prepare then settle, through the dispatcher', () => {
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const args = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims: await completedClaims() };
 
-    const first = await call('exarchos_orchestrate', args);
+    const first = await call('remit_orchestrate', args);
     expect(first.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-a', 'task-b', 'task-c'] });
     const blobs = await blobCount();
-    const retried = await call('exarchos_orchestrate', args);
+    const retried = await call('remit_orchestrate', args);
 
     expect(retried.data).toEqual(first.data);
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(args, first);
@@ -618,7 +618,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion } = prepared.data as PreparedReceipt;
     const args = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1', claims: await completedClaims() };
-    const first = await call('exarchos_orchestrate', args, shipped);
+    const first = await call('remit_orchestrate', args, shipped);
     expect(first.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-a', 'task-b', 'task-c'] });
 
     expect(first._perf?.bytes).toBeGreaterThan(0);
@@ -646,7 +646,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await seedDelegatingFeature();
     const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
-    const settled = await call('exarchos_orchestrate', {
+    const settled = await call('remit_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
@@ -712,7 +712,7 @@ describe('prepare then settle, through the dispatcher', () => {
         { deviationKind: 'missing-context', statement: 'the capsule does not say which cache the endpoint reads' },
       ],
     };
-    const held = await call('exarchos_orchestrate', heldBatch);
+    const held = await call('remit_orchestrate', heldBatch);
     expect(held.success, JSON.stringify(held)).toBe(true);
     const heldReceipt = held.data as { outcome: string; pendingDeviations?: { deviationId: string }[] };
     expect(heldReceipt.outcome).toBe('deviation-pending');
@@ -735,7 +735,7 @@ describe('prepare then settle, through the dispatcher', () => {
         rationale: 'the capsule really does not name the cache',
       })),
     };
-    const decided = await call('exarchos_orchestrate', decision);
+    const decided = await call('remit_orchestrate', decision);
     expect(decided.success, JSON.stringify(decided)).toBe(true);
     expect((decided.data as { outcome: string; round: number }).outcome).toBe('settled');
     expect((decided.data as { outcome: string; round: number }).round).toBe(1);
@@ -764,7 +764,7 @@ describe('prepare then settle, through the dispatcher', () => {
       i === 0 ? { ...claim, fields: { worktreePath: 42 } } : claim,
     );
     const wrongBatch = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-wrong', claims };
-    const settled = await call('exarchos_orchestrate', wrongBatch);
+    const settled = await call('remit_orchestrate', wrongBatch);
     expect(settled).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
     expect(settled.error?.message).toContain('worktreePath');
     expect(await rowsOf('execution.settled')).toEqual([]);
@@ -784,7 +784,7 @@ describe('prepare then settle, through the dispatcher', () => {
     for (const task of TASKS) await repository.worktreeFor(task.id, RED_PROJECT);
     const prepared = await prepareApprovedBatch();
     const { capsuleVersion } = prepared.data as PreparedReceipt;
-    const settled = await call('exarchos_orchestrate', {
+    const settled = await call('remit_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
@@ -861,7 +861,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: await completedClaims(['task-a', 'task-b', 'task-c']),
     };
-    const first = await call('exarchos_orchestrate', firstBatch);
+    const first = await call('remit_orchestrate', firstBatch);
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -907,7 +907,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1-correction',
       claims: await completedClaims(['task-b']),
     };
-    const corrected = await call('exarchos_orchestrate', correction);
+    const corrected = await call('remit_orchestrate', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({
       outcome: 'settled',
@@ -964,7 +964,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion, capsule } = prepared.data as PreparedReceipt;
     const terms = { riskTier: 'medium', boundaryTouching: false, baseRef: INTEGRATION_BRANCH, baseCommit: worktrees.baseCommit };
-    expect(ExarchosCapsuleV1Schema.parse(capsule).settlementContract.taskVerification).toStrictEqual({
+    expect(RemitCapsuleV1Schema.parse(capsule).settlementContract.taskVerification).toStrictEqual({
       [first.id]: terms,
       [second.id]: terms,
     });
@@ -977,7 +977,7 @@ describe('prepare then settle, through the dispatcher', () => {
       claims: [claimOn(first.id, worktrees.passing, 'src/a.js'), claimOn(second.id, worktrees.linted, 'src/b.js')],
     };
     await git(worktrees.checkout, ['merge', '-q', '--no-edit', first.id, second.id]);
-    const halted = await call('exarchos_orchestrate', firstBatch);
+    const halted = await call('remit_orchestrate', firstBatch);
     expect(halted.success, JSON.stringify(halted)).toBe(true);
     expect(halted.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1038,7 +1038,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-medium-correction',
       claims: receipt.unresolved.map((task) => claimOn(task.taskId, worktrees.linted, 'src/b.js')),
     };
-    const corrected = await call('exarchos_orchestrate', correction);
+    const corrected = await call('remit_orchestrate', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({
       outcome: 'settled',
@@ -1094,7 +1094,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: [...(await completedClaims(['task-a'])), blocked, ...(await completedClaims(['task-c']))],
     };
-    const first = await call('exarchos_orchestrate', firstBatch);
+    const first = await call('remit_orchestrate', firstBatch);
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1121,7 +1121,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
     const tail = (await eventStore.query(STREAM)).length;
-    const withFields = await call('exarchos_orchestrate', {
+    const withFields = await call('remit_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion,
@@ -1140,7 +1140,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1-correction',
       claims: await completedClaims(['task-b']),
     };
-    const corrected = await call('exarchos_orchestrate', correction);
+    const corrected = await call('remit_orchestrate', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({
       outcome: 'settled',
@@ -1184,7 +1184,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: [...(await completedClaims(['task-a'])), failed, ...(await completedClaims(['task-c']))],
     };
-    const first = await call('exarchos_orchestrate', firstBatch);
+    const first = await call('remit_orchestrate', firstBatch);
     expect(first.success, JSON.stringify(first)).toBe(true);
     expect(first.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1212,7 +1212,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await expectReplayReturnsTheReceiptAndTheSettleActionAppendsNoRow(firstBatch, first);
 
     const stillFailed = { action: 'settle', featureId: STREAM, capsuleVersion, batchId: 'batch-1-again', claims: [failed] };
-    const again = await call('exarchos_orchestrate', stillFailed);
+    const again = await call('remit_orchestrate', stillFailed);
     expect(again.success, JSON.stringify(again)).toBe(true);
     expect(again.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1242,7 +1242,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1-correction',
       claims: await completedClaims(['task-b']),
     };
-    const corrected = await call('exarchos_orchestrate', correction);
+    const corrected = await call('remit_orchestrate', correction);
     expect(corrected.success, JSON.stringify(corrected)).toBe(true);
     expect(corrected.data).toMatchObject({ outcome: 'settled', acceptedTasks: ['task-b'], findings: [] });
     expect((await settlementRecords()).map((record) => [record.batchId, record.outcome, record.unresolvedTasks])).toEqual([
@@ -1276,7 +1276,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
     const { capsuleVersion, capsule } = prepared.data as PreparedReceipt;
-    const delegated = ExarchosCapsuleV1Schema.parse(capsule).authority.delegatedDecisions.map((decision) => decision.id);
+    const delegated = RemitCapsuleV1Schema.parse(capsule).authority.delegatedDecisions.map((decision) => decision.id);
     expect(delegated).toEqual(['implementation-approach', 'execution-order']);
     const approach = {
       delegatedDecision: 'implementation-approach',
@@ -1292,7 +1292,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-1',
       claims: [{ ...first, rationale: [approach] }, { ...second, rationale: [order, approach] }, third],
     };
-    const accepted = await call('exarchos_orchestrate', batch);
+    const accepted = await call('remit_orchestrate', batch);
     expect(accepted.success, JSON.stringify(accepted)).toBe(true);
     expect(accepted.data).toMatchObject({
       outcome: 'accepted-with-rationale',
@@ -1350,7 +1350,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-outside',
       claims: [{ ...third, rationale: [{ delegatedDecision: 'published-contract-change', statement: 'the event gained a field' }] }],
     };
-    const refused = await call('exarchos_orchestrate', outside);
+    const refused = await call('remit_orchestrate', outside);
     expect(refused.success, JSON.stringify(refused)).toBe(true);
     expect(refused.data).toMatchObject({
       outcome: 'rejected',
@@ -1378,7 +1378,7 @@ describe('prepare then settle, through the dispatcher', () => {
     await seedDelegatingFeature();
     const prepared = await prepareApprovedBatch();
     expect(prepared.success, JSON.stringify(prepared)).toBe(true);
-    const current = ExarchosCapsuleV1Schema.parse((prepared.data as PreparedReceipt).capsule);
+    const current = RemitCapsuleV1Schema.parse((prepared.data as PreparedReceipt).capsule);
     expect(EARLIER_DESIGN_VERSION_ID).toMatch(/^design-[0-9a-f]{16}$/);
     expect(current.identity.designVersion).not.toBe(EARLIER_DESIGN_VERSION_ID);
 
@@ -1389,7 +1389,7 @@ describe('prepare then settle, through the dispatcher', () => {
     const { integration: _integration, verificationMode: _mode, verificationProfileApproval: _approval,
       ...legacyContract } = current.settlementContract;
     const { stages: _stages, ...legacyGraph } = current.graph;
-    const earlier = ExarchosCapsuleV1Schema.parse({
+    const earlier = RemitCapsuleV1Schema.parse({
       ...current,
       graph: legacyGraph,
       settlementContract: legacyContract,
@@ -1416,7 +1416,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(archived.capsule.identity).toEqual(earlier.identity);
     const tail = await eventStore.query(archivedStream);
     const blobs = await blobCount();
-    const settled = await call('exarchos_orchestrate', {
+    const settled = await call('remit_orchestrate', {
       action: 'settle',
       featureId: archivedStream,
       capsuleVersion: earlierVersion,
@@ -1456,7 +1456,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
 
     const batch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
-    const held = await call('exarchos_orchestrate', {
+    const held = await call('remit_orchestrate', {
       ...batch,
       claims: await completedClaims([first.id, second.id]),
       deviations: [
@@ -1477,7 +1477,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(heldReceipt.pendingDeviations?.map((pending) => pending.affectedTasks)).toEqual([[third.id]]);
     expect(await rowsOf('design.revised')).toEqual([]);
 
-    const decided = await call('exarchos_orchestrate', {
+    const decided = await call('remit_orchestrate', {
       ...batch,
       decisions: (heldReceipt.pendingDeviations ?? []).map(({ deviationId }) => ({
         deviationId,
@@ -1574,7 +1574,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, named.id]);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
-    const held = await call('exarchos_orchestrate', {
+    const held = await call('remit_orchestrate', {
       ...firstBatch,
       claims: await completedClaims([first.id]),
       deviations: [
@@ -1610,7 +1610,7 @@ describe('prepare then settle, through the dispatcher', () => {
         rationale: 'the design did not name the cache',
       })),
     };
-    const refused = await call('exarchos_orchestrate', decision);
+    const refused = await call('remit_orchestrate', decision);
     expect(refused).toMatchObject({
       success: false,
       error: { code: 'SEGMENT_INPUT_REFUSED', message: expect.stringContaining('Prepared authority changed') },
@@ -1653,7 +1653,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(compiled.capsule.graph.tasks.map((t) => t.taskId)).toEqual([first.id, second.id, third.id]);
 
     const firstBatch = { action: 'settle', featureId: STREAM, capsuleVersion: compiled.capsuleVersion, batchId: 'batch-1' };
-    const held = await call('exarchos_orchestrate', {
+    const held = await call('remit_orchestrate', {
       ...firstBatch,
       claims: await completedClaims([first.id, second.id]),
       deviations: [
@@ -1665,7 +1665,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(heldReceipt.outcome).toBe('deviation-pending');
     expect(heldReceipt.pendingDeviations).toHaveLength(1);
 
-    const decided = await call('exarchos_orchestrate', {
+    const decided = await call('remit_orchestrate', {
       ...firstBatch,
       decisions: (heldReceipt.pendingDeviations ?? []).map(({ deviationId }) => ({
         deviationId,
@@ -1692,7 +1692,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await rowsOf('workflow.transition')).toEqual([]);
 
     const fork = (await git(await repository.worktreeFor(third.id), ['rev-parse', 'HEAD'])).trim();
-    const settled = await call('exarchos_orchestrate', {
+    const settled = await call('remit_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsuleVersion: next.capsuleVersion,
@@ -1801,7 +1801,7 @@ describe('prepare then settle, through the dispatcher', () => {
         },
       ],
     };
-    const held = await call('exarchos_orchestrate', heldBatch);
+    const held = await call('remit_orchestrate', heldBatch);
     expect(held.success, JSON.stringify(held)).toBe(true);
     const heldReceipt = held.data as {
       outcome: string;
@@ -1833,7 +1833,7 @@ describe('prepare then settle, through the dispatcher', () => {
         rationale: 'the design did not name the cache, and the change is sound',
       })),
     };
-    const decided = await call('exarchos_orchestrate', decision);
+    const decided = await call('remit_orchestrate', decision);
     expect(decided.success, JSON.stringify(decided)).toBe(true);
     expect(decided.data).toMatchObject({
       outcome: 'corrective-capsule',
@@ -1880,7 +1880,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-2',
       claims: await completedClaims([named.id]),
     };
-    const stale = await call('exarchos_orchestrate', staleBatch);
+    const stale = await call('remit_orchestrate', staleBatch);
     expect(stale.success, JSON.stringify(stale)).toBe(true);
     const staleReceipt = stale.data as {
       outcome: string;
@@ -1922,7 +1922,7 @@ describe('prepare then settle, through the dispatcher', () => {
       batchId: 'batch-3',
       claims: await completedClaims([named.id]),
     };
-    const settled = await call('exarchos_orchestrate', lastBatch);
+    const settled = await call('remit_orchestrate', lastBatch);
     expect(settled.success, JSON.stringify(settled)).toBe(true);
     expect(settled.data).toMatchObject({
       outcome: 'settled',
@@ -1990,16 +1990,16 @@ describe('prepare then settle, through the dispatcher', () => {
     const tail = (await eventStore.query(STREAM)).map((event) => [event.sequence, event.type]);
     const blobs = await blobCount();
 
-    const refused = await call('exarchos_orchestrate', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH + 1));
+    const refused = await call('remit_orchestrate', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH + 1));
     expect(refused.success, JSON.stringify(refused)).toBe(false);
     expect(refused.error?.code).toBe('INVALID_INPUT');
-    expect(refused.error?.message).toMatch(/^exarchos_orchestrate\/settle: /);
+    expect(refused.error?.message).toMatch(/^remit_orchestrate\/settle: /);
     expect(refused.error?.message).toContain('delegatedDecision');
     expect(refused.error?.message).not.toContain('holds 257 characters');
     expect((await eventStore.query(STREAM)).map((event) => [event.sequence, event.type])).toEqual(tail);
     expect(await blobCount()).toBe(blobs);
 
-    const atBound = await call('exarchos_orchestrate', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH));
+    const atBound = await call('remit_orchestrate', withIdOf(MAX_DELEGATED_DECISION_ID_LENGTH));
     expect(atBound.success, JSON.stringify(atBound)).toBe(true);
     expect(atBound.data).toMatchObject({
       outcome: 'rejected',
@@ -2045,7 +2045,7 @@ describe('prepare then settle, through the dispatcher', () => {
       };
       const tail = (await eventStore.query(STREAM)).length;
       const blobs = await blobCount();
-      const result = await call('exarchos_orchestrate', request);
+      const result = await call('remit_orchestrate', request);
       if (!result.success) {
         const message = result.error?.message ?? '';
         const says = 'says' in expected && message.includes(expected.says) ? expected.says : message;
@@ -2075,7 +2075,7 @@ describe('prepare then settle, through the dispatcher', () => {
       contracts: { ...receipt.capsule.contracts, evidenceKinds: [...kinds, 'vibes'] },
     };
 
-    const result = await call('exarchos_orchestrate', {
+    const result = await call('remit_orchestrate', {
       action: 'settle',
       featureId: STREAM,
       capsule: edited,
@@ -2093,7 +2093,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_APreparedRecord_CannotBeAppendedByAnyoneButPrepare', async () => {
     const result = await dispatch(
-      'exarchos_event',
+      'remit_event',
       {
         action: 'append',
         stream: STREAM,
@@ -2128,7 +2128,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_ADecision_CannotBeAppendedByAnyoneButSettle', async () => {
     const result = await dispatch(
-      'exarchos_event',
+      'remit_event',
       {
         action: 'append',
         stream: STREAM,
@@ -2174,7 +2174,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(DesignRevisedData.safeParse(data).success).toBe(true);
 
     const result = await dispatch(
-      'exarchos_event',
+      'remit_event',
       { action: 'append', stream: STREAM, event: { type: 'design.revised', data } },
       callerContext(),
     );
@@ -2206,7 +2206,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(CapsuleRecompiledData.safeParse(data).success).toBe(true);
 
     const result = await dispatch(
-      'exarchos_event',
+      'remit_event',
       { action: 'append', stream: STREAM, event: { type: 'capsule.recompiled', data } },
       callerContext(),
     );
@@ -2225,17 +2225,17 @@ describe('prepare then settle, through the dispatcher', () => {
     const worktree = await repository.worktreeFor('task-a');
     const row = { type: 'task.completed', data: { taskId: 'task-a', worktreePath: worktree } };
 
-    const appended = await call('exarchos_event', { action: 'append', stream: STREAM, event: row });
+    const appended = await call('remit_event', { action: 'append', stream: STREAM, event: row });
     expectRetiredGenericWrite(appended);
 
-    const batched = await call('exarchos_event', {
+    const batched = await call('remit_event', {
       action: 'batch_append',
       stream: STREAM,
       events: [{ type: 'task.progressed', data: { taskId: 'task-a', tddPhase: 'green' } }, row],
     });
     expectRetiredGenericWrite(batched);
 
-    const patched = await call('exarchos_workflow', {
+    const patched = await call('remit_workflow', {
       action: 'update',
       featureId: STREAM,
       updates: { _events: [row] },
@@ -2244,14 +2244,14 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(await rowsOf('task.completed')).toEqual([]);
     expect(await rowsOf('task.progressed')).toEqual([]);
 
-    const gate = await call('exarchos_orchestrate', {
+    const gate = await call('remit_orchestrate', {
       action: 'check_static_analysis',
       featureId: STREAM,
       taskId: 'task-a',
       repoRoot: worktree,
     });
     expect(gate.success, JSON.stringify(gate)).toBe(true);
-    const completed = await call('exarchos_orchestrate', {
+    const completed = await call('remit_orchestrate', {
       action: 'task_complete',
       featureId: STREAM,
       taskId: 'task-a',
@@ -2270,7 +2270,7 @@ describe('prepare then settle, through the dispatcher', () => {
    */
   it('PrepareSettle_AGateRow_CannotBeAppendedToCompleteATask', async () => {
     await seedDelegatingFeature();
-    const forged = await call('exarchos_event', {
+    const forged = await call('remit_event', {
       action: 'append',
       stream: STREAM,
       event: {
@@ -2286,7 +2286,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expectRetiredGenericWrite(forged);
     expect(await rowsOf('gate.executed')).toEqual([]);
 
-    const completed = await call('exarchos_orchestrate', {
+    const completed = await call('remit_orchestrate', {
       action: 'task_complete',
       featureId: STREAM,
       taskId: 'task-a',

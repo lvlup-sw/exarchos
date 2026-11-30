@@ -35,8 +35,8 @@ describe('new-project removed (DR-3, task 017)', () => {
     await expect(import('../../../src/verbs/new-project.js')).rejects.toBeDefined();
 
     const registry = getFullRegistry();
-    const orchestrate = registry.find((t) => t.name === 'exarchos_orchestrate');
-    expect(orchestrate, 'exarchos_orchestrate tool must exist').toBeDefined();
+    const orchestrate = registry.find((t) => t.name === 'remit_orchestrate');
+    expect(orchestrate, 'remit_orchestrate tool must exist').toBeDefined();
     const actionNames = orchestrate!.actions.map((a) => a.name);
     expect(actionNames).not.toContain('new_project');
     expect(orchestrate!.slimDescription ?? '').not.toContain('new_project');

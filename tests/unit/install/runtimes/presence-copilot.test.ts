@@ -1,7 +1,7 @@
 /**
  * Presence test for `content/harness/runtimes/copilot.yaml`. It is a smoke check of the main fields.
- * Exarchos uses the Copilot CLI call `task --agent <name>`, which starts a custom agent in the current session.
- * Exarchos does not use `/delegate`, because that command sends the work to the cloud Copilot Coding Agent.
+ * Remit uses the Copilot CLI call `task --agent <name>`, which starts a custom agent in the current session.
+ * Remit does not use `/delegate`, because that command sends the work to the cloud Copilot Coding Agent.
  * `tests/unit/runtime/runtimes/copilot.test.ts` holds the capability-mapping assertions.
  */
 

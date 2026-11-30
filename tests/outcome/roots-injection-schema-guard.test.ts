@@ -101,16 +101,16 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
 
   /**
    * Names five actions that must not receive an inferred `featureId`, so a wrong predicate fails on
-   * a named action and not inside a count. `exarchos_view` `inspect` must stay eligible, or the
+   * a named action and not inside a count. `remit_view` `inspect` must stay eligible, or the
    * predicate disables inference for every action.
    */
   it('RootsInference_NamedRegressionVictims_AreIneligible', () => {
     const victims: readonly ActionRef[] = [
-      { tool: 'exarchos_event', action: 'describe' },
-      { tool: 'exarchos_workflow', action: 'describe' },
-      { tool: 'exarchos_orchestrate', action: 'doctor' },
-      { tool: 'exarchos_orchestrate', action: 'read_prepared_capsule' },
-      { tool: 'exarchos_workflow', action: 'feedback' },
+      { tool: 'remit_event', action: 'describe' },
+      { tool: 'remit_workflow', action: 'describe' },
+      { tool: 'remit_orchestrate', action: 'doctor' },
+      { tool: 'remit_orchestrate', action: 'read_prepared_capsule' },
+      { tool: 'remit_workflow', action: 'feedback' },
     ];
     for (const v of victims) {
       const action = TOOL_REGISTRY.find((t) => t.name === v.tool)?.actions.find(
@@ -123,7 +123,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
       ).toBe(false);
     }
 
-    const beneficiary = TOOL_REGISTRY.find((t) => t.name === 'exarchos_view')?.actions.find(
+    const beneficiary = TOOL_REGISTRY.find((t) => t.name === 'remit_view')?.actions.find(
       (a) => a.name === 'inspect',
     );
     expect(beneficiary).toBeDefined();
@@ -140,7 +140,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     const workspace = await mkWorkspace('outcome-1838-wiring-');
     const stateDir = path.join(workspace, 'docs', 'workflow-state');
     await fs.mkdir(stateDir, { recursive: true });
-    await fs.writeFile(path.join(workspace, '.exarchos.yml'), '', 'utf8');
+    await fs.writeFile(path.join(workspace, '.remit.yml'), '', 'utf8');
 
     const featureId = 'outcome-1838-wiring';
     const eventStore = new EventStore(stateDir);
@@ -192,7 +192,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     const workspace = await mkWorkspace('outcome-1838-');
     const stateDir = path.join(workspace, 'docs', 'workflow-state');
     await fs.mkdir(stateDir, { recursive: true });
-    await fs.writeFile(path.join(workspace, '.exarchos.yml'), '', 'utf8');
+    await fs.writeFile(path.join(workspace, '.remit.yml'), '', 'utf8');
 
     const featureId = 'outcome-1838-roots';
     const eventStore = new EventStore(stateDir);
@@ -208,7 +208,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
     };
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'remit_workflow',
       { action: 'feedback', message: 'roots inference guard' },
       {
         stateDir,

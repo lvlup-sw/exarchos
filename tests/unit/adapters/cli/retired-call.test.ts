@@ -30,12 +30,12 @@ afterEach(() => {
 });
 
 describe('refuseRetiredCliCall', () => {
-  /** The published `exarchos wf status` command was the alias of the retired workflow get. */
+  /** The published `remit wf status` command was the alias of the retired workflow get. */
   it.each([['wf'], ['workflow']])('RetiredAlias_%sStatus_RefusesWithTheGetRow', async (group) => {
-    const row = retiredActionOf('exarchos_workflow', { action: 'get' });
+    const row = retiredActionOf('remit_workflow', { action: 'get' });
     expect(row?.aliases).toEqual(['status']);
 
-    const refused = await refuseRetiredCliCall(['node', 'exarchos', group, 'status', '--feature-id', 'f', '--json']);
+    const refused = await refuseRetiredCliCall(['node', 'remit', group, 'status', '--feature-id', 'f', '--json']);
 
     expect(refused).toBe(true);
     expect(process.exitCode).toBe(2);
@@ -46,9 +46,9 @@ describe('refuseRetiredCliCall', () => {
   });
 
   it('RetiredName_WfInit_RefusesOnStderrWithoutJson', async () => {
-    const row = retiredActionOf('exarchos_workflow', { action: 'init' });
+    const row = retiredActionOf('remit_workflow', { action: 'init' });
 
-    const refused = await refuseRetiredCliCall(['node', 'exarchos', 'wf', 'init', '--feature-id', 'f']);
+    const refused = await refuseRetiredCliCall(['node', 'remit', 'wf', 'init', '--feature-id', 'f']);
 
     expect(refused).toBe(true);
     expect(stdout).toEqual([]);
@@ -57,16 +57,16 @@ describe('refuseRetiredCliCall', () => {
 
   /** The deleted sync tool keeps its group name and its old alias, and a retired view row refuses under the view group. */
   it.each([
-    ['sy', 'exarchos_sync', 'now'],
-    ['sync', 'exarchos_sync', 'now'],
-    ['vw', 'exarchos_view', 'telemetry'],
-    ['view', 'exarchos_view', 'code_quality'],
-    ['vw', 'exarchos_view', 'pipeline', 'ls'],
+    ['sy', 'remit_sync', 'now'],
+    ['sync', 'remit_sync', 'now'],
+    ['vw', 'remit_view', 'telemetry'],
+    ['view', 'remit_view', 'code_quality'],
+    ['vw', 'remit_view', 'pipeline', 'ls'],
   ])('RetiredRow_%sCall_RefusesWithItsRow', async (group, tool, action, word = action) => {
     const row = retiredActionOf(tool, { action });
     expect(row?.code).toBe(ACTION_RETIRED);
 
-    const refused = await refuseRetiredCliCall(['node', 'exarchos', group, word, '--json']);
+    const refused = await refuseRetiredCliCall(['node', 'remit', group, word, '--json']);
 
     expect(refused).toBe(true);
     expect(process.exitCode).toBe(2);
@@ -78,12 +78,12 @@ describe('refuseRetiredCliCall', () => {
 
   /** An alias counts only in the group of its row, and a kept action passes through. */
   it.each([
-    [['node', 'exarchos', 'ev', 'status']],
-    [['node', 'exarchos', 'orch', 'status']],
-    [['node', 'exarchos', 'wf', 'feedback']],
-    [['node', 'exarchos', 'wf']],
-    [['node', 'exarchos', 'sy', 'later']],
-    [['node', 'exarchos', 'vw', 'inspect']],
+    [['node', 'remit', 'ev', 'status']],
+    [['node', 'remit', 'orch', 'status']],
+    [['node', 'remit', 'wf', 'feedback']],
+    [['node', 'remit', 'wf']],
+    [['node', 'remit', 'sy', 'later']],
+    [['node', 'remit', 'vw', 'inspect']],
   ])('KeptOrUnknownCall_%j_PassesThrough', async (argv) => {
     expect(await refuseRetiredCliCall(argv)).toBe(false);
     expect(stdout).toEqual([]);

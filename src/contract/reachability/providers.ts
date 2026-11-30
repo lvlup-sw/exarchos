@@ -21,7 +21,7 @@ import {
 
 /** The effect provider of one composite tool: the handler module `area` and its ledger `owner`. */
 export interface EffectProvider {
-  /** The composite tool, which is the dispatch key, such as `exarchos_workflow`. */
+  /** The composite tool, which is the dispatch key, such as `remit_workflow`. */
   readonly tool: string;
   /** The module-directory prefix, with forward slashes, of the `COMPOSITE_HANDLER_LOADERS` target. */
   readonly area: string;
@@ -37,10 +37,10 @@ export interface EffectProvider {
  * {@link validateEffectProviders} requires exactly one live `EFFECT_OWNERSHIP` rule for each entry.
  */
 export const EFFECT_PROVIDERS: readonly EffectProvider[] = Object.freeze([
-  { tool: 'exarchos_event', area: 'events/', owner: 'event-store-fs', effectClass: 'filesystem' },
-  { tool: 'exarchos_orchestrate', area: 'verbs/', owner: 'orchestrate-fs', effectClass: 'filesystem' },
-  { tool: 'exarchos_view', area: 'projections/views/', owner: 'view-fs', effectClass: 'filesystem' },
-  { tool: 'exarchos_workflow', area: 'workflow/', owner: 'workflow-fs', effectClass: 'filesystem' },
+  { tool: 'remit_event', area: 'events/', owner: 'event-store-fs', effectClass: 'filesystem' },
+  { tool: 'remit_orchestrate', area: 'verbs/', owner: 'orchestrate-fs', effectClass: 'filesystem' },
+  { tool: 'remit_view', area: 'projections/views/', owner: 'view-fs', effectClass: 'filesystem' },
+  { tool: 'remit_workflow', area: 'workflow/', owner: 'workflow-fs', effectClass: 'filesystem' },
 ] as const);
 
 /** One fault from the check of the provider map against the ledger. */

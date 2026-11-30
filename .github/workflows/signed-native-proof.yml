@@ -1,13 +1,6 @@
 name: Signed Native Candidate
 
 on:
-  pull_request:
-    types: [opened, reopened, synchronize, ready_for_review]
-    paths:
-      - '.github/workflows/signed-native-proof.yml'
-      - '.github/workflows/release.yml'
-      - 'tools/release/**'
-      - 'tests/process/rc-workflow-calls.test.ts'
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -83,22 +76,24 @@ jobs:
         with:
           name: ${{ inputs.signed-artifact || 'signed-native-fixture' }}
           path: ${{ runner.temp }}/candidate
+      - name: Fetch the pinned upgrade baseline
+        run: git fetch --no-tags --depth=1 origin a3a7dc0bd08729aaf028a800d80b20b1b340ef05
       - name: Prove signed native clean install and upgrade
         env:
-          EXARCHOS_PROOF_TARGET: ${{ matrix.target }}
-          EXARCHOS_PROOF_ASSETS: ${{ runner.temp }}/candidate
-          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
-          EXARCHOS_PROOF_PUBLISHER: ${{ inputs.signed-artifact != '' }}
+          REMIT_PROOF_TARGET: ${{ matrix.target }}
+          REMIT_PROOF_ASSETS: ${{ runner.temp }}/candidate
+          REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          REMIT_PROOF_PUBLISHER: ${{ inputs.signed-artifact != '' }}
         run: node tools/release/native-release-proof.mjs install
       - name: Verify the installed CLI with networking disabled
         if: runner.os != 'Windows'
         shell: bash
         env:
-          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
         run: bash tools/release/native-release-offline.sh
       - name: Verify the installed CLI with networking disabled
         if: runner.os == 'Windows'
         shell: pwsh
         env:
-          EXARCHOS_PROOF_ROOT: ${{ runner.temp }}/native-proof
+          REMIT_PROOF_ROOT: ${{ runner.temp }}/native-proof
         run: pwsh -NoProfile -File tools/release/native-release-offline.ps1

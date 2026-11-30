@@ -21,10 +21,10 @@ import { spawnAsync } from '../../tools/test-helpers/spawn.js';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const TOOL = join(REPO_ROOT, 'tools', 'release', 'pin-trust-root.mjs');
-const SH_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-exarchos.sh');
-const PS1_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-exarchos.ps1');
+const SH_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-remit.sh');
+const PS1_INSTALLER = join(REPO_ROOT, 'tools', 'release', 'get-remit.ps1');
 const WORKFLOWS = join(REPO_ROOT, '.github', 'workflows');
-const SENTINEL = '__EXARCHOS_PUBLISHER_TRUST_ROOT_PEM_UNPINNED__';
+const SENTINEL = '__REMIT_PUBLISHER_TRUST_ROOT_PEM_UNPINNED__';
 const IS_CI = !['', '0', 'false'].includes((process.env['CI'] ?? '').toLowerCase());
 
 const scratchDirs: string[] = [];
@@ -41,8 +41,8 @@ function scratch(): string {
 
 /** Copies of both installers whose trust-root assignment holds the sentinel. */
 function seededCopies(dir: string): { sh: string; ps1: string } {
-  const sh = join(dir, 'get-exarchos.sh');
-  const ps1 = join(dir, 'get-exarchos.ps1');
+  const sh = join(dir, 'get-remit.sh');
+  const ps1 = join(dir, 'get-remit.ps1');
   writeFileSync(
     sh,
     readFileSync(SH_INSTALLER, 'utf8').replace(
@@ -134,8 +134,8 @@ describe('pin-trust-root.mjs', () => {
       const key = ed25519PublicKey(dir, 'publisher.pub.pem');
       expect((await runTool([key.path, sh, ps1])).status).toBe(0);
 
-      const env: NodeJS.ProcessEnv = { ...process.env, EXARCHOS_LIB_ONLY: '1', INSTALLER: sh, WORK: dir };
-      delete env['EXARCHOS_TRUST_ROOT_PEM_FILE'];
+      const env: NodeJS.ProcessEnv = { ...process.env, REMIT_LIB_ONLY: '1', INSTALLER: sh, WORK: dir };
+      delete env['REMIT_TRUST_ROOT_PEM_FILE'];
       const result = await spawnAsync('bash', ['-c', '. "$INSTALLER" && resolve_trust_root_pem "$WORK"'], {
         env,
         timeout: 30_000,
@@ -165,7 +165,7 @@ describe('pin-trust-root.mjs', () => {
     expect((await runTool([key.path, sh, ps1])).status).toBe(0);
 
     const env: NodeJS.ProcessEnv = { ...process.env, INSTALLER: ps1, WORK: dir };
-    delete env['EXARCHOS_TRUST_ROOT_PEM_FILE'];
+    delete env['REMIT_TRUST_ROOT_PEM_FILE'];
     const result = await spawnAsync(
       pwsh,
       [

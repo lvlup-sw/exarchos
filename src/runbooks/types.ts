@@ -32,7 +32,7 @@ export interface DecisionField {
  * tool, and the registry does not resolve its schema.
  */
 export interface RunbookStep {
-  /** Tool name, for example `exarchos_orchestrate` or `native:Task`. */
+  /** Tool name, for example `remit_orchestrate` or `native:Task`. */
   readonly tool: string;
   /** Action name within the tool */
   readonly action: string;

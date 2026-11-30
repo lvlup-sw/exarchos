@@ -1,5 +1,5 @@
 /**
- * CursorWriter — writes `.cursor/mcp.json` with exarchos MCP server entry.
+ * CursorWriter — writes `.cursor/mcp.json` with remit MCP server entry.
  *
  * Same read-modify-write pattern as CopilotWriter but targeting the
  * Cursor-specific config directory.

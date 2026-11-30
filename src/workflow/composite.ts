@@ -1,5 +1,5 @@
 /**
- * The composite `exarchos_workflow` handler. It routes the two kept actions, `feedback` and `describe`,
+ * The composite `remit_workflow` handler. It routes the two kept actions, `feedback` and `describe`,
  * and wraps a success in the `Envelope<T>` through `envelopeWrap`. An error passes through unchanged.
  * The workflow writers and reads are retired, and the adapters refuse them first.
  * An in-process caller that names another action gets `UNKNOWN_ACTION`.
@@ -11,7 +11,7 @@ import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 
-const workflowActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_workflow')!.actions;
+const workflowActions = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!.actions;
 
 /** Routes `action` to its workflow handler. */
 export async function handleWorkflow(
@@ -30,7 +30,7 @@ export async function handleWorkflow(
         await handleDescribe(
           rest as Parameters<typeof handleDescribe>[0],
           workflowActions,
-          { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'exarchos_workflow' },
+          { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'remit_workflow' },
         ),
         startedAt,
       );

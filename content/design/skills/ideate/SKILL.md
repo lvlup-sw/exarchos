@@ -14,7 +14,7 @@ Write the Design & Rationale section in `docs/specs/YYYY-MM-DD-<feature>.md`. Us
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, `.exarchos/invariants.md` holds the CLI design constraints `INV-5a` and `INV-5c`. Surface the applicable constraints using `references/constraint-anchoring.md`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, `.remit/invariants.md` holds the CLI design constraints `INV-5a` and `INV-5c`. Surface the applicable constraints using `references/constraint-anchoring.md`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 

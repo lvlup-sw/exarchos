@@ -9,11 +9,11 @@ import { dirname, join, resolve } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-  loadExarchosConfigOutcome,
-  type ExarchosConfigOutcome,
-} from '../../../src/config/load-exarchos-config.js';
+  loadRemitConfigOutcome,
+  type RemitConfigOutcome,
+} from '../../../src/config/load-remit-config.js';
 import { resolveVerificationProfile } from '../../../src/config/verification-profile.js';
-import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 import { VerificationProfileSchema, type VerificationProfile } from '../../../src/workflow/verification/profile.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { nodeTestProfile } from '../../helpers/verification-profile.js';
@@ -48,14 +48,14 @@ function packageJson(scripts: Readonly<Record<string, string>>): string {
   return JSON.stringify({ scripts });
 }
 
-/** The text of an `.exarchos.yml`. YAML reads JSON, so the case writes the config as an object. */
-function exarchosYml(config: unknown): string {
+/** The text of an `.remit.yml`. YAML reads JSON, so the case writes the config as an object. */
+function remitYml(config: unknown): string {
   return JSON.stringify(config);
 }
 
 /** Reads the config of a root with no git, so the case spawns nothing. */
-function readWithNoGit(root: string): ExarchosConfigOutcome {
-  return loadExarchosConfigOutcome(root, { findRepoRoot: () => null });
+function readWithNoGit(root: string): RemitConfigOutcome {
+  return loadRemitConfigOutcome(root, { findRepoRoot: () => null });
 }
 
 function profileAt(root: string): VerificationProfile {
@@ -143,7 +143,7 @@ describe('the layers of the verification profile', () => {
       rootWith({
         'package.json': packageJson(NODE_SCRIPTS),
         'requirements.txt': '',
-        '.exarchos.yml': exarchosYml({ verification: { tests: { globs: CO_LOCATED } } }),
+        '.remit.yml': remitYml({ verification: { tests: { globs: CO_LOCATED } } }),
       }),
     );
 
@@ -170,7 +170,7 @@ describe('the layers of the verification profile', () => {
   it('ResolveProfile_AConfiguredEmptyGlobSet_IsUnresolved', () => {
     const root = rootWith({
       'package.json': packageJson(NODE_SCRIPTS),
-      '.exarchos.yml': exarchosYml({ verification: { tests: { globs: [] } } }),
+      '.remit.yml': remitYml({ verification: { tests: { globs: [] } } }),
     });
 
     const globs = profileAt(root).tests.globs;
@@ -181,7 +181,7 @@ describe('the layers of the verification profile', () => {
 
   /** On a direct call, a config that does not load leaves each command term and each glob term with the load error. */
   it('ResolveProfile_AConfigThatDoesNotLoad_GivesEveryCommandTermUnresolved', () => {
-    const root = rootWith({ 'package.json': packageJson(NODE_SCRIPTS), '.exarchos.yml': 'bogusKey: 1\n' });
+    const root = rootWith({ 'package.json': packageJson(NODE_SCRIPTS), '.remit.yml': 'bogusKey: 1\n' });
 
     const profile = profileAt(root);
     const terms = [
@@ -206,7 +206,7 @@ describe('the layers of the verification profile', () => {
   it('ResolveProfile_ARepositoryTypecheckKey_ReplacesTheSeededCheck', () => {
     const root = rootWith({
       'App.sln': '',
-      '.exarchos.yml': exarchosYml({ typecheck: 'dotnet build --no-restore -warnaserror' }),
+      '.remit.yml': remitYml({ typecheck: 'dotnet build --no-restore -warnaserror' }),
     });
 
     const term = profileAt(root).staticAnalysis;
@@ -227,7 +227,7 @@ describe('the layers of the verification profile', () => {
   it('ResolveProfile_AStaticAnalysisBlock_ReplacesEverySeededCheckInKeyOrder', () => {
     const root = rootWith({
       'package.json': packageJson({ ...NODE_SCRIPTS, 'quality-check': 'npm run lint:invariants' }),
-      '.exarchos.yml': exarchosYml({
+      '.remit.yml': remitYml({
         verification: { staticAnalysis: { 'quality-check': 'npm run quality-check', lint: 'npm run lint' } },
       }),
     });
@@ -263,7 +263,7 @@ describe('the layers of the verification profile', () => {
   it('ResolveProfile_AUserToolchain_GivesItsLintAndTypecheckChecks', () => {
     const root = rootWith({
       'build.zig': '',
-      '.exarchos.yml': exarchosYml({
+      '.remit.yml': remitYml({
         toolchains: [
           {
             id: 'zig',
@@ -288,7 +288,7 @@ describe('the layers of the verification profile', () => {
   });
 
   it('ResolveProfile_ALintKeyInADotnetRepository_AddsALintCheckAfterTheTypecheckSeed', () => {
-    const root = rootWith({ 'App.sln': '', '.exarchos.yml': exarchosYml({ lint: 'dotnet format --verify-no-changes' }) });
+    const root = rootWith({ 'App.sln': '', '.remit.yml': remitYml({ lint: 'dotnet format --verify-no-changes' }) });
 
     const term = profileAt(root).staticAnalysis;
 
@@ -318,7 +318,7 @@ describe('the layers of the verification profile', () => {
   it('ResolveProfile_AConfiguredGlobSet_GivesAProbeWithNoGlobs', () => {
     const root = rootWith({
       'package.json': packageJson(NODE_SCRIPTS),
-      '.exarchos.yml': exarchosYml({ verification: { tests: { globs: ['checks/**/*.check.mjs'] } } }),
+      '.remit.yml': remitYml({ verification: { tests: { globs: ['checks/**/*.check.mjs'] } } }),
     });
 
     const profile = profileAt(root);
@@ -332,7 +332,7 @@ describe('the layers of the verification profile', () => {
   it('ResolveProfile_AConfiguredProbe_KeepsItsFileFormAndItsExitCodesAndTakesTheGlobsOfItsRow', () => {
     const root = rootWith({
       'package.json': packageJson(NODE_SCRIPTS),
-      '.exarchos.yml': exarchosYml({
+      '.remit.yml': remitYml({
         verification: { tests: { probe: { command: 'npx vitest run', files: 'as-arguments', failureExitCodes: [1] } } },
       }),
     });
@@ -349,7 +349,7 @@ describe('the layers of the verification profile', () => {
     const root = rootWith({
       'package.json': packageJson(NODE_SCRIPTS),
       'App.sln': '',
-      '.exarchos.yml': exarchosYml({ verification: { tests: { probe: { command: 'dotnet test App.slnx' } } } }),
+      '.remit.yml': remitYml({ verification: { tests: { probe: { command: 'dotnet test App.slnx' } } } }),
     });
 
     const command = profileAt(root).tests.probe.command;
@@ -366,7 +366,7 @@ describe('the layers of the verification profile', () => {
     const root = rootWith({
       'package.json': packageJson(NODE_SCRIPTS),
       'App.sln': '',
-      '.exarchos.yml': exarchosYml({
+      '.remit.yml': remitYml({
         verification: { tests: { globs: ['**/*Tests.cs'], probe: { command: 'dotnet test App.slnx' } } },
       }),
     });
@@ -395,9 +395,9 @@ describe('the layers of the verification profile', () => {
     const probe = { command: 'zig build test' };
     const files = { 'package.json': packageJson(NODE_SCRIPTS), 'build.zig': '' };
 
-    const noGlobs = profileAt(rootWith({ ...files, '.exarchos.yml': exarchosYml({ toolchains, verification: { tests: { probe } } }) }));
+    const noGlobs = profileAt(rootWith({ ...files, '.remit.yml': remitYml({ toolchains, verification: { tests: { probe } } }) }));
     const configured = profileAt(
-      rootWith({ ...files, '.exarchos.yml': exarchosYml({ toolchains, verification: { tests: { globs: ['**/*_test.zig'], probe } } }) }),
+      rootWith({ ...files, '.remit.yml': remitYml({ toolchains, verification: { tests: { globs: ['**/*_test.zig'], probe } } }) }),
     );
 
     expect(noGlobs.toolchains).toEqual(['zig', 'node']);
@@ -415,11 +415,11 @@ describe('the layers of the verification profile', () => {
   /** The loader runs once, and its config reaches each resolver below the profile resolver. The root holds no config file. */
   it('ResolveProfile_ACallThatPassesALoader_ReadsTheConfigOnce', () => {
     const root = rootWith({ 'pyproject.toml': '' });
-    const config = FullExarchosConfigSchema.parse({ test: 'pytest -q', typecheck: 'pyright' });
+    const config = FullRemitConfigSchema.parse({ test: 'pytest -q', typecheck: 'pyright' });
     let calls = 0;
-    const loadConfig = (): ExarchosConfigOutcome => {
+    const loadConfig = (): RemitConfigOutcome => {
       calls += 1;
-      return { kind: 'loaded', result: { config, source: join(root, '.exarchos.yml'), deprecations: [] } };
+      return { kind: 'loaded', result: { config, source: join(root, '.remit.yml'), deprecations: [] } };
     };
 
     const profile = resolveVerificationProfile(root, { loadConfig });
@@ -431,13 +431,13 @@ describe('the layers of the verification profile', () => {
   });
 
   it('ResolveProfile_AnEmptyFirstPartyList_ResolvesToNoGlob', () => {
-    const root = rootWith({ '.exarchos.yml': exarchosYml({ ownership: { firstParty: [] } }) });
+    const root = rootWith({ '.remit.yml': remitYml({ ownership: { firstParty: [] } }) });
 
     expect(profileAt(root).firstParty).toEqual({ state: 'resolved', globs: [], source: 'config' });
   });
 
   it('ResolveProfile_AFirstPartyGlobThatLeavesTheRoot_GivesAnUnresolvedFirstPartyTerm', () => {
-    const root = rootWith({ '.exarchos.yml': exarchosYml({ ownership: { firstParty: ['src/**', '../shared/src/**'] } }) });
+    const root = rootWith({ '.remit.yml': remitYml({ ownership: { firstParty: ['src/**', '../shared/src/**'] } }) });
 
     const term = profileAt(root).firstParty;
 
@@ -449,14 +449,14 @@ describe('the layers of the verification profile', () => {
 
   /** A key that loads today keeps its schema. A value past the bound of its term gives an unresolved term, so the profile still parses. */
   it('ResolveProfile_AValueOfAnOlderKeyPastItsBound_GivesAProfileThatParses', () => {
-    const longLint = profileAt(rootWith({ '.exarchos.yml': exarchosYml({ lint: Array.from({ length: 65 }, () => 'x').join(' ') }) }));
+    const longLint = profileAt(rootWith({ '.remit.yml': remitYml({ lint: Array.from({ length: 65 }, () => 'x').join(' ') }) }));
     const userToolchains = Array.from({ length: 17 }, (_, i) => ({ id: `tc${i}`, markers: ['marker.txt'], commands: { test: 'run-tests' } }));
-    const manyToolchains = profileAt(rootWith({ 'marker.txt': '', '.exarchos.yml': exarchosYml({ toolchains: userToolchains }) }));
+    const manyToolchains = profileAt(rootWith({ 'marker.txt': '', '.remit.yml': remitYml({ toolchains: userToolchains }) }));
     const manyGlobs = profileAt(
-      rootWith({ '.exarchos.yml': exarchosYml({ ownership: { firstParty: Array.from({ length: 65 }, (_, i) => `src${i}/**`) } }) }),
+      rootWith({ '.remit.yml': remitYml({ ownership: { firstParty: Array.from({ length: 65 }, (_, i) => `src${i}/**`) } }) }),
     );
     const longError = resolveVerificationProfile(rootWith({}), {
-      loadConfig: () => ({ kind: 'invalid', source: '/r/.exarchos.yml', message: 'e'.repeat(2000) }),
+      loadConfig: () => ({ kind: 'invalid', source: '/r/.remit.yml', message: 'e'.repeat(2000) }),
     });
 
     for (const profile of [longLint, manyToolchains, manyGlobs, longError]) {
@@ -469,7 +469,7 @@ describe('the layers of the verification profile', () => {
     expect(manyGlobs.firstParty.state === 'unresolved' && manyGlobs.firstParty.reason).toMatch(
       /ownership\.firstParty holds 65 globs, more than the bound of 64/,
     );
-    const head = 'integration.command: .exarchos.yml does not load, so its keys cannot be read. Fix the file. ';
+    const head = 'integration.command: .remit.yml does not load, so its keys cannot be read. Fix the file. ';
     expect(longError.integration.command).toEqual({
       state: 'unresolved',
       reason: `${head}${'e'.repeat(317 - head.length)}...`,

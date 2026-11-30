@@ -4,7 +4,7 @@ import { loadPolicy } from '../../../tools/audit/lib/comment-policy.mjs';
 import { classifyText, classifyComment, isRejected } from '../../../tools/audit/lib/comment-classifier.mjs';
 import { extractComments } from '../../../tools/audit/lib/comment-prose.mjs';
 
-const policy = loadPolicy(path.resolve(import.meta.dirname, '../../../.exarchos/comment-policy.json'));
+const policy = loadPolicy(path.resolve(import.meta.dirname, '../../../.remit/comment-policy.json'));
 
 const idsFor = (text: string): string[] => classifyText(text, policy).map((f) => f.patternId);
 
@@ -114,12 +114,12 @@ describe('allowed references take precedence', () => {
   /** A permalink can carry a fragment that looks like an ordinal. The policy encourages this citation style. */
   it('Classify_ForbiddenOrdinalInsideUrl_Permitted', () => {
     expect(
-      idsFor('background: https://github.com/lvlup-sw/exarchos/blob/main/x.md#DR-7'),
+      idsFor('background: https://github.com/lvlup-sw/remit/blob/main/x.md#DR-7'),
     ).toEqual([]);
   });
 
   it('Classify_IssueReference_Permitted', () => {
-    expect(idsFor('fixed upstream in lvlup-sw/exarchos#1755')).toEqual([]);
+    expect(idsFor('fixed upstream in lvlup-sw/remit#1755')).toEqual([]);
   });
 
   it('Classify_CveAndRfc_Permitted', () => {

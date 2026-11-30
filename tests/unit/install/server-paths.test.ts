@@ -11,14 +11,14 @@ describe('Server source paths', () => {
   });
 
   it('oldServerPath_afterMove_doesNotExist', () => {
-    expect(existsSync(join(repoRoot, 'plugins/exarchos/servers'))).toBe(false);
+    expect(existsSync(join(repoRoot, 'plugins/remit/servers'))).toBe(false);
   });
 
-  /** The `build:binary` script must not name a `plugins/exarchos` path, and the `build:bundle` alias must stay absent. */
+  /** The `build:binary` script must not name a `plugins/remit` path, and the `build:bundle` alias must stay absent. */
   it('buildScripts_afterMove_referenceNewPath', () => {
     const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf-8'));
     expect(pkg.scripts['build:binary']).toContain('build-binary');
-    expect(pkg.scripts['build:binary']).not.toContain('plugins/exarchos');
+    expect(pkg.scripts['build:binary']).not.toContain('plugins/remit');
     expect(pkg.scripts['build:bundle']).toBeUndefined();
   });
 });

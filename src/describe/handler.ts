@@ -238,7 +238,7 @@ export async function handleDescribe(
   if (hasConfig && options?.projectConfig) {
     results.config = buildConfigDescription(options.projectConfig);
   } else if (hasConfig) {
-    results.config = { message: 'No .exarchos.yml project config loaded. Using all defaults.' };
+    results.config = { message: 'No .remit.yml project config loaded. Using all defaults.' };
   }
 
   return { success: true, data: results };
@@ -310,7 +310,7 @@ export async function handleEventDescribe(
   const results: Record<string, unknown> = {};
 
   if (args.actions && args.actions.length > 0) {
-    const actionResult = await handleDescribe({ actions: args.actions }, toolActions, { tool: 'exarchos_event' });
+    const actionResult = await handleDescribe({ actions: args.actions }, toolActions, { tool: 'remit_event' });
     if (!actionResult.success) return actionResult;
     Object.assign(results, { actions: actionResult.data });
   }

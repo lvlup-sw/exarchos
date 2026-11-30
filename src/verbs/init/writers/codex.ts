@@ -18,7 +18,7 @@ export class CodexWriter implements RuntimeConfigWriter {
       status: 'stub',
       componentsWritten: [],
       warnings: [
-        'Codex config format not yet finalized — run exarchos init again after Codex support is confirmed',
+        'Codex config format not yet finalized — run remit init again after Codex support is confirmed',
       ],
     };
   }

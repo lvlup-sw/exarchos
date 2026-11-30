@@ -23,7 +23,7 @@ let eventStore: EventStore;
 
 beforeEach(async () => {
   stateDir = makeTempDir('decide-ordinals-');
-  backend = new SqliteBackend(path.join(stateDir, 'exarchos.db'));
+  backend = new SqliteBackend(path.join(stateDir, 'remit.db'));
   backend.initialize();
   eventStore = new EventStore(stateDir, { backend });
   await eventStore.initialize();

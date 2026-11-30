@@ -87,7 +87,7 @@ function remedyFor(
   return isSameCall(remedy, context) ? undefined : remedy;
 }
 
-const REMEDY_TOOL = 'exarchos_view';
+const REMEDY_TOOL = 'remit_view';
 const REMEDY_ACTION = 'export';
 
 /** True when a suggestion names the call that produced the error. Tests call it directly. */

@@ -5,7 +5,7 @@
  * It carries three groups of rules:
  * - Windows portability: two `no-restricted-syntax` selectors for patterns that break on Windows.
  * - Gate config reads: under `src/verbs/gates/`, three more selectors ban the throwing config loader.
- * - Comment governance: the `comments/*` rules, which read `.exarchos/comment-policy.json` and the
+ * - Comment governance: the `comments/*` rules, which read `.remit/comment-policy.json` and the
  *   baseline at `tools/audit/comment-quality/baseline.tsv`. Each rule checks its own exemptions.
  *
  * The scope comes from `tools/audit/lib/lint-scope.mjs`. The `lint` script and this file both
@@ -45,18 +45,18 @@ const WINDOWS_PORTABILITY_SELECTORS = [
 
 /** The message of each selector that bans the throwing config loader in a gate module. */
 const GATE_CONFIG_READ_MESSAGE =
-  'A gate reads .exarchos.yml with loadExarchosConfigOutcome(), so a file that does not load is never read as no file.';
+  'A gate reads .remit.yml with loadRemitConfigOutcome(), so a file that does not load is never read as no file.';
 
 /**
- * The selectors that ban `loadExarchosConfig` in a gate module. That loader throws on a file that does not load,
- * and a gate that catches the throw reads a broken file as no file. A gate reads `loadExarchosConfigOutcome`.
- * The selectors match a named import, a member access such as `config.loadExarchosConfig`, and a destructured
- * property such as `const { loadExarchosConfig } = await import(...)`.
+ * The selectors that ban `loadRemitConfig` in a gate module. That loader throws on a file that does not load,
+ * and a gate that catches the throw reads a broken file as no file. A gate reads `loadRemitConfigOutcome`.
+ * The selectors match a named import, a member access such as `config.loadRemitConfig`, and a destructured
+ * property such as `const { loadRemitConfig } = await import(...)`.
  */
 const GATE_CONFIG_READ_SELECTORS = [
-  { selector: "ImportSpecifier[imported.name='loadExarchosConfig']", message: GATE_CONFIG_READ_MESSAGE },
-  { selector: "MemberExpression[property.name='loadExarchosConfig']", message: GATE_CONFIG_READ_MESSAGE },
-  { selector: "ObjectPattern > Property[key.name='loadExarchosConfig']", message: GATE_CONFIG_READ_MESSAGE },
+  { selector: "ImportSpecifier[imported.name='loadRemitConfig']", message: GATE_CONFIG_READ_MESSAGE },
+  { selector: "MemberExpression[property.name='loadRemitConfig']", message: GATE_CONFIG_READ_MESSAGE },
+  { selector: "ObjectPattern > Property[key.name='loadRemitConfig']", message: GATE_CONFIG_READ_MESSAGE },
 ];
 
 export default [

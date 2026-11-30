@@ -22,7 +22,7 @@ import {
 import { resetInstallFreshnessGateForTest } from '../../../../src/install/freshness-gate.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
-const MUTATING_TOOL = 'exarchos_workflow';
+const MUTATING_TOOL = 'remit_workflow';
 const MUTATING_ARGS = { action: 'feedback', message: 'p05-freshness' };
 
 /** The temp plugin root, in the installed layout. */
@@ -35,10 +35,10 @@ let installDir: string;
 let eventStore: EventStore;
 
 function seedCoherentInstall(overrides?: Partial<{ pkg: string; manifest: string; skill: string; cache: string }>): void {
-  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'exarchos', version: '2.11.0' });
-  const manifest = overrides?.manifest ?? JSON.stringify({ name: 'exarchos', commands: ['wf'] });
+  const pkg = overrides?.pkg ?? JSON.stringify({ name: 'remit', version: '2.11.0' });
+  const manifest = overrides?.manifest ?? JSON.stringify({ name: 'remit', commands: ['wf'] });
   const skill = overrides?.skill ?? '# Skill A\nbody\n';
-  const cache = overrides?.cache ?? JSON.stringify({ owner: 'exarchos@2.11.0', format: 1 });
+  const cache = overrides?.cache ?? JSON.stringify({ owner: 'remit@2.11.0', format: 1 });
 
   fs.mkdirSync(path.join(root, '.claude-plugin'), { recursive: true });
   fs.mkdirSync(path.join(root, 'skills', 'claude', 'skill-a'), { recursive: true });
@@ -52,7 +52,7 @@ function seedCoherentInstall(overrides?: Partial<{ pkg: string; manifest: string
 
 /**
  * Records the current on-disk state as the expected lock. The lock belongs to
- * the installation, not to the state directory. `EXARCHOS_INSTALL_STATE_DIR`
+ * the installation, not to the state directory. `REMIT_INSTALL_STATE_DIR`
  * redirects the lock into the temp tree, away from the real home directory.
  */
 function recordCoherentLock(): void {
@@ -77,10 +77,10 @@ beforeEach(async () => {
   installDir = path.join(base, 'install');
   fs.mkdirSync(stateDir, { recursive: true });
   fs.mkdirSync(installDir, { recursive: true });
-  vi.stubEnv('EXARCHOS_PLUGIN_ROOT', root);
-  vi.stubEnv('EXARCHOS_CACHE_DIR', cacheDir);
+  vi.stubEnv('REMIT_PLUGIN_ROOT', root);
+  vi.stubEnv('REMIT_CACHE_DIR', cacheDir);
   vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-  vi.stubEnv('EXARCHOS_INSTALL_STATE_DIR', installDir);
+  vi.stubEnv('REMIT_INSTALL_STATE_DIR', installDir);
   eventStore = new EventStore(stateDir);
   await eventStore.initialize();
 });
@@ -161,7 +161,7 @@ describe('P05-04 dispatch chokepoint — each seeded mismatch blocks before exec
 
   it('CACHE mismatch blocks the mutating action', async () => {
     await expectBlockedOnDimension(
-      () => fs.writeFileSync(path.join(cacheDir, CACHE_DESCRIPTOR_FILENAME), JSON.stringify({ owner: 'exarchos@1.0.0', format: 1 })),
+      () => fs.writeFileSync(path.join(cacheDir, CACHE_DESCRIPTOR_FILENAME), JSON.stringify({ owner: 'remit@1.0.0', format: 1 })),
       'cache',
     );
   });

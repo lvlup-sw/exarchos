@@ -77,9 +77,9 @@ describe('plan-depth-policy', () => {
     const src = fs.readFileSync(path.join(here, '../../../src/workflow/plan-depth-policy.ts'), 'utf-8');
     expect(src).not.toMatch(/from ['"]node:fs['"]/);
     expect(src).not.toMatch(/from ['"]fs['"]/);
-    expect(src).not.toMatch(/exarchos-config/);
+    expect(src).not.toMatch(/remit-config/);
     expect(src).not.toMatch(/loadConfig|resolveConfig/);
-    expect(src).not.toMatch(/\.exarchos\.yml/);
+    expect(src).not.toMatch(/\.remit\.yml/);
     expect(src).toMatch(/import type \{ ResolvedProjectConfig \}/);
   });
 

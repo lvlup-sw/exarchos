@@ -1,7 +1,7 @@
 /**
  * Compiles one workflow definition into the edges that the pure decide reads.
  *
- * Each kernel transition gives one explicit edge, in kernel order. The `exarchos` extension of the
+ * Each kernel transition gives one explicit edge, in kernel order. The `remit` extension of the
  * definition gives the guard id, the category, the flags, the effects, the route and the presence probe
  * of the edge. A route that the edge does not declare compiles to `all([])`, which is always legal. An
  * obligation of kind `none` has no presence probe.
@@ -24,8 +24,8 @@ import { KIND_OBLIGATIONS, type PhaseKind } from '../phase-kind.js';
 import type {
   Effect,
   EdgeCategory,
-  ExarchosDefinition,
-  ExarchosExtension,
+  RemitDefinition,
+  RemitExtension,
 } from '../definitions/extension.js';
 
 /** One explicit edge of a compiled definition. */
@@ -67,7 +67,7 @@ export interface DecideDefinition {
   readonly workflowType: string;
   readonly entryStepId?: string;
   readonly steps: readonly DecideStep[];
-  readonly groups: ExarchosExtension['groups'];
+  readonly groups: RemitExtension['groups'];
   readonly edges: readonly DecideEdge[];
   readonly cancel?: UniversalMove;
   readonly cleanup?: UniversalMove;
@@ -77,7 +77,7 @@ export interface DecideDefinition {
 const MERGE_VERIFIED_NODE = { kind: 'factEquals', field: 'cleanup.mergeVerified', value: true };
 
 /** The guard data of one edge of the extension. */
-type ExtensionEdge = ExarchosExtension['edges'][string];
+type ExtensionEdge = RemitExtension['edges'][string];
 
 /** True when the value is a phase kind, a key of the obligation table. */
 function isPhaseKind(value: unknown): value is PhaseKind {
@@ -140,9 +140,9 @@ function explicitEdge(
 }
 
 /** Returns the steps of a definition in kernel order, each with its phase kind and its group. */
-function stepsOf(definition: ExarchosDefinition): readonly DecideStep[] {
+function stepsOf(definition: RemitDefinition): readonly DecideStep[] {
   const groupOfStep = new Map<string, string>();
-  for (const group of definition.exarchos.groups) {
+  for (const group of definition.remit.groups) {
     for (const member of group.members) groupOfStep.set(member, group.groupId);
   }
   return definition.steps.map((step) => {
@@ -183,7 +183,7 @@ function reroutedEdge(incoming: DecideEdge, outgoing: DecideEdge): DecideEdge {
  */
 function checkSkips(
   steps: readonly DecideStep[],
-  groups: ExarchosExtension['groups'],
+  groups: RemitExtension['groups'],
   entryStepId: string | undefined,
   edges: readonly DecideEdge[],
   skipPhases: readonly string[],
@@ -204,7 +204,7 @@ function checkSkips(
  */
 function applySkips(
   steps: readonly DecideStep[],
-  groups: ExarchosExtension['groups'],
+  groups: RemitExtension['groups'],
   entryStepId: string | undefined,
   edges: readonly DecideEdge[],
   skipPhases: readonly string[],
@@ -239,21 +239,21 @@ function applySkips(
  */
 export function compileDecideDefinition(
   workflowType: string,
-  definition: ExarchosDefinition,
+  definition: RemitDefinition,
   skipPhases: readonly string[] = [],
 ): DecideDefinition {
   const edges = definition.transitions.map((transition) => {
     const { transitionId, fromStepId, toStepId } = transition;
-    const edge = definition.exarchos.edges[transitionId];
+    const edge = definition.remit.edges[transitionId];
     if (edge === undefined) {
       throw new Error(`the edge '${workflowType} ${transitionId}' has no entry in the extension`);
     }
     return explicitEdge(workflowType, transitionId, fromStepId, toStepId, edge);
   });
   const steps = stepsOf(definition);
-  const groups = definition.exarchos.groups;
-  const cancelEdge = definition.exarchos.universal.find((edge) => edge.edgeKind === 'cancel');
-  const cleanupEdge = definition.exarchos.universal.find((edge) => edge.edgeKind === 'cleanup');
+  const groups = definition.remit.groups;
+  const cancelEdge = definition.remit.universal.find((edge) => edge.edgeKind === 'cancel');
+  const cleanupEdge = definition.remit.universal.find((edge) => edge.edgeKind === 'cleanup');
   const cancel: UniversalMove | undefined =
     cancelEdge === undefined ? undefined : { edgeKind: 'cancel', to: cancelEdge.to };
   const cleanup: UniversalMove | undefined =

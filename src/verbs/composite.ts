@@ -1,9 +1,9 @@
 /**
- * Composite handler for the `exarchos_orchestrate` tool. It routes the `action` field to the matching handler.
+ * Composite handler for the `remit_orchestrate` tool. It routes the `action` field to the matching handler.
  */
 
 import { canonicalJson } from '../contract/request-context.js';
-import { TaskVerificationCoordinateSchema } from '../contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../contract/capsule/remit-capsule.js';
 import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import type { EventType } from '../events/schemas.js';
@@ -13,7 +13,7 @@ import { INTERNAL_STEPS, TOOL_REGISTRY, isInternalStep, type ToolAction } from '
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
 
-const orchestrateActions = TOOL_REGISTRY.find(t => t.name === 'exarchos_orchestrate')!.actions;
+const orchestrateActions = TOOL_REGISTRY.find(t => t.name === 'remit_orchestrate')!.actions;
 
 import { handleContractDrift } from './gates/contract-drift-handler.js';
 import { handleMockBoundary } from './gates/mock-boundary-handler.js';
@@ -221,9 +221,9 @@ function withSeverityOfEachGate(
 
 /**
  * The tool that owns `ACTION_HANDLERS`.
- * The executor uses it to refuse a leaf whose tool differs from this owner. It does not assume that every key belongs to `exarchos_orchestrate`.
+ * The executor uses it to refuse a leaf whose tool differs from this owner. It does not assume that every key belongs to `remit_orchestrate`.
  */
-const ACTION_HANDLERS_TOOL = 'exarchos_orchestrate';
+const ACTION_HANDLERS_TOOL = 'remit_orchestrate';
 
 /**
  * The routing table and the segment table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
@@ -321,7 +321,7 @@ export async function handleOrchestrate(
         },
       };
     }
-    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions, { tool: 'exarchos_orchestrate' }), startedAt);
+    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions, { tool: 'remit_orchestrate' }), startedAt);
   }
 
   if (action === 'doctor') {

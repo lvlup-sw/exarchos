@@ -1,7 +1,7 @@
 /**
- * Tests for the top-level `exarchos init` verb, a rename stub.
+ * Tests for the top-level `remit init` verb, a rename stub.
  *
- * The stub prints `renamed → use 'exarchos onboard'` and exits with HANDLER_ERROR (2), not with
+ * The stub prints `renamed → use 'remit onboard'` and exits with HANDLER_ERROR (2), not with
  * "command not found". It dispatches nothing and runs no onboarding side effect.
  *
  * The tests drive `buildCli` and `parseAsync` in-process, with `dispatch` and `cli-format` mocked.
@@ -39,7 +39,7 @@ function createTestContext(): DispatchContext {
   };
 }
 
-describe('exarchos init CLI (DR-5 rename stub)', () => {
+describe('remit init CLI (DR-5 rename stub)', () => {
   let ctx: DispatchContext;
   let originalExitCode: number | string | undefined;
 
@@ -58,7 +58,7 @@ describe('exarchos init CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init']);
+    await program.parseAsync(['node', 'remit', 'init']);
 
     expect(dispatch).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(CLI_EXIT_CODES.HANDLER_ERROR);
@@ -70,7 +70,7 @@ describe('exarchos init CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init']);
+    await program.parseAsync(['node', 'remit', 'init']);
 
     const written = stderrSpy.mock.calls.map(([s]) => String(s)).join('');
     expect(written).toMatch(/renamed/i);
@@ -84,7 +84,7 @@ describe('exarchos init CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init', '--runtime', 'copilot']);
+    await program.parseAsync(['node', 'remit', 'init', '--runtime', 'copilot']);
 
     expect(dispatch).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(CLI_EXIT_CODES.HANDLER_ERROR);
@@ -96,7 +96,7 @@ describe('exarchos init CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init', '--non-interactive']);
+    await program.parseAsync(['node', 'remit', 'init', '--non-interactive']);
 
     expect(dispatch).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(CLI_EXIT_CODES.HANDLER_ERROR);
@@ -108,7 +108,7 @@ describe('exarchos init CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'init', '--json']);
+    await program.parseAsync(['node', 'remit', 'init', '--json']);
 
     expect(dispatch).not.toHaveBeenCalled();
     expect(process.exitCode).toBe(CLI_EXIT_CODES.HANDLER_ERROR);

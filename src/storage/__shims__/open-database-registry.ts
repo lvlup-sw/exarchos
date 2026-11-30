@@ -17,7 +17,7 @@ export interface TrackedDatabase {
 }
 
 declare global {
-  var __exarchosOpenSqliteDatabases: Set<TrackedDatabase> | undefined;
+  var __remitOpenSqliteDatabases: Set<TrackedDatabase> | undefined;
 }
 
 /**
@@ -25,5 +25,5 @@ declare global {
  * and removes it only after its close succeeds.
  */
 export function trackedDatabases(): Set<TrackedDatabase> {
-  return (globalThis.__exarchosOpenSqliteDatabases ??= new Set<TrackedDatabase>());
+  return (globalThis.__remitOpenSqliteDatabases ??= new Set<TrackedDatabase>());
 }

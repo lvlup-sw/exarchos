@@ -11,7 +11,7 @@ import type { CheckResult } from '../schema.js';
 
 const INTEGRITY_TIMEOUT_MS = 2000;
 function corruptionFix(stateDir: string): string {
-  return `Run exarchos export to bundle events, then investigate ${stateDir}/events.db`;
+  return `Run remit export to bundle events, then investigate ${stateDir}/events.db`;
 }
 
 export async function storageSqliteHealth(

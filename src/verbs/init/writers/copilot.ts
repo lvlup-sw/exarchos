@@ -1,8 +1,8 @@
 /**
- * CopilotWriter — writes `.vscode/mcp.json` with exarchos MCP server entry.
+ * CopilotWriter — writes `.vscode/mcp.json` with remit MCP server entry.
  *
  * Read-modify-write: reads existing file (preserving other servers),
- * merges the exarchos entry, and writes atomically via tmp+rename.
+ * merges the remit entry, and writes atomically via tmp+rename.
  */
 
 import { McpJsonWriter, type McpJsonWriterDeps } from './mcp-json-writer.js';

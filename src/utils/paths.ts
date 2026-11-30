@@ -194,7 +194,7 @@ export function expandTilde(p: string, home: string = os.homedir()): string {
 /**
  * The environment keys that turn on plugin mode. A child process that must not select the plugin store gets none of them.
  */
-export const PLUGIN_MODE_ENV_KEYS: readonly string[] = ['CLAUDE_PLUGIN_ROOT', 'EXARCHOS_PLUGIN_ROOT', 'REMIT_PLUGIN_ROOT'];
+export const PLUGIN_MODE_ENV_KEYS: readonly string[] = ['CLAUDE_PLUGIN_ROOT', 'REMIT_PLUGIN_ROOT'];
 
 /**
  * True when the process runs as a Claude Code plugin, which a key of
@@ -203,7 +203,7 @@ export const PLUGIN_MODE_ENV_KEYS: readonly string[] = ['CLAUDE_PLUGIN_ROOT', 'E
 export function isClaudeCodePlugin(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): boolean {
-  return !!(env.CLAUDE_PLUGIN_ROOT || (env.REMIT_PLUGIN_ROOT ?? env.EXARCHOS_PLUGIN_ROOT));
+  return !!(env.CLAUDE_PLUGIN_ROOT || env.REMIT_PLUGIN_ROOT);
 }
 
 /**
@@ -234,37 +234,24 @@ export type StoreLocation = 'state' | 'teams' | 'tasks' | 'cache' | 'installIden
  */
 export const STORE_LOCATION_ENV_KEYS: Readonly<Record<StoreLocation, string>> = {
   state: 'WORKFLOW_STATE_DIR',
-  teams: 'EXARCHOS_TEAMS_DIR',
-  tasks: 'EXARCHOS_TASKS_DIR',
-  cache: 'EXARCHOS_CACHE_DIR',
-  installIdentity: 'EXARCHOS_INSTALL_STATE_DIR',
+  teams: 'REMIT_TEAMS_DIR',
+  tasks: 'REMIT_TASKS_DIR',
+  cache: 'REMIT_CACHE_DIR',
+  installIdentity: 'REMIT_INSTALL_STATE_DIR',
 };
 
-/** Alternative public roots for one installation. Both executables share the selected root. */
-export function installationRoots(env: Readonly<NodeJS.ProcessEnv>, home: string) {
-  const xdg = env.XDG_STATE_HOME;
-  return xdg
-    ? { legacy: path.join(expandTilde(xdg, home), 'exarchos'), remit: path.join(expandTilde(xdg, home), 'remit') }
-    : { legacy: path.join(home, '.exarchos'), remit: path.join(home, '.remit') };
-}
-
 export function installationRoot(env: Readonly<NodeJS.ProcessEnv>, home: string): string {
-  const { legacy, remit } = installationRoots(env, home);
-  if (fs.lstatSync(legacy, { throwIfNoEntry: false })) {
-    if (fs.lstatSync(remit, { throwIfNoEntry: false }) && fs.realpathSync(legacy) !== fs.realpathSync(remit)) {
-      throw new Error(`Conflicting installation roots: ${remit} and ${legacy}. Select the intended store explicitly.`);
-    }
-    return legacy;
-  }
-  return remit;
+  return env.XDG_STATE_HOME
+    ? path.join(expandTilde(env.XDG_STATE_HOME, home), 'remit')
+    : path.join(home, '.remit');
 }
 
 /**
  * Resolve a directory with this precedence:
  *   1. The explicit env var, with `~` expanded.
  *   2. Plugin mode: `~/.claude/<claudeSubdir>`.
- *   3. `XDG_STATE_HOME`: `$XDG_STATE_HOME/exarchos/<exarchosSubdir>`, with `~` expanded.
- *   4. Default: `~/.exarchos/<exarchosSubdir>`.
+ *   3. `XDG_STATE_HOME`: `$XDG_STATE_HOME/remit/<remitSubdir>`, with `~` expanded.
+ *   4. Default: `~/.remit/<remitSubdir>`.
  *
  * Without the expansion, `XDG_STATE_HOME=~/state` opens a store relative to the cwd.
  * This is the only implementation of the precedence.
@@ -272,14 +259,14 @@ export function installationRoot(env: Readonly<NodeJS.ProcessEnv>, home: string)
 function resolveDir(
   envKey: string,
   claudeSubdir: string,
-  exarchosSubdir: string,
+  remitSubdir: string,
   inputs: StorePathResolutionInputs = {},
 ): string {
   const env = inputs.env ?? process.env;
   const home = inputs.homedir ?? os.homedir();
   const pluginMode = inputs.pluginMode ?? isClaudeCodePlugin(env);
 
-  const envValue = env[envKey.replace(/^EXARCHOS_/, 'REMIT_')] ?? env[envKey];
+  const envValue = env[envKey];
   if (envValue) {
     return toPosix(expandTilde(envValue, home));
   }
@@ -288,12 +275,12 @@ function resolveDir(
     return toPosix(path.join(home, '.claude', claudeSubdir));
   }
 
-  return toPosix(path.join(installationRoot(env, home), exarchosSubdir));
+  return toPosix(path.join(installationRoot(env, home), remitSubdir));
 }
 
 /**
  * Resolve the workflow state directory.
- * Env: `WORKFLOW_STATE_DIR` | XDG state home | Default: `~/.exarchos/state`
+ * Env: `WORKFLOW_STATE_DIR` | XDG state home | Default: `~/.remit/state`
  */
 export function resolveStateDir(inputs?: StorePathResolutionInputs): string {
   return resolveDir(STORE_LOCATION_ENV_KEYS.state, 'workflow-state', 'state', { ...inputs, pluginMode: false });
@@ -307,7 +294,7 @@ export function resolveLegacyStateDir(inputs?: StorePathResolutionInputs): strin
  * Event-store SQLite filename. `index.ts` and `atomic-appender.ts` both import it,
  * so their store paths cannot drift.
  */
-export const STORE_DB_FILENAME = 'exarchos.db';
+export const STORE_DB_FILENAME = 'remit.db';
 
 /**
  * Run-bundle directory name, under the same state directory as {@link STORE_DB_FILENAME}.
@@ -363,7 +350,7 @@ export function computeStorePathDivergence(
 }
 
 /** Env var by which an operator accepts a divergent store deliberately. */
-export const ALLOW_STORE_DIVERGENCE_ENV = 'EXARCHOS_ALLOW_STORE_DIVERGENCE';
+export const ALLOW_STORE_DIVERGENCE_ENV = 'REMIT_ALLOW_STORE_DIVERGENCE';
 
 /** A divergence that is actually splitting live state, with the evidence for saying so. */
 export interface ActiveStoreDivergence extends StorePathDivergence {
@@ -392,7 +379,7 @@ export interface ActiveStoreDivergence extends StorePathDivergence {
  * Decide whether this process writes to a store that the other surface never reads.
  *
  * Divergence alone is not that condition. With `WORKFLOW_STATE_DIR` unset, the CLI
- * resolves `~/.exarchos/state` and the plugin resolves `~/.claude/workflow-state`.
+ * resolves `~/.remit/state` and the plugin resolves `~/.claude/workflow-state`.
  * Thus each standalone CLI call diverges, even for a user without the plugin. The
  * split is active only when the other store exists and the operator does not opt in.
  * An opt-in value of `0`, `false`, `no`, or `off` keeps the guard armed.
@@ -412,7 +399,7 @@ export function detectActiveStoreDivergence(
   const activePath = base.cliPath;
   const otherPath = base.pluginPath;
   const otherExists = base.diverges && exists(otherPath);
-  const raw = (env.REMIT_ALLOW_STORE_DIVERGENCE ?? env[ALLOW_STORE_DIVERGENCE_ENV] ?? '').trim().toLowerCase();
+  const raw = (env[ALLOW_STORE_DIVERGENCE_ENV] ?? '').trim().toLowerCase();
   const acknowledged = raw !== '' && raw !== '0' && raw !== 'false' && raw !== 'no' && raw !== 'off';
 
   return {
@@ -434,14 +421,14 @@ export function detectActiveStoreDivergence(
 export function describeStoreDivergence(d: ActiveStoreDivergence): string {
   return (
     `Event-store divergence: the canonical store is ${d.activePath}. A legacy store also exists at ${d.otherPath}. ` +
-    `Use exarchos doctor --migrate-store to move a legacy-only store. If both stores contain ` +
+    `Use remit doctor --migrate-store to move a legacy-only store. If both stores contain ` +
     `state, use WORKFLOW_STATE_DIR to select one explicitly, or set ${ALLOW_STORE_DIVERGENCE_ENV}=1 to accept the split.`
   );
 }
 
 /**
  * Resolve the teams directory.
- * Env: `EXARCHOS_TEAMS_DIR` | Claude: `~/.claude/teams` | Default: `~/.exarchos/teams`
+ * Env: `REMIT_TEAMS_DIR` | Claude: `~/.claude/teams` | Default: `~/.remit/teams`
  */
 export function resolveTeamsDir(): string {
   return resolveDir(STORE_LOCATION_ENV_KEYS.teams, 'teams', 'teams');
@@ -449,7 +436,7 @@ export function resolveTeamsDir(): string {
 
 /**
  * Resolve the tasks directory.
- * Env: `EXARCHOS_TASKS_DIR` | Claude: `~/.claude/tasks` | Default: `~/.exarchos/tasks`
+ * Env: `REMIT_TASKS_DIR` | Claude: `~/.claude/tasks` | Default: `~/.remit/tasks`
  */
 export function resolveTasksDir(): string {
   return resolveDir(STORE_LOCATION_ENV_KEYS.tasks, 'tasks', 'tasks');
@@ -458,7 +445,7 @@ export function resolveTasksDir(): string {
 /**
  * Resolve the runtime cache directory. The install-identity gate tracks its
  * freshness and blocks a cache that an earlier install left after a binary upgrade.
- * Env: `EXARCHOS_CACHE_DIR` | Claude: `~/.claude/cache` | Default: `~/.exarchos/cache`
+ * Env: `REMIT_CACHE_DIR` | Claude: `~/.claude/cache` | Default: `~/.remit/cache`
  */
 export function resolveCacheDir(inputs?: StorePathResolutionInputs): string {
   return resolveDir(STORE_LOCATION_ENV_KEYS.cache, 'cache', 'cache', inputs);
@@ -478,7 +465,7 @@ export function resolveInstallIdentityDir(
   const env = inputs?.env ?? process.env;
   const home = inputs?.homedir ?? os.homedir();
 
-  const explicit = env.REMIT_INSTALL_STATE_DIR ?? env[STORE_LOCATION_ENV_KEYS.installIdentity];
+  const explicit = env[STORE_LOCATION_ENV_KEYS.installIdentity];
   if (explicit) return toPosix(expandTilde(explicit, home));
 
   return toPosix(path.join(installationRoot(env, home), 'install'));

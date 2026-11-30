@@ -29,8 +29,8 @@ let cliCtx: DispatchContext;
 let mcpCtx: DispatchContext;
 
 beforeEach(async () => {
-  cliDir = await fs.mkdtemp(path.join(os.tmpdir(), 'exarchos-feedback-parity-cli-'));
-  mcpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'exarchos-feedback-parity-mcp-'));
+  cliDir = await fs.mkdtemp(path.join(os.tmpdir(), 'remit-feedback-parity-cli-'));
+  mcpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'remit-feedback-parity-mcp-'));
   cliCtx = makeCtx(cliDir);
   mcpCtx = makeCtx(mcpDir);
 });
@@ -41,15 +41,15 @@ afterEach(async () => {
 });
 
 /**
- * The `feedback` action runs in the shared dispatch core. The CLI form `exarchos wf feedback`
- * and the MCP form of `exarchos_workflow` must return equal results, so the two cannot drift.
+ * The `feedback` action runs in the shared dispatch core. The CLI form `remit wf feedback`
+ * and the MCP form of `remit_workflow` must return equal results, so the two cannot drift.
  */
-describe('exarchos_workflow.feedback CLI/MCP parity (INV-2, #1319)', () => {
+describe('remit_workflow.feedback CLI/MCP parity (INV-2, #1319)', () => {
   /** Each carrier must also write one event to its own feedback stream. */
   it('FeedbackParity_Message_CliAndMcp_ReturnEqualPayload', async () => {
     const message = 'rehydrate envelope omitted taskProgress when projection lagged';
 
-    const mcpResult = await harnessCallMcp(mcpCtx, 'exarchos_workflow', {
+    const mcpResult = await harnessCallMcp(mcpCtx, 'remit_workflow', {
       action: 'feedback',
       message,
     });
@@ -74,7 +74,7 @@ describe('exarchos_workflow.feedback CLI/MCP parity (INV-2, #1319)', () => {
     const message = 'check_static_analysis ran in the wrong worktree';
     const sessionContext = { action: 'check_static_analysis', errorCode: 'GATE_FAILED' };
 
-    const mcpResult = await harnessCallMcp(mcpCtx, 'exarchos_workflow', {
+    const mcpResult = await harnessCallMcp(mcpCtx, 'remit_workflow', {
       action: 'feedback',
       message,
       sessionContext,

@@ -81,13 +81,13 @@ describe('task 015 — ideate canary migration', () => {
     expect(existsSync(genericOut)).toBe(true);
     const rendered = readFileSync(genericOut, 'utf8');
 
-    expect(rendered).not.toContain('mcp__plugin_exarchos_exarchos__');
+    expect(rendered).not.toContain('mcp__plugin_remit_remit__');
 
-    expect(rendered).not.toContain('/exarchos:');
+    expect(rendered).not.toContain('/remit:');
 
     expect(rendered).not.toContain('Skill({');
 
-    expect(rendered).not.toContain('mcp__exarchos__');
+    expect(rendered).not.toContain('mcp__remit__');
     expect(rendered).toContain('[Invoke the remit:plan skill with args: $SPEC_PATH $DESIGN_DEPTH]');
   });
 

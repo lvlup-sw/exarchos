@@ -118,7 +118,7 @@ describe('projection snapshot store — appendSnapshot backend delegation (A3.2)
   let stateDir: string;
 
   beforeEach(() => {
-    stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-a32-'));
+    stateDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-a32-'));
   });
 
   afterEach(() => {

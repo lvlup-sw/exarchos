@@ -29,7 +29,7 @@ const ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Object.freeze({
   'stack.restacked': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'exarchos_orchestrate',
+    provider: 'remit_orchestrate',
     consumedBy: ['synthesis-readiness'],
   },
   'merge.rollback': {

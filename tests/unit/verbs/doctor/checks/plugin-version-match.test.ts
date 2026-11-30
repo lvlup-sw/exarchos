@@ -41,9 +41,9 @@ describe('pluginVersionMatch', () => {
     expect(result.status).toBe('Warning');
     expect(result.category).toBe('plugin');
     expect(result.message).toBe(
-      'Installed plugin v2.6.1 does not match running v2.7.1. Reinstall exarchos plugin to match running version',
+      'Installed plugin v2.6.1 does not match running v2.7.1. Reinstall remit plugin to match running version',
     );
-    expect(result.fix).toBe('Reinstall exarchos plugin to match running version');
+    expect(result.fix).toBe('Reinstall remit plugin to match running version');
   });
 
   it('PluginVersionMatch_InstalledPluginNotFound_ReturnsSkipped', async () => {

@@ -2,7 +2,7 @@
  * Tests for the verification-toolchain doctor check.
  *
  * - Pass: `test` and `typecheck` resolve. The message also reports `lint`.
- * - Warning: at least one of these two fields is unresolved. `fix` names `exarchos doctor --fix` and a declaration in `.exarchos.yml` or `toolchains:`.
+ * - Warning: at least one of these two fields is unresolved. `fix` names `remit doctor --fix` and a declaration in `.remit.yml` or `toolchains:`.
  * - Skipped: detection finds no toolchain. `reason` names what detection looked for.
  *
  * The result carries the source of each of the six policy cells.
@@ -77,8 +77,8 @@ describe('verificationToolchain', () => {
 
     expect(result.status).toBe('Warning');
     expect(result.fix).toBeDefined();
-    expect(result.fix).toContain('exarchos doctor --fix');
-    expect(result.fix).toContain('.exarchos.yml');
+    expect(result.fix).toContain('remit doctor --fix');
+    expect(result.fix).toContain('.remit.yml');
     expect(result.fix).toContain('toolchains:');
     expect(result.message).toContain('typecheck');
     expect(result.message).not.toContain('mutation');
@@ -105,7 +105,7 @@ describe('verificationToolchain', () => {
     expect(result.status).toBe('Skipped');
     expect(result.reason).toBeDefined();
     expect(result.reason!.length).toBeGreaterThan(0);
-    expect(result.reason).toMatch(/marker|\.exarchos\.yml|toolchain/i);
+    expect(result.reason).toMatch(/marker|\.remit\.yml|toolchain/i);
     expect(result.fix).toBeUndefined();
   });
 

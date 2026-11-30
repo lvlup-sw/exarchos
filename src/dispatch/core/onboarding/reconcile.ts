@@ -16,7 +16,7 @@ import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { resolveVerificationRuntime } from '../../../config/test-runtime-resolver.js';
-import { loadExarchosConfig } from '../../../config/load-exarchos-config.js';
+import { loadRemitConfig } from '../../../config/load-remit-config.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../verbs/onboard/block-drift.js';
 import { RETIRED_HOOKS_CHECK_NAME } from '../../../verbs/onboard/hooks.js';
 import { RETIRED_MCP_CHECK_NAME } from '../../../verbs/onboard/legacy-wiring.js';
@@ -26,9 +26,9 @@ import {
 } from '../../../runtime/agent-environment-detector.js';
 import type { CheckResult } from '../../../verbs/doctor/schema.js';
 import {
-  seedExarchosConfig,
+  seedRemitConfig,
   type SeedResult,
-} from '../../../verbs/init/seed-exarchos-config.js';
+} from '../../../verbs/init/seed-remit-config.js';
 import type { WriterDeps } from '../../../verbs/init/probes.js';
 import type {
   RuntimeConfigWriter,
@@ -97,7 +97,7 @@ function deriveCommands(
 }
 
 /**
- * Reads the `lint` command that `.exarchos.yml` declares at top level. A command that the
+ * Reads the `lint` command that `.remit.yml` declares at top level. A command that the
  * resolver derived from detection does not count as declared.
  *
  * A missing config gives `{}`. A loader error also gives `{}`, so a broken config cannot stop the
@@ -106,7 +106,7 @@ function deriveCommands(
 function declaredVerificationCommands(repoRoot: string): ResolvedCommands {
   let config;
   try {
-    config = loadExarchosConfig(repoRoot)?.config;
+    config = loadRemitConfig(repoRoot)?.config;
   } catch {
     return {};
   }
@@ -208,7 +208,7 @@ function classifyByCategory(category: CheckResult['category']): StepClassificati
 /**
  * Checks whose findings no reconcile step can repair. Their `fix` text is guidance for a person,
  * not an action that `apply` owns. Without this set, the category default makes each one a `config`
- * step. `apply` then writes a `.exarchos.yml` that the finding did not ask for and reports success.
+ * step. `apply` then writes a `.remit.yml` that the finding did not ask for and reports success.
  */
 export const NON_REMEDIABLE_CHECKS: ReadonlySet<string> = new Set([
   'run-bundle-integrity',
@@ -267,7 +267,7 @@ function toPlanStep(check: CheckResult): PlanStep {
 }
 
 /**
- * The commands that `diff` seeds when the resolver resolves them and `.exarchos.yml` does not
+ * The commands that `diff` seeds when the resolver resolves them and `.remit.yml` does not
  * declare them. `test`, `typecheck` and `install` are not here, because the doctor-check config
  * step and the fresh-create seeder already seed them.
  */
@@ -287,7 +287,7 @@ function verificationCommandKey(field: SeedableVerificationField): string {
 
 /**
  * Returns true for a verification-command seed step. `diff` emits one only for an undeclared
- * field, so an existing `.exarchos.yml` does not contain that command. {@link applyConfigStep}
+ * field, so an existing `.remit.yml` does not contain that command. {@link applyConfigStep}
  * uses this to report such a step as residual.
  */
 function isVerificationCommandStep(step: PlanStep): boolean {
@@ -295,13 +295,13 @@ function isVerificationCommandStep(step: PlanStep): boolean {
 }
 
 /**
- * Builds one `config` step for each seedable command that the resolver resolved and `.exarchos.yml`
+ * Builds one `config` step for each seedable command that the resolver resolved and `.remit.yml`
  * does not declare. An unresolved field is absent from `desired.commands`, so it never becomes a
  * step. After `apply` seeds a field, the next detect reads it as declared, and the next `diff`
  * omits the step.
  *
  * The steps seed commands only, never a `verification:` policy block. A seeded policy default
- * freezes the builtin table into consumer config (lvlup-sw/exarchos#1483).
+ * freezes the builtin table into consumer config (lvlup-sw/remit#1483).
  */
 function verificationCommandSteps(
   desired: DesiredState,
@@ -315,7 +315,7 @@ function verificationCommandSteps(
         kind: 'config',
         surface: 'any',
         key: verificationCommandKey(field),
-        description: `Seed the resolved ${field} command into .exarchos.yml: ${resolved}`,
+        description: `Seed the resolved ${field} command into .remit.yml: ${resolved}`,
       });
     }
   }
@@ -350,7 +350,7 @@ function orderBlockWriteBeforeHookRemoval(steps: readonly PlanStep[]): PlanStep[
  * each verification command that is resolved but not declared. `declared` defaults to `{}`, which
  * treats every command as undeclared.
  *
- * `diff` is pure. The caller runs the probes and reads `.exarchos.yml`. The check steps come first
+ * `diff` is pure. The caller runs the probes and reads `.remit.yml`. The check steps come first
  * in input order, then the seed steps, and then the block write moves before the hook removal.
  */
 export function diff(
@@ -370,7 +370,7 @@ export function diff(
  * pair and the crash recovery.
  */
 export interface ApplyCtx {
-  /** Repo root the config step seeds (`.exarchos.yml` lives here). */
+  /** Repo root the config step seeds (`.remit.yml` lives here). */
   readonly repoRoot: string;
   /**
    * The capability surface of the run. An `install` step runs only when this is `cli`. On another
@@ -379,7 +379,7 @@ export interface ApplyCtx {
   readonly surface: Surface | 'cli';
   /**
    * Overwrite hand-edited config. The default `false` keeps the never-overwrite rule of
-   * `seedExarchosConfig`. `true` overwrites and records an advisory.
+   * `seedRemitConfig`. `true` overwrites and records an advisory.
    */
   readonly force?: boolean;
   /** Injected writer deps for GENERATE (real-fs in prod, temp-dir in tests). */
@@ -389,7 +389,7 @@ export interface ApplyCtx {
    * production writer list.
    */
   readonly writers?: ReadonlyArray<RuntimeConfigWriter>;
-  /** The config seeder. The default calls {@link seedExarchosConfig}, and tests replace it. */
+  /** The config seeder. The default calls {@link seedRemitConfig}, and tests replace it. */
   readonly seed?: (repoRoot: string, force: boolean) => SeedResult;
   /** The CLI-only install hook. The default does nothing. */
   readonly installStep?: (step: PlanStep, ctx: ApplyCtx) => Promise<void>;
@@ -397,9 +397,9 @@ export interface ApplyCtx {
   readonly installHook?: (step: PlanStep, ctx: ApplyCtx) => Promise<void>;
 }
 
-/** Force applies to the selected project file, including an existing pre-rename config. */
+/** Force applies to the selected project configuration file. */
 function defaultSeed(repoRoot: string, force: boolean): SeedResult {
-  return seedExarchosConfig(repoRoot, { force });
+  return seedRemitConfig(repoRoot, { force });
 }
 
 /** A mutable accumulator threaded through the per-step routers. */
@@ -409,7 +409,7 @@ interface ResultAcc {
   readonly residual: PlanStep[];
   readonly advisories: Advisory[];
   /**
-   * True when an earlier `config` step in this run wrote `.exarchos.yml`. The seeder writes the
+   * True when an earlier `config` step in this run wrote `.remit.yml`. The seeder writes the
    * whole config at once, so a later config step finds the file present. That result is
    * convergence, not a preserved hand edit.
    */
@@ -536,8 +536,8 @@ async function applyInstallStep(
   if (ctx.surface !== 'cli') {
     acc.advisories.push({
       surface: 'cli-only',
-      message: `${step.description} requires the CLI surface; run it from the Exarchos CLI.`,
-      commands: ['exarchos onboard'],
+      message: `${step.description} requires the CLI surface; run it from the Remit CLI.`,
+      commands: ['remit onboard'],
     });
     return;
   }
@@ -553,7 +553,7 @@ async function applyInstallStep(
       message:
         `${step.description} failed: ${reason}. ` +
         `The reconcile is forward-only — already-applied steps were kept; re-run to resume from the residual.`,
-      commands: ['exarchos onboard'],
+      commands: ['remit onboard'],
     });
     return;
   }
@@ -741,7 +741,7 @@ function hasDanglingRequest(tail: readonly EmittedEvent[], key: string): boolean
 /**
  * Wraps {@link apply} in the `onboard.requested` and `onboard.executed` events.
  *
- * 1. It detects and diffs to get the plan. `declared` holds the commands that `.exarchos.yml`
+ * 1. It detects and diffs to get the plan. `declared` holds the commands that `.remit.yml`
  *    pins, so a re-run after a seed gives an empty plan.
  * 2. On a dry run, it returns the plan, emits nothing, and runs no side effect.
  * 3. It reads the stream tail fresh. If the key has an `onboard.executed` event, it returns.

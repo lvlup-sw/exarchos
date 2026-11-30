@@ -6,9 +6,9 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
 import { ExecutionSettledData, OrchestrateIntentExecutedData, type WorkflowEvent } from '../../src/events/schemas.js';
 import { ArtifactIdSchema } from '../../src/workflow/admission/types.js';
@@ -53,7 +53,7 @@ async function setup(chain = false, graph?: Readonly<Record<string, readonly str
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (read.kind !== 'typed') throw new Error('Invalid fixture plan');
   const capsule = bundle.capsule;
-  capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
       taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
@@ -107,7 +107,7 @@ async function setup(chain = false, graph?: Readonly<Record<string, readonly str
     const run = { bundleVersion: '1.0' as const, kind: 'execute-intent-run' as const, operationId: ids.segment, streamId,
       intent: 'task-completion', requestDigest, outcome: 'committed' as const, tailSequence: completion.sequence, interaction,
       ...(options.legacy ? {} : { input: { intent: 'task-completion', streamId, args } }),
-      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'exarchos_orchestrate', onFail: 'stop' as const,
+      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'remit_orchestrate', onFail: 'stop' as const,
         observationStreamId: streamId, args: { taskId }, events: leaf.events, startedAt: TIME, endedAt: TIME,
         disposition: { kind: 'invoked' as const, handler: { success: true } }, verdict: { status: leaf.status } })),
     };

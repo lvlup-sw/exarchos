@@ -4,7 +4,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -47,7 +47,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: `Task
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term `settlementContract.taskVerification[taskId].riskTier`. Prepare froze it from the plan. Resolve the model tier from it through `agents.tier-models` (defaults `low → haiku`, `medium → sonnet`, `high → opus`). An operator can override the map in `.exarchos.yml`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit `model`, so the dispatch takes the session default.
+The tier for a task is the capsule term `settlementContract.taskVerification[taskId].riskTier`. Prepare froze it from the plan. Resolve the model tier from it through `agents.tier-models` (defaults `low → haiku`, `medium → sonnet`, `high → opus`). An operator can override the map in `.remit.yml`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit `model`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -81,7 +81,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 ```
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.exarchos/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, `adrRefs: ["ADR-4"]` binds `.remit/knowledge/ADR-4.md`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: `--feature-id`, `--repo-root` and `--intent '<json>'`.
 
@@ -194,7 +194,7 @@ Dispatch all independent tasks in a **single message**, so the dispatches run in
 
 ```typescript
 Task({
-  subagent_type: "exarchos-implementer",
+  subagent_type: "remit-implementer",
   run_in_background: true,
   description: "Implement task-001: [title]",
   prompt: "Task context from the capsule: requirements, file paths, acceptance criteria, verification terms"
@@ -410,7 +410,7 @@ Dispatch a fresh fixer with the failure context and the original task context:
 
 ```typescript
 Task({
-  subagent_type: "exarchos-fixer",
+  subagent_type: "remit-fixer",
   run_in_background: true,
   description: "Fix failed task-001",
   prompt: "Your implementation failed. [failure context from the settlement finding and the test output]. Apply adversarial verification: do NOT trust your previous self-assessment, re-read actual test output, identify root cause not symptoms. [Original task context, with the capsule terms]."

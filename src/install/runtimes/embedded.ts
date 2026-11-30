@@ -16,7 +16,7 @@ const RAW_RUNTIMES = [
         "sessionEndEvent": null
       },
       "hasSkillChaining": false,
-      "mcpPrefix": "mcp__exarchos__"
+      "mcpPrefix": "mcp__remit__"
     },
     "preferredFacade": "cli",
     "skillsInstallPath": "~/.agents/skills",
@@ -25,9 +25,9 @@ const RAW_RUNTIMES = [
       "envVars": []
     },
     "placeholders": {
-      "MCP_PREFIX": "mcp__exarchos__",
+      "MCP_PREFIX": "mcp__remit__",
       "COMMAND_PREFIX": "",
-      "EXARCHOS_CLI": "remit",
+      "REMIT_CLI": "remit",
       "TASK_TOOL": "the agent's native subagent tool, or sequential execution when unavailable",
       "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Use a native subagent for this task when available. Execute each task sequentially in the current session when no subagent tool is available.",
@@ -48,7 +48,7 @@ const RAW_RUNTIMES = [
         "subagentStopEvent": "SubagentStop"
       },
       "hasSkillChaining": true,
-      "mcpPrefix": "mcp__plugin_exarchos_exarchos__"
+      "mcpPrefix": "mcp__plugin_remit_remit__"
     },
     "preferredFacade": "mcp",
     "skillsInstallPath": "~/.claude/skills",
@@ -62,12 +62,12 @@ const RAW_RUNTIMES = [
       ]
     },
     "placeholders": {
-      "MCP_PREFIX": "mcp__plugin_exarchos_exarchos__",
+      "MCP_PREFIX": "mcp__plugin_remit_remit__",
       "COMMAND_PREFIX": "/remit:",
-      "EXARCHOS_CLI": "remit",
+      "REMIT_CLI": "remit",
       "TASK_TOOL": "Task",
       "CHAIN": "Skill({ skill: \"remit:{{next}}\", args: \"{{args}}\" })",
-      "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"exarchos-{{agent}}\",\n  run_in_background: true,\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",
+      "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"remit-{{agent}}\",\n  run_in_background: true,\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",
       "SUBAGENT_COMPLETION_HOOK": "TeammateIdle hook",
       "SUBAGENT_RESULT_API": "TaskOutput({ task_id, block: true })"
     },
@@ -78,8 +78,8 @@ const RAW_RUNTIMES = [
       "subagent:spawn": "native",
       "subagent:completion-signal": "native",
       "subagent:start-signal": "native",
-      "mcp:exarchos": "native",
-      "mcp:exarchos:readonly": "native",
+      "mcp:remit": "native",
+      "mcp:remit:readonly": "native",
       "isolation:worktree": "native",
       "team:agent-teams": "native",
       "session:resume": "native"
@@ -97,7 +97,7 @@ const RAW_RUNTIMES = [
         "sessionEndEvent": "Stop"
       },
       "hasSkillChaining": false,
-      "mcpPrefix": "mcp__exarchos__"
+      "mcpPrefix": "mcp__remit__"
     },
     "preferredFacade": "mcp",
     "skillsInstallPath": "$HOME/.agents/skills",
@@ -108,9 +108,9 @@ const RAW_RUNTIMES = [
       "envVars": []
     },
     "placeholders": {
-      "MCP_PREFIX": "mcp__exarchos__",
+      "MCP_PREFIX": "mcp__remit__",
       "COMMAND_PREFIX": "",
-      "EXARCHOS_CLI": "remit",
+      "REMIT_CLI": "remit",
       "TASK_TOOL": "spawn_agent",
       "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "spawn_agent({\n  agent_type: \"default\",\n  message: \"{{description}}\\n\\n{{prompt}}\"\n})\n",
@@ -122,8 +122,8 @@ const RAW_RUNTIMES = [
       "fs:write": "native",
       "shell:exec": "native",
       "subagent:spawn": "native",
-      "mcp:exarchos": "native",
-      "mcp:exarchos:readonly": "native",
+      "mcp:remit": "native",
+      "mcp:remit:readonly": "native",
       "isolation:worktree": "advisory",
       "session:resume": "advisory"
     }
@@ -140,7 +140,7 @@ const RAW_RUNTIMES = [
         "sessionEndEvent": "session.idle"
       },
       "hasSkillChaining": false,
-      "mcpPrefix": "mcp__exarchos__",
+      "mcpPrefix": "mcp__remit__",
       "canonicalCommandAliases": true
     },
     "preferredFacade": "cli",
@@ -153,9 +153,9 @@ const RAW_RUNTIMES = [
       "envVars": []
     },
     "placeholders": {
-      "MCP_PREFIX": "mcp__exarchos__",
+      "MCP_PREFIX": "mcp__remit__",
       "COMMAND_PREFIX": "/",
-      "EXARCHOS_CLI": "remit",
+      "REMIT_CLI": "remit",
       "TASK_TOOL": "Task",
       "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"{{agent}}\",\n  prompt: \"{{prompt}}\"\n})\n",
@@ -167,8 +167,8 @@ const RAW_RUNTIMES = [
       "fs:write": "native",
       "shell:exec": "native",
       "subagent:spawn": "native",
-      "mcp:exarchos": "native",
-      "mcp:exarchos:readonly": "native",
+      "mcp:remit": "native",
+      "mcp:remit:readonly": "native",
       "isolation:worktree": "advisory",
       "session:resume": "advisory"
     }
@@ -185,7 +185,7 @@ const RAW_RUNTIMES = [
         "sessionEndEvent": "sessionEnd"
       },
       "hasSkillChaining": false,
-      "mcpPrefix": "mcp__exarchos__"
+      "mcpPrefix": "mcp__remit__"
     },
     "preferredFacade": "cli",
     "skillsInstallPath": "~/.copilot/skills",
@@ -196,9 +196,9 @@ const RAW_RUNTIMES = [
       "envVars": []
     },
     "placeholders": {
-      "MCP_PREFIX": "mcp__exarchos__",
+      "MCP_PREFIX": "mcp__remit__",
       "COMMAND_PREFIX": "/",
-      "EXARCHOS_CLI": "remit",
+      "REMIT_CLI": "remit",
       "TASK_TOOL": "task",
       "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "task --agent {{agent}} '{{description}}: {{prompt}}'",
@@ -210,8 +210,8 @@ const RAW_RUNTIMES = [
       "fs:write": "native",
       "shell:exec": "native",
       "subagent:spawn": "native",
-      "mcp:exarchos": "native",
-      "mcp:exarchos:readonly": "native",
+      "mcp:remit": "native",
+      "mcp:remit:readonly": "native",
       "isolation:worktree": "advisory",
       "session:resume": "advisory"
     }
@@ -228,7 +228,7 @@ const RAW_RUNTIMES = [
         "sessionEndEvent": "sessionEnd"
       },
       "hasSkillChaining": false,
-      "mcpPrefix": "mcp__exarchos__"
+      "mcpPrefix": "mcp__remit__"
     },
     "preferredFacade": "mcp",
     "skillsInstallPath": "~/.cursor/skills",
@@ -240,9 +240,9 @@ const RAW_RUNTIMES = [
       "envVars": []
     },
     "placeholders": {
-      "MCP_PREFIX": "mcp__exarchos__",
+      "MCP_PREFIX": "mcp__remit__",
       "COMMAND_PREFIX": "",
-      "EXARCHOS_CLI": "remit",
+      "REMIT_CLI": "remit",
       "TASK_TOOL": "Task",
       "CHAIN": "[Invoke the remit:{{next}} skill with args: {{args}}]",
       "SPAWN_AGENT_CALL": "Task({\n  subagent_type: \"{{agent}}\",\n  description: \"{{description}}\",\n  prompt: \"{{prompt}}\"\n})\n",
@@ -254,8 +254,8 @@ const RAW_RUNTIMES = [
       "fs:write": "native",
       "shell:exec": "native",
       "subagent:spawn": "native",
-      "mcp:exarchos": "native",
-      "mcp:exarchos:readonly": "native",
+      "mcp:remit": "native",
+      "mcp:remit:readonly": "native",
       "isolation:worktree": "advisory",
       "session:resume": "advisory"
     }

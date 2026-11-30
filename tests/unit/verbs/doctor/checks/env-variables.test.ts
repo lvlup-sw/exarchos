@@ -1,7 +1,7 @@
 // @oracle-sources: ../../../../../src/verbs/doctor/checks/env-variables.ts, shipped-src-corpus
 //
 // The drift guard compares two authorities. The shipped `src/` tree supplies every
-// `EXARCHOS_*` name. The hand-maintained `KNOWN` set in the check supplies the claim.
+// `REMIT_*` name. The hand-maintained `KNOWN` set in the check supplies the claim.
 // The test stops the two from drifting apart.
 
 import { describe, it, expect } from 'vitest';
@@ -22,7 +22,7 @@ const CHECK_SOURCE = path.resolve(
 
 const KNOWN_NAMES: readonly string[] = [
   ...new Set(
-    (fs.readFileSync(CHECK_SOURCE, 'utf8').match(/'(EXARCHOS_[A-Z0-9_]+)'/g) ?? []).map((s) =>
+    (fs.readFileSync(CHECK_SOURCE, 'utf8').match(/'(REMIT_[A-Z0-9_]+)'/g) ?? []).map((s) =>
       s.replaceAll("'", ''),
     ),
   ),
@@ -35,7 +35,7 @@ const SRC_ROOT = path.join(REPO_ROOT, 'src');
  * The two directions scan different trees.
  *
  * Forward reads `src/` only, because only that tree ships.
- * A wider scan finds the negative fixture `EXARCHOS_FOO` and demands that the list recognize it.
+ * A wider scan finds the negative fixture `REMIT_FOO` and demands that the list recognize it.
  *
  * Reverse reads `src`, `tests` and `tools`. A name that only a test uses is not dead.
  * The reverse check fails only for a name that no scanned file mentions.
@@ -43,11 +43,11 @@ const SRC_ROOT = path.join(REPO_ROOT, 'src');
 const REVERSE_SCAN_ROOTS = ['src', 'tests', 'tools'].map((d) => path.join(REPO_ROOT, d));
 
 /**
- * Collects every `EXARCHOS_*` name in the `.ts` files under `dir`, except the `exclude` file.
+ * Collects every `REMIT_*` name in the `.ts` files under `dir`, except the `exclude` file.
  * The default exclusion is the check module. It declares its names as string literals,
  * so a scan of it makes the reverse direction pass for every name.
  */
-function scanExarchosNames(
+function scanRemitNames(
   dir: string,
   found: Set<string> = new Set(),
   exclude: string = CHECK_SOURCE,
@@ -55,9 +55,9 @@ function scanExarchosNames(
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      scanExarchosNames(abs, found, exclude);
+      scanRemitNames(abs, found, exclude);
     } else if (entry.isFile() && entry.name.endsWith('.ts') && path.resolve(abs) !== exclude) {
-      for (const m of fs.readFileSync(abs, 'utf8').matchAll(/EXARCHOS_[A-Z0-9_]+/g)) {
+      for (const m of fs.readFileSync(abs, 'utf8').matchAll(/REMIT_[A-Z0-9_]+/g)) {
         found.add(m[0]);
       }
     }
@@ -68,11 +68,11 @@ function scanExarchosNames(
 const signal = new AbortController().signal;
 
 describe('env-variables', () => {
-  it('EnvVariables_AllExarchosEnvValid_ReturnsPass', async () => {
+  it('EnvVariables_AllRemitEnvValid_ReturnsPass', async () => {
     const probes = makeStubProbes({
       env: {
-        EXARCHOS_LOG_LEVEL: 'debug',
-        EXARCHOS_PLUGIN_ROOT: '/opt/exarchos',
+        REMIT_LOG_LEVEL: 'debug',
+        REMIT_PLUGIN_ROOT: '/opt/remit',
         PATH: '/usr/bin',
       },
     });
@@ -89,10 +89,10 @@ describe('env-variables', () => {
    * `KNOWN` is hand-maintained, so this test proves it against the tree.
    * The check for more than 20 names stops an empty scan from passing.
    * The test sets every name at once, so that one Warning names every unrecognized name.
-   * The renderer substitutes the EXARCHOS_CLI token from the runtime map.
+   * The renderer substitutes the REMIT_CLI token from the runtime map.
    */
   it('EnvVariables_EveryNameTheSourceMentions_IsRecognized', async () => {
-    const names = [...scanExarchosNames(SRC_ROOT)].filter((name) => name !== 'EXARCHOS_CLI').sort();
+    const names = [...scanRemitNames(SRC_ROOT)].filter((name) => name !== 'REMIT_CLI').sort();
 
     expect(names.length).toBeGreaterThan(20);
 
@@ -112,7 +112,7 @@ describe('env-variables', () => {
    */
   it('EnvVariables_EveryRecognizedName_IsStillMentionedBySource', async () => {
     const names = new Set<string>();
-    for (const root of REVERSE_SCAN_ROOTS) scanExarchosNames(root, names);
+    for (const root of REVERSE_SCAN_ROOTS) scanRemitNames(root, names);
     expect(names.size).toBeGreaterThan(20);
 
     const stale: string[] = [];
@@ -128,20 +128,20 @@ describe('env-variables', () => {
     ).toEqual([]);
   });
 
-  it('EnvVariables_UnknownExarchosEnvVar_ReturnsWarning', async () => {
+  it('EnvVariables_UnknownRemitEnvVar_ReturnsWarning', async () => {
     const probes = makeStubProbes({
       env: {
-        EXARCHOS_LOG_LEVEL: 'info',
-        EXARCHOS_FOO: 'bar',
+        REMIT_LOG_LEVEL: 'info',
+        REMIT_FOO: 'bar',
       },
     });
 
     const result = await envVariables(probes, signal);
 
     expect(result.status).toBe('Warning');
-    expect(result.message).toContain('EXARCHOS_FOO');
+    expect(result.message).toContain('REMIT_FOO');
     expect(result.fix).toBe(
-      'Remove unknown variable or check documentation for supported EXARCHOS_* vars',
+      'Remove unknown variable or check documentation for supported REMIT_* vars',
     );
   });
 });

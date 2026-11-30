@@ -7,25 +7,25 @@ import type { RuntimeMap } from '../runtimes/types.js';
 export const STANDARD_TREE_NAME = 'standard';
 
 /**
- * Logical MCP prefix for the standard render: `{{MCP_PREFIX}}exarchos_workflow`
- * becomes `exarchos:exarchos_workflow`. This is the harness-neutral `Server:tool` form.
+ * Logical MCP prefix for the standard render: `{{MCP_PREFIX}}remit_workflow`
+ * becomes `remit:remit_workflow`. This is the harness-neutral `Server:tool` form.
  * It resolves on each Tier-1 harness, because each harness keeps the raw tool name as
  * the suffix of its MCP tool name.
  */
-const STANDARD_MCP_PREFIX = 'exarchos:';
+const STANDARD_MCP_PREFIX = 'remit:';
 
 /**
  * Logical command prefix for the standard render: the empty string, so
  * `{{COMMAND_PREFIX}}review` becomes the bare canonical verb `review`.
- * Tools get the `exarchos:` qualifier. Verbs do not.
+ * Tools get the `remit:` qualifier. Verbs do not.
  */
 const STANDARD_COMMAND_PREFIX = '';
 
 /**
- * The command of the exarchos binary for the standard render. Every runtime map declares the same value,
- * so `{{EXARCHOS_CLI}} settle` renders to `exarchos settle` in a procedural skill too.
+ * The command of the remit binary for the standard render. Every runtime map declares the same value,
+ * so `{{REMIT_CLI}} settle` renders to `remit settle` in a procedural skill too.
  */
-const STANDARD_EXARCHOS_CLI = 'remit';
+const STANDARD_REMIT_CLI = 'remit';
 
 /**
  * Synthetic runtime for the single procedural render. It is not a target harness.
@@ -47,6 +47,6 @@ export const STANDARD_RUNTIME: RuntimeMap = {
   placeholders: {
     MCP_PREFIX: STANDARD_MCP_PREFIX,
     COMMAND_PREFIX: STANDARD_COMMAND_PREFIX,
-    EXARCHOS_CLI: STANDARD_EXARCHOS_CLI,
+    REMIT_CLI: STANDARD_REMIT_CLI,
   },
 };

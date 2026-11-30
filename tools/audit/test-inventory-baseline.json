@@ -290,16 +290,16 @@
       "to": "tests/scripts/generate-legacy-skill-hashes.test.ts"
     },
     {
-      "from": "scripts/get-exarchos.ps1.test.ts",
-      "to": "tests/scripts/get-exarchos.ps1.test.ts"
+      "from": "scripts/get-remit.ps1.test.ts",
+      "to": "tests/scripts/get-remit.ps1.test.ts"
     },
     {
-      "from": "scripts/get-exarchos.test.sh",
-      "to": "tests/scripts/get-exarchos.test.sh"
+      "from": "scripts/get-remit.test.sh",
+      "to": "tests/scripts/get-remit.test.sh"
     },
     {
-      "from": "scripts/get-exarchos.test.ts",
-      "to": "tests/scripts/get-exarchos.test.ts"
+      "from": "scripts/get-remit.test.ts",
+      "to": "tests/scripts/get-remit.test.ts"
     },
     {
       "from": "scripts/github-config.test.sh",
@@ -870,16 +870,16 @@
       "to": "tests/unit/config/define.test.ts"
     },
     {
-      "from": "src/config/exarchos-config-schema.test.ts",
-      "to": "tests/unit/config/exarchos-config-schema.test.ts"
+      "from": "src/config/remit-config-schema.test.ts",
+      "to": "tests/unit/config/remit-config-schema.test.ts"
     },
     {
       "from": "src/config/guards.test.ts",
       "to": "tests/unit/config/guards.test.ts"
     },
     {
-      "from": "src/config/load-exarchos-config.test.ts",
-      "to": "tests/unit/config/load-exarchos-config.test.ts"
+      "from": "src/config/load-remit-config.test.ts",
+      "to": "tests/unit/config/load-remit-config.test.ts"
     },
     {
       "from": "src/config/loader.test.ts",
@@ -3130,8 +3130,8 @@
       "to": "tests/unit/verbs/init/schema.test.ts"
     },
     {
-      "from": "src/verbs/init/seed-exarchos-config.test.ts",
-      "to": "tests/unit/verbs/init/seed-exarchos-config.test.ts"
+      "from": "src/verbs/init/seed-remit-config.test.ts",
+      "to": "tests/unit/verbs/init/seed-remit-config.test.ts"
     },
     {
       "from": "src/verbs/init/writers/claude-code.test.ts",
@@ -3170,8 +3170,8 @@
       "to": "tests/unit/verbs/invariants/amend.test.ts"
     },
     {
-      "from": "src/verbs/invariants/exarchos-yml-writer.test.ts",
-      "to": "tests/unit/verbs/invariants/exarchos-yml-writer.test.ts"
+      "from": "src/verbs/invariants/remit-yml-writer.test.ts",
+      "to": "tests/unit/verbs/invariants/remit-yml-writer.test.ts"
     },
     {
       "from": "src/verbs/invariants/id-uniqueness.test.ts",
@@ -7596,7 +7596,7 @@
       "cases": [
         {
           "suite": "",
-          "name": "Authoring_AllReferencedPlanPaths_HaveZeroExarchosCalls",
+          "name": "Authoring_AllReferencedPlanPaths_HaveZeroRemitCalls",
           "dynamic": false
         },
         {
@@ -7872,7 +7872,7 @@
       "cases": [
         {
           "suite": "loadArm",
-          "name": "loadArm_Exarchos_ReturnsFullWorkflowConfig",
+          "name": "loadArm_Remit_ReturnsFullWorkflowConfig",
           "dynamic": false
         },
         {
@@ -8000,7 +8000,7 @@
         },
         {
           "suite": "executor",
-          "name": "spawnSession_ExarchosArm_EnablesMcpServers",
+          "name": "spawnSession_RemitArm_EnablesMcpServers",
           "dynamic": false
         },
         {
@@ -8579,7 +8579,7 @@
         },
         {
           "suite": "projection containment against packed bytes",
-          "name": "ships CLI orientation without an Exarchos plugin hook or server registration",
+          "name": "ships CLI orientation without an Remit plugin hook or server registration",
           "dynamic": false
         },
         {
@@ -9608,7 +9608,7 @@
         },
         {
           "suite": "runCli",
-          "name": "runCli_defaultCommand_resolvesToExarchos",
+          "name": "runCli_defaultCommand_resolvesToRemit",
           "dynamic": false
         },
         {
@@ -9916,38 +9916,38 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "assertExarchosOnPath",
-          "name": "AssertExarchosOnPath_BinaryResolvable_DoesNotThrow",
+          "suite": "assertRemitOnPath",
+          "name": "AssertRemitOnPath_BinaryResolvable_DoesNotThrow",
           "dynamic": false
         },
         {
-          "suite": "assertExarchosOnPath",
-          "name": "AssertExarchosOnPath_BinaryMissing_ThrowsActionableError",
+          "suite": "assertRemitOnPath",
+          "name": "AssertRemitOnPath_BinaryMissing_ThrowsActionableError",
           "dynamic": false
         },
         {
-          "suite": "assertExarchosOnPath",
-          "name": "AssertExarchosOnPath_CustomCommand_UsesOverride",
+          "suite": "assertRemitOnPath",
+          "name": "AssertRemitOnPath_CustomCommand_UsesOverride",
           "dynamic": false
         },
         {
-          "suite": "assertExarchosOnPath",
-          "name": "assertExarchosOnPath_missingBinary_throwsActionableError",
+          "suite": "assertRemitOnPath",
+          "name": "assertRemitOnPath_missingBinary_throwsActionableError",
           "dynamic": false
         },
         {
-          "suite": "assertExarchosVersion",
-          "name": "assertExarchosVersion_staleBinary_throwsVersionMismatch",
+          "suite": "assertRemitVersion",
+          "name": "assertRemitVersion_staleBinary_throwsVersionMismatch",
           "dynamic": false
         },
         {
-          "suite": "assertExarchosVersion",
-          "name": "AssertExarchosVersion_MatchingMajorMinor_DoesNotThrow",
+          "suite": "assertRemitVersion",
+          "name": "AssertRemitVersion_MatchingMajorMinor_DoesNotThrow",
           "dynamic": false
         },
         {
-          "suite": "assertExarchosVersion",
-          "name": "AssertExarchosVersion_PrereleaseSuffix_DoesNotThrow",
+          "suite": "assertRemitVersion",
+          "name": "AssertRemitVersion_PrereleaseSuffix_DoesNotThrow",
           "dynamic": false
         }
       ]
@@ -10697,7 +10697,7 @@
         },
         {
           "suite": "doctor end-to-end acceptance (task 022)",
-          "name": "Doctor_ProjectWithClaudeJsonAndExarchosMcp_ReturnsMostlyPass",
+          "name": "Doctor_ProjectWithClaudeJsonAndRemitMcp_ReturnsMostlyPass",
           "dynamic": false
         }
       ]
@@ -11465,12 +11465,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos doctor",
+          "suite": "remit doctor",
           "name": "doctor_cleanTmpHome_exitsZero",
           "dynamic": false
         },
         {
-          "suite": "exarchos doctor",
+          "suite": "remit doctor",
           "name": "doctor_jsonFlag_outputsValidJson",
           "dynamic": false
         }
@@ -11481,7 +11481,7 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos emissions",
+          "suite": "remit emissions",
           "name": "emissions_default_outputsNonEmptyCatalog",
           "dynamic": false
         }
@@ -11492,12 +11492,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos mcp",
+          "suite": "remit mcp",
           "name": "mcp_start_acceptsInitializeOverStdio",
           "dynamic": false
         },
         {
-          "suite": "exarchos mcp",
+          "suite": "remit mcp",
           "name": "mcp_sigterm_exitsCleanlyWithinThreeSeconds",
           "dynamic": false
         }
@@ -11508,12 +11508,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos onboard --runtime claude (process-fidelity smoke)",
+          "suite": "remit onboard --runtime claude (process-fidelity smoke)",
           "name": "onboard_runtimeClaude_exitsZeroWithoutInstallingHooks",
           "dynamic": false
         },
         {
-          "suite": "exarchos onboard --runtime claude (process-fidelity smoke)",
+          "suite": "remit onboard --runtime claude (process-fidelity smoke)",
           "name": "onboard_idempotent_retiresSessionStartAndSubagentStop",
           "dynamic": false
         }
@@ -11524,17 +11524,17 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos schema",
+          "suite": "remit schema",
           "name": "schema_default_outputsToolList",
           "dynamic": false
         },
         {
-          "suite": "exarchos schema",
+          "suite": "remit schema",
           "name": "schema_ref_outputsValidJson",
           "dynamic": false
         },
         {
-          "suite": "exarchos schema",
+          "suite": "remit schema",
           "name": "schema_toolsCoverMcpToolsList_complete",
           "dynamic": false
         }
@@ -11545,12 +11545,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos topology",
+          "suite": "remit topology",
           "name": "topology_default_explainsRetirement",
           "dynamic": false
         },
         {
-          "suite": "exarchos topology",
+          "suite": "remit topology",
           "name": "topology_workflowType_returnsRetiredEnvelope",
           "dynamic": false
         }
@@ -11561,27 +11561,27 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos --version",
+          "suite": "remit --version",
           "name": "version_default_matchesPackageJsonVersion",
           "dynamic": false
         },
         {
-          "suite": "exarchos --version",
+          "suite": "remit --version",
           "name": "version_doesNotInitializeSqliteBackend",
           "dynamic": false
         },
         {
-          "suite": "exarchos --version",
+          "suite": "remit --version",
           "name": "version_unknownFlag_exitsNonZero",
           "dynamic": false
         },
         {
-          "suite": "exarchos version (subcommand)",
+          "suite": "remit version (subcommand)",
           "name": "versionSubcommand_default_matchesPackageJsonVersion",
           "dynamic": false
         },
         {
-          "suite": "exarchos version (subcommand)",
+          "suite": "remit version (subcommand)",
           "name": "versionSubcommand_doesNotInitializeSqliteBackend",
           "dynamic": false
         }
@@ -11593,7 +11593,7 @@
       "cases": [
         {
           "suite": "spawnMcpClient default command (v2.9 mode dispatch)",
-          "name": "spawnMcpClient_defaultCommand_spawnsExarchosMcpSubcommand",
+          "name": "spawnMcpClient_defaultCommand_spawnsRemitMcpSubcommand",
           "dynamic": false
         }
       ]
@@ -11603,7 +11603,7 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "parity: exarchos describe — CLI ↔ MCP",
+          "suite": "parity: remit describe — CLI ↔ MCP",
           "name": "workflowDescribe_cliVsMcp_envelopesMatchAfterNormalize",
           "dynamic": false
         }
@@ -13424,44 +13424,44 @@
         }
       ]
     },
-    "tests/scripts/get-exarchos.ps1.test.ts": {
-      "file": "tests/scripts/get-exarchos.ps1.test.ts",
+    "tests/scripts/get-remit.ps1.test.ts": {
+      "file": "tests/scripts/get-remit.ps1.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "tools/release/get-exarchos.ps1",
-          "name": "GetExarchos_PS1_FileExists",
+          "suite": "tools/release/get-remit.ps1",
+          "name": "GetRemit_PS1_FileExists",
           "dynamic": false
         },
         {
-          "suite": "tools/release/get-exarchos.ps1",
-          "name": "GetExarchos_PesterSuite_FileExists",
+          "suite": "tools/release/get-remit.ps1",
+          "name": "GetRemit_PesterSuite_FileExists",
           "dynamic": false
         },
         {
-          "suite": "tools/release/get-exarchos.ps1",
-          "name": "GetExarchos_PS1_ParsesWithoutErrors_WhenPwshAvailable",
+          "suite": "tools/release/get-remit.ps1",
+          "name": "GetRemit_PS1_ParsesWithoutErrors_WhenPwshAvailable",
           "dynamic": false
         },
         {
-          "suite": "tools/release/get-exarchos.ps1",
-          "name": "GetExarchos_DryRun_PrintsPlan_WhenPwshAvailable",
+          "suite": "tools/release/get-remit.ps1",
+          "name": "GetRemit_DryRun_PrintsPlan_WhenPwshAvailable",
           "dynamic": false
         },
         {
-          "suite": "tools/release/get-exarchos.ps1",
-          "name": "GetExarchos_PesterSuite_Passes_WhenPesterAvailable",
+          "suite": "tools/release/get-remit.ps1",
+          "name": "GetRemit_PesterSuite_Passes_WhenPesterAvailable",
           "dynamic": false
         }
       ]
     },
-    "tests/scripts/get-exarchos.test.ts": {
-      "file": "tests/scripts/get-exarchos.test.ts",
+    "tests/scripts/get-remit.test.ts": {
+      "file": "tests/scripts/get-remit.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "tools/release/get-exarchos.sh (shell harness)",
-          "name": "passes the full tests/scripts/get-exarchos.test.sh suite",
+          "suite": "tools/release/get-remit.sh (shell harness)",
+          "name": "passes the full tests/scripts/get-remit.test.sh suite",
           "dynamic": false
         }
       ]
@@ -15210,7 +15210,7 @@
         },
         {
           "suite": "observed call count",
-          "name": "ObservedCallCount_AnUnknownExarchosTool_IsRefused",
+          "name": "ObservedCallCount_AnUnknownRemitTool_IsRefused",
           "dynamic": false
         },
         {
@@ -15250,7 +15250,7 @@
         },
         {
           "suite": "observed call count",
-          "name": "ObservedCallCount_AnExarchosCallWithNoAction_IsCountedApart",
+          "name": "ObservedCallCount_AnRemitCallWithNoAction_IsCountedApart",
           "dynamic": false
         },
         {
@@ -15300,7 +15300,7 @@
         },
         {
           "suite": "observed call count",
-          "name": "ObservedCallCount_AnExarchosAgentSpecType_GivesItsCaller",
+          "name": "ObservedCallCount_AnRemitAgentSpecType_GivesItsCaller",
           "dynamic": false
         },
         {
@@ -15340,7 +15340,7 @@
         },
         {
           "suite": "observed call count",
-          "name": "ObservedCallCount_ATranscriptWithNoExarchosCall_IsRefused",
+          "name": "ObservedCallCount_ATranscriptWithNoRemitCall_IsRefused",
           "dynamic": false
         },
         {
@@ -16358,27 +16358,27 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos doctor CLI",
+          "suite": "remit doctor CLI",
           "name": "Cli_DoctorNoFailures_ExitsZeroWithTableOutput",
           "dynamic": false
         },
         {
-          "suite": "exarchos doctor CLI",
+          "suite": "remit doctor CLI",
           "name": "Cli_DoctorAnyFail_ExitsTwo",
           "dynamic": false
         },
         {
-          "suite": "exarchos doctor CLI",
+          "suite": "remit doctor CLI",
           "name": "Cli_DoctorWarningsOnly_ExitsZero",
           "dynamic": false
         },
         {
-          "suite": "exarchos doctor CLI",
+          "suite": "remit doctor CLI",
           "name": "Cli_DoctorDispatchThrows_ExitsThreeWithNormalizedToolResult",
           "dynamic": false
         },
         {
-          "suite": "exarchos doctor CLI",
+          "suite": "remit doctor CLI",
           "name": "Cli_DoctorFormatJson_EmitsSingleLineJsonToStdout",
           "dynamic": false
         }
@@ -16515,27 +16515,27 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos init CLI (DR-5 rename stub)",
+          "suite": "remit init CLI (DR-5 rename stub)",
           "name": "CliInit_NoArgs_DoesNotDispatch_AndExitsNonZero",
           "dynamic": false
         },
         {
-          "suite": "exarchos init CLI (DR-5 rename stub)",
+          "suite": "remit init CLI (DR-5 rename stub)",
           "name": "CliInit_PrintsRenameMessage_PointingAtOnboard",
           "dynamic": false
         },
         {
-          "suite": "exarchos init CLI (DR-5 rename stub)",
+          "suite": "remit init CLI (DR-5 rename stub)",
           "name": "CliInit_LegacyRuntimeFlag_StillStubsAndDoesNotDispatch",
           "dynamic": false
         },
         {
-          "suite": "exarchos init CLI (DR-5 rename stub)",
+          "suite": "remit init CLI (DR-5 rename stub)",
           "name": "CliInit_LegacyNonInteractiveFlag_StillStubs",
           "dynamic": false
         },
         {
-          "suite": "exarchos init CLI (DR-5 rename stub)",
+          "suite": "remit init CLI (DR-5 rename stub)",
           "name": "CliInit_LegacyJsonFlag_StillStubs_NoDispatch",
           "dynamic": false
         }
@@ -16546,17 +16546,17 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos install-skills CLI (DR-5 rename stub)",
+          "suite": "remit install-skills CLI (DR-5 rename stub)",
           "name": "CliInstallSkills_NoArgs_DoesNotInstall_AndExitsNonZero",
           "dynamic": false
         },
         {
-          "suite": "exarchos install-skills CLI (DR-5 rename stub)",
+          "suite": "remit install-skills CLI (DR-5 rename stub)",
           "name": "CliInstallSkills_PrintsRenameMessage_PointingAtOnboard",
           "dynamic": false
         },
         {
-          "suite": "exarchos install-skills CLI (DR-5 rename stub)",
+          "suite": "remit install-skills CLI (DR-5 rename stub)",
           "name": "CliInstallSkills_LegacyAgentFlag_StillStubs_NoInstall",
           "dynamic": false
         }
@@ -19298,7 +19298,7 @@
         },
         {
           "suite": "delegate skill canonical event and CLI discipline",
-          "name": "DelegateSkill_CallsExarchosThroughTheCliOnly",
+          "name": "DelegateSkill_CallsRemitThroughTheCliOnly",
           "dynamic": false
         },
         {
@@ -19558,243 +19558,243 @@
         }
       ]
     },
-    "tests/unit/config/exarchos-config-schema.test.ts": {
-      "file": "tests/unit/config/exarchos-config-schema.test.ts",
+    "tests/unit/config/remit-config-schema.test.ts": {
+      "file": "tests/unit/config/remit-config-schema.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "ExarchosConfigSchema — toolchains (tier 3)",
+          "suite": "RemitConfigSchema — toolchains (tier 3)",
           "name": "accepts a user-declared toolchain with markers + commands",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — toolchains (tier 3)",
+          "suite": "RemitConfigSchema — toolchains (tier 3)",
           "name": "accepts an extension-glob marker",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — toolchains (tier 3)",
+          "suite": "RemitConfigSchema — toolchains (tier 3)",
           "name": "rejects an empty markers array",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — toolchains (tier 3)",
+          "suite": "RemitConfigSchema — toolchains (tier 3)",
           "name": "rejects a path-traversal marker",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — toolchains (tier 3)",
+          "suite": "RemitConfigSchema — toolchains (tier 3)",
           "name": "rejects a command with shell metacharacters",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — toolchains (tier 3)",
+          "suite": "RemitConfigSchema — toolchains (tier 3)",
           "name": "rejects an unknown key inside a toolchain entry (strict)",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_AllFieldsProvided_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_PartialFields_Validates_TestOnly",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_PartialFields_Validates_TypecheckOnly",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_EmptyObject_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_TestUnsafeChars_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_TestBackticks_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_TestDollarSign_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_UnknownField_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_TypeMismatchedField_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_EmptyStringTest_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_HandoffLintHardFailTrue_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_HandoffLintHardFailFalse_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_HandoffLintAbsent_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_HandoffLintUnknownField_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliFollowPollIntervalMs_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliFollowPollIntervalMs_AcceptsLargeValue",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliFollowPollIntervalMs_RejectsZero",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliFollowPollIntervalMs_RejectsNegative",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliFollowPollIntervalMs_RejectsNonInteger",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliBlockAbsent_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema",
+          "suite": "RemitConfigSchema",
           "name": "schema_CliUnknownField_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — retired mutation command keys",
+          "suite": "RemitConfigSchema — retired mutation command keys",
           "name": "RetiredMutationKeys_StillParse_AreRemoved_AndEachGetsAMigrationFinding",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — retired mutation command keys",
+          "suite": "RemitConfigSchema — retired mutation command keys",
           "name": "RetiredMutationKeys_StillRejectAnUnsafeCommand",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — retired mutation review settings",
+          "suite": "RemitConfigSchema — retired mutation review settings",
           "name": "RetiredMutationReviewSettings_AreRemovedAndReported",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — retired mutation review settings",
+          "suite": "RemitConfigSchema — retired mutation review settings",
           "name": "ConfigWithoutRetiredMutationReview_KeepsItsSettingsAndReportsNothing",
           "dynamic": false
         },
         {
-          "suite": "FullExarchosConfigSchema — retired workflows key",
+          "suite": "FullRemitConfigSchema — retired workflows key",
           "name": "RetiredWorkflowsKey_StillParses_IsRemoved_AndNamesTheDefinitionsDirectory",
           "dynamic": false
         },
         {
-          "suite": "FullExarchosConfigSchema — retired vcs key",
+          "suite": "FullRemitConfigSchema — retired vcs key",
           "name": "RetiredVcsKey_StillParses_IsRemoved_AndGetsAMigrationFinding",
           "dynamic": false
         },
         {
-          "suite": "FullExarchosConfigSchema — retired vcs key",
+          "suite": "FullRemitConfigSchema — retired vcs key",
           "name": "RetiredVcsKey_WithAnyValue_StillParses_%s",
           "dynamic": false
         },
         {
-          "suite": "FullExarchosConfigSchema — retired vcs key",
+          "suite": "FullRemitConfigSchema — retired vcs key",
           "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
-          "suite": "ExarchosConfigSchema — retired feedback block",
+          "suite": "RemitConfigSchema — retired feedback block",
           "name": "RetiredFeedbackBlock_StillParses_IsRemoved_AndGetsAMigrationFinding",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — retired feedback block",
+          "suite": "RemitConfigSchema — retired feedback block",
           "name": "NoFeedbackBlock_GetsNoFeedbackFinding",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_DevCatalogRemoved_EffectiveCatalogUnchanged",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_DevCatalogRemoved_EffectiveCatalogUnchanged",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_LegacyDevCatalogKey_EmitsTypedDeprecation",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_LegacyDevCatalogKey_EmitsTypedDeprecation",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_DevCatalogDisabled_DeprecatedWithNoRegistration",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_DevCatalogDisabled_DeprecatedWithNoRegistration",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_LegacyDevCatalogKey_AcceptedNotRejected",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_LegacyDevCatalogKey_AcceptedNotRejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_AliasAndExplicitRegistration_DedupeToOneDevSource",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_AliasAndExplicitRegistration_DedupeToOneDevSource",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_AliasWithUnrelatedRegistrations_AppendsWithoutClobbering",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_AliasWithUnrelatedRegistrations_AppendsWithoutClobbering",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_RejectsInvalidDevCatalogValue",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_RejectsInvalidDevCatalogValue",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_EmptyObject_LeavesInvariantsUndefined",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_EmptyObject_LeavesInvariantsUndefined",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_InvariantsBlockWithoutDevCatalog_Validates",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_InvariantsBlockWithoutDevCatalog_Validates",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
-          "name": "ExarchosConfig_RejectsUnknownInvariantsField",
+          "suite": "RemitConfigSchema — invariants.devCatalog retirement (DR-31 / T-43)",
+          "name": "RemitConfig_RejectsUnknownInvariantsField",
           "dynamic": false
         },
         {
@@ -19813,113 +19813,113 @@
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — ownership manifest (slice 1, task 024)",
-          "name": "ExarchosConfig_OwnershipGlobs_Parsed",
+          "suite": "RemitConfigSchema — ownership manifest (slice 1, task 024)",
+          "name": "RemitConfig_OwnershipGlobs_Parsed",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — ownership manifest (slice 1, task 024)",
-          "name": "ExarchosConfig_OwnershipAbsent_DefaultsToRepoSrcTrees",
+          "suite": "RemitConfigSchema — ownership manifest (slice 1, task 024)",
+          "name": "RemitConfig_OwnershipAbsent_DefaultsToRepoSrcTrees",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — ownership manifest (slice 1, task 024)",
-          "name": "ExarchosConfig_OwnershipFirstPartyAbsent_DefaultsWithinBlock",
+          "suite": "RemitConfigSchema — ownership manifest (slice 1, task 024)",
+          "name": "RemitConfig_OwnershipFirstPartyAbsent_DefaultsWithinBlock",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — ownership manifest (slice 1, task 024)",
-          "name": "ExarchosConfig_OwnershipUnknownField_Rejected",
+          "suite": "RemitConfigSchema — ownership manifest (slice 1, task 024)",
+          "name": "RemitConfig_OwnershipUnknownField_Rejected",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema — ownership manifest (slice 1, task 024)",
-          "name": "ExarchosConfig_OwnershipFirstPartyTypeMismatch_Rejected",
+          "suite": "RemitConfigSchema — ownership manifest (slice 1, task 024)",
+          "name": "RemitConfig_OwnershipFirstPartyTypeMismatch_Rejected",
           "dynamic": false
         }
       ]
     },
-    "tests/unit/config/load-exarchos-config.test.ts": {
-      "file": "tests/unit/config/load-exarchos-config.test.ts",
+    "tests/unit/config/load-remit-config.test.ts": {
+      "file": "tests/unit/config/load-remit-config.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_PresentInWorktree_LoadedFromWorktree",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_AbsentInWorktreePresentInRepoRoot_LoadedFromRepoRoot",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_PresentInBoth_WorktreeWins",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_AbsentInBoth_ReturnsNull",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_WorktreeIsRepoRoot_OnlyChecksOnce",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_MalformedYaml_ThrowsWithPath",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_FailsSchema_ThrowsWithFieldErrors",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_FailsSchema_UnsafeChars_ThrowsWithReason",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_DefaultWalk_MatchesGitTopLevelForADirectoryAndAGitdirFile",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_RepoRootResolutionFails_FallsBackToWorktreeOnly",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "dualReaders_KnownProjectSiblingKey_ValidInvariants_BothAccept",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "dualReaders_UnknownSiblingKey_ValidInvariants_BehaveIdentically",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "dualReaders_InvalidInvariantsBlock_BehaveIdentically",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfig_FieldsParsedCorrectly",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfigOutcome_EachStateOfTheFile_IsTagged",
           "dynamic": false
         },
         {
-          "suite": "loadExarchosConfig",
+          "suite": "loadRemitConfig",
           "name": "loadConfigOutcome_FileThatCannotBeRead_IsInvalidWithTheReadError",
           "dynamic": false
         }
@@ -20582,8 +20582,8 @@
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfigSchema verification-key tolerance",
-          "name": "ExarchosConfigSchema_ForeignVerificationKey_ToleratedOnToolchainPath",
+          "suite": "RemitConfigSchema verification-key tolerance",
+          "name": "RemitConfigSchema_ForeignVerificationKey_ToleratedOnToolchainPath",
           "dynamic": false
         },
         {
@@ -20593,7 +20593,7 @@
         },
         {
           "suite": "retired top-level mutation key (WFQ-013 / DOC-5)",
-          "name": "committed root .exarchos.yml loads with no mutation key and no migration finding",
+          "name": "committed root .remit.yml loads with no mutation key and no migration finding",
           "dynamic": false
         },
         {
@@ -20859,17 +20859,17 @@
           "dynamic": false
         },
         {
-          "suite": "toolchainFromConfig — .exarchos.yml toolchains: → registry",
+          "suite": "toolchainFromConfig — .remit.yml toolchains: → registry",
           "name": "maps id/markers/commands and defaults projectType to the id",
           "dynamic": false
         },
         {
-          "suite": "toolchainFromConfig — .exarchos.yml toolchains: → registry",
+          "suite": "toolchainFromConfig — .remit.yml toolchains: → registry",
           "name": "honors an explicit projectType and fills absent commands with null",
           "dynamic": false
         },
         {
-          "suite": "toolchainFromConfig — .exarchos.yml toolchains: → registry",
+          "suite": "toolchainFromConfig — .remit.yml toolchains: → registry",
           "name": "a converted entry detects via detectToolchain extra",
           "dynamic": false
         },
@@ -21246,13 +21246,13 @@
           "dynamic": false
         },
         {
-          "suite": "ProjectConfigSchema > default .exarchos.yml",
-          "name": "FullExarchosConfigSchema_DefaultExarchosYml_ParsesSuccessfully",
+          "suite": "ProjectConfigSchema > default .remit.yml",
+          "name": "FullRemitConfigSchema_DefaultRemitYml_ParsesSuccessfully",
           "dynamic": false
         },
         {
-          "suite": "ProjectConfigSchema > default .exarchos.yml",
-          "name": "FullExarchosConfigSchema_TypoTopLevelKey_StillRejected",
+          "suite": "ProjectConfigSchema > default .remit.yml",
+          "name": "FullRemitConfigSchema_TypoTopLevelKey_StillRejected",
           "dynamic": false
         },
         {
@@ -21867,8 +21867,8 @@
         }
       ]
     },
-    "tests/unit/contract/capsule/exarchos-capsule-schema.test.ts": {
-      "file": "tests/unit/contract/capsule/exarchos-capsule-schema.test.ts",
+    "tests/unit/contract/capsule/remit-capsule-schema.test.ts": {
+      "file": "tests/unit/contract/capsule/remit-capsule-schema.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
@@ -24584,7 +24584,7 @@
         },
         {
           "suite": "initializeContext — projectConfig (YAML)",
-          "name": "initializeContext_ProjectConfigBeforeExarchosConfig",
+          "name": "initializeContext_ProjectConfigBeforeRemitConfig",
           "dynamic": false
         },
         {
@@ -24758,7 +24758,7 @@
         },
         {
           "suite": "dispatch > doctor action wiring",
-          "name": "Dispatch_ExarchosOrchestrateDoctor_RoutesToOrchestrateCompositeAndReturnsValidDoctorOutput",
+          "name": "Dispatch_RemitOrchestrateDoctor_RoutesToOrchestrateCompositeAndReturnsValidDoctorOutput",
           "dynamic": false
         },
         {
@@ -25371,7 +25371,7 @@
         },
         {
           "suite": "apply",
-          "name": "Apply_LintConfigStep_SeedsExarchosYml",
+          "name": "Apply_LintConfigStep_SeedsRemitYml",
           "dynamic": false
         },
         {
@@ -27365,7 +27365,7 @@
         },
         {
           "suite": "Grep Gates (Wave 1, R-1, #1313)",
-          "name": "GrepGate_NoActionSetOnExarchosWorkflowSurfaces",
+          "name": "GrepGate_NoActionSetOnRemitWorkflowSurfaces",
           "dynamic": false
         }
       ]
@@ -32593,22 +32593,22 @@
         },
         {
           "suite": "Cleanup Validation",
-          "name": "NoLegacy_CreateExarchosPackageAbsent",
+          "name": "NoLegacy_CreateRemitPackageAbsent",
           "dynamic": false
         },
         {
           "suite": "Cleanup Validation",
-          "name": "NoLegacy_PackageJsonHasNoCreateExarchosWorkspace",
+          "name": "NoLegacy_PackageJsonHasNoCreateRemitWorkspace",
           "dynamic": false
         },
         {
           "suite": "Cleanup Validation",
-          "name": "NoLegacy_SyncVersionsHasNoCreateExarchos",
+          "name": "NoLegacy_SyncVersionsHasNoCreateRemit",
           "dynamic": false
         },
         {
           "suite": "Cleanup Validation",
-          "name": "NoLegacy_GithubWorkflowsHaveNoCreateExarchos",
+          "name": "NoLegacy_GithubWorkflowsHaveNoCreateRemit",
           "dynamic": false
         }
       ]
@@ -32619,7 +32619,7 @@
       "cases": [
         {
           "suite": "detectInstallPosture",
-          "name": "installed via EXARCHOS_PLUGIN_ROOT",
+          "name": "installed via REMIT_PLUGIN_ROOT",
           "dynamic": false
         },
         {
@@ -32715,12 +32715,12 @@
       "cases": [
         {
           "suite": "RehydrateSkill_ReadsOnly",
-          "name": "reads the workflow with exarchos describe and a featureId",
+          "name": "reads the workflow with remit describe and a featureId",
           "dynamic": false
         },
         {
           "suite": "RehydrateSkill_ReadsOnly",
-          "name": "reads the capsule with exarchos capsule and follows the continuation",
+          "name": "reads the capsule with remit capsule and follows the continuation",
           "dynamic": false
         },
         {
@@ -33094,7 +33094,7 @@
         },
         {
           "suite": "hooks/hooks.json — observe-only (#1476)",
-          "name": "HooksJson_AllCommands_UseExarchosNotNode",
+          "name": "HooksJson_AllCommands_UseRemitNotNode",
           "dynamic": false
         },
         {
@@ -33227,12 +33227,12 @@
         },
         {
           "suite": "install-skills characterization (DR-9, task 003)",
-          "name": "RegisterExarchosInClaudeJson_FreshHome_PinnedJsonShape",
+          "name": "RegisterRemitInClaudeJson_FreshHome_PinnedJsonShape",
           "dynamic": false
         },
         {
           "suite": "install-skills characterization (DR-9, task 003)",
-          "name": "RegisterExarchosInClaudeJson_ExistingConfig_MergesPreservingOthers",
+          "name": "RegisterRemitInClaudeJson_ExistingConfig_MergesPreservingOthers",
           "dynamic": false
         }
       ]
@@ -33367,18 +33367,18 @@
           "dynamic": false
         },
         {
-          "suite": "registerExarchosInClaudeJson (#1217)",
-          "name": "registerExarchosInClaudeJson_emptyHome_writesFreshFile",
+          "suite": "registerRemitInClaudeJson (#1217)",
+          "name": "registerRemitInClaudeJson_emptyHome_writesFreshFile",
           "dynamic": false
         },
         {
-          "suite": "registerExarchosInClaudeJson (#1217)",
-          "name": "registerExarchosInClaudeJson_existingUserServers_arePreserved",
+          "suite": "registerRemitInClaudeJson (#1217)",
+          "name": "registerRemitInClaudeJson_existingUserServers_arePreserved",
           "dynamic": false
         },
         {
-          "suite": "registerExarchosInClaudeJson (#1217)",
-          "name": "registerExarchosInClaudeJson_idempotent_secondCallPreservesMtime",
+          "suite": "registerRemitInClaudeJson (#1217)",
+          "name": "registerRemitInClaudeJson_idempotent_secondCallPreservesMtime",
           "dynamic": false
         },
         {
@@ -33534,7 +33534,7 @@
         },
         {
           "suite": "Real Manifest File (E5)",
-          "name": "manifest_ExarchosPlugin_IsRequired",
+          "name": "manifest_RemitPlugin_IsRequired",
           "dynamic": false
         },
         {
@@ -33717,37 +33717,37 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "ExarchosConfig I/O (A3) > readConfig",
+          "suite": "RemitConfig I/O (A3) > readConfig",
           "name": "readConfig_ExistingFile_ReturnsConfig",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfig I/O (A3) > readConfig",
+          "suite": "RemitConfig I/O (A3) > readConfig",
           "name": "readConfig_MissingFile_ReturnsNull",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfig I/O (A3) > readConfig",
+          "suite": "RemitConfig I/O (A3) > readConfig",
           "name": "readConfig_InvalidJson_ThrowsError",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfig I/O (A3) > readConfig",
+          "suite": "RemitConfig I/O (A3) > readConfig",
           "name": "readConfig_DevMode_ReturnsRepoPath",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfig I/O (A3) > writeConfig",
+          "suite": "RemitConfig I/O (A3) > writeConfig",
           "name": "writeConfig_ValidConfig_WritesJson",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfig I/O (A3) > writeConfig",
+          "suite": "RemitConfig I/O (A3) > writeConfig",
           "name": "writeConfig_ValidConfig_PrettyPrints",
           "dynamic": false
         },
         {
-          "suite": "ExarchosConfig I/O (A3) > writeConfig",
+          "suite": "RemitConfig I/O (A3) > writeConfig",
           "name": "writeConfig_CreatesParentDirectories",
           "dynamic": false
         }
@@ -33916,7 +33916,7 @@
         },
         {
           "suite": "V1 Migration > migrateV1",
-          "name": "migrateV1_PreservesNonExarchosFiles_InClaudeDir",
+          "name": "migrateV1_PreservesNonRemitFiles_InClaudeDir",
           "dynamic": false
         }
       ]
@@ -34146,12 +34146,12 @@
         },
         {
           "suite": "Core Plugin Structure > plugin.json",
-          "name": "PluginJson_McpServerEnv_IncludesExarchosPluginRoot",
+          "name": "PluginJson_McpServerEnv_IncludesRemitPluginRoot",
           "dynamic": false
         },
         {
           "suite": "Core Plugin Structure > plugin.json",
-          "name": "PluginJson_McpServerCommand_IsExarchosNotNode",
+          "name": "PluginJson_McpServerCommand_IsRemitNotNode",
           "dynamic": false
         },
         {
@@ -36828,7 +36828,7 @@
         },
         {
           "suite": "live documentation ↔ registered schema agreement (WFQ-011 drift guard)",
-          "name": "every exarchos_* example in content/ and commands/ validates clean",
+          "name": "every remit_* example in content/ and commands/ validates clean",
           "dynamic": false
         },
         {
@@ -36927,12 +36927,12 @@
       "cases": [
         {
           "suite": "TranscriptParserActions",
-          "name": "ExtractToolCalls_AnExarchosCall_RecordsItsActionAndFeatureId",
+          "name": "ExtractToolCalls_AnRemitCall_RecordsItsActionAndFeatureId",
           "dynamic": false
         },
         {
           "suite": "TranscriptParserActions",
-          "name": "ExtractToolCalls_AnExarchosCall_RecordsItsToolUseId",
+          "name": "ExtractToolCalls_AnRemitCall_RecordsItsToolUseId",
           "dynamic": false
         },
         {
@@ -37734,13 +37734,13 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "ExarchosView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA fence)",
+          "suite": "RemitView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA fence)",
           "name": "ViewActions_MatchCompositeHandlers_InSync",
           "dynamic": false
         },
         {
-          "suite": "ExarchosViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)",
-          "name": "ExarchosViewDescribe_ListsEveryDispatchedAction",
+          "suite": "RemitViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)",
+          "name": "RemitViewDescribe_ListsEveryDispatchedAction",
           "dynamic": false
         }
       ]
@@ -39140,12 +39140,12 @@
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > exarchos_workflow",
+          "suite": "TOOL_REGISTRY > remit_workflow",
           "name": "WorkflowActions_AfterTheWritersRetire_HoldFeedbackAndDescribe",
           "dynamic": false
         },
         {
-          "suite": "TOOL_REGISTRY > exarchos_orchestrate",
+          "suite": "TOOL_REGISTRY > remit_orchestrate",
           "name": "OrchestrateActions_AfterTheCoordinationRowsRetire_HoldTheSixLiveActions",
           "dynamic": false
         },
@@ -40079,22 +40079,22 @@
         },
         {
           "suite": "detectAgentEnvironments — claude-code",
-          "name": "DetectAgentEnvironments_ClaudeJsonPresentWithExarchosMcp_ReturnsMcpRegisteredTrue",
+          "name": "DetectAgentEnvironments_ClaudeJsonPresentWithRemitMcp_ReturnsMcpRegisteredTrue",
           "dynamic": false
         },
         {
           "suite": "detectAgentEnvironments — claude-code",
-          "name": "DetectAgentEnvironments_ClaudeJsonPresentWithoutExarchosMcp_ReturnsMcpRegisteredFalse",
+          "name": "DetectAgentEnvironments_ClaudeJsonPresentWithoutRemitMcp_ReturnsMcpRegisteredFalse",
           "dynamic": false
         },
         {
           "suite": "detectAgentEnvironments — claude-code",
-          "name": "DetectAgentEnvironments_ExarchosPluginInstalledAndManifestWiresMcp_ReturnsMcpRegisteredTrue",
+          "name": "DetectAgentEnvironments_RemitPluginInstalledAndManifestWiresMcp_ReturnsMcpRegisteredTrue",
           "dynamic": false
         },
         {
           "suite": "detectAgentEnvironments — claude-code",
-          "name": "DetectAgentEnvironments_ExarchosPluginInstalledButManifestMissingMcp_ReturnsMcpRegisteredFalse",
+          "name": "DetectAgentEnvironments_RemitPluginInstalledButManifestMissingMcp_ReturnsMcpRegisteredFalse",
           "dynamic": false
         },
         {
@@ -40280,12 +40280,12 @@
         },
         {
           "suite": "ClaudeAdapter_LowerSpec_McpReadonlyTier",
-          "name": "ClaudeAdapter_LowerSpec_ReadonlyMaps_To_ExarchosMcpServerGrant",
+          "name": "ClaudeAdapter_LowerSpec_ReadonlyMaps_To_RemitMcpServerGrant",
           "dynamic": false
         },
         {
           "suite": "ClaudeAdapter_LowerSpec_McpReadonlyTier",
-          "name": "ClaudeAdapter_LowerSpec_FullMcpCap_StillEmitsExarchosServerGrant",
+          "name": "ClaudeAdapter_LowerSpec_FullMcpCap_StillEmitsRemitServerGrant",
           "dynamic": false
         },
         {
@@ -40341,7 +40341,7 @@
         },
         {
           "suite": "CodexAdapter",
-          "name": "CodexAdapter_LowerSpec_Readonly_GrantsExarchosTool",
+          "name": "CodexAdapter_LowerSpec_Readonly_GrantsRemitTool",
           "dynamic": false
         },
         {
@@ -40427,7 +40427,7 @@
         },
         {
           "suite": "CopilotAdapter",
-          "name": "CopilotAdapter_LowerSpec_Readonly_GrantsExarchosTool",
+          "name": "CopilotAdapter_LowerSpec_Readonly_GrantsRemitTool",
           "dynamic": false
         },
         {
@@ -40483,12 +40483,12 @@
         },
         {
           "suite": "CursorAdapter",
-          "name": "CursorAdapter_LowerSpec_Readonly_GrantsExarchosTool",
+          "name": "CursorAdapter_LowerSpec_Readonly_GrantsRemitTool",
           "dynamic": false
         },
         {
           "suite": "CursorAdapter",
-          "name": "CursorAdapter_LowerSpec_Full_GrantsExarchosTool",
+          "name": "CursorAdapter_LowerSpec_Full_GrantsRemitTool",
           "dynamic": false
         },
         {
@@ -40554,7 +40554,7 @@
         },
         {
           "suite": "OpenCodeAdapter",
-          "name": "OpenCodeAdapter_LowerSpec_Readonly_GrantsExarchosTool",
+          "name": "OpenCodeAdapter_LowerSpec_Readonly_GrantsRemitTool",
           "dynamic": false
         },
         {
@@ -40749,7 +40749,7 @@
         },
         {
           "suite": "Capability vocabulary",
-          "name": "Capability_Parses_MCPExarchosReadonly",
+          "name": "Capability_Parses_MCPRemitReadonly",
           "dynamic": false
         },
         {
@@ -40840,7 +40840,7 @@
         },
         {
           "suite": "AgentSpec capability declarations",
-          "name": "Hooks_PostTestCommand_IsRuntimeResolvingExarchosRunTests_NotBakedToolchain",
+          "name": "Hooks_PostTestCommand_IsRuntimeResolvingRemitRunTests_NotBakedToolchain",
           "dynamic": false
         },
         {
@@ -41692,23 +41692,23 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "isExarchosWorkspace detector (#1290)",
-          "name": "IsExarchosWorkspace_ExarchosYmlPresent_ReturnsTrue",
+          "suite": "isRemitWorkspace detector (#1290)",
+          "name": "IsRemitWorkspace_RemitYmlPresent_ReturnsTrue",
           "dynamic": false
         },
         {
-          "suite": "isExarchosWorkspace detector (#1290)",
-          "name": "IsExarchosWorkspace_StateFilePresent_ReturnsTrue",
+          "suite": "isRemitWorkspace detector (#1290)",
+          "name": "IsRemitWorkspace_StateFilePresent_ReturnsTrue",
           "dynamic": false
         },
         {
-          "suite": "isExarchosWorkspace detector (#1290)",
-          "name": "IsExarchosWorkspace_PlainDir_ReturnsFalse",
+          "suite": "isRemitWorkspace detector (#1290)",
+          "name": "IsRemitWorkspace_PlainDir_ReturnsFalse",
           "dynamic": false
         },
         {
-          "suite": "isExarchosWorkspace detector (#1290)",
-          "name": "IsExarchosWorkspace_EventDbPresent_ReturnsTrue",
+          "suite": "isRemitWorkspace detector (#1290)",
+          "name": "IsRemitWorkspace_EventDbPresent_ReturnsTrue",
           "dynamic": false
         },
         {
@@ -41832,7 +41832,7 @@
         },
         {
           "suite": "oneshot skill — frontmatter",
-          "name": "oneshotSkill_metadataIncludesMcpServerExarchos",
+          "name": "oneshotSkill_metadataIncludesMcpServerRemit",
           "dynamic": false
         },
         {
@@ -44132,7 +44132,7 @@
         },
         {
           "suite": "isClaudeCodePlugin",
-          "name": "returns true when EXARCHOS_PLUGIN_ROOT is set",
+          "name": "returns true when REMIT_PLUGIN_ROOT is set",
           "dynamic": false
         },
         {
@@ -44177,7 +44177,7 @@
         },
         {
           "suite": "resolveTeamsDir",
-          "name": "returns env value when EXARCHOS_TEAMS_DIR is set",
+          "name": "returns env value when REMIT_TEAMS_DIR is set",
           "dynamic": false
         },
         {
@@ -44187,7 +44187,7 @@
         },
         {
           "suite": "resolveTeamsDir",
-          "name": "returns Claude path when EXARCHOS_PLUGIN_ROOT is set",
+          "name": "returns Claude path when REMIT_PLUGIN_ROOT is set",
           "dynamic": false
         },
         {
@@ -44202,7 +44202,7 @@
         },
         {
           "suite": "resolveTasksDir",
-          "name": "returns env value when EXARCHOS_TASKS_DIR is set",
+          "name": "returns env value when REMIT_TASKS_DIR is set",
           "dynamic": false
         },
         {
@@ -44212,7 +44212,7 @@
         },
         {
           "suite": "resolveTasksDir",
-          "name": "returns Claude path when EXARCHOS_PLUGIN_ROOT is set",
+          "name": "returns Claude path when REMIT_PLUGIN_ROOT is set",
           "dynamic": false
         },
         {
@@ -44227,7 +44227,7 @@
         },
         {
           "suite": "resolveCacheDir",
-          "name": "returns env value when EXARCHOS_CACHE_DIR is set",
+          "name": "returns env value when REMIT_CACHE_DIR is set",
           "dynamic": false
         },
         {
@@ -44604,12 +44604,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos doctor CLI↔MCP parity",
+          "suite": "remit doctor CLI↔MCP parity",
           "name": "Doctor_CliAndMcpAdaptersGivenSameProbes_ReturnByteEqualJsonOutput",
           "dynamic": false
         },
         {
-          "suite": "exarchos doctor CLI↔MCP parity",
+          "suite": "remit doctor CLI↔MCP parity",
           "name": "Doctor_CliAndMcpAdaptersOnFailure_ReturnIdenticalErrorShape",
           "dynamic": false
         }
@@ -44694,12 +44694,12 @@
       "cases": [
         {
           "suite": "agentMcpRegistered",
-          "name": "AgentMcpRegistered_ExarchosInAllDetected_ReturnsPass",
+          "name": "AgentMcpRegistered_RemitInAllDetected_ReturnsPass",
           "dynamic": false
         },
         {
           "suite": "agentMcpRegistered",
-          "name": "AgentMcpRegistered_ExarchosMissingFromClaudeJson_ReturnsWarning",
+          "name": "AgentMcpRegistered_RemitMissingFromClaudeJson_ReturnsWarning",
           "dynamic": false
         },
         {
@@ -44715,7 +44715,7 @@
       "cases": [
         {
           "suite": "env-variables",
-          "name": "EnvVariables_AllExarchosEnvValid_ReturnsPass",
+          "name": "EnvVariables_AllRemitEnvValid_ReturnsPass",
           "dynamic": false
         },
         {
@@ -44730,7 +44730,7 @@
         },
         {
           "suite": "env-variables",
-          "name": "EnvVariables_UnknownExarchosEnvVar_ReturnsWarning",
+          "name": "EnvVariables_UnknownRemitEnvVar_ReturnsWarning",
           "dynamic": false
         }
       ]
@@ -45223,7 +45223,7 @@
         },
         {
           "suite": "buildProbes invariants.resolve — cwd-relative root resolution (#1482)",
-          "name": "Resolve_CwdHasNoExarchosYmlAncestor_ReturnsNotConfigured",
+          "name": "Resolve_CwdHasNoRemitYmlAncestor_ReturnsNotConfigured",
           "dynamic": false
         },
         {
@@ -48087,72 +48087,72 @@
         }
       ]
     },
-    "tests/unit/verbs/init/seed-exarchos-config.test.ts": {
-      "file": "tests/unit/verbs/init/seed-exarchos-config.test.ts",
+    "tests/unit/verbs/init/seed-remit-config.test.ts": {
+      "file": "tests/unit/verbs/init/seed-remit-config.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NoExistingConfig_NpmDetection_WritesYamlWithCommands",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NoExistingConfig_BunDetection_WritesYamlWithBunCommands",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_ExistingConfig_DoesNotOverwrite",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NoExistingConfig_UnresolvedNoFields_DoesNotWriteEmptyConfig",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NoExistingConfig_PartialDetection_WritesOnlyResolvedFields",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NoExistingConfig_VerificationCommandResolved_WritesLintAndNoMutation",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NoExistingConfig_OnlyVerificationCommandResolves_StillWrites",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_HeaderCommentPresent",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_AppendsCommentedInvariantsStanza",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_NeverEmitsRetiredDevCatalogFlag",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_InvariantsStanza_IsCommentedNotActive",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_InvariantsStanza_IsIdempotent_NeverOverwrites",
           "dynamic": false
         },
         {
-          "suite": "seedExarchosConfig",
+          "suite": "seedRemitConfig",
           "name": "seed_RoundTripsThroughLoader",
           "dynamic": false
         }
@@ -48179,7 +48179,7 @@
         },
         {
           "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NoExistingConfig_CreatesNewWithExarchosMcp",
+          "name": "ClaudeCodeWriter_NoExistingConfig_CreatesNewWithRemitMcp",
           "dynamic": false
         },
         {
@@ -48189,12 +48189,12 @@
         },
         {
           "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_ExistingExarchosEntry_OverwritesWhenForced",
+          "name": "ClaudeCodeWriter_ExistingRemitEntry_OverwritesWhenForced",
           "dynamic": false
         },
         {
           "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_ExistingExarchosEntry_SkipsWhenNotForced",
+          "name": "ClaudeCodeWriter_ExistingRemitEntry_SkipsWhenNotForced",
           "dynamic": false
         },
         {
@@ -48313,57 +48313,57 @@
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
-          "name": "ClaudeCodeWriter_PluginWiresExarchos_SkipsMcpConfig",
+          "suite": "claudeCodeWriter with the remit plugin installed",
+          "name": "ClaudeCodeWriter_PluginWiresRemit_SkipsMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
-          "name": "ClaudeCodeWriter_PluginWiresExarchosAndForceOverwrite_StillSkipsMcpConfig",
+          "suite": "claudeCodeWriter with the remit plugin installed",
+          "name": "ClaudeCodeWriter_PluginWiresRemitAndForceOverwrite_StillSkipsMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_ProjectScopePluginForAnotherProject_WritesMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_ProjectScopePluginForThisProject_SkipsMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_PluginTurnedOffInAHigherPrecedenceFile_WritesMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
-          "name": "ClaudeCodeWriter_PluginWithoutExarchosServer_WritesMcpConfig",
+          "suite": "claudeCodeWriter with the remit plugin installed",
+          "name": "ClaudeCodeWriter_PluginWithoutRemitServer_WritesMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_PluginThatNoSettingsFileNames_WritesMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_PluginTurnedOnInProjectSettings_SkipsMcpConfig",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_PluginServesAndStaleBundleEntry_RemovesTheStaleEntry",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_PluginServesAndHandEditedEntry_KeepsTheEntry",
           "dynamic": false
         },
         {
-          "suite": "claudeCodeWriter with the exarchos plugin installed",
+          "suite": "claudeCodeWriter with the remit plugin installed",
           "name": "ClaudeCodeWriter_PluginServesAndConfigIsMalformed_SkipsMcpConfigWithoutAFailure",
           "dynamic": false
         }
@@ -48910,7 +48910,7 @@
       "cases": [
         {
           "suite": "scaffoldNewRepo (DR-3 — greenfield scaffold helper)",
-          "name": "seeds a fresh dir with .exarchos.yml + .gitignore",
+          "name": "seeds a fresh dir with .remit.yml + .gitignore",
           "dynamic": false
         },
         {
@@ -48976,22 +48976,22 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos onboard CLI/MCP parity (DR-6)",
+          "suite": "remit onboard CLI/MCP parity (DR-6)",
           "name": "Parity_StepsOneToThreeAndFive_IdenticalAcrossSurfaces",
           "dynamic": false
         },
         {
-          "suite": "exarchos onboard CLI/MCP parity (DR-6)",
+          "suite": "remit onboard CLI/MCP parity (DR-6)",
           "name": "Parity_McpInstallStep_ReturnsStructuredAdvisory",
           "dynamic": false
         },
         {
-          "suite": "exarchos onboard CLI/MCP parity (DR-6)",
+          "suite": "remit onboard CLI/MCP parity (DR-6)",
           "name": "Parity_RetiredHookRemovalOrdering_IdenticalAcrossSurfaces",
           "dynamic": false
         },
         {
-          "suite": "exarchos onboard CLI/MCP parity (DR-6)",
+          "suite": "remit onboard CLI/MCP parity (DR-6)",
           "name": "Parity_McpArm_NeverWritesClaudeHome",
           "dynamic": false
         }
@@ -54750,7 +54750,7 @@
         },
         {
           "suite": "getQualityHintThreshold (#1262)",
-          "name": "ConfigResolver_OutputTokenThreshold_ReadsExarchosYml",
+          "name": "ConfigResolver_OutputTokenThreshold_ReadsRemitYml",
           "dynamic": false
         },
         {
@@ -55574,12 +55574,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "exarchos_workflow.feedback CLI/MCP parity (INV-2, #1319)",
+          "suite": "remit_workflow.feedback CLI/MCP parity (INV-2, #1319)",
           "name": "FeedbackParity_Message_CliAndMcp_ReturnEqualPayload",
           "dynamic": false
         },
         {
-          "suite": "exarchos_workflow.feedback CLI/MCP parity (INV-2, #1319)",
+          "suite": "remit_workflow.feedback CLI/MCP parity (INV-2, #1319)",
           "name": "FeedbackParity_WithSessionContext_CliAndMcp_ReturnEqualPayload",
           "dynamic": false
         }
@@ -55687,22 +55687,22 @@
         },
         {
           "suite": "MCP Server Entry Point > composite handler routing",
-          "name": "should route exarchos_workflow to handleWorkflow",
+          "name": "should route remit_workflow to handleWorkflow",
           "dynamic": false
         },
         {
           "suite": "MCP Server Entry Point > composite handler routing",
-          "name": "should route exarchos_event to handleEvent",
+          "name": "should route remit_event to handleEvent",
           "dynamic": false
         },
         {
           "suite": "MCP Server Entry Point > composite handler routing",
-          "name": "should route exarchos_orchestrate to handleOrchestrate",
+          "name": "should route remit_orchestrate to handleOrchestrate",
           "dynamic": false
         },
         {
           "suite": "MCP Server Entry Point > composite handler routing",
-          "name": "should route exarchos_view to handleView",
+          "name": "should route remit_view to handleView",
           "dynamic": false
         },
         {
@@ -55717,12 +55717,12 @@
         },
         {
           "suite": "MCP Server Entry Point > sync tools",
-          "name": "should not register exarchos_sync (hidden tool)",
+          "name": "should not register remit_sync (hidden tool)",
           "dynamic": false
         },
         {
           "suite": "MCP Server Entry Point > telemetry integration",
-          "name": "should wrap handlers with withTelemetry when EXARCHOS_TELEMETRY is not false",
+          "name": "should wrap handlers with withTelemetry when REMIT_TELEMETRY is not false",
           "dynamic": false
         },
         {
@@ -55732,7 +55732,7 @@
         },
         {
           "suite": "MCP Server Entry Point > resolveStateDir",
-          "name": "should fallback to ~/.exarchos/state when no env vars are set",
+          "name": "should fallback to ~/.remit/state when no env vars are set",
           "dynamic": false
         },
         {
@@ -56631,12 +56631,12 @@
         },
         {
           "suite": "cleanup action registration",
-          "name": "should include cleanup in exarchos_workflow actions",
+          "name": "should include cleanup in remit_workflow actions",
           "dynamic": false
         },
         {
           "suite": "reconcile action registration",
-          "name": "should include reconcile in exarchos_workflow actions",
+          "name": "should include reconcile in remit_workflow actions",
           "dynamic": false
         },
         {
@@ -56979,7 +56979,7 @@
       "cases": [
         {
           "suite": "resolveStateDir fallback",
-          "name": "should fall back to ~/.exarchos/state when no env vars are set",
+          "name": "should fall back to ~/.remit/state when no env vars are set",
           "dynamic": false
         },
         {
@@ -57713,7 +57713,7 @@
         },
         {
           "suite": "axiom retirement (#1477)",
-          "name": "ExarchosYml_NoPluginsAxiomBlock_Removed",
+          "name": "RemitYml_NoPluginsAxiomBlock_Removed",
           "dynamic": false
         }
       ]
@@ -58678,12 +58678,12 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)",
+          "suite": "CLI/MCP parity under mcp:remit:readonly (Issue #1192, T12)",
           "name": "Readonly_AllowedReadAction_CLI_AndMCP_ReturnEqualPayload",
           "dynamic": false
         },
         {
-          "suite": "CLI/MCP parity under mcp:exarchos:readonly (Issue #1192, T12)",
+          "suite": "CLI/MCP parity under mcp:remit:readonly (Issue #1192, T12)",
           "name": "Readonly_MutatingAction_RejectsIdentically_From_CLI_AndMCP",
           "dynamic": false
         }
@@ -61528,8 +61528,8 @@
       "runner": "shell",
       "cases": []
     },
-    "tests/scripts/get-exarchos.test.sh": {
-      "file": "tests/scripts/get-exarchos.test.sh",
+    "tests/scripts/get-remit.test.sh": {
+      "file": "tests/scripts/get-remit.test.sh",
       "runner": "shell",
       "cases": []
     },
@@ -61714,7 +61714,7 @@
         },
         {
           "suite": "call-shape census",
-          "name": "CallShapeCensus_NormalPathWithNoExarchosCall_IsRefusedAsVacuous",
+          "name": "CallShapeCensus_NormalPathWithNoRemitCall_IsRefusedAsVacuous",
           "dynamic": false
         },
         {
@@ -61734,7 +61734,7 @@
         },
         {
           "suite": "call-shape census",
-          "name": "CallShapeCensus_ExarchosCallInAnAuthoringSkill_IsRefused",
+          "name": "CallShapeCensus_RemitCallInAnAuthoringSkill_IsRefused",
           "dynamic": false
         },
         {
@@ -61790,7 +61790,7 @@
         },
         {
           "suite": "static call-shape census",
-          "name": "CallShapeCensus_AuthorsHaveNoExarchosSitesAndOtherSourcesHaveCalls",
+          "name": "CallShapeCensus_AuthorsHaveNoRemitSitesAndOtherSourcesHaveCalls",
           "dynamic": false
         },
         {
@@ -63315,32 +63315,32 @@
           "dynamic": false
         },
         {
-          "suite": "parity: exarchos orchestrate prepare and settle — CLI ↔ MCP",
+          "suite": "parity: remit orchestrate prepare and settle — CLI ↔ MCP",
           "name": "Prepare_TypedMcpIntentAndCliFlag_ReplayOneAcceptedCapsule",
           "dynamic": false
         },
         {
-          "suite": "parity: exarchos orchestrate prepare and settle — CLI ↔ MCP",
+          "suite": "parity: remit orchestrate prepare and settle — CLI ↔ MCP",
           "name": "Prepare_TypedCliIntent_ReplaysOverMcp",
           "dynamic": false
         },
         {
-          "suite": "parity: exarchos orchestrate prepare and settle — CLI ↔ MCP",
+          "suite": "parity: remit orchestrate prepare and settle — CLI ↔ MCP",
           "name": "prepare_cliRetryOfMcpPrepare_envelopesMatchAfterNormalize",
           "dynamic": false
         },
         {
-          "suite": "parity: exarchos orchestrate prepare and settle — CLI ↔ MCP",
+          "suite": "parity: remit orchestrate prepare and settle — CLI ↔ MCP",
           "name": "settle_mcpRetryOfCliSettle_envelopesMatchAfterNormalize",
           "dynamic": false
         },
         {
-          "suite": "parity: exarchos orchestrate prepare and settle — CLI ↔ MCP",
+          "suite": "parity: remit orchestrate prepare and settle — CLI ↔ MCP",
           "name": "settle_duplicateOnEachTransport_returnsThePriorDecision",
           "dynamic": false
         },
         {
-          "suite": "parity: exarchos orchestrate prepare and settle — CLI ↔ MCP",
+          "suite": "parity: remit orchestrate prepare and settle — CLI ↔ MCP",
           "name": "prepareAndSettle_refusedOnEachTransport_envelopesMatchAfterNormalize",
           "dynamic": false
         }
@@ -63776,67 +63776,67 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AValidDocument_Parses",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_TheKernelSchema_AcceptsABrokenExtension",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AnUnknownKey_IsRefusedAtEveryLevel",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AConditionWithACommandKey_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AnEdgeWithNoTransition_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_ATransitionWithNoEdge_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AStepInTwoGroups_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_ANonContiguousGroup_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AHistoryOtherThanShallow_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_AUniversalEdgeToANonTerminalStep_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_ATopLevelKeyOutsideTheKernel_IsRefused",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_ACompositeGuardId_IsAccepted",
           "dynamic": false
         },
         {
-          "suite": "the exarchos extension of a definition",
+          "suite": "the remit extension of a definition",
           "name": "Extension_EachFinding_NamesItsRuleAndPath",
           "dynamic": false
         }
@@ -65792,7 +65792,7 @@
         },
         {
           "suite": "the feature call shape",
-          "name": "CallShape_TheLandingAndTheCorrection_AddNoPerTaskExarchosCall",
+          "name": "CallShape_TheLandingAndTheCorrection_AddNoPerTaskRemitCall",
           "dynamic": false
         }
       ]
@@ -67080,7 +67080,7 @@
         },
         {
           "suite": "the skill protocol guard",
-          "name": "SkillProtocolGuard_ExarchosCommands_NameOnlyTheEightVerbs",
+          "name": "SkillProtocolGuard_RemitCommands_NameOnlyTheEightVerbs",
           "dynamic": false
         },
         {

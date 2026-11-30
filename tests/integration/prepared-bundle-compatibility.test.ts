@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { fc } from '@fast-check/vitest';
 import { readFileSync } from 'node:fs';
 import { encodePreparedBundle, decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { baseValidCapsule, baseValidDefinition, profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { baseValidCapsule, baseValidDefinition, profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { compileDecideDefinition } from '../../src/workflow/decide/edges.js';
 import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
@@ -25,7 +25,7 @@ function completeGraphBundle() {
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (read.kind !== 'typed') throw new Error('Invalid test plan');
   const capsule = bundle.capsule;
-  capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({
     taskId: entry.id, title: entry.title, stepId: 'delegate', stage: { kind: 'task-batch', stepId: 'delegate' },
     taskContext: {
@@ -69,7 +69,7 @@ describe('prepared bundle compatibility', () => {
         : original.definition;
       const capsule = original.capsule;
       capsule.identity.definitionVersion = contentDigest(definition);
-      capsule.provenance.compilerVersion = `exarchos-prepare-${compiler}`;
+      capsule.provenance.compilerVersion = `remit-prepare-${compiler}`;
       capsule.provenance.sources = capsule.provenance.sources.map(source => source.sourceId === 'workflow-definition'
         ? { ...source, digest: contentDigest(definition) } : source);
       if (compiler < 7) delete capsule.settlementContract.skipPhases;
@@ -84,7 +84,7 @@ describe('prepared bundle compatibility', () => {
       expect(authority.pinnedDefinition !== undefined).toBe(compiler !== 5);
       expect(authority.skipPhases).toEqual(compiler === 7 ? [] : undefined);
       expect(() => verifyPreparedCustody({
-        ...selection, record: { ...selection.record, compilerVersion: 'exarchos-prepare-99' },
+        ...selection, record: { ...selection.record, compilerVersion: 'remit-prepare-99' },
       }, stored)).toThrow('Prepared custody identity mismatch');
       const partial = structuredClone(capsule);
       partial.settlementContract.requiredResults = ['task-compile', 'task-verify'];

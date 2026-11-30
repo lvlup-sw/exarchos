@@ -180,7 +180,7 @@ describe('ActionContractConjunct — a declared event is a governance event', ()
     const [telemetryType] = [...TELEMETRY_EVENTS].sort();
     expect(telemetryType).toBeDefined();
 
-    const seededSite = 'exarchos_seeded.seeded_action';
+    const seededSite = 'remit_seeded.seeded_action';
     const seededPhase = 'PHASE_EVENT_CONTRACTS.seeded_phase';
     const seeded: readonly DeclaredEventName[] = [
       ...DECLARED,

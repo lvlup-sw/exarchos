@@ -13,7 +13,7 @@
  */
 
 import type { SettlementOutcome } from '../../contract/settlement-outcomes.js';
-import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
 import type { CriticSegmentOutcome } from './critic.js';
@@ -361,7 +361,7 @@ function sortedOnce(pairs: readonly RecordedRationale[]): RecordedRationale[] {
  * The ids of the decisions that a capsule delegates. A rationale names a delegated decision by its id.
  * The id of a capsule statement is optional, and a statement with no id cannot be named.
  */
-function delegatedDecisionIds(capsule: ExarchosCapsuleV1): Set<string> {
+function delegatedDecisionIds(capsule: RemitCapsuleV1): Set<string> {
   const ids = new Set<string>();
   for (const decision of capsule.authority.delegatedDecisions) {
     if (decision.id !== undefined) ids.add(decision.id);
@@ -546,7 +546,7 @@ export interface SettlementCensus {
  * The message names the design version of the revision and the next call.
  */
 function supersededByRevision(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   taskId: string,
   revisedTo: number,
   at: string,
@@ -570,7 +570,7 @@ function supersededByRevision(
  * Each other task is a missing claim.
  */
 function unclaimedRequirementFinding(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   required: string,
   context: AdjudicationContext,
 ): SettlementFinding | undefined {
@@ -700,7 +700,7 @@ function deviationAwaitingApproval(deviation: ProposedDeviation, at: string): Se
 
 /**
  * Adjudicates one batch of claims against a pinned capsule.
- * The capsule must be valid already: the caller parses it with `ExarchosCapsuleV1Schema` and resolves its references.
+ * The capsule must be valid already: the caller parses it with `RemitCapsuleV1Schema` and resolves its references.
  *
  * A second claim for the same task is refused whole, and its fields get no findings.
  * An evidence reference that does not resolve to an intact recorded row is inadmissible, whatever its kind.
@@ -713,7 +713,7 @@ function deviationAwaitingApproval(deviation: ProposedDeviation, at: string): Se
  * The finding is stale, so the whole batch waits for the capsule that the next preparation compiles.
  */
 export function adjudicateSettlement(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   claims: readonly SettlementClaim[],
   deviations: readonly ProposedDeviation[],
   context: AdjudicationContext,
@@ -1037,7 +1037,7 @@ export function adjudicateSettlement(
  * When standing is available, each affected task must still be pending in the plan.
  */
 export function acceptedMaterialDeviations(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   deviations: readonly ProposedDeviation[],
   decided: NonNullable<AdjudicationContext['decided']>,
   standingOf?: (taskId: string) => TaskStanding,

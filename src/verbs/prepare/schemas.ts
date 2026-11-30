@@ -10,7 +10,7 @@
 
 import { z } from 'zod';
 import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
-import { CapsuleIdentitySchema, CapsuleTaskContextSchema, CapsuleFieldDescriptorSchema } from '../../contract/capsule/exarchos-capsule.js';
+import { CapsuleIdentitySchema, CapsuleTaskContextSchema, CapsuleFieldDescriptorSchema } from '../../contract/capsule/remit-capsule.js';
 import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 
@@ -49,7 +49,7 @@ export const PreparedCapsuleOutputSchema = EnvelopeSchema(PreparedCapsuleReceipt
 
 /**
  * Historical detail pages retain complete authored context and exact custody coordinates.
- * RESERVED(issue: #1927, owner: exarchos, expires: 2026-12-14)
+ * RESERVED(issue: #1927, owner: remit, expires: 2026-12-14)
  * The staged read declaration will consume this schema when its public route is registered.
  */
 export const PreparedDetailOutputSchema = EnvelopeSchema(z.object({
@@ -65,7 +65,7 @@ export const PreparedDetailOutputSchema = EnvelopeSchema(z.object({
     stage: z.object({ kind: z.literal('task-batch'), stepId: SharedStableIdSchema }).strict(),
     context: CapsuleTaskContextSchema, resultContract: z.array(CapsuleFieldDescriptorSchema),
   }).strict()).max(10),
-  continuation: z.object({ tool: z.literal('exarchos_orchestrate'), action: z.literal('read_prepared_capsule'),
+  continuation: z.object({ tool: z.literal('remit_orchestrate'), action: z.literal('read_prepared_capsule'),
     arguments: z.object({ streamId: SharedStableIdSchema, capsuleVersion: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
       offset: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER), limit: z.number().int().min(1).max(10) }).strict(),
   }).strict().optional(),

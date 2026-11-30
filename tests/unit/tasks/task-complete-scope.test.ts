@@ -10,8 +10,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidDefinition, scopedValidCapsule } from '../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../../src/contract/capsule/remit-capsule.js';
+import { baseValidDefinition, scopedValidCapsule } from '../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../src/dispatch/dispatch-context.js';
@@ -56,7 +56,7 @@ const LATER_BASE_COMMIT = 'f'.repeat(40);
 const CAPSULE_VERSION = scopedValidCapsule().identity.capsuleVersion;
 
 /** The capabilities of the caller that records a capsule. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 
 let stateDir: string;
 let store: EventStore;
@@ -98,7 +98,7 @@ interface CapsuleOptions {
 }
 
 /** The scoped fixture capsule with the listed tasks, each with the same result shape and the same base. */
-function capsuleFor(taskIds: readonly string[], options: CapsuleOptions = {}): ExarchosCapsuleV1 {
+function capsuleFor(taskIds: readonly string[], options: CapsuleOptions = {}): RemitCapsuleV1 {
   const fixture = scopedValidCapsule();
   const shape = fixture.contracts.taskResults['task-verify'] ?? [];
   const baseCommit = 'baseCommit' in options ? options.baseCommit : BASE_COMMIT;
@@ -134,7 +134,7 @@ function correlation(): ReturnType<typeof mintDispatchContext> {
 }
 
 /** Records a capsule as prepared on a stream, through the production commit, so custody holds its bytes. */
-async function prepare(capsule: ExarchosCapsuleV1, streamId: string = STREAM): Promise<void> {
+async function prepare(capsule: RemitCapsuleV1, streamId: string = STREAM): Promise<void> {
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(
       { stateDir, eventStore: store, enableTelemetry: false },

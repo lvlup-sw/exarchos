@@ -41,7 +41,7 @@ function findUnNamespacedSkillCalls(dir: string): string[] {
 
 /**
  * An explicit `name:` key in the frontmatter of a command file bypasses the
- * plugin namespace. The command then shows as `/X`, not `/exarchos:X`. The
+ * plugin namespace. The command then shows as `/X`, not `/remit:X`. The
  * plugin loader must derive the name from the filename.
  */
 const FRONTMATTER_BLOCK = /^---\r?\n([\s\S]*?)\r?\n---/m;

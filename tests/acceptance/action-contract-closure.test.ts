@@ -106,10 +106,10 @@ function memoryEventStore(): EventStore {
   } as unknown as EventStore;
 }
 
-const INSPECT_ACTION_ID = 'exarchos_view.inspect';
+const INSPECT_ACTION_ID = 'remit_view.inspect';
 const SHA256 = 'a'.repeat(64);
 const AT = '2026-08-22T00:00:00.000Z';
-const PROBE_TOOL = 'exarchos_ensure_probe';
+const PROBE_TOOL = 'remit_ensure_probe';
 
 function advertiseAuth(capabilityIds: readonly string[]) {
   return {
@@ -123,7 +123,7 @@ function advertiseAuth(capabilityIds: readonly string[]) {
 
 function allowingCapabilities(): readonly string[] {
   return [
-    'mcp:exarchos',
+    'mcp:remit',
     'fs:read',
     'fs:write',
     'shell:exec',
@@ -284,7 +284,7 @@ describe('action-contract advertise / execute / ensure closure', () => {
     expect(advertised.map((item) => item.actionId)).toContain(INSPECT_ACTION_ID);
 
     const result = await dispatch(
-      'exarchos_view',
+      'remit_view',
       { action: 'inspect', featureId },
       ctx(),
     );
@@ -307,13 +307,13 @@ describe('action-contract advertise / execute / ensure closure', () => {
     await appendGateEvidence(featureId, passing);
 
     let handlerCalls = 0;
-    const restore = stubCompositeHandler('exarchos_orchestrate', async () => {
+    const restore = stubCompositeHandler('remit_orchestrate', async () => {
       handlerCalls += 1;
       return { success: true, data: { ran: true } };
     });
     try {
       const allowed = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId },
         ctx(),
       );
@@ -332,7 +332,7 @@ describe('action-contract advertise / execute / ensure closure', () => {
       );
 
       const denied = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId },
         ctx(),
       );

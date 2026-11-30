@@ -110,7 +110,7 @@ describe('executor', () => {
     expect(capturedEnv!['CLAUDE_MCP_SERVERS']).toBe('{}');
   });
 
-  it('spawnSession_ExarchosArm_EnablesMcpServers', async () => {
+  it('spawnSession_RemitArm_EnablesMcpServers', async () => {
     let capturedEnv: Record<string, string> | undefined;
     const mockSpawn = vi.fn().mockImplementation((_cmd: string, _args: string[], options: { env?: Record<string, string> }) => {
       capturedEnv = options.env;
@@ -120,7 +120,7 @@ describe('executor', () => {
     });
 
     const problem = makeProblem();
-    const arm = makeArm({ id: 'exarchos', name: 'Exarchos', description: 'Full governance', mcpEnabled: true });
+    const arm = makeArm({ id: 'remit', name: 'Remit', description: 'Full governance', mcpEnabled: true });
 
     await spawnSession(problem, arm, {
       sessionTimeout: 10,

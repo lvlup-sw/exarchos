@@ -74,9 +74,9 @@ export const INTERNAL_ADMISSION_EVENT_TYPES = [
 ] as const;
 
 /**
- * Retired VCS ledger facts. No module writes them, because Exarchos performs no git mutation.
+ * Retired VCS ledger facts. No module writes them, because Remit performs no git mutation.
  *
- * The generic `exarchos_event.append` surface rejects only reserved types. The reservation stays, so
+ * The generic `remit_event.append` surface rejects only reserved types. The reservation stays, so
  * a caller cannot mint a ledger fact that an old log reader takes as a recorded git mutation.
  */
 export const INTERNAL_VCS_LEDGER_EVENT_TYPES: readonly [
@@ -435,7 +435,7 @@ export const EventTypes = [
   'stash.detected',
   /**
    * The `invariants_add` handler appends `invariant.authored` on commit. It appends
-   * `catalog.registered` on the first registration of a catalog file in `.exarchos.yml`.
+   * `catalog.registered` on the first registration of a catalog file in `.remit.yml`.
    */
   'invariant.authored',
   /**
@@ -452,7 +452,7 @@ export const EventTypes = [
   'mutation.executing_started',
   'mutation.executed',
   /**
-   * The `exarchos_workflow.feedback` action emits it when an agent or an operator files a friction
+   * The `remit_workflow.feedback` action emits it when an agent or an operator files a friction
    * report. It lands on the shared `meta/feedback` stream, so reports are queryable across workflows.
    */
   'feedback.recorded',
@@ -480,7 +480,7 @@ export const EventTypes = [
   'projection.recovered',
   /**
    * The two-event `export` contract. `export.requested` holds the resolved destination path and comes
-   * before the zip write outside `.exarchos/`. `export.executed` holds the content hash of the bundle.
+   * before the zip write outside `.remit/`. `export.executed` holds the content hash of the bundle.
    * After a crash between the two, the next run checks the zip and the hash, then emits again or
    * writes again. The payload `idempotencyKey` collapses a retry of the same export.
    */
@@ -503,7 +503,7 @@ export const EventTypes = [
   /**
    * A handler broke its emission contract: a declared event did not land, or an event landed
    * although its registration says that nothing emits it. The post-dispatch verifier appends it.
-   * A violation is an Exarchos bug, so it is a recorded fact and not an error that the caller sees.
+   * A violation is an Remit bug, so it is a recorded fact and not an error that the caller sees.
    */
   'emission.violated',
   /**
@@ -1181,7 +1181,7 @@ export const TurnCompletedDataSchema = z.object({
 export const SubagentTokensUsedDataSchema = z.object({
   agentId: z.string().min(1).describe('Stable subagent invocation id from the SubagentStop hook (agent_id).'),
   outputTokens: z.number().int().nonnegative().describe('Summed output tokens across the subagent\'s own transcript.'),
-  agentType: z.string().optional().describe('Subagent type/name (agent_type), e.g. "exarchos-implementer".'),
+  agentType: z.string().optional().describe('Subagent type/name (agent_type), e.g. "remit-implementer".'),
   teammateName: z.string().optional().describe('Resolved teammate name when the subagent cwd matched a dispatched worktree.'),
   taskId: z.string().optional().describe('Resolved task id from the matching team dispatch.'),
   sessionId: z.string().optional().describe('Parent session id (subagents share the parent session).'),
@@ -1407,7 +1407,7 @@ export const InvariantAmendedDataSchema = z.object({
   /** Top-level entry fields the patch replaced. Never empty. */
   fields: z.array(z.string().min(1)).min(1),
 });
-/** `invariants_add` emits it on the first registration of a catalog file in `.exarchos.yml`. */
+/** `invariants_add` emits it on the first registration of a catalog file in `.remit.yml`. */
 export const CatalogRegisteredDataSchema = z.object({
   path: z.string().min(1),
   tier: z.enum(['dev', 'user']),
@@ -1547,7 +1547,7 @@ const MergePreflightDriftData = z.object({
 
 /**
  * Debug data for a Windows ancestry mismatch. `merge.preflight` carries it only when
- * `EXARCHOS_PREFLIGHT_DEBUG=1` and ancestry failed, to limit event-store growth. The retired
+ * `REMIT_PREFLIGHT_DEBUG=1` and ancestry failed, to limit event-store growth. The retired
  * `merge_orchestrate` preflight wrote it, and old rows keep this shape.
  */
 const MergePreflightDebugRefData = z.object({
@@ -1777,7 +1777,7 @@ export const PrCreateExecutedData = z.object({
 
 /**
  * The durable intent before `gh pr comment`. `body` is the raw comment text. The handler adds the
- * `<!-- exarchos-op:UUID -->` marker before it posts, and the idempotency check searches for it.
+ * `<!-- remit-op:UUID -->` marker before it posts, and the idempotency check searches for it.
  */
 export const PrCommentRequestedData = z.object({
   operationId: z.string().uuid().describe('Idempotency key — embedded as marker in posted comment'),
@@ -2048,7 +2048,7 @@ const CommandResolvedBase = z.object({
 export const CommandResolvedEventSchema = z.discriminatedUnion('source', [
   CommandResolvedBase.extend({
     /**
-     * `toolchain-config` is the user `toolchains:` in `.exarchos.yml`. `task-runner` is Taskfile, just,
+     * `toolchain-config` is the user `toolchains:` in `.remit.yml`. `task-runner` is Taskfile, just,
      * mise, or Makefile.
      */
     source: z.enum(['config', 'detection', 'override', 'toolchain-config', 'task-runner']),
@@ -2165,7 +2165,7 @@ export const PhaseEnteredData = z.object({
     .describe('The frozen ordered gate-set the phase must satisfy'),
   policySource: z
     .enum(['builtin', 'config'])
-    .describe('Whether the obligation came from built-in policy or a .exarchos.yml overlay'),
+    .describe('Whether the obligation came from built-in policy or a .remit.yml overlay'),
   mode: z.enum(['audit', 'enforce']).describe('Resolved enforcement mode for the phase gate-set'),
   posture: PhaseEnteredPostureSchema.describe(
     'The kind POLA posture (trust tier) frozen at entry — the bundle minted by capabilities/resolver.ts is derived from this (DR-14)',

@@ -8,7 +8,7 @@ describe('resolveStateDir fallback', () => {
     vi.spyOn(os, 'homedir').mockReturnValue('/home/testuser');
     vi.stubEnv('WORKFLOW_STATE_DIR', '');
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     vi.stubEnv('XDG_STATE_HOME', '');
   });
 

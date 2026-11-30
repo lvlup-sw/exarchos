@@ -16,7 +16,7 @@ const REPO_RUNTIMES_DIR = resolve(__dirname, '../../../content/harness/runtimes'
 
 /** A skill body with one `{{CALL}}` macro: a tool name, an action and a JSON argument object. */
 const CALL_MACRO_SOURCE =
-  '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+  '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
 
 describe('RenderSkill_CallMacroWithTwoRuntimes_ProducesFacadeAppropriateInvocations', () => {
   /**
@@ -36,7 +36,7 @@ describe('RenderSkill_CallMacroWithTwoRuntimes_ProducesFacadeAppropriateInvocati
     });
 
     expect(rendered).toContain(
-      'mcp__plugin_exarchos_exarchos__exarchos_workflow',
+      'mcp__plugin_remit_remit__remit_workflow',
     );
 
     expect(rendered).toContain('"featureId"');
@@ -60,7 +60,7 @@ describe('RenderSkill_CallMacroWithTwoRuntimes_ProducesFacadeAppropriateInvocati
     });
 
     expect(rendered).toContain(
-      'Bash(exarchos workflow set --feature-id X --phase plan --json)',
+      'Bash(remit workflow set --feature-id X --phase plan --json)',
     );
   });
 });

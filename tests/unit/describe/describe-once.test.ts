@@ -68,7 +68,7 @@ describe('describe returns each output schema once', () => {
   it('DescribeAction_ReturnsTheOutputSchemaOnce', async () => {
     const described = actionsWithAnOutputSchema();
     expect(described.length).toBeGreaterThanOrEqual(MIN_REGISTERED_ACTIONS);
-    expect(described.map((entry) => entry.key)).toContain('exarchos_orchestrate.settle');
+    expect(described.map((entry) => entry.key)).toContain('remit_orchestrate.settle');
 
     for (const { key, action, actions } of described) {
       const entry = await describedEntryOf(action.name, actions);
@@ -85,8 +85,8 @@ describe('describe returns each output schema once', () => {
    * schema takes the reply near the shared describe budget of 8000.
    */
   it('DescribeAction_Settle_LeavesRoomUnderTheBudget', async () => {
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'exarchos_orchestrate');
-    if (orchestrate === undefined) throw new Error('exarchos_orchestrate is not registered');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
+    if (orchestrate === undefined) throw new Error('remit_orchestrate is not registered');
     const result = await handleDescribe({ actions: ['settle'] }, orchestrate.actions);
     expect(result.success).toBe(true);
 

@@ -15,14 +15,14 @@ describe('ToolCallGrader', () => {
       {},
       {
         tool_calls: [
-          { tool: 'exarchos_workflow', action: 'set' },
-          { tool: 'exarchos_event', action: 'emit' },
+          { tool: 'remit_workflow', action: 'set' },
+          { tool: 'remit_event', action: 'emit' },
         ],
       },
       {
         tool_calls: [
-          { tool: 'exarchos_workflow', action: 'set' },
-          { tool: 'exarchos_event', action: 'emit' },
+          { tool: 'remit_workflow', action: 'set' },
+          { tool: 'remit_event', action: 'emit' },
         ],
       }
     );

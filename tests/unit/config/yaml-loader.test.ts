@@ -65,7 +65,7 @@ hooks:
       - command: echo test
         timeout: 5000
 `;
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yml'), yaml, 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), yaml, 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result.review?.dimensions?.D1).toBe('blocking');
     expect(result.review?.dimensions?.D3).toBe('warning');
@@ -81,14 +81,14 @@ hooks:
 
   it('loadProjectConfig_YmlExtension_Loaded', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yml'), 'tools:\n  default-branch: main\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'tools:\n  default-branch: main\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result.tools?.['default-branch']).toBe('main');
   });
 
   it('loadProjectConfig_YamlExtension_Loaded', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yaml'), 'tools:\n  default-branch: trunk\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yaml'), 'tools:\n  default-branch: trunk\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result.tools?.['default-branch']).toBe('trunk');
   });
@@ -96,7 +96,7 @@ hooks:
   /** A file with the retired `vcs` key still loads. The parse removes the key, so the config holds no `vcs`. */
   it('loadProjectConfig_RetiredVcsKey_LoadsAndIsRemoved', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yml'), 'vcs:\n  provider: github\ntools:\n  default-branch: main\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'vcs:\n  provider: github\ntools:\n  default-branch: main\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result.vcs).toBeUndefined();
     expect(result.tools?.['default-branch']).toBe('main');
@@ -104,7 +104,7 @@ hooks:
 
   it('loadProjectConfig_MalformedYaml_ReturnsEmptyConfig', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yml'), '{{{{invalid yaml: [[[', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), '{{{{invalid yaml: [[[', 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result).toEqual({});
   });
@@ -121,7 +121,7 @@ tools:
   default-branch: main
 foo: bar
 `;
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yml'), yaml, 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), yaml, 'utf-8');
     const result = loadProjectConfig(tmpDir);
     expect(result.tools?.['default-branch']).toBe('main');
   });
@@ -129,25 +129,25 @@ foo: bar
 
 describe('discoverProjectRoot', () => {
   let tmpDir: string;
-  const originalEnv = process.env.EXARCHOS_PROJECT_ROOT;
+  const originalEnv = process.env.REMIT_PROJECT_ROOT;
 
   beforeEach(() => {
     tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'discover-root-'));
-    delete process.env.EXARCHOS_PROJECT_ROOT;
+    delete process.env.REMIT_PROJECT_ROOT;
   });
 
   afterEach(() => {
     rmrf(tmpDir);
     if (originalEnv !== undefined) {
-      process.env.EXARCHOS_PROJECT_ROOT = originalEnv;
+      process.env.REMIT_PROJECT_ROOT = originalEnv;
     } else {
-      delete process.env.EXARCHOS_PROJECT_ROOT;
+      delete process.env.REMIT_PROJECT_ROOT;
     }
   });
 
   it('discoverProjectRoot_EnvVar_TakesPrecedence', async () => {
     const { discoverProjectRoot } = await import('../../../src/config/yaml-loader.js');
-    process.env.EXARCHOS_PROJECT_ROOT = '/custom/project/root';
+    process.env.REMIT_PROJECT_ROOT = '/custom/project/root';
     const result = await isolatedSync(() => discoverProjectRoot(tmpDir));
     expect(result).toBe('/custom/project/root');
   });
@@ -156,7 +156,7 @@ describe('discoverProjectRoot', () => {
     const { discoverProjectRoot } = await import('../../../src/config/yaml-loader.js');
     const childDir = path.join(tmpDir, 'src', 'deep');
     fs.mkdirSync(childDir, { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, '.exarchos.yml'), 'vcs:\n  provider: github\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'vcs:\n  provider: github\n', 'utf-8');
     const result = await isolatedSync(() => discoverProjectRoot(childDir));
     expect(result).toBe(tmpDir);
   });
@@ -193,7 +193,7 @@ describe('discoverProjectRoot', () => {
   });
 
   /**
-   * Two readers with `.strict()` schemas read `.exarchos.yml`. The loader validates against the
+   * Two readers with `.strict()` schemas read `.remit.yml`. The loader validates against the
    * merged schema. A key of the other reader, such as the top-level `mutation`, must not degrade the
    * file to section parsing.
    */
@@ -206,7 +206,7 @@ describe('discoverProjectRoot', () => {
     it('loadProjectConfig_ForeignReaderKey_ValidatesWithoutDegrading', async () => {
       const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
       fs.writeFileSync(
-        path.join(tmpDir, '.exarchos.yml'),
+        path.join(tmpDir, '.remit.yml'),
         [
           'mutation: node scripts/stryker-adapter.mjs',
           'agents:',
@@ -232,7 +232,7 @@ describe('discoverProjectRoot', () => {
     it('loadProjectConfig_GenuineTypo_StillRejected', async () => {
       const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
       fs.writeFileSync(
-        path.join(tmpDir, '.exarchos.yml'),
+        path.join(tmpDir, '.remit.yml'),
         ['nonsenseKey: 1', 'agents:', '  default-model: opus'].join('\n'),
         'utf-8',
       );

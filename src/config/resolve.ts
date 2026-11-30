@@ -111,7 +111,7 @@ export interface ResolvedProjectConfig {
     readonly enforceOnWaveDispatch: boolean;
   };
   /**
-   * The per-cell gate-sequence overrides from `.exarchos.yml`. A config with no
+   * The per-cell gate-sequence overrides from `.remit.yml`. A config with no
    * `verification:` block resolves to `policy: {}`, which overrides nothing. A later
    * resolver lays this overlay over the frozen base policy table.
    */
@@ -279,12 +279,12 @@ const TIER_ORDER: readonly RiskTier[] = ['low', 'medium', 'high'];
  *      first, so an all-`haiku` table fails with this specific error.
  *   2. Model strength must not decrease across `low → medium → high`.
  *
- * The error names the `.exarchos.yml` field and the offending cell.
+ * The error names the `.remit.yml` field and the offending cell.
  */
 function validateTierModels(tierModels: Record<RiskTier, ModelId>): void {
   if (tierModels.high === 'haiku') {
     throw new Error(
-      "Invalid .exarchos.yml agents.tier-models.high: 'haiku' is not permitted for the " +
+      "Invalid .remit.yml agents.tier-models.high: 'haiku' is not permitted for the " +
         "high tier — the high-tier model floor is 'sonnet' (haiku < sonnet < opus)",
     );
   }
@@ -295,7 +295,7 @@ function validateTierModels(tierModels: Record<RiskTier, ModelId>): void {
     if (prevTier === undefined || tier === undefined) continue;
     if (MODEL_STRENGTH[tierModels[tier]] < MODEL_STRENGTH[tierModels[prevTier]]) {
       throw new Error(
-        `Invalid .exarchos.yml agents.tier-models: model strength must be monotone ` +
+        `Invalid .remit.yml agents.tier-models: model strength must be monotone ` +
           `non-decreasing across tiers (haiku < sonnet < opus), but '${tier}' → ` +
           `${tierModels[tier]} is weaker than '${prevTier}' → ${tierModels[prevTier]}`,
       );

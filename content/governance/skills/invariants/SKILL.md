@@ -1,10 +1,10 @@
 ---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.remit/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: authoring
 ---
 
@@ -17,10 +17,10 @@ This skill turns an architectural rule in the head of the author into a **regist
 A catalog is a local file: a Markdown file whose YAML front matter holds `schema-version: 3` and an `invariants:` list. The agent writes the entry into that file, and then validates it:
 
 ```bash
-{{EXARCHOS_CLI}} doctor
+{{REMIT_CLI}} doctor
 ```
 
-The `invariants-catalog` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next `{{EXARCHOS_CLI}} prepare` binds the catalog into the capsule, and the critic review audits the diff against it.
+The `invariants-catalog` check of doctor parses and merges every registered catalog. A malformed entry, a wrong field, a reused reserved id or an unreadable catalog gives a Warning that names the cause. The next `{{REMIT_CLI}} prepare` binds the catalog into the capsule, and the critic review audits the diff against it.
 
 The division of labor:
 
@@ -90,11 +90,11 @@ This step is a **gate, not a formality**. Always:
 1. Draft the full entry, with its id, and show it to the author as the YAML that you will add, with the catalog path.
 2. Ask explicitly: "Add this entry to `<catalog>`?" Do not write before the author confirms.
 3. After the confirmation, append the entry to the `invariants:` list of the front matter. Keep the indentation and the field order of the existing entries.
-4. If the catalog is new, create it from the starter below, and register it in `.exarchos.yml` under `invariants.catalogs`.
-5. Run `{{EXARCHOS_CLI}} doctor`. If `invariants-catalog` is a Warning, fix the cause that it names and run doctor again.
-6. Commit the catalog (and `.exarchos.yml`) with git.
+4. If the catalog is new, create it from the starter below, and register it in `.remit.yml` under `invariants.catalogs`.
+5. Run `{{REMIT_CLI}} doctor`. If `invariants-catalog` is a Warning, fix the cause that it names and run doctor again.
+6. Commit the catalog (and `.remit.yml`) with git.
 
-**Starter for a new user catalog** (for example `.exarchos/invariants.md`):
+**Starter for a new user catalog** (for example `.remit/invariants.md`):
 
 ```markdown
 ---
@@ -111,7 +111,7 @@ invariants: []
 ```yaml
 invariants:
   catalogs:
-    - { path: .exarchos/invariants.md, tier: user }
+    - { path: .remit/invariants.md, tier: user }
 ```
 
 Never overwrite an existing catalog with the starter.
@@ -124,7 +124,7 @@ Steps 1 to 6 author a NEW entry. To correct an existing entry, edit that entry i
 - **Change only the fields that the author named.** Keep every other field as it is. Do not restate the entry from memory, and do not drop a `references` list or an affinity that the author did not mention. A changed field is replaced whole (a new `enforcement` replaces the whole block).
 - **Never add a second entry with the same id.** The loader refuses a catalog with a duplicate id.
 
-The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run `{{EXARCHOS_CLI}} doctor`, and commit.
+The gate is the same as step 6: show the before and after of the entry, get explicit confirmation, write it, run `{{REMIT_CLI}} doctor`, and commit.
 
 If no entry carries the id, list the ids of the catalog and ask the author which one to amend, or author a new entry. If the catalog reads no entries at all, check that you named the right catalog before you conclude that the entry is missing.
 
@@ -139,7 +139,7 @@ For one `U-*` entry authored through all 6 steps, see `@references/worked-exampl
 | Add a second entry to "update" one | Edit the existing entry by its id |
 | Re-author a whole entry to change one field | Change only the named fields, and keep the rest |
 | Rename the `id` of an entry | The id is the primary key of the catalog |
-| Declare an entry valid yourself | Run `{{EXARCHOS_CLI}} doctor`, and fix each warning |
+| Declare an entry valid yourself | Run `{{REMIT_CLI}} doctor`, and fix each warning |
 | Use `mode: check` by default | Use `mode: audit`. `check` is an opt-in (`@references/check-mode.md`) |
 | Write before the author confirms | Show the entry, and ask explicitly |
 | Author an `INV-N` id in a consumer repo | Use a user catalog with `U-N` ids |

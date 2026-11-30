@@ -130,19 +130,19 @@ describe('S7 historical writer custody as data', () => {
 
 describe('a call of the retired execute_intent', () => {
   /**
-   * The closed retired-action table holds execute_intent with ACTION_RETIRED and the successor exarchos settle.
+   * The closed retired-action table holds execute_intent with ACTION_RETIRED and the successor remit settle.
    * The request handler refuses the call with that row before dispatch, so the imported custody, its claim and its rows do not move.
    */
   it('ExecuteIntent_OfAnImportedCustody_RefusesActionRetiredWithNoEffect', async () => {
     const f = await importedHistory(); const before = durableSnapshot(f.state);
     const call = { action: 'execute_intent', intent: INTENT, streamId: STREAM, operationId: f.original.operationId, args: ARGS };
-    const row = retiredActionOf('exarchos_orchestrate', call);
-    expect(row).toMatchObject({ tool: 'exarchos_orchestrate', action: 'execute_intent', code: ACTION_RETIRED, successor: 'exarchos settle' });
+    const row = retiredActionOf('remit_orchestrate', call);
+    expect(row).toMatchObject({ tool: 'remit_orchestrate', action: 'execute_intent', code: ACTION_RETIRED, successor: 'remit settle' });
 
     const { callLinkedAction } = await import('../../src/contract/cli/linked-request.js');
     const ctx: DispatchContext = { stateDir: f.state, eventStore: f.events, enableTelemetry: false };
     for (const args of [call, { ...call, operationId: 'history-fresh' }, { action: 'execute_intent' }]) {
-      const result = await callLinkedAction('exarchos_orchestrate', args, ctx);
+      const result = await callLinkedAction('remit_orchestrate', args, ctx);
       expect(result.success).toBe(false);
       expect(result.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
     }
@@ -173,7 +173,7 @@ async function importedCustody(original: CapturedCustody) {
       const matches = rows.filter(row => row.streamId === claim.streamId && row.sequence === sequence && row.eventId === claim.eventIds[i] && row.timestamp === claim.timestamps[i]);
       expect(matches).toHaveLength(1); return matches[0];
     });
-    const db = new Database(join(f.state, 'exarchos.db'));
+    const db = new Database(join(f.state, 'remit.db'));
     try {
       db.prepare('INSERT INTO idempotency_claims (streamId,idempotencyKey,eventIds,sequences,timestamps,events_json,claimedAt) VALUES (?,?,?,?,?,?,?)')
         .run(DECIDE_ONCE_CLAIM_STREAM, original.operationId, JSON.stringify(claim.eventIds), JSON.stringify(claim.sequences), JSON.stringify(claim.timestamps), JSON.stringify({ version: 1, streamId: claim.streamId, requestDigest: claim.requestDigest, result: claim.result, events: members }), claim.timestamps[0]);
@@ -192,7 +192,7 @@ async function importedHistory() {
 
 /** Capture all durable rows and claims, including their exact serialized payloads, without synthesizing a projection. */
 function durableSnapshot(state: string) {
-  const db = new Database(join(state, 'exarchos.db'));
+  const db = new Database(join(state, 'remit.db'));
   try { return { events: db.prepare('SELECT * FROM events ORDER BY streamId,sequence').all(), claims: db.prepare('SELECT * FROM idempotency_claims ORDER BY streamId,idempotencyKey').all() }; }
   finally { db.close(); }
 }

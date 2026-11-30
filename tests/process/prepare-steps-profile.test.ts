@@ -5,7 +5,7 @@
  * names that stage for both tasks and pins the critic stage that follows it.
  * The capsule holds the digest of the lowered refactor kernel as its definition version. It equals the refactor literal of the golden test.
  *
- * The case tests the `exarchos` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
+ * The case tests the `remit` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
  * A binary that compiles only the feature type refuses the refactor workflow with `WORKFLOW_TYPE_UNSUPPORTED`.
  *
  * @oracle-sources: ../../src/verbs/prepare/handler.ts, the receipts that the spawned CLI returns

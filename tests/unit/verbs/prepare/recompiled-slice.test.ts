@@ -49,7 +49,7 @@ function prepared(capsuleVersion: number): Row {
     definitionVersion: DIGEST,
     designVersion: 'design-v1',
     capsuleDigest: DIGEST,
-    compilerVersion: 'exarchos-prepare-2',
+    compilerVersion: 'remit-prepare-2',
     taskCount: 1,
     requestDigest: `sha256:${DIGEST}`,
     bundleRefs: [BUNDLE_REF],

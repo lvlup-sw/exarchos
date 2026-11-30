@@ -46,19 +46,19 @@ const TASK_ASSIGNED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
   when:
     'When the batch is compiled — one per planned task the stream has not yet heard of, in the ' +
     'same commit as the prepared record',
-  emittedBy: 'exarchos prepare',
+  emittedBy: 'remit prepare',
   fields: ['taskId', 'title'],
 };
 const TASK_COMPLETED_BY_RUNTIME: PhaseRuntimeEmissionRow = {
   type: 'task.completed',
   when: 'After the task_complete step succeeds, as the terminal leaf of the task-completion segment settle runs per accepted task',
-  emittedBy: 'exarchos settle (its task_complete step)',
+  emittedBy: 'remit settle (its task_complete step)',
   fields: ['taskId', 'evidence', 'verified', 'files', 'implements'],
 };
 const REVIEW_GATE_EXECUTED: PhaseRuntimeEmissionRow = {
   type: 'gate.executed',
   when: 'After each review gate runs',
-  emittedBy: 'exarchos settle (the review gate steps of the critic segment)',
+  emittedBy: 'remit settle (the review gate steps of the critic segment)',
   fields: ['gateName', 'layer', 'passed'],
 };
 
@@ -90,7 +90,7 @@ export const PHASE_EVENT_CONTRACTS: Readonly<Record<string, PhaseEventContract>>
       {
         type: 'gate.executed',
         when: 'After each gate step that settle runs',
-        emittedBy: 'exarchos settle (its gate steps)',
+        emittedBy: 'remit settle (its gate steps)',
         fields: ['gateName', 'layer', 'passed'],
       },
     ],

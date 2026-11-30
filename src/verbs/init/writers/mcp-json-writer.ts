@@ -105,10 +105,10 @@ export function configPromotionPaths(
     parent,
     stagePath:
       stagePath === undefined
-        ? `${parent}/.${base}.exarchos-stage.${uniqueSuffix()}`
+        ? `${parent}/.${base}.remit-stage.${uniqueSuffix()}`
         : toPosix(stagePath),
-    backupPath: `${parent}/.${base}.exarchos-backup`,
-    journalPath: `${parent}/.${base}.exarchos-promote.json`,
+    backupPath: `${parent}/.${base}.remit-backup`,
+    journalPath: `${parent}/.${base}.remit-promote.json`,
   };
 }
 

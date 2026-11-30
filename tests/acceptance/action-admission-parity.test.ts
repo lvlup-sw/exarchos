@@ -69,7 +69,7 @@ function memoryEventStore(): EventStore {
   } as unknown as EventStore;
 }
 
-const REQUIRES_ACTION_ID = 'exarchos_orchestrate.check_invariant_conformance';
+const REQUIRES_ACTION_ID = 'remit_orchestrate.check_invariant_conformance';
 const SHA256 = 'a'.repeat(64);
 const AT = '2026-08-22T00:00:00.000Z';
 
@@ -85,7 +85,7 @@ function advertiseAuth(capabilityIds: readonly string[]) {
 
 function allowingCapabilities(): readonly string[] {
   return [
-    'mcp:exarchos',
+    'mcp:remit',
     'fs:read',
     'fs:write',
     'shell:exec',
@@ -191,13 +191,13 @@ describe('action admission dispatch parity', () => {
     expect(advertised.map((item) => item.actionId)).toContain(REQUIRES_ACTION_ID);
 
     let handlerCalls = 0;
-    const restore = stubCompositeHandler('exarchos_orchestrate', async () => {
+    const restore = stubCompositeHandler('remit_orchestrate', async () => {
       handlerCalls += 1;
       return { success: true, data: { ran: true } };
     });
     try {
       const allowed = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId },
         ctx(),
       );
@@ -215,7 +215,7 @@ describe('action admission dispatch parity', () => {
       );
 
       const denied = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId },
         ctx(),
       );
@@ -233,7 +233,7 @@ describe('action admission dispatch parity', () => {
     const eventsBefore = await eventStore.query(featureId);
 
     let handlerCalls = 0;
-    const restore = stubCompositeHandler('exarchos_orchestrate', async () => {
+    const restore = stubCompositeHandler('remit_orchestrate', async () => {
       handlerCalls += 1;
       await eventStore.append(featureId, {
         type: 'gate.executed',
@@ -244,9 +244,9 @@ describe('action admission dispatch parity', () => {
     });
     try {
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId },
-        ctx(['mcp:exarchos']),
+        ctx(['mcp:remit']),
       );
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('ADMISSION_DENIED');

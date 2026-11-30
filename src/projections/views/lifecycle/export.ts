@@ -1,5 +1,5 @@
 /**
- * Lifecycle verb `export`: write a diagnostic zip bundle of one workflow to a path outside `.exarchos/`.
+ * Lifecycle verb `export`: write a diagnostic zip bundle of one workflow to a path outside `.remit/`.
  *
  * The bundle holds `events.jsonl` (the domain events, without the `export.*` events), `state.json`
  * (the fold of those events, so a replay reproduces it), `metadata.json`, and each artifact file
@@ -382,7 +382,7 @@ export async function handleViewExport(
         code: 'INVALID_OUTPUT_PATH',
         message: `export: invalid output path "${outputPath}" — ${validation.reason}`,
         suggestedFix: {
-          tool: 'exarchos_view',
+          tool: 'remit_view',
           params: { action: 'export', featureId, output: validation.suggestion },
         },
       },

@@ -50,19 +50,19 @@ describe('isClaudeCodePlugin', () => {
 
   it('returns true when CLAUDE_PLUGIN_ROOT is set', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '/some/path');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     expect(isClaudeCodePlugin()).toBe(true);
   });
 
-  it('returns true when EXARCHOS_PLUGIN_ROOT is set', () => {
+  it('returns true when REMIT_PLUGIN_ROOT is set', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '/some/path');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '/some/path');
     expect(isClaudeCodePlugin()).toBe(true);
   });
 
   it('returns false when no plugin root is set', () => {
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     expect(isClaudeCodePlugin()).toBe(false);
   });
 });
@@ -72,7 +72,7 @@ describe('resolveStateDir', () => {
     vi.spyOn(os, 'homedir').mockReturnValue('/home/testuser');
     vi.stubEnv('WORKFLOW_STATE_DIR', '');
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     vi.stubEnv('XDG_STATE_HOME', '');
   });
 
@@ -121,9 +121,9 @@ describe('resolveStateDir', () => {
 describe('resolveTeamsDir', () => {
   beforeEach(() => {
     vi.spyOn(os, 'homedir').mockReturnValue('/home/testuser');
-    vi.stubEnv('EXARCHOS_TEAMS_DIR', '');
+    vi.stubEnv('REMIT_TEAMS_DIR', '');
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     vi.stubEnv('XDG_STATE_HOME', '');
   });
 
@@ -132,8 +132,8 @@ describe('resolveTeamsDir', () => {
     vi.unstubAllEnvs();
   });
 
-  it('returns env value when EXARCHOS_TEAMS_DIR is set', () => {
-    vi.stubEnv('EXARCHOS_TEAMS_DIR', '/custom/teams');
+  it('returns env value when REMIT_TEAMS_DIR is set', () => {
+    vi.stubEnv('REMIT_TEAMS_DIR', '/custom/teams');
     expect(resolveTeamsDir()).toBe('/custom/teams');
   });
 
@@ -142,8 +142,8 @@ describe('resolveTeamsDir', () => {
     expect(resolveTeamsDir()).toBe('/home/testuser/.claude/teams');
   });
 
-  it('returns Claude path when EXARCHOS_PLUGIN_ROOT is set', () => {
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '/some/path');
+  it('returns Claude path when REMIT_PLUGIN_ROOT is set', () => {
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '/some/path');
     expect(resolveTeamsDir()).toBe('/home/testuser/.claude/teams');
   });
 
@@ -160,9 +160,9 @@ describe('resolveTeamsDir', () => {
 describe('resolveTasksDir', () => {
   beforeEach(() => {
     vi.spyOn(os, 'homedir').mockReturnValue('/home/testuser');
-    vi.stubEnv('EXARCHOS_TASKS_DIR', '');
+    vi.stubEnv('REMIT_TASKS_DIR', '');
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     vi.stubEnv('XDG_STATE_HOME', '');
   });
 
@@ -171,8 +171,8 @@ describe('resolveTasksDir', () => {
     vi.unstubAllEnvs();
   });
 
-  it('returns env value when EXARCHOS_TASKS_DIR is set', () => {
-    vi.stubEnv('EXARCHOS_TASKS_DIR', '/custom/tasks');
+  it('returns env value when REMIT_TASKS_DIR is set', () => {
+    vi.stubEnv('REMIT_TASKS_DIR', '/custom/tasks');
     expect(resolveTasksDir()).toBe('/custom/tasks');
   });
 
@@ -181,8 +181,8 @@ describe('resolveTasksDir', () => {
     expect(resolveTasksDir()).toBe('/home/testuser/.claude/tasks');
   });
 
-  it('returns Claude path when EXARCHOS_PLUGIN_ROOT is set', () => {
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '/some/path');
+  it('returns Claude path when REMIT_PLUGIN_ROOT is set', () => {
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '/some/path');
     expect(resolveTasksDir()).toBe('/home/testuser/.claude/tasks');
   });
 
@@ -199,9 +199,9 @@ describe('resolveTasksDir', () => {
 describe('resolveCacheDir', () => {
   beforeEach(() => {
     vi.spyOn(os, 'homedir').mockReturnValue('/home/testuser');
-    vi.stubEnv('EXARCHOS_CACHE_DIR', '');
+    vi.stubEnv('REMIT_CACHE_DIR', '');
     vi.stubEnv('CLAUDE_PLUGIN_ROOT', '');
-    vi.stubEnv('EXARCHOS_PLUGIN_ROOT', '');
+    vi.stubEnv('REMIT_PLUGIN_ROOT', '');
     vi.stubEnv('XDG_STATE_HOME', '');
   });
 
@@ -210,8 +210,8 @@ describe('resolveCacheDir', () => {
     vi.unstubAllEnvs();
   });
 
-  it('returns env value when EXARCHOS_CACHE_DIR is set', () => {
-    vi.stubEnv('EXARCHOS_CACHE_DIR', '/custom/cache');
+  it('returns env value when REMIT_CACHE_DIR is set', () => {
+    vi.stubEnv('REMIT_CACHE_DIR', '/custom/cache');
     expect(resolveCacheDir()).toBe('/custom/cache');
   });
 
@@ -377,7 +377,7 @@ describe('resolveStorePath (shared CLI/plugin resolver)', () => {
   const HOME = '/home/testuser';
 
   it('composes the state-dir cascade with the single-source-of-truth filename', () => {
-    expect(STORE_DB_FILENAME).toBe('exarchos.db');
+    expect(STORE_DB_FILENAME).toBe('remit.db');
     const p = resolveStorePath({ env: {}, homedir: HOME, pluginMode: false });
     expect(p).toBe(`${HOME}/.remit/state/${STORE_DB_FILENAME}`);
     expect(p).toBe(

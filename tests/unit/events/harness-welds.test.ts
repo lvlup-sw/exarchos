@@ -108,7 +108,7 @@ describe('harness welds', () => {
         'seeded.capability': {
           lifecycle: 'active',
           tier: 'capability',
-          provider: 'exarchos_orchestrate',
+          provider: 'remit_orchestrate',
           consumedBy: ['workflow-state@v1'],
         },
       },

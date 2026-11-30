@@ -1,9 +1,9 @@
 /**
  * Checks the tool-call examples in Markdown against the live MCP schemas.
  *
- * An example has the form `exarchos_workflow({ action: "describe", actions: ["init"] })`.
+ * An example has the form `remit_workflow({ action: "describe", actions: ["init"] })`.
  * The oracle is `zodToJsonSchema(action.schema)` for each registry action, the same
- * projection that `exarchos_view describe` shows. The check reports an unknown tool, a
+ * projection that `remit_view describe` shows. The check reports an unknown tool, a
  * missing or unknown action, and a literal with a wrong type, enum member, or range.
  * For a strict schema, it also reports an unknown param.
  *
@@ -180,7 +180,7 @@ export function buildOracleFromRegistry(registry: readonly CompositeTool[]): Sch
   return { tools };
 }
 
-const TOOL_CALL_RE = /exarchos_(workflow|event|orchestrate|view|sync)\s*\(\s*\{/g;
+const TOOL_CALL_RE = /remit_(workflow|event|orchestrate|view|sync)\s*\(\s*\{/g;
 
 /** A string value counts as a placeholder (type-wildcard) when it carries doc
  *  placeholder markers rather than a concrete literal. */
@@ -356,7 +356,7 @@ function lineOf(text: string, index: number): number {
 }
 
 /**
- * Extracts each `exarchos_<tool>({ ... })` call example from a Markdown document.
+ * Extracts each `remit_<tool>({ ... })` call example from a Markdown document.
  * It removes blockquote markers (`>`) at the start of body lines, because a marker
  * hides the param key. The scan continues after each call, so a nested call is not counted twice.
  */
@@ -365,7 +365,7 @@ export function extractToolExamples(markdown: string, file = '<memory>'): ToolEx
   TOOL_CALL_RE.lastIndex = 0;
   let match: RegExpExecArray | null;
   while ((match = TOOL_CALL_RE.exec(markdown)) !== null) {
-    const tool = `exarchos_${match[1]}`;
+    const tool = `remit_${match[1]}`;
     const openBrace = markdown.indexOf('{', match.index);
     if (openBrace < 0) continue;
     const close = findMatchingClose(markdown, openBrace);

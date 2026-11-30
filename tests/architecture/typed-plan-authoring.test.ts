@@ -35,10 +35,10 @@ const registry = readLiveCallShapeInputs(ROOT).registry;
 const prepare = prepareActions.find((action) => action.name === 'prepare');
 const DESIGN_REF = 'docs/specs/2026-02-28-add-email-validation.md';
 
-const READ_ONLY_CITATION = /^(?:https?:|#|\.?\/?(?:docs|\.exarchos)\/)/;
-const PROSE_RECIPE = /\b(?:ask|assign|delegate|dispatch|have|call|run|invoke|execute|use)\b[^.!?\n]{0,160}\b(?:(?:exarchos[_ -])?workflow[_ .:-]+(?:init|get|update|checkpoint|transition|describe)|(?:initialize|init|update|checkpoint|transition|start)\b[^.!?\n]{0,40}\b(?:the\s+)?(?:exarchos\s+)?(?:workflow|stream|phase)|check_[a-z_]+)\b/i;
-const CLI_RECIPE = /\bexarchos\s+(?:workflow|orchestrate|event|view|prepare|settle)\b/;
-const MCP_METADATA = /^\s*mcp-server:\s*exarchos\s*$/m;
+const READ_ONLY_CITATION = /^(?:https?:|#|\.?\/?(?:docs|\.remit)\/)/;
+const PROSE_RECIPE = /\b(?:ask|assign|delegate|dispatch|have|call|run|invoke|execute|use)\b[^.!?\n]{0,160}\b(?:(?:remit[_ -])?workflow[_ .:-]+(?:init|get|update|checkpoint|transition|describe)|(?:initialize|init|update|checkpoint|transition|start)\b[^.!?\n]{0,40}\b(?:the\s+)?(?:remit\s+)?(?:workflow|stream|phase)|check_[a-z_]+)\b/i;
+const CLI_RECIPE = /\bremit\s+(?:workflow|orchestrate|event|view|prepare|settle)\b/;
+const MCP_METADATA = /^\s*mcp-server:\s*remit\s*$/m;
 const LEGACY_TASK_KEYS = 'testingStrategy|exampleTests|propertyTests|benchmarks|characterizationRequired|properties|performanceSLAs|acceptanceTestRef';
 const LEGACY_TASK_ASSIGNMENT = new RegExp(
   String.raw`\b(${LEGACY_TASK_KEYS})["']?\s*:\s*(?:true|false|\{|\[)|\b(?:assign|set|add|include|populate)\s+\x60(${LEGACY_TASK_KEYS})\x60`,
@@ -75,11 +75,11 @@ function edges(file: string, markdown: string, skills: ReadonlyMap<string, strin
   for (const [, target] of markdown.matchAll(/`((?:references\/)?[\w.-]+\.md)`/g)) {
     if (target !== undefined) refs.add(path.resolve(path.dirname(file), target));
   }
-  for (const match of markdown.matchAll(/\{\{CHAIN next="([\w-]+)"|skill:\s*"exarchos:([\w-]+)"|Invoke the exarchos:([\w-]+) skill|Invoke the `([\w-]+)` skill/gi)) {
+  for (const match of markdown.matchAll(/\{\{CHAIN next="([\w-]+)"|skill:\s*"remit:([\w-]+)"|Invoke the remit:([\w-]+) skill|Invoke the `([\w-]+)` skill/gi)) {
     const name = match.slice(1).find(Boolean);
     if (name !== undefined) refs.add(path.join(skillDir(name), 'SKILL.md'));
   }
-  for (const [, name] of markdown.matchAll(/(?:\/exarchos:|\{\{COMMAND_PREFIX\}\})([\w-]+)/g)) {
+  for (const [, name] of markdown.matchAll(/(?:\/remit:|\{\{COMMAND_PREFIX\}\})([\w-]+)/g)) {
     if (name !== undefined) refs.add(path.join(skillDir(name), 'SKILL.md'));
   }
   return [...refs];
@@ -129,7 +129,7 @@ function assertAuthoringGraph(roots: readonly string[], skills: ReadonlyMap<stri
   expect([...visited].sort()).toEqual([...roots, ...expected].sort());
 }
 
-it('Authoring_AllReferencedPlanPaths_HaveZeroExarchosCalls', () => {
+it('Authoring_AllReferencedPlanPaths_HaveZeroRemitCalls', () => {
   const canonical = sourceSkills();
   assertAuthoringGraph(commandPaths(path.join(CONTENT, 'design/commands')), canonical);
   const runtimeNames = readdirSync(path.join(CONTENT, 'harness/runtimes'))
@@ -229,9 +229,9 @@ it('Templates_AuthoredTypedExample_Parses', () => {
     ]);
     expect(evaluatePlanExploration(snapshot).passed).toBe(markdown === deep);
   }
-  const secondFence = '\n```exarchos-plan-v1\n{}\n```\n';
+  const secondFence = '\n```remit-plan-v1\n{}\n```\n';
   expect(readDesignRecord(Buffer.from(deep + secondFence), DESIGN_REF).kind).toBe('invalid');
-  const demonstration = '\n> ```exarchos-plan-v1\n> {}\n> ```\n';
+  const demonstration = '\n> ```remit-plan-v1\n> {}\n> ```\n';
   expect(typedSnapshot(deep + demonstration).tasks).toHaveLength(2);
   expect(typedSnapshot(deep + '\n ').digest).not.toBe(typedSnapshot(deep).digest);
 });

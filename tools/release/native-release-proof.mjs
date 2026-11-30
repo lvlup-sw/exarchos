@@ -10,13 +10,13 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { spawnCommand } from '../../dist/utils/process.js';
 
-const manifestName = 'exarchos-release-manifest.json';
+const manifestName = 'remit-release-manifest.json';
 const stableVersion = '2.15.0';
 const stableCommit = 'a3a7dc0bd08729aaf028a800d80b20b1b340ef05';
 const windows = process.platform === 'win32';
-const executable = windows ? 'exarchos.exe' : 'exarchos';
-const root = process.env.EXARCHOS_PROOF_ROOT;
-assert(root && path.isAbsolute(root), 'EXARCHOS_PROOF_ROOT must be an absolute scratch directory');
+const executable = windows ? 'remit.exe' : 'remit';
+const root = process.env.REMIT_PROOF_ROOT;
+assert(root && path.isAbsolute(root), 'REMIT_PROOF_ROOT must be an absolute scratch directory');
 const repo = process.cwd();
 const candidateVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
 const legacyFeature = 'upgrade-from-2-15';
@@ -48,7 +48,7 @@ function environment(target, extra = {}) {
   return {
     ...inherited,
     PATH: blockForge ? [forgeDir, currentPath].join(path.delimiter) : currentPath,
-    ...(blockForge ? { EXARCHOS_PROOF_FORGE_LOG: forgeLog } : {}),
+    ...(blockForge ? { REMIT_PROOF_FORGE_LOG: forgeLog } : {}),
     HOME: target.home,
     USERPROFILE: target.home,
     APPDATA: path.join(target.home, 'AppData', 'Roaming'),
@@ -60,7 +60,7 @@ function environment(target, extra = {}) {
     GITHUB_PATH: path.join(target.dir, 'path.txt'),
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_TERMINAL_PROMPT: '0',
-    EXARCHOS_TELEMETRY: 'false',
+    REMIT_TELEMETRY: 'false',
     ...extra,
   };
 }
@@ -108,15 +108,19 @@ async function bytesHash(file) {
   return hash.digest('hex');
 }
 
-async function stageStable(directory, names) {
+async function stageStable(directory, names, priorManifest) {
   await mkdir(directory);
-  const base = 'https://github.com/lvlup-sw/exarchos/releases/download/v' + stableVersion;
+  const base = 'https://github.com/lvlup-sw/remit/releases/download/v' + stableVersion;
   await Promise.all(names.map(async (name) => {
+    if (process.env.REMIT_PROOF_STABLE_ASSETS) {
+      await cp(path.join(process.env.REMIT_PROOF_STABLE_ASSETS, name), path.join(directory, name));
+      return;
+    }
     const response = await fetch(base + '/' + name, { signal: AbortSignal.timeout(180_000) });
     assert(response.ok && response.body, 'Cannot fetch prior signed release asset: ' + name + ' ' + response.status);
     await pipeline(Readable.fromWeb(response.body), createWriteStream(path.join(directory, name)));
   }));
-  const signed = JSON.parse(await readFile(path.join(directory, manifestName), 'utf8'));
+  const signed = JSON.parse(await readFile(path.join(directory, priorManifest), 'utf8'));
   assert.equal(signed.manifest.version, stableVersion);
   assert.equal(signed.manifest.source.commit, stableCommit);
 }
@@ -139,16 +143,16 @@ async function withOrigin(directory, version, names, work) {
   }
 }
 
-async function install(target, version, directory, names, trust) {
+async function install(target, version, directory, names, trust, prior) {
   await withOrigin(directory, version, names, async (origin) => {
     const env = environment(target, {
-      EXARCHOS_RELEASE_BASE_URL: origin,
-      EXARCHOS_INSTALL_DIR: target.installDir,
-      ...(trust ? { EXARCHOS_TRUST_ROOT_PEM_FILE: trust } : {}),
+      [(prior?.product ?? 'remit').toUpperCase() + '_RELEASE_BASE_URL']: origin,
+      [(prior?.product ?? 'remit').toUpperCase() + '_INSTALL_DIR']: target.installDir,
+      ...(trust ? { REMIT_TRUST_ROOT_PEM_FILE: trust } : {}),
     });
     const installer = windows
-      ? ['pwsh', ['-NoProfile', '-NonInteractive', '-File', 'tools/release/get-exarchos.ps1', '-Version', 'v' + version, '-GithubActions', '-CliOnly']]
-      : ['bash', ['tools/release/get-exarchos.sh', '--version', 'v' + version, '--github-actions', '--cli-only']];
+      ? ['pwsh', ['-NoProfile', '-NonInteractive', '-File', prior?.installer ?? 'tools/release/get-remit.ps1', '-Version', 'v' + version, '-GithubActions', ...(prior ? [] : ['-CliOnly'])]]
+      : ['bash', [prior?.installer ?? 'tools/release/get-remit.sh', '--version', 'v' + version, '--github-actions', ...(prior ? [] : ['--cli-only'])]];
     const stdout = await checked(installer[0], installer[1], { env });
     assert.match(stdout, /release manifest verified/i);
   });
@@ -174,55 +178,59 @@ async function upgradeFileHashes(state) {
 async function installScenarios() {
   const osTarget = windows ? 'windows' : process.platform;
   const nativeTarget = osTarget + '-' + os.arch();
-  assert.equal(process.env.EXARCHOS_PROOF_TARGET, nativeTarget, 'Runner must execute its own native target');
-  const candidate = process.env.EXARCHOS_PROOF_ASSETS;
-  assert(candidate && path.isAbsolute(candidate), 'EXARCHOS_PROOF_ASSETS must be absolute');
-  const asset = 'exarchos-' + nativeTarget + (windows ? '.exe' : '');
+  assert.equal(process.env.REMIT_PROOF_TARGET, nativeTarget, 'Runner must execute its own native target');
+  const candidate = process.env.REMIT_PROOF_ASSETS;
+  assert(candidate && path.isAbsolute(candidate), 'REMIT_PROOF_ASSETS must be absolute');
+  const asset = 'remit-' + nativeTarget + (windows ? '.exe' : '');
   const names = [asset, asset + '.sha512', manifestName];
   const signed = JSON.parse(await readFile(path.join(candidate, manifestName), 'utf8'));
   assert.equal(signed.manifest.version, candidateVersion);
   const actualCommit = (await checked('git', ['rev-parse', 'HEAD'], { env: process.env })).trim();
   assert.equal(signed.manifest.source.commit, actualCommit);
-  const publicAsset = asset.replace('exarchos-', 'remit-');
-  const legacyDigest = signed.manifest.assets.find((entry) => entry.name === asset)?.digest;
-  assert.equal(legacyDigest, 'sha256:' + await bytesHash(path.join(candidate, asset)));
-  assert.equal(signed.manifest.assets.find((entry) => entry.name === publicAsset)?.digest, legacyDigest);
-  assert.equal(await bytesHash(path.join(candidate, publicAsset)), await bytesHash(path.join(candidate, asset)));
-
-  const trust = process.env.EXARCHOS_PROOF_PUBLISHER === 'true' ? undefined : path.join(candidate, 'fixture-trust-root.pem');
+  const candidateDigest = signed.manifest.assets.find((entry) => entry.name === asset)?.digest;
+  assert.equal(candidateDigest, 'sha256:' + await bytesHash(path.join(candidate, asset)));
+  const trust = process.env.REMIT_PROOF_PUBLISHER === 'true' ? undefined : path.join(candidate, 'fixture-trust-root.pem');
 
   await mkdir(root);
   await Promise.all([initScenario(clean), initScenario(upgrade)]);
   const stable = path.join(root, 'stable');
-  await stageStable(stable, names);
-  await install(upgrade, stableVersion, stable, names);
-  assert.notEqual(await bytesHash(upgrade.binary), await bytesHash(path.join(candidate, asset)));
+  // Read historical filenames, installer and trust policy from the exact published source.
+  const priorSource = async file => checked('git', ['show', stableCommit + ':' + file], { env: process.env });
+  const priorPackage = JSON.parse(await priorSource('package.json'));
+  assert.equal(priorPackage.version, stableVersion);
+  const product = priorPackage.name.split('/').at(-1);
+  assert.match(product, /^[a-z][a-z0-9-]*$/);
+  const priorManifest = product + '-release-manifest.json';
+  const priorAsset = product + '-' + nativeTarget + (windows ? '.exe' : '');
+  const priorNames = [priorAsset, priorAsset + '.sha512', priorManifest];
+  await stageStable(stable, priorNames, priorManifest);
+  const installerFile = 'get-' + product + (windows ? '.ps1' : '.sh');
+  const installer = path.join(stable, installerFile);
+  await writeFile(installer, await priorSource('tools/release/' + installerFile));
+  const oldInstall = { ...upgrade, binary: path.join(upgrade.installDir, product + (windows ? '.exe' : '')) };
+  await install(oldInstall, stableVersion, stable, priorNames, undefined, { product, installer });
   const legacyState = path.join(upgrade.home, '.claude', 'workflow-state');
-  await call(upgrade, ['wf', 'init', '-f', legacyFeature, '-t', 'feature'], { WORKFLOW_STATE_DIR: legacyState });
-  await call(upgrade, ['wf', 'update', '-f', legacyFeature, '--updates', '{"artifacts":{"spec":"preserved-v2.15.md"}}'], {
+  await call(oldInstall, ['wf', 'init', '-f', legacyFeature, '-t', 'feature'], { WORKFLOW_STATE_DIR: legacyState });
+  await call(oldInstall, ['wf', 'update', '-f', legacyFeature, '--updates', '{"artifacts":{"spec":"preserved-v2.15.md"}}'], {
     WORKFLOW_STATE_DIR: legacyState,
   });
   await mkdir(path.join(upgrade.home, '.claude'), { recursive: true });
   await writeFile(path.join(upgrade.home, '.claude.json'), JSON.stringify({ mcpServers: {
-    exarchos: { command: 'exarchos', args: ['mcp'] },
+    remit: { command: 'remit', args: ['mcp'] },
     other: { command: 'unrelated-helper', args: [] },
   } }));
   await writeFile(path.join(upgrade.home, '.claude', 'settings.json'), JSON.stringify({ hooks: { SessionStart: [
-    { hooks: [{ type: 'command', command: 'exarchos session-start' }] },
+    { hooks: [{ type: 'command', command: 'remit session-start' }] },
   ] } }));
+  const saved = await upgradeFileHashes(legacyState);
   await Promise.all([
     install(clean, candidateVersion, candidate, names, trust),
     install(upgrade, candidateVersion, candidate, names, trust),
   ]);
-  const saved = await upgradeFileHashes(legacyState);
   assert(Object.keys(saved).some((name) => name.startsWith(path.relative(upgrade.home, legacyState) + path.sep)));
-  const alias = path.join(upgrade.installDir, windows ? 'remit.exe' : 'remit');
   await install(upgrade, candidateVersion, candidate, names, trust);
-  assert.equal(await bytesHash(alias), await bytesHash(upgrade.binary));
   assert.deepEqual(await upgradeFileHashes(legacyState), saved);
-  await unlink(alias);
   await unlink(upgrade.binary);
-  await assertMissing(alias);
   await assertMissing(upgrade.binary);
   assert.deepEqual(await upgradeFileHashes(legacyState), saved);
   await install(upgrade, candidateVersion, candidate, names, trust);
@@ -233,9 +241,6 @@ async function installScenarios() {
   assert.equal('sha256:' + await bytesHash(source), component.digest);
   await cp(source, helperAsset);
   for (const target of [clean, upgrade]) {
-    const alias = path.join(target.installDir, windows ? 'remit.exe' : 'remit');
-    assert.equal(await bytesHash(alias), await bytesHash(target.binary));
-    assert.equal((await checked(alias, ['--version'], { env: environment(target) })).trim(), candidateVersion);
     await cp(path.join(repo, 'rendered', 'skills'), path.join(target.packageRoot, 'rendered', 'skills'), { recursive: true });
     await cp(path.join(repo, '.codex-plugin'), path.join(target.packageRoot, '.codex-plugin'), { recursive: true });
     await cp(path.join(repo, '.claude-plugin'), path.join(target.packageRoot, '.claude-plugin'), { recursive: true });
@@ -280,12 +285,15 @@ async function verifyInstalled() {
   await mkdir(forgeDir);
   for (const forge of forgeCommands) {
     const shim = windows
-      ? '@echo off\r\necho ' + forge + '>>"%EXARCHOS_PROOF_FORGE_LOG%"\r\nexit /b 94\r\n'
-      : '#!/bin/sh\nprintf "%s\\n" ' + forge + ' >> "$EXARCHOS_PROOF_FORGE_LOG"\nexit 94\n';
+      ? '@echo off\r\necho ' + forge + '>>"%REMIT_PROOF_FORGE_LOG%"\r\nexit /b 94\r\n'
+      : '#!/bin/sh\nprintf "%s\\n" ' + forge + ' >> "$REMIT_PROOF_FORGE_LOG"\nexit 94\n';
     await writeFile(path.join(forgeDir, forge + (windows ? '.cmd' : '')), shim, { mode: 0o755 });
   }
   blockForge = true;
-  await call(upgrade, ['doctor', '--migrate-store']);
+  const store = path.join(upgrade.home, '.claude', 'workflow-state');
+  const databases = (await readdir(store)).filter(file => file.endsWith('.db'));
+  assert.equal(databases.length, 1, 'The prior release initialized exactly one state database');
+  await call(upgrade, ['doctor', '--import-store', path.join(store, databases[0])]);
   for (const target of [clean, upgrade]) {
     await call(target, ['onboard', '--runtime', 'claude,codex']);
     const doctor = await call(target, ['doctor']);
@@ -328,7 +336,7 @@ async function verifyInstalled() {
   const env = {
     ...environment(clean),
     PATH: [clean.installDir, environment(clean).PATH].join(path.delimiter),
-    EXARCHOS_RC_BINARY: clean.binary,
+    REMIT_RC_BINARY: clean.binary,
   };
   const result = await checked(process.execPath, [
     'node_modules/vitest/vitest.mjs', 'run', '--project', 'process', 'tests/process/rc-workflow-calls.test.ts',

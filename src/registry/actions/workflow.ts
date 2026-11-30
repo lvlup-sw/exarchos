@@ -1,5 +1,5 @@
 /**
- * The actions of the `exarchos_workflow` composite tool: `feedback` and `describe`.
+ * The actions of the `remit_workflow` composite tool: `feedback` and `describe`.
  *
  * The workflow writers (init, update, transition, cancel, cleanup, checkpoint) and the workflow reads
  * (get, rehydrate, reconcile) are retired. The retired-action table refuses each of them.
@@ -24,7 +24,7 @@ export const workflowActions: readonly BuiltinToolAction[] = [
       /**
        * The friction channel from an agent to the runtime. It takes no `featureId` and writes to the
        * shared `meta/feedback` stream, so reports are queryable across workflows. The handler writes
-       * only to the local event store. `/exarchos:dogfood` reads the stream.
+       * only to the local event store. `/remit:dogfood` reads the stream.
        */
       name: 'feedback',
       description:
@@ -49,8 +49,8 @@ export const workflowActions: readonly BuiltinToolAction[] = [
       cli: {
         flags: { message: { alias: 'm' } },
         examples: [
-          'exarchos feedback "rehydrate envelope omitted taskProgress when projection lagged"',
-          'exarchos wf feedback -m "check_static_analysis ran in the wrong worktree" --sessionContext \'{"action":"check_static_analysis","errorCode":"GATE_FAILED"}\'',
+          'remit feedback "rehydrate envelope omitted taskProgress when projection lagged"',
+          'remit wf feedback -m "check_static_analysis ran in the wrong worktree" --sessionContext \'{"action":"check_static_analysis","errorCode":"GATE_FAILED"}\'',
         ],
       },
       outputSchema: withCappedShape(WorkflowFeedbackOutputSchema),

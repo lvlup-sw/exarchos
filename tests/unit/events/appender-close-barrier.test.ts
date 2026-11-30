@@ -1,4 +1,4 @@
-// A `close()` on an event store must release each handle on `exarchos.db`. Without the close
+// A `close()` on an event store must release each handle on `remit.db`. Without the close
 // barrier, an in-flight append reaches the lazy open after the close and opens a handle with no
 // owner. On Windows that handle keeps the file locked, and the removal of the temp directory
 // fails with EBUSY. These tests run on each platform because they count open handles and not
@@ -51,7 +51,7 @@ describe('a closed event store opens no SQLite handle (#2026)', () => {
   });
 
   it('ClosedBackend_InitializeCalledAgain_ThrowsInsteadOfOpening', () => {
-    const backend = new SqliteBackend(path.join(dir, 'exarchos.db'));
+    const backend = new SqliteBackend(path.join(dir, 'remit.db'));
     backend.initialize();
     backend.close();
     const before = SqliteBackend.openHandleCount();

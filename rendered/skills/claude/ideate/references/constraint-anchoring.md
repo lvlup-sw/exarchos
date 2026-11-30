@@ -6,7 +6,7 @@ This is the **single source of truth** for the "Constraints" step shared by `/id
 
 ## Source of truth
 
-Load `.exarchos/invariants.md` — the machine-readable catalog of `INV-*` invariants (event-sourcing integrity, facade equivalence, basileus-forward, platform-agnosticity, agent-first input/output/verbs/discriminator, workflow-agnosticism).
+Load `.remit/invariants.md` — the machine-readable catalog of `INV-*` invariants (event-sourcing integrity, facade equivalence, basileus-forward, platform-agnosticity, agent-first input/output/verbs/discriminator, workflow-agnosticism).
 
 ## Cost-of-load tiers — which entries to surface
 
@@ -33,7 +33,7 @@ The catalog tags every entry with a `cost-of-load` field. It governs whether an 
 ```markdown
 ## Constraints
 
-Anchored to .exarchos/invariants.md:
+Anchored to .remit/invariants.md:
 - INV-5a: <one-sentence summary from the catalog>
 - INV-5c: <one-sentence summary from the catalog>
 
@@ -44,4 +44,4 @@ The `summary` field of each catalog entry is the canonical one-sentence form —
 
 ## Catalog-registration gating (v2)
 
-The catalog at `.exarchos/invariants.md` is **dev-invariants only** — invariants for Remit's own designers, not for consumers using Remit as a plugin. It surfaces only when it is **registered** under `.exarchos.yml: invariants.catalogs` (e.g. `{ path: .exarchos/invariants.md, tier: dev }`) — registration is the ONE AND ONLY opt-in; there is no separate boolean flag. When no catalog is registered, the design-time Constraints step surfaces no section from the dev catalog — proceed directly to the clarifying/brief/design step. Consumer-facing SDLC invariants live in a separate (future) catalog; see `docs/proposals/2026-05-20-invariants-catalog-v2-spec.md` §1.1 and §10 for the audience-scope rationale.
+The catalog at `.remit/invariants.md` is **dev-invariants only** — invariants for Remit's own designers, not for consumers using Remit as a plugin. It surfaces only when it is **registered** under `.remit.yml: invariants.catalogs` (e.g. `{ path: .remit/invariants.md, tier: dev }`) — registration is the ONE AND ONLY opt-in; there is no separate boolean flag. When no catalog is registered, the design-time Constraints step surfaces no section from the dev catalog — proceed directly to the clarifying/brief/design step. Consumer-facing SDLC invariants live in a separate (future) catalog; see `docs/proposals/2026-05-20-invariants-catalog-v2-spec.md` §1.1 and §10 for the audience-scope rationale.

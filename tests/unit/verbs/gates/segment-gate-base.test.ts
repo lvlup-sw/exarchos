@@ -71,7 +71,7 @@ const MEASURED_GATES: readonly (readonly [string, 'contract-drift' | 'mock-bound
 /** The integration branch that the task forked from. `main` is one commit behind it. */
 const BASE = 'feature/wave';
 
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit'];
 
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
@@ -242,7 +242,7 @@ describe('the base of the diff gates in the task-completion segment', () => {
         },
         stateDir,
         ctx,
-        productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'),
+        productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
       ),
     );
 
@@ -273,11 +273,11 @@ describe('a direct diff-gate run with no base', () => {
     const ctx = await startedWorkflow(featureId);
     const args = { action: 'check_contract_drift', featureId, repoRoot, riskTier: 'medium', boundaryTouching: true };
 
-    const control = await dispatch('exarchos_orchestrate', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
+    const control = await dispatch('remit_orchestrate', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
     expect(control.success).toBe(true);
     expect(dataOf(control).discriminant).toBe('profile-unresolved');
 
-    const result = await dispatch('exarchos_orchestrate', { ...args, taskId: 'task-no-base' }, ctx);
+    const result = await dispatch('remit_orchestrate', { ...args, taskId: 'task-no-base' }, ctx);
 
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);
@@ -303,12 +303,12 @@ describe('a direct diff-gate run with no base', () => {
     const ctx = await startedWorkflow(featureId);
     const args = { action: 'check_mock_boundary', featureId, repoRoot, riskTier: 'medium', boundaryTouching: true };
 
-    const control = await dispatch('exarchos_orchestrate', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
+    const control = await dispatch('remit_orchestrate', { ...args, taskId: 'task-with-base', baseBranch: 'main' }, ctx);
     expect(control.success).toBe(true);
     expect(dataOf(control).discriminant).toBeUndefined();
     expect(diffRanges()).toEqual(['main']);
 
-    const result = await dispatch('exarchos_orchestrate', { ...args, taskId: 'task-no-base' }, ctx);
+    const result = await dispatch('remit_orchestrate', { ...args, taskId: 'task-no-base' }, ctx);
 
     expect(result.error).toBeUndefined();
     expect(result.success).toBe(true);

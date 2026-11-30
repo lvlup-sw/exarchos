@@ -142,7 +142,7 @@ describe('spawnHarnessChild — cross-OS async spawn (DR-4 / DR-8)', () => {
   it('AsyncSpawn_MetacharArg_PassedLiterally_NoShellInterpolation', async () => {
     const outFile = path.join(
       os.tmpdir(),
-      `exarchos-spawn-metachar-${process.pid}-${Date.now()}.txt`,
+      `remit-spawn-metachar-${process.pid}-${Date.now()}.txt`,
     );
     const metachar = 'a & b ; rm -rf / | echo $HOME `whoami` > pwned';
     try {
@@ -211,7 +211,7 @@ describe('spawnHarnessChild — cross-OS async spawn (DR-4 / DR-8)', () => {
   it('AsyncSpawn_Unknown_StructuredError', async () => {
     await expect(
       spawnHarnessChild({
-        command: 'exarchos-definitely-not-a-real-binary-xyz-123',
+        command: 'remit-definitely-not-a-real-binary-xyz-123',
         args: [],
         cwd: process.cwd(),
         stdio: 'ignore',

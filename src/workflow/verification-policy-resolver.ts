@@ -1,5 +1,5 @@
 /**
- * Compose `.exarchos.yml` verification overrides with the built-in policy table.
+ * Compose `.remit.yml` verification overrides with the built-in policy table.
  *
  * Each consumer that needs the gates for a task must call `resolveVerificationPolicy`
  * and must not call `resolveVerificationSequence` directly. A guard test enforces this.
@@ -126,7 +126,7 @@ export function reviewRosterTier(riskTier: ResolvedRiskTier): RiskTier | undefin
 export interface ResolvedVerificationPolicy {
   /** Ordered, frozen gate sequence for the requested ladder cell. */
   readonly sequence: readonly GateName[];
-  /** `config` when an `.exarchos.yml` cell applies, `builtin` when the base table applies. */
+  /** `config` when an `.remit.yml` cell applies, `builtin` when the base table applies. */
   readonly source: VerificationPolicySource;
 }
 

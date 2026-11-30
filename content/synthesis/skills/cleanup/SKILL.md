@@ -4,7 +4,7 @@ description: "Post-merge harness cleanup. Verifies that the PRs merged with the 
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -42,7 +42,7 @@ Activate this skill when:
 Read the workflow, to confirm that it is `completed` and to list its tasks:
 
 ```bash
-{{EXARCHOS_CLI}} describe -f <featureId> --json
+{{REMIT_CLI}} describe -f <featureId> --json
 ```
 
 If the phase is not `completed`, the boundary is open. Do not remove the worktrees: a correction needs them. Go back to the delegate skill or the review skill.
@@ -59,7 +59,7 @@ Collect the head branch names of the merged PRs (`mergedBranches`). **Safety che
 
 ### 3. Post-merge regression check (advisory)
 
-Run the test command of the project once on `main` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not an Remit record.
+Run the test command of the project once on `main` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not a Remit record.
 
 ### 4. Remove the worktrees
 

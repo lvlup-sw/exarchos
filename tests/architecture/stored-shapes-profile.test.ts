@@ -15,7 +15,7 @@ import { requestDigest } from '../../src/contract/request-context.js';
 import { ExecutionSettledData } from '../../src/events/schemas.js';
 import { SettlementBundleV1Schema } from '../../src/verbs/settle/settlement-bundle.js';
 import { ClaimTraceSchema } from '../../src/verbs/settle/claim-codec.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { ExecuteIntentRunBundleV1Schema } from '../../src/verbs/execute/run-bundle.js';
 import { DesignTaskSchema } from '../../src/workflow/design-record/schema.js';
 import { TaskCompletionArgs } from '../../src/verbs/execute/arg-schemas.js';
@@ -77,7 +77,7 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(profileDecision?.source).toContain('docs/specs/2026-10-28-no-per-language-code.md');
     expect(profileDecision?.decision).toContain('SCHEMA_VERSION stays 6');
     expect(profileDecision?.decision).toContain('`verificationProfile`');
-    expect(profileDecision?.decision).toContain('`exarchos-prepare-5`');
+    expect(profileDecision?.decision).toContain('`remit-prepare-5`');
     expect(profileDecision?.schemaVersion).toBe(6);
 
     for (const [name, schema] of Object.entries(UNCHANGED_SHAPES)) {
@@ -96,16 +96,16 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(entryDecision?.schemaVersion).toBe(6);
     expect(Object.keys(entryDecision?.shapes ?? {}).sort()).toEqual([
       'CapsuleSettlementContractSchema', 'ClaimTraceSchema', 'CustomWorkflowStateSchema',
-      'DurableWorkflowTypeSchema', 'ExarchosCapsuleV1Schema', 'ExecutionSettledData',
+      'DurableWorkflowTypeSchema', 'RemitCapsuleV1Schema', 'ExecutionSettledData',
       'PreparedBundleV1Schema', 'SettlementBundleV1Schema', 'SettlementReceiptData',
       'WorkflowPreparedData', 'WorkflowStartedData', 'WorkflowStartedV11Data', 'WorkflowStateSchema',
     ]);
     expect(entryDecision?.shapes.PreparedBundleV1Schema).toBe('sha256:a9449d8eaacb8bbe862150ab91c9ab2a20433a85bc71e12a0c550d85424b4610');
-    expect(entryDecision?.shapes.ExarchosCapsuleV1Schema).toBe('sha256:72381c09521c02845b431f14a62d3540f632bee7f7bd9329d64dbf8b8a1ce044');
-    expect(Object.keys(ExarchosCapsuleV1Schema.shape.graph.shape.tasks.element.shape).sort()).toEqual([
+    expect(entryDecision?.shapes.RemitCapsuleV1Schema).toBe('sha256:72381c09521c02845b431f14a62d3540f632bee7f7bd9329d64dbf8b8a1ce044');
+    expect(Object.keys(RemitCapsuleV1Schema.shape.graph.shape.tasks.element.shape).sort()).toEqual([
       'stage', 'stepId', 'taskContext', 'taskId', 'title',
     ]);
-    expect(Object.keys(ExarchosCapsuleV1Schema.shape.graph.shape.joins.element.shape).sort()).toEqual([
+    expect(Object.keys(RemitCapsuleV1Schema.shape.graph.shape.joins.element.shape).sort()).toEqual([
       'forTaskId', 'joinId', 'mode', 'waitsFor',
     ]);
     expect(Object.keys(DesignTaskSchema.shape).sort()).toEqual([
@@ -119,7 +119,7 @@ describe('the stored-shape decision of the verification profile', () => {
     expect(decisions.filter(entry => entry.date === '2026-11-14')).toHaveLength(2);
     const integrationDecision = decisions.find((entry) => entry.date === '2026-11-20');
     expect(integrationDecision?.source).toContain('canonical spec SHA256 0745ea007c909168f8fe55be9f1e5aef22fe1a78da75ead1faa406f82c260632');
-    expect(integrationDecision?.decision).toContain('exarchos-prepare-8-vcs');
+    expect(integrationDecision?.decision).toContain('remit-prepare-8-vcs');
     expect(integrationDecision?.decision).toContain('settle-integration:');
     expect(integrationDecision?.decision).toContain('SCHEMA_VERSION stays 6');
     const phaseSetDecision = decisions.find((entry) => entry.date === '2026-11-25');

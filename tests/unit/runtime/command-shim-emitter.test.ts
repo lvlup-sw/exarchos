@@ -51,11 +51,11 @@ describe('CommandShimEmitter', () => {
     const written = fs.files.get('/project/.github/copilot-instructions.md');
     expect(written).toBeDefined();
 
-    expect(written).toContain('## Exarchos Commands');
+    expect(written).toContain('## Remit Commands');
 
     expect(written).toContain('/ideate');
-    expect(written).toContain('invoke the exarchos:ideate skill.');
-    expect(written).not.toContain('exarchos_orchestrate');
+    expect(written).toContain('invoke the remit:ideate skill.');
+    expect(written).not.toContain('remit_orchestrate');
   });
 
   it('CommandShimEmitter_Cursor_GeneratesRulesFile', async () => {
@@ -65,13 +65,13 @@ describe('CommandShimEmitter', () => {
     expect(result.status).toBe('written');
     expect(result.commandCount).toBe(canonicalCommandSet().length);
 
-    const written = fs.files.get('/project/.cursor/rules/exarchos-commands.md');
+    const written = fs.files.get('/project/.cursor/rules/remit-commands.md');
     expect(written).toBeDefined();
 
-    expect(written).toContain('## Exarchos Commands');
+    expect(written).toContain('## Remit Commands');
     expect(written).toContain('/plan');
-    expect(written).toContain('invoke the exarchos:plan skill.');
-    expect(written).not.toContain('exarchos_orchestrate');
+    expect(written).toContain('invoke the remit:plan skill.');
+    expect(written).not.toContain('remit_orchestrate');
   });
 
   it('CommandShimEmitter_ClaudeCode_ReturnsSkipped', async () => {
@@ -96,16 +96,16 @@ describe('CommandShimEmitter', () => {
       expect(written).toContain(`/${cmd}`);
     }
 
-    expect(written).toContain('invoke the exarchos:onboard skill.');
+    expect(written).toContain('invoke the remit:onboard skill.');
   });
 
   /**
-   * No `tdd` command file and no `exarchos:tdd` skill exist. A shim that advertises `/tdd` makes
+   * No `tdd` command file and no `remit:tdd` skill exist. A shim that advertises `/tdd` makes
    * each runtime that reads the shim dispatch a dead command.
    */
   it('CommandShimEmitter_DoesNotAdvertiseRetiredTddCommand', async () => {
     expect(CANONICAL_COMMANDS.some((c) => c.name === 'tdd')).toBe(false);
-    expect(CANONICAL_COMMANDS.some((c) => c.skill === 'exarchos:tdd')).toBe(false);
+    expect(CANONICAL_COMMANDS.some((c) => c.skill === 'remit:tdd')).toBe(false);
 
     await emitCommandShim('copilot', '/project', { fs });
     const written = fs.files.get('/project/.github/copilot-instructions.md')!;
@@ -116,8 +116,8 @@ describe('CommandShimEmitter', () => {
   it('EmitCommandShim_AdvertisesDiscoverAndInvariants', async () => {
     expect(CANONICAL_COMMANDS.some((c) => c.name === 'discover')).toBe(true);
     expect(CANONICAL_COMMANDS.some((c) => c.name === 'invariants')).toBe(true);
-    expect(CANONICAL_COMMANDS.find((c) => c.name === 'discover')?.skill).toBe('exarchos:discover');
-    expect(CANONICAL_COMMANDS.find((c) => c.name === 'invariants')?.skill).toBe('exarchos:invariants');
+    expect(CANONICAL_COMMANDS.find((c) => c.name === 'discover')?.skill).toBe('remit:discover');
+    expect(CANONICAL_COMMANDS.find((c) => c.name === 'invariants')?.skill).toBe('remit:invariants');
 
     await emitCommandShim('copilot', '/project', { fs });
     const written = fs.files.get('/project/.github/copilot-instructions.md')!;
@@ -128,7 +128,7 @@ describe('CommandShimEmitter', () => {
   /** `reload` has no command file and no canonical entry, so the shim must not advertise it. */
   it('EmitCommandShim_DropsRetiredReload', async () => {
     expect(CANONICAL_COMMANDS.some((c) => c.name === 'reload')).toBe(false);
-    expect(CANONICAL_COMMANDS.some((c) => c.skill === 'exarchos:reload')).toBe(false);
+    expect(CANONICAL_COMMANDS.some((c) => c.skill === 'remit:reload')).toBe(false);
 
     await emitCommandShim('copilot', '/project', { fs });
     const written = fs.files.get('/project/.github/copilot-instructions.md')!;

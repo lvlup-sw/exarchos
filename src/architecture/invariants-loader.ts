@@ -1,5 +1,5 @@
 /**
- * Loader for the machine-readable invariants catalog, such as `.exarchos/invariants.md`.
+ * Loader for the machine-readable invariants catalog, such as `.remit/invariants.md`.
  * The frontmatter is the source of truth. This module parses it into typed
  * `InvariantEntry` values. Unknown fields stay on `raw`.
  */
@@ -8,8 +8,8 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { parse as parseYaml } from 'yaml';
 import { projectConfigNames } from '../config/project-names.js';
-import type { ExarchosConfigInput } from '../config/exarchos-config-schema.js';
-import { FullExarchosConfigSchema } from '../config/yaml-schema.js';
+import type { RemitConfigInput } from '../config/remit-config-schema.js';
+import { FullRemitConfigSchema } from '../config/yaml-schema.js';
 import {
   InvariantEntryV3Schema,
   type Enforcement,
@@ -186,26 +186,26 @@ export function parseInvariantEntries(rawEntries: unknown): InvariantEntry[] {
 }
 
 /**
- * Reads the `invariants:` block from the closest `.exarchos.yml` above the catalog
+ * Reads the `invariants:` block from the closest `.remit.yml` above the catalog
  * file. Returns `{}` when no file is found or the block is absent. Then nothing is
  * registered, and `loadInvariants` returns no entries.
  */
-export function readInvariantsConfig(catalogFilePath: string): ExarchosConfigInput {
+export function readInvariantsConfig(catalogFilePath: string): RemitConfigInput {
   return discoverInvariantsConfig(catalogFilePath).config;
 }
 
 /**
- * The `.exarchos.yml` that a catalog file resolves against, and the directory of
+ * The `.remit.yml` that a catalog file resolves against, and the directory of
  * that file. Registrations in `invariants.catalogs` are relative to this directory.
  * `root` is `undefined` when no config file exists.
  */
 interface DiscoveredInvariantsConfig {
-  config: ExarchosConfigInput;
+  config: RemitConfigInput;
   root: string | undefined;
 }
 
 /**
- * Walks up from the catalog file to the first `.exarchos.yml` or `.exarchos.yaml`.
+ * Walks up from the catalog file to the first `.remit.yml` or `.remit.yaml`.
  * The walk stops at the filesystem root.
  */
 function discoverInvariantsConfig(
@@ -239,8 +239,8 @@ function canonicalPath(p: string): string {
  * `resolveCatalogSources` decides what a registration is.
  *
  * A relative registration resolves against `configRoot`. Without `configRoot`, it
- * matches a segment-aligned path suffix: `.exarchos/invariants.md` matches
- * `<any-dir>/.exarchos/invariants.md`, but not `<any-dir>/my.exarchos/invariants.md`.
+ * matches a segment-aligned path suffix: `.remit/invariants.md` matches
+ * `<any-dir>/.remit/invariants.md`, but not `<any-dir>/my.remit/invariants.md`.
  *
  * @param filePath Catalog file that the caller asks to load.
  * @param config Effective config, injected or read from disk.
@@ -248,7 +248,7 @@ function canonicalPath(p: string): string {
  */
 export function isCatalogRegistered(
   filePath: string,
-  config: ExarchosConfigInput | undefined,
+  config: RemitConfigInput | undefined,
   configRoot?: string | undefined,
 ): boolean {
   const target = canonicalPath(path.resolve(filePath));
@@ -265,14 +265,14 @@ export function isCatalogRegistered(
 }
 
 /**
- * Extracts the `invariants:` block from a `.exarchos.yml` file. It validates the
- * whole document against `FullExarchosConfigSchema`, as `loadExarchosConfig` does,
+ * Extracts the `invariants:` block from a `.remit.yml` file. It validates the
+ * whole document against `FullRemitConfigSchema`, as `loadRemitConfig` does,
  * so both readers reach the same verdict on a file.
  *
  * This function does not throw. A read error, a parse error, a document that is not
  * valid, or an absent block returns `{}`.
  */
-function parseInvariantsBlock(configPath: string): ExarchosConfigInput {
+function parseInvariantsBlock(configPath: string): RemitConfigInput {
   try {
     const raw = fs.readFileSync(configPath, 'utf8');
     const doc = parseYaml(raw);
@@ -281,7 +281,7 @@ function parseInvariantsBlock(configPath: string): ExarchosConfigInput {
     if (typeof candidate !== 'object' || Array.isArray(candidate)) {
       return {};
     }
-    const result = FullExarchosConfigSchema.safeParse(candidate);
+    const result = FullRemitConfigSchema.safeParse(candidate);
     if (!result.success) {
       return {};
     }
@@ -296,18 +296,18 @@ function parseInvariantsBlock(configPath: string): ExarchosConfigInput {
  * Loads and parses the invariants catalog from a Markdown file. It returns `[]`
  * unless the effective config registers the file in `invariants.catalogs`. The
  * registration check runs before the scope filter, so no scope can bypass it. The
- * Exarchos repo gets its catalog the same way: its `.exarchos.yml` registers it.
+ * Remit repo gets its catalog the same way: its `.remit.yml` registers it.
  *
  * @param filePath Absolute path to the catalog file.
  * @param opts `scope` filters the entries (see `InvariantsScope`). An unknown scope
  *   throws. `configRoot` is the directory that relative registrations of an injected
  *   config resolve against. Without it, a relative registration matches by path suffix.
- * @param config Explicit config. Without it, the loader reads the closest `.exarchos.yml`.
+ * @param config Explicit config. Without it, the loader reads the closest `.remit.yml`.
  */
 export function loadInvariants(
   filePath: string,
   opts?: { scope?: InvariantsScope; configRoot?: string },
-  config?: ExarchosConfigInput,
+  config?: RemitConfigInput,
 ): InvariantEntry[] {
   const discovered =
     config === undefined ? discoverInvariantsConfig(filePath) : undefined;
@@ -376,7 +376,7 @@ export function parseInvariantCatalog(source: string, filePath: string): Invaria
 /** Returns the `core` scope: `loadInvariants(filePath, { scope: 'core' }, config)`. */
 export function loadCoreInvariants(
   filePath: string,
-  config?: ExarchosConfigInput,
+  config?: RemitConfigInput,
 ): InvariantEntry[] {
   return loadInvariants(filePath, { scope: 'core' }, config);
 }
@@ -388,7 +388,7 @@ export function loadCoreInvariants(
  */
 export function loadInvariantIds(
   filePath: string,
-  config?: ExarchosConfigInput,
+  config?: RemitConfigInput,
 ): Set<string> {
   return new Set(loadInvariants(filePath, undefined, config).map((e) => e.id));
 }

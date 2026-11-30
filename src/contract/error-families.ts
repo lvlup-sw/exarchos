@@ -434,11 +434,11 @@ function exitCodeForSettlement(data: unknown): ContractExitCode | undefined {
  * documented refusal or the registered error code. A failure always has a nonzero exit.
  */
 export function exitCodeForResult(result: ExitCodeSubject, actionId?: string): ContractExitCode {
-  const settlement = actionId === 'exarchos_orchestrate.settle';
+  const settlement = actionId === 'remit_orchestrate.settle';
   if (result.success) {
     return (settlement ? exitCodeForSettlement(result.data) : undefined) ?? CONTRACT_EXIT_CODES.SUCCESS;
   }
-  if (actionId === 'exarchos_orchestrate.prepare' && PREPARE_REFUSALS.has(result.error?.code ?? '')) {
+  if (actionId === 'remit_orchestrate.prepare' && PREPARE_REFUSALS.has(result.error?.code ?? '')) {
     return CONTRACT_EXIT_CODES.PREPARE_REFUSED;
   }
   if (settlement) {

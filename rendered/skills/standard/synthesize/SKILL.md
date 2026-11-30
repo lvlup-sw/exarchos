@@ -4,7 +4,7 @@ description: "Create pull requests from a completed workflow with harness tools,
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -49,7 +49,7 @@ Check that the branch to submit holds the boundary tip: `git merge-base --is-anc
 
 ### Step 2: Write the PR descriptions
 
-For each PR, write a structured description that follows `references/pr-descriptions.md`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with `.exarchos/pr-template.md`.
+For each PR, write a structured description that follows `references/pr-descriptions.md`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with `.remit/pr-template.md`.
 
 **Title format:** `<type>: <what>` (max 72 chars)
 
@@ -142,7 +142,7 @@ Tests: X pass | Build: 0 errors
 | Push new work after the boundary tip as if it were judged | Test and review it yourself, or start a new workflow |
 | Force push stack branches with a bare lease | Use the explicit-SHA lease |
 | Delete worktrees before merge | Wait for merge confirmation, then run the cleanup skill |
-| Fall back to an Remit call for a PR write | Use your own tools, or stop and report |
+| Fall back to a Remit call for a PR write | Use your own tools, or stop and report |
 
 ## Handling Failures
 

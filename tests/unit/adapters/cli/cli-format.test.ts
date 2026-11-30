@@ -108,7 +108,7 @@ describe('prettyPrint', () => {
 
     const stderrOutput = stderrSpy.mock.calls.map(c => c[0]).join('');
     expect(stderrOutput).not.toContain('Checkpoint advised');
-    expect(stderrOutput).not.toContain('exarchos wf checkpoint');
+    expect(stderrOutput).not.toContain('remit wf checkpoint');
   });
 
   it('PrettyPrint_WithCorrections_PrintsNoticeToStderr', () => {
@@ -117,7 +117,7 @@ describe('prettyPrint', () => {
       {
         _corrections: {
           applied: [
-            { param: 'limit', value: 50, rule: 'exarchos_event:query:limit' },
+            { param: 'limit', value: 50, rule: 'remit_event:query:limit' },
           ],
         },
       },
@@ -127,7 +127,7 @@ describe('prettyPrint', () => {
 
     const stderrOutput = stderrSpy.mock.calls.map(c => c[0]).join('');
     expect(stderrOutput).toContain('Auto-corrections applied');
-    expect(stderrOutput).toContain('limit: exarchos_event:query:limit');
+    expect(stderrOutput).toContain('limit: remit_event:query:limit');
   });
 
   it('PrettyPrint_TableFormat_PrintsAlignedColumns', () => {
@@ -253,7 +253,7 @@ describe('printError', () => {
     });
 
     const output = stderrSpy.mock.calls.map(c => c[0]).join('');
-    expect(output).toContain('Suggested fix: exarchos workflow');
+    expect(output).toContain('Suggested fix: remit workflow');
     expect(output).toContain('--action set');
     expect(output).toContain('--field phase');
   });
@@ -267,15 +267,15 @@ describe('toCliResult', () => {
   beforeEach(() => {
     stdoutSpy = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
     stderrSpy = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    originalOptOut = process.env.EXARCHOS_CLI_ENVELOPE;
-    delete process.env.EXARCHOS_CLI_ENVELOPE;
+    originalOptOut = process.env.REMIT_CLI_ENVELOPE;
+    delete process.env.REMIT_CLI_ENVELOPE;
   });
   afterEach(() => {
     vi.restoreAllMocks();
     if (originalOptOut === undefined) {
-      delete process.env.EXARCHOS_CLI_ENVELOPE;
+      delete process.env.REMIT_CLI_ENVELOPE;
     } else {
-      process.env.EXARCHOS_CLI_ENVELOPE = originalOptOut;
+      process.env.REMIT_CLI_ENVELOPE = originalOptOut;
     }
   });
 
@@ -372,9 +372,9 @@ describe('toCliResult', () => {
     expect(stdoutOutput).not.toContain('"next_actions"');
   });
 
-  /** With `EXARCHOS_CLI_ENVELOPE=0`, stdout carries only the data, and the `_perf` footer goes to stderr. */
+  /** With `REMIT_CLI_ENVELOPE=0`, stdout carries only the data, and the `_perf` footer goes to stderr. */
   it('toCliResult_EnvelopeOptOut_PreservesLegacyShape', () => {
-    process.env.EXARCHOS_CLI_ENVELOPE = '0';
+    process.env.REMIT_CLI_ENVELOPE = '0';
     const source: ToolResult = {
       success: true,
       data: { phase: 'ideate' },
@@ -393,7 +393,7 @@ describe('toCliResult', () => {
 
   /** Only the exact value `'0'` opts out of the envelope. */
   it('toCliResult_EnvelopeOptOutOtherValue_EmitsEnvelope', () => {
-    process.env.EXARCHOS_CLI_ENVELOPE = '1';
+    process.env.REMIT_CLI_ENVELOPE = '1';
     const source: ToolResult = {
       success: true,
       data: { phase: 'ideate' },

@@ -4,7 +4,7 @@ import { MatchBudget } from '../../architecture/check-pattern.js';
 import { CheckNodeSchema } from '../../architecture/invariant-schema.js';
 import { appliesToIntersects } from '../../architecture/project-catalog.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
-import type { CapsuleScope, ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { CapsuleScope, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 import { createGitObserver } from '../../utils/git-observer.js';
 import type { CriticClaim } from './critic.js';
@@ -33,7 +33,7 @@ function observedPaths(text: string): string[] {
 }
 
 export async function evaluatePinnedPolicy(input: {
-  capsule: ExarchosCapsuleV1;
+  capsule: RemitCapsuleV1;
   claim: CriticClaim;
   localOperator: boolean;
   gitPath: string;

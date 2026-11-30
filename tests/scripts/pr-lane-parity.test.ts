@@ -270,7 +270,7 @@ describe('pull request lane selection', () => {
       staticPlan(MANIFEST, { base: 'b', mode, changed, present, limits: SMALL }).exclusive.find((step) => step.id === 'lint-comments')?.run ?? '';
     expect(lint('selected', ['src/a.ts', "src/it's.ts"])).toBe(`node tools/audit/gates/lint-comments.mjs --base b --files 'src/a.ts' --files 'src/it'\\''s.ts'`);
     expect(lint('selected', ['src/a.ts', 'tools/eslint-rules/comment-prose.js'])).not.toContain('--files');
-    expect(lint('selected', ['src/a.ts', '.exarchos/comment-policy.json'])).not.toContain('--files');
+    expect(lint('selected', ['src/a.ts', '.remit/comment-policy.json'])).not.toContain('--files');
     expect(lint('selected', ['src/a.ts', 'tools/audit/comment-quality/baseline.tsv'])).not.toContain('--files');
     expect(lint('full', ['src/a.ts'])).not.toContain('--files');
     expect(lint('selected', ['src/gone.ts'], [])).not.toContain('--files');

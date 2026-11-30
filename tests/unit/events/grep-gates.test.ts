@@ -85,7 +85,7 @@ describe('Grep Gates (Wave 1, R-1, #1313)', () => {
   });
 
   /**
-   * No agent-facing surface can declare or document `exarchos_workflow` with `action: 'set'`.
+   * No agent-facing surface can declare or document `remit_workflow` with `action: 'set'`.
    * The workflow tool has no `set` action, and the canonical name is `update`. An agent that
    * copies a stale payload calls an unregistered action and fails at the MCP schema boundary.
    *
@@ -95,7 +95,7 @@ describe('Grep Gates (Wave 1, R-1, #1313)', () => {
    * handler, and old streams replay with that identifier.
    * The `action:` anchor in the pattern prevents a match on `Set` or on the verb in prose.
    */
-  it('GrepGate_NoActionSetOnExarchosWorkflowSurfaces', () => {
+  it('GrepGate_NoActionSetOnRemitWorkflowSurfaces', () => {
     const pattern = /action:\s*['"]set['"]|["']action["']:\s*["']set["']/;
 
     type Match = { file: string; line: number; text: string };
@@ -139,7 +139,7 @@ describe('Grep Gates (Wave 1, R-1, #1313)', () => {
 
     expect(
       matches,
-      `Found forbidden \`action: 'set'\` references on exarchos_workflow surfaces. ` +
+      `Found forbidden \`action: 'set'\` references on remit_workflow surfaces. ` +
         `Action 'set' was removed in v2.11 (#1332); use canonical 'update' ` +
         `(#1340 / Wave 0). Offending sites:\n` +
         matches.map((m) => `  ${m.file}:${m.line}: ${m.text.trim()}`).join('\n'),

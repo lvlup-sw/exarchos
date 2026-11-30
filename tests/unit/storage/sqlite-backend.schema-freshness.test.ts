@@ -91,7 +91,7 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
       try {
         expect(old.prepare('SELECT payload FROM events WHERE streamId = ?').get('archived')).toEqual({ payload });
         expect(current.queryEvents('archived')).toEqual([original]);
-        expect(() => legacyInsert.run('archived', 2, 'team.spawned', timestamp, payload)).toThrow('requires an Exarchos v3 writer');
+        expect(() => legacyInsert.run('archived', 2, 'team.spawned', timestamp, payload)).toThrow('requires a Remit v3 writer');
         expect(() => legacyPrune.run('archived', '2026-12-01T00:00:00.000Z')).toThrow('preserves event history');
         expect(current.queryEvents('archived')).toEqual([original]);
         current.appendEvent('archived', { ...original, sequence: 2, type: 'workflow.transition' });
@@ -127,7 +127,7 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
     expect(typed.code).toBe('SCHEMA_VERSION_TOO_NEW');
     expect(typed.storeVersion).toBe(SCHEMA_VERSION + 1);
     expect(typed.binaryVersion).toBe(SCHEMA_VERSION);
-    expect(typed.message).toContain('newer Exarchos release');
+    expect(typed.message).toContain('newer Remit release');
     const retry = new SqliteBackend(dbPath);
     expect(() => retry.initialize()).toThrow(SchemaVersionTooNewError);
   });

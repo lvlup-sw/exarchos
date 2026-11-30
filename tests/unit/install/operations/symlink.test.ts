@@ -16,7 +16,7 @@ describe('createSymlink (B4)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-symlink-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-symlink-test-'));
   });
 
   afterEach(() => {
@@ -93,7 +93,7 @@ describe('removeSymlink (B4)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-rmsymlink-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-rmsymlink-test-'));
   });
 
   afterEach(() => {
@@ -135,7 +135,7 @@ describe('validateSymlinks (B5)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-validate-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-validate-test-'));
   });
 
   afterEach(() => {

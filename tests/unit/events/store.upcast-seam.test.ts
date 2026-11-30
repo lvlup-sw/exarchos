@@ -27,7 +27,7 @@ describe('EventStore read-time upcasting seam (#1556)', () => {
   let store: EventStore;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), 'exarchos-upcast-seam-'));
+    tempDir = await mkdtemp(join(tmpdir(), 'remit-upcast-seam-'));
     store = new EventStore(tempDir);
     await store.initialize();
   });

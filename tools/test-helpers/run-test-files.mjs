@@ -14,7 +14,7 @@
  * The script runs the vitest of the nearest `node_modules` from the working directory up, as npm finds the binaries of a script.
  * A worktree inside a checkout with no install of its own uses the install of that checkout. The script never downloads a runner.
  *
- * A file of the `process` project tests the `exarchos` binary on PATH. For such a file, the script builds the binary of the
+ * A file of the `process` project tests the `remit` binary on PATH. For such a file, the script builds the binary of the
  * working tree into a temporary directory and puts that directory first on PATH. Thus each run of the probe tests the tree that the probe sees.
  *
  * The exit code is the exit code of vitest. A refusal, a failed build, a vitest that does not start and each other error of the script exit 2.
@@ -35,7 +35,7 @@ const VITEST_ENTRY_IN_NODE_MODULES = path.join('node_modules', 'vitest', 'vitest
 const REFUSED = 2;
 
 /**
- * The include globs of each vitest project whose setup checks the `exarchos` binary on PATH.
+ * The include globs of each vitest project whose setup checks the `remit` binary on PATH.
  * This table is a deliberate copy of the include of the `process` project in `vitest.config.ts`.
  * The script cannot import that TypeScript file, and the guard inventory reads the include there as literal globs.
  * `tests/architecture/vitest-config.test.ts` fails when the table and the config differ.
@@ -61,11 +61,11 @@ const OWN_PROCESS_GROUP = process.platform !== 'win32';
  */
 let stopSignal;
 
-/** The name prefix of the binaries that `tools/release/build-binary.ts` writes, such as `exarchos-linux-x64`. */
-const BUILT_BINARY_PREFIX = 'exarchos-';
+/** The name prefix of the binaries that `tools/release/build-binary.ts` writes, such as `remit-linux-x64`. */
+const BUILT_BINARY_PREFIX = 'remit-';
 
 /** The name under which the setup of the `process` project looks for the binary on PATH. */
-const PATH_BINARY_NAME = process.platform === 'win32' ? 'exarchos.exe' : 'exarchos';
+const PATH_BINARY_NAME = process.platform === 'win32' ? 'remit.exe' : 'remit';
 
 /**
  * The options of each delete of the build directory. Windows refuses to delete a binary that a process still runs.
@@ -271,7 +271,7 @@ function runBuild(dir, cwd) {
  */
 function makeBuildDir() {
   try {
-    return { dir: mkdtempSync(path.join(os.tmpdir(), 'exarchos-test-files-')) };
+    return { dir: mkdtempSync(path.join(os.tmpdir(), 'remit-test-files-')) };
   } catch (error) {
     return { error: `the temporary directory for the build was not made: ${errorText(error)}` };
   }
@@ -291,7 +291,7 @@ function removeBuildDir(dir) {
 }
 
 /**
- * Builds the `exarchos` binary of the working tree in `cwd` into `dir`, with `tools/release/build-binary.ts`.
+ * Builds the `remit` binary of the working tree in `cwd` into `dir`, with `tools/release/build-binary.ts`.
  * The binary gets the bare name that the setup of the `process` project looks for on PATH.
  * It resolves to `undefined` when the binary is there, and otherwise to the reason. It never rejects.
  * The build writes `src/install/runtimes/embedded.ts` from the runtime files, as each build does.
@@ -365,7 +365,7 @@ function runVitest(entry, forwarded, env) {
 async function runWithPathBinary(entry, forwarded, binaryFiles) {
   const refuse = (/** @type {string} */ reason) => {
     process.stderr.write(
-      `test:files: refused. The tests ${binaryFiles.join(', ')} check the exarchos binary on PATH, ` +
+      `test:files: refused. The tests ${binaryFiles.join(', ')} check the remit binary on PATH, ` +
         `and the binary of the working tree did not build: ${reason}\n`,
     );
     return REFUSED;
@@ -378,7 +378,7 @@ async function runWithPathBinary(entry, forwarded, binaryFiles) {
     const failure = await buildPathBinary(dir, process.cwd());
     if (failure !== undefined) return refuse(failure);
     if (stopSignal !== undefined) return refuse(`${stopSignal} stopped the run before vitest started`);
-    process.stdout.write(`test:files: the exarchos binary of the working tree is first on PATH, from ${dir}.\n`);
+    process.stdout.write(`test:files: the remit binary of the working tree is first on PATH, from ${dir}.\n`);
     return await runVitest(entry, forwarded, withFirstOnPath(process.env, dir));
   } finally {
     release();

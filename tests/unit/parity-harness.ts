@@ -83,7 +83,7 @@ export async function callCli(
   const savedExitCode = process.exitCode;
   process.exitCode = undefined;
 
-  const argv: string[] = ['node', 'exarchos', toolAlias, actionFlag];
+  const argv: string[] = ['node', 'remit', toolAlias, actionFlag];
   for (const [key, value] of Object.entries(flags)) {
     if (value === undefined) continue;
     const kebab = key.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();

@@ -7,7 +7,7 @@ import { classifyComment } from '../../../tools/audit/lib/comment-classifier.mjs
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
 const FIXTURES = path.join(REPO_ROOT, 'tools/audit/__fixtures__/comment-hygiene');
-const policy = loadPolicy(path.join(REPO_ROOT, '.exarchos/comment-policy.json'));
+const policy = loadPolicy(path.join(REPO_ROOT, '.remit/comment-policy.json'));
 
 function findingsFor(fixture: string) {
   const rel = `tools/audit/__fixtures__/comment-hygiene/${fixture}`;

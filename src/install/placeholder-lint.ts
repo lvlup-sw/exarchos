@@ -31,7 +31,7 @@ import {
  * The default placeholder tokens that `content/` sources can use. These are
  * the `placeholders` keys of each `content/harness/runtimes/*.yaml`: the
  * entries of `RuntimeTokenKey` in `src/install/runtimes/types.ts`, and
- * `EXARCHOS_CLI`, the command of the binary. `EXARCHOS_CLI` is not in
+ * `REMIT_CLI`, the command of the binary. `REMIT_CLI` is not in
  * `RuntimeTokenKey`, so a procedural skill can use it.
  */
 export const DEFAULT_PLACEHOLDER_VOCABULARY: readonly string[] = [
@@ -42,12 +42,12 @@ export const DEFAULT_PLACEHOLDER_VOCABULARY: readonly string[] = [
   'SPAWN_AGENT_CALL',
   'SUBAGENT_COMPLETION_HOOK',
   'SUBAGENT_RESULT_API',
-  'EXARCHOS_CLI',
+  'REMIT_CLI',
 ];
 
 /**
  * Matches a raw MCP tool reference in the wire shape `mcp__<server>__<tool>`,
- * such as `mcp__plugin_exarchos_exarchos__exarchos_workflow`. This shape is
+ * such as `mcp__plugin_remit_remit__remit_workflow`. This shape is
  * deprecated in favor of the `{{CALL ...}}` macro. The parts are lowercase, as
  * the MCP SDK emits them, so prose like "MCP__Placeholder" does not match.
  */
@@ -90,7 +90,7 @@ export interface CollapsedVocabularyViolation {
 
 /**
  * The result of a lint run. `passed` is true when there are no unknown tokens
- * and no collapsed-vocabulary violations. With `EXARCHOS_LINT_STRICT=1`, it
+ * and no collapsed-vocabulary violations. With `REMIT_LINT_STRICT=1`, it
  * also needs no deprecation warnings. `message` always holds a readable summary.
  */
 export interface PlaceholderLintResult {
@@ -207,7 +207,7 @@ export function lintPlaceholders(
     }
   }
 
-  const strict = process.env.EXARCHOS_LINT_STRICT === '1';
+  const strict = process.env.REMIT_LINT_STRICT === '1';
   const passed =
     findings.length === 0 &&
     collapsedVocabularyViolations.length === 0 &&
@@ -328,7 +328,7 @@ function formatMessage(
     );
     if (!strict) {
       lines.push(
-        'Set EXARCHOS_LINT_STRICT=1 to promote these warnings to errors once migration is complete.',
+        'Set REMIT_LINT_STRICT=1 to promote these warnings to errors once migration is complete.',
       );
     }
   }

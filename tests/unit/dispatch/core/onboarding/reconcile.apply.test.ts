@@ -22,7 +22,7 @@ import type { PlanStep, ReconcilePlan } from '../../../../../src/dispatch/core/o
 import { ReconcileResultSchema } from '../../../../../src/dispatch/core/onboarding/types.js';
 import { buildWriterDeps } from '../../../../../src/verbs/init/probes.js';
 import type { RuntimeConfigWriter } from '../../../../../src/verbs/init/writers/writer.js';
-import { loadExarchosConfig } from '../../../../../src/config/load-exarchos-config.js';
+import { loadRemitConfig } from '../../../../../src/config/load-remit-config.js';
 import { resolveVerificationRuntime } from '../../../../../src/config/test-runtime-resolver.js';
 import type { CheckResult } from '../../../../../src/verbs/doctor/schema.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../../../src/verbs/onboard/block-drift.js';
@@ -30,7 +30,7 @@ import { RETIRED_HOOKS_CHECK_NAME } from '../../../../../src/verbs/onboard/hooks
 import { rmrfAsync } from '../../../../../tools/test-helpers/temp-dir.js';
 import { isolatedSync } from '../../../../../tools/test-helpers/spawn.js';
 
-const CONFIG_FILE = '.exarchos.yml';
+const CONFIG_FILE = '.remit.yml';
 
 function configStep(key = 'state-dir'): PlanStep {
   return {
@@ -191,7 +191,7 @@ describe('apply', () => {
 
       const after = await readFile(configPath, 'utf8');
       expect(after).not.toBe(handEdited);
-      expect(after).toContain('# .exarchos.yml');
+      expect(after).toContain('# .remit.yml');
 
       expect(result.applied.map((s) => s.key)).toContain('state-dir');
       const overwriteAdvisory = result.advisories.find((a) =>
@@ -518,11 +518,11 @@ describe('apply', () => {
 
   /**
    * Nothing is declared, so `diff` emits the config step for `lint`, and no step for a `mutation`
-   * command. The proof goes through the real resolver and the real `.exarchos.yml` loader, not
+   * command. The proof goes through the real resolver and the real `.remit.yml` loader, not
    * through the YAML text. The resolver reports the source `config`, and the loader shows `lint` as
    * a top-level key.
    */
-  it('Apply_LintConfigStep_SeedsExarchosYml', async () => {
+  it('Apply_LintConfigStep_SeedsRemitYml', async () => {
     const fx = await createPythonFixture();
     try {
       const desired = await detectDesiredState(fx.repoRoot, { detectRuntimes: async () => [] });
@@ -542,7 +542,7 @@ describe('apply', () => {
       expect(resolved.lint).toBe('ruff check');
       expect(resolved.source).toBe('config');
 
-      const loaded = await isolatedSync(() => loadExarchosConfig(fx.repoRoot));
+      const loaded = await isolatedSync(() => loadRemitConfig(fx.repoRoot));
       expect(loaded).not.toBeNull();
       expect(loaded === null ? undefined : 'mutation' in loaded.config).toBe(false);
       expect(loaded!.config.lint).toBe('ruff check');
@@ -552,7 +552,7 @@ describe('apply', () => {
   });
 
   /**
-   * The existing `.exarchos.yml` declares no `lint`, and the create-only seeder cannot add a key to
+   * The existing `.remit.yml` declares no `lint`, and the create-only seeder cannot add a key to
    * it. The step must be `residual` with an advisory. It must not be `skipped`, which
    * reads as a kept hand edit, and it must not be `applied`. The file stays unchanged.
    */
@@ -562,7 +562,7 @@ describe('apply', () => {
       await writeFile(path.join(fx.repoRoot, CONFIG_FILE), 'test: pytest\n', 'utf8');
 
       const desired = await detectDesiredState(fx.repoRoot, { detectRuntimes: async () => [] });
-      const declared = ((await isolatedSync(() => loadExarchosConfig(fx.repoRoot)))?.config ?? {}) as {
+      const declared = ((await isolatedSync(() => loadRemitConfig(fx.repoRoot)))?.config ?? {}) as {
         lint?: string;
       };
       const plan = diff(desired, ALL_PASS, declared);
@@ -575,7 +575,7 @@ describe('apply', () => {
       expect(result.applied.map((s) => s.key)).not.toContain('verification-command-lint');
       expect(result.advisories.length).toBeGreaterThanOrEqual(1);
 
-      const loaded = await isolatedSync(() => loadExarchosConfig(fx.repoRoot));
+      const loaded = await isolatedSync(() => loadRemitConfig(fx.repoRoot));
       expect(loaded).not.toBeNull();
       expect(loaded!.config.lint).toBeUndefined();
     } finally {
@@ -591,7 +591,7 @@ describe('apply', () => {
     const fx = await createPythonFixture();
     try {
       const desired1 = await detectDesiredState(fx.repoRoot, { detectRuntimes: async () => [] });
-      const declared1 = ((await isolatedSync(() => loadExarchosConfig(fx.repoRoot)))?.config ?? {}) as {
+      const declared1 = ((await isolatedSync(() => loadRemitConfig(fx.repoRoot)))?.config ?? {}) as {
         lint?: string;
       };
       const plan1 = diff(desired1, ALL_PASS, declared1);
@@ -599,7 +599,7 @@ describe('apply', () => {
       await apply(plan1, makeCtx(fx));
 
       const desired2 = await detectDesiredState(fx.repoRoot, { detectRuntimes: async () => [] });
-      const declared2 = ((await isolatedSync(() => loadExarchosConfig(fx.repoRoot)))?.config ?? {}) as {
+      const declared2 = ((await isolatedSync(() => loadRemitConfig(fx.repoRoot)))?.config ?? {}) as {
         lint?: string;
       };
       const plan2 = diff(desired2, ALL_PASS, declared2);
@@ -625,7 +625,7 @@ describe('apply', () => {
       const parsed = parseYaml(raw) as Record<string, unknown>;
       expect('verification' in parsed).toBe(false);
 
-      const loaded = await isolatedSync(() => loadExarchosConfig(fx.repoRoot));
+      const loaded = await isolatedSync(() => loadRemitConfig(fx.repoRoot));
       expect(loaded).not.toBeNull();
       expect('verification' in (loaded!.config as Record<string, unknown>)).toBe(false);
     } finally {

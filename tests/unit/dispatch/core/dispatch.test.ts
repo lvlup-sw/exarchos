@@ -105,7 +105,7 @@ describe('dispatch', () => {
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
     const result = await dispatch(
-      'exarchos_view',
+      'remit_view',
       { action: 'inspect', featureId: 'test-feature' },
       ctx(),
     );
@@ -136,7 +136,7 @@ describe('dispatch', () => {
    */
   it('Dispatch_LoadCompositeHandlerThrows_ReturnsCompositeLoadFailed', async () => {
     const { COMPOSITE_HANDLERS, COMPOSITE_HANDLER_LOADERS, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-    const toolName = 'exarchos_view';
+    const toolName = 'remit_view';
     const origLoader = COMPOSITE_HANDLER_LOADERS[toolName];
     const origCache = COMPOSITE_HANDLERS[toolName];
     delete COMPOSITE_HANDLERS[toolName];
@@ -167,7 +167,7 @@ describe('dispatch', () => {
     const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
     const result = await dispatch(
-      'exarchos_view',
+      'remit_view',
       { action: 'inspect', featureId: 'test-feature' },
       { stateDir: tmpDir, eventStore, enableTelemetry: true },
     );
@@ -191,12 +191,12 @@ describe('dispatch', () => {
         receivedCtx = ctx;
         return { success: true as const, data: { spied: true } };
       };
-      const restore = stubCompositeHandler('exarchos_workflow', spy);
+      const restore = stubCompositeHandler('remit_workflow', spy);
 
       try {
         const dispatchCtx = ctx();
 
-        await dispatch('exarchos_workflow', { action: 'describe' }, dispatchCtx);
+        await dispatch('remit_workflow', { action: 'describe' }, dispatchCtx);
 
         expect(receivedCtx).toBeDefined();
         expect(typeof receivedCtx).toBe('object');
@@ -217,7 +217,7 @@ describe('dispatch', () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         {
           action: 'doctor',
           totallyMadeUpKey: 'this is a typo',
@@ -238,11 +238,11 @@ describe('dispatch', () => {
      * only a cache-hint capability, as in the production CLI. That capability is not an action
      * need, so admission must use the grant of the local operator.
      */
-    it('Dispatch_ExarchosOrchestrateDoctor_RoutesToOrchestrateCompositeAndReturnsValidDoctorOutput', async () => {
+    it('Dispatch_RemitOrchestrateDoctor_RoutesToOrchestrateCompositeAndReturnsValidDoctorOutput', async () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'doctor' },
         ctx({
           capabilityResolver: createInMemoryResolver([ANTHROPIC_NATIVE_CACHING]),
@@ -265,7 +265,7 @@ describe('dispatch', () => {
     it('Dispatch_Doctor_AnonymousCaller_RequiresTrustedCaller', async () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'doctor' },
         {
           stateDir: tmpDir,
@@ -280,7 +280,7 @@ describe('dispatch', () => {
     it('Dispatch_DeclaredRequires_MissingStoreFacts_IsAdmissionDenied', async () => {
       const { dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
       const result = await dispatch(
-        'exarchos_orchestrate',
+        'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId: 'feat-no-events' },
         ctx(),
       );
@@ -331,14 +331,14 @@ describe('dispatch', () => {
       const rehydratedSeq = await seedRehydrated(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: { stub: true },
       }));
 
       try {
         const result = await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -370,24 +370,24 @@ describe('dispatch', () => {
       await seedRehydrated(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
         await dispatch(
-          'exarchos_workflow',
+          'remit_workflow',
           { action: 'describe' },
           ctx(),
         );
@@ -408,19 +408,19 @@ describe('dispatch', () => {
       const seqB = await seedRehydrated(streamB);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId: streamA },
           ctx(),
         );
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId: streamB },
           ctx(),
         );
@@ -448,14 +448,14 @@ describe('dispatch', () => {
       const featureId = 'feat-t12-no-rehydrate';
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -474,14 +474,14 @@ describe('dispatch', () => {
       await seedRehydrated(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -538,13 +538,13 @@ describe('dispatch', () => {
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
 
       const seqS1 = await seedRehydratedT13(featureId);
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -561,13 +561,13 @@ describe('dispatch', () => {
       const seqS2 = await seedRehydratedT13(featureId);
       expect(seqS2).toBeGreaterThan(seqS1);
 
-      const restore2 = stubCompositeHandler('exarchos_view', async () => ({
+      const restore2 = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -590,7 +590,7 @@ describe('dispatch', () => {
       const seqS1 = await seedRehydratedT13(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
@@ -598,7 +598,7 @@ describe('dispatch', () => {
       try {
         for (let i = 0; i < 4; i++) {
           await dispatch(
-            'exarchos_view',
+            'remit_view',
             { action: 'inspect', featureId },
             ctx(),
           );
@@ -641,7 +641,7 @@ describe('dispatch', () => {
             const mod = await import('../../../../src/dispatch/core/interceptors/session-machinery.js');
             mod.__resetMachineryConsumedCache();
 
-            const restore = stubCompositeHandler('exarchos_view', async () => ({
+            const restore = stubCompositeHandler('remit_view', async () => ({
               success: true,
               data: {},
             }));
@@ -686,7 +686,7 @@ describe('dispatch', () => {
                   });
                 } else {
                   await dispatch(
-                    'exarchos_view',
+                    'remit_view',
                     { action: 'inspect', featureId },
                     ctx(),
                   );
@@ -716,14 +716,14 @@ describe('dispatch', () => {
       const seqS = await seedRehydratedT13(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
 
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -742,13 +742,13 @@ describe('dispatch', () => {
       const mod = await import('../../../../src/dispatch/core/interceptors/session-machinery.js');
       mod.__resetMachineryConsumedCache();
 
-      const restore2 = stubCompositeHandler('exarchos_view', async () => ({
+      const restore2 = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -776,13 +776,13 @@ describe('dispatch', () => {
       const seqS = await seedRehydratedT13(featureId);
 
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
-      const restore = stubCompositeHandler('exarchos_view', async () => ({
+      const restore = stubCompositeHandler('remit_view', async () => ({
         success: true,
         data: {},
       }));
       try {
         await dispatch(
-          'exarchos_view',
+          'remit_view',
           { action: 'inspect', featureId },
           ctx(),
         );
@@ -811,7 +811,7 @@ describe('dispatch', () => {
         success: true as const,
         data: { kind: 'one-shot' },
       });
-      const restore = stubCompositeHandler('exarchos_workflow', oneShot);
+      const restore = stubCompositeHandler('remit_workflow', oneShot);
       try {
         const { EventSourcedTaskStore } = await import(
           '../../../../src/projections/task-store/event-sourced-task-store.js'
@@ -820,7 +820,7 @@ describe('dispatch', () => {
         const dispatchCtx = ctx({ taskStore });
 
         const result = await dispatch(
-          'exarchos_workflow',
+          'remit_workflow',
           { action: 'describe' },
           dispatchCtx,
         );
@@ -846,7 +846,7 @@ describe('dispatch', () => {
         success: true as const,
         data: { kind: 'one-shot' },
       });
-      const restore = stubCompositeHandler('exarchos_workflow', oneShot);
+      const restore = stubCompositeHandler('remit_workflow', oneShot);
       try {
         const { EventSourcedTaskStore } = await import(
           '../../../../src/projections/task-store/event-sourced-task-store.js'
@@ -855,7 +855,7 @@ describe('dispatch', () => {
         const dispatchCtx = ctx({ taskStore });
 
         const result = await dispatch(
-          'exarchos_workflow',
+          'remit_workflow',
           { action: 'describe', task: { ttl: 30_000 } },
           dispatchCtx,
         );
@@ -889,11 +889,11 @@ describe('dispatch', () => {
         success: true as const,
         data: { kind: 'one-shot-no-store' },
       });
-      const restore = stubCompositeHandler('exarchos_workflow', oneShot);
+      const restore = stubCompositeHandler('remit_workflow', oneShot);
       try {
         const dispatchCtx = ctx();
         const result = await dispatch(
-          'exarchos_workflow',
+          'remit_workflow',
           { action: 'describe', task: { ttl: 30_000 } },
           dispatchCtx,
         );
@@ -917,7 +917,7 @@ describe('dispatch', () => {
     const inboundCausationId = 'event-upstream-3';
 
     const result = await dispatch(
-      'exarchos_view',
+      'remit_view',
       {
         action: 'inspect',
         featureId: 'test-feature',
@@ -1342,7 +1342,7 @@ describe('emission verifier — contract evaluation', () => {
     await store.initialize();
     try {
       const verdict = await runEmissionVerifierInterceptor(store, {
-        tool: 'exarchos_workflow',
+        tool: 'remit_workflow',
         action: 'init',
         operationId: 'op-emission-1',
         streamId: 'feat-verifier',
@@ -1354,7 +1354,7 @@ describe('emission verifier — contract evaluation', () => {
       const written = await store.query('feat-verifier', { type: 'emission.violated' });
       expect(written.length).toBe(1);
       expect(written[0]?.data).toMatchObject({
-        action: 'exarchos_workflow.init',
+        action: 'remit_workflow.init',
         missingEvents: ['workflow.started'],
         operationId: 'op-emission-1',
       });
@@ -1376,7 +1376,7 @@ describe('emission verifier — contract evaluation', () => {
     } as unknown as EventStore;
 
     const verdict = await runEmissionVerifierInterceptor(failingStore, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-emission-2',
       streamId: 'feat-verifier',
@@ -1399,7 +1399,7 @@ describe('emission verifier — contract evaluation', () => {
     } as unknown as EventStore;
 
     const verdict = await runEmissionVerifierInterceptor(halfBrokenStore, {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'init',
       operationId: 'op-emission-4',
       streamId: 'feat-verifier',
@@ -1416,7 +1416,7 @@ describe('emission verifier — contract evaluation', () => {
     } as unknown as EventStore;
 
     const verdict = await runEmissionVerifierInterceptor(store, {
-      tool: 'exarchos_view',
+      tool: 'remit_view',
       action: 'describe',
       operationId: 'op-emission-3',
       streamId: 'feat-verifier',

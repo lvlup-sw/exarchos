@@ -4,6 +4,6 @@ description: Run one adversarial review pass (spec-compliance + code quality + t
 
 # /review
 
-Canonical alias for the Exarchos `/review` workflow command.
+Canonical alias for the Remit `/review` workflow command.
 
 Invoke the `review` skill to handle: $ARGUMENTS

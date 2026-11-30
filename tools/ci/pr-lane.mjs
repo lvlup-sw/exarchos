@@ -25,7 +25,7 @@ export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url
 export const MANIFEST_PATH = path.join(REPO_ROOT, 'tools', 'ci', 'pr-lane.json');
 
 /** The default summary file. The Buildkite worker publishes files that a job writes to `/out`. */
-const DEFAULT_SUMMARY_PATH = '/out/exarchos-summary.json';
+const DEFAULT_SUMMARY_PATH = '/out/remit-summary.json';
 
 /**
  * The memory in GiB that each vitest worker of a project uses, plus the memory kept for the main process.
@@ -360,7 +360,7 @@ export function testsPlan(manifest, context) {
     { id: 'tsc-build', run: 'npx --no-install tsc' },
     {
       id: 'binary',
-      run: `bun run tools/release/build-binary.ts --target ${target} && mkdir -p '${context.binDir}' && ln -sf "$PWD/dist/bin/exarchos-${target}" '${context.binDir}/exarchos' && exarchos --version`,
+      run: `bun run tools/release/build-binary.ts --target ${target} && mkdir -p '${context.binDir}' && ln -sf "$PWD/dist/bin/remit-${target}" '${context.binDir}/remit' && remit --version`,
     },
     ...(manifest.tests.gates ?? []).map((gate) => ({ id: gate.id, run: gate.run })),
     { id: 'unit', run: vitest(`run --project unit ${quoted(context.unitFiles ?? [])}`.trimEnd(), unitWorkers) },
@@ -482,7 +482,7 @@ export async function main(argv) {
   const { all, present } = changedFiles(options.base);
   const mode = resolveMode(options.mode, all, manifest.fullModeGlobs);
   const limits = resourceLimits();
-  const scratch = path.join(os.tmpdir(), `exarchos-pr-lane-${process.pid}`);
+  const scratch = path.join(os.tmpdir(), `remit-pr-lane-${process.pid}`);
   const binDir = path.join(scratch, 'bin');
   mkdirSync(scratch, { recursive: true });
   const env = {

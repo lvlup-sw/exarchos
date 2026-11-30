@@ -28,7 +28,7 @@ export function legacyStorePreflight(stateDir: string): ToolResult | undefined {
   const legacyDir = resolveLegacyStateDir();
   if (!databaseAt(legacyDir)) return undefined;
   return refusal(
-    `A legacy store exists at ${legacyDir}. Close old Exarchos sessions and run exarchos doctor --migrate-store, ` +
+    `A legacy store exists at ${legacyDir}. Close old Remit sessions and run remit doctor --migrate-store, ` +
     'or set WORKFLOW_STATE_DIR to use the legacy directory directly.',
   );
 }
@@ -74,7 +74,7 @@ export function migrateLegacyState(stateDir: string): ToolResult {
       return refusal(`The canonical path ${stateDir} already exists. Use WORKFLOW_STATE_DIR to select a store. Both stores were preserved.`);
     }
     if (!legacyDatabaseClosed(database)) {
-      return refusal(`SQLite may still be open at ${database}. Close old Exarchos sessions before moving the store.`);
+      return refusal(`SQLite may still be open at ${database}. Close old Remit sessions before moving the store.`);
     }
     mkdirSync(path.dirname(stateDir), { recursive: true });
     renameSync(legacyDir, stateDir);

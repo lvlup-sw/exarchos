@@ -57,7 +57,7 @@ function spanFactory(text: string): (start: number, end: number) => SourceSpan {
 }
 
 /** Root nodes exclude examples in containers and raw HTML. Raw slices retain exact spelling and offsets. */
-function scanMarkdown(text: string, span: ReturnType<typeof spanFactory>) {
+function scanMarkdown(text: string, span: ReturnType<typeof spanFactory>, planFence: string) {
   const blocks: { info: string; start: number; end: number }[] = [];
   const definitions: RequirementDefinition[] = [];
   const openDefinitions: { index: number; depth: number }[] = [];
@@ -75,7 +75,7 @@ function scanMarkdown(text: string, span: ReturnType<typeof spanFactory>) {
       const opening = /^(`{3,}|~{3,})([^\r\n]*)(?:\r\n|\r|\n|$)/.exec(raw);
       if (!opening) continue;
       const info = required(opening[2]).trim();
-      if (!info.startsWith('exarchos-plan') && !node.lang?.startsWith('exarchos-plan')) continue;
+      if (!info.startsWith(planFence) && !node.lang?.startsWith(planFence)) continue;
       const lastLine = raw.slice(Math.max(raw.lastIndexOf('\r'), raw.lastIndexOf('\n')) + 1);
       const closing = /^ {0,3}(`{3,}|~{3,})[ \t]*$/.exec(lastLine);
       if (!closing || required(closing[1])[0] !== required(opening[1])[0] || required(closing[1]).length < required(opening[1]).length
@@ -150,7 +150,7 @@ function jsonTaskSpans(body: string, start: number, maxDepth: number, span: Retu
 }
 
 /** Classify bytes without reading task prose or changing identifiers. */
-export function readDesignRecord(bytes: Uint8Array, reference: string, limits: DesignRecordLimits = {}): DesignRecordReadResult {
+export function readDesignRecord(bytes: Uint8Array, reference: string, limits: DesignRecordLimits = {}, namespace = 'remit'): DesignRecordReadResult {
   try {
     const maxBytes = limits.maxBytes ?? DEFAULT_MAX_BYTES;
     const maxDepth = limits.maxDepth ?? DEFAULT_MAX_DEPTH;
@@ -161,11 +161,12 @@ export function readDesignRecord(bytes: Uint8Array, reference: string, limits: D
     const owned = Uint8Array.from(bytes);
     const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(owned);
     const span = spanFactory(text);
-    const { blocks, definitions } = scanMarkdown(text, span);
+    const planFence = namespace + '-plan';
+    const { blocks, definitions } = scanMarkdown(text, span, planFence);
     if (blocks.length === 0) return { kind: 'legacy', reference };
     if (blocks.length !== 1) throw new Error('Expected exactly one typed plan block');
     const block = required(blocks[0]);
-    if (block.info !== 'exarchos-plan-v1') throw new Error('Unsupported typed plan fence');
+    if (block.info !== planFence + '-v1') throw new Error('Unsupported typed plan fence');
     const body = text.slice(block.start, block.end);
     const value: unknown = JSON.parse(body);
     const spans = jsonTaskSpans(body, block.start, maxDepth, span);

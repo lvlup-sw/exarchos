@@ -45,7 +45,7 @@ describe('Three-field correlation threading at dispatch boundary (#1291)', () =>
     await eventStore.initialize();
 
     const result = await dispatch(
-      'exarchos_workflow',
+      'remit_workflow',
       { action: 'feedback', message: 'outcome-1291-correlation' },
       { stateDir, eventStore, enableTelemetry: false },
     );
@@ -74,7 +74,7 @@ describe('Three-field correlation threading at dispatch boundary (#1291)', () =>
 
     for (const message of ['outcome-1291-first', 'outcome-1291-second']) {
       const result = await dispatch(
-        'exarchos_workflow',
+        'remit_workflow',
         { action: 'feedback', message },
         { stateDir, eventStore, enableTelemetry: false },
       );

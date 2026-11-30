@@ -95,7 +95,7 @@ describe('DetectDesiredState_DerivesCommands_FromLayeredResolver', () => {
       join(dir, 'package.json'),
       JSON.stringify({ scripts: { 'test:run': 'vitest run', typecheck: 'tsc --noEmit' } }),
     );
-    writeFileSync(join(dir, '.exarchos.yml'), 'mutation: npx stryker run\n');
+    writeFileSync(join(dir, '.remit.yml'), 'mutation: npx stryker run\n');
 
     const resolved = await isolatedSync(() => resolveVerificationRuntime(dir));
     expect('mutation' in resolved).toBe(false);

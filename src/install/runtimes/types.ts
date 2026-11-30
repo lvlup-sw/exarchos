@@ -95,8 +95,8 @@ export const SupportedCapabilityKey = z.enum([
   'subagent:spawn',
   'subagent:completion-signal',
   'subagent:start-signal',
-  'mcp:exarchos',
-  'mcp:exarchos:readonly',
+  'mcp:remit',
+  'mcp:remit:readonly',
   'isolation:worktree',
   'team:agent-teams',
   'session:resume',
@@ -174,7 +174,7 @@ export type RuntimeMap = z.infer<typeof RuntimeMapSchema>;
 
 /**
  * Preferred skill-authoring facade of a runtime:
- * - `mcp`: agents call Exarchos through MCP tools.
- * - `cli`: agents call Exarchos through the CLI.
+ * - `mcp`: agents call Remit through MCP tools.
+ * - `cli`: agents call Remit through the CLI.
  */
 export type PreferredFacade = z.infer<typeof RuntimeMapSchema>['preferredFacade'];

@@ -4,7 +4,7 @@
     "skill": "ideate",
     "phaseAffinity": "plan",
     "version": "2.0.0",
-    "notes": "Post-#1581: /ideate authors the Design & Rationale section of the unified docs/specs/ artifact within the initial `plan` phase (no separate `ideate` phase, no ideate→plan transition). It records artifacts.spec via exarchos_workflow update and chains to /plan without transitioning. The 2-3 approach divergent loop is the `deep` rung, not a default — exercised by the capability-llm and deep regression/golden scenarios."
+    "notes": "Post-#1581: /ideate authors the Design & Rationale section of the unified docs/specs/ artifact within the initial `plan` phase (no separate `ideate` phase, no ideate→plan transition). It records artifacts.spec via remit_workflow update and chains to /plan without transitioning. The 2-3 approach divergent loop is the `deep` rung, not a default — exercised by the capability-llm and deep regression/golden scenarios."
   },
   "assertions": [
     {
@@ -13,8 +13,8 @@
       "threshold": 1.0,
       "config": {
         "required": [
-          { "tool": "exarchos_workflow", "action": "init" },
-          { "tool": "exarchos_workflow", "action": "update" }
+          { "tool": "remit_workflow", "action": "init" },
+          { "tool": "remit_workflow", "action": "update" }
         ]
       }
     },

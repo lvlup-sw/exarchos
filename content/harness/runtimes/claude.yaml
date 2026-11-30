@@ -2,14 +2,14 @@
 #
 # Claude Code is the runtime Remit was originally designed against, so it
 # exercises every capability: subagents (`Task` tool, optionally
-# `run_in_background: true`), slash commands (`/exarchos:foo`), hooks
+# `run_in_background: true`), slash commands (`/remit:foo`), hooks
 # (SessionStart / PreToolUse / PostToolUse / Stop), and skill chaining via
 # the `Skill` tool.
 #
 # Remit is distributed as a Claude Code plugin via the lvlup-sw
 # marketplace, and plugin MCP tools are exposed with the namespaced prefix
 # `mcp__plugin_<plugin>_<server>__`. When users instead install Remit as
-# a bare MCP server the prefix collapses to `mcp__exarchos__` — that path
+# a bare MCP server the prefix collapses to `mcp__remit__` — that path
 # is covered by `generic.yaml` / `opencode.yaml` / `copilot.yaml` /
 # `cursor.yaml`, not this file.
 #
@@ -37,7 +37,7 @@ capabilities:
     # carrying the subagent's own transcript path. Gates the token-telemetry hook.
     subagentStopEvent: SubagentStop
   hasSkillChaining: true
-  mcpPrefix: "mcp__plugin_exarchos_exarchos__"
+  mcpPrefix: "mcp__plugin_remit_remit__"
 # Fine-grained support matrix consumed by the prose renderer (Tasks 8/9)
 # to gate `<!-- requires:* -->` and `<!-- requires:native:* -->` blocks.
 # Claude is the reference runtime — every capability is `native`. This
@@ -50,8 +50,8 @@ supportedCapabilities:
   subagent:spawn: native
   subagent:completion-signal: native
   subagent:start-signal: native
-  mcp:exarchos: native
-  mcp:exarchos:readonly: native
+  mcp:remit: native
+  mcp:remit:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
   # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
@@ -67,16 +67,16 @@ detection:
     - CLAUDECODE
     - CLAUDE_CODE_ENTRYPOINT
 placeholders:
-  MCP_PREFIX: "mcp__plugin_exarchos_exarchos__"
+  MCP_PREFIX: "mcp__plugin_remit_remit__"
   COMMAND_PREFIX: "/remit:"
-  # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
+  # `REMIT_CLI` is the command of the remit binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "remit"
+  REMIT_CLI: "remit"
   TASK_TOOL: "Task"
   CHAIN: 'Skill({ skill: "remit:{{next}}", args: "{{args}}" })'
   SPAWN_AGENT_CALL: |
     Task({
-      subagent_type: "exarchos-{{agent}}",
+      subagent_type: "remit-{{agent}}",
       run_in_background: true,
       description: "{{description}}",
       prompt: "{{prompt}}"

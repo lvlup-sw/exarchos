@@ -225,10 +225,10 @@ describe('compile — stable across key-order and platform differences (exit pro
 
   it('IsInsensitiveToCrlfVsLfInSourceDescriptions', () => {
     const crlf = deriveMetaModel([
-      makeTool('exarchos_probe', [makeAction({ name: 'probe', description: 'a\r\nb\r\n' })]),
+      makeTool('remit_probe', [makeAction({ name: 'probe', description: 'a\r\nb\r\n' })]),
     ]);
     const lf = deriveMetaModel([
-      makeTool('exarchos_probe', [makeAction({ name: 'probe', description: 'a\nb' })]),
+      makeTool('remit_probe', [makeAction({ name: 'probe', description: 'a\nb' })]),
     ]);
     const r1 = compile(crlf, OK);
     const r2 = compile(lf, OK);

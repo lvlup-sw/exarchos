@@ -41,7 +41,7 @@ const FIXED_TIME = '2026-07-21T20:00:00.000Z';
  * leaves a stray directory in the repository root, so the state directory is an
  * absolute temp directory.
  */
-const STATE_DIR = mkdtempSync(join(tmpdir(), 'exarchos-caller-identity-'));
+const STATE_DIR = mkdtempSync(join(tmpdir(), 'remit-caller-identity-'));
 afterAll(() => {
   rmrf(STATE_DIR);
 });
@@ -52,7 +52,7 @@ describe('trusted caller identity and authorization snapshots', () => {
       sessionId: 'runtime-owned-session-7',
       clientInfo: { name: 'test-host', version: '1.2.3' },
     });
-    const resolver = createInMemoryResolver(['mcp:exarchos:readonly']);
+    const resolver = createInMemoryResolver(['mcp:remit:readonly']);
     const trusted = snapshotCallerAuthorization(
       trustedIdentity,
       resolver,
@@ -87,8 +87,8 @@ describe('trusted caller identity and authorization snapshots', () => {
         role: 'agent',
       },
       posture: 'read-only',
-      capabilities: ['mcp:exarchos:readonly'],
-      resolver: { id: 'exarchos-capability-resolver', version: '1' },
+      capabilities: ['mcp:remit:readonly'],
+      resolver: { id: 'remit-capability-resolver', version: '1' },
       policy: { id: 'dispatch-authorization', version: '1' },
       resolvedAt: FIXED_TIME,
     });
@@ -119,9 +119,9 @@ describe('trusted caller identity and authorization snapshots', () => {
   });
 
   it('CallerIdentity_CliContext_UsesStableInstallationIdentity', () => {
-    const first = deriveLocalOperatorIdentity('C:/state/exarchos');
-    const repeat = deriveLocalOperatorIdentity('C:/state/exarchos');
-    const otherInstallation = deriveLocalOperatorIdentity('C:/other/exarchos');
+    const first = deriveLocalOperatorIdentity('C:/state/remit');
+    const repeat = deriveLocalOperatorIdentity('C:/state/remit');
+    const otherInstallation = deriveLocalOperatorIdentity('C:/other/remit');
 
     expect(first).toEqual(repeat);
     expect(first).toMatchObject({ kind: 'local-operator', role: 'operator' });
@@ -132,8 +132,8 @@ describe('trusted caller identity and authorization snapshots', () => {
 
   it('CallerAuthorization_HandshakeAuthoritativeMismatch_RemainsNarrow', () => {
     const effective = resolveEffectiveCapabilities(
-      ['mcp:exarchos'] satisfies readonly Capability[],
-      ['mcp:exarchos:readonly'] satisfies readonly Capability[],
+      ['mcp:remit'] satisfies readonly Capability[],
+      ['mcp:remit:readonly'] satisfies readonly Capability[],
     );
     const resolver = createInMemoryResolver(effective);
     const snapshot = snapshotCallerAuthorization(
@@ -143,8 +143,8 @@ describe('trusted caller identity and authorization snapshots', () => {
     );
 
     expect(snapshot.posture).toBe('read-only');
-    expect(snapshot.capabilities).toEqual(['mcp:exarchos:readonly']);
-    expect(snapshot.capabilities).not.toContain('mcp:exarchos');
+    expect(snapshot.capabilities).toEqual(['mcp:remit:readonly']);
+    expect(snapshot.capabilities).not.toContain('mcp:remit');
   });
 
   it('CallerAuthorization_PostureMismatch_FailsClosedWithoutWidening', () => {
@@ -164,7 +164,7 @@ describe('trusted caller identity and authorization snapshots', () => {
   });
 
   it('CallerAuthorization_SnapshotSerialization_IsStable', () => {
-    const identity = deriveLocalOperatorIdentity('C:/state/exarchos');
+    const identity = deriveLocalOperatorIdentity('C:/state/remit');
     const resolver = createInMemoryResolver([
       'shell:exec',
       'fs:write',
@@ -181,7 +181,7 @@ describe('trusted caller identity and authorization snapshots', () => {
   });
 
   it('CallerAuthorization_RealDispatch_ThreadsTrustedSnapshotToHandler', async () => {
-    const toolName = 'exarchos_identity_probe';
+    const toolName = 'remit_identity_probe';
     const backend = new InMemoryBackend();
     const eventStore = new EventStore(STATE_DIR, { backend });
     await eventStore.initialize();
@@ -231,7 +231,7 @@ describe('trusted caller identity and authorization snapshots', () => {
           eventStore,
           enableTelemetry: false,
           callerIdentity: deriveMcpCallerIdentity({ sessionId: 'trusted-session' }),
-          capabilityResolver: createInMemoryResolver(['mcp:exarchos']),
+          capabilityResolver: createInMemoryResolver(['mcp:remit']),
         },
       );
 
@@ -239,7 +239,7 @@ describe('trusted caller identity and authorization snapshots', () => {
       expect(observed).toMatchObject({
         identity: { kind: 'mcp-session', role: 'agent' },
         posture: 'read-only',
-        capabilities: ['mcp:exarchos'],
+        capabilities: ['mcp:remit'],
       });
       expect(JSON.stringify(observed)).not.toContain('forged');
       expect(JSON.stringify(observed)).not.toContain('administrator');

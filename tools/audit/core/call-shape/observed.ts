@@ -1,4 +1,4 @@
-// Counts the Exarchos calls of each workflow in one recorded Claude Code session.
+// Counts the Remit calls of each workflow in one recorded Claude Code session.
 //
 // Usage:
 //   npx tsx tools/audit/core/call-shape/observed.ts <session.jsonl>
@@ -12,7 +12,7 @@
 // Each file entry also gives the six counts of each workflow over the ids that the file holds first.
 //
 // The counter exits 2 when a file does not read, or when a tool name maps to no registry tool.
-// It also exits 2 when the session holds no Exarchos call.
+// It also exits 2 when the session holds no Remit call.
 // It exits 2 when the parsed ids and the ids that a regex finds in the raw text are not the same set.
 
 import { createHash } from 'node:crypto';
@@ -38,14 +38,14 @@ export type Caller = 'coordinator' | 'reviewer' | 'worker' | 'other' | 'unknown'
 /** The number of the first caller rule that matches a file. */
 export type CallerRule = 1 | 2 | 3 | 4 | 5;
 
-/** The six counts. Each Exarchos call is in exactly one of them. */
+/** The six counts. Each Remit call is in exactly one of them. */
 type CountKind = 'work' | 'describe' | 'runbookFetch' | 'failed' | 'noAction' | 'unregistered';
 
 /** The value of each of the six counts. */
 export type SixCounts = Readonly<Record<CountKind, number>>;
 
 /** The refusals of the counter. The CLI exits 2 on each one. */
-export type ObservedRefusal = 'NO_EXARCHOS_CALL' | 'UNREADABLE_FILE' | 'UNKNOWN_EXARCHOS_TOOL' | 'COUNT_NOT_CONSERVED';
+export type ObservedRefusal = 'NO_REMIT_CALL' | 'UNREADABLE_FILE' | 'UNKNOWN_REMIT_TOOL' | 'COUNT_NOT_CONSERVED';
 
 /** The six counts of one workflow and one caller, the sum of the counts and the count of files that hold the calls. */
 export interface CountCell extends SixCounts {
@@ -67,7 +67,7 @@ export interface WorkflowCounts extends AttributedCounts {
   readonly workflow: string;
 }
 
-/** The transcript files of one caller or one rule over the whole tree, with or without an Exarchos call. */
+/** The transcript files of one caller or one rule over the whole tree, with or without an Remit call. */
 export interface PopulationCell {
   readonly files: number;
   readonly filesWithCalls: number;
@@ -128,7 +128,7 @@ export interface ObservedCallCount {
   readonly findings: readonly ObservedFinding[];
   /** The events whose `tool_use` id an earlier event holds. */
   readonly repeatedEvents: number;
-  /** The distinct Exarchos `tool_use` ids that the regex finds in the raw text of the files. */
+  /** The distinct Remit `tool_use` ids that the regex finds in the raw text of the files. */
   readonly distinctIds: number;
 }
 
@@ -158,11 +158,11 @@ const AGENT_SPEC_CALLER: Record<AgentSpecId, 'worker' | 'reviewer'> = {
   reviewer: 'reviewer',
 };
 
-/** An agent type of an Exarchos agent spec, with or without the plugin prefix. */
-const AGENT_SPEC_TYPE = /^(?:exarchos:)?exarchos-(.+)$/;
+/** An agent type of an Remit agent spec, with or without the plugin prefix. */
+const AGENT_SPEC_TYPE = /^(?:remit:)?remit-(.+)$/;
 
-/** One Exarchos `tool_use` block, with the id and the name of the block read together. */
-const TOOL_USE_PATTERN = /"type":"tool_use","id":"(toolu_[A-Za-z0-9_]+)","name":"mcp__[^"]*__exarchos_[a-z_]+"/g;
+/** One Remit `tool_use` block, with the id and the name of the block read together. */
+const TOOL_USE_PATTERN = /"type":"tool_use","id":"(toolu_[A-Za-z0-9_]+)","name":"mcp__[^"]*__remit_[a-z_]+"/g;
 
 /** The callers whose calls are a finding, with the reason of each. */
 const FINDING_REASONS: readonly { readonly caller: Caller; readonly reason: string }[] = [
@@ -180,7 +180,7 @@ interface SubagentMeta {
   readonly workflowPhase: string | null;
 }
 
-/** One Exarchos call event of a file, in the order of the file. */
+/** One Remit call event of a file, in the order of the file. */
 interface CallEvent {
   readonly id: string;
   readonly tool: RegistryTool;
@@ -316,12 +316,12 @@ function registryToolOf(registry: RegistrySnapshot, name: string, file: string):
   const toolName = at === -1 ? name : name.slice(at + 2);
   const tool = registry.tools.find((candidate) => candidate.name === toolName);
   if (tool === undefined) {
-    throw new ObservedCallCountError('UNKNOWN_EXARCHOS_TOOL', `${file}: ${name} maps to no registry tool`);
+    throw new ObservedCallCountError('UNKNOWN_REMIT_TOOL', `${file}: ${name} maps to no registry tool`);
   }
   return tool;
 }
 
-/** Reads one file of the tree. It counts each nonblank line that does not parse, and it keeps the Exarchos call events. */
+/** Reads one file of the tree. It counts each nonblank line that does not parse, and it keeps the Remit call events. */
 function parseFile(
   absolute: string,
   rel: string,
@@ -353,7 +353,7 @@ function parseFile(
   const transcript = parsedLines.some((line) => isRecord(line) && (line.type === 'assistant' || line.type === 'user'));
   const events: CallEvent[] = [];
   for (const event of extractToolCalls(parsedLines, { sessionId })) {
-    if (event.cat !== 'mcp_exarchos' || event.toolUseId === undefined) continue;
+    if (event.cat !== 'mcp_remit' || event.toolUseId === undefined) continue;
     events.push({
       id: event.toolUseId,
       tool: registryToolOf(registry, event.tool, rel),
@@ -383,7 +383,7 @@ function callerOf(file: ParsedFile): { readonly caller: Caller; readonly rule: C
   const spec = AGENT_SPEC_TYPE.exec(file.meta.agentType ?? '')?.[1];
   if (spec !== undefined && isAgentSpecId(spec)) return { caller: AGENT_SPEC_CALLER[spec], rule: 2 };
   const governs = file.events.some(
-    (event) => event.tool.name === 'exarchos_orchestrate' && (event.action === 'prepare' || event.action === 'settle'),
+    (event) => event.tool.name === 'remit_orchestrate' && (event.action === 'prepare' || event.action === 'settle'),
   );
   if (governs) return { caller: 'coordinator', rule: 3 };
   if (!file.meta.hasMeta || file.meta.agentType === null) return { caller: 'unknown', rule: 4 };
@@ -422,7 +422,7 @@ function kindOfRole(role: CallRole): CountKind {
     case 'runbook-fetch':
       return 'runbookFetch';
     case 'native':
-      throw new Error('an Exarchos call has no native role');
+      throw new Error('an Remit call has no native role');
   }
 }
 
@@ -491,7 +491,7 @@ function fileSplitOf(split: ReadonlyMap<string | null, Record<CountKind, number>
 }
 
 /**
- * Counts the Exarchos calls of each workflow in the session tree of `sessionFile`.
+ * Counts the Remit calls of each workflow in the session tree of `sessionFile`.
  * It throws `ObservedCallCountError` with the code of each refusal.
  */
 export function countObservedCalls(sessionFile: string): ObservedCallCount {
@@ -581,7 +581,7 @@ export function countObservedCalls(sessionFile: string): ObservedCallCount {
     );
   }
   if (sum === 0) {
-    throw new ObservedCallCountError('NO_EXARCHOS_CALL', `${sessionName} and its subagent files hold no Exarchos call`);
+    throw new ObservedCallCountError('NO_REMIT_CALL', `${sessionName} and its subagent files hold no Remit call`);
   }
 
   const observedFiles: ObservedFile[] = files.map((file, fileIndex) => {

@@ -9,8 +9,8 @@ import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { baseValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
 import { documentClaimsOfRequest } from '../../../../src/verbs/settle/claim-codec.js';
 import { documentShapeFindings, judgeDocuments } from '../../../../src/verbs/settle/document-stage.js';
 import { observeDocumentTrees } from '../../../../src/verbs/settle/integration-observation.js';
@@ -27,7 +27,7 @@ afterEach(async () => {
 const HEAD = 'a'.repeat(40);
 
 /** A capsule with one document stage `notes`, which sets the report fact. */
-function withNotes(): ExarchosCapsuleV1 {
+function withNotes(): RemitCapsuleV1 {
   const capsule = baseValidCapsule();
   return { ...capsule, graph: { ...capsule.graph, stages: [
     { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },

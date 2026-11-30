@@ -120,12 +120,12 @@ describe('build pipeline wiring (Task 6)', () => {
     /** The generator throws when `.claude-plugin/plugin.json` is missing, so the sandbox gets a minimal manifest. */
     beforeAll(() => {
       sandbox = fs.mkdtempSync(
-        path.join(os.tmpdir(), 'exarchos-build-pipeline-'),
+        path.join(os.tmpdir(), 'remit-build-pipeline-'),
       );
       fs.mkdirSync(path.join(sandbox, '.claude-plugin'), { recursive: true });
       fs.writeFileSync(
         path.join(sandbox, '.claude-plugin', 'plugin.json'),
-        JSON.stringify({ name: 'exarchos', agents: [] }, null, 2) + '\n',
+        JSON.stringify({ name: 'remit', agents: [] }, null, 2) + '\n',
         'utf-8',
       );
     });
@@ -151,7 +151,7 @@ describe('build pipeline wiring (Task 6)', () => {
           cwd: sandbox,
           env: {
             ...process.env,
-            EXARCHOS_OUTPUT_ROOT: sandbox,
+            REMIT_OUTPUT_ROOT: sandbox,
           },
           timeout: 30_000,
         },

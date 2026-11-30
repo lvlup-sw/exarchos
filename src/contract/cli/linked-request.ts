@@ -22,8 +22,8 @@ export async function callLinkedAction(
   ctx: DispatchContext,
 ): Promise<ToolResult> {
   assertBindingsAtStartup();
-  const server = createV2Server({ name: 'exarchos-contract', version: '1' }, { capabilities: { tools: {} } });
-  const client = createV2Client({ name: 'exarchos-cli', version: '1' });
+  const server = createV2Server({ name: 'remit-contract', version: '1' }, { capabilities: { tools: {} } });
+  const client = createV2Client({ name: 'remit-cli', version: '1' });
   const [clientTransport, serverTransport] = createV2LinkedTransportPair();
 
   server.setRequestHandler('tools/call', async ({ params }) => {

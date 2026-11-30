@@ -1,5 +1,5 @@
 /**
- * The VCS-mutation census. Exarchos performs no git worktree, branch or merge mutation, because the
+ * The VCS-mutation census. Remit performs no git worktree, branch or merge mutation, because the
  * harness owns them. This module scans the shipped source for direct mutation sites and fails closed
  * on each one. {@link VCS_MUTATION_OWNERS} is empty. It is a two-way ratchet:
  *
@@ -278,7 +278,7 @@ export function runVcsOwnershipCensus(
         evidence: site.evidence,
         message:
           `Module "${site.module}" performs a direct git ${site.mutation} ` +
-          `(via ${site.evidence}). Exarchos performs no git worktree, branch or merge ` +
+          `(via ${site.evidence}). Remit performs no git worktree, branch or merge ` +
           `mutation, because the harness owns them. Remove the mutation, or record a ` +
           `decision that names the module in VCS_MUTATION_OWNERS.`,
       });

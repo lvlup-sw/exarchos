@@ -69,7 +69,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
     expect(events.map((e) => e.tool)).toEqual([
       'Write',
       'Read',
-      'mcp__plugin_exarchos_exarchos__exarchos_workflow',
+      'mcp__plugin_remit_remit__remit_workflow',
     ]);
   });
 
@@ -132,10 +132,10 @@ describe('Transcript Parser — Tool Call Extraction', () => {
     const readEvent = events.find((e) => e.tool === 'Read');
     expect(readEvent!.cat).toBe('native');
 
-    const exarchosEvent = events.find((e) =>
-      e.tool === 'mcp__plugin_exarchos_exarchos__exarchos_workflow',
+    const remitEvent = events.find((e) =>
+      e.tool === 'mcp__plugin_remit_remit__remit_workflow',
     );
-    expect(exarchosEvent!.cat).toBe('mcp_exarchos');
+    expect(remitEvent!.cat).toBe('mcp_remit');
   });
 
   fcTest.prop([
@@ -146,7 +146,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
           fc.constant('Write'),
           fc.constant('Read'),
           fc.constant('Bash'),
-          fc.constant('mcp__plugin_exarchos_exarchos__exarchos_workflow'),
+          fc.constant('mcp__plugin_remit_remit__remit_workflow'),
           fc.constant('mcp__plugin_github_github__get_me'),
         ),
       }),
@@ -318,7 +318,7 @@ describe('Transcript Parser — Session Summary', () => {
     expect(summary.tools).toEqual({
       Write: 1,
       Read: 1,
-      mcp__plugin_exarchos_exarchos__exarchos_workflow: 1,
+      mcp__plugin_remit_remit__remit_workflow: 1,
     });
     expect(summary.tokTotal.in).toBe(340);
     expect(summary.tokTotal.out).toBe(110);

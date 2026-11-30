@@ -196,7 +196,7 @@ describe('event hop declared-side authority', () => {
   it('collects nested contract emissions and ignores sibling autoEmits', () => {
     const registry = [
       {
-        name: 'exarchos_probe',
+        name: 'remit_probe',
         description: 'emission-authority probe',
         actions: [
           {
@@ -218,9 +218,9 @@ describe('event hop declared-side authority', () => {
     ] as unknown as readonly BuiltinCompositeTool[];
 
     const inputs = collectReachabilityInputs({ registry });
-    const probe = inputs.emissions.filter((row) => row.actionId.startsWith('exarchos_probe.'));
+    const probe = inputs.emissions.filter((row) => row.actionId.startsWith('remit_probe.'));
     expect(probe).toEqual([
-      { actionId: 'exarchos_probe.run', event: 'workflow.started', registered: true },
+      { actionId: 'remit_probe.run', event: 'workflow.started', registered: true },
     ]);
     expect(probe.some((row) => row.event === 'gate.executed')).toBe(false);
   });

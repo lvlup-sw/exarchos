@@ -1,6 +1,6 @@
 ---
 name: onboard
-description: "Onboard an existing Git repository to Remit. Preview onboarding, review .exarchos.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Remit in an existing repo or asks whether a checkout is ready for its first workflow."
+description: "Onboard an existing Git repository to Remit. Preview onboarding, review .remit.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Remit in an existing repo or asks whether a checkout is ready for its first workflow."
 metadata:
   author: remit
   version: 1.0.0
@@ -19,11 +19,11 @@ Run the preview first:
 remit onboard --dry-run --json
 ```
 
-Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses `.exarchos.yaml` and the preview proposes a new `.exarchos.yml`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run `remit onboard --json`. Use `--no-hooks` if the user wants to skip the SessionStart binding. Keep the existing config and leave `--force` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
+Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses `.remit.yaml` and the preview proposes a new `.remit.yml`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run `remit onboard --json`. Use `--no-hooks` if the user wants to skip the SessionStart binding. Keep the existing config and leave `--force` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
 
 ## Review the verification setup
 
-Read `.exarchos.yml` or `.exarchos.yaml` at the repository root. Onboarding can seed `.exarchos.yml` with detected `test`, `typecheck`, `install`, and `lint` commands. Detection can also supply defaults when the file is absent. Compare the detected or configured commands with the repository's CI and task runner. Review these terms with the user:
+Read `.remit.yml` or `.remit.yaml` at the repository root. Onboarding can seed `.remit.yml` with detected `test`, `typecheck`, `install`, and `lint` commands. Detection can also supply defaults when the file is absent. Compare the detected or configured commands with the repository's CI and task runner. Review these terms with the user:
 
 - `verification.staticAnalysis` names the checks that provide task-level evidence. Keep the static-analysis gate blocking.
 - `verification.integration` selects the command and report format for the integration suite. Confirm which tests it runs and that the execution host has the required tools.

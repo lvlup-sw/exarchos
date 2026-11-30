@@ -146,7 +146,7 @@ describe('handleOrchestrate', () => {
 
     /** Dispatch validation reads the orchestrate action registry, so `doctor` must be in it to pass the schema check. */
     it('OrchestrateRegistry_ActionList_IncludesDoctor', () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
       expect(orchestrate).toBeDefined();
 
       const actionNames = orchestrate!.actions.map((a) => a.name);
@@ -157,7 +157,7 @@ describe('handleOrchestrate', () => {
   describe('VCS actions', () => {
     /** The provider reads and writes are retired, so the orchestrate registry and the router hold none of them. */
     it('OrchestrateRegistry_ActionList_ExcludesRetiredVcsActions', () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
       expect(orchestrate).toBeDefined();
       const actionNames = orchestrate?.actions.map((a) => a.name) ?? [];
       for (const retired of ['check_ci', 'list_prs', 'get_pr_comments', 'assess_stack', 'create_pr', 'merge_pr', 'add_pr_comment', 'create_issue']) {
@@ -169,7 +169,7 @@ describe('handleOrchestrate', () => {
   describe('init routing', () => {
     /** The registry lists `onboard` and not `init`. The `onboard` action produces the `init` outputs through the GENERATE writers. */
     it('OrchestrateRegistry_ActionList_SwapsInitForOnboard', () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
       expect(orchestrate).toBeDefined();
       const actionNames = orchestrate!.actions.map((a) => a.name);
       expect(actionNames).not.toContain('init');
@@ -183,7 +183,7 @@ describe('handleOrchestrate', () => {
      * The adapters refuse a call of either one before dispatch, from the closed retired-action table.
      */
     it('OrchestrateRegistry_ActionList_ExcludesRetiredMergeActions', async () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'exarchos_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
       expect(orchestrate).toBeDefined();
       const actionNames = orchestrate!.actions.map((a) => a.name);
       for (const retired of ['merge_orchestrate', 'serialize_merge']) {

@@ -13,7 +13,7 @@ import * as path from 'node:path';
 
 import { z } from 'zod';
 
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -33,7 +33,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-disabled-gates';
 const INTEGRATION_BRANCH = 'feature/prepare-disabled-gates';
 const COMPILED_AT = '2026-10-25T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 /** The commit that the seam resolves for the base. */
 const BASE_COMMIT = '5'.repeat(40);
 
@@ -92,7 +92,7 @@ async function seed(): Promise<void> {
 }
 
 /** The fields of a receipt that the case reads. The parse checks them, so the case does not trust the shape of the data. */
-const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: ExarchosCapsuleV1Schema });
+const ReceiptView = z.object({ capsuleVersion: z.number().int(), capsule: RemitCapsuleV1Schema });
 
 /** One prepare of the stream from the checkout, and the capsule version and the pattern statements of its receipt. */
 async function prepared(): Promise<{ readonly capsuleVersion: number; readonly patterns: readonly string[] }> {
@@ -121,7 +121,7 @@ describe('prepare drops the gates that the checkout config disables from the pat
       'A task at riskTier=high, boundaryTouching=false is verified at settlement by: check_static_analysis, check_integration_suite.',
     );
 
-    await writeFile(path.join(checkout, '.exarchos.yml'), DISABLING_CONFIG);
+    await writeFile(path.join(checkout, '.remit.yml'), DISABLING_CONFIG);
     const disabled = await prepared();
     expect(disabled.capsuleVersion).toBe(2);
     expect(disabled.patterns).toContain(

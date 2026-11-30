@@ -1,4 +1,4 @@
-// RESERVED(issue: #1473, owner: exarchos, expires: 2027-02-28)
+// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28)
 // Frozen pin for the report-coupling seed ratchet. The census, its test and the ratchet guard import
 // it. Delete it with `report-coupling-seed.ts` when #1473 lands and the seed reaches its floor.
 //

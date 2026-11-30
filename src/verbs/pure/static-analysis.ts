@@ -26,7 +26,7 @@ import {
 } from '../../config/boundary-adapters.js';
 import { detectToolchain } from '../../config/toolchains.js';
 import { staticAnalysisSeedsAt } from '../../config/verification-profile.js';
-import type { ExarchosConfigLoadFailure } from '../../config/load-exarchos-config.js';
+import type { RemitConfigLoadFailure } from '../../config/load-remit-config.js';
 import { PROFILE_UNRESOLVED, type VerificationProfile } from '../../workflow/verification/profile.js';
 import { capFailDetail } from './fail-detail.js';
 
@@ -100,11 +100,11 @@ export interface StaticAnalysisInput {
    */
   readonly unresolvedFirstParty?: string | undefined;
   /**
-   * The `.exarchos.yml` of the project that exists and does not load or cannot
+   * The `.remit.yml` of the project that exists and does not load or cannot
    * be read. The import-boundary leg then has no scope, so it fails and names
    * the file and the error. It does not scan the default roots.
    */
-  readonly projectConfigError?: ExarchosConfigLoadFailure | undefined;
+  readonly projectConfigError?: RemitConfigLoadFailure | undefined;
   /** External command runner (dependency injection). */
   readonly runCommand: RunCommandFn;
   /**

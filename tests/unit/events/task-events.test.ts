@@ -25,7 +25,7 @@ describe('task.* event schemas (#1272)', () => {
         ttl: 60_000,
         request: {
           method: 'tools/call',
-          params: { name: 'exarchos_orchestrate', arguments: { action: 'noop' } },
+          params: { name: 'remit_orchestrate', arguments: { action: 'noop' } },
         },
       });
       expect(parsed.taskId).toBe('task-abc-123');

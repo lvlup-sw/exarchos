@@ -125,7 +125,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'copilot',
     capability: 'slash-command-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-01-31',
   },
   {
@@ -134,7 +134,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'cursor',
     capability: 'slash-command-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-01-31',
   },
   {
@@ -143,7 +143,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'claude',
     capability: 'agent-definition-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-06-30',
   },
   {
@@ -152,7 +152,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'codex',
     capability: 'agent-definition-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-06-30',
   },
   {
@@ -161,7 +161,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'copilot',
     capability: 'agent-definition-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-06-30',
   },
   {
@@ -170,7 +170,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'cursor',
     capability: 'agent-definition-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-06-30',
   },
   {
@@ -179,7 +179,7 @@ export const SHIM_REGISTRY: readonly ShimEntry[] = [
     runtime: 'opencode',
     capability: 'agent-definition-native',
     issue: '#1590',
-    owner: 'exarchos',
+    owner: 'remit',
     expires: '2027-06-30',
   },
 ];

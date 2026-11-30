@@ -1,4 +1,4 @@
-/** Prerequisite checks for the Exarchos installer: the JavaScript runtime, tool versions, and the full prerequisite list. */
+/** Prerequisite checks for the Remit installer: the JavaScript runtime, tool versions, and the full prerequisite list. */
 
 import { execSync } from 'node:child_process';
 
@@ -177,7 +177,7 @@ export function checkAllPrerequisites(prereqs: Prerequisite[]): PrerequisiteRepo
   };
 }
 
-/** Default prerequisites for the Exarchos installer. */
+/** Default prerequisites for the Remit installer. */
 export const DEFAULT_PREREQUISITES: readonly Prerequisite[] = [
   {
     command: 'node',

@@ -3,9 +3,8 @@ import { installHostPlugins } from '../../../src/install/host-plugins.js';
 
 type Host = 'claude' | 'codex';
 
-function hosts(options: { legacy?: boolean; codexFails?: boolean; foreignCatalog?: boolean } = {}) {
+function hosts(options: { codexFails?: boolean; foreignCatalog?: boolean } = {}) {
   const installed = new Set<Host>();
-  let legacyEnabled = options.legacy ?? false;
   const run = vi.fn((host: Host, args: string[]) => {
     const verb = args.join(' ');
     if (verb === 'plugin marketplace list --json') {
@@ -16,26 +15,24 @@ function hosts(options: { legacy?: boolean; codexFails?: boolean; foreignCatalog
       if (host === 'codex') return JSON.stringify({installed: installed.has(host) ? [{pluginId: 'remit@lvlup-sw', enabled: true}] : []});
       const records = [];
       if (installed.has(host)) records.push({id: 'remit@lvlup-sw', scope: 'user', enabled: true});
-      if (options.legacy) records.push({id: 'exarchos@lvlup-sw', scope: 'user', enabled: legacyEnabled});
       return JSON.stringify(records);
     }
     if (args[1] === 'install' || args[1] === 'add') {
       if (host === 'codex' && options.codexFails) throw new Error('catalog unavailable');
       installed.add(host);
     }
-    if (args[1] === 'disable') legacyEnabled = false;
     return '';
   });
   return {run, installed};
 }
 
 describe('remit plugin install', () => {
-  it('registers both host families once and preserves legacy Claude data on upgrade', async () => {
-    const {run, installed} = hosts({legacy: true});
+  it('registers both host families once across repeated installs', async () => {
+    const {run, installed} = hosts();
     const args = ['install', '--targets', 'claude-code,claude-desktop,codex'];
     expect(await installHostPlugins(args, run)).toBe(0);
     expect([...installed]).toEqual(['claude', 'codex']);
-    expect(run).toHaveBeenCalledWith('claude', ['plugin', 'disable', 'exarchos@lvlup-sw', '--scope', 'user']);
+    expect(run).toHaveBeenCalledWith('claude', ['plugin', 'install', 'remit@lvlup-sw', '--scope', 'user']);
     run.mockClear();
     expect(await installHostPlugins(args, run)).toBe(0);
     expect(run.mock.calls.filter(([, args]) => args[1] !== 'list' && args[2] !== 'list')).toEqual([]);

@@ -295,7 +295,7 @@ describe('vitest.config', () => {
   });
 
   /**
-   * The setup of the `process` project checks the `exarchos` binary on PATH. The `test:files` script builds the binary of the
+   * The setup of the `process` project checks the `remit` binary on PATH. The `test:files` script builds the binary of the
    * working tree only for a file that its glob table matches. So the table holds the include globs of each project with that setup.
    */
   it('VitestConfig_PathBinaryProjects_HaveEachIncludeGlobInTheTestFilesScript', () => {

@@ -206,7 +206,7 @@ export const LOCAL_MUTATION: ActionAnnotations = {
 };
 
 /**
- * A local mutation that writes a file outside the managed `.exarchos/` store, such as the `export`
+ * A local mutation that writes a file outside the managed `.remit/` store, such as the `export`
  * diagnostic bundle, so `openWorld` is true. It is not destructive. It is not idempotent, because
  * each run appends a new requested and executed event pair.
  */

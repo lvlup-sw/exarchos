@@ -11,9 +11,9 @@ import {
   resolveTestRuntime,
   resolveVerificationRuntime,
 } from '../../../src/config/test-runtime-resolver.js';
-import { loadExarchosConfig } from '../../../src/config/load-exarchos-config.js';
-import { ExarchosConfigSchema } from '../../../src/config/exarchos-config-schema.js';
-import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+import { loadRemitConfig } from '../../../src/config/load-remit-config.js';
+import { RemitConfigSchema } from '../../../src/config/remit-config-schema.js';
+import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { isolatedSync } from '../../../tools/test-helpers/spawn.js';
 
@@ -389,7 +389,7 @@ describe('resolveTestRuntime', () => {
   });
 
   /**
-   * The remediation must name `.exarchos.yml` or the missing script. The install command stays set,
+   * The remediation must name `.remit.yml` or the missing script. The install command stays set,
    * so a caller can still install the dependencies.
    */
   it('resolveTestRuntime_NpmProjectMissingTestRunScript_ReturnsUnresolvedTestWithRemediation', async () => {
@@ -406,7 +406,7 @@ describe('resolveTestRuntime', () => {
     expect(result.remediation).toBeDefined();
     expect(result.remediation!.length).toBeGreaterThan(0);
     expect(
-      result.remediation!.includes('.exarchos.yml') || result.remediation!.includes('test:run'),
+      result.remediation!.includes('.remit.yml') || result.remediation!.includes('test:run'),
     ).toBe(true);
     expect(result.install).toBe('npm install');
   });
@@ -456,7 +456,7 @@ describe('resolveTestRuntime', () => {
     expect(result.source).toBe('unresolved');
     expect(result.remediation).toBeDefined();
     expect(
-      result.remediation!.includes('.exarchos.yml') || result.remediation!.includes('test'),
+      result.remediation!.includes('.remit.yml') || result.remediation!.includes('test'),
     ).toBe(true);
   });
 
@@ -471,7 +471,7 @@ describe('resolveTestRuntime', () => {
     expect(result.source).toBe('unresolved');
     expect(result.remediation).toBeDefined();
     expect(
-      result.remediation!.includes('.exarchos.yml') || result.remediation!.includes('test'),
+      result.remediation!.includes('.remit.yml') || result.remediation!.includes('test'),
     ).toBe(true);
   });
 
@@ -500,7 +500,7 @@ describe('resolveTestRuntime', () => {
     expect(result.source).toBe('unresolved');
     expect(result.remediation).toBeDefined();
     expect(
-      result.remediation!.includes('.exarchos.yml') || result.remediation!.includes('test:run'),
+      result.remediation!.includes('.remit.yml') || result.remediation!.includes('test:run'),
     ).toBe(true);
   });
 
@@ -526,7 +526,7 @@ describe('resolveTestRuntime', () => {
     );
 
     const result = resolveTestRuntime(dir, {
-      loadConfig: () => ({ config: { test: 'jest' }, source: '/x/.exarchos.yml' }),
+      loadConfig: () => ({ config: { test: 'jest' }, source: '/x/.remit.yml' }),
     });
 
     expect(result.test).toBe('jest');
@@ -543,7 +543,7 @@ describe('resolveTestRuntime', () => {
     );
 
     const result = resolveTestRuntime(dir, {
-      loadConfig: () => ({ config: { test: 'jest' }, source: '/x/.exarchos.yml' }),
+      loadConfig: () => ({ config: { test: 'jest' }, source: '/x/.remit.yml' }),
     });
 
     expect(result.test).toBe('jest');
@@ -578,7 +578,7 @@ describe('resolveTestRuntime', () => {
 
     const result = resolveTestRuntime(dir, {
       override: { test: 'bun test' },
-      loadConfig: () => ({ config: { test: 'jest' }, source: '/x/.exarchos.yml' }),
+      loadConfig: () => ({ config: { test: 'jest' }, source: '/x/.remit.yml' }),
     });
 
     expect(result.test).toBe('bun test');
@@ -594,7 +594,7 @@ describe('resolveTestRuntime', () => {
 
     const result = resolveTestRuntime(dir, {
       override: { test: 'bun test' },
-      loadConfig: () => ({ config: { typecheck: 'tsc --strict' }, source: '/x/.exarchos.yml' }),
+      loadConfig: () => ({ config: { typecheck: 'tsc --strict' }, source: '/x/.remit.yml' }),
     });
 
     expect(result.test).toBe('bun test');
@@ -617,7 +617,7 @@ describe('resolveTestRuntime', () => {
     const result = resolveTestRuntime(dir, {
       loadConfig: () => ({
         config: { typecheck: 'tsc --noEmit', install: 'npm ci' },
-        source: '/x/.exarchos.yml',
+        source: '/x/.remit.yml',
       }),
     });
 
@@ -632,7 +632,7 @@ describe('resolveTestRuntime', () => {
     const dir = makeTmpDir();
 
     const result = resolveTestRuntime(dir, {
-      loadConfig: () => ({ config: { test: 'pytest' }, source: '/x/.exarchos.yml' }),
+      loadConfig: () => ({ config: { test: 'pytest' }, source: '/x/.remit.yml' }),
     });
 
     expect(result).toEqual({
@@ -666,10 +666,10 @@ describe('resolveTestRuntime', () => {
     expect(() =>
       resolveTestRuntime(dir, {
         loadConfig: () => {
-          throw new Error('Invalid .exarchos.yml at /x/.exarchos.yml: test: contains disallowed shell metacharacters');
+          throw new Error('Invalid .remit.yml at /x/.remit.yml: test: contains disallowed shell metacharacters');
         },
       }),
-    ).toThrow(/Invalid \.exarchos\.yml/);
+    ).toThrow(/Invalid \.remit\.yml/);
   });
 
   /**
@@ -749,7 +749,7 @@ describe('resolveTestRuntime', () => {
     resolveTestRuntime(dir, {
       loadConfig: () => ({
         config: { test: 'cfg-test', typecheck: 'cfg-typecheck' },
-        path: '/x/.exarchos.yml',
+        path: '/x/.remit.yml',
       }),
       eventStore: { append },
       stream: 'feat-cfg',
@@ -916,7 +916,7 @@ describe('resolveTestRuntime', () => {
               { id: 'node-custom', markers: ['package.json'], commands: { test: 'just test' } },
             ],
           },
-          source: '/x/.exarchos.yml',
+          source: '/x/.remit.yml',
         }),
       });
       expect(result.test).toBe('just test');
@@ -953,7 +953,7 @@ describe('resolveTestRuntime', () => {
               { id: 'zig', markers: ['build.zig'], commands: { test: 'zig build test' } },
             ],
           },
-          source: '/x/.exarchos.yml',
+          source: '/x/.remit.yml',
         }),
       });
       expect(result.test).toBe('jest');
@@ -990,7 +990,7 @@ describe('resolveTestRuntime', () => {
               { id: 'zig', markers: ['build.zig'], commands: { test: 'zig build test' } },
             ],
           },
-          source: '/x/.exarchos.yml',
+          source: '/x/.remit.yml',
         }),
       });
       expect(result.test).toBe('zig build test');
@@ -1016,7 +1016,7 @@ describe('resolveVerificationRuntime', () => {
   });
 
   /**
-   * Exarchos runs no mutation testing. Rust detection, a user toolchain with a `commands.mutation` key and a
+   * Remit runs no mutation testing. Rust detection, a user toolchain with a `commands.mutation` key and a
    * top-level `mutation` key all give a runtime with no `mutation` field.
    */
   it('ResolveVerificationRuntime_RetiredMutationKeys_ResolveNoMutationCommand', async () => {
@@ -1027,7 +1027,7 @@ describe('resolveVerificationRuntime', () => {
     const declared = makeTmpDir();
     writeFileSync(join(declared, 'Cargo.toml'), '[package]');
     writeFileSync(
-      join(declared, '.exarchos.yml'),
+      join(declared, '.remit.yml'),
       [
         'mutation: config-mutation',
         'toolchains:',
@@ -1052,7 +1052,7 @@ describe('resolveVerificationRuntime', () => {
     writeFileSync(join(cfg, 'go.mod'), 'module example.com/x\n');
     expect(
       resolveVerificationRuntime(cfg, {
-        loadConfig: () => ({ config: { lint: 'golangci-lint run' }, source: '/x/.exarchos.yml' }),
+        loadConfig: () => ({ config: { lint: 'golangci-lint run' }, source: '/x/.remit.yml' }),
       }).lint,
     ).toBe('golangci-lint run');
 
@@ -1061,7 +1061,7 @@ describe('resolveVerificationRuntime', () => {
     expect(
       resolveVerificationRuntime(ovr, {
         override: { lint: 'override-lint' },
-        loadConfig: () => ({ config: { lint: 'golangci-lint run' }, source: '/x/.exarchos.yml' }),
+        loadConfig: () => ({ config: { lint: 'golangci-lint run' }, source: '/x/.remit.yml' }),
       }).lint,
     ).toBe('override-lint');
   });
@@ -1075,7 +1075,7 @@ describe('resolveVerificationRuntime', () => {
     const result = resolveVerificationRuntime(dir, {
       loadConfig: () => ({
         config: { contract: { codegen: 'buf generate', diff: 'buf breaking' } },
-        source: '/x/.exarchos.yml',
+        source: '/x/.remit.yml',
       }),
     });
     expect(result.contract).toEqual({ codegen: 'buf generate', diff: 'buf breaking' });
@@ -1085,7 +1085,7 @@ describe('resolveVerificationRuntime', () => {
       override: { contract: { codegen: 'override-codegen', diff: 'override-diff' } },
       loadConfig: () => ({
         config: { contract: { codegen: 'buf generate', diff: 'buf breaking' } },
-        source: '/x/.exarchos.yml',
+        source: '/x/.remit.yml',
       }),
     });
     expect(overridden.contract).toEqual({ codegen: 'override-codegen', diff: 'override-diff' });
@@ -1142,7 +1142,7 @@ describe('resolveVerificationRuntime', () => {
           writeFileSync(join(dir, 'Cargo.toml'), '[package]');
           const result = resolveVerificationRuntime(dir, {
             override: { [overrideField]: overrideVal },
-            loadConfig: () => ({ config: { [configField]: configVal }, source: '/x/.exarchos.yml' }),
+            loadConfig: () => ({ config: { [configField]: configVal }, source: '/x/.remit.yml' }),
           });
           const r = result as unknown as Record<string, string | null>;
           expect(r[overrideField]).toBe(overrideVal);
@@ -1157,18 +1157,18 @@ describe('resolveVerificationRuntime', () => {
 });
 
 /**
- * The toolchain loader validates `.exarchos.yml` against `FullExarchosConfigSchema`, the strict
- * merge of `ExarchosConfigSchema` and `ProjectConfigSchema`. Project keys such as `review:` and
+ * The toolchain loader validates `.remit.yml` against `FullRemitConfigSchema`, the strict
+ * merge of `RemitConfigSchema` and `ProjectConfigSchema`. Project keys such as `review:` and
  * `verification:` live in `ProjectConfigSchema`, so the merged schema accepts them.
- * The bare `ExarchosConfigSchema` rejects them.
+ * The bare `RemitConfigSchema` rejects them.
  */
-describe('ExarchosConfigSchema verification-key tolerance', () => {
+describe('RemitConfigSchema verification-key tolerance', () => {
   /**
    * A config with a toolchain key and a `verification:` block must parse under the merged schema, as
    * one with a `review:` block does. The toolchain key survives next to the project key.
-   * The bare `ExarchosConfigSchema` rejects both blocks, so the loader uses the merged schema.
+   * The bare `RemitConfigSchema` rejects both blocks, so the loader uses the merged schema.
    */
-  it('ExarchosConfigSchema_ForeignVerificationKey_ToleratedOnToolchainPath', () => {
+  it('RemitConfigSchema_ForeignVerificationKey_ToleratedOnToolchainPath', () => {
     const withVerification = {
       test: 'bun test',
       verification: { policy: { low: ['check_static_analysis'] } },
@@ -1178,8 +1178,8 @@ describe('ExarchosConfigSchema verification-key tolerance', () => {
       review: { routing: { 'coderabbit-threshold': 0.4 } },
     };
 
-    const verifResult = FullExarchosConfigSchema.safeParse(withVerification);
-    const reviewResult = FullExarchosConfigSchema.safeParse(withReview);
+    const verifResult = FullRemitConfigSchema.safeParse(withVerification);
+    const reviewResult = FullRemitConfigSchema.safeParse(withReview);
 
     expect(verifResult.success).toBe(true);
     expect(reviewResult.success).toBe(true);
@@ -1190,8 +1190,8 @@ describe('ExarchosConfigSchema verification-key tolerance', () => {
       expect(verifResult.data.verification?.policy?.low).toEqual(['check_static_analysis']);
     }
 
-    expect(ExarchosConfigSchema.safeParse(withVerification).success).toBe(false);
-    expect(ExarchosConfigSchema.safeParse(withReview).success).toBe(false);
+    expect(RemitConfigSchema.safeParse(withVerification).success).toBe(false);
+    expect(RemitConfigSchema.safeParse(withReview).success).toBe(false);
   });
 });
 
@@ -1255,8 +1255,8 @@ describe('retired top-level mutation key (WFQ-013 / DOC-5)', () => {
   });
 
   /** The committed root config holds no `mutation` key, so it loads with no migration finding. */
-  it('committed root .exarchos.yml loads with no mutation key and no migration finding', async () => {
-    const result = await isolatedSync(() => loadExarchosConfig(REPO_ROOT));
+  it('committed root .remit.yml loads with no mutation key and no migration finding', async () => {
+    const result = await isolatedSync(() => loadRemitConfig(REPO_ROOT));
     expect(result).not.toBeNull();
     expect(result === null ? undefined : 'mutation' in result.config).toBe(false);
     expect(result?.deprecations).toEqual([]);
@@ -1272,9 +1272,9 @@ describe('retired top-level mutation key (WFQ-013 / DOC-5)', () => {
       join(dir, 'package.json'),
       JSON.stringify({ scripts: { 'test:run': 'vitest run' } }),
     );
-    writeFileSync(join(dir, '.exarchos.yml'), 'mutation: echo mutate\n');
+    writeFileSync(join(dir, '.remit.yml'), 'mutation: echo mutate\n');
 
-    const loaded = await isolatedSync(() => loadExarchosConfig(dir));
+    const loaded = await isolatedSync(() => loadRemitConfig(dir));
     expect(loaded === null ? undefined : 'mutation' in loaded.config).toBe(false);
     expect(loaded?.deprecations.map((d) => [d.code, d.key])).toEqual([['RETIRED_MUTATION_COMMAND', 'mutation']]);
 
@@ -1309,7 +1309,7 @@ describe('resolveRunnableCommand', () => {
 
   it('RunnableCommand_ConfiguredCommand_KeepsAQuotedArgumentWhole', async () => {
     const dir = makeTmpDir();
-    writeFileSync(join(dir, '.exarchos.yml'), `test: 'pytest -k "slow api"'\n`);
+    writeFileSync(join(dir, '.remit.yml'), `test: 'pytest -k "slow api"'\n`);
 
     expect(await isolatedSync(() => resolveRunnableCommand(dir, 'test'))).toEqual({
       kind: 'runnable',
@@ -1335,12 +1335,12 @@ describe('resolveRunnableCommand', () => {
     const result = await isolatedSync(() => resolveRunnableCommand(dir, 'typecheck'));
 
     expect(result.kind).toBe('unresolved');
-    expect(result.kind !== 'runnable' && result.reason).toMatch(/"typecheck" entry to \.exarchos\.yml/);
+    expect(result.kind !== 'runnable' && result.reason).toMatch(/"typecheck" entry to \.remit\.yml/);
   });
 
   it('RunnableCommand_InvalidConfig_IsInvalidAndDoesNotThrow', async () => {
     const dir = makeTmpDir();
-    writeFileSync(join(dir, '.exarchos.yml'), `test: 'pytest; rm -rf build'\n`);
+    writeFileSync(join(dir, '.remit.yml'), `test: 'pytest; rm -rf build'\n`);
 
     const result = await isolatedSync(() => resolveRunnableCommand(dir, 'test'));
 
@@ -1350,7 +1350,7 @@ describe('resolveRunnableCommand', () => {
 
   it('RunnableCommand_UnterminatedQuote_IsInvalid', async () => {
     const dir = makeTmpDir();
-    writeFileSync(join(dir, '.exarchos.yml'), `test: 'pytest -k "slow'\n`);
+    writeFileSync(join(dir, '.remit.yml'), `test: 'pytest -k "slow'\n`);
 
     const result = await isolatedSync(() => resolveRunnableCommand(dir, 'test'));
 
@@ -1430,10 +1430,10 @@ describe('resolveScopedTestCommand', () => {
   it('ScopedTestCommand_ConfiguredTestCommand_TheScriptComesFirst', async () => {
     const withScript = makeTmpDir();
     writeScripts(withScript, { 'test:run': 'vitest run', 'test:files': 'vitest run' });
-    writeFileSync(join(withScript, '.exarchos.yml'), 'test: npm run test:unit\n');
+    writeFileSync(join(withScript, '.remit.yml'), 'test: npm run test:unit\n');
     const withoutScript = makeTmpDir();
     writeScripts(withoutScript, { 'test:run': 'vitest run' });
-    writeFileSync(join(withoutScript, '.exarchos.yml'), 'test: npm run test:unit\n');
+    writeFileSync(join(withoutScript, '.remit.yml'), 'test: npm run test:unit\n');
 
     expect((await isolatedSync(() => resolveScopedTestCommand(withScript)))?.command).toBe('npm run test:files');
     expect((await isolatedSync(() => resolveScopedTestCommand(withoutScript)))?.command).toBe('npm run test:unit');
@@ -1472,21 +1472,21 @@ describe('resolveScopedTestCommand', () => {
   it('ScopedTestCommand_ConfiguredCommand_HasNoKnownToolchainUnlessItIsTheDetectedCommand', async () => {
     const other = makeTmpDir();
     writeFileSync(join(other, 'Cargo.toml'), '[package]\nname = "fixture"\n');
-    writeFileSync(join(other, '.exarchos.yml'), 'test: cargo nextest run\n');
+    writeFileSync(join(other, '.remit.yml'), 'test: cargo nextest run\n');
     const same = makeTmpDir();
     writeFileSync(join(same, 'Cargo.toml'), '[package]\nname = "fixture"\n');
-    writeFileSync(join(same, '.exarchos.yml'), 'test: cargo test\n');
+    writeFileSync(join(same, '.remit.yml'), 'test: cargo test\n');
 
     expect(await isolatedSync(() => resolveScopedTestCommand(other))).toEqual({ command: 'cargo nextest run', testFailureExitCodes: [1] });
     expect(await isolatedSync(() => resolveScopedTestCommand(same))).toEqual({ command: 'cargo test', testFailureExitCodes: [101] });
   });
 
-  /** A user toolchain of `.exarchos.yml` has no key for the exit codes, so its own command reads only exit 1 as red. */
+  /** A user toolchain of `.remit.yml` has no key for the exit codes, so its own command reads only exit 1 as red. */
   it('ScopedTestCommand_UserToolchain_ReadsExit1AsRed', async () => {
     const dir = makeTmpDir();
     writeFileSync(join(dir, 'Cargo.toml'), '[package]\nname = "fixture"\n');
     writeFileSync(
-      join(dir, '.exarchos.yml'),
+      join(dir, '.remit.yml'),
       'toolchains:\n  - id: rust-workspace\n    markers: [Cargo.toml]\n    commands:\n      test: cargo test --workspace\n',
     );
 

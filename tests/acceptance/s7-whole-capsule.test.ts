@@ -11,7 +11,7 @@ import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { EventStore } from '../../src/events/store.js';
 import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { PreparedDetailOutputSchema, PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { handlePrepare } from '../../src/verbs/prepare/handler.js';
 import { enforceResponseEconomy } from '../../src/dispatch/core/response-economy.js';
@@ -38,21 +38,21 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, mediu
   const config = { verification: { tests: { globs: ['tests/**/*.test.cjs'], probe: { command: 'node command.cjs probe', files: 'as-arguments', failureExitCodes: [1] } },
     staticAnalysis: { lint: 'node command.cjs static' }, integration: { command: 'node command.cjs integration' } }, typecheck: 'node command.cjs types' };
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': command,
-    '.exarchos.yml': JSON.stringify(config), ...Object.fromEntries(tasks.map(t => [`src/${t.id}.cjs`, 'module.exports = 0;\n'])) } });
+    '.remit.yml': JSON.stringify(config), ...Object.fromEntries(tasks.map(t => [`src/${t.id}.cjs`, 'module.exports = 0;\n'])) } });
   cleanup.push(() => rmrfAsync(repo.root));
   const events = new EventStore(stateDir); await events.initialize(); cleanup.push(() => events.close());
   const stream = 'whole-capsule';
   const ctx: DispatchContext = { stateDir, eventStore: events, enableTelemetry: true, callerIdentity: deriveLocalOperatorIdentity(stateDir) };
-  const call = (action: string, args: Record<string, unknown>) => dispatch('exarchos_orchestrate', { action, ...args }, ctx);
+  const call = (action: string, args: Record<string, unknown>) => dispatch('remit_orchestrate', { action, ...args }, ctx);
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
     approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepare = async () => enforceResponseEconomy(await runAsTrustedCaller(stateDir,
-    () => handlePrepare(args, stateDir, ctx, { compilerVersion: 'exarchos-prepare-8' })), 'exarchos_orchestrate', 'prepare');
+    () => handlePrepare(args, stateDir, ctx, { compilerVersion: 'remit-prepare-8' })), 'remit_orchestrate', 'prepare');
   const preparedResult = await prepare(); expect(preparedResult.success, JSON.stringify(preparedResult)).toBe(true);
   const rows = await events.query(stream); const row = rows.find(r => r.type === 'workflow.prepared');
   const record = WorkflowPreparedData.parse(row?.data);
   const claim = events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId);
-  const receipt = PreparedCapsuleReceiptData.parse(claim?.result); const capsule = ExarchosCapsuleV1Schema.parse(receipt.capsule);
+  const receipt = PreparedCapsuleReceiptData.parse(claim?.result); const capsule = RemitCapsuleV1Schema.parse(receipt.capsule);
   const trees = new Map<string, string>(); const heads = new Map<string, string>(); const forks = new Map<string, string>();
   const build = async () => {
     const remaining = new Set(tasks.map(t => t.id));
@@ -78,7 +78,7 @@ describe('activated whole capsule', () => {
     for (const partial of [false, true]) {
       const f = await fixture({ root: [], left: ['root'], right: ['root'], finish: ['left', 'right'] }); await f.build();
       expect(f.capsule.graph.tasks.map(t => t.taskId)).toEqual(['root', 'left', 'right', 'finish']);
-      expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8');
+      expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
       if (partial) {
         const first = await f.settle(['root'], 'partial'); expect(first.success, JSON.stringify(first)).toBe(true);
         expect(first.data).toMatchObject({ acceptedTasks: ['root'], phaseMove: { kind: 'not-decided' } });
@@ -117,7 +117,7 @@ describe('activated whole capsule', () => {
     expect(data).toHaveProperty('detailRead');
     if (!data || typeof data !== 'object' || !('detailRead' in data)) throw new Error('Actual prepare was not capped with a read');
     expect(f.capsule.graph.dependencies).toHaveLength(20);
-    expect(f.capsule.provenance.compilerVersion).toBe('exarchos-prepare-8');
+    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
     expect(f.capsule.settlementContract.requiredResults).toEqual(f.tasks.map(task => task.id));
     expect(f.capsule.settlementContract.verificationProfile?.tests.probe.command).toMatchObject({ state: 'resolved', argv: ['node', 'command.cjs', 'probe'] });
     const invocation = data.detailRead;
@@ -138,7 +138,7 @@ describe('activated whole capsule', () => {
     expect(items.map(item => item.resultContract)).toEqual(f.tasks.map(task => f.capsule.contracts.taskResults[task.id]));
     expect(await f.events.query(f.stream)).toEqual(before);
     expect(await f.events.query(TELEMETRY_STREAM)).toEqual(telemetryBefore);
-    const rejected = await dispatch('exarchos_orchestrate', { action: 'settle', featureId: f.stream, capsuleVersion: f.record.capsuleVersion, batchId: 'telemetry-probe', claims: [] }, f.ctx);
+    const rejected = await dispatch('remit_orchestrate', { action: 'settle', featureId: f.stream, capsuleVersion: f.record.capsuleVersion, batchId: 'telemetry-probe', claims: [] }, f.ctx);
     expect(rejected.success).toBe(false);
     expect(await f.events.query(TELEMETRY_STREAM)).toEqual(telemetryBefore);
     expect(f.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(f.record.operationId)).toEqual(f.claim);

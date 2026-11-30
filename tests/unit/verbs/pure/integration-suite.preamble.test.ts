@@ -52,7 +52,7 @@ const RED_REPORT = JSON.stringify({
 function npmWrapped(report: string): string {
   return [
     '',
-    '> @lvlup-sw/exarchos@2.12.0-preview.3 test:run',
+    '> @lvlup-sw/remit@2.12.0-preview.3 test:run',
     '> vitest run --reporter=json',
     '',
     'npm warn config production Use `--omit=dev` instead.',

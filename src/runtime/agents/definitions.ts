@@ -12,18 +12,18 @@ import { MAX_CLAIM_REASON_LENGTH } from '../../verbs/settle/claim-codec.js';
 
 /**
  * The post-test command. The agent files ship static, so this command must not
- * hardcode npm or resolve at generation time. `exarchos run-tests` resolves the
+ * hardcode npm or resolve at generation time. `remit run-tests` resolves the
  * test command of the consumer at runtime from its cwd, so the same string
  * works for each runtime and toolchain.
  */
-export const POST_TEST_COMMAND = 'exarchos run-tests';
+export const POST_TEST_COMMAND = 'remit run-tests';
 
 /**
  * The `pre-write` PreToolUse hook command of each `task-isolated` agent. The
  * guard reads the hook JSON on stdin. It denies (exit 2) a Write, Edit,
  * MultiEdit or NotebookEdit whose target is outside the agent worktree.
  */
-export const WORKTREE_BOUNDARY_COMMAND = 'exarchos verify-worktree-boundary';
+export const WORKTREE_BOUNDARY_COMMAND = 'remit verify-worktree-boundary';
 
 /**
  * The shared `pre-write` boundary rule. Its `command` makes the claude adapter
@@ -157,7 +157,7 @@ Rules:
    startup (from \`pwd\`) and use it explicitly for every \`git add\`,
    \`git commit\`, \`git status\`, \`git log\`, etc.
 2. **Run the project test/build commands from the worktree.** Use the
-   project's own toolchain (whatever \`.exarchos.yml\` declares, or the
+   project's own toolchain (whatever \`.remit.yml\` declares, or the
    project default) and run it against your worktree — e.g. with an explicit
    \`cd <my-worktree-path> && <command>\` guard, or your toolchain's
    working-directory flag. Do not \`cd\` to the main repository root (or any
@@ -187,7 +187,7 @@ git -C "$WORKTREE" status
 
 Where \`$WORKTREE\` is the absolute path captured at startup (the \`pwd\`
 output from the Worktree Verification step above), and \`<test-cmd>\` is the
-project test command (from \`.exarchos.yml\` or the project default), run from
+project test command (from \`.remit.yml\` or the project default), run from
 the worktree.`;
 
 /**
@@ -375,7 +375,7 @@ export const IMPLEMENTER: AgentSpec = {
 <example>
 Context: Orchestrator is dispatching a task from an implementation plan
 user: "Implement the agent spec handler (task-003)"
-assistant: "I'll dispatch the exarchos-implementer agent to implement this task on the verification ladder in an isolated worktree."
+assistant: "I'll dispatch the remit-implementer agent to implement this task on the verification ladder in an isolated worktree."
 <commentary>
 An implementation task at any verification tier triggers the implementer agent.
 </commentary>
@@ -414,7 +414,7 @@ export const FIXER: AgentSpec = {
 <example>
 Context: A delegated task failed its quality gates or tests
 user: "Task-005 failed its static-analysis gate — fix it"
-assistant: "I'll dispatch the exarchos-fixer agent to diagnose and repair the failure."
+assistant: "I'll dispatch the remit-fixer agent to diagnose and repair the failure."
 <commentary>
 Failed task requiring root cause analysis and targeted fix triggers the fixer agent.
 </commentary>
@@ -468,7 +468,7 @@ export const REVIEWER: AgentSpec = {
 <example>
 Context: Feature implementation is complete and needs review
 user: "Review the agent spec handler for code quality"
-assistant: "I'll dispatch the exarchos-reviewer agent to analyze code quality and design compliance."
+assistant: "I'll dispatch the remit-reviewer agent to analyze code quality and design compliance."
 <commentary>
 Code review request triggers the reviewer agent for read-only analysis.
 </commentary>
@@ -527,7 +527,7 @@ export const SCAFFOLDER: AgentSpec = {
 <example>
 Context: Orchestrator needs new files or boilerplate created
 user: "Create the directory structure and stub files for the new feature"
-assistant: "I'll dispatch the exarchos-scaffolder agent to generate the scaffolding in an isolated worktree."
+assistant: "I'll dispatch the remit-scaffolder agent to generate the scaffolding in an isolated worktree."
 <commentary>
 Simple file creation and boilerplate generation triggers the scaffolder agent with concise output.
 </commentary>

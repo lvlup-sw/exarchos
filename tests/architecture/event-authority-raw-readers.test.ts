@@ -118,7 +118,7 @@ describe('RawReaderCensus — no fold-external reader depends on a telemetry eve
     const [telemetryType] = [...TELEMETRY_EVENTS].sort();
     expect(telemetryType).toBeDefined();
 
-    const root = await mkdtemp(path.join(os.tmpdir(), 'exarchos-reader-census-'));
+    const root = await mkdtemp(path.join(os.tmpdir(), 'remit-reader-census-'));
     try {
       const sourceDir = path.join(root, 'src');
       await mkdir(sourceDir, { recursive: true });

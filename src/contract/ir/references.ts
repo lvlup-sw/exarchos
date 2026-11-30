@@ -6,7 +6,7 @@
  * - Policy refs (`edge.admits`) resolve to a policy in the same document.
  * - Requirement refs (`policy.requires`, `waiver.waives`, `corroboration.sourceRequirementId`)
  *   resolve to a requirement in the same document.
- * - Action refs (`edge.effect.actionRef`, `policy.onDeny`) resolve to a live Exarchos ActionId from
+ * - Action refs (`edge.effect.actionRef`, `policy.onDeny`) resolve to a live Remit ActionId from
  *   the registry projection. Tests can inject their own set.
  *
  * A duplicate policy or requirement id is also a violation, because it makes the target ambiguous.
@@ -46,7 +46,7 @@ export interface ReferenceVerdict {
 /** Options for {@link resolveReferences}. */
 export interface ResolveReferencesOptions {
   /**
-   * The set of resolvable Exarchos ActionIds. The default is the live registry projection. Tests
+   * The set of resolvable Remit ActionIds. The default is the live registry projection. Tests
    * inject a set, so they do not depend on the live registry.
    */
   readonly actionIds?: ReadonlySet<string>;
@@ -128,7 +128,7 @@ export function resolveReferences(
         kind: 'dangling-action',
         ref,
         at,
-        message: `action reference ${JSON.stringify(ref)} resolves to no known Exarchos ActionId`,
+        message: `action reference ${JSON.stringify(ref)} resolves to no known Remit ActionId`,
       });
     }
   };

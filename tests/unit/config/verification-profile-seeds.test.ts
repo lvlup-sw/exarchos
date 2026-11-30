@@ -10,9 +10,9 @@ import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
-  loadExarchosConfigOutcome,
-  type ExarchosConfigOutcome,
-} from '../../../src/config/load-exarchos-config.js';
+  loadRemitConfigOutcome,
+  type RemitConfigOutcome,
+} from '../../../src/config/load-remit-config.js';
 import { detectToolchain, detectToolchains, toolchainFromConfig } from '../../../src/config/toolchains.js';
 import {
   isTestNameGlob,
@@ -50,14 +50,14 @@ function rootWith(files: Readonly<Record<string, string>>): string {
   return root;
 }
 
-/** The text of an `.exarchos.yml`. YAML reads JSON, so the case writes the config as an object. */
-function exarchosYml(config: unknown): string {
+/** The text of an `.remit.yml`. YAML reads JSON, so the case writes the config as an object. */
+function remitYml(config: unknown): string {
   return JSON.stringify(config);
 }
 
 /** Reads the config of a root with no git, so the case spawns nothing. */
-function readWithNoGit(root: string): ExarchosConfigOutcome {
-  return loadExarchosConfigOutcome(root, { findRepoRoot: () => null });
+function readWithNoGit(root: string): RemitConfigOutcome {
+  return loadRemitConfigOutcome(root, { findRepoRoot: () => null });
 }
 
 function probeAt(root: string): VerificationProfile['tests']['probe'] {
@@ -168,7 +168,7 @@ describe('the registry seeds of the verification profile', () => {
   });
 
   it('ResolveProfile_ATestKeyInAPythonRoot_ProbesWithThePythonRow', () => {
-    const root = rootWith({ 'pyproject.toml': '', '.exarchos.yml': exarchosYml({ test: 'pytest -q' }) });
+    const root = rootWith({ 'pyproject.toml': '', '.remit.yml': remitYml({ test: 'pytest -q' }) });
 
     expect(probeAt(root)).toEqual({
       command: { state: 'resolved', argv: ['pytest', '-q'], source: 'config' },
@@ -182,7 +182,7 @@ describe('the registry seeds of the verification profile', () => {
   it('ResolveProfile_ACargoTestKey_ProbesWithTheNoneFormAndExitCode101', () => {
     const root = rootWith({
       'Cargo.toml': '[package]\nname = "fixture"\n',
-      '.exarchos.yml': exarchosYml({ test: 'cargo test --workspace' }),
+      '.remit.yml': remitYml({ test: 'cargo test --workspace' }),
     });
 
     expect(probeAt(root)).toEqual({
@@ -196,7 +196,7 @@ describe('the registry seeds of the verification profile', () => {
   it('ResolveProfile_AConfiguredDotnetProbeWithNoFileForm_TakesTheNoneForm', () => {
     const root = rootWith({
       'App.sln': '',
-      '.exarchos.yml': exarchosYml({ verification: { tests: { probe: { command: 'dotnet test App.slnx' } } } }),
+      '.remit.yml': remitYml({ verification: { tests: { probe: { command: 'dotnet test App.slnx' } } } }),
     });
 
     expect(probeAt(root)).toEqual({
@@ -208,7 +208,7 @@ describe('the registry seeds of the verification profile', () => {
   });
 
   it('ResolveProfile_ATestKeyOfAProgramWithNoSeedRow_ProbesWithAfterSeparatorAndExitCodeOne', () => {
-    const root = rootWith({ 'go.mod': 'module example.com/fixture\n', '.exarchos.yml': exarchosYml({ test: './run-tests.sh' }) });
+    const root = rootWith({ 'go.mod': 'module example.com/fixture\n', '.remit.yml': remitYml({ test: './run-tests.sh' }) });
 
     expect(probeAt(root)).toEqual({
       command: { state: 'resolved', argv: ['./run-tests.sh'], source: 'config' },
@@ -235,7 +235,7 @@ describe('the registry seeds of the verification profile', () => {
     const root = rootWith({
       'App.sln': '',
       'ClientApp/package.json': JSON.stringify({ scripts: { 'test:files': 'vitest run' } }),
-      '.exarchos.yml': exarchosYml({ verification: { tests: { probe: { command: 'npm --prefix ClientApp run test:files' } } } }),
+      '.remit.yml': remitYml({ verification: { tests: { probe: { command: 'npm --prefix ClientApp run test:files' } } } }),
     });
 
     const profile = resolveVerificationProfile(root, { loadConfig: readWithNoGit });

@@ -1,4 +1,4 @@
-/** Manifest loader for the Exarchos installer. It reads a JSON manifest from disk and validates its structure. */
+/** Manifest loader for the Remit installer. It reads a JSON manifest from disk and validates its structure. */
 
 import * as fs from 'node:fs';
 import type {

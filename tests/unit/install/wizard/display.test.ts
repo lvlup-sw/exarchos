@@ -14,9 +14,9 @@ import type { InstallResult } from '../../../../src/install/wizard/display.js';
 
 describe('formatHeader', () => {
   it('returns a formatted banner with title and version', () => {
-    const result = formatHeader('Exarchos', '2.0.0');
+    const result = formatHeader('Remit', '2.0.0');
 
-    expect(result).toContain('Exarchos');
+    expect(result).toContain('Remit');
     expect(result).toContain('2.0.0');
     expect(result).toContain('=');
   });

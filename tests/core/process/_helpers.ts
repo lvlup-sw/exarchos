@@ -38,7 +38,7 @@ export function findRepoRoot(startDir: string): string {
 }
 
 /**
- * Returns the `dist/bin/exarchos-<os>-<arch>` path of the host binary, with `.exe` on Windows.
+ * Returns the `dist/bin/remit-<os>-<arch>` path of the host binary, with `.exe` on Windows.
  * An unknown platform or architecture throws, because a fallback to linux-x64 hides a real
  * incompatibility. The mapping copies `getHostTarget()` in `tools/release/build-binary.ts`.
  */
@@ -65,7 +65,7 @@ export function hostBinaryPath(repoRoot: string): string {
   }
 
   const ext = osName === 'windows' ? '.exe' : '';
-  return path.join(repoRoot, 'dist', 'bin', `exarchos-${osName}-${archName}${ext}`);
+  return path.join(repoRoot, 'dist', 'bin', `remit-${osName}-${archName}${ext}`);
 }
 
 /** Returns the newest mtime of the files under `dir` that pass `predicate`. */

@@ -47,7 +47,7 @@ for catalog in "${CATALOGS[@]}"; do
   if ! jq -e '
     [.plugins[] | select(.name == "remit")] |
     length == 1 and (.[0].source | .source == "url" and
-      (.url == "https://github.com/lvlup-sw/exarchos.git" or .url == "https://github.com/lvlup-sw/remit.git") and
+      .url == "https://github.com/lvlup-sw/remit.git" and
       (.ref | type == "string") and (has("sha") | not))
   ' "$catalog" >/dev/null; then
     echo "Expected one release-tagged Remit Git source in $catalog" >&2

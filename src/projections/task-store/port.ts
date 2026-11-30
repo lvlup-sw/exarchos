@@ -3,7 +3,7 @@
  * Tasks runtime: no `TaskStore` seam and no `tasks/*` methods.
  *
  * `EventSourcedTaskStore` keeps its event-sourced persistence, because that half uses
- * the Exarchos `EventStore`. This port declares the store interface again. It does not
+ * the Remit `EventStore`. This port declares the store interface again. It does not
  * restore the `tasks/*` wire surface. `./attach.ts` reports that gap as `hostMustServe`.
  *
  * The port takes the payload types (`Task`, `Request`, `Result`, `RequestId`) as type

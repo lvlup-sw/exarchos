@@ -199,10 +199,10 @@ describe('parseTokenArgs + argument-aware render — task 005', () => {
   it('Render_ChainTokenWithArgs_ClaudeVariant_ExpandsToSkillCall', () => {
     const body = '{{CHAIN next="plan" args="$PLAN"}}';
     const placeholders = {
-      CHAIN: 'Skill({ skill: "exarchos:{{next}}", args: "{{args}}" })',
+      CHAIN: 'Skill({ skill: "remit:{{next}}", args: "{{args}}" })',
     };
     const out = render(body, placeholders);
-    expect(out).toBe('Skill({ skill: "exarchos:plan", args: "$PLAN" })');
+    expect(out).toBe('Skill({ skill: "remit:plan", args: "$PLAN" })');
   });
 
   it('Render_ChainTokenWithArgs_GenericVariant_ExpandsToProseInstruction', () => {
@@ -513,16 +513,16 @@ describe('renderer RuntimeMap — task 003 (DR-1)', () => {
 
 describe('parseCallMacro', () => {
   it('ParseCallMacro_ValidInput_ReturnsTypedAst', () => {
-    const result = parseCallMacro('exarchos_workflow set {"featureId":"X","phase":"plan"}');
+    const result = parseCallMacro('remit_workflow set {"featureId":"X","phase":"plan"}');
     expect(result).toEqual({
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'set',
       args: { featureId: 'X', phase: 'plan' },
     });
   });
 
   it('ParseCallMacro_AllKnownTools_ParsesSuccessfully', () => {
-    const tools = ['exarchos_workflow', 'exarchos_event', 'exarchos_orchestrate', 'exarchos_view'];
+    const tools = ['remit_workflow', 'remit_event', 'remit_orchestrate', 'remit_view'];
     for (const tool of tools) {
       const result = parseCallMacro(`${tool} get {}`);
       expect(result.tool).toBe(tool);
@@ -532,17 +532,17 @@ describe('parseCallMacro', () => {
   });
 
   it('ParseCallMacro_ComplexJsonArgs_ParsesNestedObjects', () => {
-    const raw = 'exarchos_event emit {"type":"status","payload":{"level":3,"tags":["a","b"]}}';
+    const raw = 'remit_event emit {"type":"status","payload":{"level":3,"tags":["a","b"]}}';
     const result = parseCallMacro(raw);
     expect(result).toEqual({
-      tool: 'exarchos_event',
+      tool: 'remit_event',
       action: 'emit',
       args: { type: 'status', payload: { level: 3, tags: ['a', 'b'] } },
     });
   });
 
   it('ParseCallMacro_MalformedJson_ThrowsDescriptiveError', () => {
-    expect(() => parseCallMacro('exarchos_workflow set {bad json}')).toThrow(
+    expect(() => parseCallMacro('remit_workflow set {bad json}')).toThrow(
       /JSON|parse|malformed/i,
     );
   });
@@ -554,20 +554,20 @@ describe('parseCallMacro', () => {
   });
 
   it('ParseCallMacro_MissingAction_ThrowsDescriptiveError', () => {
-    expect(() => parseCallMacro('exarchos_workflow {"featureId":"X"}')).toThrow(
+    expect(() => parseCallMacro('remit_workflow {"featureId":"X"}')).toThrow(
       /parse|format|expected/i,
     );
   });
 
   it('ParseCallMacro_MissingJsonArgs_ThrowsDescriptiveError', () => {
-    expect(() => parseCallMacro('exarchos_workflow set')).toThrow(
+    expect(() => parseCallMacro('remit_workflow set')).toThrow(
       /parse|format|expected|JSON/i,
     );
   });
 
   it('ParseCallMacro_Roundtrip_ParseSerializeIdentity', () => {
     const original: CallMacroAst = {
-      tool: 'exarchos_view',
+      tool: 'remit_view',
       action: 'summary',
       args: { featureId: 'feat-123', verbose: true },
     };
@@ -578,14 +578,14 @@ describe('parseCallMacro', () => {
 
   /** Group 1 of `CALL_MACRO_REGEX` is the raw string that `parseCallMacro` takes. */
   it('CALL_MACRO_REGEX_ExtractsContent_ParseCallMacroConsumesIt', () => {
-    const body = 'before {{CALL exarchos_workflow set {"phase":"plan"}}} after';
+    const body = 'before {{CALL remit_workflow set {"phase":"plan"}}} after';
     const matches = [...body.matchAll(CALL_MACRO_REGEX)];
     expect(matches).toHaveLength(1);
     const raw = matches[0][1];
-    expect(raw).toBe('exarchos_workflow set {"phase":"plan"}');
+    expect(raw).toBe('remit_workflow set {"phase":"plan"}');
     const ast = parseCallMacro(raw);
     expect(ast).toEqual({
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'set',
       args: { phase: 'plan' },
     });
@@ -593,21 +593,21 @@ describe('parseCallMacro', () => {
 
   it('CALL_MACRO_REGEX_MultipleCallsInBody_MatchesAll', () => {
     const body = [
-      '{{CALL exarchos_workflow set {"phase":"plan"}}}',
+      '{{CALL remit_workflow set {"phase":"plan"}}}',
       'some text',
-      '{{CALL exarchos_event emit {"type":"done"}}}',
+      '{{CALL remit_event emit {"type":"done"}}}',
     ].join('\n');
     const matches = [...body.matchAll(CALL_MACRO_REGEX)];
     expect(matches).toHaveLength(2);
-    expect(parseCallMacro(matches[0][1]).tool).toBe('exarchos_workflow');
-    expect(parseCallMacro(matches[1][1]).tool).toBe('exarchos_event');
+    expect(parseCallMacro(matches[0][1]).tool).toBe('remit_workflow');
+    expect(parseCallMacro(matches[1][1]).tool).toBe('remit_event');
   });
 });
 
 /**
  * The `beforeAll` hook wires the real registry lookup, `findActionInRegistry`. The `afterAll`
  * hook clears it, because the `renderCallMacros` blocks that follow use calls that the real
- * registry rejects. One example is the `set` action of `exarchos_workflow`, which is absent.
+ * registry rejects. One example is the `set` action of `remit_workflow`, which is absent.
  */
 describe('validateCallMacro', () => {
   let validateCallMacro: typeof import('../../../src/install/build-skills.js').validateCallMacro;
@@ -627,7 +627,7 @@ describe('validateCallMacro', () => {
 
   it('ValidateCallMacro_UnknownAction_FailsAtBuildTime', () => {
     const ast: CallMacroAst = {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'nonexistent',
       args: {},
     };
@@ -637,7 +637,7 @@ describe('validateCallMacro', () => {
   /** `featureId` must be a string, and the fixture passes a number. */
   it('ValidateCallMacro_InvalidArgs_FailsWithZodError', () => {
     const ast: CallMacroAst = {
-      tool: 'exarchos_view',
+      tool: 'remit_view',
       action: 'inspect',
       args: { featureId: 123 },
     };
@@ -646,7 +646,7 @@ describe('validateCallMacro', () => {
 
   it('ValidateCallMacro_ValidCall_Passes', () => {
     const ast: CallMacroAst = {
-      tool: 'exarchos_view',
+      tool: 'remit_view',
       action: 'inspect',
       args: { featureId: 'my-feature' },
     };
@@ -656,7 +656,7 @@ describe('validateCallMacro', () => {
   /** The tool name is valid, and only the action is unknown. */
   it('ValidateCallMacro_UnknownAction_FailsAtBuildTime', () => {
     const ast: CallMacroAst = {
-      tool: 'exarchos_workflow',
+      tool: 'remit_workflow',
       action: 'nonexistent_action',
       args: {},
     };
@@ -693,12 +693,12 @@ describe('renderCallMacros — MCP facade', () => {
   it('RenderCallMacro_McpFacade_EmitsToolUseBlockWithPrefix', () => {
     const runtime = makeRuntime({
       preferredFacade: 'mcp',
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+      mcpPrefix: 'mcp__plugin_remit_remit__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
-    expect(output).toContain('mcp__plugin_exarchos_exarchos__exarchos_workflow');
+    expect(output).toContain('mcp__plugin_remit_remit__remit_workflow');
     expect(output).toContain('"action": "set"');
     expect(output).toContain('"featureId": "X"');
     expect(output).toContain('"phase": "plan"');
@@ -707,9 +707,9 @@ describe('renderCallMacros — MCP facade', () => {
   it('RenderCallMacro_McpFacade_ActionFieldComesFirst', () => {
     const runtime = makeRuntime({
       preferredFacade: 'mcp',
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+      mcpPrefix: 'mcp__plugin_remit_remit__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
     const actionIdx = output.indexOf('"action"');
@@ -723,11 +723,11 @@ describe('renderCallMacros — MCP facade', () => {
       preferredFacade: 'mcp',
       mcpPrefix: 'mcp__test__',
     });
-    const input = '{{CALL exarchos_event emit {"type":"done"}}}';
+    const input = '{{CALL remit_event emit {"type":"done"}}}';
     const output = renderCallMacros(input, runtime);
 
     const [primary] = output.split('\n<!--');
-    expect(primary).toMatch(/^mcp__test__exarchos_event\(/);
+    expect(primary).toMatch(/^mcp__test__remit_event\(/);
     expect(primary).toMatch(/\)$/);
     const jsonMatch = primary.match(/\((.+)\)$/s);
     expect(jsonMatch).not.toBeNull();
@@ -742,14 +742,14 @@ describe('renderCallMacros — MCP facade', () => {
       mcpPrefix: 'mcp__test__',
     });
     const input = [
-      'Before: {{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}',
+      'Before: {{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}',
       'Middle text',
-      'After: {{CALL exarchos_event emit {"type":"done"}}}',
+      'After: {{CALL remit_event emit {"type":"done"}}}',
     ].join('\n');
     const output = renderCallMacros(input, runtime);
 
-    expect(output).toContain('mcp__test__exarchos_workflow');
-    expect(output).toContain('mcp__test__exarchos_event');
+    expect(output).toContain('mcp__test__remit_workflow');
+    expect(output).toContain('mcp__test__remit_event');
     expect(output).toContain('Before:');
     expect(output).toContain('Middle text');
     expect(output).toContain('After:');
@@ -760,7 +760,7 @@ describe('renderCallMacros — MCP facade', () => {
       preferredFacade: 'mcp',
       mcpPrefix: 'mcp__test__',
     });
-    const input = '{{CALL exarchos_view summary {}}}';
+    const input = '{{CALL remit_view summary {}}}';
     const output = renderCallMacros(input, runtime);
 
     const [primary] = output.split('\n<!--');
@@ -776,11 +776,11 @@ describe('renderCallMacros — MCP facade', () => {
       preferredFacade: 'cli',
       mcpPrefix: 'mcp__test__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
     expect(output).toContain(
-      'Bash(exarchos workflow set --feature-id X --phase plan --json)',
+      'Bash(remit workflow set --feature-id X --phase plan --json)',
     );
     expect(output).toContain('<!-- If Bash is unavailable');
   });
@@ -793,14 +793,14 @@ describe('renderCallMacros — MCP facade', () => {
     });
 
     const outputTrue = renderCallMacros(
-      '{{CALL exarchos_workflow cancel {"featureId":"X","dryRun":true}}}',
+      '{{CALL remit_workflow cancel {"featureId":"X","dryRun":true}}}',
       runtime,
     );
     expect(outputTrue).toContain('--dry-run');
     expect(outputTrue).not.toMatch(/--dry-run\s+(true|false)/);
 
     const outputFalse = renderCallMacros(
-      '{{CALL exarchos_workflow cancel {"featureId":"X","dryRun":false}}}',
+      '{{CALL remit_workflow cancel {"featureId":"X","dryRun":false}}}',
       runtime,
     );
     expect(outputFalse).toContain('--no-dry-run');
@@ -816,7 +816,7 @@ describe('renderCallMacros — MCP facade', () => {
       mcpPrefix: 'mcp__test__',
     });
     const output = renderCallMacros(
-      '{{CALL exarchos_workflow set {"featureId":"X","updates":{"phase":"plan"}}}}',
+      '{{CALL remit_workflow set {"featureId":"X","updates":{"phase":"plan"}}}}',
       runtime,
     );
     expect(output).toContain('--updates {"phase":"plan"}');
@@ -839,11 +839,11 @@ describe('renderCallMacros — MCP facade', () => {
       preferredFacade: 'mcp',
       mcpPrefix: 'mcp__custom_prefix__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X"}}}';
     const output = renderCallMacros(input, runtime);
 
-    expect(output).toContain('mcp__custom_prefix__exarchos_workflow');
-    expect(output).not.toContain('mcp__plugin_exarchos_exarchos__');
+    expect(output).toContain('mcp__custom_prefix__remit_workflow');
+    expect(output).not.toContain('mcp__plugin_remit_remit__');
   });
 });
 
@@ -875,17 +875,17 @@ describe('renderCallMacros — missing-facade remediation', () => {
   it('McpMissingAtRuntime_RenderedSkillEmitsActionableError', () => {
     const runtime = makeRuntime({
       preferredFacade: 'mcp',
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+      mcpPrefix: 'mcp__plugin_remit_remit__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
-    expect(output).toContain('mcp__plugin_exarchos_exarchos__exarchos_workflow');
+    expect(output).toContain('mcp__plugin_remit_remit__remit_workflow');
 
     expect(output).toContain('<!-- If MCP is unavailable');
 
     expect(output).toContain(
-      'Bash(exarchos workflow set --feature-id X --phase plan --json)',
+      'Bash(remit workflow set --feature-id X --phase plan --json)',
     );
 
     expect(output).toContain('-->');
@@ -898,18 +898,18 @@ describe('renderCallMacros — missing-facade remediation', () => {
   it('BashMissingAtRuntime_RenderedSkillEmitsActionableError', () => {
     const runtime = makeRuntime({
       preferredFacade: 'cli',
-      mcpPrefix: 'mcp__plugin_exarchos_exarchos__',
+      mcpPrefix: 'mcp__plugin_remit_remit__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
     expect(output).toContain(
-      'Bash(exarchos workflow set --feature-id X --phase plan --json)',
+      'Bash(remit workflow set --feature-id X --phase plan --json)',
     );
 
     expect(output).toContain('<!-- If Bash is unavailable');
 
-    expect(output).toContain('mcp__plugin_exarchos_exarchos__exarchos_workflow');
+    expect(output).toContain('mcp__plugin_remit_remit__remit_workflow');
 
     expect(output).toMatch(/"action"\s*:\s*"set"/);
     expect(output).toMatch(/"featureId"\s*:\s*"X"/);
@@ -924,7 +924,7 @@ describe('renderCallMacros — missing-facade remediation', () => {
       preferredFacade: 'mcp',
       mcpPrefix: 'mcp__test__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
     const commentLine = output
@@ -940,7 +940,7 @@ describe('renderCallMacros — missing-facade remediation', () => {
       preferredFacade: 'cli',
       mcpPrefix: 'mcp__test__',
     });
-    const input = '{{CALL exarchos_workflow set {"featureId":"X","phase":"plan"}}}';
+    const input = '{{CALL remit_workflow set {"featureId":"X","phase":"plan"}}}';
     const output = renderCallMacros(input, runtime);
 
     const commentLine = output
@@ -971,7 +971,7 @@ describe('buildAllSkills — task 009: render-time CALL macro failures', () => {
     mkdirSync(join(srcDir, 'bad-action'), { recursive: true });
     writeFileSync(
       join(srcDir, 'bad-action', 'SKILL.md'),
-      '{{CALL exarchos_workflow NONEXISTENT_ACTION {"featureId":"X"}}}',
+      '{{CALL remit_workflow NONEXISTENT_ACTION {"featureId":"X"}}}',
     );
 
     let err: Error | undefined;
@@ -993,7 +993,7 @@ describe('buildAllSkills — task 009: render-time CALL macro failures', () => {
     mkdirSync(join(srcDir, 'bad-args'), { recursive: true });
     writeFileSync(
       join(srcDir, 'bad-args', 'SKILL.md'),
-      '{{CALL exarchos_view inspect {}}}',
+      '{{CALL remit_view inspect {}}}',
     );
 
     let err: Error | undefined;
@@ -1075,7 +1075,7 @@ describe('buildAllSkills — Wave A: capability-aware prose renderer', () => {
       'subagent:spawn': 'native',
       'subagent:completion-signal': 'native',
       'subagent:start-signal': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'native',
       'team:agent-teams': 'native',
       'session:resume': 'native',
@@ -1085,7 +1085,7 @@ describe('buildAllSkills — Wave A: capability-aware prose renderer', () => {
       'fs:write': 'native',
       'shell:exec': 'native',
       'subagent:spawn': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'advisory',
       'session:resume': 'advisory',
     },
@@ -1094,7 +1094,7 @@ describe('buildAllSkills — Wave A: capability-aware prose renderer', () => {
       'fs:write': 'native',
       'shell:exec': 'native',
       'subagent:spawn': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'advisory',
       'session:resume': 'advisory',
     },
@@ -1103,7 +1103,7 @@ describe('buildAllSkills — Wave A: capability-aware prose renderer', () => {
       'fs:write': 'native',
       'shell:exec': 'native',
       'subagent:spawn': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'advisory',
       'session:resume': 'advisory',
     },
@@ -1112,7 +1112,7 @@ describe('buildAllSkills — Wave A: capability-aware prose renderer', () => {
       'fs:write': 'native',
       'shell:exec': 'native',
       'subagent:spawn': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'advisory',
       'session:resume': 'advisory',
     },
@@ -1539,7 +1539,7 @@ describe('buildAllSkills — Wave B: post-render vocabulary lint', () => {
     'fs:write': 'native',
     'shell:exec': 'native',
     'subagent:spawn': 'native',
-    'mcp:exarchos': 'native',
+    'mcp:remit': 'native',
     'isolation:worktree': 'advisory',
     'session:resume': 'advisory',
   };
@@ -1554,7 +1554,7 @@ describe('buildAllSkills — Wave B: post-render vocabulary lint', () => {
       'subagent:spawn': 'native',
       'subagent:completion-signal': 'native',
       'subagent:start-signal': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'native',
       'team:agent-teams': 'native',
       'session:resume': 'native',
@@ -1790,7 +1790,7 @@ describe('buildAllSkills — Wave C: reference rendering + lint', () => {
     'fs:write': 'native',
     'shell:exec': 'native',
     'subagent:spawn': 'native',
-    'mcp:exarchos': 'native',
+    'mcp:remit': 'native',
     'isolation:worktree': 'advisory',
     'session:resume': 'advisory',
   };
@@ -1806,7 +1806,7 @@ describe('buildAllSkills — Wave C: reference rendering + lint', () => {
       'subagent:spawn': 'native',
       'subagent:completion-signal': 'native',
       'subagent:start-signal': 'native',
-      'mcp:exarchos': 'native',
+      'mcp:remit': 'native',
       'isolation:worktree': 'native',
       'team:agent-teams': 'native',
       'session:resume': 'native',
@@ -2095,7 +2095,7 @@ describe('classifySkill — task 001: procedural vs orchestration', () => {
   it('classifySkill_PrefixOnlySource_ClassifiedProcedural', () => {
     const body = [
       '# Foo',
-      'Invoke it via {{MCP_PREFIX}}exarchos_workflow and {{COMMAND_PREFIX}}plan.',
+      'Invoke it via {{MCP_PREFIX}}remit_workflow and {{COMMAND_PREFIX}}plan.',
       'Also a handlebar literal {{next}} and a non-canonical {{AGENT_LABEL}}.',
     ].join('\n');
 
@@ -2128,7 +2128,7 @@ describe('classifySkill — task 001: procedural vs orchestration', () => {
   /** The test calls `assertProceduralSkill` directly on a source that holds `{{TASK_TOOL}}`. */
   it('classifySkill_ProceduralSourceWithOrchestrationToken_FailsBuild', () => {
     const body =
-      'Prefix {{MCP_PREFIX}}exarchos_workflow, but also {{TASK_TOOL}} for spawning.';
+      'Prefix {{MCP_PREFIX}}remit_workflow, but also {{TASK_TOOL}} for spawning.';
     let err: Error | undefined;
     try {
       assertProceduralSkill(body, 'content/foo/SKILL.md');
@@ -2169,7 +2169,7 @@ describe('classifySkill — task 001: procedural vs orchestration', () => {
   });
 
   it('assertProceduralSkill_CleanProceduralSource_DoesNotThrow', () => {
-    const body = 'Use {{MCP_PREFIX}}exarchos_view and {{COMMAND_PREFIX}}review.';
+    const body = 'Use {{MCP_PREFIX}}remit_view and {{COMMAND_PREFIX}}review.';
     expect(() =>
       assertProceduralSkill(body, 'content/ok/SKILL.md'),
     ).not.toThrow();
@@ -2263,7 +2263,7 @@ const ALL_RUNTIME_NAMES = ['generic', 'claude', 'codex', 'opencode', 'copilot', 
 describe('buildAllSkills — task 003: classification-driven emission', () => {
   /**
    * The source holds no token, so it is procedural and passes the collapsed-vocabulary lint.
-   * Its text already has the logical form `exarchos:exarchos_workflow`, and the render keeps it.
+   * Its text already has the logical form `remit:remit_workflow`, and the render keeps it.
    * The linked reference goes to the `standard` variant, and no runtime tree gets the skill.
    */
   it('buildAllSkills_ProceduralSkill_EmitsSingleStandardVariant', () => {
@@ -2274,7 +2274,7 @@ describe('buildAllSkills — task 003: classification-driven emission', () => {
     mkdirSync(join(srcDir, 'proc'), { recursive: true });
     writeFileSync(
       join(srcDir, 'proc', 'SKILL.md'),
-      'Call exarchos:exarchos_workflow; then run review — see [note](references/note.md).\n',
+      'Call remit:remit_workflow; then run review — see [note](references/note.md).\n',
     );
     mkdirSync(join(srcDir, 'proc', 'references'), { recursive: true });
     writeFileSync(join(srcDir, 'proc', 'references', 'note.md'), 'a shared reference');
@@ -2285,7 +2285,7 @@ describe('buildAllSkills — task 003: classification-driven emission', () => {
     const standardFile = join(outDir, 'standard', 'proc', 'SKILL.md');
     expect(existsSync(standardFile)).toBe(true);
     const rendered = readFileSync(standardFile, 'utf8');
-    expect(rendered).toContain('exarchos:exarchos_workflow');
+    expect(rendered).toContain('remit:remit_workflow');
     expect(rendered).toContain('run review —');
     expect(rendered).not.toContain('mcp__');
     expect(
@@ -2331,7 +2331,7 @@ describe('buildAllSkills — task 003: classification-driven emission', () => {
     mkdirSync(join(srcDir, 'proc'), { recursive: true });
     writeFileSync(
       join(srcDir, 'proc', 'SKILL.md'),
-      'Use exarchos:exarchos_view and review.\n',
+      'Use remit:remit_view and review.\n',
     );
     writeRuntimeFixtures(runtimesDir);
     buildAllSkills({ srcDir, outDir, runtimesDir });

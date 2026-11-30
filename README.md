@@ -31,23 +31,21 @@ If the design changes during implementation, review and approve the revised requ
 
 ## Install
 
-Remit was formerly Exarchos. The candidate provides both `remit` and `exarchos`. The published installers below select the stable release by default. The installer needs Node.js 20 or later to verify the signed release manifest. The workflow plugin supports Codex, Claude Code, and local Code sessions in Claude Desktop.
+The installer verifies the signed release, installs the Remit CLI, and offers the workflow plugin for the coding apps it detects. Choose Codex, Claude Code, or both. Local Code sessions in Claude Desktop use the Claude Code registration. The installer requires Node.js 20 or later.
 
 **macOS and Linux**
 
 ```sh
-curl -fsSL https://lvlup-sw.github.io/exarchos/get-exarchos.sh | bash
+curl -fsSL https://remit.lvlup.software/get-remit.sh | bash
 ```
 
 **Windows PowerShell**
 
 ```powershell
-irm https://lvlup-sw.github.io/exarchos/get-exarchos.ps1 | iex
+irm https://remit.lvlup.software/get-remit.ps1 | iex
 ```
 
-Run `exarchos --version` to see which release was installed. With a Remit candidate, run `remit doctor` and use the examples below. The legacy executable remains supported through v3.x. Existing users can preview the directory migration and create a restorable backup. [Remit upgrade instructions](CHANGELOG.md#remit-candidate-upgrade)
-
-Before upgrading from v2, close older sessions and back up the state directory. The v3 store upgrade is one-way. See the [upgrade instructions](CHANGELOG.md#v300-rc1-upgrade).
+Run `remit --version` and `remit doctor` to check the installation. For an existing workflow store, follow the [upgrade instructions](CHANGELOG.md#remit-candidate-upgrade).
 
 ## From your design to a capsule
 

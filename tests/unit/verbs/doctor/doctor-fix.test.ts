@@ -82,7 +82,7 @@ function makeDriftChecks(state: { seeded: boolean }): {
           name: 'state-dir',
           status: 'Fail',
           message: 'state dir missing',
-          fix: 'create the exarchos state dir',
+          fix: 'create the remit state dir',
           durationMs: 0,
         };
   const checks: ReadonlyArray<CheckFn> = [driftCheck];
@@ -115,11 +115,11 @@ function makeFixDeps(
       const wrote = !state.seeded;
       state.seeded = true;
       return wrote
-        ? { wrote: true, path: '/tmp/doctor-fix-repo/.exarchos.yml', reason: 'created' as const }
+        ? { wrote: true, path: '/tmp/doctor-fix-repo/.remit.yml', reason: 'created' as const }
         : {
             wrote: false,
             reason: 'already-exists' as const,
-            path: '/tmp/doctor-fix-repo/.exarchos.yml',
+            path: '/tmp/doctor-fix-repo/.remit.yml',
           };
     },
     detectOptions: { vcs: 'git', detectRuntimes: async () => [] },
@@ -167,7 +167,7 @@ describe('doctor --fix (DR-4)', () => {
 
     const eventCtx: ReconcileEventCtx = {
       emit: async (event: EmittedEvent) => {
-        appended.push({ streamId: 'exarchos-onboard', event });
+        appended.push({ streamId: 'remit-onboard', event });
       },
       readStreamTail: async () => [],
     };

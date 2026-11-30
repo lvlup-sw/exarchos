@@ -163,10 +163,10 @@ describe('derivePolicy — faithful projection of registry semantics', () => {
 describe('deriveMetaModel — line-ending platform stability', () => {
   /** A CRLF working tree and an LF checkout derive the same meta-model bytes. */
   it('NormalizesCrlfDescriptionsToMatchLf', () => {
-    const crlf = makeTool('exarchos_probe', [
+    const crlf = makeTool('remit_probe', [
       makeAction({ name: 'probe', description: 'line one\r\nline two\r\n' }),
     ]);
-    const lf = makeTool('exarchos_probe', [
+    const lf = makeTool('remit_probe', [
       makeAction({ name: 'probe', description: 'line one\nline two' }),
     ]);
     expect(canonicalJson(deriveMetaModel([crlf]))).toBe(canonicalJson(deriveMetaModel([lf])));
@@ -402,8 +402,8 @@ describe('deriveMetaModel — action-contract projection', () => {
     });
     const contracted = withDeclaredContract(makeAction({ name: 'contracted' }), declared);
 
-    const annotatedEntry = deriveActionMetaModel(makeTool('exarchos_probe', [annotatedOnly]), annotatedOnly);
-    const contractedEntry = deriveActionMetaModel(makeTool('exarchos_probe', [contracted]), contracted);
+    const annotatedEntry = deriveActionMetaModel(makeTool('remit_probe', [annotatedOnly]), annotatedOnly);
+    const contractedEntry = deriveActionMetaModel(makeTool('remit_probe', [contracted]), contracted);
 
     expect(annotatedEntry.actionContract).toBeUndefined();
     expect(annotatedEntry.policy.actionContract).toBeUndefined();
@@ -439,8 +439,8 @@ describe('deriveMetaModel — action-contract projection', () => {
       emissions: { kind: 'declared', values: [emissions[1], emissions[0]] },
     });
 
-    const toolA = makeTool('exarchos_probe', [withDeclaredContract(makeAction({ name: 'probe' }), forward)]);
-    const toolB = makeTool('exarchos_probe', [withDeclaredContract(makeAction({ name: 'probe' }), reversed)]);
+    const toolA = makeTool('remit_probe', [withDeclaredContract(makeAction({ name: 'probe' }), forward)]);
+    const toolB = makeTool('remit_probe', [withDeclaredContract(makeAction({ name: 'probe' }), reversed)]);
     const left = deriveMetaModel([toolA]);
     const right = deriveMetaModel([toolB]);
 
@@ -466,7 +466,7 @@ describe('deriveMetaModel — emission source binding', () => {
       }),
     });
     const action = withDeclaredContract(makeAction({ name: 'assign' }), badContract);
-    const tool = makeTool('exarchos_probe', [action]);
+    const tool = makeTool('remit_probe', [action]);
 
     try {
       deriveActionMetaModel(tool, action);
@@ -474,7 +474,7 @@ describe('deriveMetaModel — emission source binding', () => {
     } catch (error) {
       expect(error).toBeInstanceOf(ActionContractError);
       if (error instanceof ActionContractError) {
-        expect(error.message).toContain('exarchos_probe.assign');
+        expect(error.message).toContain('remit_probe.assign');
         expect(error.message).toContain('task.progressed');
       }
     }

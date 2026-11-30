@@ -59,7 +59,6 @@ function step(stepId: string, stepType: string): Record<string, unknown> {
     stepId,
     stepName: stepId,
     isTerminal: stepType === 'final',
-    runtime: 'exarchos',
     stepType,
   };
 }
@@ -81,7 +80,7 @@ function edge(guardId: string): Record<string, unknown> {
 function sampleDocument(): Record<string, unknown> {
   return structuredClone({
     schemaVersion: '1.0',
-    name: 'exarchos.sample',
+    name: 'remit.sample',
     steps: [
       step('plan', 'PLAN'),
       step('build', 'IMPLEMENT'),
@@ -101,7 +100,7 @@ function sampleDocument(): Record<string, unknown> {
     failureHandlers: [],
     approvalPoints: [],
     entryStepId: 'plan',
-    exarchos: {
+    remit: {
       extensionVersion: '1',
       groups: [{ groupId: 'implementation', members: ['build', 'review'], initial: 'build', history: 'shallow' }],
       edges: {
@@ -117,12 +116,12 @@ function sampleDocument(): Record<string, unknown> {
 
 /** The extension of a raw document. */
 function extensionOf(document: Record<string, unknown>): Record<string, unknown> {
-  return recordAt(document.exarchos, 'exarchos');
+  return recordAt(document.remit, 'remit');
 }
 
 /** The edge record of a raw document. */
 function edgesOf(document: Record<string, unknown>): Record<string, unknown> {
-  return recordAt(extensionOf(document).edges, 'exarchos.edges');
+  return recordAt(extensionOf(document).edges, 'remit.edges');
 }
 
 /** The step of a raw document at the index. */
@@ -137,7 +136,7 @@ function transitionAt(document: Record<string, unknown>, index: number): Record<
 
 /** The findings at the guard id of each edge of the sample document, in edge order. */
 function guardIdFindings(rule: string): readonly DefinitionFinding[] {
-  return EDGE_KEYS.map((key) => ({ rule, path: ['exarchos', 'edges', key, 'guardId'] }));
+  return EDGE_KEYS.map((key) => ({ rule, path: ['remit', 'edges', key, 'guardId'] }));
 }
 
 /** The message of the error that the call throws, or `undefined` when it returns. */
@@ -196,7 +195,7 @@ describe('the one check path of a definition document', () => {
       return [OWN_FINDING];
     });
 
-    expect(checked).toStrictEqual({ ok: false, findings: [{ rule: 'extension-schema', path: ['exarchos', 'bogus'] }] });
+    expect(checked).toStrictEqual({ ok: false, findings: [{ rule: 'extension-schema', path: ['remit', 'bogus'] }] });
     expect(calls).toBe(0);
   });
 
@@ -238,7 +237,7 @@ describe('the one check path of a definition document', () => {
       { rule: 'user-entry', path: ['terminalStepId'] },
     ]);
     expect(edgeShapeFindings(document, 'user', 'required')).toEqual([
-      { rule: 'user-edge', path: ['exarchos', 'edges', 'plan->build', 'route'] },
+      { rule: 'user-edge', path: ['remit', 'edges', 'plan->build', 'route'] },
     ]);
     expect(shapeFindings(document, 'built-in').map((finding) => finding.path)).toEqual(
       shape.map((finding) => finding.path),
@@ -295,8 +294,8 @@ describe('the one check path of a definition document', () => {
       'feature built-in-transition transitions.0.isDefault',
       'feature built-in-entry terminalStepId',
       'feature built-in-authority authority',
-      'feature built-in-edge exarchos.edges.plan->build.guardId',
-      'feature built-in-universal exarchos.universal',
+      'feature built-in-edge remit.edges.plan->build.guardId',
+      'feature built-in-universal remit.universal',
     ]);
   });
 });

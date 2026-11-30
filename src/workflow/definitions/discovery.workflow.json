@@ -1,13 +1,12 @@
 {
   "schemaVersion": "1.0",
-  "name": "exarchos.discovery",
+  "name": "remit.discovery",
   "steps": [
     {
       "kind": "skill",
       "stepId": "gathering",
       "stepName": "gathering",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "GATHER"
     },
     {
@@ -15,7 +14,6 @@
       "stepId": "synthesizing",
       "stepName": "synthesizing",
       "isTerminal": false,
-      "runtime": "exarchos",
       "stepType": "GATHER"
     },
     {
@@ -23,7 +21,6 @@
       "stepId": "completed",
       "stepName": "completed",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     },
     {
@@ -31,7 +28,6 @@
       "stepId": "cancelled",
       "stepName": "cancelled",
       "isTerminal": true,
-      "runtime": "exarchos",
       "stepType": "final"
     }
   ],
@@ -105,7 +101,7 @@
     ]
   },
   "entryStepId": "gathering",
-  "exarchos": {
+  "remit": {
     "extensionVersion": "1",
     "groups": [],
     "edges": {

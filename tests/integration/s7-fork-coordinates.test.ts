@@ -7,9 +7,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
 import { ExecutionSettledData, OrchestrateIntentExecutedData } from '../../src/events/schemas.js';
 import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
@@ -60,7 +60,7 @@ async function setup(blockers: string[] = []) {
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (read.kind !== 'typed') throw new Error('Invalid fixture plan');
   const located = await observeRepository(tree); if (located.kind !== 'repository') throw new Error('Missing repository');
-  capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
       taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [],
@@ -94,7 +94,7 @@ async function setup(blockers: string[] = []) {
   const execute = productionExecuteDeps({ ...ACTION_HANDLERS,
     check_static_analysis: async (...args: Parameters<NonNullable<typeof ACTION_HANDLERS.check_static_analysis>>) => {
       calls++; return ACTION_HANDLERS.check_static_analysis!(...args);
-    } }, 'exarchos_orchestrate');
+    } }, 'remit_orchestrate');
   const backend = events.getAppender().ensureSqliteBackendSync();
   const run = (fork?: string, options: { tree?: string; branch?: string; observer?: TreeObserver; batch?: string } = {}) =>
     runWithDispatchContext(fixtureCorrelation(), () => handleSettle({ featureId: streamId, capsuleVersion: capsule.identity.capsuleVersion,
@@ -123,7 +123,7 @@ async function setup(blockers: string[] = []) {
     const interaction = { leavesExecuted: 2, eventsAppended: 2, requests: 1, deferred: [] };
     const runDigest = await events.bundleStore.put(encodeExecuteIntentBundle({ bundleVersion: '1.0', kind: 'execute-intent-run', operationId: seg, streamId,
       intent: 'task-completion', requestDigest, outcome: 'committed', tailSequence: complete.sequence, interaction, input: { intent: 'task-completion', streamId, args },
-      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'exarchos_orchestrate', onFail: 'stop', observationStreamId: streamId,
+      leaves: leaves.map((leaf, index) => ({ index, action: leaf.action, tool: 'remit_orchestrate', onFail: 'stop', observationStreamId: streamId,
         args: { taskId }, events: leaf.events, startedAt: TIME, endedAt: TIME, disposition: { kind: 'invoked', handler: { success: true } }, verdict: { status: 'passed' } })) }));
     const runRef = { artifactId: 'run-bundle:segment', digest: runDigest };
     const terminal = { type: 'orchestrate.intent_executed', timestamp: TIME, schemaVersion: '1.0', data: OrchestrateIntentExecutedData.parse({ operationId: seg,

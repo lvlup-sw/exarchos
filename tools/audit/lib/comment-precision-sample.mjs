@@ -202,7 +202,7 @@ function main() {
   const outPath = outFlag >= 0 ? argv[outFlag + 1] : undefined;
 
   const repoRoot = process.cwd();
-  const policy = loadPolicy(path.join(repoRoot, '.exarchos/comment-policy.json'));
+  const policy = loadPolicy(path.join(repoRoot, '.remit/comment-policy.json'));
   const { byPattern, indeterminate, scanned } = collectMatches(repoRoot, policy);
 
   /** @type {Record<string, unknown>} */

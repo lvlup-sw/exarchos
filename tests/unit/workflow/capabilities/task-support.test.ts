@@ -62,7 +62,7 @@ describe('Task-support capability gating (#1273 / T32)', () => {
     };
 
     const result = await dispatch(
-      'exarchos_view',
+      'remit_view',
       { action: 'inspect', featureId: 'nonexistent', task: { ttl: 60_000 } },
       ctx,
     );

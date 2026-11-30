@@ -256,7 +256,7 @@ describe('an end of a real process that is not an exit', () => {
   }, SLOW_CASE_TIMEOUT_MS);
 
   it('IntegrationSuite_ACommandThatDoesNotStart_IsIndeterminateAndBlocks', async () => {
-    const run = await isolatedSync(() => execCommandRunner('exarchos-no-such-command-for-this-test', [], { cwd: process.cwd() }));
+    const run = await isolatedSync(() => execCommandRunner('remit-no-such-command-for-this-test', [], { cwd: process.cwd() }));
 
     expect(run.spawnError).toBe('ENOENT');
     expect(await carrierOfRun(run)).toMatchObject({
@@ -288,7 +288,7 @@ describe('the input of the gate', () => {
   /** The action schema is strict, so a call of an earlier client that still passes the removed field is refused before the handler. */
   it('CheckIntegrationSuite_ATestScriptArgument_IsRefused', async () => {
     const result = await dispatch(
-      'exarchos_orchestrate',
+      'remit_orchestrate',
       { action: 'check_integration_suite', featureId: FEATURE, repoRoot: stateDir, testScript: 'test:ci' },
       withTrustedCaller({ stateDir, eventStore: store, enableTelemetry: false }),
     );

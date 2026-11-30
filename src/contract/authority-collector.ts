@@ -69,7 +69,7 @@ export function defaultSourcePaths(): AuthoritySourcePaths {
     packageLockFile: path.resolve(HERE, '../../package-lock.json'),
     compatibilityPolicyFile: path.resolve(HERE, '../runtime/lib/plugin-compat.ts'),
     packageJsonFile: path.resolve(HERE, '../../package.json'),
-    invariantCatalogFile: path.resolve(HERE, '../../.exarchos/invariants.md'),
+    invariantCatalogFile: path.resolve(HERE, '../../.remit/invariants.md'),
     lockFile: path.resolve(HERE, 'contract-authority.lock.json'),
   };
 }
@@ -91,7 +91,7 @@ function readText(file: string): string {
 
 /**
  * Returns the dependency spec of `@lvlup-sw/strategos-contracts`. The spec pins the contract, not
- * the Exarchos package version, so a release of this repo does not change the authority.
+ * the Remit package version, so a release of this repo does not change the authority.
  */
 function extractStrategosContractsSpec(packageJsonText: string): string {
   return extractDependencySpec(packageJsonText, STRATEGOS_PACKAGE);

@@ -7,7 +7,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -50,7 +50,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: \`Tas
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.exarchos.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
+The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.remit.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -84,7 +84,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 \`\`\`
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.remit/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: \`--feature-id\`, \`--repo-root\` and \`--intent '<json>'\`.
 
@@ -197,7 +197,7 @@ Dispatch all independent tasks in a **single message**, so the dispatches run in
 
 \`\`\`typescript
 Task({
-  subagent_type: "exarchos-implementer",
+  subagent_type: "remit-implementer",
   run_in_background: true,
   description: "Implement task-001: [title]",
   prompt: "Task context from the capsule: requirements, file paths, acceptance criteria, verification terms"
@@ -413,7 +413,7 @@ Dispatch a fresh fixer with the failure context and the original task context:
 
 \`\`\`typescript
 Task({
-  subagent_type: "exarchos-fixer",
+  subagent_type: "remit-fixer",
   run_in_background: true,
   description: "Fix failed task-001",
   prompt: "Your implementation failed. [failure context from the settlement finding and the test output]. Apply adversarial verification: do NOT trust your previous self-assessment, re-read actual test output, identify root cause not symptoms. [Original task context, with the capsule terms]."
@@ -488,7 +488,7 @@ Write the Design & Rationale section in \`docs/specs/YYYY-MM-DD-<feature>.md\`. 
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, \`.exarchos/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, \`.remit/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -521,7 +521,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -600,7 +600,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 \`\`\`
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -698,7 +698,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -741,7 +741,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: \`spa
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.exarchos.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
+The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.remit.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -775,7 +775,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 \`\`\`
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.remit/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: \`--feature-id\`, \`--repo-root\` and \`--intent '<json>'\`.
 
@@ -1173,7 +1173,7 @@ Write the Design & Rationale section in \`docs/specs/YYYY-MM-DD-<feature>.md\`. 
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, \`.exarchos/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, \`.remit/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -1206,7 +1206,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -1285,7 +1285,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 \`\`\`
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -1383,7 +1383,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -1426,7 +1426,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: \`tas
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.exarchos.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
+The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.remit.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -1460,7 +1460,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 \`\`\`
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.remit/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: \`--feature-id\`, \`--repo-root\` and \`--intent '<json>'\`.
 
@@ -1850,7 +1850,7 @@ Write the Design & Rationale section in \`docs/specs/YYYY-MM-DD-<feature>.md\`. 
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, \`.exarchos/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, \`.remit/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -1883,7 +1883,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -1962,7 +1962,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 \`\`\`
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -2060,7 +2060,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -2103,7 +2103,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: \`Tas
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.exarchos.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
+The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.remit.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -2137,7 +2137,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 \`\`\`
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.remit/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: \`--feature-id\`, \`--repo-root\` and \`--intent '<json>'\`.
 
@@ -2537,7 +2537,7 @@ Write the Design & Rationale section in \`docs/specs/YYYY-MM-DD-<feature>.md\`. 
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, \`.exarchos/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, \`.remit/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -2570,7 +2570,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -2649,7 +2649,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 \`\`\`
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -2747,7 +2747,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -2790,7 +2790,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: \`the
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.exarchos.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
+The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.remit.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -2824,7 +2824,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 \`\`\`
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.remit/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: \`--feature-id\`, \`--repo-root\` and \`--intent '<json>'\`.
 
@@ -3202,7 +3202,7 @@ Write the Design & Rationale section in \`docs/specs/YYYY-MM-DD-<feature>.md\`. 
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, \`.exarchos/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, \`.remit/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -3235,7 +3235,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -3314,7 +3314,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 \`\`\`
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -3412,7 +3412,7 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---
@@ -3455,7 +3455,7 @@ Each task goes to one subagent through the spawn primitive of the runtime: \`Tas
 
 ### Model selection: a reasoning TIER, never a version
 
-The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.exarchos.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
+The tier for a task is the capsule term \`settlementContract.taskVerification[taskId].riskTier\`. Prepare froze it from the plan. Resolve the model tier from it through \`agents.tier-models\` (defaults \`low → haiku\`, \`medium → sonnet\`, \`high → opus\`). An operator can override the map in \`.remit.yml\`. If no term exists for a task (for example, a fixer dispatch outside a batch), omit \`model\`, so the dispatch takes the session default.
 
 Three rules make the whole policy:
 
@@ -3489,7 +3489,7 @@ Review the exact check commands and options with the operator. If you have no ap
 remit prepare --input prepare-request.json --json
 \`\`\`
 
-For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.exarchos/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
+For task knowledge, name invariants by catalog id and local decisions by id in the approved plan. For example, \`adrRefs: ["ADR-4"]\` binds \`.remit/knowledge/ADR-4.md\`. Each decision must be a UTF-8 file of at most 4,096 bytes. The task packet includes the decision text and the rationale for the requirements that the task implements.
 
 An explicit flag wins over the same key of the file. For a short request, flags alone are correct: \`--feature-id\`, \`--repo-root\` and \`--intent '<json>'\`.
 
@@ -3887,7 +3887,7 @@ Write the Design & Rationale section in \`docs/specs/YYYY-MM-DD-<feature>.md\`. 
 
 ## Constraint anchoring
 
-Before asking questions, check the registered invariants catalog. In this repository, \`.exarchos/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
+Before asking questions, check the registered invariants catalog. In this repository, \`.remit/invariants.md\` holds the CLI design constraints \`INV-5a\` and \`INV-5c\`. Surface the applicable constraints using \`references/constraint-anchoring.md\`. Read registered catalog files from the checkout.
 
 ## Understand the problem
 
@@ -3920,7 +3920,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -3999,7 +3999,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 \`\`\`
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -4097,7 +4097,7 @@ description: "Post-merge harness cleanup. Verifies that the PRs merged with the 
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -4152,7 +4152,7 @@ Collect the head branch names of the merged PRs (\`mergedBranches\`). **Safety c
 
 ### 3. Post-merge regression check (advisory)
 
-Run the test command of the project once on \`main\` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not an Remit record.
+Run the test command of the project once on \`main\` after the merge, with the project tools. A failure is a finding to report to the user. It does not block the cleanup, and it is not a Remit record.
 
 ### 4. Remove the worktrees
 
@@ -4215,7 +4215,7 @@ description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - triage
@@ -4292,7 +4292,7 @@ Use \`references/investigation-checklist.md\`.
 
 ## Step 3: Root cause and fix design (thorough track only)
 
-Before you select a fix approach, surface a **Constraints** section anchored to the invariants that apply to the fix. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.exarchos/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section. The hotfix track skips this step.
+Before you select a fix approach, surface a **Constraints** section anchored to the invariants that apply to the fix. The selection rules are in \`@skills/ideate/references/constraint-anchoring.md\`. Load \`.remit/invariants.md\` (the \`cost-of-load: always-load\` entries). When no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section. The hotfix track skips this step.
 
 1. Write the RCA document with \`references/rca-template.md\`. Save it to \`docs/rca/YYYY-MM-DD-<issue-slug>.md\`.
 2. Write a short fix design (two or three paragraphs, not a full design document). Save it beside the RCA, for example \`docs/rca/YYYY-MM-DD-<issue-slug>-fix.md\`.
@@ -4440,7 +4440,7 @@ description: "Research and discovery workflow for document deliverables: competi
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: gathering
 ---
@@ -4556,7 +4556,7 @@ description: "Review failed Remit CLI calls from the current session, diagnose r
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
 ---
 
@@ -4668,8 +4668,8 @@ For the **Code Bug** and **Documentation Issue** findings, offer to file issues.
 \`\`\`json
 {
   "session_summary": {
-    "total_exarchos_calls": 0,
-    "failed_exarchos_calls": 0,
+    "total_remit_calls": 0,
+    "failed_remit_calls": 0,
     "failure_rate": "0%",
     "trace": {
       "workflows_inspected": 0,
@@ -4723,7 +4723,7 @@ description: "Git worktree management for parallel agent team development. Trigg
 metadata:
   author: remit
   version: 1.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
   phase-affinity: delegate
 ---
@@ -4792,7 +4792,7 @@ Run the baseline tests with the project test command in the worktree, to confirm
 cd .worktrees/task-name && <project test command>
 \`\`\`
 
-Take the test command from \`.exarchos.yml\` (\`test\`), or from the task runner of the project (\`npm run test:run\`, \`cargo test\`, \`go test ./...\`, \`pytest\`, \`dotnet test\`).
+Take the test command from \`.remit.yml\` (\`test\`), or from the task runner of the project (\`npm run test:run\`, \`cargo test\`, \`go test ./...\`, \`pytest\`, \`dotnet test\`).
 
 **On a pass:** the worktree is ready for implementation.
 **On a failure, or no test command:** investigate before you continue.
@@ -4909,11 +4909,11 @@ For worktree cleanup:
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/invariants/SKILL.md > rendered/skills/standard/invariants/SKILL.md 1`] = `
 "---
 name: invariants
-description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.exarchos/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
+description: "Guided authoring of an architectural invariant catalog entry through a 6-step interview (elicit, locate, weight, enforce, number, commit). The agent edits the catalog file (.remit/invariants.md or a registered user catalog) directly, then runs remit doctor, whose invariants-catalog check validates the catalog. Correcting an existing entry is an edit of that entry by its id, never a second entry. Defaults to mode: audit; mode: check is an advanced opt-in. Triggers: 'add an invariant', 'author an invariant', 'enforce an architectural rule', 'fix/correct/amend an invariant', or invariants. Do NOT use for: editing workflow state or running a review."
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: authoring
 ---
 
@@ -4999,11 +4999,11 @@ This step is a **gate, not a formality**. Always:
 1. Draft the full entry, with its id, and show it to the author as the YAML that you will add, with the catalog path.
 2. Ask explicitly: "Add this entry to \`<catalog>\`?" Do not write before the author confirms.
 3. After the confirmation, append the entry to the \`invariants:\` list of the front matter. Keep the indentation and the field order of the existing entries.
-4. If the catalog is new, create it from the starter below, and register it in \`.exarchos.yml\` under \`invariants.catalogs\`.
+4. If the catalog is new, create it from the starter below, and register it in \`.remit.yml\` under \`invariants.catalogs\`.
 5. Run \`remit doctor\`. If \`invariants-catalog\` is a Warning, fix the cause that it names and run doctor again.
-6. Commit the catalog (and \`.exarchos.yml\`) with git.
+6. Commit the catalog (and \`.remit.yml\`) with git.
 
-**Starter for a new user catalog** (for example \`.exarchos/invariants.md\`):
+**Starter for a new user catalog** (for example \`.remit/invariants.md\`):
 
 \`\`\`markdown
 ---
@@ -5020,7 +5020,7 @@ invariants: []
 \`\`\`yaml
 invariants:
   catalogs:
-    - { path: .exarchos/invariants.md, tier: user }
+    - { path: .remit/invariants.md, tier: user }
 \`\`\`
 
 Never overwrite an existing catalog with the starter.
@@ -5060,7 +5060,7 @@ For one \`U-*\` entry authored through all 6 steps, see \`@references/worked-exa
 exports[`task 025 — per-runtime snapshot baselines > render dir: standard > Snapshots_AllSkillsAllRuntimes_MatchBaseline: rendered/skills/standard/onboard/SKILL.md > rendered/skills/standard/onboard/SKILL.md 1`] = `
 "---
 name: onboard
-description: "Onboard an existing Git repository to Remit. Preview onboarding, review .exarchos.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Remit in an existing repo or asks whether a checkout is ready for its first workflow."
+description: "Onboard an existing Git repository to Remit. Preview onboarding, review .remit.yml and the verification profile, run doctor, and guide the first prepare and settle workflow. Use when a team wants to adopt Remit in an existing repo or asks whether a checkout is ready for its first workflow."
 metadata:
   author: remit
   version: 1.0.0
@@ -5079,11 +5079,11 @@ Run the preview first:
 remit onboard --dry-run --json
 \`\`\`
 
-Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses \`.exarchos.yaml\` and the preview proposes a new \`.exarchos.yml\`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run \`remit onboard --json\`. Use \`--no-hooks\` if the user wants to skip the SessionStart binding. Keep the existing config and leave \`--force\` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
+Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses \`.remit.yaml\` and the preview proposes a new \`.remit.yml\`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run \`remit onboard --json\`. Use \`--no-hooks\` if the user wants to skip the SessionStart binding. Keep the existing config and leave \`--force\` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
 
 ## Review the verification setup
 
-Read \`.exarchos.yml\` or \`.exarchos.yaml\` at the repository root. Onboarding can seed \`.exarchos.yml\` with detected \`test\`, \`typecheck\`, \`install\`, and \`lint\` commands. Detection can also supply defaults when the file is absent. Compare the detected or configured commands with the repository's CI and task runner. Review these terms with the user:
+Read \`.remit.yml\` or \`.remit.yaml\` at the repository root. Onboarding can seed \`.remit.yml\` with detected \`test\`, \`typecheck\`, \`install\`, and \`lint\` commands. Detection can also supply defaults when the file is absent. Compare the detected or configured commands with the repository's CI and task runner. Review these terms with the user:
 
 - \`verification.staticAnalysis\` names the checks that provide task-level evidence. Keep the static-analysis gate blocking.
 - \`verification.integration\` selects the command and report format for the integration suite. Confirm which tests it runs and that the execution host has the required tools.
@@ -5118,7 +5118,7 @@ description: "Lightweight workflow for straightforward changes: a short typed pl
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: plan
 ---
@@ -5175,7 +5175,7 @@ Prepare refuses \`on-request\`, because no settlement can record a later request
 Write a short design record at \`docs/specs/YYYY-MM-DD-<feature>.md\`, in the format of \`@skills/plan/references/spec-template.md\`, at \`thin\` depth:
 
 - One \`DR-N\` requirement with its acceptance criteria.
-- One task in the \`exarchos-plan-v1\` block, in the format of \`@skills/plan/references/task-template.md\`. Give it the files to change, the test files, the risk tier and the acceptance criteria.
+- One task in the \`remit-plan-v1\` block, in the format of \`@skills/plan/references/task-template.md\`. Give it the files to change, the test files, the risk tier and the acceptance criteria.
 - The workflow block with the synthesis policy:
 
 \`\`\`json
@@ -5348,7 +5348,7 @@ description: "Read workflow state after a context break and restore the working 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
   phase-affinity:
     - plan
@@ -5465,7 +5465,7 @@ description: "Single adversarial review pass over the integrated diff at the tip
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: review
 ---
@@ -5640,7 +5640,7 @@ description: "Shepherd PRs through CI and reviews to merge readiness, after the 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -5652,7 +5652,7 @@ metadata:
 Remit reads no PR, CI or review state, and it does no VCS write.
 Read PR, CI and review state with your own tools: \`gh\` or the GitHub MCP server for GitHub, \`glab\` for GitLab, \`az repos\` for Azure DevOps.
 The coordinator posts each comment, enables auto-merge and merges each PR through its harness, outside governance.
-If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to an Remit action.
+If your tools cannot do a read or the harness cannot do a write, stop and report. Do not fall back to a Remit action.
 
 > A PR merge in this skill is a remote operation that the coordinator runs through its harness. It is distinct from the integration merge. During delegation the coordinator lands each accepted head on the integration branch through its harness (\`@skills/delegate/SKILL.md\`). Settle observes each landing by ancestry. This skill lands no integration commit.
 
@@ -5733,7 +5733,7 @@ Then decide the next step:
 
 ### Step 2 — Fix
 
-**Anchor every change to the invariant catalog (evaluation-time Constraints).** Before composing any code fix, load \`.exarchos/invariants.md\` (entries marked \`cost-of-load: always-load\`) and surface a **Constraints** section naming the invariants the fix must preserve, then probe each proposed change against them. This is the shepherd evaluation-time equivalent of \`ideate\`'s Phase 0 and uses the **same single shared source of truth** for the selection rules and catalog-registration gating: \`@skills/ideate/references/constraint-anchoring.md\`. **Catalog-registration gated:** when no catalog is registered under \`.exarchos.yml: invariants.catalogs\`, surface no Constraints section and fix directly. This makes "when evaluating changes, apply \`.exarchos/invariants.md\`" the default — there is no need to request it per invocation.
+**Anchor every change to the invariant catalog (evaluation-time Constraints).** Before composing any code fix, load \`.remit/invariants.md\` (entries marked \`cost-of-load: always-load\`) and surface a **Constraints** section naming the invariants the fix must preserve, then probe each proposed change against them. This is the shepherd evaluation-time equivalent of \`ideate\`'s Phase 0 and uses the **same single shared source of truth** for the selection rules and catalog-registration gating: \`@skills/ideate/references/constraint-anchoring.md\`. **Catalog-registration gated:** when no catalog is registered under \`.remit.yml: invariants.catalogs\`, surface no Constraints section and fix directly. This makes "when evaluating changes, apply \`.remit/invariants.md\`" the default — there is no need to request it per invocation.
 
 Before you iterate over the action items, group them by file, and choose one strategy for each group:
 
@@ -5776,7 +5776,7 @@ When the reads of Step 1 show every check green and every comment addressed:
 
 > **Guard:** Confirm there are no remaining \`comment-reply\` action items before requesting approval. Per the [Default Objective](#default-objective), every inline comment — including minor/nit-level — must be addressed first. If any remain, return to Step 2 instead of requesting approval.
 
-> **Invariant read (when a catalog is registered, before merge):** when \`.exarchos.yml\` registers an invariant catalog under \`invariants.catalogs\`, read the PR diff against the invariants of \`.exarchos/invariants.md\` before you request approval. A fix after the boundary is outside the settled workflow, so no settle judged it. This read is not a gate, and it does not block the merge.
+> **Invariant read (when a catalog is registered, before merge):** when \`.remit.yml\` registers an invariant catalog under \`invariants.catalogs\`, read the PR diff against the invariants of \`.remit/invariants.md\` before you request approval. A fix after the boundary is outside the settled workflow, so no settle judged it. This read is not a gate, and it does not block the merge.
 
 1. Request review with your own tools: \`gh pr edit <number> --add-reviewer <approver>\`
 
@@ -5813,7 +5813,7 @@ When the iteration limit is reached or CI fails again and again, read \`referenc
 | Force-merge with failing CI | Fix the failures first |
 | Ignore inline comments | Address every thread with a reply |
 | Skip minor/nit comments because CI is green and a review approved | Address every \`comment-reply\` item first (see Default Objective) |
-| Compose fixes without checking invariants | Anchor each change to \`.exarchos/invariants.md\` (Step 2) |
+| Compose fixes without checking invariants | Anchor each change to \`.remit/invariants.md\` (Step 2) |
 | Merge without a diff-vs-invariants read when a catalog is registered | Read the PR diff against the invariants before approval (Step 4) |
 | Loop indefinitely | Respect iteration limits, escalate |
 | Call Remit to record a fix or an iteration | Record nothing in Remit. The PR history is the record |
@@ -5833,7 +5833,7 @@ description: "Create pull requests from a completed workflow with harness tools,
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---
@@ -5878,7 +5878,7 @@ Check that the branch to submit holds the boundary tip: \`git merge-base --is-an
 
 ### Step 2: Write the PR descriptions
 
-For each PR, write a structured description that follows \`references/pr-descriptions.md\`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with \`.exarchos/pr-template.md\`.
+For each PR, write a structured description that follows \`references/pr-descriptions.md\`. Required sections: **Summary**, **Changes**, **Test Plan**, and a footer. A project can override the sections with \`.remit/pr-template.md\`.
 
 **Title format:** \`<type>: <what>\` (max 72 chars)
 
@@ -5971,7 +5971,7 @@ Tests: X pass | Build: 0 errors
 | Push new work after the boundary tip as if it were judged | Test and review it yourself, or start a new workflow |
 | Force push stack branches with a bare lease | Use the explicit-SHA lease |
 | Delete worktrees before merge | Wait for merge confirmation, then run the cleanup skill |
-| Fall back to an Remit call for a PR write | Use your own tools, or stop and report |
+| Fall back to a Remit call for a PR write | Use your own tools, or stop and report |
 
 ## Handling Failures
 

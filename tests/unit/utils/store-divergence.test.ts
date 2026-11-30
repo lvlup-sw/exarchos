@@ -20,8 +20,8 @@ import {
 } from '../../../src/utils/paths.js';
 
 const HOME = '/home/u';
-const CLI_STORE = '/home/u/.remit/state/exarchos.db';
-const PLUGIN_STORE = '/home/u/.claude/workflow-state/exarchos.db';
+const CLI_STORE = '/home/u/.remit/state/remit.db';
+const PLUGIN_STORE = '/home/u/.claude/workflow-state/remit.db';
 
 /** Existence oracle over an explicit set of paths, with no filesystem access. */
 function existing(...paths: readonly string[]): (p: string) => boolean {

@@ -4,7 +4,7 @@
  * `StdioClientTransport`. Its one tool, `echo`, returns `echo:<message>` in a text content
  * block.
  *
- * The fixture isolates `spawnMcpClient` from the real `exarchos` binary. A caller passes
+ * The fixture isolates `spawnMcpClient` from the real `remit` binary. A caller passes
  * `{ command: 'node', args: [<path of this script>] }`.
  *
  * The server comes from the v2 SDK, the same generation as the client in `../mcp-client.ts`.

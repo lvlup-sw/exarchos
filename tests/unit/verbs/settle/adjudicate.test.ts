@@ -3,16 +3,16 @@
 // The cases start from the capsule contract's own fixture, so a schema change reaches them.
 // The published contract accepts each capsule here. A case that also fails the schema tests the schema, not the adjudicator.
 //
-// @oracle-sources: ../../../../src/contract/capsule/exarchos-capsule-fixtures.ts, the capsule contract's own corpus which is authored for the schema round trip and not for this module, so a case here cannot be tuned to the assertion it feeds
+// @oracle-sources: ../../../../src/contract/capsule/remit-capsule-fixtures.ts, the capsule contract's own corpus which is authored for the schema round trip and not for this module, so a case here cannot be tuned to the assertion it feeds
 
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
 
 import {
-  ExarchosCapsuleV1Schema,
-  type ExarchosCapsuleV1,
-} from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule, scopedValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+  RemitCapsuleV1Schema,
+  type RemitCapsuleV1,
+} from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule, scopedValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import {
   INCOMPLETE_CLAIM_STATUSES,
   SETTLEMENT_FINDING_CLASSES,
@@ -62,7 +62,7 @@ const RESOLVING: AdjudicationContext = { evidenceResolves: () => true };
  * The capsule with an id on two of its delegated decisions. The two ids are the ones that prepare compiles.
  * The third decision keeps the text of the fixture and has no id, as the kernel schema allows.
  */
-function delegating(capsule: ExarchosCapsuleV1 = baseValidCapsule()): ExarchosCapsuleV1 {
+function delegating(capsule: RemitCapsuleV1 = baseValidCapsule()): RemitCapsuleV1 {
   return {
     ...capsule,
     authority: {
@@ -136,7 +136,7 @@ interface AdjudicationCase {
   /** The class that the kind must have. The batch of the case gives findings of this class only. */
   readonly findingClass: SettlementFindingClass;
   readonly at: string;
-  readonly capsule: ExarchosCapsuleV1;
+  readonly capsule: RemitCapsuleV1;
   readonly claims: readonly SettlementClaim[];
   readonly deviations?: readonly ProposedDeviation[];
   readonly context?: AdjudicationContext;
@@ -146,7 +146,7 @@ interface AdjudicationCase {
 const OBSERVED_TIP = 'a'.repeat(40);
 
 /** The base capsule with a task-batch stage and a critic stage `review`, as compiler 9 lists them. */
-function withCriticStage(capsule: ExarchosCapsuleV1): ExarchosCapsuleV1 {
+function withCriticStage(capsule: RemitCapsuleV1): RemitCapsuleV1 {
   return {
     ...capsule,
     graph: {
@@ -181,7 +181,7 @@ function bend(
   findingClass: SettlementFindingClass,
   at: string,
   claims: readonly SettlementClaim[],
-  mutate: (base: ExarchosCapsuleV1) => ExarchosCapsuleV1 = (b) => b,
+  mutate: (base: RemitCapsuleV1) => RemitCapsuleV1 = (b) => b,
   deviations?: readonly ProposedDeviation[],
   context?: AdjudicationContext,
 ): AdjudicationCase {
@@ -189,7 +189,7 @@ function bend(
 }
 
 /** A capsule with a document stage `notes` after its task batch, which sets `validation.docsUpdated`. */
-function withDocumentStage(capsule: ExarchosCapsuleV1): ExarchosCapsuleV1 {
+function withDocumentStage(capsule: RemitCapsuleV1): RemitCapsuleV1 {
   return { ...capsule, graph: { ...capsule.graph, stages: [
     { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
     { kind: 'document', stageId: 'notes', stepId: 'notes', fact: 'validation.docsUpdated' },
@@ -426,7 +426,7 @@ describe('settlement adjudication', () => {
 
   /** The published contract accepts each case, so each refusal comes from the adjudicator, not from the schema. */
   it.each(CASES)('Adjudicate_IsStructurallyValid_$name', ({ capsule }) => {
-    const parsed = ExarchosCapsuleV1Schema.safeParse(capsule);
+    const parsed = RemitCapsuleV1Schema.safeParse(capsule);
     expect(parsed.success, JSON.stringify(parsed.error?.issues ?? [])).toBe(true);
   });
 
@@ -680,7 +680,7 @@ describe('settlement adjudication', () => {
    */
   it('Adjudicate_AClaimForATaskALaterRevisionNamed_IsRefusedWholeAndTheBatchNeedsARecompile', () => {
     const base = baseValidCapsule();
-    const capsule: ExarchosCapsuleV1 = {
+    const capsule: RemitCapsuleV1 = {
       ...base,
       contracts: {
         ...base.contracts,
@@ -778,7 +778,7 @@ describe('settlement adjudication', () => {
 });
 
 /** The base capsule with a result shape for `task-compile` too, so one batch can carry two clean claims. */
-function capsuleWithTwoShapes(): ExarchosCapsuleV1 {
+function capsuleWithTwoShapes(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -793,7 +793,7 @@ function capsuleWithTwoShapes(): ExarchosCapsuleV1 {
 }
 
 /** The capsule with two shapes, with both of its tasks required. */
-function requiringBothTasks(): ExarchosCapsuleV1 {
+function requiringBothTasks(): RemitCapsuleV1 {
   const capsule = capsuleWithTwoShapes();
   return {
     ...capsule,
@@ -1769,9 +1769,9 @@ describe('the findings that stop verification', () => {
 });
 
 /** The base capsule with the given list of material kinds on an envelope that admits two kinds. */
-function withMaterialKinds(materialDeviationKinds: readonly string[]): ExarchosCapsuleV1 {
+function withMaterialKinds(materialDeviationKinds: readonly string[]): RemitCapsuleV1 {
   const base = baseValidCapsule();
-  return ExarchosCapsuleV1Schema.parse({
+  return RemitCapsuleV1Schema.parse({
     ...base,
     contracts: {
       ...base.contracts,
@@ -1848,7 +1848,7 @@ interface GeneratedTask {
 }
 
 /** The base capsule with the given tasks, each required, each with the result shape of `task-verify`. */
-function capsuleRequiring(taskIds: readonly string[]): ExarchosCapsuleV1 {
+function capsuleRequiring(taskIds: readonly string[]): RemitCapsuleV1 {
   const base = baseValidCapsule();
   const shape = base.contracts.taskResults['task-verify'] ?? [];
   return {
@@ -1870,7 +1870,7 @@ function capsuleRequiring(taskIds: readonly string[]): ExarchosCapsuleV1 {
  * accepted task passes or halts on its gate.
  */
 function twoPassVerdict(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   claims: readonly SettlementClaim[],
   tasks: ReadonlyMap<string, GeneratedTask>,
 ): SettlementVerdict {

@@ -4,7 +4,7 @@
  */
 
 import type { Manifest } from '../manifest/types.js';
-import type { ExarchosConfig, WizardSelections } from '../operations/config.js';
+import type { RemitConfig, WizardSelections } from '../operations/config.js';
 import type { PromptAdapter, MultiselectOption } from './prompts.js';
 import { getDefaultSelections, getRequiredComponents } from '../manifest/loader.js';
 import { readConfig } from '../operations/config.js';
@@ -27,7 +27,7 @@ export interface WizardResult {
 export async function runWizard(
   manifest: Manifest,
   prompts: PromptAdapter,
-  existingConfig?: ExarchosConfig,
+  existingConfig?: RemitConfig,
 ): Promise<WizardResult> {
   const required = getRequiredComponents(manifest);
   const defaults = existingConfig
@@ -35,7 +35,7 @@ export async function runWizard(
     : getDefaultSelections(manifest);
 
   console.log('');
-  console.log(formatHeader('Exarchos', manifest.version));
+  console.log(formatHeader('Remit', manifest.version));
   if (existingConfig) {
     console.log(`  Updating existing installation (${existingConfig.mode} mode)`);
   }
@@ -43,7 +43,7 @@ export async function runWizard(
 
   const mode = await prompts.select<'standard' | 'dev'>('Installation mode:', [
     { label: 'Standard', value: 'standard', description: 'Copy files to ~/.claude/ — recommended for most users' },
-    { label: 'Dev', value: 'dev', description: 'Symlink to repo for live editing — for Exarchos contributors' },
+    { label: 'Dev', value: 'dev', description: 'Symlink to repo for live editing — for Remit contributors' },
   ]);
 
   const requiredServerNames = manifest.components.mcpServers
@@ -132,7 +132,7 @@ interface NonInteractiveOptions {
   /** Path to a config file to read selections from. */
   readonly configPath?: string;
   /** Existing config to use as defaults when useDefaults is true. */
-  readonly existingConfig?: ExarchosConfig;
+  readonly existingConfig?: RemitConfig;
 }
 
 /**

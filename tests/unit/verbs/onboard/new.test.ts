@@ -78,7 +78,7 @@ function makeDeps(repoRoot: string, overrides?: Partial<OnboardDeps>): OnboardDe
     writerDeps: writerDepsFor(repoRoot),
     writers: [],
     runDoctorChecks: async () => [GREEN],
-    seed: () => ({ wrote: true, path: path.join(repoRoot, '.exarchos.yml') }),
+    seed: () => ({ wrote: true, path: path.join(repoRoot, '.remit.yml') }),
     installStep: vi.fn().mockResolvedValue(undefined),
     installHook: vi.fn().mockResolvedValue(undefined),
     detectOptions: { detectRuntimes: async () => [], vcs: 'git' },
@@ -120,10 +120,10 @@ async function repoSnapshot(repoRoot: string): Promise<{ entries: string[]; giti
 
 describe('scaffoldNewRepo (DR-3 — greenfield scaffold helper)', () => {
   /**
-   * For an empty directory, the config resolver finds nothing, and the `.exarchos.yml` seed can skip the write.
+   * For an empty directory, the config resolver finds nothing, and the `.remit.yml` seed can skip the write.
    * Thus the test checks only the directory and the `.gitignore`.
    */
-  it('seeds a fresh dir with .exarchos.yml + .gitignore', async () => {
+  it('seeds a fresh dir with .remit.yml + .gitignore', async () => {
     const fx = await createFixture('scaffold-seed-');
     try {
       const result = scaffoldNewRepo('foo', fx.parentDir);
@@ -163,7 +163,7 @@ describe('scaffoldNewRepo (DR-3 — greenfield scaffold helper)', () => {
       const after = (await readdir(target)).sort();
       expect(after).toEqual(before);
       expect(after).not.toContain('.gitignore');
-      expect(after).not.toContain('.exarchos.yml');
+      expect(after).not.toContain('.remit.yml');
     } finally {
       await cleanup(fx);
     }
@@ -316,7 +316,7 @@ describe('handleOnboard --new (DR-3 — greenfield single pipeline)', () => {
 
       const deps = makeDeps(fx.parentDir, {
         scaffold: (name) => scaffoldNewRepo(name, fx.parentDir),
-        seed: vi.fn(() => ({ wrote: true, path: path.join(target, '.exarchos.yml') })),
+        seed: vi.fn(() => ({ wrote: true, path: path.join(target, '.remit.yml') })),
       });
       const result = await handleOnboard(
         { surface: 'cli', new: 'taken' },

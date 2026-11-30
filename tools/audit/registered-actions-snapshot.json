@@ -9,14 +9,14 @@
   },
   "tools": [
     {
-      "name": "exarchos_event",
+      "name": "remit_event",
       "hidden": false,
       "actions": [
         "describe"
       ]
     },
     {
-      "name": "exarchos_orchestrate",
+      "name": "remit_orchestrate",
       "hidden": false,
       "actions": [
         "describe",
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "name": "exarchos_view",
+      "name": "remit_view",
       "hidden": false,
       "actions": [
         "describe",
@@ -37,7 +37,7 @@
       ]
     },
     {
-      "name": "exarchos_workflow",
+      "name": "remit_workflow",
       "hidden": false,
       "actions": [
         "describe",
@@ -1119,7 +1119,7 @@
       {
         "date": "2026-10-25",
         "source": "The design of record docs/specs/2026-10-23-capsule-pins-the-scope.md (#1929 slice 3), under the rule of 2026-10-15",
-        "decision": "One-way and additive. SCHEMA_VERSION stays 6, and no migration runs. The finding enum of the settlement bundle gains `worktree-out-of-scope`, and its verification trace gains an optional `treeCommit`. The prepared bundle embeds a capsule with an optional `scope` and an optional `baseCommit`, and this entry is its first digest. An earlier build cannot read a bundle with the new finding kind or a capsule of compiler `exarchos-prepare-4`, so the rule is one build for each store (decision of 2026-10-18).",
+        "decision": "One-way and additive. SCHEMA_VERSION stays 6, and no migration runs. The finding enum of the settlement bundle gains `worktree-out-of-scope`, and its verification trace gains an optional `treeCommit`. The prepared bundle embeds a capsule with an optional `scope` and an optional `baseCommit`, and this entry is its first digest. An earlier build cannot read a bundle with the new finding kind or a capsule of compiler `remit-prepare-4`, so the rule is one build for each store (decision of 2026-10-18).",
         "schemaVersion": 6,
         "shapes": {
           "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
@@ -1131,7 +1131,7 @@
       {
         "date": "2026-10-29",
         "source": "The design of record docs/specs/2026-10-28-no-per-language-code.md (#1929 slice 4), under the rule of 2026-10-15",
-        "decision": "One-way and additive. SCHEMA_VERSION stays 6, and no migration runs. The prepared bundle embeds a capsule whose settlement contract has an optional `verificationProfile`: the commands, the globs and the file forms that prepare resolves at the checkout. The settlement bundle, the execution-settled data and the claim trace do not change. An earlier build cannot read a capsule of compiler `exarchos-prepare-5`, so the rule stays one build for each store (decision of 2026-10-18).",
+        "decision": "One-way and additive. SCHEMA_VERSION stays 6, and no migration runs. The prepared bundle embeds a capsule whose settlement contract has an optional `verificationProfile`: the commands, the globs and the file forms that prepare resolves at the checkout. The settlement bundle, the execution-settled data and the claim trace do not change. An earlier build cannot read a capsule of compiler `remit-prepare-5`, so the rule stays one build for each store (decision of 2026-10-18).",
         "schemaVersion": 6,
         "shapes": {
           "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
@@ -1143,7 +1143,7 @@
       {
         "date": "2026-11-13",
         "source": "S6 revision 4 accepted amendment A1, canonical spec SHA256 73aa11a32cae2853a6c58f9e27d7ac6e68562767762bce7c3c10408dd8ff9267",
-        "decision": "A1 one-way store upgrade: one build per store, no mixed-build writes and no downgrade. SCHEMA_VERSION stays 6. Exact workflow.started 1.1 requires initialPhase. Legacy starts retain their prior fallbacks and ignore historical extras. Stored workflow names decode cold. Prepared bundles gain optional designRecord, capsules gain optional ordered skipPhases, prepared rows gain optional bootstrapRequestDigest and planRecordDigest, and receipts gain prepared-authority-mismatch. Compiler remains exarchos-prepare-6 until later activation. No migration upcasts starts. ClaimTraceSchema, ExecutionSettledData and SettlementBundleV1Schema remain unchanged.",
+        "decision": "A1 one-way store upgrade: one build per store, no mixed-build writes and no downgrade. SCHEMA_VERSION stays 6. Exact workflow.started 1.1 requires initialPhase. Legacy starts retain their prior fallbacks and ignore historical extras. Stored workflow names decode cold. Prepared bundles gain optional designRecord, capsules gain optional ordered skipPhases, prepared rows gain optional bootstrapRequestDigest and planRecordDigest, and receipts gain prepared-authority-mismatch. Compiler remains remit-prepare-6 until later activation. No migration upcasts starts. ClaimTraceSchema, ExecutionSettledData and SettlementBundleV1Schema remain unchanged.",
         "schemaVersion": 6,
         "shapes": {
           "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
@@ -1157,14 +1157,14 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:c3d5fb1c362316060e8f17c8c28c77fedfc5a81b2ebb56177949e14c20f67de5",
-          "ExarchosCapsuleV1Schema": "sha256:72381c09521c02845b431f14a62d3540f632bee7f7bd9329d64dbf8b8a1ce044",
+          "RemitCapsuleV1Schema": "sha256:72381c09521c02845b431f14a62d3540f632bee7f7bd9329d64dbf8b8a1ce044",
           "SettlementReceiptData": "sha256:f554a6008101142bfe696d980fe7a9b6b5742b049060a70aaedd5d15272d9456"
         }
       },
       {
         "date": "2026-11-14",
         "source": "S7 revision 5 accepted A1, canonical spec SHA256 829432fc69a6005c634bdf25cb1c170397380c11f44240be686285379b3991d9",
-        "decision": "One-way additive store upgrade. One build per store, no mixed-build writes and no downgrade. SQLite SCHEMA_VERSION stays 6, capsuleSchemaVersion stays 1, event epochs and bundle discriminants stay unchanged. Optional task stage/context, dependent joins, authored knowledge, immutable verification mode and coordinate-bearing settlement verification preserve compiler 5/6/7 absence. Compiler 8 requires complete typed custody and remains disabled until activation. Context UTF-8 bounds are title 256, instructions 8192, acceptance 16 by 2048, path/reference lists 64 by 512, and context plus result contract 24000 serialized bytes. Execute runs gain optional normalized input. Task-completion input requires its coordinate and exact stream/task binding. Input is a finite dense JSON tree, at most 131072 UTF-8 JSON bytes and depth 32. The closed pre-leaf binding uses reserved namespace exarchos.segment-input.v1 and bindingVersion 1, with operationId, streamId, distinct callerDigest/inputDigest, and content-addressed inputRef. Binding limit is 4096 UTF-8 JSON bytes. It uses the existing idempotency_claims table without events, sequence allocation or completion standing. Runtime byte, source-equivalence and graph checks supplement the structural JSON Schema. Historical operation claims and legacy input identities are unchanged.",
+        "decision": "One-way additive store upgrade. One build per store, no mixed-build writes and no downgrade. SQLite SCHEMA_VERSION stays 6, capsuleSchemaVersion stays 1, event epochs and bundle discriminants stay unchanged. Optional task stage/context, dependent joins, authored knowledge, immutable verification mode and coordinate-bearing settlement verification preserve compiler 5/6/7 absence. Compiler 8 requires complete typed custody and remains disabled until activation. Context UTF-8 bounds are title 256, instructions 8192, acceptance 16 by 2048, path/reference lists 64 by 512, and context plus result contract 24000 serialized bytes. Execute runs gain optional normalized input. Task-completion input requires its coordinate and exact stream/task binding. Input is a finite dense JSON tree, at most 131072 UTF-8 JSON bytes and depth 32. The closed pre-leaf binding uses reserved namespace remit.segment-input.v1 and bindingVersion 1, with operationId, streamId, distinct callerDigest/inputDigest, and content-addressed inputRef. Binding limit is 4096 UTF-8 JSON bytes. It uses the existing idempotency_claims table without events, sequence allocation or completion standing. Runtime byte, source-equivalence and graph checks supplement the structural JSON Schema. Historical operation claims and legacy input identities are unchanged.",
         "schemaVersion": 6,
         "shapes": {
           "WorkflowStartedData": "sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c",
@@ -1178,7 +1178,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:735ff503dd7fd79698815a01ad1e788b79898c310fce0d4db52eeef72ebbece1",
-          "ExarchosCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
+          "RemitCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
           "TaskVerificationCoordinateSchema": "sha256:85679d7cf481553d05816f6177c9715ecbf033d2a47bb62df163ab87ca416a21",
           "CapsuleTaskContextSchema": "sha256:a8d95bb4eda13b08d430540f8757ddf5df30179b62e4033c519700f30c434fe2",
           "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
@@ -1206,7 +1206,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:735ff503dd7fd79698815a01ad1e788b79898c310fce0d4db52eeef72ebbece1",
-          "ExarchosCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
+          "RemitCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
           "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
           "CapsuleTaskContextSchema": "sha256:a8d95bb4eda13b08d430540f8757ddf5df30179b62e4033c519700f30c434fe2",
           "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
@@ -1220,7 +1220,7 @@
       {
         "date": "2026-11-20",
         "source": "#1928 corrective revision 18 (T-11), canonical spec SHA256 0745ea007c909168f8fe55be9f1e5aef22fe1a78da75ead1faa406f82c260632",
-        "decision": "One-way additive store upgrade for the selectable compiler exarchos-prepare-8-vcs. SQLite SCHEMA_VERSION stays 6, capsuleSchemaVersion stays 1, and event kinds, the claim trace and bundle discriminants stay unchanged. The capsule settlement contract gains an optional integration term with the full refs/heads/ integration ref. Only compiler 8-vcs pins it, and every other compiler keeps its absence. The settlement bundle gains an optional integration record: the full ref, the captured tip, the final observation time and, only for a submitted resolved suite, the settle-integration attempt binding and the suite evidence digest. The prepared bundle carries the changed capsule shape. The new IntegrationAttemptBindingV1Schema is the payload of a zero-row segment input binding under a settle-integration: operation ID. It names the bundle-store digest of the complete canonical integration request, with no event row, no sequence allocation and no completion standing. Historical capsules, receipts and bindings replay unchanged, and the default typed compiler stays exarchos-prepare-8.",
+        "decision": "One-way additive store upgrade for the selectable compiler remit-prepare-8-vcs. SQLite SCHEMA_VERSION stays 6, capsuleSchemaVersion stays 1, and event kinds, the claim trace and bundle discriminants stay unchanged. The capsule settlement contract gains an optional integration term with the full refs/heads/ integration ref. Only compiler 8-vcs pins it, and every other compiler keeps its absence. The settlement bundle gains an optional integration record: the full ref, the captured tip, the final observation time and, only for a submitted resolved suite, the settle-integration attempt binding and the suite evidence digest. The prepared bundle carries the changed capsule shape. The new IntegrationAttemptBindingV1Schema is the payload of a zero-row segment input binding under a settle-integration: operation ID. It names the bundle-store digest of the complete canonical integration request, with no event row, no sequence allocation and no completion standing. Historical capsules, receipts and bindings replay unchanged, and the default typed compiler stays remit-prepare-8.",
         "schemaVersion": 6,
         "shapes": {
           "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
@@ -1234,7 +1234,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8",
-          "ExarchosCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
+          "RemitCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
           "SettlementReceiptData": "sha256:f554a6008101142bfe696d980fe7a9b6b5742b049060a70aaedd5d15272d9456",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1263,7 +1263,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8",
-          "ExarchosCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
+          "RemitCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
           "SettlementReceiptData": "sha256:f554a6008101142bfe696d980fe7a9b6b5742b049060a70aaedd5d15272d9456",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1292,7 +1292,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8",
-          "ExarchosCapsuleV1Schema": "sha256:82f039326c9ae24529ce5f20b6ebf34bed7b1f2041447545ed32f84acb1bd230",
+          "RemitCapsuleV1Schema": "sha256:82f039326c9ae24529ce5f20b6ebf34bed7b1f2041447545ed32f84acb1bd230",
           "SettlementReceiptData": "sha256:2093902a64ae07b68816a37276fdf89ce1ea89ea8d97257fba62191ef18df5af",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1321,7 +1321,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2",
-          "ExarchosCapsuleV1Schema": "sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04",
+          "RemitCapsuleV1Schema": "sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1350,7 +1350,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2",
-          "ExarchosCapsuleV1Schema": "sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04",
+          "RemitCapsuleV1Schema": "sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1380,7 +1380,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2",
-          "ExarchosCapsuleV1Schema": "sha256:352d374fee71070e1ad33fa25815104a8eacf022bfb0e2aab87cb1b7313f7c20",
+          "RemitCapsuleV1Schema": "sha256:352d374fee71070e1ad33fa25815104a8eacf022bfb0e2aab87cb1b7313f7c20",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1410,7 +1410,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:7a1b584a4d2d20a0212d7c5542a2bcde90b0272c6235fbb6c9d7bffd53c35ba8",
-          "ExarchosCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
+          "RemitCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1440,7 +1440,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:7a1b584a4d2d20a0212d7c5542a2bcde90b0272c6235fbb6c9d7bffd53c35ba8",
-          "ExarchosCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
+          "RemitCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1470,7 +1470,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
-          "ExarchosCapsuleV1Schema": "sha256:6ed06a5217f6a81c0a4db36cd9e49da35bac95532b49f8feb16691f30cc8dfae",
+          "RemitCapsuleV1Schema": "sha256:6ed06a5217f6a81c0a4db36cd9e49da35bac95532b49f8feb16691f30cc8dfae",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -1500,7 +1500,7 @@
           "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
           "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
           "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
-          "ExarchosCapsuleV1Schema": "sha256:50641757492dec1dbc09d1311ecb1e13c1c6ef34c1382382ef5282838d4f547a",
+          "RemitCapsuleV1Schema": "sha256:50641757492dec1dbc09d1311ecb1e13c1c6ef34c1382382ef5282838d4f547a",
           "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
           "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
           "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",

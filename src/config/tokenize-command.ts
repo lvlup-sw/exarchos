@@ -1,6 +1,6 @@
 /**
  * Quote-aware command tokenizer for the handlers that pass resolver commands to
- * `execFileSync`. A command from `.exarchos.yml` or a CLI override can hold quoted
+ * `execFileSync`. A command from `.remit.yml` or a CLI override can hold quoted
  * arguments, such as `pytest -k "slow api"`, that a whitespace split breaks.
  *
  * It is not a POSIX shell parser: it does no variable expansion, command

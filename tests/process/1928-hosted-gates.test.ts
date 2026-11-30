@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
 import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
+import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { canonicalJson, requestDigest } from '../../src/contract/request-context.js';
 import type { CheckPlan } from '../../src/contract/verification/harness-verification.js';
 import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
@@ -35,7 +35,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 /** The capabilities of the trusted fixture caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence'];
 
 /** A trusted caller context with a fresh operation identity. */
 function correlation() {
@@ -51,7 +51,7 @@ function wiring(stateDir: string, eventStore: EventStore): DispatchContext {
 
 /** One orchestrate step of the fixture runbook. */
 function step(action: string, params: Readonly<Record<string, unknown>>): RunbookStep {
-  return { tool: 'exarchos_orchestrate', action, onFail: 'stop', params };
+  return { tool: 'remit_orchestrate', action, onFail: 'stop', params };
 }
 
 /** The task-completion runbook of the fixture, with only the chosen steps. */
@@ -107,7 +107,7 @@ async function boundFixture(actions: readonly TaskAction[]) {
     'src/index.cjs': 'module.exports = require("../value.cjs");\n',
     'main.test.cjs': "require('node:test')('task test', () => {});\n",
     '.dependency-cruiser.cjs': 'module.exports = {};\n',
-    '.exarchos.yml': 'verification:\n  staticAnalysis:\n    lint: node lint.cjs\n',
+    '.remit.yml': 'verification:\n  staticAnalysis:\n    lint: node lint.cjs\n',
     'lint.cjs': markerScript(marker('lint'), "process.stdout.write('lint clean\\n');"),
     'codegen.cjs': markerScript(marker('codegen'), "require('node:fs').writeFileSync('generated.cjs', 'module.exports = 3;\\n');"),
     'typecheck.cjs': markerScript(marker('typecheck'), "if (require('./generated.cjs') !== 3) process.exit(2);"),
@@ -130,7 +130,7 @@ async function boundFixture(actions: readonly TaskAction[]) {
   const streamId = capsule.identity.workflowId;
   const design = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (design.kind !== 'typed') throw new Error(JSON.stringify(design));
-  capsule.provenance.compilerVersion = 'exarchos-prepare-8';
+  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = design.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
       taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
@@ -162,7 +162,7 @@ async function boundFixture(actions: readonly TaskAction[]) {
     observedHeadCommit: observed.head, blockers: [] });
   const args = { taskId: 'root', worktreePath: worktree, branch: 'task/root', baseRef: 'main', riskTier: 'high', boundaryTouching: true,
     capsuleVersion: capsule.identity.capsuleVersion, result: { passed: true } };
-  const deps = { ...productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'),
+  const deps = { ...productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
     runbookTable: [runbook(actions.map(action => TASK_STEPS[action]))],
     verificationInput: { authority, round: 0 as const, outerOperationId: outer, batchId: 'batch', callerDigest: requestDigest(args), coordinate },
   };
@@ -227,7 +227,7 @@ it.runIf(process.platform === 'linux')('LocalGates_AWrongWorkingDirectoryAndADir
     if (handler === undefined) throw new Error('Missing static analysis action');
     const outside = join(f.root, 'outside');
     await mkdir(outside);
-    await writeFile(join(outside, '.exarchos.yml'), 'verification:\n  staticAnalysis:\n    lint: node lint.cjs\n');
+    await writeFile(join(outside, '.remit.yml'), 'verification:\n  staticAnalysis:\n    lint: node lint.cjs\n');
     await writeFile(join(outside, 'lint.cjs'), markerScript(f.marker('outside'), ''));
     const context = correlation();
     const refused = await runWithDispatchContext(context, () => handler({ featureId: f.streamId, repoRoot: outside }, f.root, wiring(f.root, f.events)));

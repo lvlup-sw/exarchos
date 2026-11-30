@@ -6,7 +6,7 @@
   "renames": [
     {
       "from": "DR-0 / task 050 \u2014 SDK patch lifetime policy::PatchLifetime_PatchPackage_IsInstalledAndWiredToPostinstall",
-      "fromFile": "servers/exarchos-mcp/src/__tests__/sdk-patch-policy.test.ts",
+      "fromFile": "servers/remit-mcp/src/__tests__/sdk-patch-policy.test.ts",
       "to": "DR-0 / task 050 \u2014 SDK patch lifetime policy::PatchLifetime_LiveTree_AgreesWithTheDeclaredPin",
       "toFile": "tests/unit/sdk-patch-policy.test.ts",
       "similarity": 0.78
@@ -48,28 +48,28 @@
     },
     {
       "from": "DR-14: noUncheckedIndexedAccess ratchet (server)::TsconfigServer_ExactOptionalPropertyTypesEnabled_TypecheckGreen",
-      "fromFile": "servers/exarchos-mcp/src/tsconfig-strictness.test.ts",
+      "fromFile": "servers/remit-mcp/src/tsconfig-strictness.test.ts",
       "to": "DR-14: strict-flag ratchet (product project)::TsconfigRoot_ExactOptionalPropertyTypesEnabled_TypecheckGreen",
       "toFile": "tests/unit/tsconfig-strictness.test.ts",
       "similarity": 0.38
     },
     {
       "from": "DR-14: noUncheckedIndexedAccess ratchet (server)::TsconfigServer_NoUncheckedIndexedAccessEnabled_TypecheckGreen",
-      "fromFile": "servers/exarchos-mcp/src/tsconfig-strictness.test.ts",
+      "fromFile": "servers/remit-mcp/src/tsconfig-strictness.test.ts",
       "to": "DR-14: strict-flag ratchet (product project)::TsconfigRoot_NoUncheckedIndexedAccessEnabled_TypecheckGreen",
       "toFile": "tests/unit/tsconfig-strictness.test.ts",
       "similarity": 0.38
     },
     {
       "from": "DR-14: strict-flag ratchet (DR-3 eval workspace)::TsconfigEvalPkg_ExactOptionalPropertyTypesEnabled_TypecheckGreen",
-      "fromFile": "servers/exarchos-mcp/src/tsconfig-strictness.test.ts",
+      "fromFile": "servers/remit-mcp/src/tsconfig-strictness.test.ts",
       "to": "DR-14: strict-flag ratchet (product project)::TsconfigRoot_ExactOptionalPropertyTypesEnabled_TypecheckGreen",
       "toFile": "tests/unit/tsconfig-strictness.test.ts",
       "similarity": 0.63
     },
     {
       "from": "DR-14: strict-flag ratchet (DR-3 eval workspace)::TsconfigEvalPkg_NoUncheckedIndexedAccessEnabled_TypecheckGreen",
-      "fromFile": "servers/exarchos-mcp/src/tsconfig-strictness.test.ts",
+      "fromFile": "servers/remit-mcp/src/tsconfig-strictness.test.ts",
       "to": "DR-14: strict-flag ratchet (product project)::TsconfigRoot_NoUncheckedIndexedAccessEnabled_TypecheckGreen",
       "toFile": "tests/unit/tsconfig-strictness.test.ts",
       "similarity": 0.63
@@ -83,7 +83,7 @@
     },
     {
       "from": "EFF-012 \u2014 onboarding install converges per supported runtime::discovers the supported runtimes from runtimes/*.yaml",
-      "fromFile": "servers/exarchos-mcp/src/install/atomic-promotion.test.ts",
+      "fromFile": "servers/remit-mcp/src/install/atomic-promotion.test.ts",
       "to": "EFF-012 \u2014 onboarding install converges per supported runtime::discovers the supported runtimes from content/harness/runtimes/*.yaml",
       "toFile": "tests/unit/install/atomic-promotion.test.ts",
       "similarity": 0.87
@@ -104,7 +104,7 @@
     },
     {
       "from": "dev-catalog v3 content \u2014 CR-2 mode:check enforcement::inv13_executedOutsideOrchestrateScope_producesNoFinding",
-      "fromFile": "servers/exarchos-mcp/src/architecture/dev-catalog-content.test.ts",
+      "fromFile": "servers/remit-mcp/src/architecture/dev-catalog-content.test.ts",
       "to": "dev-catalog v3 content \u2014 CR-2 mode:check enforcement::inv13_addsBothRequestedAndExecuted_producesNoFinding",
       "toFile": "tests/unit/architecture/dev-catalog-content.test.ts",
       "similarity": 0.89
@@ -145,9 +145,9 @@
       "similarity": 0.88
     },
     {
-      "from": "live documentation \u2194 registered schema agreement (WFQ-011 drift guard)::every exarchos_* example in skills-src/ and commands/ validates clean",
-      "fromFile": "servers/exarchos-mcp/src/quality/skill-example-validator.test.ts",
-      "to": "live documentation \u2194 registered schema agreement (WFQ-011 drift guard)::every exarchos_* example in content/ and commands/ validates clean",
+      "from": "live documentation \u2194 registered schema agreement (WFQ-011 drift guard)::every remit_* example in skills-src/ and commands/ validates clean",
+      "fromFile": "servers/remit-mcp/src/quality/skill-example-validator.test.ts",
+      "to": "live documentation \u2194 registered schema agreement (WFQ-011 drift guard)::every remit_* example in content/ and commands/ validates clean",
       "toFile": "tests/unit/projections/quality/skill-example-validator.test.ts",
       "similarity": 0.89
     },
@@ -188,14 +188,14 @@
     },
     {
       "from": "runtimes/claude.yaml supportedCapabilities::ClaudeYaml_AdapterAlignment_MatchesSupportLevels",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/claude.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/claude.test.ts",
       "to": "content/harness/runtimes/claude.yaml supportedCapabilities::ClaudeYaml_AdapterAlignment_MatchesSupportLevels",
       "toFile": "tests/unit/runtime/runtimes/claude.test.ts",
       "similarity": 0.78
     },
     {
       "from": "runtimes/claude.yaml supportedCapabilities::ClaudeYaml_SupportedCapabilities_AllElevenAreNative",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/claude.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/claude.test.ts",
       "to": "content/harness/runtimes/claude.yaml supportedCapabilities::ClaudeYaml_SupportedCapabilities_AllElevenAreNative",
       "toFile": "tests/unit/runtime/runtimes/claude.test.ts",
       "similarity": 0.75
@@ -223,21 +223,21 @@
     },
     {
       "from": "runtimes/codex.yaml supportedCapabilities (Task 7b)::CodexYaml_AdapterAlignment_MatchesSupportLevels",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/codex.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/codex.test.ts",
       "to": "content/harness/runtimes/codex.yaml supportedCapabilities (Task 7b)::CodexYaml_AdapterAlignment_MatchesSupportLevels",
       "toFile": "tests/unit/runtime/runtimes/codex.test.ts",
       "similarity": 0.8
     },
     {
       "from": "runtimes/codex.yaml supportedCapabilities (Task 7b)::CodexYaml_SupportedCapabilities_ExcludesClaudeOnlyCapabilities",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/codex.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/codex.test.ts",
       "to": "content/harness/runtimes/codex.yaml supportedCapabilities (Task 7b)::CodexYaml_SupportedCapabilities_ExcludesClaudeOnlyCapabilities",
       "toFile": "tests/unit/runtime/runtimes/codex.test.ts",
       "similarity": 0.78
     },
     {
       "from": "runtimes/codex.yaml supportedCapabilities (Task 7b)::CodexYaml_SupportedCapabilities_SixNativeTwoAdvisory",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/codex.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/codex.test.ts",
       "to": "content/harness/runtimes/codex.yaml supportedCapabilities (Task 7b)::CodexYaml_SupportedCapabilities_SixNativeTwoAdvisory",
       "toFile": "tests/unit/runtime/runtimes/codex.test.ts",
       "similarity": 0.78
@@ -265,35 +265,35 @@
     },
     {
       "from": "runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_AdapterAlignment_MatchesSupportLevels",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/copilot.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/copilot.test.ts",
       "to": "content/harness/runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_AdapterAlignment_MatchesSupportLevels",
       "toFile": "tests/unit/runtime/runtimes/copilot.test.ts",
       "similarity": 0.83
     },
     {
       "from": "runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_SpawnAgentCall_ReferencesGeneratedAgentName",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/copilot.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/copilot.test.ts",
       "to": "content/harness/runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_SpawnAgentCall_ReferencesGeneratedAgentName",
       "toFile": "tests/unit/runtime/runtimes/copilot.test.ts",
       "similarity": 0.83
     },
     {
       "from": "runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_SpawnAgentCall_UsesLocalTaskAgentNotDelegate",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/copilot.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/copilot.test.ts",
       "to": "content/harness/runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_SpawnAgentCall_UsesLocalTaskAgentNotDelegate",
       "toFile": "tests/unit/runtime/runtimes/copilot.test.ts",
       "similarity": 0.83
     },
     {
       "from": "runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_StaleJustificationComment_Removed",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/copilot.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/copilot.test.ts",
       "to": "content/harness/runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_StaleJustificationComment_Removed",
       "toFile": "tests/unit/runtime/runtimes/copilot.test.ts",
       "similarity": 0.83
     },
     {
       "from": "runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_SupportedCapabilities_SixNativeTwoAdvisory",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/copilot.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/copilot.test.ts",
       "to": "content/harness/runtimes/copilot.yaml \u2014 local task --agent primitive::CopilotYaml_SupportedCapabilities_SixNativeTwoAdvisory",
       "toFile": "tests/unit/runtime/runtimes/copilot.test.ts",
       "similarity": 0.83
@@ -363,42 +363,42 @@
     },
     {
       "from": "runtimes/opencode.yaml supportedCapabilities::OpencodeYaml_AdapterAlignment_MatchesSupportLevels",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/opencode.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/opencode.test.ts",
       "to": "content/harness/runtimes/opencode.yaml supportedCapabilities::OpencodeYaml_AdapterAlignment_MatchesSupportLevels",
       "toFile": "tests/unit/runtime/runtimes/opencode.test.ts",
       "similarity": 0.78
     },
     {
       "from": "runtimes/opencode.yaml supportedCapabilities::OpencodeYaml_SpawnAgentCall_ReferencesGeneratedAgentName",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/opencode.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/opencode.test.ts",
       "to": "content/harness/runtimes/opencode.yaml supportedCapabilities::OpencodeYaml_SpawnAgentCall_ReferencesGeneratedAgentName",
       "toFile": "tests/unit/runtime/runtimes/opencode.test.ts",
       "similarity": 0.78
     },
     {
       "from": "runtimes/opencode.yaml supportedCapabilities::OpencodeYaml_SupportedCapabilities_SixNativeTwoAdvisory",
-      "fromFile": "servers/exarchos-mcp/src/runtimes/opencode.test.ts",
+      "fromFile": "servers/remit-mcp/src/runtimes/opencode.test.ts",
       "to": "content/harness/runtimes/opencode.yaml supportedCapabilities::OpencodeYaml_SupportedCapabilities_SixNativeTwoAdvisory",
       "toFile": "tests/unit/runtime/runtimes/opencode.test.ts",
       "similarity": 0.75
     },
     {
-      "from": "scripts/get-exarchos.sh (shell harness)::passes the full scripts/get-exarchos.test.sh suite",
-      "fromFile": "scripts/get-exarchos.test.ts",
-      "to": "tools/release/get-exarchos.sh (shell harness)::passes the full tests/scripts/get-exarchos.test.sh suite",
-      "toFile": "tests/tools/release/get-exarchos.test.ts",
+      "from": "scripts/get-remit.sh (shell harness)::passes the full scripts/get-remit.test.sh suite",
+      "fromFile": "scripts/get-remit.test.ts",
+      "to": "tools/release/get-remit.sh (shell harness)::passes the full tests/scripts/get-remit.test.sh suite",
+      "toFile": "tests/tools/release/get-remit.test.ts",
       "similarity": 0.91
     },
     {
       "from": "sidecar layer removal (#1494)::no file under src/orchestrate references the deleted sidecar layer",
-      "fromFile": "servers/exarchos-mcp/src/orchestrate/sidecar-removal.test.ts",
+      "fromFile": "servers/remit-mcp/src/orchestrate/sidecar-removal.test.ts",
       "to": "sidecar layer removal (#1494)::no file under src/verbs references the deleted sidecar layer",
       "toFile": "tests/unit/verbs/sidecar-removal.test.ts",
       "similarity": 0.91
     },
     {
       "from": "views/tools.ts composite error paths > HandleViewAction_UnknownAction_ReturnsUnknownAction::should return UNKNOWN_ACTION for an unrecognized action string",
-      "fromFile": "servers/exarchos-mcp/src/__tests__/views/tools-error-paths.test.ts",
+      "fromFile": "servers/remit-mcp/src/__tests__/views/tools-error-paths.test.ts",
       "to": "projections/views/tools.ts composite error paths > HandleViewAction_UnknownAction_ReturnsUnknownAction::should return UNKNOWN_ACTION for an unrecognized action string",
       "toFile": "tests/unit/views/tools-error-paths.test.ts",
       "similarity": 0.94
@@ -418,5 +418,5 @@
       "similarity": 0.8
     }
   ],
-  "staleDestinationNote": "Task 047 retargeted one rename destination. Its `to` id embeds the SUITE path, and task 036 moved get-exarchos.sh from scripts/ to tools/release/ \u2014 so the id the ledger pinned stopped existing while the case itself never moved. The reconciliation asserts every destination is live, which is what caught it; the case name still cites tests/scripts/get-exarchos.test.sh because that harness genuinely lives there."
+  "staleDestinationNote": "Task 047 retargeted one rename destination. Its `to` id embeds the SUITE path, and task 036 moved get-remit.sh from scripts/ to tools/release/ \u2014 so the id the ledger pinned stopped existing while the case itself never moved. The reconciliation asserts every destination is live, which is what caught it; the case name still cites tests/scripts/get-remit.test.sh because that harness genuinely lives there."
 }

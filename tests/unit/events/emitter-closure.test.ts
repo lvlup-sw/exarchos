@@ -210,7 +210,7 @@ describe('emitter closure', () => {
   it('EmitterClosure_ActionEmissionWithNoAppend_IsAPhantom', () => {
     const closure = auditEmitterClosure(
       censusOf({}, ['scanned/module.ts']),
-      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'exarchos_orchestrate' }],
+      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'remit_orchestrate' }],
       [],
       [],
     );
@@ -220,7 +220,7 @@ describe('emitter closure', () => {
     expect(closure.phantomActionEmissions).toHaveLength(1);
     expect(closure.phantomActionEmissions[0]?.event).toBe('seeded.event');
     expect(closure.phantomActionEmissions[0]?.declaredBy).toEqual([
-      'exarchos_orchestrate.seeded_action',
+      'remit_orchestrate.seeded_action',
     ]);
     expect(closure.unverifiableActionEmissions).toEqual([]);
   });
@@ -232,7 +232,7 @@ describe('emitter closure', () => {
   it('EmitterClosure_AllowanceCoveredEvent_IsUnverifiableNotPhantom', () => {
     const closure = auditEmitterClosure(
       censusOf({}, ['scanned/module.ts']),
-      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'exarchos_orchestrate' }],
+      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'remit_orchestrate' }],
       [],
       ['seeded.event'],
     );
@@ -251,7 +251,7 @@ describe('emitter closure', () => {
   it('EmitterClosure_AllowanceRowWhoseAppendResolved_IsStale', () => {
     const closure = auditEmitterClosure(
       censusOf({ 'seeded.event': ['scanned/module.ts'] }, ['scanned/module.ts']),
-      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'exarchos_orchestrate' }],
+      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'remit_orchestrate' }],
       [],
       ['seeded.event'],
     );
@@ -316,7 +316,7 @@ describe('emitter closure', () => {
     const ownership = [
       {
         action: 'prepare_review',
-        declaringTool: 'exarchos_orchestrate',
+        declaringTool: 'remit_orchestrate',
         module: 'verbs/team/prepare-review.ts',
         event: 'workflow.plan-review-dispatched',
         wiring: 'seeded',
@@ -329,7 +329,7 @@ describe('emitter closure', () => {
       [
         {
           action: 'prepare_review',
-          declaringTool: 'exarchos_orchestrate',
+          declaringTool: 'remit_orchestrate',
           because: 'builds the review packet in memory',
         },
       ],
@@ -357,13 +357,13 @@ describe('emitter closure', () => {
         {
           event: 'workflow.plan-review-dispatched',
           action: 'prepare_review',
-          declaringTool: 'exarchos_orchestrate',
+          declaringTool: 'remit_orchestrate',
         },
       ],
       [
         {
           action: 'prepare_review',
-          declaringTool: 'exarchos_orchestrate',
+          declaringTool: 'remit_orchestrate',
           because: 'builds the review packet in memory',
         },
       ],
@@ -382,7 +382,7 @@ describe('emitter closure', () => {
       [
         {
           action: 'classify_review_items',
-          declaringTool: 'exarchos_orchestrate',
+          declaringTool: 'remit_orchestrate',
           module: 'verbs/review/classify-review-items.ts',
           event: 'dispatch.classified',
           wiring: 'seeded',
@@ -401,7 +401,7 @@ describe('emitter closure', () => {
   it('EmitterClosure_LiveAbstentions_QuoteTheirReason', () => {
     const abstentions = reasonedAbstentions();
     expect(abstentions).toEqual(expect.arrayContaining([
-      expect.objectContaining({ declaringTool: 'exarchos_view', action: 'inspect' }),
+      expect.objectContaining({ declaringTool: 'remit_view', action: 'inspect' }),
     ]));
     expect(abstentions.filter((row) => row.because.trim().length === 0)).toEqual([]);
   });
@@ -563,7 +563,7 @@ describe('emitter closure', () => {
     ];
     const closure = auditEmitterClosure(
       censusOf({ 'seeded.event': ['scanned/module.ts'] }, ['scanned/module.ts']),
-      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'exarchos_orchestrate' }],
+      [{ event: 'seeded.event', action: 'seeded_action', declaringTool: 'remit_orchestrate' }],
       rows,
       [],
     );

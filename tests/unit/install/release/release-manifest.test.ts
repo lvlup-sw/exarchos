@@ -33,11 +33,11 @@ const ASSET_BYTES = new Uint8Array([0x7f, 0x45, 0x4c, 0x46, 0x0d, 0x0a, 0x00, 0x
 function makeManifest(): ReleaseManifest {
   const install = buildInstallIdentity({
     binaryVersion: '2.12.0-preview.3',
-    binaryEntries: [{ path: 'bin/exarchos', content: 'binary-content' }],
-    pluginManifest: '{"name":"exarchos"}',
+    binaryEntries: [{ path: 'bin/remit', content: 'binary-content' }],
+    pluginManifest: '{"name":"remit"}',
     skillEntries: [{ path: 'skills/a/SKILL.md', content: '# skill' }],
     schemaVersion: 7,
-    cacheLocation: '/home/u/.cache/exarchos',
+    cacheLocation: '/home/u/.cache/remit',
     cacheEntries: [{ path: 'cache/x', content: 'y' }],
   });
   return ReleaseManifestSchema.parse({
@@ -48,7 +48,7 @@ function makeManifest(): ReleaseManifest {
     install,
     assets: [
       {
-        name: 'exarchos-linux-x64',
+        name: 'remit-linux-x64',
         os: 'linux',
         arch: 'x64',
         size: ASSET_BYTES.length,

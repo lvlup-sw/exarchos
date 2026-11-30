@@ -9,15 +9,15 @@
 
 import type { CensusModel, ExceptionModel, SiteRef, WorkflowModel } from './census.js';
 
-const O = 'exarchos_orchestrate';
-const V = 'exarchos_view';
+const O = 'remit_orchestrate';
+const V = 'remit_view';
 
 function at(source: string, call: string, needle: string): SiteRef {
   return { source, call, at: needle };
 }
 
-const PREPARE = at('delegate', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json');
-const SETTLE = at('delegate', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+const PREPARE = at('delegate', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json');
+const SETTLE = at('delegate', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
 const LAND = at('delegate', 'native:Bash', 'git -C <integration checkout> merge --no-edit <task branch>');
 const REVIEW_CHAIN = at('delegate', 'native:CHAIN', '{{CHAIN next="review"');
 const FIXER = at('delegate', 'native:SPAWN_AGENT_CALL', 'agent="fixer"');
@@ -43,7 +43,7 @@ const FEATURE: WorkflowModel = {
     cite: { source: 'delegate', needle: 'The settle walked to `completed`.' },
   },
   normal: [
-    { kind: 'site', ref: at('ideate', 'native:CHAIN', '{{CHAIN next="plan"'), why: 'ideation writes the design record and chains to planning. It makes no Exarchos call' },
+    { kind: 'site', ref: at('ideate', 'native:CHAIN', '{{CHAIN next="plan"'), why: 'ideation writes the design record and chains to planning. It makes no Remit call' },
     {
       kind: 'mention',
       call: 'native:SPAWN_AGENT_CALL',
@@ -66,7 +66,7 @@ const FEATURE: WorkflowModel = {
     {
       kind: 'site',
       ref: REVIEW_CHAIN,
-      why: 'the review skill dispatches one reviewer on the integration tip and returns the critic claim. It makes no Exarchos call on this path',
+      why: 'the review skill dispatches one reviewer on the integration tip and returns the critic claim. It makes no Remit call on this path',
     },
     {
       kind: 'site',
@@ -182,7 +182,7 @@ const FEATURE: WorkflowModel = {
       label: 'context compacts mid-delegation, so the workflow is read before continuing',
       trigger: { source: 'delegate', needle: 'If context compaction occurs during delegation:' },
       through: null,
-      extra: [{ kind: 'site', ref: at('delegate', `${V}.inspect`, '1. Read the workflow with `{{EXARCHOS_CLI}} describe'), why: 'one read of the stored workflow' }],
+      extra: [{ kind: 'site', ref: at('delegate', `${V}.inspect`, '1. Read the workflow with `{{REMIT_CLI}} describe'), why: 'one read of the stored workflow' }],
       reentersNormalPath: false,
       why: 'Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.',
     },
@@ -190,28 +190,28 @@ const FEATURE: WorkflowModel = {
   conditional: [
     {
       kind: 'site',
-      ref: at('delegate', `${O}.read_prepared_capsule`, '{{EXARCHOS_CLI}} capsule --stream-id'),
+      ref: at('delegate', `${O}.read_prepared_capsule`, '{{REMIT_CLI}} capsule --stream-id'),
       per: 'perPage',
       why: 'read each page of a capsule whose prepare receipt was capped',
     },
     {
       kind: 'site',
-      ref: at('delegate', `${V}.inspect`, 'Read the stream with `{{EXARCHOS_CLI}} describe -f <featureId>`, and report the phase'),
+      ref: at('delegate', `${V}.inspect`, 'Read the stream with `{{REMIT_CLI}} describe -f <featureId>`, and report the phase'),
       why: 'a read of the stream after a PHASE_NOT_PREPARABLE refusal',
     },
   ],
   excluded: [
-    { ref: at('delegate', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` compiles one immutable'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('delegate', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges one batch'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`'), kind: 'restatement', why: 'the overview of the review skill names the settle that the delegate batch carries' },
+    { ref: at('delegate', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` compiles one immutable'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('delegate', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges one batch'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{REMIT_CLI}} settle`'), kind: 'restatement', why: 'the overview of the review skill names the settle that the delegate batch carries' },
     {
-      ref: at('review', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input critic-request.json'),
+      ref: at('review', `${O}.settle`, '{{REMIT_CLI}} settle --input critic-request.json'),
       kind: 'alternate-mode',
       why: 'a critic-only batch when the review skill runs on its own. From the delegate skill, the claim goes into the delegate batch, and the review makes no call',
     },
     { ref: at('delegate', 'native:CHAIN', '{{CHAIN next="synthesize"'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {
-      ref: at('synthesize', `${V}.inspect`, '{{EXARCHOS_CLI}} describe -f <featureId> --json'),
+      ref: at('synthesize', `${V}.inspect`, '{{REMIT_CLI}} describe -f <featureId> --json'),
       kind: 'beyond-boundary',
       why: 'a read of the completed workflow when the coordinator does not hold the last settle receipt',
     },
@@ -226,20 +226,20 @@ const FEATURE: WorkflowModel = {
       why: 'an optional push after a direct edit of a stack branch, outside the settled workflow',
     },
     {
-      ref: at('synthesize', `${O}.prepare`, 'start a new workflow for it with `{{EXARCHOS_CLI}} prepare`'),
+      ref: at('synthesize', `${O}.prepare`, 'start a new workflow for it with `{{REMIT_CLI}} prepare`'),
       kind: 'beyond-boundary',
       why: 'a new workflow for work after the boundary tip',
     },
     {
-      ref: at('synthesize', `${O}.prepare`, 'A change that needs governance is a new workflow with `{{EXARCHOS_CLI}} prepare`'),
+      ref: at('synthesize', `${O}.prepare`, 'A change that needs governance is a new workflow with `{{REMIT_CLI}} prepare`'),
       kind: 'beyond-boundary',
       why: 'a new workflow for an edit after the boundary tip',
     },
   ],
 };
 
-const DEBUG_PREPARE = at('debug', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json');
-const DEBUG_SETTLE = at('debug', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+const DEBUG_PREPARE = at('debug', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json');
+const DEBUG_SETTLE = at('debug', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
 
 const DEBUG: WorkflowModel = {
   id: 'debug',
@@ -262,7 +262,7 @@ const DEBUG: WorkflowModel = {
       call: 'native:SPAWN_AGENT_CALL',
       cite: { source: 'debug', needle: 'Run `@skills/review/SKILL.md` on the integration tip.' },
       track: 'thorough',
-      why: 'on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Exarchos call',
+      why: 'on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Remit call',
     },
     {
       kind: 'site',
@@ -274,35 +274,35 @@ const DEBUG: WorkflowModel = {
   conditional: [
     {
       kind: 'site',
-      ref: at('debug', `${V}.inspect`, 'and `{{EXARCHOS_CLI}} describe -f <featureId>` shows it'),
+      ref: at('debug', `${V}.inspect`, 'and `{{REMIT_CLI}} describe -f <featureId>` shows it'),
       why: 'a read of an abandoned workflow, which gets no later settlement',
     },
-    { kind: 'site', ref: at('debug', `${V}.inspect`, 'It reads the workflow with `{{EXARCHOS_CLI}} describe`'), why: 'a recovery read after a context break' },
+    { kind: 'site', ref: at('debug', `${V}.inspect`, 'It reads the workflow with `{{REMIT_CLI}} describe`'), why: 'a recovery read after a context break' },
     {
       kind: 'site',
-      ref: at('debug', `${O}.read_prepared_capsule`, 'the capsule with `{{EXARCHOS_CLI}} capsule`'),
+      ref: at('debug', `${O}.read_prepared_capsule`, 'the capsule with `{{REMIT_CLI}} capsule`'),
       why: 'a recovery read of the capsule after a context break',
     },
   ],
   excluded: [
     {
-      ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{EXARCHOS_CLI}} settle`'),
+      ref: at('review', `${O}.settle`, 'The coordinator submits the claim with `{{REMIT_CLI}} settle`'),
       kind: 'restatement',
       why: 'in thorough debug, the coordinator sends the critic claim in the debug batch',
     },
     {
-      ref: at('review', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input critic-request.json'),
+      ref: at('review', `${O}.settle`, '{{REMIT_CLI}} settle --input critic-request.json'),
       kind: 'alternate-mode',
       why: 'the standalone review recipe does not run when thorough debug calls the skill for a claim',
     },
-    { ref: at('debug', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('debug', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the fix claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('debug', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion of the hotfix track' },
-    { ref: at('debug', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` walked to `completed` at the synthesis boundary'), kind: 'restatement', why: 'a completion criterion of the thorough track' },
+    { ref: at('debug', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('debug', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges the fix claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('debug', `${O}.settle`, '- [ ] `{{REMIT_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion of the hotfix track' },
+    { ref: at('debug', `${O}.settle`, '- [ ] `{{REMIT_CLI}} settle` walked to `completed` at the synthesis boundary'), kind: 'restatement', why: 'a completion criterion of the thorough track' },
   ],
 };
 
-const REFACTOR_SETTLE = at('refactor', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+const REFACTOR_SETTLE = at('refactor', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
 
 const REFACTOR: WorkflowModel = {
   id: 'refactor',
@@ -315,7 +315,7 @@ const REFACTOR: WorkflowModel = {
     { kind: 'site', ref: at('refactor', 'native:Bash', 'git diff <task base commit> <integration tip> -- tests/'), why: 'the oracle check of the characterization tests before the settle' },
     {
       kind: 'site',
-      ref: at('refactor', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),
+      ref: at('refactor', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json'),
       why: 'starts the polish workflow from the approved typed plan. The bootstrap records explore and brief, which are harness work before this call',
     },
     {
@@ -327,12 +327,12 @@ const REFACTOR: WorkflowModel = {
   exceptions: [correction('refactor', REFACTOR_SETTLE, 'A polish receipt that is not `settled` takes a correction')],
   conditional: [],
   excluded: [
-    { ref: at('refactor', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('refactor', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the task claims'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('refactor', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('refactor', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges the task claims'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
     {
       ref: at('refactor', 'native:CHAIN', '{{CHAIN next="plan"'),
       kind: 'alternate-mode',
-      why: 'the overhaul track decomposes its brief with the plan skill, which makes no Exarchos call',
+      why: 'the overhaul track decomposes its brief with the plan skill, which makes no Remit call',
     },
     {
       ref: at('refactor', 'native:CHAIN', '{{CHAIN next="delegate"'),
@@ -343,7 +343,7 @@ const REFACTOR: WorkflowModel = {
   ],
 };
 
-const ONESHOT_SETTLE = at('oneshot', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+const ONESHOT_SETTLE = at('oneshot', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
 
 const ONESHOT: WorkflowModel = {
   id: 'oneshot',
@@ -355,7 +355,7 @@ const ONESHOT: WorkflowModel = {
   normal: [
     {
       kind: 'site',
-      ref: at('oneshot', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),
+      ref: at('oneshot', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json'),
       why: 'starts the workflow from the approved typed plan with its synthesis policy, and walks plan to implementing',
     },
     { kind: 'site', ref: at('oneshot', 'native:Bash', 'git worktree add .worktrees/<taskId> -b oneshot/<taskId>'), why: 'the harness makes the worktree of the task' },
@@ -369,14 +369,14 @@ const ONESHOT: WorkflowModel = {
   exceptions: [correction('oneshot', ONESHOT_SETTLE, '- `corrective-capsule`: the task is unresolved.')],
   conditional: [],
   excluded: [
-    { ref: at('oneshot', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('oneshot', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges the task claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('oneshot', `${O}.prepare`, 'and `{{EXARCHOS_CLI}} prepare` returned a capsule'), kind: 'restatement', why: 'a completion criterion' },
-    { ref: at('oneshot', `${O}.settle`, '- [ ] `{{EXARCHOS_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion' },
+    { ref: at('oneshot', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('oneshot', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges the task claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('oneshot', `${O}.prepare`, 'and `{{REMIT_CLI}} prepare` returned a capsule'), kind: 'restatement', why: 'a completion criterion' },
+    { ref: at('oneshot', `${O}.settle`, '- [ ] `{{REMIT_CLI}} settle` moved the phase to `completed`'), kind: 'restatement', why: 'a completion criterion' },
   ],
 };
 
-const DISCOVERY_SETTLE = at('discover', `${O}.settle`, '{{EXARCHOS_CLI}} settle --input settle-request.json');
+const DISCOVERY_SETTLE = at('discover', `${O}.settle`, '{{REMIT_CLI}} settle --input settle-request.json');
 
 const DISCOVERY: WorkflowModel = {
   id: 'discovery',
@@ -388,7 +388,7 @@ const DISCOVERY: WorkflowModel = {
   normal: [
     {
       kind: 'site',
-      ref: at('discover', `${O}.prepare`, '{{EXARCHOS_CLI}} prepare --input prepare-request.json'),
+      ref: at('discover', `${O}.prepare`, '{{REMIT_CLI}} prepare --input prepare-request.json'),
       why: 'starts the workflow from the approved typed plan and compiles the two document stages',
     },
     {
@@ -400,8 +400,8 @@ const DISCOVERY: WorkflowModel = {
   exceptions: [correction('discover', DISCOVERY_SETTLE, 'A path that is not in the tree of its commit leaves its stage unresolved.')],
   conditional: [],
   excluded: [
-    { ref: at('discover', `${O}.prepare`, '1. `{{EXARCHOS_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
-    { ref: at('discover', `${O}.settle`, '2. `{{EXARCHOS_CLI}} settle` judges one document claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('discover', `${O}.prepare`, '1. `{{REMIT_CLI}} prepare` starts the workflow'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
+    { ref: at('discover', `${O}.settle`, '2. `{{REMIT_CLI}} settle` judges one document claim'), kind: 'restatement', why: 'the overview names the two calls that the steps spell' },
   ],
 };
 

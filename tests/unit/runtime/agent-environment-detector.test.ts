@@ -19,28 +19,28 @@ function enoentFs(): NonNullable<DetectorDeps['fs']> {
 }
 
 /**
- * The files of a home with an `exarchos@lvlup-sw` plugin whose manifest wires the server.
+ * The files of a home with an `remit@lvlup-sw` plugin whose manifest wires the server.
  * `record` holds the scope fields of the `installed_plugins.json` record. `extra` adds files, for example settings files.
  */
 function pluginHome(home: string, record: Record<string, unknown>, extra: Record<string, string> = {}): Record<string, string> {
-  const installPath = `${home}/.claude/plugins/cache/lvlup-sw/exarchos/2.12.1`;
+  const installPath = `${home}/.claude/plugins/cache/lvlup-sw/remit/2.12.1`;
   return {
     [`${home}/.claude.json`]: JSON.stringify({ mcpServers: {} }),
     [`${home}/.claude/plugins/installed_plugins.json`]: JSON.stringify({
       version: 2,
-      plugins: { 'exarchos@lvlup-sw': [{ ...record, installPath, version: '2.12.1' }] },
+      plugins: { 'remit@lvlup-sw': [{ ...record, installPath, version: '2.12.1' }] },
     }),
     [`${installPath}/.claude-plugin/plugin.json`]: JSON.stringify({
-      name: 'exarchos',
-      mcpServers: { exarchos: { command: 'exarchos', args: ['mcp'] } },
+      name: 'remit',
+      mcpServers: { remit: { command: 'remit', args: ['mcp'] } },
     }),
     ...extra,
   };
 }
 
-/** The user settings file of `home`, with an `enabledPlugins` value of `value` for the `exarchos@lvlup-sw` plugin. */
+/** The user settings file of `home`, with an `enabledPlugins` value of `value` for the `remit@lvlup-sw` plugin. */
 function userPluginSetting(home: string, value: unknown): Record<string, string> {
-  return { [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': value } }) };
+  return { [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': value } }) };
 }
 
 /** The `mcpRegistered` value that the detector reports for claude-code with this fs, this home and this project. */
@@ -106,12 +106,12 @@ describe('detectAgentEnvironments — claude-code', () => {
     };
   }
 
-  it('DetectAgentEnvironments_ClaudeJsonPresentWithExarchosMcp_ReturnsMcpRegisteredTrue', async () => {
+  it('DetectAgentEnvironments_ClaudeJsonPresentWithRemitMcp_ReturnsMcpRegisteredTrue', async () => {
     const home = '/tmp/home-claude-ok';
     const claudeJson = `${home}/.claude.json`;
     const body = JSON.stringify({
       mcpServers: {
-        exarchos: { command: 'node', args: ['dist/index.js'] },
+        remit: { command: 'node', args: ['dist/index.js'] },
       },
     });
 
@@ -129,7 +129,7 @@ describe('detectAgentEnvironments — claude-code', () => {
     expect(claude!.skillsDir).toBe(`${home}/.claude/skills`);
   });
 
-  it('DetectAgentEnvironments_ClaudeJsonPresentWithoutExarchosMcp_ReturnsMcpRegisteredFalse', async () => {
+  it('DetectAgentEnvironments_ClaudeJsonPresentWithoutRemitMcp_ReturnsMcpRegisteredFalse', async () => {
     const home = '/tmp/home-claude-no-mcp';
     const claudeJson = `${home}/.claude.json`;
     const body = JSON.stringify({ mcpServers: { other: { command: 'x' } } });
@@ -150,26 +150,26 @@ describe('detectAgentEnvironments — claude-code', () => {
    * A plugin install registers the MCP server in the plugin manifest, not in `~/.claude.json`.
    * Thus the detector must also read `installed_plugins.json` and the manifest of the installed plugin.
    */
-  it('DetectAgentEnvironments_ExarchosPluginInstalledAndManifestWiresMcp_ReturnsMcpRegisteredTrue', async () => {
+  it('DetectAgentEnvironments_RemitPluginInstalledAndManifestWiresMcp_ReturnsMcpRegisteredTrue', async () => {
     const home = '/tmp/home-plugin-installed';
     const claudeJson = `${home}/.claude.json`;
     const installedPluginsJson = `${home}/.claude/plugins/installed_plugins.json`;
-    const pluginInstallPath = `${home}/.claude/plugins/cache/lvlup-sw/exarchos/2.8.0`;
+    const pluginInstallPath = `${home}/.claude/plugins/cache/lvlup-sw/remit/2.8.0`;
     const pluginManifest = `${pluginInstallPath}/.claude-plugin/plugin.json`;
 
     const claudeJsonBody = JSON.stringify({ mcpServers: {} });
     const installedPluginsBody = JSON.stringify({
       version: 2,
       plugins: {
-        'exarchos@lvlup-sw': [
+        'remit@lvlup-sw': [
           { scope: 'user', installPath: pluginInstallPath, version: '2.8.0' },
         ],
       },
     });
     const manifestBody = JSON.stringify({
-      name: 'exarchos',
+      name: 'remit',
       version: '2.8.0',
-      mcpServers: { exarchos: { command: 'node' } },
+      mcpServers: { remit: { command: 'node' } },
     });
 
     const result = await detectAgentEnvironments({
@@ -189,22 +189,22 @@ describe('detectAgentEnvironments — claude-code', () => {
     expect(claude.mcpRegistered).toBe(true);
   });
 
-  it('DetectAgentEnvironments_ExarchosPluginInstalledButManifestMissingMcp_ReturnsMcpRegisteredFalse', async () => {
+  it('DetectAgentEnvironments_RemitPluginInstalledButManifestMissingMcp_ReturnsMcpRegisteredFalse', async () => {
     const home = '/tmp/home-plugin-no-mcp';
     const claudeJson = `${home}/.claude.json`;
     const installedPluginsJson = `${home}/.claude/plugins/installed_plugins.json`;
-    const pluginInstallPath = `${home}/.claude/plugins/cache/lvlup-sw/exarchos/2.8.0`;
+    const pluginInstallPath = `${home}/.claude/plugins/cache/lvlup-sw/remit/2.8.0`;
     const pluginManifest = `${pluginInstallPath}/.claude-plugin/plugin.json`;
 
     const installedPluginsBody = JSON.stringify({
       version: 2,
       plugins: {
-        'exarchos@lvlup-sw': [
+        'remit@lvlup-sw': [
           { scope: 'user', installPath: pluginInstallPath, version: '2.8.0' },
         ],
       },
     });
-    const manifestBody = JSON.stringify({ name: 'exarchos', version: '2.8.0' });
+    const manifestBody = JSON.stringify({ name: 'remit', version: '2.8.0' });
 
     const result = await detectAgentEnvironments({
       fs: mapFs({
@@ -241,14 +241,14 @@ describe('detectAgentEnvironments — claude-code', () => {
   });
 
   /**
-   * An older installer pointed the entry at `~/.claude/mcp-servers/exarchos-mcp.js`, which starts no server.
+   * An older installer pointed the entry at `~/.claude/mcp-servers/remit-mcp.js`, which starts no server.
    * The detector reports it as not registered, so the doctor check warns and onboard starts the writer.
    */
   it('DetectAgentEnvironments_StaleBundleEntry_ReturnsMcpRegisteredFalse', async () => {
     const home = '/tmp/home-stale-entry';
     const body = JSON.stringify({
       mcpServers: {
-        exarchos: { type: 'stdio', command: 'node', args: [`${home}/.claude/mcp-servers/exarchos-mcp.js`] },
+        remit: { type: 'stdio', command: 'node', args: [`${home}/.claude/mcp-servers/remit-mcp.js`] },
       },
     });
 
@@ -260,7 +260,7 @@ describe('detectAgentEnvironments — claude-code', () => {
     const home = '/tmp/home-bun-entry';
     const body = JSON.stringify({
       mcpServers: {
-        exarchos: { type: 'stdio', command: 'bun', args: [`${home}/.claude/mcp-servers/exarchos-mcp.js`] },
+        remit: { type: 'stdio', command: 'bun', args: [`${home}/.claude/mcp-servers/remit-mcp.js`] },
       },
     });
 
@@ -295,7 +295,7 @@ describe('detectAgentEnvironments — claude-code', () => {
   it('DetectAgentEnvironments_PluginTurnedOffInUserSettings_ReturnsMcpRegisteredFalse', async () => {
     const home = '/tmp/home-plugin-off';
     const files = pluginHome(home, { scope: 'user' }, {
-      [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': false } }),
+      [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': false } }),
     });
 
     expect(await claudeMcpRegistered(mapFs(files), home, '/tmp/proj')).toBe(false);
@@ -305,8 +305,8 @@ describe('detectAgentEnvironments — claude-code', () => {
   it('DetectAgentEnvironments_PluginTurnedOffInProjectSettings_ReturnsMcpRegisteredFalse', async () => {
     const home = '/tmp/home-plugin-project-off';
     const files = pluginHome(home, { scope: 'user' }, {
-      [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': true } }),
-      ['/tmp/proj/.claude/settings.json']: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': false } }),
+      [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': true } }),
+      ['/tmp/proj/.claude/settings.json']: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': false } }),
     });
 
     expect(await claudeMcpRegistered(mapFs(files), home, '/tmp/proj')).toBe(false);
@@ -316,8 +316,8 @@ describe('detectAgentEnvironments — claude-code', () => {
   it('DetectAgentEnvironments_LocalSettingsTurnOnAPluginThatUserSettingsTurnOff_ReturnsMcpRegisteredTrue', async () => {
     const home = '/tmp/home-plugin-local-on';
     const files = pluginHome(home, { scope: 'user' }, {
-      [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': false } }),
-      ['/tmp/proj/.claude/settings.local.json']: JSON.stringify({ enabledPlugins: { 'exarchos@lvlup-sw': true } }),
+      [`${home}/.claude/settings.json`]: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': false } }),
+      ['/tmp/proj/.claude/settings.local.json']: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': true } }),
     });
 
     expect(await claudeMcpRegistered(mapFs(files), home, '/tmp/proj')).toBe(true);
@@ -334,7 +334,7 @@ describe('detectAgentEnvironments — claude-code', () => {
   /** Claude Code also turns a plugin on when its `enabledPlugins` value is an array. */
   it('DetectAgentEnvironments_PluginTurnedOnByAnArrayValue_ReturnsMcpRegisteredTrue', async () => {
     const home = '/tmp/home-plugin-array';
-    const files = pluginHome(home, { scope: 'user' }, userPluginSetting(home, ['exarchos']));
+    const files = pluginHome(home, { scope: 'user' }, userPluginSetting(home, ['remit']));
 
     expect(await claudeMcpRegistered(mapFs(files), home, '/tmp/proj')).toBe(true);
   });
@@ -366,19 +366,19 @@ describe('detectAgentEnvironments — claude-code', () => {
     const files = pluginHome(home, { scope: 'user' }, {
       ...userPluginSetting(home, true),
       [`${home}/.claude.json`]: JSON.stringify({
-        mcpServers: { exarchos: { type: 'stdio', command: 'node', args: [`${home}/.claude/mcp-servers/exarchos-mcp.js`] } },
+        mcpServers: { remit: { type: 'stdio', command: 'node', args: [`${home}/.claude/mcp-servers/remit-mcp.js`] } },
       }),
     });
 
     expect(await claudeMcpRegistered(mapFs(files), home, '/tmp/proj')).toBe(false);
   });
 
-  /** The older installer wrote only `exarchos-mcp.js` in the bundle directory. A `node` entry that starts another file there is a hand edit, and it counts as registered. */
+  /** The older installer wrote only `remit-mcp.js` in the bundle directory. A `node` entry that starts another file there is a hand edit, and it counts as registered. */
   it('DetectAgentEnvironments_NodeEntryForAnotherFileInTheBundleDir_ReturnsMcpRegisteredTrue', async () => {
     const home = '/tmp/home-node-other-file';
     const body = JSON.stringify({
       mcpServers: {
-        exarchos: { type: 'stdio', command: 'node', args: [`${home}/.claude/mcp-servers/my-exarchos.js`] },
+        remit: { type: 'stdio', command: 'node', args: [`${home}/.claude/mcp-servers/my-remit.js`] },
       },
     });
 
@@ -421,7 +421,7 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
     const cwd = '/tmp/proj-cursor';
     const mcpJson = `${cwd}/.cursor/mcp.json`;
     const body = JSON.stringify({
-      mcpServers: { exarchos: { command: 'node' }, 'exarchos-readonly': { command: 'node' } },
+      mcpServers: { remit: { command: 'node' }, 'remit-readonly': { command: 'node' } },
     });
 
     const result = await detectAgentEnvironments({
@@ -438,16 +438,16 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
 
   /**
    * An older onboard wrote an `npx` launch of a registry package as the cursor entry.
-   * The detector reports it as not registered, so the doctor check warns and onboard writes the `exarchos mcp` entry.
+   * The detector reports it as not registered, so the doctor check warns and onboard writes the `remit mcp` entry.
    */
   it('DetectAgentEnvironments_CursorRegistryPackageEntry_ReturnsMcpRegisteredFalse', async () => {
     const cwd = '/tmp/proj-cursor-registry';
-    const legacy = { command: 'npx', args: ['-y', '@anthropic-ai/claude-code', '--mcp-server-name=exarchos'], type: 'stdio' };
+    const legacy = { command: 'npx', args: ['-y', '@anthropic-ai/claude-code', '--mcp-server-name=remit'], type: 'stdio' };
     const versioned = { command: 'npx', args: ['@anthropic-ai/claude-code@1.0.0'], type: 'stdio' };
 
-    for (const exarchos of [legacy, versioned]) {
+    for (const remit of [legacy, versioned]) {
       const result = await detectAgentEnvironments({
-        fs: mapFs({ [`${cwd}/.cursor/mcp.json`]: JSON.stringify({ mcpServers: { exarchos } }) }),
+        fs: mapFs({ [`${cwd}/.cursor/mcp.json`]: JSON.stringify({ mcpServers: { remit } }) }),
         home: () => '/tmp/home',
         cwd: () => cwd,
       });
@@ -464,8 +464,8 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
     const cwd = '/tmp/proj-cursor-hand-edit';
     const body = JSON.stringify({
       mcpServers: {
-        exarchos: { command: 'npx', args: ['my-exarchos-wrapper@2.0.0'] },
-        'exarchos-readonly': { command: 'exarchos', args: ['mcp'] },
+        remit: { command: 'npx', args: ['my-remit-wrapper@2.0.0'] },
+        'remit-readonly': { command: 'remit', args: ['mcp'] },
       },
     });
 
@@ -483,7 +483,7 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
     const cwd = '/tmp/proj-vscode-registry';
     const vscodeMcp = `${cwd}/.vscode/mcp.json`;
     const body = JSON.stringify({
-      mcpServers: { exarchos: { command: 'npx', args: ['-y', '@anthropic-ai/claude-code', '--mcp-server-name=exarchos'] } },
+      mcpServers: { remit: { command: 'npx', args: ['-y', '@anthropic-ai/claude-code', '--mcp-server-name=remit'] } },
     });
 
     const result = await detectAgentEnvironments({
@@ -499,13 +499,13 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
     expect(copilot.mcpRegistered).toBe(false);
   });
 
-  /** A `.vscode/mcp.json` with both local `exarchos mcp` entries does not make copilot present. Only the instruction files do. */
+  /** A `.vscode/mcp.json` with both local `remit mcp` entries does not make copilot present. Only the instruction files do. */
   it('DetectAgentEnvironments_VscodeMcpJsonLocalBinaryEntry_LeavesCopilotAbsent', async () => {
     const cwd = '/tmp/proj-vscode-local';
     const body = JSON.stringify({
       mcpServers: {
-        exarchos: { command: 'exarchos', args: ['mcp', '--operator'], type: 'stdio' },
-        'exarchos-readonly': { command: 'exarchos', args: ['mcp'], type: 'stdio' },
+        remit: { command: 'remit', args: ['mcp', '--operator'], type: 'stdio' },
+        'remit-readonly': { command: 'remit', args: ['mcp'], type: 'stdio' },
       },
     });
 
@@ -519,12 +519,12 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
   });
 
   /**
-   * An older onboard wrote only the `exarchos` entry. The reviewer names `exarchos-readonly`, so the
+   * An older onboard wrote only the `remit` entry. The reviewer names `remit-readonly`, so the
    * file needs the writer. Cursor reports not registered, and the doctor check warns.
    */
   it('DetectAgentEnvironments_CursorWithoutReadOnlyEntry_ReturnsMcpRegisteredFalse', async () => {
     const cwd = '/tmp/proj-cursor-no-readonly';
-    const body = JSON.stringify({ mcpServers: { exarchos: { command: 'exarchos', args: ['mcp', '--operator'], type: 'stdio' } } });
+    const body = JSON.stringify({ mcpServers: { remit: { command: 'remit', args: ['mcp', '--operator'], type: 'stdio' } } });
 
     const result = await detectAgentEnvironments({
       fs: mapFs({ [`${cwd}/.cursor/mcp.json`]: body }),
@@ -537,11 +537,11 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
     expect(cursor?.mcpRegistered).toBe(false);
   });
 
-  /** A `.vscode/mcp.json` with only the `exarchos` entry makes copilot present and not registered, also without an instruction file. */
+  /** A `.vscode/mcp.json` with only the `remit` entry makes copilot present and not registered, also without an instruction file. */
   it('DetectAgentEnvironments_VscodeMcpJsonWithoutReadOnlyEntry_ReturnsCopilotPresentAndNotRegistered', async () => {
     const cwd = '/tmp/proj-vscode-no-readonly';
     const vscodeMcp = `${cwd}/.vscode/mcp.json`;
-    const body = JSON.stringify({ mcpServers: { exarchos: { command: 'exarchos', args: ['mcp', '--operator'], type: 'stdio' } } });
+    const body = JSON.stringify({ mcpServers: { remit: { command: 'remit', args: ['mcp', '--operator'], type: 'stdio' } } });
 
     const result = await detectAgentEnvironments({
       fs: mapFs({ [vscodeMcp]: body }),
@@ -590,7 +590,7 @@ describe('detectAgentEnvironments — cursor/codex/copilot/opencode', () => {
     const cwd = '/tmp/proj-opencode';
     const mcpJson = `${cwd}/.opencode/mcp.json`;
     const body = JSON.stringify({
-      mcpServers: { exarchos: { command: 'node' } },
+      mcpServers: { remit: { command: 'node' } },
     });
 
     const result = await detectAgentEnvironments({

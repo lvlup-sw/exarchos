@@ -88,8 +88,8 @@ describe('content/harness/runtimes/cursor.yaml presence', () => {
       [
         'fs:read',
         'fs:write',
-        'mcp:exarchos',
-        'mcp:exarchos:readonly',
+        'mcp:remit',
+        'mcp:remit:readonly',
         'shell:exec',
         'subagent:spawn',
       ].sort(),

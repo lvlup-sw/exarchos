@@ -14,8 +14,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { ExarchosCapsuleV1 } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
+import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -64,7 +64,7 @@ function worktreeOf(taskId: string): string {
   return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
 const MATERIAL: ProposedDeviation = {
   deviationKind: 'invalidated-assumption',
   statement: 'the store was not SQLite',
@@ -75,7 +75,7 @@ const MATERIAL: ProposedDeviation = {
  * The capsule of the held batch. It requires `task-holder` only, and it holds terms for both tasks.
  * Its envelope requires approval and lists `invalidated-assumption` as material.
  */
-function heldCapsule(): ExarchosCapsuleV1 {
+function heldCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return {
     ...base,
@@ -106,7 +106,7 @@ function heldCapsule(): ExarchosCapsuleV1 {
 }
 
 /** The base capsule under another version and design version. It requires `task-verify`. */
-function verifyCapsule(capsuleVersion: number, designVersion: string): ExarchosCapsuleV1 {
+function verifyCapsule(capsuleVersion: number, designVersion: string): RemitCapsuleV1 {
   const base = baseValidCapsule();
   return { ...base, identity: { ...base.identity, capsuleVersion, designVersion } };
 }
@@ -173,7 +173,7 @@ function completionLeaf(): CompletionLeaf {
 
 /** The collaborators of the executor, with the gate leaf and the completion leaf of the call. */
 function executeDeps(gate: LeafHandler, completion: LeafHandler): ExecuteIntentDeps {
-  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate, task_complete: completion }, 'exarchos_orchestrate');
+  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate, task_complete: completion }, 'remit_orchestrate');
 }
 
 /** A claim that its task is complete, with the result fields of the task. */
@@ -238,7 +238,7 @@ async function decideTheDeviation(held: SettlementReceipt): Promise<SettlementRe
 }
 
 /** Records one capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: ExarchosCapsuleV1): Promise<void> {
+async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
   const fixture = settlementFixture({
     capsule, scope: await scopeOfCheckout(repository.checkout),
     baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,

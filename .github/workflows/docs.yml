@@ -1,77 +1,34 @@
-name: Deploy Documentation
-
+name: Publish Remit website
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'docs/**'
-      # The bootstrap installers are served from the Pages site at
-      # /exarchos/get-exarchos.sh (and .ps1) — see the copy step below.
-      # A change to the canonical script under tools/release/ must trigger a
-      # redeploy or the public URL will lag the repo.
-      - 'tools/release/get-exarchos.sh'
-      - 'tools/release/get-exarchos.ps1'
-      # The site toolchain and its scripts live in the root manifest now, so a
-      # vitepress bump is a docs change even when nothing under docs/ moves.
-      - 'package.json'
-      - 'package-lock.json'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: remit-website-production
   cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-
-      # The whole dev tree, because the site toolchain is a root devDependency
-      # since `documentation/` was reduced to a skeleton under docs/. Slower
-      # than installing vitepress alone, and deliberately so: one manifest and
-      # one lockfile means the site cannot drift onto an unpinned toolchain.
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Stage bootstrap installers into Pages /public
-        # Single source of truth: tools/release/get-exarchos.{sh,ps1}. The
-        # copies in docs/public/ are build artifacts (gitignored); the deploy
-        # step below ships them at /exarchos/get-exarchos.sh and .ps1 so the
-        # README can advertise the install one-liner without baking a tagged
-        # raw.githubusercontent.com URL into user-facing docs.
-        run: |
-          set -euo pipefail
-          install -m 0755 tools/release/get-exarchos.sh  docs/public/get-exarchos.sh
-          install -m 0644 tools/release/get-exarchos.ps1 docs/public/get-exarchos.ps1
-          install -m 0755 tools/release/get-exarchos.sh docs/public/get-remit.sh
-          install -m 0644 tools/release/get-exarchos.ps1 docs/public/get-remit.ps1
-
-      - name: Build documentation
-        run: npm run docs:build
-
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/.vitepress/dist
-
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    needs: build
+  publish:
+    environment: production
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run docs:build
+      - name: Compare installers to release source
+        run: |
+          for ext in sh ps1; do cmp "tools/release/get-remit.$ext" "docs/dist/get-remit.$ext"; done
+      - name: Publish static assets
+        working-directory: docs
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npm exec --yes --package=cf@1.0.0-rc.2 -- cf deploy ./dist --mode production --tag "$GITHUB_SHA"

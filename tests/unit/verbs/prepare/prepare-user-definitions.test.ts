@@ -1,5 +1,5 @@
 /**
- * `prepare` compiles the task-batch step of a user definition under `.exarchos/workflows/` of the checkout.
+ * `prepare` compiles the task-batch step of a user definition under `.remit/workflows/` of the checkout.
  *
  * Each case seeds a stream of the fixture type `release-check` against a real event store, because no product call starts a user stream yet.
  * The checkout is a temp directory with real definition files. A counting seam answers the three git reads of the scope.
@@ -14,7 +14,7 @@ import { mkdir, mkdtemp, readdir, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
-import type { ExarchosConfig } from '../../../../src/config/define.js';
+import type { RemitConfig } from '../../../../src/config/define.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -45,7 +45,7 @@ const USER_TYPE = 'release-check';
 const BATCH_STEP = 'build';
 
 /** The capabilities of a runtime that can settle what it dispatches. */
-const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos', 'subagent:spawn'];
+const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'subagent:spawn'];
 
 /** The commit that the seam resolves for the base. */
 const BASE_COMMIT = 'd'.repeat(40);
@@ -63,13 +63,13 @@ const PLAN: readonly Record<string, unknown>[] = [
 ];
 
 /** The file of the fixture under the checkout, with `/` separators. */
-const FIXTURE_FILE = '.exarchos/workflows/release-check.json';
+const FIXTURE_FILE = '.remit/workflows/release-check.json';
 
 /** The file of a broken sibling definition under the checkout, with `/` separators. */
-const BROKEN_FILE = '.exarchos/workflows/broken-check.json';
+const BROKEN_FILE = '.remit/workflows/broken-check.json';
 
 /** A server config whose `workflows:` key declares one type. */
-function configDeclaring(workflowType: string): ExarchosConfig {
+function configDeclaring(workflowType: string): RemitConfig {
   return { workflows: { [workflowType]: { phases: ['scope', 'build'], initialPhase: 'scope', transitions: [] } } };
 }
 
@@ -151,7 +151,7 @@ async function writeDefinition(file: string, document: unknown): Promise<void> {
 function brokenDefinition(): Record<string, unknown> {
   const document = structuredClone(releaseCheckDefinition());
   document.name = 'broken-check';
-  const edges = recordAt(recordAt(document.exarchos, 'exarchos').edges, 'edges');
+  const edges = recordAt(recordAt(document.remit, 'remit').edges, 'edges');
   const obligation = recordAt(recordAt(edges['verify->completed'], 'verify->completed').obligation, 'obligation');
   obligation.presence = { kind: 'factEquals', field: 'release.unknownFact', value: true };
   return document;
@@ -192,7 +192,7 @@ interface CallOptions {
   readonly streamId?: string;
   readonly repoRoot?: string;
   readonly git?: ScopeGit;
-  readonly config?: ExarchosConfig;
+  readonly config?: RemitConfig;
   readonly on?: Harness;
 }
 
@@ -215,7 +215,7 @@ async function prepare(options: CallOptions = {}): Promise<ToolResult> {
       wiring,
       {
         catalogInvariants: () => [],
-        compilerVersion: 'exarchos-prepare-8',
+        compilerVersion: 'remit-prepare-8',
         now: () => COMPILED_AT,
         scopeGit: options.git ?? countingGit().git,
       },
@@ -329,7 +329,7 @@ describe('prepare compiles a user definition of the checkout', () => {
 
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: no-definition)');
-    expect(refusal.message).toContain(path.join(checkout, '.exarchos', 'workflows'));
+    expect(refusal.message).toContain(path.join(checkout, '.remit', 'workflows'));
   });
 
   it('PrepareUser_ATypeOnlyInRetiredConfig_IsUnregistered', async () => {
@@ -341,7 +341,7 @@ describe('prepare compiles a user definition of the checkout', () => {
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: no-definition)');
     expect(refusal.message).toContain('legacy-check');
-    expect(refusal.message).toContain(path.join(checkout, '.exarchos', 'workflows'));
+    expect(refusal.message).toContain(path.join(checkout, '.remit', 'workflows'));
     expect(counting.calls).toStrictEqual(['observe']);
     expect(await preparedRows()).toStrictEqual([]);
     expect(await bundleBlobCount()).toBe(0);
@@ -349,7 +349,7 @@ describe('prepare compiles a user definition of the checkout', () => {
 
   it('PrepareUser_ABrokenFile_NamesTheFileRuleAndPath', async () => {
     const document = structuredClone(releaseCheckDefinition());
-    const edges = recordAt(recordAt(document.exarchos, 'exarchos').edges, 'edges');
+    const edges = recordAt(recordAt(document.remit, 'remit').edges, 'edges');
     recordAt(recordAt(edges['verify->completed'], 'verify->completed').obligation, 'obligation').presence = {
       kind: 'factEquals',
       field: 'release.unknownFact',
@@ -363,7 +363,7 @@ describe('prepare compiles a user definition of the checkout', () => {
     expect(refusal.code).toBe('WORKFLOW_TYPE_UNSUPPORTED');
     expect(refusal.message).toContain('(finding: definition-invalid)');
     expect(refusal.message.split('\n').slice(1)).toStrictEqual([
-      `${FIXTURE_FILE} user-condition exarchos.edges.verify->completed.obligation.presence`,
+      `${FIXTURE_FILE} user-condition remit.edges.verify->completed.obligation.presence`,
     ]);
   });
 
@@ -514,7 +514,7 @@ describe('prepare compiles a user definition of the checkout', () => {
     const first = receiptOf(await prepare());
 
     const edited = structuredClone(releaseCheckDefinition());
-    const edges = recordAt(recordAt(edited.exarchos, 'exarchos').edges, 'edges');
+    const edges = recordAt(recordAt(edited.remit, 'remit').edges, 'edges');
     recordAt(recordAt(edges['build->verify'], 'build->verify').obligation, 'obligation').gateId = 'release-gate';
     await writeDefinition(FIXTURE_FILE, edited);
     const next = receiptOf(await prepare());

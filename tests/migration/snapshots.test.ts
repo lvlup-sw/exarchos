@@ -188,7 +188,7 @@ describe('task 025 — deterministic regeneration', () => {
    * compares the UTF-8 text, so the failure shows a readable diff.
    */
   it('Snapshots_RegenerationPath_Deterministic', () => {
-    const tmpRoot = mkdtempSync(join(tmpdir(), 'exarchos-snap-det-'));
+    const tmpRoot = mkdtempSync(join(tmpdir(), 'remit-snap-det-'));
     try {
       buildAllSkills({
         srcDir: SKILLS_SRC_DIR,

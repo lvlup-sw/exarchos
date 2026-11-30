@@ -157,7 +157,7 @@ function verifyPackedAgainstSource(packageDir: string): ContainmentResult {
 }
 
 beforeAll(async () => {
-  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-t29-packed-'));
+  workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-t29-packed-'));
   const tarball = await runNpmPack(REPO_ROOT, path.join(workDir, 'tgz'));
   pristinePackageDir = await extractTarball(tarball, path.join(workDir, 'pristine'));
   sourceProjections = enumerateProjections(REPO_ROOT, npmFilesSpecs()).projections;
@@ -182,11 +182,11 @@ describe('projection containment against packed bytes', () => {
     }
   });
 
-  it('ships CLI orientation without an Exarchos plugin hook or server registration', () => {
+  it('ships CLI orientation without a Remit plugin hook or server registration', () => {
     const plugin = JSON.parse(fs.readFileSync(path.join(pristinePackageDir, '.claude-plugin/plugin.json'), 'utf8'));
     expect(plugin).not.toHaveProperty('hooks');
     expect(plugin).not.toHaveProperty('mcpServers');
-    for (const name of ['hooks', '.mcp.json', 'dist/exarchos-mcp.js']) {
+    for (const name of ['hooks', '.mcp.json', 'dist/remit-mcp.js']) {
       expect(fs.existsSync(path.join(pristinePackageDir, name)), name).toBe(false);
     }
     for (const name of plugin.agents as string[]) {

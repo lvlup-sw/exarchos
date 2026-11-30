@@ -64,7 +64,7 @@ describe('handleContractDrift — the contract term of the profile', () => {
    */
   it('ContractDrift_InASegment_RunsThePinnedContractCommands', async () => {
     writeFileSync(
-      path.join(tmpDir, '.exarchos.yml'),
+      path.join(tmpDir, '.remit.yml'),
       ['contract:', '  codegen: sh worktree/codegen.sh', '  diff: sh worktree/diff.sh', 'typecheck: sh worktree/typecheck.sh', ''].join('\n'),
     );
     const { runner, calls } = recordingRunner();

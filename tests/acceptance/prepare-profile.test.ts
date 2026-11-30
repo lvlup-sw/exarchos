@@ -16,7 +16,7 @@ import * as path from 'node:path';
 import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../src/events/store.js';
@@ -65,14 +65,14 @@ function callerContext(): DispatchContext {
     eventStore,
     enableTelemetry: true,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:exarchos', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
   };
 }
 
 /** The fields of a receipt that the case reads. The parse checks them, so the case does not trust the shape of the data. */
 const ReceiptView = z.object({
   success: z.literal(true),
-  data: z.object({ capsuleVersion: z.number().int(), capsule: ExarchosCapsuleV1Schema }),
+  data: z.object({ capsuleVersion: z.number().int(), capsule: RemitCapsuleV1Schema }),
 });
 
 type Receipt = z.infer<typeof ReceiptView>['data'];
@@ -81,7 +81,7 @@ type Receipt = z.infer<typeof ReceiptView>['data'];
 async function prepare(): Promise<Receipt> {
   const intent = await approvedPlanIntent(repository.checkout, [task('task-a')], INTEGRATION_BRANCH);
   const result = await dispatch(
-    'exarchos_orchestrate',
+    'remit_orchestrate',
     { action: 'prepare', featureId: STREAM, repoRoot: repository.checkout, intent },
     callerContext(),
   );

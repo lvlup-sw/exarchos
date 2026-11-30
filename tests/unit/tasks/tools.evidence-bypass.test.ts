@@ -58,7 +58,7 @@ function runAsDelegatedAgent<T>(sessionId: string, fn: () => T | Promise<T>): Pr
       'fs:write',
       'shell:exec',
       'isolation:worktree',
-      'mcp:exarchos',
+      'mcp:remit',
     ]),
   );
   return Promise.resolve(

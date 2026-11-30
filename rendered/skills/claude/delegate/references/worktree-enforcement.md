@@ -64,7 +64,7 @@ A `node_modules` that is a symbolic link needs an ignore rule without a trailing
 
 ## Native Worktree Isolation
 
-When the `exarchos-implementer` agent definition includes `isolation: worktree` in its frontmatter, the harness makes the worktree and owns its lifecycle. The worktree verification of the agent prompt stays as a second defense.
+When the `remit-implementer` agent definition includes `isolation: worktree` in its frontmatter, the harness makes the worktree and owns its lifecycle. The worktree verification of the agent prompt stays as a second defense.
 
 When using native isolation:
 - The harness creates and removes the worktree

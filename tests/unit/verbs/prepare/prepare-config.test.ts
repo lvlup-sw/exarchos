@@ -15,7 +15,7 @@ import * as path from 'node:path';
 
 import { z } from 'zod';
 
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -35,7 +35,7 @@ import { approvedPlanIntent, approvedProfileDigest, task, textOf } from '../../.
 const STREAM = 'feat-prepare-config';
 const INTEGRATION_BRANCH = 'feature/prepare-config';
 const COMPILED_AT = '2026-10-25T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 /** The commit that each seam resolves for the base. */
 const BASE_COMMIT = '7'.repeat(40);
 
@@ -120,7 +120,7 @@ async function prepareFrom(checkout: string, designRef?: string): Promise<ToolRe
 const ReceiptView = z.object({
   operationId: z.string(),
   capsuleVersion: z.number().int(),
-  capsule: ExarchosCapsuleV1Schema,
+  capsule: RemitCapsuleV1Schema,
 });
 
 type Receipt = z.infer<typeof ReceiptView>;
@@ -167,11 +167,11 @@ describe('prepare refuses a config or a catalog of the checkout that does not lo
   /** The file parses, and a key that no schema knows fails the strict schema. The refusal names the file. */
   it('Prepare_AnInvalidConfig_IsRefusedAndNamesTheFile', async () => {
     const checkout = await tempDir('prepare-config-invalid-');
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'notARealKey: 1\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'notARealKey: 1\n');
 
     const refusal = await refusedFrom(checkout);
     expect(refusal.code).toBe('SCOPE_UNRESOLVED');
-    expect(refusal.message).toContain(`the config '${path.resolve(checkout, '.exarchos.yml')}'`);
+    expect(refusal.message).toContain(`the config '${path.resolve(checkout, '.remit.yml')}'`);
     expect(refusal.message).toContain('notARealKey');
     expect(refusal.message).toContain('then prepare again');
   });
@@ -179,11 +179,11 @@ describe('prepare refuses a config or a catalog of the checkout that does not lo
   /** The config name is a directory, so the search finds it and the read fails. The refusal names the file and the read error. */
   it('Prepare_AnUnreadableConfig_IsRefusedAndNamesTheFile', async () => {
     const checkout = await tempDir('prepare-config-unreadable-');
-    await mkdir(path.join(checkout, '.exarchos.yml'));
+    await mkdir(path.join(checkout, '.remit.yml'));
 
     const refusal = await refusedFrom(checkout);
     expect(refusal.code).toBe('SCOPE_UNRESOLVED');
-    expect(refusal.message).toContain(`the config '${path.resolve(checkout, '.exarchos.yml')}'`);
+    expect(refusal.message).toContain(`the config '${path.resolve(checkout, '.remit.yml')}'`);
     expect(refusal.message).toContain('Failed to read');
   });
 
@@ -193,7 +193,7 @@ describe('prepare refuses a config or a catalog of the checkout that does not lo
    */
   it('Prepare_AnUnresolvedRegisteredCatalog_IsRefusedAndNamesTheFile', async () => {
     const checkout = await tempDir('prepare-config-catalog-');
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'invariants:\n  catalogs:\n    - team-missing.md\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'invariants:\n  catalogs:\n    - team-missing.md\n');
 
     const refusal = await refusedFrom(checkout);
     expect(refusal.code).toBe('SCOPE_UNRESOLVED');
@@ -206,7 +206,7 @@ describe('prepare refuses a static analysis that the checkout config does not ma
   /** A disabled dimension D2 disables the static analysis. */
   it('Prepare_ADisabledStaticAnalysis_IsRefusedAsScopeUnresolved', async () => {
     const checkout = await tempDir('prepare-config-disabled-');
-    await writeFile(path.join(checkout, '.exarchos.yml'), 'review:\n  dimensions:\n    D2: disabled\n');
+    await writeFile(path.join(checkout, '.remit.yml'), 'review:\n  dimensions:\n    D2: disabled\n');
 
     const refusal = await refusedFrom(checkout);
     expect(refusal.code).toBe('SCOPE_UNRESOLVED');
@@ -217,7 +217,7 @@ describe('prepare refuses a static analysis that the checkout config does not ma
   it('Prepare_AWarningOnlyStaticAnalysis_IsRefusedAsScopeUnresolved', async () => {
     const checkout = await tempDir('prepare-config-warning-');
     await writeFile(
-      path.join(checkout, '.exarchos.yml'),
+      path.join(checkout, '.remit.yml'),
       'review:\n  gates:\n    check_static_analysis:\n      blocking: false\n',
     );
 

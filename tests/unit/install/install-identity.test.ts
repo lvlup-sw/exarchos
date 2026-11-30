@@ -64,11 +64,11 @@ describe('install-identity digest primitives', () => {
 
 const BASE_RAW: RawInstallInputs = {
   binaryVersion: '2.12.0',
-  binaryEntries: [{ path: 'bin/exarchos', content: 'BINARY-BYTES' }],
-  pluginManifest: '{"name":"exarchos","version":"2.12.0"}',
+  binaryEntries: [{ path: 'bin/remit', content: 'BINARY-BYTES' }],
+  pluginManifest: '{"name":"remit","version":"2.12.0"}',
   skillEntries: [{ path: 'skills/claude/a/SKILL.md', content: 'skill a\n' }],
   schemaVersion: 6,
-  cacheLocation: '/home/u/.exarchos/cache',
+  cacheLocation: '/home/u/.remit/cache',
   cacheEntries: [{ path: 'index.json', content: '{}' }],
 };
 
@@ -78,7 +78,7 @@ describe('buildInstallIdentity', () => {
     expect(() => InstallIdentitySchema.parse(id)).not.toThrow();
     expect(id.binary.version).toBe('2.12.0');
     expect(id.schema.version).toBe(6);
-    expect(id.cache.location).toBe('/home/u/.exarchos/cache');
+    expect(id.cache.location).toBe('/home/u/.remit/cache');
     expect(id.binary.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(id.plugin.manifestDigest).toMatch(/^sha256:[0-9a-f]{64}$/);
     expect(id.skill.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
@@ -88,15 +88,15 @@ describe('buildInstallIdentity', () => {
   it('is deterministic across CRLF/LF and separator variations of the same content', () => {
     const windowsAuthored = buildInstallIdentity({
       ...BASE_RAW,
-      pluginManifest: '{"name":"exarchos"}\r\n',
+      pluginManifest: '{"name":"remit"}\r\n',
       skillEntries: [{ path: 'skills\\claude\\a\\SKILL.md', content: 'skill a\r\n' }],
-      cacheLocation: 'C:/home/u/.exarchos/cache',
+      cacheLocation: 'C:/home/u/.remit/cache',
     });
     const linuxRendered = buildInstallIdentity({
       ...BASE_RAW,
-      pluginManifest: '{"name":"exarchos"}\n',
+      pluginManifest: '{"name":"remit"}\n',
       skillEntries: [{ path: 'skills/claude/a/SKILL.md', content: 'skill a\n' }],
-      cacheLocation: 'C:/home/u/.exarchos/cache',
+      cacheLocation: 'C:/home/u/.remit/cache',
     });
     expect(windowsAuthored.plugin.manifestDigest).toBe(linuxRendered.plugin.manifestDigest);
     expect(windowsAuthored.skill.digest).toBe(linuxRendered.skill.digest);

@@ -1,7 +1,7 @@
 /**
- * Tests for the top-level `exarchos install-skills` verb, a rename stub like `init`.
+ * Tests for the top-level `remit install-skills` verb, a rename stub like `init`.
  *
- * The stub prints `renamed → use 'exarchos onboard'` and exits with HANDLER_ERROR (2), not with
+ * The stub prints `renamed → use 'remit onboard'` and exits with HANDLER_ERROR (2), not with
  * "command not found". It runs no install side effect, because `onboard` runs the install step.
  *
  * The tests drive `buildCli` and `parseAsync` in-process. A recorder mock replaces the
@@ -25,7 +25,7 @@ function createTestContext(): DispatchContext {
   };
 }
 
-describe('exarchos install-skills CLI (DR-5 rename stub)', () => {
+describe('remit install-skills CLI (DR-5 rename stub)', () => {
   let ctx: DispatchContext;
   let originalExitCode: number | string | undefined;
 
@@ -44,7 +44,7 @@ describe('exarchos install-skills CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'install-skills']);
+    await program.parseAsync(['node', 'remit', 'install-skills']);
 
     const { runInstallSkills } = await import(
       '../../../../src/lifecycle/install-skills-bridge.js'
@@ -59,7 +59,7 @@ describe('exarchos install-skills CLI (DR-5 rename stub)', () => {
     const program = buildCli(ctx);
     const stderrSpy = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
 
-    await program.parseAsync(['node', 'exarchos', 'install-skills']);
+    await program.parseAsync(['node', 'remit', 'install-skills']);
 
     const written = stderrSpy.mock.calls.map(([s]) => String(s)).join('');
     expect(written).toMatch(/renamed/i);
@@ -75,7 +75,7 @@ describe('exarchos install-skills CLI (DR-5 rename stub)', () => {
 
     await program.parseAsync([
       'node',
-      'exarchos',
+      'remit',
       'install-skills',
       '--agent',
       'claude',

@@ -19,7 +19,7 @@ function readPackageVersion(): string {
   return pkg.version;
 }
 
-describe('exarchos --version', () => {
+describe('remit --version', () => {
   /** The installed binary must print the `version` of the root `package.json`. */
   it('version_default_matchesPackageJsonVersion', async () => {
     const expected = readPackageVersion();
@@ -32,14 +32,14 @@ describe('exarchos --version', () => {
   });
 
   /**
-   * `--version` must print before the backend opens, so no `exarchos.db` exists afterwards.
+   * `--version` must print before the backend opens, so no `remit.db` exists afterwards.
    * A backend open costs start time, and concurrent opens can race on WAL recovery (`SQLITE_BUSY_RECOVERY`).
    */
   it('version_doesNotInitializeSqliteBackend', async () => {
     await withHermeticEnv(async ({ stateDir }) => {
       const result = await runCli({ args: ['--version'] });
       expect(result.exitCode).toBe(0);
-      expect(existsSync(path.join(stateDir, 'exarchos.db'))).toBe(false);
+      expect(existsSync(path.join(stateDir, 'remit.db'))).toBe(false);
     });
   });
 
@@ -51,7 +51,7 @@ describe('exarchos --version', () => {
   });
 });
 
-describe('exarchos version (subcommand)', () => {
+describe('remit version (subcommand)', () => {
   /**
    * The `version` subcommand prints the same string as the `--version` flag.
    * The process-suite preflight reads the binary version from this subcommand.
@@ -74,7 +74,7 @@ describe('exarchos version (subcommand)', () => {
     await withHermeticEnv(async ({ stateDir }) => {
       const result = await runCli({ args: ['version'] });
       expect(result.exitCode).toBe(0);
-      expect(existsSync(path.join(stateDir, 'exarchos.db'))).toBe(false);
+      expect(existsSync(path.join(stateDir, 'remit.db'))).toBe(false);
     });
   });
 });

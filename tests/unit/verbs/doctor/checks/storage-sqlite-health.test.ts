@@ -3,7 +3,7 @@
  *
  * The check is a thin mapper over `probes.sqlite.runIntegrityCheck`:
  * ok → Pass, corruption → Warning (with a fix hint pointing at
- * exarchos export), skipped → Skipped (reason propagated so the
+ * remit export), skipped → Skipped (reason propagated so the
  * Doctor output refinement remains satisfied).
  */
 
@@ -38,7 +38,7 @@ describe('storage-sqlite-health', () => {
 
     expect(result.status).toBe('Warning');
     expect(result.message).toMatch(/row 3 missing/);
-    expect(result.fix).toContain('Run exarchos export to bundle events, then investigate');
+    expect(result.fix).toContain('Run remit export to bundle events, then investigate');
     expect(result.fix).toContain('events.db');
   });
 

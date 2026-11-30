@@ -4,7 +4,7 @@
  * This binder binds invariants and nothing else.
  */
 
-import type { ExarchosCapsuleAuthorityV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleAuthorityV1 } from '../../contract/capsule/remit-capsule.js';
 
 /** One resolved catalog invariant and its reviewer obligation. */
 export interface CatalogInvariant {
@@ -21,9 +21,9 @@ export interface CatalogInvariant {
  * The function skips an entry with a blank summary.
  */
 export function bindCatalogInvariants(
-  base: ExarchosCapsuleAuthorityV1,
+  base: RemitCapsuleAuthorityV1,
   catalog: readonly CatalogInvariant[],
-): ExarchosCapsuleAuthorityV1 {
+): RemitCapsuleAuthorityV1 {
   const seen = new Set<string>();
   for (const invariant of base.invariants) {
     if (invariant.id !== undefined) seen.add(invariant.id);

@@ -5,7 +5,7 @@
 // Those assertions read the installed package and not a recorded constant, so
 // they do not compare our work to our work.
 //
-// @oracle-sources: @lvlup-sw/strategos-contracts read from node_modules, whose emitted JSON Schema is one side of every equivalence assertion here and is produced by a package this repository does not author, ../../../../src/contract/capsule/exarchos-capsule.ts, read as TEXT for the transform-application denominator rather than imported, so a call site added there reaches this file whether or not anyone remembers it
+// @oracle-sources: @lvlup-sw/strategos-contracts read from node_modules, whose emitted JSON Schema is one side of every equivalence assertion here and is produced by a package this repository does not author, ../../../../src/contract/capsule/remit-capsule.ts, read as TEXT for the transform-application denominator rather than imported, so a call site added there reaches this file whether or not anyone remembers it
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -28,12 +28,12 @@ import {
 } from '../../../../src/contract/capsule/kernel-derivation.js';
 import {
   CAPSULE_REQUIRED_AUTHORITY_CATEGORIES,
-  ExarchosCapsuleAuthorityV1Schema,
-} from '../../../../src/contract/capsule/exarchos-capsule.js';
+  RemitCapsuleAuthorityV1Schema,
+} from '../../../../src/contract/capsule/remit-capsule.js';
 
 const CAPSULE_MODULE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  '../../../../src/contract/capsule/exarchos-capsule.ts',
+  '../../../../src/contract/capsule/remit-capsule.ts',
 );
 
 const KERNEL_AUTHORITY = WorkflowAuthorityV1Schema as unknown as z.ZodType;
@@ -120,7 +120,7 @@ describe('deriving the capsule authority block from the kernel', () => {
     expect(KERNEL_AUTHORITY.safeParse({ invariants: [{ statement: 'x', extra: 1 }] }).success).toBe(
       true,
     );
-    expect(ExarchosCapsuleAuthorityV1Schema.safeParse({}).success).toBe(false);
+    expect(RemitCapsuleAuthorityV1Schema.safeParse({}).success).toBe(false);
   });
 
   it('KernelDerivation_RequiredCategories_AreNamesTheKernelStillCarries', () => {
@@ -141,7 +141,7 @@ describe('deriving the capsule authority block from the kernel', () => {
       delegatedDecisions: [{ statement: 'd' }],
       escalationBoundaries: [{ statement: 'e' }],
     };
-    expect(ExarchosCapsuleAuthorityV1Schema.safeParse(good).success).toBe(true);
+    expect(RemitCapsuleAuthorityV1Schema.safeParse(good).success).toBe(true);
   });
 
   it('KernelDerivation_PromotingAMissingField_Throws', () => {

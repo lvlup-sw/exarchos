@@ -5,7 +5,7 @@
  * The config schema converts the `devCatalog` alias into a `catalogs:` entry at parse time, so this module never sees it.
  * This module does not resolve paths against a repo root. The resolver does that.
  */
-import type { ExarchosConfigInput } from '../config/exarchos-config-schema.js';
+import type { RemitConfigInput } from '../config/remit-config-schema.js';
 
 /** A normalized, tier-tagged catalog file source. */
 export interface CatalogSource {
@@ -20,7 +20,7 @@ export interface CatalogSource {
  * A bare string becomes a `user` source. An object keeps its `tier`, and an absent `tier` becomes `user`.
  */
 export function resolveCatalogSources(
-  config: ExarchosConfigInput | undefined,
+  config: RemitConfigInput | undefined,
 ): CatalogSource[] {
   const registrations = config?.invariants?.catalogs ?? [];
 

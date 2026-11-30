@@ -129,7 +129,7 @@ export interface RuntimeCycleScan {
  */
 export function scanRuntimeCycleGraph(
   depcruiseJson: string,
-  srcPrefix = 'servers/exarchos-mcp/src',
+  srcPrefix = 'servers/remit-mcp/src',
 ): RuntimeCycleScan {
   const output = JSON.parse(depcruiseJson) as DepcruiseOutput;
   const adj = buildAdjacency(output, srcPrefix);

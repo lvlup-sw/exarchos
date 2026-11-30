@@ -12,9 +12,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { loadExarchosConfigOutcome, type ExarchosConfigOutcome } from '../../../src/config/load-exarchos-config.js';
+import { loadRemitConfigOutcome, type RemitConfigOutcome } from '../../../src/config/load-remit-config.js';
 import { resolveVerificationProfile } from '../../../src/config/verification-profile.js';
-import { FullExarchosConfigSchema } from '../../../src/config/yaml-schema.js';
+import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 import { VerificationProfileSchema, type VerificationProfile } from '../../../src/workflow/verification/profile.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { cruiserCheck, taintCheck } from '../../helpers/verification-profile.js';
@@ -40,8 +40,8 @@ function rootWith(files: Readonly<Record<string, string>>): string {
 }
 
 /** Reads the config of a root with no git, so the case spawns nothing. */
-function readWithNoGit(root: string): ExarchosConfigOutcome {
-  return loadExarchosConfigOutcome(root, { findRepoRoot: () => null });
+function readWithNoGit(root: string): RemitConfigOutcome {
+  return loadRemitConfigOutcome(root, { findRepoRoot: () => null });
 }
 
 /** The profile of a root, resolved with a loader that spawns nothing. */
@@ -49,9 +49,9 @@ function profileAt(root: string): VerificationProfile {
   return resolveVerificationProfile(root, { loadConfig: readWithNoGit });
 }
 
-/** The issues of one parse of an `.exarchos.yml`, each with its dotted path. */
+/** The issues of one parse of an `.remit.yml`, each with its dotted path. */
 function issuePaths(config: unknown): readonly string[] {
-  const result = FullExarchosConfigSchema.safeParse(config);
+  const result = FullRemitConfigSchema.safeParse(config);
   return result.success ? [] : result.error.issues.map((issue) => issue.path.join('.'));
 }
 
@@ -82,7 +82,7 @@ describe('resolveVerificationProfile — the boundaryChecks term', () => {
   it('ResolveProfile_ABoundaryChecksBlock_ReplacesTheSeededAdapters', () => {
     const root = rootWith({
       '.dependency-cruiser.cjs': 'module.exports = {};\n',
-      '.exarchos.yml': JSON.stringify({ verification: { boundaryChecks: [TAINT_ENTRY] } }),
+      '.remit.yml': JSON.stringify({ verification: { boundaryChecks: [TAINT_ENTRY] } }),
     });
 
     expect(profileAt(root).boundaryChecks).toEqual([
@@ -101,7 +101,7 @@ describe('resolveVerificationProfile — the boundaryChecks term', () => {
   it('ResolveProfile_AnEmptyBoundaryChecksBlock_GivesNoBoundaryCheck', () => {
     const root = rootWith({
       '.dependency-cruiser.cjs': 'module.exports = {};\n',
-      '.exarchos.yml': JSON.stringify({ verification: { boundaryChecks: [] } }),
+      '.remit.yml': JSON.stringify({ verification: { boundaryChecks: [] } }),
     });
 
     const profile = profileAt(root);
@@ -114,7 +114,7 @@ describe('resolveVerificationProfile — the boundaryChecks term', () => {
   it('ResolveProfile_AConfigThatDoesNotLoad_KeepsTheSeededAdapters', () => {
     const root = rootWith({
       '.dependency-cruiser.cjs': 'module.exports = {};\n',
-      '.exarchos.yml': 'not_a_known_key: true\n',
+      '.remit.yml': 'not_a_known_key: true\n',
     });
 
     expect(profileAt(root).boundaryChecks).toEqual([cruiserCheck()]);
@@ -123,7 +123,7 @@ describe('resolveVerificationProfile — the boundaryChecks term', () => {
   /** A block at the bound gives a profile that parses, so a config that loads gives a capsule that parses. The reverted resolver gives no entry. */
   it('ResolveProfile_ABoundaryChecksBlockAtItsBound_GivesAProfileThatParses', () => {
     const entries = Array.from({ length: 4 }, () => TAINT_ENTRY);
-    const root = rootWith({ '.exarchos.yml': JSON.stringify({ verification: { boundaryChecks: entries } }) });
+    const root = rootWith({ '.remit.yml': JSON.stringify({ verification: { boundaryChecks: entries } }) });
 
     const profile = profileAt(root);
 
@@ -135,7 +135,7 @@ describe('resolveVerificationProfile — the boundaryChecks term', () => {
 describe('verification.boundaryChecks — the key', () => {
   /** The strict `verification` block of the reverted schema refuses the key. */
   it('VerificationConfig_ABoundaryChecksBlock_Parses', () => {
-    const parsed = FullExarchosConfigSchema.parse({
+    const parsed = FullRemitConfigSchema.parse({
       verification: {
         boundaryChecks: [
           { adapter: 'dependency-cruiser', command: 'depcruise --validate rules/b.cjs --output-type json', config: 'rules/b.cjs' },

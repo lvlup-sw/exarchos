@@ -40,7 +40,7 @@ describe('Every inferrable field inherits one gate', () => {
     const result = await applyInferredValues(
       {},
       actionWith('takes-it', ['taskId']),
-      'exarchos_test',
+      'remit_test',
       'takes-it',
       ctx,
       [alwaysResolves('taskId')],
@@ -54,7 +54,7 @@ describe('Every inferrable field inherits one gate', () => {
     const result = await applyInferredValues(
       {},
       actionWith('forbids-it', ['somethingElse']),
-      'exarchos_test',
+      'remit_test',
       'forbids-it',
       ctx,
       [alwaysResolves('taskId')],
@@ -72,7 +72,7 @@ describe('Every inferrable field inherits one gate', () => {
     const result = await applyInferredValues(
       { taskId: 'chosen-by-caller' },
       actionWith('takes-it', ['taskId']),
-      'exarchos_test',
+      'remit_test',
       'takes-it',
       ctx,
       [alwaysResolves('taskId')],
@@ -94,7 +94,7 @@ describe('Every inferrable field inherits one gate', () => {
     const result = await applyInferredValues(
       {},
       actionWith('describe', ['taskId']),
-      'exarchos_test',
+      'remit_test',
       'describe',
       ctx,
       [entry],
@@ -116,7 +116,7 @@ describe('Every inferrable field inherits one gate', () => {
     const result = await applyInferredValues(
       {},
       actionWith('takes-it', ['taskId']),
-      'exarchos_test',
+      'remit_test',
       'takes-it',
       ctx,
       [entry],
@@ -140,7 +140,7 @@ describe('Every inferrable field inherits one gate', () => {
     const result = await applyInferredValues(
       {},
       actionWith('takes-it', ['taskId']),
-      'exarchos_test',
+      'remit_test',
       'takes-it',
       ctx,
       [entry],

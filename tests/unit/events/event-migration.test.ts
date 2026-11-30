@@ -187,7 +187,7 @@ describe('Event Migration', () => {
     });
 
     function createTempDb(): string {
-      tempDir = mkdtempSync(join(tmpdir(), 'exarchos-v2v3-'));
+      tempDir = mkdtempSync(join(tmpdir(), 'remit-v2v3-'));
       return join(tempDir, 'test.db');
     }
 
@@ -310,7 +310,7 @@ describe('Event Migration', () => {
     });
 
     function createTempDb(): string {
-      tempDir = mkdtempSync(join(tmpdir(), 'exarchos-v3v4-'));
+      tempDir = mkdtempSync(join(tmpdir(), 'remit-v3v4-'));
       return join(tempDir, 'test.db');
     }
 
@@ -412,7 +412,7 @@ describe('Event Migration', () => {
     it('Migration_V3ToV4_BackfillsFromStateFile', () => {
       const dbPath = createTempDb();
       const stateDir = tempDir!;
-      const dbPathInStateDir = join(stateDir, 'exarchos.db');
+      const dbPathInStateDir = join(stateDir, 'remit.db');
 
       seedV3Database(dbPathInStateDir);
 
@@ -446,8 +446,8 @@ describe('Event Migration', () => {
      * for the stream. That event lets an operator find a stream that needs manual classification.
      */
     it('Migration_V3ToV4_EmitsUnknownEventForLegacyStreams', () => {
-      const stateDir = tempDir = mkdtempSync(join(tmpdir(), 'exarchos-v3v4-unknown-'));
-      const dbPath = join(stateDir, 'exarchos.db');
+      const stateDir = tempDir = mkdtempSync(join(tmpdir(), 'remit-v3v4-unknown-'));
+      const dbPath = join(stateDir, 'remit.db');
 
       seedV3Database(dbPath);
 

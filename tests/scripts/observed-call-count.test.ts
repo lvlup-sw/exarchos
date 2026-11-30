@@ -1,5 +1,5 @@
 /**
- * The observed counter: the Exarchos calls of each workflow in one recorded session tree.
+ * The observed counter: the Remit calls of each workflow in one recorded session tree.
  *
  * The fixture is a trimmed copy of recorded lines. Its counts come from a hand count that the lead made before the counter ran.
  * The other cases build a session tree in a temporary directory with compact JSON lines.
@@ -25,12 +25,12 @@ const FIXTURE_SESSION = path.join(HERE, '__fixtures__', 'observed-call-count', '
 /** The workflow of the recorded fixture. */
 const FIXTURE_WORKFLOW = 'no-per-language-code';
 
-const WORKFLOW_TOOL = 'mcp__exarchos__exarchos_workflow';
+const WORKFLOW_TOOL = 'mcp__remit__remit_workflow';
 
-const ORCHESTRATE_TOOL = 'mcp__exarchos__exarchos_orchestrate';
+const ORCHESTRATE_TOOL = 'mcp__remit__remit_orchestrate';
 
-/** The orchestrate tool of the Exarchos plugin, as a transcript names it. */
-const PLUGIN_ORCHESTRATE_TOOL = 'mcp__plugin_exarchos_exarchos__exarchos_orchestrate';
+/** The orchestrate tool of the Remit plugin, as a transcript names it. */
+const PLUGIN_ORCHESTRATE_TOOL = 'mcp__plugin_remit_remit__remit_orchestrate';
 
 type ObservedCount = ReturnType<typeof countObservedCalls>;
 
@@ -178,19 +178,19 @@ describe('observed call count', () => {
       'session.jsonl': jsonl(exchange('toolu_runbook01', PLUGIN_ORCHESTRATE_TOOL, { action: 'runbook', featureId: 'feat-a' }, 1)),
     });
 
-    expect(roleOf('exarchos_orchestrate.runbook')).toBe('runbook-fetch');
+    expect(roleOf('remit_orchestrate.runbook')).toBe('runbook-fetch');
     expect(workflowOf(countObservedCalls(session), 'feat-a').counts.runbookFetch).toBe(1);
   });
 
-  it('ObservedCallCount_AnUnknownExarchosTool_IsRefused', () => {
+  it('ObservedCallCount_AnUnknownRemitTool_IsRefused', () => {
     const session = writeTree({
       'session.jsonl': jsonl([
         ...exchange('toolu_get01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }, 1),
-        ...exchange('toolu_ghost01', 'mcp__exarchos__exarchos_ghost', { action: 'get', featureId: 'feat-a' }, 2),
+        ...exchange('toolu_ghost01', 'mcp__remit__remit_ghost', { action: 'get', featureId: 'feat-a' }, 2),
       ]),
     });
 
-    expect(refusalOf(session)).toBe('UNKNOWN_EXARCHOS_TOOL');
+    expect(refusalOf(session)).toBe('UNKNOWN_REMIT_TOOL');
   });
 
   it('ObservedCallCount_ASubagentFile_IsReadAndMarked', () => {
@@ -246,7 +246,7 @@ describe('observed call count', () => {
         ...exchange('toolu_b01', WORKFLOW_TOOL, { action: 'init', featureId: 'feat-b' }, 2),
         ...exchange('toolu_b02', ORCHESTRATE_TOOL, { action: 'settle', streamId: 'feat-b' }, 3),
         ...exchange('toolu_a02', WORKFLOW_TOOL, { action: 'get', workflowId: 'feat-a' }, 4),
-        ...exchange('toolu_b03', 'mcp__exarchos__exarchos_event', { action: 'query', stream: 'feat-b' }, 5),
+        ...exchange('toolu_b03', 'mcp__remit__remit_event', { action: 'query', stream: 'feat-b' }, 5),
       ]),
     });
 
@@ -319,7 +319,7 @@ describe('observed call count', () => {
     });
   });
 
-  it('ObservedCallCount_AnExarchosCallWithNoAction_IsCountedApart', () => {
+  it('ObservedCallCount_AnRemitCallWithNoAction_IsCountedApart', () => {
     const session = writeTree({
       'session.jsonl': jsonl([
         ...exchange('toolu_noaction01', WORKFLOW_TOOL, { featureId: 'feat-a' }, 1),
@@ -445,19 +445,19 @@ describe('observed call count', () => {
     expect(file.counts.work).toBe(1);
   });
 
-  it('ObservedCallCount_AnExarchosAgentSpecType_GivesItsCaller', () => {
+  it('ObservedCallCount_AnRemitAgentSpecType_GivesItsCaller', () => {
     const session = writeTree({
       'session.jsonl': jsonl(exchange('toolu_init01', WORKFLOW_TOOL, { action: 'init', featureId: 'feat-a' }, 1)),
       'session/subagents/agent-implementer.jsonl': jsonl(exchange('toolu_i01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }, 2)),
-      'session/subagents/agent-implementer.meta.json': meta({ agentType: 'exarchos:exarchos-implementer' }),
+      'session/subagents/agent-implementer.meta.json': meta({ agentType: 'remit:remit-implementer' }),
       'session/subagents/agent-reviewer.jsonl': jsonl(exchange('toolu_r01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }, 3)),
-      'session/subagents/agent-reviewer.meta.json': meta({ agentType: 'exarchos-reviewer' }),
+      'session/subagents/agent-reviewer.meta.json': meta({ agentType: 'remit-reviewer' }),
       'session/subagents/agent-fixer.jsonl': jsonl(exchange('toolu_f01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }, 4)),
-      'session/subagents/agent-fixer.meta.json': meta({ agentType: 'exarchos:exarchos-fixer' }),
+      'session/subagents/agent-fixer.meta.json': meta({ agentType: 'remit:remit-fixer' }),
       'session/subagents/agent-scaffolder.jsonl': jsonl(exchange('toolu_s01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }, 5)),
-      'session/subagents/agent-scaffolder.meta.json': meta({ agentType: 'exarchos-scaffolder' }),
+      'session/subagents/agent-scaffolder.meta.json': meta({ agentType: 'remit-scaffolder' }),
       'session/subagents/agent-stranger.jsonl': jsonl(exchange('toolu_x01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }, 6)),
-      'session/subagents/agent-stranger.meta.json': meta({ agentType: 'exarchos:exarchos-stranger' }),
+      'session/subagents/agent-stranger.meta.json': meta({ agentType: 'remit:remit-stranger' }),
     });
 
     const count = countObservedCalls(session);
@@ -480,7 +480,7 @@ describe('observed call count', () => {
       'session/subagents/agent-implementer.jsonl': jsonl(
         exchange('toolu_settle01', ORCHESTRATE_TOOL, { action: 'settle', streamId: 'feat-a' }, 2),
       ),
-      'session/subagents/agent-implementer.meta.json': meta({ agentType: 'exarchos:exarchos-implementer' }),
+      'session/subagents/agent-implementer.meta.json': meta({ agentType: 'remit:remit-implementer' }),
     });
 
     const count = countObservedCalls(session);
@@ -518,7 +518,7 @@ describe('observed call count', () => {
         path: 'subagents/agent-implementer.jsonl',
         caller: 'worker',
         rule: 2,
-        agentType: 'exarchos:exarchos-implementer',
+        agentType: 'remit:remit-implementer',
         workflowPhase: null,
       },
       {
@@ -589,12 +589,12 @@ describe('observed call count', () => {
     expect(refusalOf(session)).toBe('UNREADABLE_FILE');
   });
 
-  it('ObservedCallCount_ATranscriptWithNoExarchosCall_IsRefused', () => {
+  it('ObservedCallCount_ATranscriptWithNoRemitCall_IsRefused', () => {
     const session = writeTree({
       'session.jsonl': jsonl(exchange('toolu_read01', 'Read', { file_path: '/repo/README.md' }, 1)),
     });
 
-    expect(refusalOf(session)).toBe('NO_EXARCHOS_CALL');
+    expect(refusalOf(session)).toBe('NO_REMIT_CALL');
   });
 
   it('ObservedCallCount_TheRecordedSession_GivesItsHandCountedCounts', () => {
@@ -629,7 +629,7 @@ describe('observed call count', () => {
     for (const tool of registry.tools) {
       for (const action of tool.actions) {
         index += 1;
-        lines.push(...exchange(`toolu_role${index}`, `mcp__exarchos__${tool.name}`, { action, featureId: 'roles' }, index));
+        lines.push(...exchange(`toolu_role${index}`, `mcp__remit__${tool.name}`, { action, featureId: 'roles' }, index));
         const role = roleOf(`${tool.name}.${action}`);
         if (role === 'describe') expected.describe += 1;
         else if (role === 'runbook-fetch') expected.runbookFetch += 1;
@@ -639,7 +639,7 @@ describe('observed call count', () => {
 
     expect(index).toBe(registry.counts.actions);
     index += 1;
-    lines.push(...exchange(`toolu_role${index}`, 'mcp__exarchos__exarchos_orchestrate', { action: 'runbook', featureId: 'roles' }, index));
+    lines.push(...exchange(`toolu_role${index}`, 'mcp__remit__remit_orchestrate', { action: 'runbook', featureId: 'roles' }, index));
     expected.runbookFetch += 1;
     expect(expected.describe).toBeGreaterThan(0);
     expect(expected.runbookFetch).toBe(1);

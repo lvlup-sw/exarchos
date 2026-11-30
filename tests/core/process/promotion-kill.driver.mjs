@@ -27,7 +27,7 @@ import {
   recoverInterruptedPromotion,
 } from '../../../src/install/atomic-promotion.ts';
 
-const RESULT_PREFIX = 'EXARCHOS_PROMOTION_RESULT ';
+const RESULT_PREFIX = 'REMIT_PROMOTION_RESULT ';
 
 function arg(name, fallback) {
   const idx = process.argv.indexOf(`--${name}`);

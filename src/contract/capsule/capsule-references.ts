@@ -1,5 +1,5 @@
 /**
- * Reference integrity for the Exarchos workflow capsule. The schema in `exarchos-capsule.ts` proves
+ * Reference integrity for the Remit workflow capsule. The schema in `remit-capsule.ts` proves
  * that a capsule is closed. This module proves that it is resolvable. The round-trip guard compares
  * the schema with its JSON Schema projection, and JSON Schema cannot express cross-object
  * resolution. Thus these rules stay out of the schema.
@@ -14,9 +14,9 @@
 import { z } from 'zod';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import type { IrEdgeConditionNode } from '../ir/admission-ir.js';
-import type { ExarchosCapsuleV1 } from './exarchos-capsule.js';
+import type { RemitCapsuleV1 } from './remit-capsule.js';
 import { visitDeclaredObjects } from './kernel-derivation.js';
-import { compilerPolicy } from './compiler-policy.js';
+import { compilerNamespace, compilerPolicy } from './compiler-policy.js';
 import { contentDigest } from './capsule-digest.js';
 
 /**
@@ -200,7 +200,7 @@ const TASK_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-age
  * A task-batch capsule has at least one task, a single-agent capsule has one task, and a document capsule has none.
  * A capsule pins the integration ref and requires results exactly when it has tasks. A document capsule thus holds only document stages.
  */
-function workflowStageSemantics(capsule: ExarchosCapsuleV1, fail: (ref: string, at: string, message: string) => void): void {
+function workflowStageSemantics(capsule: RemitCapsuleV1, fail: (ref: string, at: string, message: string) => void): void {
   const stages = capsule.graph.stages ?? [];
   const kinds = stages.map(stage => stage.kind);
   const [first] = kinds;
@@ -228,7 +228,7 @@ function workflowStageSemantics(capsule: ExarchosCapsuleV1, fail: (ref: string, 
  * Each stage id equals its step id and names no task. The task-batch stage names the stage of each task.
  * Each invariant of a review context names an invariant of the authority.
  */
-function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[] {
+function stageSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
   const stages = capsule.graph.stages;
   if (stages === undefined) return [];
   const violations: CapsuleReferenceViolation[] = [];
@@ -274,7 +274,7 @@ function stageSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[]
  * Compiler-specific completeness does not change the historical structural decoder.
  * Only compiler 8-vcs and compiler 9 pin an integration term, and only compiler 9 lists stages. Each other compiler refuses them, before the early return of a compiler that is not immutable.
  */
-function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolation[] {
+function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
   const policy = compilerPolicy(capsule.provenance.compilerVersion);
   const violations: CapsuleReferenceViolation[] = [];
   const fail = (ref: string, at: string, message: string): void => {
@@ -363,10 +363,9 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
     const guidance = context.boundKnowledge;
     if (guidance !== undefined) {
       const decisions = guidance.decisions.map(({ reference, digest, text }) => ({ reference, digest, text }));
-      const ids = context.knowledgeSlice.adrRefs;
-      const referencesMatch = ['.exarchos', '.remit'].some(root => decisions.length === ids.length &&
-        decisions.every(({ reference }, index) => reference === `${root}/knowledge/${ids[index]}.md`));
-      if (!referencesMatch
+      const namespace = compilerNamespace(capsule.provenance.compilerVersion);
+      const references = context.knowledgeSlice.adrRefs.map(id => `.${namespace}/knowledge/${id}.md`);
+      if (JSON.stringify(decisions.map(({ reference }) => reference)) !== JSON.stringify(references)
           || decisions.some(({ digest, text }) => digest !== contentDigest(text))) {
         fail(task.taskId, at, 'The bound decisions must resolve the exact declared references and contents.');
       }
@@ -406,7 +405,7 @@ function compilerSemantics(capsule: ExarchosCapsuleV1): CapsuleReferenceViolatio
  * first. The function does not change the document and does no I/O.
  */
 export function resolveCapsuleReferences(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   opts: ResolveCapsuleReferencesOptions = {},
 ): CapsuleReferenceVerdict {
   const violations: CapsuleReferenceViolation[] = compilerSemantics(capsule);

@@ -23,8 +23,8 @@ import { SqliteBackend } from '../../../src/storage/sqlite-backend.ts';
  * line, and `startup-repair` mode writes a READY line first. The parent finds each line by its
  * prefix, so logger output on the same stream does not confuse it.
  */
-const READY_PREFIX = 'EXARCHOS_DRIVER_READY ';
-const RESULT_PREFIX = 'EXARCHOS_DRIVER_RESULT ';
+const READY_PREFIX = 'REMIT_DRIVER_READY ';
+const RESULT_PREFIX = 'REMIT_DRIVER_RESULT ';
 
 function arg(name, fallback) {
   const idx = process.argv.indexOf(`--${name}`);

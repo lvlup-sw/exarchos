@@ -2,7 +2,8 @@
 # List every tracked content or pathname match at one Git revision.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
-rev=$(git rev-parse --verify "${1:-HEAD}^{commit}")
+needle=${1:?Supply the spelling to audit}
+rev=$(git rev-parse --verify "${2:-HEAD}^{commit}")
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 git ls-tree -r --name-only -z "$rev" > "$scratch/tree"
@@ -10,9 +11,9 @@ git ls-tree -r --name-only -z "$rev" > "$scratch/tree"
 for mode in all text; do
   flags=(-ilz)
   if [[ $mode == text ]]; then flags+=(-I); fi
-  git grep "${flags[@]}" exarchos "$rev" > "$scratch/$mode" || [[ $? == 1 ]]
+  git grep "${flags[@]}" -F -e "$needle" "$rev" > "$scratch/$mode" || [[ $? == 1 ]]
 done
-python3 - "$scratch" "$rev" <<'PY'
+python3 - "$scratch" "$rev" "$needle" <<'PY'
 import json
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ def paths(name):
 matches = {item.removeprefix(prefix) for item in paths("all")}
 text = {item.removeprefix(prefix) for item in paths("text")}
 for path in paths("tree"):
-    named = b"exarchos" in path.lower()
+    named = sys.argv[3].encode().lower() in path.lower()
     if named or path in matches:
         kind = "text" if path in text else "binary" if path in matches else None
         print(json.dumps(dict(path=path.decode("utf8", "surrogateescape"),

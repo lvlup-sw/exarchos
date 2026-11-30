@@ -52,7 +52,7 @@ export const DISPATCH_AUTHORIZATION_POLICY_VERSION = '1' as const;
 
 function opaqueSubjectId(prefix: 'mcp' | 'local', material: string): string {
   const digest = createHash('sha256')
-    .update(`exarchos/caller-identity/v1\0${material}`, 'utf8')
+    .update(`remit/caller-identity/v1\0${material}`, 'utf8')
     .digest('hex')
     .slice(0, 32);
   return `${prefix}:${digest}`;

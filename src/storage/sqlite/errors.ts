@@ -112,8 +112,8 @@ export class SchemaVersionTooNewError extends Error {
     super(
       `Event store at ${dbPath} was written under schema version ${storeVersion}, ` +
         `but this binary understands schema version ${binaryVersion}. A store written by a ` +
-        `newer Exarchos release must not be opened by an older one (downgrade is unsupported). ` +
-        `Upgrade the exarchos binary to a release that understands schema version ` +
+        `newer Remit release must not be opened by an older one (downgrade is unsupported). ` +
+        `Upgrade the remit binary to a release that understands schema version ` +
         `${storeVersion} (or newer), or point WORKFLOW_STATE_DIR at a store written by this ` +
         `binary.`,
     );

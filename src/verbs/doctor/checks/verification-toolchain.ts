@@ -5,7 +5,7 @@
  * Status over `probes.verificationToolchain.resolve()`:
  * - Pass: `test` and `typecheck` both resolve. The message reports `lint`, but `lint` never sets the status.
  * - Warning: one or both of these fields is unresolved. `fix` names two remedies.
- *   The first is `exarchos doctor --fix`. The second is a declaration in `.exarchos.yml` or a `toolchains:` entry.
+ *   The first is `remit doctor --fix`. The second is a declaration in `.remit.yml` or a `toolchains:` entry.
  * - Skipped: detection finds no toolchain. `reason` names what detection looked for.
  *
  * Every result carries `policyCells`: the six verification-policy cells, each with its `builtin` or `config` source.
@@ -49,9 +49,9 @@ export const verificationToolchain: CheckFn = async (probes, signal) => {
       message: `No verification toolchain detected; ${policyNote}`,
       reason:
         'No project markers (package.json / a recognised toolchain) and no ' +
-        'test/typecheck entries in .exarchos.yml were detected, so no ' +
+        'test/typecheck entries in .remit.yml were detected, so no ' +
         'verification runtime could be resolved. Add a project toolchain or ' +
-        'declare commands in .exarchos.yml to enable the verification ladder.',
+        'declare commands in .remit.yml to enable the verification ladder.',
       durationMs: Date.now() - start,
       policyCells,
     };
@@ -69,9 +69,9 @@ export const verificationToolchain: CheckFn = async (probes, signal) => {
         `Verification toolchain incomplete: ${unresolved.join(', ')} unresolved ` +
         `(${lintNote(runtime.lint)}); ${policyNote}`,
       fix:
-        'Run `exarchos doctor --fix` to seed the commands detection found, AND ' +
+        'Run `remit doctor --fix` to seed the commands detection found, AND ' +
         `declare the unresolved field(s) (${unresolved.join(', ')}) explicitly ` +
-        'in .exarchos.yml (e.g. `typecheck: tsc --noEmit`) or via a ' +
+        'in .remit.yml (e.g. `typecheck: tsc --noEmit`) or via a ' +
         '`toolchains:` entry for toolchains detection cannot infer.',
       durationMs: Date.now() - start,
       policyCells,

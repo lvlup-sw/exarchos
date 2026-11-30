@@ -552,7 +552,7 @@ describe('durable action postcondition observation — artifact-backed evidence'
   });
 });
 
-const PROBE_TOOL = 'exarchos_ensure_probe';
+const PROBE_TOOL = 'remit_ensure_probe';
 
 function probeContract(overrides: Partial<ActionContract> = {}): ActionContract {
   return {

@@ -6,27 +6,27 @@ import {
   readConfig,
   writeConfig,
 } from '../../../../src/install/operations/config.js';
-import type { ExarchosConfig, WizardSelections } from '../../../../src/install/operations/config.js';
+import type { RemitConfig, WizardSelections } from '../../../../src/install/operations/config.js';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
-describe('ExarchosConfig I/O (A3)', () => {
+describe('RemitConfig I/O (A3)', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'exarchos-config-test-'));
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-config-test-'));
   });
 
   afterEach(() => {
     rmrf(tmpDir);
   });
 
-  function createValidConfig(): ExarchosConfig {
+  function createValidConfig(): RemitConfig {
     return {
       version: '1.0.0',
       installedAt: '2025-01-15T10:30:00.000Z',
       mode: 'standard',
       selections: {
-        mcpServers: ['exarchos', 'github'],
+        mcpServers: ['remit', 'github'],
         plugins: ['serena'],
         ruleSets: ['typescript'],
         model: 'claude-sonnet-4-20250514',
@@ -41,7 +41,7 @@ describe('ExarchosConfig I/O (A3)', () => {
   describe('readConfig', () => {
     it('readConfig_ExistingFile_ReturnsConfig', () => {
       const config = createValidConfig();
-      const filePath = path.join(tmpDir, 'exarchos.json');
+      const filePath = path.join(tmpDir, 'remit.json');
       fs.writeFileSync(filePath, JSON.stringify(config, null, 2), 'utf-8');
 
       const result = readConfig(filePath);
@@ -50,7 +50,7 @@ describe('ExarchosConfig I/O (A3)', () => {
       expect(result!.version).toBe('1.0.0');
       expect(result!.installedAt).toBe('2025-01-15T10:30:00.000Z');
       expect(result!.mode).toBe('standard');
-      expect(result!.selections.mcpServers).toEqual(['exarchos', 'github']);
+      expect(result!.selections.mcpServers).toEqual(['remit', 'github']);
       expect(result!.selections.plugins).toEqual(['serena']);
       expect(result!.selections.ruleSets).toEqual(['typescript']);
       expect(result!.selections.model).toBe('claude-sonnet-4-20250514');
@@ -73,18 +73,18 @@ describe('ExarchosConfig I/O (A3)', () => {
     });
 
     it('readConfig_DevMode_ReturnsRepoPath', () => {
-      const config: ExarchosConfig = {
+      const config: RemitConfig = {
         ...createValidConfig(),
         mode: 'dev',
-        repoPath: '/home/user/code/exarchos',
+        repoPath: '/home/user/code/remit',
       };
-      const filePath = path.join(tmpDir, 'exarchos.json');
+      const filePath = path.join(tmpDir, 'remit.json');
       fs.writeFileSync(filePath, JSON.stringify(config, null, 2), 'utf-8');
 
       const result = readConfig(filePath);
 
       expect(result!.mode).toBe('dev');
-      expect(result!.repoPath).toBe('/home/user/code/exarchos');
+      expect(result!.repoPath).toBe('/home/user/code/remit');
     });
   });
 
@@ -96,10 +96,10 @@ describe('ExarchosConfig I/O (A3)', () => {
       writeConfig(filePath, config);
 
       const raw = fs.readFileSync(filePath, 'utf-8');
-      const parsed = JSON.parse(raw) as ExarchosConfig;
+      const parsed = JSON.parse(raw) as RemitConfig;
       expect(parsed.version).toBe('1.0.0');
       expect(parsed.installedAt).toBe('2025-01-15T10:30:00.000Z');
-      expect(parsed.selections.mcpServers).toEqual(['exarchos', 'github']);
+      expect(parsed.selections.mcpServers).toEqual(['remit', 'github']);
     });
 
     it('writeConfig_ValidConfig_PrettyPrints', () => {

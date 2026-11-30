@@ -17,7 +17,7 @@ import * as path from 'node:path';
 import { z } from 'zod';
 
 import { WIN32_SPAWN_HEADROOM } from '../../../../vitest.config.js';
-import { ExarchosCapsuleV1Schema } from '../../../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -51,7 +51,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-profile';
 const INTEGRATION_BRANCH = 'feature/prepare-profile';
 const COMPILED_AT = '2026-10-30T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:exarchos'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
 /** The commit that each seam resolves for the base. */
 const BASE_COMMIT = '6'.repeat(40);
 /** The budget of the one case that makes a real repository. That case spawns git, so it does not raise the budget of its tier. */
@@ -148,7 +148,7 @@ async function prepareFrom(checkout: string, stream: string = STREAM): Promise<T
 /** The fields of a receipt that the cases read. The parse checks them, so no case trusts the shape of the data. */
 const ReceiptView = z.object({
   capsuleVersion: z.number().int(),
-  capsule: ExarchosCapsuleV1Schema,
+  capsule: RemitCapsuleV1Schema,
 });
 
 type Receipt = z.infer<typeof ReceiptView>;
@@ -221,7 +221,7 @@ describe('prepare pins the profile of the checkout', () => {
    * prepare still records the capsule, and the capsule pins each reason for the gate that needs the term.
    */
   it('Prepare_AnUnresolvedTerm_IsPinnedWithItsReasonAndNothingIsRefused', async () => {
-    const profile = await pinnedFor({ '.exarchos.yml': 'verification:\n  tests:\n    globs: []\n' });
+    const profile = await pinnedFor({ '.remit.yml': 'verification:\n  tests:\n    globs: []\n' });
 
     expect(profile.toolchains).toStrictEqual([]);
     expect(profile.tests.globs).toStrictEqual({
@@ -252,13 +252,13 @@ describe('prepare pins the profile of the checkout', () => {
    * Neither gives `CAPSULE_UNSOUND`. The killing assertion: with the task reverted, the capsule pins no profile.
    */
   it('Prepare_AFirstPartyValueOutsideTheProfileBound_PinsAnUnresolvedTermAndIsNotRefused', async () => {
-    const outside = await pinnedFor({ '.exarchos.yml': "ownership:\n  firstParty:\n    - '../shared/src/**'\n" }, `${STREAM}-outside`);
+    const outside = await pinnedFor({ '.remit.yml': "ownership:\n  firstParty:\n    - '../shared/src/**'\n" }, `${STREAM}-outside`);
     expect(outside.firstParty).toStrictEqual({
       state: 'unresolved',
       reason: expect.stringContaining('ownership.firstParty'),
     });
 
-    const empty = await pinnedFor({ '.exarchos.yml': 'ownership:\n  firstParty: []\n' }, `${STREAM}-empty`);
+    const empty = await pinnedFor({ '.remit.yml': 'ownership:\n  firstParty: []\n' }, `${STREAM}-empty`);
     expect(empty.firstParty).toStrictEqual({ state: 'resolved', globs: [], source: 'config' });
   });
 
@@ -287,7 +287,7 @@ describe('prepare pins the profile of the checkout', () => {
   it('Prepare_TheProfile_ComesFromTheReadOfPrepareAndNotFromASearchWithGit', async () => {
     const parent = await scopedRepository({
       integrationBranch: INTEGRATION_BRANCH,
-      files: { '.exarchos.yml': 'lint: parent-repository-lint\n', 'checkout/package.json': NODE_MANIFEST },
+      files: { '.remit.yml': 'lint: parent-repository-lint\n', 'checkout/package.json': NODE_MANIFEST },
     });
     scratch.push(parent.root);
     const checkout = path.posix.join(parent.checkout, 'checkout');
@@ -309,7 +309,7 @@ describe('prepare pins the profile of the checkout', () => {
     expect(profileOf(receiptOf(result))).toStrictEqual(nodeTestProfile());
     expect(estimateOutputTokens(result.data)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
 
-    const dispatched = enforceResponseEconomy(result, 'exarchos_orchestrate', 'prepare');
+    const dispatched = enforceResponseEconomy(result, 'remit_orchestrate', 'prepare');
     expect(dispatched._meta ?? {}).not.toHaveProperty(ECONOMY_META_TRUNCATED);
     expect(dispatched.data).toStrictEqual(result.data);
   });
@@ -320,7 +320,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_ATestsSupportKey_PinsItsSegments', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'verification:\n  tests:\n    support:\n      - harness\n',
+      '.remit.yml': 'verification:\n  tests:\n    support:\n      - harness\n',
     });
 
     expect(profile.tests.support).toStrictEqual({ segments: ['harness'], source: 'config' });
@@ -330,7 +330,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_AnIntegrationKey_PinsItsCommand', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'verification:\n  integration:\n    command: npm run test:wave\n',
+      '.remit.yml': 'verification:\n  integration:\n    command: npm run test:wave\n',
     });
 
     expect(profile.integration).toStrictEqual({
@@ -344,7 +344,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_AnIntegrationReportKey_PinsTheReport', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'verification:\n  integration:\n    command: npm run test:wave\n    report: vitest-json\n',
+      '.remit.yml': 'verification:\n  integration:\n    command: npm run test:wave\n    report: vitest-json\n',
     });
 
     expect(profile.integration.report).toBe('vitest-json');
@@ -354,7 +354,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_AnIntegrationFailureExitCodesKey_PinsTheCodes', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'verification:\n  integration:\n    command: npm run test:wave\n    failureExitCodes: [3, 7]\n',
+      '.remit.yml': 'verification:\n  integration:\n    command: npm run test:wave\n    failureExitCodes: [3, 7]\n',
     });
 
     expect(profile.integration.failureExitCodes).toStrictEqual({ codes: [3, 7], source: 'config' });
@@ -381,7 +381,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_AnUnterminatedQuoteInACommand_PinsAnUnresolvedTermAndIsNotRefused', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'lint: npm run "lint\nverification:\n  integration:\n    command: npm run "wave\n',
+      '.remit.yml': 'lint: npm run "lint\nverification:\n  integration:\n    command: npm run "wave\n',
     });
 
     expect(checkNamed(profile, 'lint')).toStrictEqual({
@@ -399,7 +399,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_AContractCommandKey_PinsItResolved', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'contract:\n  codegen: npm run codegen\n  diff: npm run contract:diff\n',
+      '.remit.yml': 'contract:\n  codegen: npm run codegen\n  diff: npm run contract:diff\n',
     });
 
     expect(profile.contract.codegen).toStrictEqual({ state: 'resolved', argv: ['npm', 'run', 'codegen'], source: 'config' });
@@ -413,7 +413,7 @@ describe('prepare pins each term from its key', () => {
   it('Prepare_AnEmptyStaticAnalysisBlock_PinsAnUnresolvedTermAndIsNotRefused', async () => {
     const profile = await pinnedFor({
       'package.json': NODE_MANIFEST,
-      '.exarchos.yml': 'verification:\n  staticAnalysis: {}\n',
+      '.remit.yml': 'verification:\n  staticAnalysis: {}\n',
     });
 
     expect(profile.staticAnalysis).toStrictEqual({

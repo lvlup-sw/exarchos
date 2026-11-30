@@ -21,7 +21,7 @@ export interface ToolAction {
   readonly actionContract?: ActionContract;
   /**
    * Advisory dispatch metadata. It is not under `cli`, because the CLI and MCP facades share the dispatch core.
-   * `exarchos_view describe` shows it, so clients can list task-suitable actions.
+   * `remit_view describe` shows it, so clients can list task-suitable actions.
    */
   readonly dispatch?: DispatchHints;
   /**
@@ -43,7 +43,7 @@ export interface ToolAction {
   readonly posture?: AgentPosture;
   /**
    * The typed Zod schema of the response envelope. Load-time `validateAction` also requires it.
-   * This consumer field takes {@link RegisteredOutputSchema}, so built-in and `.exarchos.yml` tools share one action type.
+   * This consumer field takes {@link RegisteredOutputSchema}, so built-in and `.remit.yml` tools share one action type.
    * The declaration types narrow it: {@link BuiltinToolAction} takes `DeclaredOutputSchema` only.
    *
    * `withCappedShape` makes a substantive schema. `vacuityWaiver` takes only an id from the vacuity allowlist.
@@ -52,7 +52,7 @@ export interface ToolAction {
    */
   readonly outputSchema: RegisteredOutputSchema;
   /**
-   * Marks the worktree surface actions, which span `exarchos_view` and `exarchos_orchestrate`.
+   * Marks the worktree surface actions, which span `remit_view` and `remit_orchestrate`.
    * A conformance harness finds the surface with this filter instead of a list of names.
    */
   readonly surface?: 'worktree';

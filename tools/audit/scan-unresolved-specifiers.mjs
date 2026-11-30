@@ -1,4 +1,4 @@
-// Resolves every quoted relative specifier under `servers/exarchos-mcp` against
+// Resolves every quoted relative specifier under `servers/remit-mcp` against
 // its own file. It finds module paths in non-import positions, which the move
 // codemod cannot see. It is a diagnostic, not a gate. Many hits are fixture paths
 // that must not resolve, so a person reads the output.
@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const APPLY = process.argv.includes('--apply');
 
-const files = execFileSync('git', ['-C', ROOT, 'ls-files', 'servers/exarchos-mcp'], {
+const files = execFileSync('git', ['-C', ROOT, 'ls-files', 'servers/remit-mcp'], {
   encoding: 'utf8', maxBuffer: 64e6,
 }).split('\n').filter(Boolean).filter((f) => /\.ts$/.test(f) && !f.includes('node_modules'));
 

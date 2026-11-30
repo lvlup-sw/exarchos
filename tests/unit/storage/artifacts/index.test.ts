@@ -31,7 +31,7 @@ describe('artifacts packaged entry point', () => {
   });
 
   it('PackagedArtifactSurface_RoundTripAndGuarantees_ResolveConsumer', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'exarchos-cas-packaged-'));
+    const root = await mkdtemp(path.join(tmpdir(), 'remit-cas-packaged-'));
     try {
       const store = new artifacts.ContentAddressedStore(root);
       const bytes = Buffer.from('packaged-consumer-payload', 'utf8');

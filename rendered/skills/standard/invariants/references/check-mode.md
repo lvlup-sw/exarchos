@@ -17,7 +17,7 @@ coaxed.
    it as declarative leaves over **author-named globs** (never framework-inferred
    — INV-6).
 3. **Show the entry and get confirmation.** Keep the draft outside the live catalog until the author approves it. If the author declines, discard the draft and leave existing edits in place.
-4. **Append and register the approved entry.** If the target catalog is new, register it under `invariants.catalogs` in `.exarchos.yml` before validation.
+4. **Append and register the approved entry.** If the target catalog is new, register it under `invariants.catalogs` in `.remit.yml` before validation.
 5. **Validate with doctor.** Run `remit doctor` and check `invariants-catalog`. Fix warnings, confirm any material changes to the approved rule, and rerun doctor. Commit the validated catalog and any registration change.
 
 ## Leaf vocabulary

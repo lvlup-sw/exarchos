@@ -18,7 +18,7 @@
       "workflow": "feature"
     },
     {
-      "decision": "ideation writes the design record and chains to planning. It makes no Exarchos call",
+      "decision": "ideation writes the design record and chains to planning. It makes no Remit call",
       "flag": null,
       "kind": "site",
       "line": 38,
@@ -44,7 +44,7 @@
       "line": 81,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -78,7 +78,7 @@
       "workflow": "feature"
     },
     {
-      "decision": "the review skill dispatches one reviewer on the integration tip and returns the critic claim. It makes no Exarchos call on this path",
+      "decision": "the review skill dispatches one reviewer on the integration tip and returns the critic claim. It makes no Remit call on this path",
       "flag": null,
       "kind": "site",
       "line": 250,
@@ -94,7 +94,7 @@
       "line": 308,
       "path": "normal",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -114,7 +114,7 @@
       "line": 308,
       "path": "exception:phase-not-moved",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -164,7 +164,7 @@
       "line": 308,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -214,7 +214,7 @@
       "line": 308,
       "path": "exception:critic-needs-fixes",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -234,7 +234,7 @@
       "line": 308,
       "path": "exception:settlement-rejected",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -254,7 +254,7 @@
       "line": 308,
       "path": "exception:deviation-pending",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -284,7 +284,7 @@
       "line": 308,
       "path": "exception:critic-blocked-retry",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -304,7 +304,7 @@
       "line": 81,
       "path": "exception:critic-blocked-reprepare",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -324,7 +324,7 @@
       "line": 81,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -334,7 +334,7 @@
       "line": 308,
       "path": "exception:recompile-required",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -354,7 +354,7 @@
       "line": 308,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -364,7 +364,7 @@
       "line": 81,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -374,7 +374,7 @@
       "line": 308,
       "path": "exception:material-revision",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -394,7 +394,7 @@
       "line": 436,
       "path": "exception:context-compaction",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_view.inspect",
+      "subject": "remit_view.inspect",
       "workflow": "feature"
     },
     {
@@ -404,7 +404,7 @@
       "line": 112,
       "path": "conditional",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.read_prepared_capsule",
+      "subject": "remit_orchestrate.read_prepared_capsule",
       "workflow": "feature"
     },
     {
@@ -414,7 +414,7 @@
       "line": 140,
       "path": "conditional",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_view.inspect",
+      "subject": "remit_view.inspect",
       "workflow": "feature"
     },
     {
@@ -424,7 +424,7 @@
       "line": 18,
       "path": "excluded",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -434,7 +434,7 @@
       "line": 19,
       "path": "excluded",
       "source": "content/delivery/skills/delegate/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -444,7 +444,7 @@
       "line": 16,
       "path": "excluded",
       "source": "content/review/skills/review/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -454,7 +454,7 @@
       "line": 127,
       "path": "excluded",
       "source": "content/review/skills/review/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "feature"
     },
     {
@@ -474,7 +474,7 @@
       "line": 43,
       "path": "excluded",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
-      "subject": "exarchos_view.inspect",
+      "subject": "remit_view.inspect",
       "workflow": "feature"
     },
     {
@@ -504,7 +504,7 @@
       "line": 48,
       "path": "excluded",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -514,7 +514,7 @@
       "line": 124,
       "path": "excluded",
       "source": "content/synthesis/skills/synthesize/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "feature"
     },
     {
@@ -534,7 +534,7 @@
       "line": 120,
       "path": "normal",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "debug"
     },
     {
@@ -558,7 +558,7 @@
       "workflow": "debug"
     },
     {
-      "decision": "on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Exarchos call",
+      "decision": "on the thorough track, the review skill dispatches one reviewer and returns the critic claim with no Remit call",
       "flag": null,
       "kind": "mention",
       "line": 148,
@@ -574,7 +574,7 @@
       "line": 165,
       "path": "normal",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -594,7 +594,7 @@
       "line": 165,
       "path": "exception:corrective-capsule",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -604,7 +604,7 @@
       "line": 184,
       "path": "conditional",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_view.inspect",
+      "subject": "remit_view.inspect",
       "workflow": "debug"
     },
     {
@@ -614,7 +614,7 @@
       "line": 188,
       "path": "conditional",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_view.inspect",
+      "subject": "remit_view.inspect",
       "workflow": "debug"
     },
     {
@@ -624,7 +624,7 @@
       "line": 188,
       "path": "conditional",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.read_prepared_capsule",
+      "subject": "remit_orchestrate.read_prepared_capsule",
       "workflow": "debug"
     },
     {
@@ -634,7 +634,7 @@
       "line": 16,
       "path": "excluded",
       "source": "content/review/skills/review/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -644,7 +644,7 @@
       "line": 127,
       "path": "excluded",
       "source": "content/review/skills/review/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -654,7 +654,7 @@
       "line": 30,
       "path": "excluded",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "debug"
     },
     {
@@ -664,7 +664,7 @@
       "line": 31,
       "path": "excluded",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -674,7 +674,7 @@
       "line": 196,
       "path": "excluded",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -684,7 +684,7 @@
       "line": 205,
       "path": "excluded",
       "source": "content/remediation/skills/debug/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "debug"
     },
     {
@@ -714,7 +714,7 @@
       "line": 109,
       "path": "normal",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "refactor"
     },
     {
@@ -724,7 +724,7 @@
       "line": 139,
       "path": "normal",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "refactor"
     },
     {
@@ -744,7 +744,7 @@
       "line": 139,
       "path": "exception:corrective-capsule",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "refactor"
     },
     {
@@ -754,7 +754,7 @@
       "line": 31,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "refactor"
     },
     {
@@ -764,11 +764,11 @@
       "line": 32,
       "path": "excluded",
       "source": "content/remediation/skills/refactor/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "refactor"
     },
     {
-      "decision": "the overhaul track decomposes its brief with the plan skill, which makes no Exarchos call",
+      "decision": "the overhaul track decomposes its brief with the plan skill, which makes no Remit call",
       "flag": null,
       "kind": "alternate-mode",
       "line": 78,
@@ -814,7 +814,7 @@
       "line": 99,
       "path": "normal",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "oneshot"
     },
     {
@@ -844,7 +844,7 @@
       "line": 136,
       "path": "normal",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "oneshot"
     },
     {
@@ -864,7 +864,7 @@
       "line": 136,
       "path": "exception:corrective-capsule",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "oneshot"
     },
     {
@@ -874,7 +874,7 @@
       "line": 16,
       "path": "excluded",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "oneshot"
     },
     {
@@ -884,7 +884,7 @@
       "line": 17,
       "path": "excluded",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "oneshot"
     },
     {
@@ -894,7 +894,7 @@
       "line": 184,
       "path": "excluded",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "oneshot"
     },
     {
@@ -904,7 +904,7 @@
       "line": 187,
       "path": "excluded",
       "source": "content/delivery/skills/oneshot/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "oneshot"
     },
     {
@@ -924,7 +924,7 @@
       "line": 63,
       "path": "normal",
       "source": "content/design/skills/discover/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "discovery"
     },
     {
@@ -934,7 +934,7 @@
       "line": 102,
       "path": "normal",
       "source": "content/design/skills/discover/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "discovery"
     },
     {
@@ -954,7 +954,7 @@
       "line": 102,
       "path": "exception:corrective-capsule",
       "source": "content/design/skills/discover/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "discovery"
     },
     {
@@ -964,7 +964,7 @@
       "line": 18,
       "path": "excluded",
       "source": "content/design/skills/discover/SKILL.md",
-      "subject": "exarchos_orchestrate.prepare",
+      "subject": "remit_orchestrate.prepare",
       "workflow": "discovery"
     },
     {
@@ -974,7 +974,7 @@
       "line": 19,
       "path": "excluded",
       "source": "content/design/skills/discover/SKILL.md",
-      "subject": "exarchos_orchestrate.settle",
+      "subject": "remit_orchestrate.settle",
       "workflow": "discovery"
     }
   ],
@@ -985,13 +985,13 @@
     "tasks": "tasks dispatched in one workflow"
   },
   "method": [
-    "Call sites are located by spelling, never hand-listed: CLI verbs after the EXARCHOS_CLI placeholder, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.",
+    "Call sites are located by spelling, never hand-listed: CLI verbs after the REMIT_CLI placeholder, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, harness-call placeholders, and fenced shell blocks.",
     "Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.",
     "The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.",
     "Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.",
     "Where the prose names a loop, a call is counted per task, pull request, or capsule page and reported as a formula. Where it names none, the call is counted once.",
     "Exception paths count only the calls their branch names. Re-runs the prose does not name are not counted, so exception counts are lower bounds.",
-    "describe calls are Exarchos calls, counted apart from work calls. Harness calls are counted apart and are in no Exarchos total. An authoring skill holds no Exarchos call, and no skill fetches a runbook."
+    "describe calls are Remit calls, counted apart from work calls. Harness calls are counted apart and are in no Remit total. An authoring skill holds no Remit call, and no skill fetches a runbook."
   ],
   "pins": {
     "contractAuthority": {
@@ -1045,7 +1045,7 @@
     }
   },
   "scope": {
-    "counted": "Exarchos calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.",
+    "counted": "Remit calls and harness calls spelled out in the SKILL.md body of each skill that a workflow passes through.",
     "lowerBound": "The references/ files a SKILL.md names are not read. A call whose only recipe lives there is not counted, so every path here is a lower bound on what the full skill tree prescribes.",
     "unreadReferences": [
       {
@@ -1151,7 +1151,7 @@
   "sites": {
     "content/delivery/skills/delegate/SKILL.md": [
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "feature:excluded:restatement"
         ],
@@ -1161,7 +1161,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "feature:excluded:restatement"
         ],
@@ -1171,7 +1171,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "feature:exception:critic-blocked-reprepare",
           "feature:exception:material-revision",
@@ -1184,7 +1184,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.read_prepared_capsule",
+        "call": "remit_orchestrate.read_prepared_capsule",
         "dispositions": [
           "feature:conditional"
         ],
@@ -1194,7 +1194,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_view.inspect",
+        "call": "remit_view.inspect",
         "dispositions": [
           "feature:conditional"
         ],
@@ -1249,7 +1249,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "feature:exception:corrective-capsule",
           "feature:exception:critic-blocked-retry",
@@ -1288,7 +1288,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_view.inspect",
+        "call": "remit_view.inspect",
         "dispositions": [
           "feature:exception:context-compaction"
         ],
@@ -1300,7 +1300,7 @@
     ],
     "content/delivery/skills/oneshot/SKILL.md": [
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "oneshot:excluded:restatement"
         ],
@@ -1310,7 +1310,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "oneshot:excluded:restatement"
         ],
@@ -1320,7 +1320,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "oneshot:normal"
         ],
@@ -1350,7 +1350,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "oneshot:exception:corrective-capsule",
           "oneshot:normal"
@@ -1361,7 +1361,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "oneshot:excluded:restatement"
         ],
@@ -1371,7 +1371,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "oneshot:excluded:restatement"
         ],
@@ -1383,7 +1383,7 @@
     ],
     "content/design/skills/discover/SKILL.md": [
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "discovery:excluded:restatement"
         ],
@@ -1393,7 +1393,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "discovery:excluded:restatement"
         ],
@@ -1403,7 +1403,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "discovery:normal"
         ],
@@ -1413,7 +1413,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "discovery:exception:corrective-capsule",
           "discovery:normal"
@@ -1439,7 +1439,7 @@
     "content/design/skills/plan/SKILL.md": [],
     "content/remediation/skills/debug/SKILL.md": [
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "debug:excluded:restatement"
         ],
@@ -1449,7 +1449,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "debug:excluded:restatement"
         ],
@@ -1459,7 +1459,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "debug:normal"
         ],
@@ -1489,7 +1489,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "debug:exception:corrective-capsule",
           "debug:normal"
@@ -1500,7 +1500,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_view.inspect",
+        "call": "remit_view.inspect",
         "dispositions": [
           "debug:conditional"
         ],
@@ -1510,7 +1510,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_view.inspect",
+        "call": "remit_view.inspect",
         "dispositions": [
           "debug:conditional"
         ],
@@ -1520,7 +1520,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.read_prepared_capsule",
+        "call": "remit_orchestrate.read_prepared_capsule",
         "dispositions": [
           "debug:conditional"
         ],
@@ -1530,7 +1530,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "debug:excluded:restatement"
         ],
@@ -1540,7 +1540,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "debug:excluded:restatement"
         ],
@@ -1552,7 +1552,7 @@
     ],
     "content/remediation/skills/refactor/SKILL.md": [
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "refactor:excluded:restatement"
         ],
@@ -1562,7 +1562,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "refactor:excluded:restatement"
         ],
@@ -1582,7 +1582,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "refactor:normal"
         ],
@@ -1602,7 +1602,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "refactor:exception:corrective-capsule",
           "refactor:normal"
@@ -1635,7 +1635,7 @@
     ],
     "content/review/skills/review/SKILL.md": [
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "debug:excluded:restatement",
           "feature:excluded:restatement"
@@ -1646,7 +1646,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.settle",
+        "call": "remit_orchestrate.settle",
         "dispositions": [
           "debug:excluded:alternate-mode",
           "feature:excluded:alternate-mode"
@@ -1659,7 +1659,7 @@
     ],
     "content/synthesis/skills/synthesize/SKILL.md": [
       {
-        "call": "exarchos_view.inspect",
+        "call": "remit_view.inspect",
         "dispositions": [
           "feature:excluded:beyond-boundary"
         ],
@@ -1669,7 +1669,7 @@
         "status": "registered"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "feature:excluded:beyond-boundary"
         ],
@@ -1699,7 +1699,7 @@
         "status": "harness"
       },
       {
-        "call": "exarchos_orchestrate.prepare",
+        "call": "remit_orchestrate.prepare",
         "dispositions": [
           "feature:excluded:beyond-boundary"
         ],
@@ -1718,58 +1718,58 @@
       "exceptions": [
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "phase-not-moved"
         },
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "corrective-capsule"
         },
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "critic-needs-fixes"
         },
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "settlement-rejected"
         },
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "deviation-pending"
         },
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "critic-blocked-retry"
         },
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "critic-blocked-reprepare"
         },
         {
           "atUnit": 4,
-          "exarchos": "4",
+          "remit": "4",
           "id": "recompile-required"
         },
         {
           "atUnit": 5,
-          "exarchos": "5",
+          "remit": "5",
           "id": "material-revision"
         },
         {
           "atUnit": 2,
-          "exarchos": "2",
+          "remit": "2",
           "id": "context-compaction"
         }
       ],
       "native": "3 + 3*tasks",
-      "normalExarchos": "2",
-      "normalExarchosAtUnit": 2,
+      "normalRemit": "2",
+      "normalRemitAtUnit": 2,
       "workflow": "feature"
     },
     {
@@ -1779,13 +1779,13 @@
       "exceptions": [
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "corrective-capsule"
         }
       ],
       "native": "2",
-      "normalExarchos": "2",
-      "normalExarchosAtUnit": 2,
+      "normalRemit": "2",
+      "normalRemitAtUnit": 2,
       "trackNative": {
         "hotfix": "2",
         "thorough": "3"
@@ -1799,13 +1799,13 @@
       "exceptions": [
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "corrective-capsule"
         }
       ],
       "native": "1",
-      "normalExarchos": "2",
-      "normalExarchosAtUnit": 2,
+      "normalRemit": "2",
+      "normalRemitAtUnit": 2,
       "workflow": "refactor"
     },
     {
@@ -1815,13 +1815,13 @@
       "exceptions": [
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "corrective-capsule"
         }
       ],
       "native": "2",
-      "normalExarchos": "2",
-      "normalExarchosAtUnit": 2,
+      "normalRemit": "2",
+      "normalRemitAtUnit": 2,
       "workflow": "oneshot"
     },
     {
@@ -1831,13 +1831,13 @@
       "exceptions": [
         {
           "atUnit": 3,
-          "exarchos": "3",
+          "remit": "3",
           "id": "corrective-capsule"
         }
       ],
       "native": "0",
-      "normalExarchos": "2",
-      "normalExarchosAtUnit": 2,
+      "normalRemit": "2",
+      "normalRemitAtUnit": 2,
       "workflow": "discovery"
     }
   ],
@@ -1850,7 +1850,7 @@
       },
       "conditional": [
         {
-          "call": "exarchos_orchestrate.read_prepared_capsule",
+          "call": "remit_orchestrate.read_prepared_capsule",
           "line": 112,
           "per": "perPage",
           "role": "work",
@@ -1858,7 +1858,7 @@
           "via": "site"
         },
         {
-          "call": "exarchos_view.inspect",
+          "call": "remit_view.inspect",
           "line": 140,
           "per": "once",
           "role": "describe",
@@ -1877,7 +1877,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -1894,7 +1894,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -1921,7 +1921,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -1962,7 +1962,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -1973,7 +1973,7 @@
           "id": "corrective-capsule",
           "label": "a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 349,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -1993,7 +1993,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2034,7 +2034,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2045,7 +2045,7 @@
           "id": "critic-needs-fixes",
           "label": "the critic finds HIGH findings, so the fixes land and a critic-only batch is settled",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 419,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2061,7 +2061,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2078,7 +2078,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2089,7 +2089,7 @@
           "id": "settlement-rejected",
           "label": "settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 362,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2105,7 +2105,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2122,7 +2122,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2133,7 +2133,7 @@
           "id": "deviation-pending",
           "label": "a worker proposed a deviation, so the batch is held for a decision and settled again with it",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 370,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2149,7 +2149,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2174,7 +2174,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2185,7 +2185,7 @@
           "id": "critic-blocked-retry",
           "label": "a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 346,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2201,7 +2201,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2218,7 +2218,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.prepare",
+              "call": "remit_orchestrate.prepare",
               "line": 81,
               "per": "once",
               "role": "work",
@@ -2229,7 +2229,7 @@
           "id": "critic-blocked-reprepare",
           "label": "a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 346,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2245,7 +2245,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 4,
               "fixed": 4,
               "formula": "4",
@@ -2262,7 +2262,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.prepare",
+              "call": "remit_orchestrate.prepare",
               "line": 81,
               "per": "once",
               "role": "work",
@@ -2270,7 +2270,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2281,7 +2281,7 @@
           "id": "recompile-required",
           "label": "the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 385,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2297,7 +2297,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 5,
               "fixed": 5,
               "formula": "5",
@@ -2314,7 +2314,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2322,7 +2322,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.prepare",
+              "call": "remit_orchestrate.prepare",
               "line": 81,
               "per": "once",
               "role": "work",
@@ -2330,7 +2330,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 308,
               "per": "once",
               "role": "work",
@@ -2341,7 +2341,7 @@
           "id": "material-revision",
           "label": "a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled",
           "reentersNormalPath": false,
-          "through": "exarchos_orchestrate.settle",
+          "through": "remit_orchestrate.settle",
           "trigger": {
             "line": 383,
             "source": "content/delivery/skills/delegate/SKILL.md"
@@ -2357,7 +2357,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 2,
               "fixed": 2,
               "formula": "2",
@@ -2374,7 +2374,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_view.inspect",
+              "call": "remit_view.inspect",
               "line": 436,
               "per": "once",
               "role": "describe",
@@ -2394,28 +2394,28 @@
       ],
       "excluded": [
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "restatement",
           "line": 18,
           "source": "content/delivery/skills/delegate/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 19,
           "source": "content/delivery/skills/delegate/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 16,
           "source": "content/review/skills/review/SKILL.md",
           "why": "the overview of the review skill names the settle that the delegate batch carries"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "alternate-mode",
           "line": 127,
           "source": "content/review/skills/review/SKILL.md",
@@ -2429,7 +2429,7 @@
           "why": "invokes the synthesize skill after the settle that completes the workflow"
         },
         {
-          "call": "exarchos_view.inspect",
+          "call": "remit_view.inspect",
           "kind": "beyond-boundary",
           "line": 43,
           "source": "content/synthesis/skills/synthesize/SKILL.md",
@@ -2450,14 +2450,14 @@
           "why": "an optional push after a direct edit of a stack branch, outside the settled workflow"
         },
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "beyond-boundary",
           "line": 48,
           "source": "content/synthesis/skills/synthesize/SKILL.md",
           "why": "a new workflow for work after the boundary tip"
         },
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "beyond-boundary",
           "line": 124,
           "source": "content/synthesis/skills/synthesize/SKILL.md",
@@ -2484,7 +2484,7 @@
             "via": "mention"
           },
           {
-            "call": "exarchos_orchestrate.prepare",
+            "call": "remit_orchestrate.prepare",
             "line": 81,
             "per": "once",
             "role": "work",
@@ -2524,7 +2524,7 @@
             "via": "site"
           },
           {
-            "call": "exarchos_orchestrate.settle",
+            "call": "remit_orchestrate.settle",
             "line": 308,
             "per": "once",
             "role": "work",
@@ -2540,7 +2540,7 @@
             "perPr": 0,
             "perTask": 0
           },
-          "exarchos": {
+          "remit": {
             "atUnit": 2,
             "fixed": 2,
             "formula": "2",
@@ -2572,7 +2572,7 @@
       },
       "conditional": [
         {
-          "call": "exarchos_view.inspect",
+          "call": "remit_view.inspect",
           "line": 184,
           "per": "once",
           "role": "describe",
@@ -2580,7 +2580,7 @@
           "via": "site"
         },
         {
-          "call": "exarchos_view.inspect",
+          "call": "remit_view.inspect",
           "line": 188,
           "per": "once",
           "role": "describe",
@@ -2588,7 +2588,7 @@
           "via": "site"
         },
         {
-          "call": "exarchos_orchestrate.read_prepared_capsule",
+          "call": "remit_orchestrate.read_prepared_capsule",
           "line": 188,
           "per": "once",
           "role": "work",
@@ -2607,7 +2607,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2624,7 +2624,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 165,
               "per": "once",
               "role": "work",
@@ -2644,42 +2644,42 @@
       ],
       "excluded": [
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 16,
           "source": "content/review/skills/review/SKILL.md",
           "why": "in thorough debug, the coordinator sends the critic claim in the debug batch"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "alternate-mode",
           "line": 127,
           "source": "content/review/skills/review/SKILL.md",
           "why": "the standalone review recipe does not run when thorough debug calls the skill for a claim"
         },
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "restatement",
           "line": 30,
           "source": "content/remediation/skills/debug/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 31,
           "source": "content/remediation/skills/debug/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 196,
           "source": "content/remediation/skills/debug/SKILL.md",
           "why": "a completion criterion of the hotfix track"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 205,
           "source": "content/remediation/skills/debug/SKILL.md",
@@ -2690,7 +2690,7 @@
       "normal": {
         "calls": [
           {
-            "call": "exarchos_orchestrate.prepare",
+            "call": "remit_orchestrate.prepare",
             "line": 120,
             "per": "once",
             "role": "work",
@@ -2714,7 +2714,7 @@
             "via": "site"
           },
           {
-            "call": "exarchos_orchestrate.settle",
+            "call": "remit_orchestrate.settle",
             "line": 165,
             "per": "once",
             "role": "work",
@@ -2730,7 +2730,7 @@
             "perPr": 0,
             "perTask": 0
           },
-          "exarchos": {
+          "remit": {
             "atUnit": 2,
             "fixed": 2,
             "formula": "2",
@@ -2754,7 +2754,7 @@
         "hotfix": {
           "calls": [
             {
-              "call": "exarchos_orchestrate.prepare",
+              "call": "remit_orchestrate.prepare",
               "line": 120,
               "per": "once",
               "role": "work",
@@ -2778,7 +2778,7 @@
               "via": "site"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 165,
               "per": "once",
               "role": "work",
@@ -2794,7 +2794,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 2,
               "fixed": 2,
               "formula": "2",
@@ -2813,7 +2813,7 @@
         "thorough": {
           "calls": [
             {
-              "call": "exarchos_orchestrate.prepare",
+              "call": "remit_orchestrate.prepare",
               "line": 120,
               "per": "once",
               "role": "work",
@@ -2845,7 +2845,7 @@
               "via": "mention"
             },
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 165,
               "per": "once",
               "role": "work",
@@ -2861,7 +2861,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 2,
               "fixed": 2,
               "formula": "2",
@@ -2897,7 +2897,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -2914,7 +2914,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 139,
               "per": "once",
               "role": "work",
@@ -2934,14 +2934,14 @@
       ],
       "excluded": [
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "restatement",
           "line": 31,
           "source": "content/remediation/skills/refactor/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 32,
           "source": "content/remediation/skills/refactor/SKILL.md",
@@ -2952,7 +2952,7 @@
           "kind": "alternate-mode",
           "line": 78,
           "source": "content/remediation/skills/refactor/SKILL.md",
-          "why": "the overhaul track decomposes its brief with the plan skill, which makes no Exarchos call"
+          "why": "the overhaul track decomposes its brief with the plan skill, which makes no Remit call"
         },
         {
           "call": "native:CHAIN",
@@ -2981,7 +2981,7 @@
             "via": "site"
           },
           {
-            "call": "exarchos_orchestrate.prepare",
+            "call": "remit_orchestrate.prepare",
             "line": 109,
             "per": "once",
             "role": "work",
@@ -2989,7 +2989,7 @@
             "via": "site"
           },
           {
-            "call": "exarchos_orchestrate.settle",
+            "call": "remit_orchestrate.settle",
             "line": 139,
             "per": "once",
             "role": "work",
@@ -3005,7 +3005,7 @@
             "perPr": 0,
             "perTask": 0
           },
-          "exarchos": {
+          "remit": {
             "atUnit": 2,
             "fixed": 2,
             "formula": "2",
@@ -3044,7 +3044,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -3061,7 +3061,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 136,
               "per": "once",
               "role": "work",
@@ -3081,28 +3081,28 @@
       ],
       "excluded": [
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "restatement",
           "line": 16,
           "source": "content/delivery/skills/oneshot/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 17,
           "source": "content/delivery/skills/oneshot/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "restatement",
           "line": 184,
           "source": "content/delivery/skills/oneshot/SKILL.md",
           "why": "a completion criterion"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 187,
           "source": "content/delivery/skills/oneshot/SKILL.md",
@@ -3113,7 +3113,7 @@
       "normal": {
         "calls": [
           {
-            "call": "exarchos_orchestrate.prepare",
+            "call": "remit_orchestrate.prepare",
             "line": 99,
             "per": "once",
             "role": "work",
@@ -3137,7 +3137,7 @@
             "via": "site"
           },
           {
-            "call": "exarchos_orchestrate.settle",
+            "call": "remit_orchestrate.settle",
             "line": 136,
             "per": "once",
             "role": "work",
@@ -3153,7 +3153,7 @@
             "perPr": 0,
             "perTask": 0
           },
-          "exarchos": {
+          "remit": {
             "atUnit": 2,
             "fixed": 2,
             "formula": "2",
@@ -3191,7 +3191,7 @@
               "perPr": 0,
               "perTask": 0
             },
-            "exarchos": {
+            "remit": {
               "atUnit": 3,
               "fixed": 3,
               "formula": "3",
@@ -3208,7 +3208,7 @@
           },
           "extraCalls": [
             {
-              "call": "exarchos_orchestrate.settle",
+              "call": "remit_orchestrate.settle",
               "line": 102,
               "per": "once",
               "role": "work",
@@ -3228,14 +3228,14 @@
       ],
       "excluded": [
         {
-          "call": "exarchos_orchestrate.prepare",
+          "call": "remit_orchestrate.prepare",
           "kind": "restatement",
           "line": 18,
           "source": "content/design/skills/discover/SKILL.md",
           "why": "the overview names the two calls that the steps spell"
         },
         {
-          "call": "exarchos_orchestrate.settle",
+          "call": "remit_orchestrate.settle",
           "kind": "restatement",
           "line": 19,
           "source": "content/design/skills/discover/SKILL.md",
@@ -3246,7 +3246,7 @@
       "normal": {
         "calls": [
           {
-            "call": "exarchos_orchestrate.prepare",
+            "call": "remit_orchestrate.prepare",
             "line": 63,
             "per": "once",
             "role": "work",
@@ -3254,7 +3254,7 @@
             "via": "site"
           },
           {
-            "call": "exarchos_orchestrate.settle",
+            "call": "remit_orchestrate.settle",
             "line": 102,
             "per": "once",
             "role": "work",
@@ -3270,7 +3270,7 @@
             "perPr": 0,
             "perTask": 0
           },
-          "exarchos": {
+          "remit": {
             "atUnit": 2,
             "fixed": 2,
             "formula": "2",

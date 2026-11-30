@@ -31,9 +31,9 @@ import { ClaimTraceSchema } from '../../src/verbs/settle/claim-codec.js';
 import { PreparedBundleV1Schema } from '../../src/verbs/prepare/prepared-record.js';
 
 import { WorkflowStateSchema, CustomWorkflowStateSchema, DurableWorkflowTypeSchema } from '../../src/workflow/schemas.js';
-import { CapsuleSettlementContractSchema, ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { CapsuleSettlementContractSchema, RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { ExecuteIntentRunBundleV1Schema, ExecuteIntentInputSchema, SegmentInputBindingV1Schema } from '../../src/verbs/execute/run-bundle.js';
-import { TaskVerificationCoordinateSchema, CapsuleTaskContextSchema, CapsuleKnowledgeSliceSchema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema, CapsuleTaskContextSchema, CapsuleKnowledgeSliceSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { DesignTaskSchema } from '../../src/workflow/design-record/schema.js';
 import { SettlementReceiptData } from '../../src/verbs/settle/schemas.js';
 import { IntegrationAttemptBindingV1Schema } from '../../src/verbs/settle/integration-attempts.js';
@@ -77,7 +77,7 @@ const STORED_SHAPES: Readonly<Record<string, z.ZodType>> = {
   SettlementBundleV1Schema,
   WorkflowStartedData, WorkflowStartedV11Data, WorkflowPreparedData, WorkflowStateSchema,
   CustomWorkflowStateSchema, DurableWorkflowTypeSchema, CapsuleSettlementContractSchema,
-  ExarchosCapsuleV1Schema, SettlementReceiptData,
+  RemitCapsuleV1Schema, SettlementReceiptData,
   ExecuteIntentRunBundleV1Schema, ExecuteIntentInputSchema, SegmentInputBindingV1Schema,
   TaskVerificationCoordinateSchema, CapsuleTaskContextSchema, CapsuleKnowledgeSliceSchema, DesignTaskSchema,
   IntegrationAttemptBindingV1Schema,
@@ -134,7 +134,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
     "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
     "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
     "CapsuleSettlementContractSchema": "sha256:c3d5fb1c362316060e8f17c8c28c77fedfc5a81b2ebb56177949e14c20f67de5",
-    "ExarchosCapsuleV1Schema": "sha256:72381c09521c02845b431f14a62d3540f632bee7f7bd9329d64dbf8b8a1ce044",
+    "RemitCapsuleV1Schema": "sha256:72381c09521c02845b431f14a62d3540f632bee7f7bd9329d64dbf8b8a1ce044",
     "SettlementReceiptData": "sha256:f554a6008101142bfe696d980fe7a9b6b5742b049060a70aaedd5d15272d9456"
   }
 },
@@ -153,7 +153,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
     "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
     "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
     "CapsuleSettlementContractSchema": "sha256:735ff503dd7fd79698815a01ad1e788b79898c310fce0d4db52eeef72ebbece1",
-    "ExarchosCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
+    "RemitCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
     "TaskVerificationCoordinateSchema": "sha256:85679d7cf481553d05816f6177c9715ecbf033d2a47bb62df163ab87ca416a21",
     "CapsuleTaskContextSchema": "sha256:a8d95bb4eda13b08d430540f8757ddf5df30179b62e4033c519700f30c434fe2",
     "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
@@ -179,7 +179,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
     "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
     "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
     "CapsuleSettlementContractSchema": "sha256:735ff503dd7fd79698815a01ad1e788b79898c310fce0d4db52eeef72ebbece1",
-    "ExarchosCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
+    "RemitCapsuleV1Schema": "sha256:9f04504fd2c976a45c08c07093f00178a045926d71654a990e9fc5959baba08c",
     "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
     "CapsuleTaskContextSchema": "sha256:a8d95bb4eda13b08d430540f8757ddf5df30179b62e4033c519700f30c434fe2",
     "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
@@ -205,7 +205,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
     "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
     "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
     "CapsuleSettlementContractSchema": "sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8",
-    "ExarchosCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
+    "RemitCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
     "SettlementReceiptData": "sha256:f554a6008101142bfe696d980fe7a9b6b5742b049060a70aaedd5d15272d9456",
     "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
     "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -232,7 +232,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
     "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
     "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
     "CapsuleSettlementContractSchema": "sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8",
-    "ExarchosCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
+    "RemitCapsuleV1Schema": "sha256:b944f76efaa8515b67d0652847ad8048c13853fa4bc169c284ea51cd7d80ba89",
     "SettlementReceiptData": "sha256:f554a6008101142bfe696d980fe7a9b6b5742b049060a70aaedd5d15272d9456",
     "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
     "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -259,7 +259,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       CustomWorkflowStateSchema: 'sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d',
       DurableWorkflowTypeSchema: 'sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a',
       CapsuleSettlementContractSchema: 'sha256:5518238e019f40f48655fa71b6ef18751df6b00101e9ebffbb365a8f72525ba8',
-      ExarchosCapsuleV1Schema: 'sha256:82f039326c9ae24529ce5f20b6ebf34bed7b1f2041447545ed32f84acb1bd230',
+      RemitCapsuleV1Schema: 'sha256:82f039326c9ae24529ce5f20b6ebf34bed7b1f2041447545ed32f84acb1bd230',
       SettlementReceiptData: 'sha256:2093902a64ae07b68816a37276fdf89ce1ea89ea8d97257fba62191ef18df5af',
       ExecuteIntentRunBundleV1Schema: 'sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e',
       ExecuteIntentInputSchema: 'sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be',
@@ -286,7 +286,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       CustomWorkflowStateSchema: 'sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d',
       DurableWorkflowTypeSchema: 'sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a',
       CapsuleSettlementContractSchema: 'sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2',
-      ExarchosCapsuleV1Schema: 'sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04',
+      RemitCapsuleV1Schema: 'sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04',
       SettlementReceiptData: 'sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a',
       ExecuteIntentRunBundleV1Schema: 'sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e',
       ExecuteIntentInputSchema: 'sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be',
@@ -313,7 +313,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       CustomWorkflowStateSchema: 'sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d',
       DurableWorkflowTypeSchema: 'sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a',
       CapsuleSettlementContractSchema: 'sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2',
-      ExarchosCapsuleV1Schema: 'sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04',
+      RemitCapsuleV1Schema: 'sha256:774d169e92e44c139f974647ea0d74840294d2e9f4fbfdf50c596c611ba51b04',
       SettlementReceiptData: 'sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a',
       ExecuteIntentRunBundleV1Schema: 'sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e',
       ExecuteIntentInputSchema: 'sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be',
@@ -341,7 +341,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
       "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
       "CapsuleSettlementContractSchema": "sha256:f718c582f6c655c2e01f7d0834a48f9f8cdab8910a147225a0378e0db530f8b2",
-      "ExarchosCapsuleV1Schema": "sha256:352d374fee71070e1ad33fa25815104a8eacf022bfb0e2aab87cb1b7313f7c20",
+      "RemitCapsuleV1Schema": "sha256:352d374fee71070e1ad33fa25815104a8eacf022bfb0e2aab87cb1b7313f7c20",
       "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
       "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
       "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -369,7 +369,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
       "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
       "CapsuleSettlementContractSchema": "sha256:7a1b584a4d2d20a0212d7c5542a2bcde90b0272c6235fbb6c9d7bffd53c35ba8",
-      "ExarchosCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
+      "RemitCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
       "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
       "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
       "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -397,7 +397,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
       "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
       "CapsuleSettlementContractSchema": "sha256:7a1b584a4d2d20a0212d7c5542a2bcde90b0272c6235fbb6c9d7bffd53c35ba8",
-      "ExarchosCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
+      "RemitCapsuleV1Schema": "sha256:7421a66e489618fccab75947b43778b2ce60245c699dcdc59ddee45117e97973",
       "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
       "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
       "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -425,7 +425,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
       "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
       "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
-      "ExarchosCapsuleV1Schema": "sha256:6ed06a5217f6a81c0a4db36cd9e49da35bac95532b49f8feb16691f30cc8dfae",
+      "RemitCapsuleV1Schema": "sha256:6ed06a5217f6a81c0a4db36cd9e49da35bac95532b49f8feb16691f30cc8dfae",
       "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
       "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
       "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -453,7 +453,7 @@ const RECORDED_SHAPE_DECISIONS: readonly Pick<StoredShapeDecision, 'date' | 'sch
       "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
       "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
       "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
-      "ExarchosCapsuleV1Schema": "sha256:50641757492dec1dbc09d1311ecb1e13c1c6ef34c1382382ef5282838d4f547a",
+      "RemitCapsuleV1Schema": "sha256:50641757492dec1dbc09d1311ecb1e13c1c6ef34c1382382ef5282838d4f547a",
       "SettlementReceiptData": "sha256:3968ebff25643c8bde2f5fc83f641fdbe5d83c1f3f1bedec84f16a63c4d9405a",
       "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
       "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
@@ -540,9 +540,9 @@ describe('identifier stability across decomposition', () => {
       TOOL_REGISTRY.map((tool) => [tool.name, tool.actions.map((a) => a.name)]),
     );
     expect(order).toEqual({
-      exarchos_workflow: ['feedback', 'describe'],
-      exarchos_event: ['describe'],
-      exarchos_orchestrate: [
+      remit_workflow: ['feedback', 'describe'],
+      remit_event: ['describe'],
+      remit_orchestrate: [
         'doctor',
         'onboard',
         'prepare',
@@ -550,7 +550,7 @@ describe('identifier stability across decomposition', () => {
         'settle',
         'describe',
       ],
-      exarchos_view: [
+      remit_view: [
         'inspect',
         'export',
         'describe',
@@ -589,10 +589,10 @@ describe('identifier stability across decomposition', () => {
     const visible = live.filter((t) => !t.hidden);
 
     expect(visible.map((t) => t.name).sort()).toEqual([
-      'exarchos_event',
-      'exarchos_orchestrate',
-      'exarchos_view',
-      'exarchos_workflow',
+      'remit_event',
+      'remit_orchestrate',
+      'remit_view',
+      'remit_workflow',
     ]);
     for (const tool of live) {
       expect(tool.actions.length, `${tool.name} declares no action discriminator`).toBeGreaterThan(0);

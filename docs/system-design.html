@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>exarchos · system design</title>
+<title>remit · system design</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -134,12 +134,12 @@
 <div class="wrap">
 
   <header>
-    <div class="kicker">exarchos · <b>system design</b></div>
+    <div class="kicker">remit · <b>system design</b></div>
     <h1>Event-sourced by design,<br>cooperative by <span class="o">default</span></h1>
-    <p class="sub">Exarchos is local agent governance: a single-machine, event-sourced process manager that lets several coding agents work the same repository at once without stepping on each other. This page reads from the outside in. First <b>what it is built to optimize for</b>, then how a workflow actually moves through the runtime, where state lives, how it stays correct when agents run in parallel, why governance scales with risk instead of applying to everything equally, how one runtime serves many agent harnesses without hand-rendering each, and where the roadmap is heading. Each section names the <b>decision</b> behind it: the force, the choice, and what was given up. A reference tail at the end is there to look things up in.</p>
+    <p class="sub">Remit is local agent governance: a single-machine, event-sourced process manager that lets several coding agents work the same repository at once without stepping on each other. This page reads from the outside in. First <b>what it is built to optimize for</b>, then how a workflow actually moves through the runtime, where state lives, how it stays correct when agents run in parallel, why governance scales with risk instead of applying to everything equally, how one runtime serves many agent harnesses without hand-rendering each, and where the roadmap is heading. Each section names the <b>decision</b> behind it: the force, the choice, and what was given up. A reference tail at the end is there to look things up in.</p>
     <div class="note" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 24px">
       <span>canonical architecture reference · living document</span>
-      <span>source of truth · <a href="https://github.com/lvlup-sw/exarchos/issues/1599" style="color:var(--violet);text-decoration:none">issue #1599</a> (roadmap master tracker)</span>
+      <span>source of truth · <a href="https://github.com/lvlup-sw/remit/issues/1599" style="color:var(--violet);text-decoration:none">issue #1599</a> (roadmap master tracker)</span>
     </div>
   </header>
 
@@ -147,7 +147,7 @@
   <section id="forces">
     <div class="eyebrow">00 · the forces</div>
     <h2>What this system is built to optimize for</h2>
-    <p class="lede">Agents made code generation cheap. The cost did not vanish, it dispersed across the value chain to the two ends a person still bounds: <b>planning and context</b> upstream, where the work gets aimed, and <b>review and verification</b> downstream, where nothing ships until it is checked. Exarchos is a <b>workflow engine that complements the coding agent</b>, not another harness. It earns its keep at those two ends. It makes planning and verification depth <b>proportional to the risk of the change</b> rather than charging every task the same ceremony, and it keeps several agents correct on one repository by routing every mutation through <b>one append-only log</b>. The aim is governed throughput sized to risk: as much planning and verification as the change warrants, and no more.</p>
+    <p class="lede">Agents made code generation cheap. The cost did not vanish, it dispersed across the value chain to the two ends a person still bounds: <b>planning and context</b> upstream, where the work gets aimed, and <b>review and verification</b> downstream, where nothing ships until it is checked. Remit is a <b>workflow engine that complements the coding agent</b>, not another harness. It earns its keep at those two ends. It makes planning and verification depth <b>proportional to the risk of the change</b> rather than charging every task the same ceremony, and it keeps several agents correct on one repository by routing every mutation through <b>one append-only log</b>. The aim is governed throughput sized to risk: as much planning and verification as the change warrants, and no more.</p>
 
     <figure class="panel">
       <div class="legend">
@@ -185,7 +185,7 @@
           <li><b>Generation is the cheap part.</b> The cost moved to the two ends a person bounds: planning and context upstream, review and verification downstream.</li>
           <li><b>Governance scales with risk.</b> A low-tier change clears a typecheck and a lint; a boundary-touching change earns the full ladder. Depth tracks blast radius, never a flat rule.</li>
           <li><b>The log is the only authority.</b> State is a fold over events, not a record anyone edits in place. Replay reconstructs exactly what happened.</li>
-          <li><a href="https://github.com/lvlup-sw/exarchos/issues/1599" style="color:var(--violet);text-decoration:none">Issue #1599</a> is the program tracker; this page is its narrative.</li>
+          <li><a href="https://github.com/lvlup-sw/remit/issues/1599" style="color:var(--violet);text-decoration:none">Issue #1599</a> is the program tracker; this page is its narrative.</li>
         </ul>
       </figcaption>
     </figure>
@@ -206,7 +206,7 @@
         <ul>
           <li><b>Not</b> a distributed system. One machine, cooperative agents. No saga, no two-phase commit, no leader election.</li>
           <li><b>Not</b> a daemon or a background supervisor. Liveness is observed from events, queried on demand.</li>
-          <li><b>Not</b> a model harness. Exarchos governs the workflow; the coding agent stays whatever the operator runs.</li>
+          <li><b>Not</b> a model harness. Remit governs the workflow; the coding agent stays whatever the operator runs.</li>
           <li><b>Not</b> uniform process. Mandatory red-green-refactor on every task is the thing being replaced.</li>
           <li><b>Not</b> a render-everything-per-harness shim. Where an open standard converged we conform to it; bespoke rendering is reserved for what no standard covers.</li>
         </ul>
@@ -383,7 +383,7 @@
   <section id="depth">
     <div class="eyebrow">04 · the first thesis</div>
     <h2>Why depth scales with risk</h2>
-    <p class="lede">This is the idea the rest of the roadmap turns on. Two kinds of effort used to apply uniformly to every task: how hard you <b>verify</b>, and how much you <b>plan</b>. Exarchos makes both proportional to the change. A <span class="mono">riskTier</span> stamped on a task picks its verification ladder, from a bare typecheck at the low end to a full suite with a mutation-adequacy backstop at a boundary. A <span class="mono">designDepth</span> does the same for planning, scaling a single artifact from a terse plan to a full design-and-decompose. Both resolve once, when the phase is entered, and then freeze for the life of the task. They are the same move on one resolver, one applied to verification and one to planning.</p>
+    <p class="lede">This is the idea the rest of the roadmap turns on. Two kinds of effort used to apply uniformly to every task: how hard you <b>verify</b>, and how much you <b>plan</b>. Remit makes both proportional to the change. A <span class="mono">riskTier</span> stamped on a task picks its verification ladder, from a bare typecheck at the low end to a full suite with a mutation-adequacy backstop at a boundary. A <span class="mono">designDepth</span> does the same for planning, scaling a single artifact from a terse plan to a full design-and-decompose. Both resolve once, when the phase is entered, and then freeze for the life of the task. They are the same move on one resolver, one applied to verification and one to planning.</p>
     <table>
       <caption>The verification ladder, by tier</caption>
       <thead><tr><th>tier</th><th>what it earns</th><th>cost</th></tr></thead>
@@ -465,7 +465,7 @@
   <section id="agnosticism">
     <div class="eyebrow">05 · the second thesis</div>
     <h2>How one runtime serves many harnesses</h2>
-    <p class="lede">A second thesis runs alongside the first. Exarchos serves several agent harnesses at once, and the naive way to do that, rendering every concern once per harness and then guarding the renders against drift, taxes the system with every new runtime while still proving the wrong thing: a guard proves the artifacts match, never that the guarantee holds. The move is to split by whether an open standard exists. Where one converged, <b>conform</b> to it and ship a single artifact. Where none did, stop rendering and <b>enforce</b> the invariant at a chokepoint every harness must cross.</p>
+    <p class="lede">A second thesis runs alongside the first. Remit serves several agent harnesses at once, and the naive way to do that, rendering every concern once per harness and then guarding the renders against drift, taxes the system with every new runtime while still proving the wrong thing: a guard proves the artifacts match, never that the guarantee holds. The move is to split by whether an open standard exists. Where one converged, <b>conform</b> to it and ship a single artifact. Where none did, stop rendering and <b>enforce</b> the invariant at a chokepoint every harness must cross.</p>
 
     <figure class="panel">
       <div class="legend">
@@ -541,16 +541,16 @@
       <div class="wave now"><span class="vv">v2.12.0</span><span class="h">now</span><span class="d"><b>Process Lifecycle Verbs</b>: ps, describe, wait, export over the log, plus the worktree lifecycle manager and the remaining event-store consumers.</span></div>
       <div class="wave"><span class="vv">v3.0.0</span><span class="h">next</span><span class="d"><b>Workflow Builder SDK</b>: the consolidation endpoint: a fluent definition compiles to the IR; the hand-written state-machine registries are retired.</span></div>
       <div class="wave"><span class="vv">v3.1.0</span><span class="h">later</span><span class="d"><b>Eval &amp; Benchmark Suite</b>: the two-tier eval redesign and the benchmark runs — measuring whether the shipped ladder earns its keep.</span></div>
-      <div class="wave"><span class="vv">v3.2.0</span><span class="h">later</span><span class="d"><b>Design Knowledge Graph</b>: rationale as typed claims — asserted through events, folded into a queryable corpus, served as composed content over MCP. Documents become queries; coordination stays remote — basileus claims work, Exarchos workflows run independently.</span></div>
+      <div class="wave"><span class="vv">v3.2.0</span><span class="h">later</span><span class="d"><b>Design Knowledge Graph</b>: rationale as typed claims — asserted through events, folded into a queryable corpus, served as composed content over MCP. Documents become queries; coordination stays remote — basileus claims work, Remit workflows run independently.</span></div>
     </div>
-    <p class="note">The harness-agnosticism program (#1601) threads both live zones — the launcher and the hooks-into-dispatch move in Z2, the CLI-as-contract-client codegen in Z3 atop the 2026-07-28 MCP migration (#1604). The design-knowledge-graph program (#1745, v3.2.0) extends the log's authority to design rationale itself: what the system <b>believes</b> becomes as replayable as what it <b>did</b> — claims asserted through the operations that produce them, a corpus that is a projection with no authority, and specs that are compositions rather than files. Milestones are themed to the convergence zones, not feature buckets. The full index, the coordination rules, and the open questions live in <a href="https://github.com/lvlup-sw/exarchos/issues/1599" style="color:var(--violet);text-decoration:none">issue #1599</a>.</p>
+    <p class="note">The harness-agnosticism program (#1601) threads both live zones — the launcher and the hooks-into-dispatch move in Z2, the CLI-as-contract-client codegen in Z3 atop the 2026-07-28 MCP migration (#1604). The design-knowledge-graph program (#1745, v3.2.0) extends the log's authority to design rationale itself: what the system <b>believes</b> becomes as replayable as what it <b>did</b> — claims asserted through the operations that produce them, a corpus that is a projection with no authority, and specs that are compositions rather than files. Milestones are themed to the convergence zones, not feature buckets. The full index, the coordination rules, and the open questions live in <a href="https://github.com/lvlup-sw/remit/issues/1599" style="color:var(--violet);text-decoration:none">issue #1599</a>.</p>
   </section>
 
   <!-- ===== REFERENCE TAIL ===== -->
   <section id="invariants" class="refhead">
     <div class="eyebrow">reference · look it up</div>
     <h2>The invariants</h2>
-    <p class="lede">Everything above is the narrative. What follows is the reference, built to be scanned while you work. These are the architectural invariants the runtime holds, audited at review and enforced where they can be machine-checked. Full prose lives in <span class="mono">.exarchos/invariants.md</span>.</p>
+    <p class="lede">Everything above is the narrative. What follows is the reference, built to be scanned while you work. These are the architectural invariants the runtime holds, audited at review and enforced where they can be machine-checked. Full prose lives in <span class="mono">.remit/invariants.md</span>.</p>
     <div class="invs">
       <div class="inv"><b>INV-1</b><span>The append-only log is the source of truth; every read model is a pure fold over events.</span></div>
       <div class="inv"><b>INV-2</b><span>The MCP contract is the invocation surface; the CLI is a client of it, equal by construction — its shipped hand-written dispatch path is one owned, self-retiring deviation.</span></div>
@@ -572,7 +572,7 @@
       <div class="inv"><b>INV-15</b><span>One machine, cooperative agents. No saga, no distributed locks, no leader election.</span></div>
     </div>
 
-    <p class="note">INV-2, INV-4, INV-7 and INV-11 carry the harness-agnosticism reframe (#1601) in their governing form, re-approved and frozen in <span class="mono">.exarchos/invariants.md</span> (#1608, DR-26): the CLI is a client of the MCP contract, equal by construction, with its one hand-written dispatch path carried as an owned, self-retiring deviation (DR-25); runtimes are served by standards-conformance plus an owned thin shim — technical debt, not an unqualified platform-agnosticity claim; cross-process serialization is closed (EFF-001); and spatial write confinement is excluded from INV-11's by-construction claim, declared per harness until the #1601 space-moat fork lands. The decision is §05.</p>
+    <p class="note">INV-2, INV-4, INV-7 and INV-11 carry the harness-agnosticism reframe (#1601) in their governing form, re-approved and frozen in <span class="mono">.remit/invariants.md</span> (#1608, DR-26): the CLI is a client of the MCP contract, equal by construction, with its one hand-written dispatch path carried as an owned, self-retiring deviation (DR-25); runtimes are served by standards-conformance plus an owned thin shim — technical debt, not an unqualified platform-agnosticity claim; cross-process serialization is closed (EFF-001); and spatial write confinement is excluded from INV-11's by-construction claim, declared per harness until the #1601 space-moat fork lands. The decision is §05.</p>
 
     <table style="margin-top:34px">
       <caption>What's real today, and what's planned</caption>
@@ -591,7 +591,7 @@
         <tr><td><b>Launcher · lifecycle/placement chokepoint</b></td><td><span class="chip built">built</span></td><td>owns process spawn, top-level worktree placement, chdir/teardown, orientation injection, and <span class="mono">launch.*</span> liveness; spatial write confinement remains per-harness capability / space-moat work (v2.12.0-preview.1, #1601, #1603, #1607)</td></tr>
         <tr><td><b>CLI surface generated from the compiled contract</b></td><td><span class="chip plan">planned</span></td><td><span class="mono">deriveCliSurface</span> becomes generative, not descriptive; retires the <span class="mono">cli-direct-dispatch</span> deviation (rides #1601, #1604, #1606)</td></tr>
         <tr><td><b>Design knowledge graph · claims corpus over MCP</b></td><td><span class="chip plan">planned</span></td><td>rationale as typed claims; corpus is a projection with no authority; Dolt withdrawn (#1745, v3.2.0, spec <span class="mono">2026-08-05-design-knowledge-graph.md</span>)</td></tr>
-        <tr><td><b>Remote coordination · work claiming</b></td><td><span class="chip plan">planned</span></td><td>basileus-owned by decision — claiming and leases are remote-tier only; Exarchos exports the plan graph and folds lease events back; workflows run independently (spec <span class="mono">2026-08-05-remote-work-claiming.md</span>, basileus#482; supersedes the retired #1081/#1137 framing)</td></tr>
+        <tr><td><b>Remote coordination · work claiming</b></td><td><span class="chip plan">planned</span></td><td>basileus-owned by decision — claiming and leases are remote-tier only; Remit exports the plan graph and folds lease events back; workflows run independently (spec <span class="mono">2026-08-05-remote-work-claiming.md</span>, basileus#482; supersedes the retired #1081/#1137 framing)</td></tr>
       </tbody>
     </table>
     <p class="note">A <span class="chip built">built</span> chip is load-bearing on a live path today. A <span class="chip unreached">built · unreached</span> chip means the code shipped but no production caller invokes it yet — deliberately, and tracked with an owner and an expiry rather than left as unverified prose (the module-intent gate, #1713): it is either wired or deleted by that date, never silently forgotten.</p>
@@ -611,11 +611,11 @@
         <dt>Cost</dt><dd>A new section has to earn a decision and a diagram, or it belongs in the reference tail as a table. That rule is what keeps the page canonical.</dd>
       </dl>
     </div>
-    <p class="note">Companion to the basileus system-design page; same family language, exarchos hue. If you add a section, give it a decision: the force it answers, the choice, and what that choice gave up.</p>
+    <p class="note">Companion to the basileus system-design page; same family language, remit hue. If you add a section, give it a decision: the force it answers, the choice, and what that choice gave up.</p>
   </section>
 
   <footer>
-    <span>exarchos · system design · canonical reference</span>
+    <span>remit · system design · canonical reference</span>
     <span>forces · pieces · state · concurrency · thesis · agnosticism · roadmap · reference</span>
   </footer>
 </div>

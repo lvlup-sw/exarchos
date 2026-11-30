@@ -4,7 +4,7 @@ description: "Review failed Remit CLI calls from the current session, diagnose r
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: utility
 ---
 
@@ -116,8 +116,8 @@ For the **Code Bug** and **Documentation Issue** findings, offer to file issues.
 ```json
 {
   "session_summary": {
-    "total_exarchos_calls": 0,
-    "failed_exarchos_calls": 0,
+    "total_remit_calls": 0,
+    "failed_remit_calls": 0,
     "failure_rate": "0%",
     "trace": {
       "workflows_inspected": 0,

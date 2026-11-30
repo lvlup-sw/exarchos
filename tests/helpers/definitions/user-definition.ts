@@ -21,14 +21,13 @@ function tasksComplete(): Record<string, unknown> {
   };
 }
 
-/** One skill step of the `exarchos` runtime. A `final` step is the only terminal step. */
+/** One skill step of the `remit` runtime. A `final` step is the only terminal step. */
 function step(stepId: string, stepType: string): Record<string, unknown> {
   return {
     kind: 'skill',
     stepId,
     stepName: stepId,
     isTerminal: stepType === 'final',
-    runtime: 'exarchos',
     stepType,
   };
 }
@@ -68,7 +67,7 @@ export function releaseCheckDefinition(): Record<string, unknown> {
       escalationBoundaries: [statement('release-scope-change', 'A release task needs work outside the plan.')],
     },
     entryStepId: 'scope',
-    exarchos: {
+    remit: {
       extensionVersion: '1',
       groups: [],
       edges: {

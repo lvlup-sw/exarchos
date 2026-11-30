@@ -1,4 +1,4 @@
-// Finds each Exarchos MCP call and each harness call that the prose of a skill
+// Finds each Remit MCP call and each harness call that the prose of a skill
 // spells out, as a located site.
 //
 // The extractor decides only mechanical facts: which text is a call, which tool
@@ -33,7 +33,7 @@ export type SitePattern =
   | 'cli-verb';
 
 /**
- * `registered` and `unregistered` apply to Exarchos calls. `ambiguous` is a bare
+ * `registered` and `unregistered` apply to Remit calls. `ambiguous` is a bare
  * `action:` key whose name more than one tool serves, so no tool can be chosen.
  * `harness` is a native call the registry has no say over.
  */
@@ -62,22 +62,22 @@ const HARNESS_CALL_PLACEHOLDERS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The top-level verbs of the exarchos CLI, each with the registry action that the verb hoists.
- * A skill names a verb through the `EXARCHOS_CLI` placeholder, so `{{EXARCHOS_CLI}} settle` is a call of `exarchos_orchestrate.settle`.
+ * The top-level verbs of the remit CLI, each with the registry action that the verb hoists.
+ * A skill names a verb through the `REMIT_CLI` placeholder, so `{{REMIT_CLI}} settle` is a call of `remit_orchestrate.settle`.
  */
 const CLI_VERBS: Readonly<Record<string, string>> = {
-  prepare: 'exarchos_orchestrate.prepare',
-  settle: 'exarchos_orchestrate.settle',
-  capsule: 'exarchos_orchestrate.read_prepared_capsule',
-  describe: 'exarchos_view.inspect',
-  export: 'exarchos_view.export',
-  doctor: 'exarchos_orchestrate.doctor',
-  onboard: 'exarchos_orchestrate.onboard',
-  feedback: 'exarchos_workflow.feedback',
+  prepare: 'remit_orchestrate.prepare',
+  settle: 'remit_orchestrate.settle',
+  capsule: 'remit_orchestrate.read_prepared_capsule',
+  describe: 'remit_view.inspect',
+  export: 'remit_view.export',
+  doctor: 'remit_orchestrate.doctor',
+  onboard: 'remit_orchestrate.onboard',
+  feedback: 'remit_workflow.feedback',
 };
 
-/** A CLI call in skill source: the `EXARCHOS_CLI` placeholder and the verb after it. */
-const CLI_VERB = /\{\{EXARCHOS_CLI\}\}[ \t]+([a-z][\w-]*)/g;
+/** A CLI call in skill source: the `REMIT_CLI` placeholder and the verb after it. */
+const CLI_VERB = /\{\{REMIT_CLI\}\}[ \t]+([a-z][\w-]*)/g;
 
 const ACTION_KEY = /\baction\s*:\s*["']([\w-]+)["']/g;
 const SHELL_FENCE = /^[ \t]*(?:>[ \t]*)?```(?:bash|sh|shell)[ \t]*$/gm;
@@ -162,7 +162,7 @@ interface RawSite {
  * - A backtick span that names a tool: `tool verb`, `tool` `verb`, or `tool` and a later `action:` key on the line.
  * - An `action:` key with no tool beside it. It resolves only when exactly one tool serves the action.
  * - A placeholder in `HARNESS_CALL_PLACEHOLDERS`.
- * - A CLI verb after the `EXARCHOS_CLI` placeholder, also inside a shell fence. A shell fence that holds a CLI verb is that call, not a harness call.
+ * - A CLI verb after the `REMIT_CLI` placeholder, also inside a shell fence. A shell fence that holds a CLI verb is that call, not a harness call.
  */
 export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
   if (registry.tools.length === 0) {

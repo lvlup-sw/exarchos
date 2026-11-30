@@ -9,7 +9,7 @@ import { Database } from 'bun:sqlite';
 import { ArtifactIdSchema } from '../../src/workflow/admission/types.js';
 import { handlePrepare } from '../../src/verbs/prepare/handler.js';
 import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
-import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
+import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { requestDigest } from '../../src/contract/request-context.js';
 import { handleExecuteIntent } from '../../src/verbs/execute/executor.js';
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
@@ -31,7 +31,7 @@ import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { approvedProfileDigest, fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
@@ -59,7 +59,7 @@ function referenceOrder(tasks: readonly string[], edges: readonly { from: string
 }
 
 /** Publishes an approved typed graph whose real task heads contain their direct predecessors. */
-async function fixture(dependencies: Readonly<Record<string, readonly string[]>> = { a: [], b: [], c: ['a', 'b'], d: ['c'] }, compilerVersion = 'exarchos-prepare-8') {
+async function fixture(dependencies: Readonly<Record<string, readonly string[]>> = { a: [], b: [], c: ['a', 'b'], d: ['c'] }, compilerVersion = 'remit-prepare-8') {
   const stateDir = makeTempDir('s7-dag-');
   const journal = join(stateDir, 'commands.jsonl');
   const command = `const fs=require('node:fs'),cp=require('node:child_process');fs.appendFileSync(${JSON.stringify(journal)},JSON.stringify({cwd:process.cwd(),args:process.argv.slice(2),head:cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()})+'\\n');process.exit(fs.existsSync('FAIL')?1:0);`;
@@ -113,7 +113,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   const ctx = fixtureWiring(stateDir, events);
   const call = (claims: readonly SettlementClaim[], batchId = 'batch', handlers = ACTION_HANDLERS) => runAsTrustedCaller(stateDir, () => handleSettle({
     featureId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion, batchId, claims }, stateDir, ctx,
-    { execute: productionExecuteDeps(handlers, 'exarchos_orchestrate') }));
+    { execute: productionExecuteDeps(handlers, 'remit_orchestrate') }));
   const rows = () => events.query(capsule.identity.workflowId);
   const commands = async (): Promise<{cwd:string;args:string[];head:string}[]> => (await readFile(journal, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
   const standing = async (taskId: string) => resolveTaskStanding({ streamId: capsule.identity.workflowId, taskId, rows: await rows(),
@@ -145,7 +145,7 @@ function beforeCommit(f: Awaited<ReturnType<typeof fixture>>, change: (attempt: 
 async function changeMember(f: Awaited<ReturnType<typeof fixture>>, kind: string, tick: number) {
   const rows = await f.rows(); const row = rows.find(row => row.type === kind && (kind !== 'gate.executed' || row.data?.gateName === 'static-analysis'));
   if (row === undefined) throw new Error('Missing selected effect');
-  const db = new Database(join(f.stateDir, 'exarchos.db'));
+  const db = new Database(join(f.stateDir, 'remit.db'));
   try {
     const data = { ...row.data, fenceProbe: tick }; const payload = { ...row, data };
     db.prepare('UPDATE events SET data=?,payload=? WHERE streamId=? AND sequence=?').run(JSON.stringify(data), JSON.stringify(payload), row.streamId, row.sequence);
@@ -172,7 +172,7 @@ async function competingAcceptance(f: Awaited<ReturnType<typeof fixture>>, taskI
   const profile = f.capsule.settlementContract.verificationProfile; if (profile === undefined) throw new Error('Missing pinned profile');
   const result = await runAsTrustedCaller(f.stateDir, () => handleExecuteIntent({ intent: 'task-completion', featureId: f.capsule.identity.workflowId,
     operationId: segment, args }, f.stateDir, { ...f.ctx, verificationProfile: { capsuleVersion: f.capsule.identity.capsuleVersion,
-      profile } }, { ...productionExecuteDeps(ACTION_HANDLERS, 'exarchos_orchestrate'),
+      profile } }, { ...productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
     verificationInput: { authority, round: 0, outerOperationId: outer, callerDigest: digest, batchId: identity.batchId, coordinate } }));
   expect(result.success, JSON.stringify(result)).toBe(true);
   const receipt = IntentExecutedOutputSchema.options[0].shape.data.parse(result.data); expect(receipt.outcome).toBe('committed');
@@ -198,14 +198,14 @@ async function competingAcceptance(f: Awaited<ReturnType<typeof fixture>>, taskI
 async function compiledFixture(dependencies: Readonly<Record<string, readonly string[]>>) {
   const f = await fixture(dependencies);
   const command = `${process.execPath} command.cjs`;
-  await writeFile(join(f.repo.checkout, '.exarchos.yml'), JSON.stringify({ verification: { staticAnalysis: { lint: `${command} static` },
+  await writeFile(join(f.repo.checkout, '.remit.yml'), JSON.stringify({ verification: { staticAnalysis: { lint: `${command} static` },
     integration: { command: `${command} integration` } }, contract: { codegen: `${command} codegen`, diff: `${command} diff @baseCommit@ @headCommit@` }, typecheck: `${command} types` }));
   await writeFile(join(f.repo.checkout, 'plan.md'), f.text);
   const prepare = () => runAsTrustedCaller(f.stateDir, () => handlePrepare({ featureId: f.capsule.identity.workflowId, repoRoot: f.repo.checkout,
     intent: { mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(f.repo.checkout), designDigest: createHash('sha256').update(f.text).digest('hex') } } },
-    f.stateDir, f.ctx, { compilerVersion: 'exarchos-prepare-8', catalogInvariants: () => [] }));
+    f.stateDir, f.ctx, { compilerVersion: 'remit-prepare-8', catalogInvariants: () => [] }));
   const result = await prepare(); expect(result.success, JSON.stringify(result)).toBe(true);
-  const receipt = PreparedCapsuleReceiptData.parse(result.data); Object.assign(f.capsule, ExarchosCapsuleV1Schema.parse(receipt.capsule));
+  const receipt = PreparedCapsuleReceiptData.parse(result.data); Object.assign(f.capsule, RemitCapsuleV1Schema.parse(receipt.capsule));
   return { ...f, prepare };
 }
 
@@ -239,7 +239,7 @@ describe('standing transaction fences', () => {
         expect(backend.lookupOperationClaim(segment)).toBeDefined();
         expect(backend.lookupOperationClaim(outer)).toBeUndefined();
         if (damage === 'clean') return;
-        const db = new Database(join(f.stateDir, 'exarchos.db'));
+        const db = new Database(join(f.stateDir, 'remit.db'));
         try {
           if (damage === 'claim') {
             const stored = db.prepare('SELECT events_json FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?')
@@ -314,7 +314,7 @@ describe('standing transaction fences', () => {
       const terminal = (await f.rows()).find(row => row.type === 'orchestrate.intent_executed');
       const operationId = OrchestrateIntentExecutedData.parse(terminal?.data).operationId;
       expect(f.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(operationId)).toBeDefined();
-      const db = new Database(join(f.stateDir, 'exarchos.db'));
+      const db = new Database(join(f.stateDir, 'remit.db'));
       try { expect(db.prepare('DELETE FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').run(DECIDE_ONCE_CLAIM_STREAM, operationId).changes).toBe(1); } finally { db.close(); }
       expect(f.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(operationId)).toBeUndefined();
     });
@@ -330,7 +330,7 @@ describe('standing transaction fences', () => {
     const first = SettlementReceiptData.parse((await f.call([f.claim('a')], 'first')).data);
     const attempts = beforeCommit(f, async attempt => {
       if (attempt !== 1) return;
-      const db = new Database(join(f.stateDir, 'exarchos.db'));
+      const db = new Database(join(f.stateDir, 'remit.db'));
       try { expect(db.prepare('DELETE FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').run(DECIDE_ONCE_CLAIM_STREAM, first.operationId).changes).toBe(1); }
       finally { db.close(); }
       expect(f.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId)).toBeUndefined();
@@ -394,7 +394,7 @@ describe('standing transaction fences', () => {
     const f = await compiledFixture({ a: [], b: ['a'], other: [] });
     expect((await f.call([f.claim('a')], 'first')).success).toBe(true);
     const next = await f.prepare(); expect(next.success, JSON.stringify(next)).toBe(true);
-    const receipt = PreparedCapsuleReceiptData.parse(next.data); const capsule = ExarchosCapsuleV1Schema.parse(receipt.capsule);
+    const receipt = PreparedCapsuleReceiptData.parse(next.data); const capsule = RemitCapsuleV1Schema.parse(receipt.capsule);
     expect(capsule.graph.tasks.map(task => task.taskId)).toEqual(['a', 'b', 'other']);
     expect(capsule.settlementContract.requiredResults).toEqual(['b', 'other']);
     expect((await f.prepare()).data).toEqual(next.data);
@@ -410,20 +410,20 @@ describe('standing transaction fences', () => {
     const f = await compiledFixture({ a: [], other: [] });
     expect((await f.call([f.claim('a')], 'first')).success).toBe(true);
     const first = PreparedCapsuleReceiptData.parse((await f.prepare()).data);
-    Object.assign(f.capsule, ExarchosCapsuleV1Schema.parse(first.capsule));
+    Object.assign(f.capsule, RemitCapsuleV1Schema.parse(first.capsule));
     await competingAcceptance(f, 'a');
     const second = PreparedCapsuleReceiptData.parse((await f.prepare()).data);
-    expect(ExarchosCapsuleV1Schema.parse(second.capsule).settlementContract.requiredResults).toEqual(['other']);
+    expect(RemitCapsuleV1Schema.parse(second.capsule).settlementContract.requiredResults).toEqual(['other']);
     expect(second.operationId).not.toBe(first.operationId);
     expect(second.capsuleVersion).toBe(first.capsuleVersion + 1);
     const chained = await compiledFixture({ a: [], b: ['a'], other: [] });
     expect((await chained.call([chained.claim('a'), chained.claim('b')], 'chain')).success).toBe(true);
     const before = PreparedCapsuleReceiptData.parse((await chained.prepare()).data);
-    expect(ExarchosCapsuleV1Schema.parse(before.capsule).settlementContract.requiredResults).toEqual(['other']);
-    Object.assign(chained.capsule, ExarchosCapsuleV1Schema.parse(before.capsule));
+    expect(RemitCapsuleV1Schema.parse(before.capsule).settlementContract.requiredResults).toEqual(['other']);
+    Object.assign(chained.capsule, RemitCapsuleV1Schema.parse(before.capsule));
     await competingAcceptance(chained, 'a');
     const after = PreparedCapsuleReceiptData.parse((await chained.prepare()).data);
-    expect(ExarchosCapsuleV1Schema.parse(after.capsule).settlementContract.requiredResults).toEqual(['b', 'other']);
+    expect(RemitCapsuleV1Schema.parse(after.capsule).settlementContract.requiredResults).toEqual(['b', 'other']);
 
   });
 
@@ -443,7 +443,7 @@ describe('standing transaction fences', () => {
       operationId: 'revision:approved', workflowId: f.capsule.identity.workflowId, capsuleVersion: f.capsule.identity.capsuleVersion,
       batchId: 'revision', priorDesignVersion: 1, nextDesignVersion: 2, deviationIds: [deviationId], affectedTasks: ['root'], bundleRefs: [revisionRef] } });
     const next = await f.prepare(); expect(next.success, JSON.stringify(next)).toBe(true);
-    const prepared = PreparedCapsuleReceiptData.parse(next.data); const capsule = ExarchosCapsuleV1Schema.parse(prepared.capsule);
+    const prepared = PreparedCapsuleReceiptData.parse(next.data); const capsule = RemitCapsuleV1Schema.parse(prepared.capsule);
     expect(capsule.graph.tasks.map(task => task.taskId)).toEqual(['root', 'middle', 'leaf', 'other']);
     expect(capsule.settlementContract.requiredResults).toEqual(['root', 'middle', 'leaf']);
     const recompile = (await f.rows()).find(row => row.type === 'capsule.recompiled');
@@ -467,7 +467,7 @@ describe('standing transaction fences', () => {
     const f = await fixture({ a: [], b: [] });
     const first = await f.call([f.claim('a')], 'first'); expect(first.success).toBe(true);
     const receipt = SettlementReceiptData.parse(first.data); const commands = await f.commands();
-    const db = new Database(join(f.stateDir, 'exarchos.db'));
+    const db = new Database(join(f.stateDir, 'remit.db'));
     try {
       const stored = db.prepare('SELECT events_json FROM idempotency_claims WHERE streamId=? AND idempotencyKey=?').get(DECIDE_ONCE_CLAIM_STREAM, receipt.operationId);
       if (typeof stored !== 'object' || stored === null || !('events_json' in stored) || typeof stored.events_json !== 'string') throw new Error('Missing claim');
@@ -480,7 +480,7 @@ describe('standing transaction fences', () => {
 
   /** A completion from a historical compiler cannot authorize a fresh settlement. */
   it('Old567_CompletionRemainsReadableAndConfersNoWriteAuthority', async () => {
-    for (const compiler of ['exarchos-prepare-5', 'exarchos-prepare-6', 'exarchos-prepare-7']) {
+    for (const compiler of ['remit-prepare-5', 'remit-prepare-6', 'remit-prepare-7']) {
       const f = await fixture({ a: [] }, compiler);
       await f.events.append(f.capsule.identity.workflowId, { type: 'task.completed', data: { taskId: 'a' } });
       const before = await f.rows();

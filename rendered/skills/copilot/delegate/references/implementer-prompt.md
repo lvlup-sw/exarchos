@@ -1,6 +1,6 @@
 # Implementer Prompt Template
 
-**Note:** On runtimes with native agent definitions (e.g. Claude Code), this template is compiled into `src/runtime/agents/definitions.ts` (IMPLEMENTER spec) and the rendered agent file (e.g. `agents/exarchos-implementer.md`) is generated from the registry at build time. This reference document is the canonical prompt evolution record and is used directly by runtime clients without native agent support (Cursor, Copilot CLI, etc.).
+**Note:** On runtimes with native agent definitions (e.g. Claude Code), this template is compiled into `src/runtime/agents/definitions.ts` (IMPLEMENTER spec) and the rendered agent file (e.g. `agents/remit-implementer.md`) is generated from the registry at build time. This reference document is the canonical prompt evolution record and is used directly by runtime clients without native agent support (Cursor, Copilot CLI, etc.).
 
 Use this template when dispatching tasks via the runtime's spawn primitive.
 
@@ -117,7 +117,7 @@ Low blast-radius task: lean on static analysis (typecheck + lint). No test-first
 Cover the new/changed behavior with focused tests, judged by OUTCOME not by commit order — test-after is fine; the failing-test-first ordering ceremony is not required:
 
 1. Implement the behavior for this task.
-2. Add scoped tests named `[MethodName]_[Scenario]_[ExpectedOutcome]` that exercise it; run the project test command (from `.exarchos.yml`, e.g. `cargo test` / `pytest` / `dotnet test` / `npm run test:run`) and confirm they pass.
+2. Add scoped tests named `[MethodName]_[Scenario]_[ExpectedOutcome]` that exercise it; run the project test command (from `.remit.yml`, e.g. `cargo test` / `pytest` / `dotnet test` / `npm run test:run`) and confirm they pass.
 3. Refactor (SOLID, extract helpers) while the tests stay green.
 
 Check that a test can actually fail: a test that still passes against a stubbed-out implementation asserts nothing about the change. The review reads your tests for this. (Granular per-behavior red-green is available as an opt-in if it helps, never a requirement.)
@@ -441,7 +441,7 @@ Cover the behavior with tests, judged test-after by outcome (no failing-test-fir
 
 1. Create test file at src/validators/email.test.ts
 2. Write test: `validateEmail_InvalidFormat_ReturnsError`
-3. Run the project test command (from `.exarchos.yml`, e.g. `cargo test` / `pytest` / `dotnet test` / `npm run test:run`) and confirm it passes
+3. Run the project test command (from `.remit.yml`, e.g. `cargo test` / `pytest` / `dotnet test` / `npm run test:run`) and confirm it passes
 
 ### Step 3: Refactor
 

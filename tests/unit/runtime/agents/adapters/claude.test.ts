@@ -50,7 +50,7 @@ describe('Claude adapter', () => {
     expect(out.contents.length).toBeGreaterThan(0);
     expect(out.contents.startsWith('---\n')).toBe(true);
     const fm = parseYaml(extractFrontmatter(out.contents)) as Record<string, unknown>;
-    expect(fm.name).toBe('exarchos-implementer');
+    expect(fm.name).toBe('remit-implementer');
     expect(Array.isArray(fm.tools)).toBe(true);
     expect((fm.tools as string[]).length).toBeGreaterThan(0);
     expect(out.contents).toContain('verification ladder');

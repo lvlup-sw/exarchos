@@ -4,7 +4,7 @@
  * The message of a refusal names its cause and the recovery.
  */
 
-import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
 import type { PlanFinding } from '../../workflow/design-record/validate.js';
 
@@ -44,7 +44,7 @@ export interface PreparedCapsuleReceipt {
   /** The capsule's content address. Settlement refuses a capsule that does not match it. */
   readonly capsuleDigest: string;
   readonly definitionVersion: string;
-  readonly capsule: ExarchosCapsuleV1;
+  readonly capsule: RemitCapsuleV1;
   readonly tailSequence: number;
   /**
    * Optional because a replay returns the receipt stored in the claim.

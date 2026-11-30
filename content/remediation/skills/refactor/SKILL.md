@@ -4,7 +4,7 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: exarchos
+  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore
@@ -28,8 +28,8 @@ Two-track workflow for improving existing code. The **polish** track is for smal
 
 The exploration, the track choice and the brief are harness work before the first Remit call. The brief is the design record, and its typed plan holds a workflow block with the track and the scope assessment. Then the workflow makes two Remit calls:
 
-1. `{{EXARCHOS_CLI}} prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`. On the overhaul track, the delegate skill makes this call.
-2. `{{EXARCHOS_CLI}} settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.
+1. `{{REMIT_CLI}} prepare` starts the workflow from the approved plan. Its bootstrap records `explore` and `brief`, and the workflow starts at `polish-implement` or `overhaul-delegate`. On the overhaul track, the delegate skill makes this call.
+2. `{{REMIT_CLI}} settle` judges the task claims, the documentation claim and, on the overhaul track, the critic claim. It walks the workflow to `completed` in one commit.
 
 There is no phase verb.
 
@@ -83,7 +83,7 @@ Add the workflow block:
 { "track": "polish", "scopeAssessment": "Four files in src/auth, no public API change." }
 ```
 
-**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.exarchos/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.exarchos.yml: invariants.catalogs`, surface no Constraints section.
+**Design-time constraints.** Before you commit to an approach, surface a **Constraints** section anchored to the invariants that apply to the refactor. The selection rules are in `@skills/ideate/references/constraint-anchoring.md`. Load `.remit/invariants.md` (the `cost-of-load: always-load` entries). When no catalog is registered under `.remit.yml: invariants.catalogs`, surface no Constraints section.
 
 Show the file to the user and ask for approval. Keep the bare lowercase SHA-256 hex digest of the approved bytes.
 
@@ -106,7 +106,7 @@ Review the exact verification commands and options with the operator. If the pro
 ```
 
 ```bash
-{{EXARCHOS_CLI}} prepare --input prepare-request.json --json
+{{REMIT_CLI}} prepare --input prepare-request.json --json
 ```
 
 The receipt holds the capsule. `graph.stages` lists the stage path of the track. The refusal table of `@skills/delegate/SKILL.md` applies.
@@ -136,7 +136,7 @@ A refactor can **add** tests. It must **never silently change** an existing char
 **Polish:** follow `references/polish-track.md`. Do the one task in a linked worktree, land it, update the documentation, and settle one batch with the task claim and the documentation claim:
 
 ```bash
-{{EXARCHOS_CLI}} settle --input settle-request.json --json
+{{REMIT_CLI}} settle --input settle-request.json --json
 ```
 
 A polish receipt that is not `settled` takes a correction: fix the cause, land the new head, and settle a new `batchId` on the same capsule.

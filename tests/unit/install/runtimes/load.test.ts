@@ -44,7 +44,7 @@ describe('loadRuntime', () => {
     expect(result.capabilities.hasSubagents).toBe(true);
     expect(result.capabilities.hasSlashCommands).toBe(true);
     expect(result.capabilities.hasSkillChaining).toBe(true);
-    expect(result.capabilities.mcpPrefix).toBe('mcp__plugin_exarchos_exarchos__');
+    expect(result.capabilities.mcpPrefix).toBe('mcp__plugin_remit_remit__');
     expect(result.skillsInstallPath).toBe('~/.claude/skills');
     expect(result.detection.binaries).toEqual(['claude']);
     expect(result.detection.envVars).toEqual(['CLAUDE_CODE_SESSION']);
@@ -80,7 +80,7 @@ describe('loadAllRuntimes', () => {
   let tmpDir: string;
 
   beforeEach(() => {
-    tmpDir = mkdtempSync(join(tmpdir(), 'exarchos-runtimes-'));
+    tmpDir = mkdtempSync(join(tmpdir(), 'remit-runtimes-'));
   });
 
   afterEach(() => {

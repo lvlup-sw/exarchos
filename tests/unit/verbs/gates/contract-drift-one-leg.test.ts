@@ -4,7 +4,7 @@
  * A pass of such a run carries `profile-unresolved` and the reason, with no `skipped` field and no clean-pass steer.
  *
  * Each case uses a stub git and a stub runner, so no command runs. The durable gate producer is a stub that calls only the provider.
- * A direct call resolves the profile at a temporary root whose `.exarchos.yml` holds a `contract:` block.
+ * A direct call resolves the profile at a temporary root whose `.remit.yml` holds a `contract:` block.
  *
  * @oracle-sources: ../../../../src/verbs/gates/contract-drift-handler.ts, and the argv that reaches the injected runner
  */
@@ -116,7 +116,7 @@ describe('handleContractDrift — a codegen or diff leg that does not resolve', 
    * The killing assertion: the old handler adds the clean-pass steer to each pass that does not skip.
    */
   it('ContractDrift_OneUnresolvedLeg_GivesNoCleanPassSteer', async () => {
-    writeFileSync(path.join(tmpDir, '.exarchos.yml'), UNSPLIT_DIFF_CONFIG);
+    writeFileSync(path.join(tmpDir, '.remit.yml'), UNSPLIT_DIFF_CONFIG);
     const live = recordingRunner();
     const pinned = recordingRunner();
 
@@ -145,7 +145,7 @@ describe('handleContractDrift — a codegen or diff leg that does not resolve', 
    * The killing assertion: the old skip report says that no `contract:` block exists.
    */
   it('ContractDrift_TwoUnresolvedLegs_TheSkipReportDoesNotClaimAMissingBlock', async () => {
-    writeFileSync(path.join(tmpDir, '.exarchos.yml'), UNSPLIT_LEGS_CONFIG);
+    writeFileSync(path.join(tmpDir, '.remit.yml'), UNSPLIT_LEGS_CONFIG);
     const { runner, calls } = recordingRunner();
 
     const carrier = carrierOf(await callGate(runner));

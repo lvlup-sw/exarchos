@@ -77,7 +77,7 @@ describe('parity harness normalize()', () => {
   it('Normalize_CommitShaAndTmpPath_ReplaceWhenEnabled', () => {
     const input = {
       sha: 'abc123def4567',
-      path: '/tmp/exarchos-parity-xyz/design.md',
+      path: '/tmp/remit-parity-xyz/design.md',
     };
     const out = normalize(input, {
       shaPlaceholder: '<SHA>',

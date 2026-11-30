@@ -440,11 +440,11 @@ function parseIncludeArg(argv: readonly string[]): string {
 }
 
 /**
- * Spawns knip. `EXARCHOS_KNIP_BIN` overrides the binary path, so the self-test can reach the
+ * Spawns knip. `REMIT_KNIP_BIN` overrides the binary path, so the self-test can reach the
  * tool-missing, unparseable-output and vacuous-exemption paths without uninstalling knip.
  */
 function spawnKnip(args: readonly string[]): KnipRun {
-  const binPath = process.env.EXARCHOS_KNIP_BIN ?? path.join(REPO_ROOT, 'node_modules', '.bin', 'knip');
+  const binPath = process.env.REMIT_KNIP_BIN ?? path.join(REPO_ROOT, 'node_modules', '.bin', 'knip');
   const res = spawnSync(binPath, [...args], {
     cwd: REPO_ROOT,
     encoding: 'utf8',

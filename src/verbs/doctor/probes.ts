@@ -18,8 +18,8 @@ import {
   type AgentEnvironment,
   type DetectorFs,
 } from '../../runtime/agent-environment-detector.js';
-import { loadExarchosConfig } from '../../config/load-exarchos-config.js';
-import type { ConfigDeprecation } from '../../config/exarchos-config-schema.js';
+import { loadRemitConfig } from '../../config/load-remit-config.js';
+import type { ConfigDeprecation } from '../../config/remit-config-schema.js';
 import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
 import { resolveCatalogSources } from '../../architecture/catalog-sources.js';
 import { ReservedNamespaceError } from '../../architecture/catalog-merge.js';
@@ -84,7 +84,7 @@ export interface DoctorPlugin {
 
 export interface DoctorInvariantsCatalog {
   /**
-   * Resolves the invariant catalog from `.exarchos.yml`. `configured` is true when a catalog
+   * Resolves the invariant catalog from `.remit.yml`. `configured` is true when a catalog
    * source is registered, for any phase. The built-in baseline does not count. One or more
    * warnings make the check give one doctor Warning. Must honor `signal` and finish within the
    * probe budget.
@@ -187,21 +187,20 @@ const DEFAULT_GIT: DoctorGit = {
 /**
  * Returns the first directory, from `startDir` upward, that holds `marker`. It checks at most
  * eight directories, `startDir` included. `startDir` defaults to this module directory, which
- * finds the artifacts of the plugin. For a consumer artifact such as `.exarchos.yml`, pass
+ * finds the artifacts of the plugin. For a consumer artifact such as `.remit.yml`, pass
  * `process.cwd()`. In plugin mode the module is in the plugin cache, which has no consumer
  * ancestor.
  */
 async function findRepoRoot(
-  marker: string | string[],
+  marker: string,
   startDir: string = dirname(fileURLToPath(import.meta.url)),
 ): Promise<string | null> {
   let dir = startDir;
   for (let i = 0; i < 8; i++) {
-    for (const candidate of typeof marker === 'string' ? [marker] : marker) {
-      try {
-        await nodeFs.access(join(dir, candidate), fsConstants.F_OK);
-        return dir;
-      } catch {}
+    try {
+      await nodeFs.access(join(dir, marker), fsConstants.F_OK);
+      return dir;
+    } catch {
     }
     const parent = resolve(dir, '..');
     if (parent === dir) return null;
@@ -300,14 +299,7 @@ async function readPackageVersion(path: string): Promise<string | null> {
 async function defaultInstalledPluginVersion(): Promise<string | null> {
   const home = process.env.HOME ?? process.env.USERPROFILE;
   if (!home) return null;
-  for (const name of ['remit', 'exarchos']) {
-    const version = await cachedPluginVersion(join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', name));
-    if (version !== null) return version;
-  }
-  return null;
-}
-
-async function cachedPluginVersion(cacheRoot: string): Promise<string | null> {
+  const cacheRoot = join(home, '.claude', 'plugins', 'cache', 'lvlup-sw', 'remit');
   let versions: string[];
   try {
     versions = (await nodeFs.readdir(cacheRoot, { withFileTypes: true }))
@@ -325,6 +317,7 @@ async function cachedPluginVersion(cacheRoot: string): Promise<string | null> {
   }
   return null;
 }
+
 async function defaultRunningVersion(): Promise<string | null> {
   const root = await findRepoRoot('package.json');
   if (root === null) return null;
@@ -332,7 +325,7 @@ async function defaultRunningVersion(): Promise<string | null> {
 }
 
 /**
- * Resolves the invariant catalog from the `.exarchos.yml` above `process.cwd()`.
+ * Resolves the invariant catalog from the `.remit.yml` above `process.cwd()`.
  * `configured` is true when `resolveCatalogSources` finds a registered source, for any phase.
  * Deprecated config keys and resolver warnings come back as `warnings`. A config load failure
  * returns a warning, not a throw.
@@ -349,20 +342,20 @@ export async function resolveInvariantsCatalog(
   warnings: string[];
 }> {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-  const root = await findRepoRoot(['.remit.yml', '.exarchos.yml'], process.cwd());
+  const root = await findRepoRoot('.remit.yml', process.cwd());
   if (root === null) return { configured: false, warnings: [] };
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   let config;
   let deprecations: ConfigDeprecation[] = [];
   try {
-    const loaded = loadExarchosConfig(root, { findRepoRoot: () => root });
+    const loaded = loadRemitConfig(root, { findRepoRoot: () => root });
     config = loaded?.config;
     deprecations = loaded?.deprecations ?? [];
   } catch (err) {
     const reason = err instanceof Error ? err.message : String(err);
     return {
       configured: false,
-      warnings: [`Failed to load .exarchos.yml at '${root}': ${reason}`],
+      warnings: [`Failed to load .remit.yml at '${root}': ${reason}`],
     };
   }
   const configured = resolveCatalogSources(config).length > 0;
@@ -404,7 +397,7 @@ const POLICY_CELLS: ReadonlyArray<{ riskTier: RiskTier; boundaryTouching: boolea
 
 /**
  * Resolves the verification ladder for the verification-toolchain doctor check.
- * It anchors at the nearest `.exarchos.yml` from `process.cwd()` upward. Without one, it uses the
+ * It anchors at the nearest `.remit.yml` from `process.cwd()` upward. Without one, it uses the
  * nearest `.git`, then `process.cwd()`. Thus the runtime resolver and the config load use the
  * same root from a nested directory.
  *
@@ -416,18 +409,18 @@ export async function resolveVerificationToolchain(
   signal?: AbortSignal,
   deps: {
     resolveRuntime?: typeof resolveVerificationRuntime;
-    loadConfig?: typeof loadExarchosConfig;
+    loadConfig?: typeof loadRemitConfig;
     resolvePolicy?: typeof resolveVerificationPolicy;
   } = {},
 ): Promise<VerificationToolchainResolution> {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   const resolveRuntime = deps.resolveRuntime ?? resolveVerificationRuntime;
-  const loadConfig = deps.loadConfig ?? loadExarchosConfig;
+  const loadConfig = deps.loadConfig ?? loadRemitConfig;
   const resolvePolicy = deps.resolvePolicy ?? resolveVerificationPolicy;
 
   const cwd = process.cwd();
   const repoRoot =
-    (await findRepoRoot(['.remit.yml', '.exarchos.yml'], cwd)) ?? (await findRepoRoot('.git', cwd)) ?? cwd;
+    (await findRepoRoot('.remit.yml', cwd)) ?? (await findRepoRoot('.git', cwd)) ?? cwd;
 
   const runtime = resolveRuntime(repoRoot);
 

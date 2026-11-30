@@ -445,11 +445,11 @@ function bindingFor(
 
 /** Inputs for the live reads that need a subject. An unknown feature ID exercises the cold inspect. */
 const READ_PROBE_INPUTS: Readonly<Partial<Record<string, Readonly<Record<string, unknown>>>>> = {
-  'exarchos_event.describe': { eventTypes: ['workflow.started'] },
-  'exarchos_orchestrate.describe': { actions: ['prepare'] },
-  'exarchos_view.describe': { actions: ['inspect'] },
-  'exarchos_view.inspect': { featureId: 'oracle-cold-inspect' },
-  'exarchos_workflow.describe': { actions: ['feedback'] },
+  'remit_event.describe': { eventTypes: ['workflow.started'] },
+  'remit_orchestrate.describe': { actions: ['prepare'] },
+  'remit_view.describe': { actions: ['inspect'] },
+  'remit_view.inspect': { featureId: 'oracle-cold-inspect' },
+  'remit_workflow.describe': { actions: ['feedback'] },
 };
 
 /**
@@ -529,7 +529,7 @@ function refusalCodeOf(value: unknown): string | undefined {
  * The tool name of the controlled authorization case. Most built-in actions declare the open role `any`.
  * So this case registers a real action with a restrictive role through the real validator, binding table, and dispatch scope.
  */
-export const REAL_REGISTRY_PROBE_TOOL = 'exarchos_oracle_probe';
+export const REAL_REGISTRY_PROBE_TOOL = 'remit_oracle_probe';
 /** The real action name the controlled case registers. */
 export const REAL_REGISTRY_PROBE_ACTION = 'guarded_read';
 /** The restrictive role that the action of the controlled case declares. */
@@ -855,7 +855,7 @@ const FEATURE_INPUT = { featureId: EMISSION_PROBE_FEATURE_ID };
 /** The probed members. Each input matches the declared schema, and each member ran against a private state directory. */
 const EMISSION_PROBES: readonly EmissionProbe[] = [
   {
-    actionId: 'exarchos_workflow.feedback',
+    actionId: 'remit_workflow.feedback',
     setup: [],
     input: { ...FEATURE_INPUT, message: 'emission probe feedback' },
   },
@@ -867,23 +867,23 @@ const EMISSION_PROBES: readonly EmissionProbe[] = [
  */
 const HAND_AUTHORED_EXCLUSIONS: readonly ExcludedEmitter[] = [
   {
-    actionId: 'exarchos_orchestrate.prepare',
+    actionId: 'remit_orchestrate.prepare',
     reason:
       'compiles only a workflow that an approved typed plan starts, which the probe would have to ' +
       'author in the host repository',
   },
   {
-    actionId: 'exarchos_orchestrate.settle',
+    actionId: 'remit_orchestrate.settle',
     reason:
       'adjudicates only a capsule a prepare call recorded, and prepare is excluded above; a probe ' +
       'of the refusal alone would append nothing and prove nothing about the emission',
   },
   {
-    actionId: 'exarchos_orchestrate.doctor',
+    actionId: 'remit_orchestrate.doctor',
     reason: 'probes the host toolchain through subprocesses',
   },
   {
-    actionId: 'exarchos_orchestrate.onboard',
+    actionId: 'remit_orchestrate.onboard',
     reason: 'installs harness content into the host and shells out to do it',
   },
 ];

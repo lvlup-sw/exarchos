@@ -11,7 +11,7 @@ import { coercedNonnegativeInt, coercedPositiveInt, coercedRecord } from '../coe
 import { unregisteredActionOutputSchema, withCappedShape } from '../output-schema-declaration.js';
 import { CheckInvariantConformanceOutputSchema } from '../verbs/gates/check-invariant-conformance-schema.js';
 import { z } from 'zod';
-import { TaskVerificationCoordinateSchema } from '../contract/capsule/exarchos-capsule.js';
+import { TaskVerificationCoordinateSchema } from '../contract/capsule/remit-capsule.js';
 import { declared, none, withActionContract, type ActionContract } from './action-contract.js';
 import { LOCAL_MUTATION, validateAction } from './annotations.js';
 import { DELEGATE_PHASES, REVIEW_PHASES, ROLE_LEAD, ROLE_TEAMMATE, STACK_PHASES } from './phases.js';
@@ -19,7 +19,7 @@ import { TOOL_REGISTRY } from './tools.js';
 import type { CompositeTool, ContractedToolAction, ToolAction } from './types.js';
 
 /** The tool that owns each internal step. The leaves of a segment name this tool, and the handler table of settle belongs to it. */
-export const INTERNAL_STEP_TOOL = 'exarchos_orchestrate';
+export const INTERNAL_STEP_TOOL = 'remit_orchestrate';
 
 /** A step declaration before its contract is attached. */
 type InternalStepDraft = Omit<ContractedToolAction, 'actionContract'>;
@@ -105,7 +105,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:exarchos', 'shell:exec'),
+    needs: declared('fs:read', 'mcp:remit', 'shell:exec'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -153,7 +153,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:exarchos', 'shell:exec'),
+    needs: declared('fs:read', 'mcp:remit', 'shell:exec'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -182,7 +182,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('mcp:exarchos'),
+    needs: declared('mcp:remit'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
@@ -224,7 +224,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('mcp:exarchos'),
+    needs: declared('mcp:remit'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
@@ -270,7 +270,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:exarchos', 'shell:exec'),
+    needs: declared('fs:read', 'mcp:remit', 'shell:exec'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -331,7 +331,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:exarchos'),
+    needs: declared('fs:read', 'mcp:remit'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -382,7 +382,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
   }, {
     ensures: declared({ source: 'event-append', when: 'success', event: 'task.completed' }),
     /** The tree rule spawns git to observe the tree that the completion names. */
-    needs: declared('mcp:exarchos', 'shell:exec'),
+    needs: declared('mcp:remit', 'shell:exec'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'task.completed', condition: 'always', owner: 'orchestrate', role: 'primary' }),

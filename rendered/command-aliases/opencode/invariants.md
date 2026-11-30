@@ -4,6 +4,6 @@ description: Author an architectural invariant catalog entry through a guided in
 
 # /invariants
 
-Canonical alias for the Exarchos `/invariants` workflow command.
+Canonical alias for the Remit `/invariants` workflow command.
 
 Invoke the `invariants` skill to handle: $ARGUMENTS

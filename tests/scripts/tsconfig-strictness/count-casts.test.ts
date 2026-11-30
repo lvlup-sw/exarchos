@@ -72,7 +72,7 @@ describe('DR-24: cast census counts assertions, not text', () => {
 
   it('CountCastsInSource_StringAndTemplateLiteralText_NotCountedAsAssertion', () => {
     const src = [
-      "const a = 'Start Exarchos as an MCP server';",
+      "const a = 'Start Remit as an MCP server';",
       'const b = `streamed as NDJSON frames`;',
       'const c = `claimed as a ${kind} elsewhere`;',
       '',

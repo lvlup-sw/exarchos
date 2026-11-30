@@ -13,7 +13,7 @@
 # Skills install globally under `~/.config/opencode/skills/` (per the
 # OpenCode global config convention), unlike Claude which uses
 # `~/.claude/skills/`. OpenCode tools appear under the bare MCP prefix
-# `mcp__exarchos__` because OpenCode does not wrap MCP servers in a plugin
+# `mcp__remit__` because OpenCode does not wrap MCP servers in a plugin
 # namespace.
 name: opencode
 # preferredFacade: cli — OpenCode's MCP client surface is still thin, so
@@ -30,7 +30,7 @@ capabilities:
     sessionStartEvent: session.created
     sessionEndEvent: session.idle
   hasSkillChaining: false
-  mcpPrefix: "mcp__exarchos__"
+  mcpPrefix: "mcp__remit__"
   # OpenCode autoloads bare canonical-name slash commands from
   # `~/.config/opencode/commands/<name>.md` (global) / `.opencode/commands/`
   # (project). It is the ONLY runtime this cycle that can take a clean
@@ -55,8 +55,8 @@ supportedCapabilities:
   fs:write: native
   shell:exec: native
   subagent:spawn: native
-  mcp:exarchos: native
-  mcp:exarchos:readonly: native
+  mcp:remit: native
+  mcp:remit:readonly: native
   # isolation:worktree — harness-managed lifecycle: the harness owns its own
   # process and its worktree placement. Remit starts no harness process,
   # composes with whatever isolation the harness provides, and makes no space
@@ -76,16 +76,16 @@ detection:
     - opencode
   envVars: []
 placeholders:
-  MCP_PREFIX: "mcp__exarchos__"
+  MCP_PREFIX: "mcp__remit__"
   COMMAND_PREFIX: "/"
-  # `EXARCHOS_CLI` is the command of the exarchos binary. Skills call the
+  # `REMIT_CLI` is the command of the remit binary. Skills call the
   # two verbs, prepare and settle, through it.
-  EXARCHOS_CLI: "remit"
+  REMIT_CLI: "remit"
   TASK_TOOL: "Task"
   CHAIN: "[Invoke the remit:{{next}} skill with args: {{args}}]"
   # SPAWN_AGENT_CALL must reference the bare on-disk agent name written
   # by `OpenCodeAdapter.lowerSpec` (`.opencode/agents/<id>.md`). OpenCode
-  # has no plugin-prefix namespace, so the legacy `exarchos-implementer`
+  # has no plugin-prefix namespace, so the legacy `remit-implementer`
   # token used previously was a broken pointer — there is no agent file
   # of that name on disk. Fixed under delegation runtime parity Task 7c
   # (discovery §3). `{{agent}}` is filled in by the dispatcher with the

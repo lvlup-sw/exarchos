@@ -2,7 +2,7 @@
  * Compiles one delegation batch into a capsule. The module is pure: the handler reads state, resolves the catalog, and passes in the versions and the timestamp.
  *
  * The stages run in this order:
- * - normalize: the caller pins the registered definition with its `exarchos` extension. Its digest is the `definitionVersion` of the capsule.
+ * - normalize: the caller pins the registered definition with its `remit` extension. Its digest is the `definitionVersion` of the capsule.
  * - bind: the authority of the definition, with the catalog invariants on top.
  * - partition: the outstanding tasks of the plan, already cut into a batch.
  * - lower: the execution profile, which holds the capabilities that the calls of the plane need.
@@ -20,13 +20,13 @@ import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import {
   CRITIC_RESULT_CONTRACT_REF,
   MAX_CRITIC_AUDIT_INVARIANTS,
-  ExarchosCapsuleAuthorityV1Schema,
-  ExarchosCapsuleV1Schema,
+  RemitCapsuleAuthorityV1Schema,
+  RemitCapsuleV1Schema,
   type CapsuleScope,
   type CapsuleStage,
-  type ExarchosCapsuleAuthorityV1,
-  type ExarchosCapsuleV1,
-} from '../../contract/capsule/exarchos-capsule.js';
+  type RemitCapsuleAuthorityV1,
+  type RemitCapsuleV1,
+} from '../../contract/capsule/remit-capsule.js';
 import { EdgeConditionNodeSchema } from '../../contract/ir/admission-ir.js';
 import { TaskCompletedData, type DesignRevised } from '../../events/schemas.js';
 import { findInternalStep } from '../../registry.js';
@@ -50,7 +50,7 @@ import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
  * The handler also keys its replay claim on this name, so a capsule of an earlier compiler is not replayed.
  * Raise the number when the compiler changes what it writes into a capsule.
  */
-export const PREPARE_COMPILER_VERSION = 'exarchos-prepare-7';
+export const PREPARE_COMPILER_VERSION = 'remit-prepare-7';
 
 /** The deviation kinds that a worker can propose when an assumption of the capsule does not hold. */
 export const DELEGATION_DEVIATION_KINDS: readonly string[] = ['invalidated-assumption', 'missing-context'];
@@ -89,7 +89,7 @@ const DESIGN_REFERENCE_SOURCE_ID = 'design-reference';
  */
 const SEGMENT_GATES: ReadonlySet<string> = new Set(
   TASK_COMPLETION.steps
-    .filter((step) => step.tool === 'exarchos_orchestrate' && step.action.startsWith('check_'))
+    .filter((step) => step.tool === 'remit_orchestrate' && step.action.startsWith('check_'))
     .map((step) => step.action),
 );
 
@@ -268,7 +268,7 @@ export interface CompileCapsuleInput {
 }
 
 export type CompileOutcome =
-  | { readonly ok: true; readonly capsule: ExarchosCapsuleV1 }
+  | { readonly ok: true; readonly capsule: RemitCapsuleV1 }
   | { readonly ok: false; readonly refusal: PrepareRefusal };
 
 type CapsuleFieldType = 'string' | 'number' | 'boolean' | 'array' | 'object';
@@ -321,7 +321,7 @@ function delegatedTaskResultFields(): { name: string; type: CapsuleFieldType; re
  */
 function delegatedEvidenceKinds(): string[] {
   return VERIFICATION_GATE_NAMES.map((name) => {
-    const gateClass = findInternalStep('exarchos_orchestrate', name)?.gate?.gateClass;
+    const gateClass = findInternalStep('remit_orchestrate', name)?.gate?.gateClass;
     if (typeof gateClass !== 'string' || gateClass.length === 0) {
       throw new Error(`the ladder gate '${name}' declares no gate class to admit evidence under`);
     }
@@ -452,7 +452,7 @@ function designChangeStatements(
 const REVIEW_INVARIANT_ID_LIMIT = 64;
 
 /** The ids of the critic catalog that the authority binds, once each and sorted. An entry that the binder skips is not pinned. */
-function reviewInvariantIdsOf(authority: ExarchosCapsuleAuthorityV1, catalog: readonly CatalogInvariant[]): string[] {
+function reviewInvariantIdsOf(authority: RemitCapsuleAuthorityV1, catalog: readonly CatalogInvariant[]): string[] {
   const bound = new Set(authority.invariants.flatMap((invariant) => invariant.id === undefined ? [] : [invariant.id]));
   return [...new Set(catalog.map((entry) => entry.id))].filter((id) => bound.has(id)).sort();
 }
@@ -522,7 +522,7 @@ function stageCriterion(stage: CapsuleStage): string | undefined {
 export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOutcome {
   const { workflowId, capsuleVersion, lowered, batch, designRef, pin } = input;
 
-  const definitionAuthority = ExarchosCapsuleAuthorityV1Schema.safeParse(lowered.definition.authority);
+  const definitionAuthority = RemitCapsuleAuthorityV1Schema.safeParse(lowered.definition.authority);
   if (!definitionAuthority.success) {
     return {
       ok: false,
@@ -723,7 +723,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     },
   };
 
-  const parsed = ExarchosCapsuleV1Schema.safeParse(document);
+  const parsed = RemitCapsuleV1Schema.safeParse(document);
   if (!parsed.success) {
     return {
       ok: false,

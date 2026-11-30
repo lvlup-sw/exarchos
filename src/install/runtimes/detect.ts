@@ -1,5 +1,5 @@
 /**
- * Detect the installed runtime, so `exarchos install-skills` can target the
+ * Detect the installed runtime, so `remit install-skills` can target the
  * right agent without `--agent`. Detection precedence:
  * 1. Environment variables. The first runtime with a non-empty variable from
  *    `detection.envVars` wins. An env-var match beats a PATH match, because it

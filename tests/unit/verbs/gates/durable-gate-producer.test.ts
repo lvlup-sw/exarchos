@@ -22,8 +22,8 @@ import { allocatePhaseAttemptId } from '../../../../src/workflow/phase-attempt-i
 import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
-import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/exarchos-capsule.js';
-import { profiledValidCapsule } from '../../../../src/contract/capsule/exarchos-capsule-fixtures.js';
+import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
+import { profiledValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
 import {
   runAsTrustedCaller,
   seedActivePhaseAttempt,

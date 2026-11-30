@@ -12,11 +12,11 @@
 
 import { createHash } from 'node:crypto';
 import type { SettledCapsuleIdentity } from './types.js';
-import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/exarchos-capsule.js';
+import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import type { z } from 'zod';
 import { taskGraphOrder } from './dag-scheduler.js';
 import type { resolveTaskStanding } from './task-standing.js';
-import type { ExarchosCapsuleV1 } from '../../contract/capsule/exarchos-capsule.js';
+import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import { canonicalJson } from '../../contract/request-context.js';
 import type { AdmissionEvidenceRecorded } from '../../events/schemas.js';
 import type { ToolResult } from '../../format.js';
@@ -143,7 +143,7 @@ export function completedTasksOf(events: readonly { readonly type: string; reado
  * A required task in the list needs no claim. The list is sorted, and it holds each task once.
  */
 export function recordedCompleteTasks(
-  capsule: ExarchosCapsuleV1,
+  capsule: RemitCapsuleV1,
   acceptedTasks: readonly string[],
   completed: ReadonlySet<string>,
 ): string[] {
@@ -214,7 +214,7 @@ export function settlementFactsOf(
 
 /** What stays fixed for one attempt of a settlement call. */
 export interface SettlementInputs {
-  readonly capsule: ExarchosCapsuleV1;
+  readonly capsule: RemitCapsuleV1;
   readonly claims: readonly SettlementClaim[];
   readonly deviations: readonly ProposedDeviation[];
   /** The decision for each deviation. It returns undefined for a deviation that no decision answers. */

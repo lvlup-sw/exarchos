@@ -61,7 +61,7 @@ describe('ContentAddressedStore', () => {
   let store: ContentAddressedStore;
 
   beforeEach(async () => {
-    root = await mkdtemp(path.join(tmpdir(), 'exarchos-cas-'));
+    root = await mkdtemp(path.join(tmpdir(), 'remit-cas-'));
     store = new ContentAddressedStore(root);
   });
 

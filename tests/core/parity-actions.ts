@@ -22,7 +22,7 @@ import {
 } from '../unit/parity-harness.js';
 
 /**
- * The `exarchos_workflow` actions that the parity gate covers. The list is written by hand and
+ * The `remit_workflow` actions that the parity gate covers. The list is written by hand and
  * does not read the registry. `as const` gives the {@link WorkflowAction} union, so a spec with
  * another action name does not compile.
  */
@@ -64,8 +64,8 @@ function makeCtx(stateDir: string): DispatchContext {
  * telemetry off. {@link teardownFixture} removes them.
  */
 export async function setupFixture(): Promise<ParityFixture> {
-  const cliDir = await mkdtemp(path.join(tmpdir(), 'exarchos-parity-all-cli-'));
-  const mcpDir = await mkdtemp(path.join(tmpdir(), 'exarchos-parity-all-mcp-'));
+  const cliDir = await mkdtemp(path.join(tmpdir(), 'remit-parity-all-cli-'));
+  const mcpDir = await mkdtemp(path.join(tmpdir(), 'remit-parity-all-mcp-'));
   return {
     cliDir,
     mcpDir,
@@ -124,7 +124,7 @@ export async function assertActionParity(
 ): Promise<void> {
   const mcpResult = await harnessCallMcp(
     fixture.mcpCtx,
-    'exarchos_workflow',
+    'remit_workflow',
     { action: spec.action, ...spec.args },
   );
 
