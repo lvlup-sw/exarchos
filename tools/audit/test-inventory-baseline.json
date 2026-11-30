@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) — path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here — a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1089,
-    "parsedFiles": 1045,
+    "testFiles": 1090,
+    "parsedFiles": 1046,
     "shellFiles": 44,
-    "cases": 11215,
-    "dynamicTitles": 233,
+    "cases": 11219,
+    "dynamicTitles": 234,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -15543,6 +15543,21 @@
         {
           "suite": "Release workflow (task 2.7)",
           "name": "ReleaseWorkflow_TriggersOnTagPush",
+          "dynamic": false
+        },
+        {
+          "suite": "Release workflow (task 2.7)",
+          "name": "ReleaseWorkflow_NpmPublish_ShipsTheProvenBinaries",
+          "dynamic": false
+        },
+        {
+          "suite": "Release workflow (task 2.7)",
+          "name": "ReleaseWorkflow_NativeProof_CoversEveryReleaseTarget",
+          "dynamic": false
+        },
+        {
+          "suite": "Release workflow (task 2.7)",
+          "name": "ReleaseWorkflow_PublishesPrereleasesOutsideTheStableChannel",
           "dynamic": false
         },
         {
@@ -33492,17 +33507,12 @@
         },
         {
           "suite": "Real Manifest File (E5)",
-          "name": "manifest_ExarchosMcpServer_NoSeparateCliBundlePath",
-          "dynamic": false
-        },
-        {
-          "suite": "Real Manifest File (E5)",
           "name": "manifest_CoreComponents_DoesNotIncludeHooks",
           "dynamic": false
         },
         {
           "suite": "Real Manifest File (E5)",
-          "name": "loadManifest_McpServers_DoesNotContainGraphite",
+          "name": "manifest_RegistersOnlyTheExarchosPluginAndSharedSkills",
           "dynamic": false
         }
       ]
@@ -67148,6 +67158,22 @@
           "suite": "CLI-only installed behavior",
           "name": "repairs upgraded settings and preserves unrelated wiring across a retry",
           "dynamic": false
+        }
+      ]
+    },
+    "tests/process/rc-workflow-calls.test.ts": {
+      "file": "tests/process/rc-workflow-calls.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "workflow calls through the installed CLI",
+          "name": "completes the $name path in the required calls",
+          "dynamic": false
+        },
+        {
+          "suite": "workflow calls through the installed CLI",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
         }
       ]
     }
