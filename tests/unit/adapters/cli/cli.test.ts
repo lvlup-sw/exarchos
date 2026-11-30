@@ -494,7 +494,72 @@ describe('CLI exit-code mapping (DR-3)', () => {
       INVALID_INPUT: 1,
       HANDLER_ERROR: 2,
       UNCAUGHT_EXCEPTION: 3,
+      STORAGE_BUSY: 4,
+      CONCURRENCY_CONFLICT: 5,
+      PREPARE_REFUSED: 6,
+      SETTLEMENT_CORRECTIVE: 7,
+      SETTLEMENT_DECISION_REQUIRED: 8,
+      SETTLEMENT_REJECTED: 9,
     });
+  });
+
+  it('reports missing required flags and the generated command tree as JSON', async () => {
+    const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    try {
+      await runCli(buildCli(ctx), ['node', 'exarchos', 'prepare', '--json']);
+      expect(process.exitCode).toBe(CLI_EXIT_CODES.INVALID_INPUT);
+      expect(stdout.mock.calls.map(([output]) => JSON.parse(String(output)))).toMatchObject([
+        { success: false, error: { code: 'INVALID_INPUT', missingFlags: ['--repo-root'] } },
+      ]);
+
+      stdout.mockClear();
+      await runCli(buildCli(ctx), ['node', 'exarchos', '--json']);
+      expect(process.exitCode).toBe(CLI_EXIT_CODES.SUCCESS);
+      expect(stdout.mock.calls.map(([output]) => JSON.parse(String(output)))).toMatchObject([
+        {
+          success: true,
+          data: {
+            commands: expect.arrayContaining([
+              expect.objectContaining({
+                name: 'prepare',
+                options: expect.arrayContaining([
+                  expect.objectContaining({ flags: '--repo-root <value>' }),
+                ]),
+              }),
+            ]),
+          },
+        },
+      ]);
+    } finally {
+      stdout.mockRestore();
+    }
+  });
+
+  it('maps prepare refusals and committed settlement outcomes to distinct exits', async () => {
+    vi.mocked(dispatch).mockResolvedValueOnce({
+      success: false,
+      error: { code: 'WORKFLOW_NOT_FOUND', message: 'No prepared workflow' },
+    });
+    await runCli(buildCli(ctx), [
+      'node', 'exarchos', 'prepare', '--feature-id', 'missing', '--repo-root', '/repo',
+    ]);
+    expect(process.exitCode).toBe(CLI_EXIT_CODES.PREPARE_REFUSED);
+
+    const cases = [
+      ['settled', CLI_EXIT_CODES.SUCCESS],
+      ['corrective-capsule', CLI_EXIT_CODES.SETTLEMENT_CORRECTIVE],
+      ['deviation-pending', CLI_EXIT_CODES.SETTLEMENT_DECISION_REQUIRED],
+      ['rejected', CLI_EXIT_CODES.SETTLEMENT_REJECTED],
+    ] as const;
+    for (const [outcome, exitCode] of cases) {
+      vi.mocked(dispatch).mockResolvedValueOnce({ success: true, data: { outcome } });
+      await runCli(buildCli(ctx), [
+        'node', 'exarchos', 'settle', '--stream-id', 'fixture',
+        '--capsule-version', '3',
+        '--batch-id', 'batch',
+      ]);
+      expect(process.exitCode, outcome).toBe(exitCode);
+    }
   });
 
   /**

@@ -105,9 +105,15 @@ describe('error-families — CLI exit-code parity (contract is the authority)', 
 
   /** The retired wait view held the exit codes 17 and 18. No kept action returns its codes, so the contract has only the low band. */
   it('ContractExitCodes_HoldOnlyTheLowBand', () => {
-    expect(Object.values(CONTRACT_EXIT_CODES).sort()).toEqual([0, 1, 2, 3]);
+    expect(Object.values(CONTRACT_EXIT_CODES).sort()).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     expect(exitCodeForError('WAIT_TIMEOUT')).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
     expect(exitCodeForError('WAIT_FAILED')).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
+  });
+
+  it('uses different process exit codes for backoff and stale state', () => {
+    expect(exitCodeForError('STORAGE_BUSY')).toBe(CONTRACT_EXIT_CODES.STORAGE_BUSY);
+    expect(exitCodeForError('CONCURRENCY_CONFLICT')).toBe(CONTRACT_EXIT_CODES.CONCURRENCY_CONFLICT);
+    expect(CONTRACT_EXIT_CODES.STORAGE_BUSY).not.toBe(CONTRACT_EXIT_CODES.CONCURRENCY_CONFLICT);
   });
 });
 

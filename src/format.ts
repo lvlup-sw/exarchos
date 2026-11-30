@@ -78,6 +78,7 @@ export interface ToolResult {
   readonly error?: {
     code: string;
     message: string;
+    missingFlags?: readonly string[];
     validTargets?: readonly (string | ValidTransitionTarget)[];
     expectedShape?: Record<string, unknown>;
     suggestedFix?: { tool: string; params: Record<string, unknown> };
@@ -300,6 +301,7 @@ type BuiltErrorKey = 'code' | 'message' | 'validTargets';
  * not compile.
  */
 const ERROR_CARRIER_KEYS: { readonly [K in Exclude<keyof ToolResultError, BuiltErrorKey>]: K } = {
+  missingFlags: 'missingFlags',
   suggestedFix: 'suggestedFix',
   expectedShape: 'expectedShape',
   unmetGates: 'unmetGates',

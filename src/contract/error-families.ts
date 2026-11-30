@@ -12,6 +12,9 @@
 // At runtime, `assertNever` throws when an unsound cast reaches it.
 // The module has no I/O and no clock, so the contract authority can digest it.
 
+import { PREPARE_REFUSAL_CODES } from '../verbs/prepare/types.js';
+import type { SettlementOutcome } from '../verbs/settle/adjudicate.js';
+
 /**
  * Compile-time exhaustiveness guard. After a chain narrows a union to nothing, the residual value is `never`.
  * A new union member without an arm does not compile here. At runtime the call throws.
@@ -40,6 +43,12 @@ export const CONTRACT_EXIT_CODES = {
   INVALID_INPUT: 1,
   HANDLER_ERROR: 2,
   UNCAUGHT_EXCEPTION: 3,
+  STORAGE_BUSY: 4,
+  CONCURRENCY_CONFLICT: 5,
+  PREPARE_REFUSED: 6,
+  SETTLEMENT_CORRECTIVE: 7,
+  SETTLEMENT_DECISION_REQUIRED: 8,
+  SETTLEMENT_REJECTED: 9,
 } as const;
 
 export type ContractExitCode = (typeof CONTRACT_EXIT_CODES)[keyof typeof CONTRACT_EXIT_CODES];
@@ -247,13 +256,13 @@ export const STABLE_ERROR_REGISTRY = {
   },
   CONCURRENCY_CONFLICT: {
     layer: 'handler',
-    exitCode: CONTRACT_EXIT_CODES.HANDLER_ERROR,
+    exitCode: CONTRACT_EXIT_CODES.CONCURRENCY_CONFLICT,
     retry: 'after-refetch',
     description: 'The stream tail advanced during decide — re-fetch and re-decide.',
   },
   STORAGE_BUSY: {
     layer: 'handler',
-    exitCode: CONTRACT_EXIT_CODES.HANDLER_ERROR,
+    exitCode: CONTRACT_EXIT_CODES.STORAGE_BUSY,
     retry: 'after-backoff',
     description: 'The storage substrate is under cross-process write contention.',
   },
@@ -308,7 +317,7 @@ export function contractError(
 ): ContractError {
   const family = failureFamily(layer);
   const code = opts.code ?? family.code;
-  const spec = code in STABLE_ERROR_REGISTRY
+  const spec = Object.hasOwn(STABLE_ERROR_REGISTRY, code)
     ? STABLE_ERROR_REGISTRY[code as StableErrorCode]
     : undefined;
   return {
@@ -328,7 +337,7 @@ export function contractError(
  */
 export function exitCodeForError(code: string | undefined): ContractExitCode {
   if (code === undefined) return CONTRACT_EXIT_CODES.SUCCESS;
-  if (code in STABLE_ERROR_REGISTRY) {
+  if (Object.hasOwn(STABLE_ERROR_REGISTRY, code)) {
     return STABLE_ERROR_REGISTRY[code as StableErrorCode].exitCode;
   }
   return CONTRACT_EXIT_CODES.HANDLER_ERROR;
@@ -340,17 +349,50 @@ export const UNSPECIFIED_FAILURE_CODE = 'INTERNAL_ERROR';
 /** The minimal result shape the exit-code authority reads. */
 export interface ExitCodeSubject {
   readonly success: boolean;
-  readonly error?: { readonly code?: string } | undefined;
+  readonly data?: unknown;
+  readonly error?: {
+    readonly code?: string;
+    readonly settlementReceipt?: unknown;
+  } | undefined;
+}
+
+const PREPARE_REFUSALS: ReadonlySet<string> = new Set(
+  PREPARE_REFUSAL_CODES.filter((code) => code !== 'INTERNAL_ERROR'),
+);
+
+const SETTLEMENT_EXIT_CODES = {
+  settled: CONTRACT_EXIT_CODES.SUCCESS,
+  'accepted-with-rationale': CONTRACT_EXIT_CODES.SUCCESS,
+  'corrective-capsule': CONTRACT_EXIT_CODES.SETTLEMENT_CORRECTIVE,
+  'recompile-required': CONTRACT_EXIT_CODES.SETTLEMENT_CORRECTIVE,
+  'deviation-pending': CONTRACT_EXIT_CODES.SETTLEMENT_DECISION_REQUIRED,
+  rejected: CONTRACT_EXIT_CODES.SETTLEMENT_REJECTED,
+} satisfies Record<SettlementOutcome, ContractExitCode>;
+
+function exitCodeForSettlement(data: unknown): ContractExitCode | undefined {
+  if (typeof data !== 'object' || data === null || !('outcome' in data)) return undefined;
+  const { outcome } = data;
+  if (typeof outcome !== 'string' || !Object.hasOwn(SETTLEMENT_EXIT_CODES, outcome)) return undefined;
+  return SETTLEMENT_EXIT_CODES[outcome as SettlementOutcome];
 }
 
 /**
  * The authority that maps a dispatched result to its process exit code. `resolveExitCode` in `adapters/cli/cli.ts` delegates to it.
- * `success: true` gives 0. Otherwise {@link exitCodeForError} resolves the code, with {@link UNSPECIFIED_FAILURE_CODE} for a missing code.
- * A failure never resolves to 0, even when a registry entry carries `exitCode: 0`.
- * The MCP wire renders `success: false` with no `error` as `isError: true`, so the CLI must fail too.
+ * A settlement receipt selects the exit for its verdict. Other results use the action's
+ * documented refusal or the registered error code. A failure always has a nonzero exit.
  */
-export function exitCodeForResult(result: ExitCodeSubject): ContractExitCode {
-  if (result.success) return CONTRACT_EXIT_CODES.SUCCESS;
+export function exitCodeForResult(result: ExitCodeSubject, actionId?: string): ContractExitCode {
+  const settlement = actionId === 'exarchos_orchestrate.settle';
+  if (result.success) {
+    return (settlement ? exitCodeForSettlement(result.data) : undefined) ?? CONTRACT_EXIT_CODES.SUCCESS;
+  }
+  if (actionId === 'exarchos_orchestrate.prepare' && PREPARE_REFUSALS.has(result.error?.code ?? '')) {
+    return CONTRACT_EXIT_CODES.PREPARE_REFUSED;
+  }
+  if (settlement) {
+    const exit = exitCodeForSettlement(result.error?.settlementReceipt);
+    if (exit !== undefined && exit !== CONTRACT_EXIT_CODES.SUCCESS) return exit;
+  }
   const resolved = exitCodeForError(result.error?.code ?? UNSPECIFIED_FAILURE_CODE);
   return resolved === CONTRACT_EXIT_CODES.SUCCESS ? CONTRACT_EXIT_CODES.HANDLER_ERROR : resolved;
 }

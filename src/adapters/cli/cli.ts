@@ -16,11 +16,13 @@ import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import { deriveLocalOperatorIdentity } from '../../dispatch/caller-identity.js';
 import type { ToolResult } from '../../format.js';
 import { toEnvelope } from '../../format.js';
-import { exitCodeForResult } from '../../contract/error-families.js';
+import { CONTRACT_EXIT_CODES, exitCodeForResult } from '../../contract/error-families.js';
 import {
   addFlagsFromSchema,
   coerceFlags,
-  validateRequiredBooleans,
+  missingRequiredFlags,
+  resolveFlagSources,
+  type ValidationError,
   toKebab,
   formatValidationError,
   buildInvalidInput,
@@ -54,19 +56,8 @@ export const INPUT_FILE_ACTION_IDS: ReadonlySet<string> = new Set([
   'exarchos_orchestrate.settle',
 ]);
 
-/**
- * Exit codes of the CLI adapter. Parity tests import this table.
- * - SUCCESS (0): `ToolResult.success` is true.
- * - INVALID_INPUT (1): Zod validation or a required-flag check failed in the CLI, before dispatch.
- * - HANDLER_ERROR (2): dispatch returned `success: false`.
- * - UNCAUGHT_EXCEPTION (3): dispatch threw, and the CLI wrapped the error in a `ToolResult`.
- */
-export const CLI_EXIT_CODES = {
-  SUCCESS: 0,
-  INVALID_INPUT: 1,
-  HANDLER_ERROR: 2,
-  UNCAUGHT_EXCEPTION: 3,
-} as const;
+export { CONTRACT_EXIT_CODES as CLI_EXIT_CODES };
+const CLI_EXIT_CODES = CONTRACT_EXIT_CODES;
 
 export type CliExitCode = (typeof CLI_EXIT_CODES)[keyof typeof CLI_EXIT_CODES];
 
@@ -84,8 +75,8 @@ export function createCliDispatchContext(ctx: DispatchContext): DispatchContext 
  * `success: false` never exits 0, also without an `error`, because `ToolResult` permits an error-less failure.
  * Named codes: INVALID_INPUT 1, PRESENTER_ERROR 3, and HANDLER_ERROR 2 for an unregistered code.
  */
-export function resolveExitCode(result: ToolResult): number {
-  return exitCodeForResult(result);
+export function resolveExitCode(result: ToolResult, actionId?: string): number {
+  return exitCodeForResult(result, actionId);
 }
 
 /**
@@ -98,6 +89,28 @@ function emitResult(result: ToolResult, json: boolean, format?: 'table' | 'json'
     return;
   }
   prettyPrint(result, format);
+}
+
+function parseCliFlags(
+  opts: Record<string, unknown>,
+  action: ToolAction,
+  context: string,
+  fileRequest: Record<string, unknown> = {},
+  stdinAlreadyUsed = false,
+): { data: Record<string, unknown> } | { error: ValidationError } {
+  let coerced: Record<string, unknown>;
+  try {
+    coerced = coerceFlags(resolveFlagSources(opts, action.schema, stdinAlreadyUsed), action.schema);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { error: buildInvalidInput(`${context}: ${message}`) };
+  }
+  const input = { ...fileRequest, ...coerced };
+  const parsed = action.schema.safeParse(input);
+  if (parsed.success) return { data: parsed.data };
+  return {
+    error: formatValidationError(parsed.error, context, missingRequiredFlags(input, action.schema)),
+  };
 }
 
 /**
@@ -153,7 +166,9 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
   const packageVersion = resolvePackageVersion();
   const program = new Command('exarchos')
     .description('Agent governance for AI coding — event-sourced SDLC workflows')
-    .version(packageVersion);
+    .version(packageVersion)
+    .enablePositionalOptions()
+    .option('--json', 'List commands and options as JSON');
 
   const cliRegistry = options?.registry ?? getFullRegistry();
 
@@ -162,7 +177,8 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     const cliName = tool.cli?.alias ?? toolName;
     const toolCmd = program
       .command(cliName)
-      .description(tool.description);
+      .description(tool.description)
+      .helpGroup('Command groups:');
 
     if (cliName !== toolName) {
       toolCmd.alias(toolName);
@@ -192,11 +208,9 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       const isJson = Boolean(json);
       const defaultFormat = doctorAction.cli?.format;
 
-      const coerced = coerceFlags(flagOpts, doctorAction.schema);
-      const parsed = doctorAction.schema.safeParse(coerced);
-      if (!parsed.success) {
-        const err = formatValidationError(parsed.error, 'exarchos_orchestrate/doctor');
-        emitResult({ success: false, error: err }, isJson, defaultFormat);
+      const parsed = parseCliFlags(flagOpts, doctorAction, 'exarchos_orchestrate/doctor');
+      if ('error' in parsed) {
+        emitResult({ success: false, error: parsed.error }, isJson, defaultFormat);
         process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
         return;
       }
@@ -221,9 +235,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       emitResult(result, isJson, format);
 
       if (!result.success) {
-        process.exitCode = result.error?.code === VALIDATION_ERROR_CODE
-          ? CLI_EXIT_CODES.INVALID_INPUT
-          : CLI_EXIT_CODES.HANDLER_ERROR;
+        process.exitCode = resolveExitCode(result);
         return;
       }
       const data = result.data as { summary?: { failed?: number } } | undefined;
@@ -266,11 +278,9 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
 
         const flagOpts: Record<string, unknown> = { message };
         if (opts.sessionContext !== undefined) flagOpts.sessionContext = opts.sessionContext;
-        const coerced = coerceFlags(flagOpts, feedbackAction.schema);
-        const parsed = feedbackAction.schema.safeParse(coerced);
-        if (!parsed.success) {
-          const err = formatValidationError(parsed.error, 'exarchos_workflow/feedback');
-          emitResult({ success: false, error: err }, isJson);
+        const parsed = parseCliFlags(flagOpts, feedbackAction, 'exarchos_workflow/feedback');
+        if ('error' in parsed) {
+          emitResult({ success: false, error: parsed.error }, isJson);
           process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
           return;
         }
@@ -289,11 +299,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
         }
 
         emitResult(result, isJson);
-        process.exitCode = result.success
-          ? CLI_EXIT_CODES.SUCCESS
-          : result.error?.code === VALIDATION_ERROR_CODE
-            ? CLI_EXIT_CODES.INVALID_INPUT
-            : CLI_EXIT_CODES.HANDLER_ERROR;
+        process.exitCode = resolveExitCode(result);
       });
   }
 
@@ -359,11 +365,9 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       const isJson = Boolean(json);
       const defaultFormat = onboardAction.cli?.format;
 
-      const coerced = coerceFlags(flagOpts, onboardAction.schema);
-      const parsed = onboardAction.schema.safeParse(coerced);
-      if (!parsed.success) {
-        const err = formatValidationError(parsed.error, 'exarchos_orchestrate/onboard');
-        emitResult({ success: false, error: err }, isJson, defaultFormat);
+      const parsed = parseCliFlags(flagOpts, onboardAction, 'exarchos_orchestrate/onboard');
+      if ('error' in parsed) {
+        emitResult({ success: false, error: parsed.error }, isJson, defaultFormat);
         process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
         return;
       }
@@ -391,11 +395,7 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
 
       emitResult(result, isJson, format);
 
-      process.exitCode = result.success
-        ? CLI_EXIT_CODES.SUCCESS
-        : result.error?.code === VALIDATION_ERROR_CODE
-          ? CLI_EXIT_CODES.INVALID_INPUT
-          : CLI_EXIT_CODES.HANDLER_ERROR;
+      process.exitCode = resolveExitCode(result);
     });
   }
 
@@ -447,6 +447,29 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
   return program;
 }
 
+interface CliDiscoveryCommand {
+  name: string;
+  aliases: string[];
+  description: string;
+  usage: string;
+  options: Array<{ flags: string; description: string }>;
+  commands: CliDiscoveryCommand[];
+}
+
+function describeCliCommand(command: Command): CliDiscoveryCommand {
+  return {
+    name: command.name(),
+    aliases: command.aliases(),
+    description: command.description(),
+    usage: command.usage(),
+    options: command.options.map((option) => ({
+      flags: option.flags,
+      description: option.description,
+    })),
+    commands: command.commands.map(describeCliCommand),
+  };
+}
+
 /**
  * Registers one action as a command under `parent`, with flags from its Zod schema. `parent` is a tool group or the root program.
  * The subcommand form and the top-level hoist both use it, so both parse the same way.
@@ -467,10 +490,21 @@ function registerActionCommand(
   const actionCmd = parent
     .command(commandName)
     .description(action.description);
+  if (hoisted) {
+    actionCmd.helpGroup(action.annotations.readOnly ? 'Read commands:' : 'Workflow commands:');
+  }
 
   const actionId = `${tool.name}.${action.name}`;
 
   addFlagsFromSchema(actionCmd, action.schema, action.cli?.flags);
+  actionCmd.addHelpText(
+    'after',
+    '\nString and JSON options accept @<path> to read a file, or - to read stdin. Use @@ for a literal leading @.',
+  );
+  const describesSchema = hoisted && action.name === 'inspect';
+  if (describesSchema) {
+    actionCmd.argument('[action]', 'Show the input and output schemas of a named action');
+  }
 
   const acceptsInputFile = hoisted && INPUT_FILE_ACTION_IDS.has(actionId);
   if (acceptsInputFile) {
@@ -483,16 +517,18 @@ function registerActionCommand(
   const isInspectFollow =
     tool.name === 'exarchos_view' && action.name === 'inspect';
 
-  actionCmd.action(async (opts: Record<string, unknown>) => {
+  async function runAction(opts: Record<string, unknown>): Promise<void> {
     const { json, follow, ...flagOpts } = opts;
     const isJson = Boolean(json);
     const format = action.cli?.format;
 
     let fileRequest: Record<string, unknown> = {};
+    let stdinAlreadyUsed = false;
     if (acceptsInputFile) {
       const source = flagOpts.input;
       delete flagOpts.input;
       if (typeof source === 'string') {
+        stdinAlreadyUsed = source === '-';
         const read = await readRequestInput(source);
         if (!read.ok) {
           const err = buildInvalidInput(`${tool.name}/${action.name}: --input ${read.message}`);
@@ -504,19 +540,17 @@ function registerActionCommand(
       }
     }
 
+    const parsed = parseCliFlags(flagOpts, action, `${tool.name}/${action.name}`, fileRequest, stdinAlreadyUsed);
+    if ('error' in parsed) {
+      emitResult({ success: false, error: parsed.error }, isJson, format);
+      process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
+      return;
+    }
+
     if (isInspectFollow && follow === true) {
-      const followCoerced = coerceFlags(flagOpts, action.schema);
-      const followParse = action.schema.safeParse(followCoerced);
-      if (!followParse.success) {
-        const errCtx = `${tool.name}/${action.name}`;
-        const err = formatValidationError(followParse.error, errCtx);
-        emitResult({ success: false, error: err }, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
       const featureId =
-        typeof followParse.data.featureId === 'string'
-          ? followParse.data.featureId
+        typeof parsed.data.featureId === 'string'
+          ? parsed.data.featureId
           : undefined;
       if (!featureId) {
         const err = buildInvalidInput(
@@ -561,28 +595,6 @@ function registerActionCommand(
       return;
     }
 
-    const missingBools = validateRequiredBooleans({ ...fileRequest, ...flagOpts }, action.schema);
-    if (missingBools.length > 0) {
-      const err = buildInvalidInput(
-        `${tool.name}/${action.name}: required option(s) not specified: ${missingBools.join(', ')}`,
-      );
-      const errResult: ToolResult = { success: false, error: err };
-      emitResult(errResult, isJson, format);
-      process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-      return;
-    }
-
-    const coerced = { ...fileRequest, ...coerceFlags(flagOpts, action.schema) };
-    const parseResult = action.schema.safeParse(coerced);
-    if (!parseResult.success) {
-      const context = `${tool.name}/${action.name}`;
-      const err = formatValidationError(parseResult.error, context);
-      const errResult: ToolResult = { success: false, error: err };
-      emitResult(errResult, isJson, format);
-      process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-      return;
-    }
-
     const heartbeatEnabled = isJson && action.longRunning === true;
     const stopHeartbeat = heartbeatEnabled
       ? startHeartbeat(action.name)
@@ -590,7 +602,7 @@ function registerActionCommand(
     let result: ToolResult;
     try {
       try {
-        result = await invokeContractAction(actionId, parseResult.data, ctx);
+        result = await invokeContractAction(actionId, parsed.data, ctx);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         const errResult: ToolResult = {
@@ -606,8 +618,31 @@ function registerActionCommand(
     }
 
     emitResult(result, isJson, format);
-    process.exitCode = resolveExitCode(result);
-  });
+    process.exitCode = resolveExitCode(result, actionId);
+  }
+
+  if (describesSchema) {
+    actionCmd.action(async (ref: string | undefined, opts: Record<string, unknown>) => {
+      if (ref === undefined) {
+        await runAction(opts);
+        return;
+      }
+      const { json, ...flags } = opts;
+      try {
+        if (Object.keys(flags).length > 0) throw new Error('An action name cannot be combined with workflow flags');
+        const { resolveCliActionSchemas } = await import('./schema-introspection.js');
+        const schemas = resolveCliActionSchemas(ref);
+        emitResult({ success: true, data: schemas }, Boolean(json));
+        process.exitCode = CLI_EXIT_CODES.SUCCESS;
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        emitResult({ success: false, error: buildInvalidInput(message) }, Boolean(json));
+        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
+      }
+    });
+  } else {
+    actionCmd.action(runAction);
+  }
 
   return actionCmd;
 }
@@ -724,6 +759,17 @@ export function applyExitOverrideRecursively(cmd: Command): void {
  * Under `--json`, a Commander error goes through the same envelope path as a dispatch failure, so consumers see one shape.
  */
 export async function runCli(program: Command, argv: readonly string[]): Promise<void> {
+  if (argv.length === 3 && argv[2] === '--json') {
+    emitResult({
+      success: true,
+      data: {
+        ...describeCliCommand(program),
+        exitCodes: CONTRACT_EXIT_CODES,
+      },
+    }, true);
+    process.exitCode = CLI_EXIT_CODES.SUCCESS;
+    return;
+  }
   applyExitOverrideRecursively(program);
 
   try {
