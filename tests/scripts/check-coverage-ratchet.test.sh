@@ -216,6 +216,44 @@ set -e
 check "BaselineFileMissing_FailsClosed" 2 "$missing_baseline_exit"
 grep_cause "baseline-missing" "not found" "$TMP/missing-baseline.err"
 
+# ── Release exception: only rc.1 function coverage can use the lower floor ──
+RC1_REF=refs/tags/v3.0.0-rc.1
+node --input-type=module - "$BASELINE_GOOD" "$SUMMARY_IDENTICAL" "$TMP" <<'EOF'
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const [baselinePath, summaryPath, temp] = process.argv.slice(2);
+const baseline = JSON.parse(readFileSync(baselinePath, 'utf8'));
+baseline.metrics.functions.pct = 96.24;
+writeFileSync(join(temp, 'release-baseline.json'), JSON.stringify(baseline));
+
+const summary = JSON.parse(readFileSync(summaryPath, 'utf8'));
+summary.total.functions = { total: 4047, covered: 3876, skipped: 0, pct: 95.77 };
+writeFileSync(join(temp, 'rc1-floor.json'), JSON.stringify(summary));
+summary.total.functions = { total: 4047, covered: 3875, skipped: 0, pct: 95.75 };
+writeFileSync(join(temp, 'rc1-below-floor.json'), JSON.stringify(summary));
+summary.total.functions = { total: 4047, covered: 3876, skipped: 0, pct: 95.77 };
+summary.total.lines = { total: 100, covered: 79, skipped: 0, pct: 79 };
+writeFileSync(join(temp, 'rc1-lines-regressed.json'), JSON.stringify(summary));
+EOF
+
+check_release() { # <description> <expected-exit> <summary-path> [gate arguments]
+  local description="$1" expected="$2" summary="$3" status=0
+  shift 3
+  node "$GATE" --summary "$summary" --baseline "$TMP/release-baseline.json" "$@" \
+    >"$TMP/release.out" 2>"$TMP/release.err" || status=$?
+  check "$description" "$expected" "$status"
+}
+
+check_release Rc1_AtFunctionFloor_Passes 0 "$TMP/rc1-floor.json" --release-ref "$RC1_REF"
+grep_cause "rc1-function-exception" "minimum 95.77%" "$TMP/release.out"
+check_release Rc1_BelowFunctionFloor_Fails 1 "$TMP/rc1-below-floor.json" --release-ref "$RC1_REF"
+check_release Rc1_LineRegression_Fails 1 "$TMP/rc1-lines-regressed.json" --release-ref "$RC1_REF"
+check_release Rc1_InvalidSummary_FailsClosed 2 "$SUMMARY_GARBAGE" --release-ref "$RC1_REF"
+check_release LaterTag_RejectsFunctionRegression 1 "$TMP/rc1-floor.json" --release-ref refs/tags/v3.0.0-rc.2
+check_release SameNameBranch_RejectsFunctionRegression 1 "$TMP/rc1-floor.json" --release-ref refs/heads/v3.0.0-rc.1
+check_release Diagnostics_RejectFunctionRegression 1 "$TMP/rc1-floor.json"
+
 # ── --observe: a regression and a fail-closed condition each exit 0 ─────────
 set +e
 node "$GATE" --summary "$SUMMARY_REGRESSED" --baseline "$BASELINE_GOOD" --observe \

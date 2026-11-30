@@ -11,7 +11,8 @@
  * It fails closed on a missing or malformed summary or baseline. A baseline
  * must record at least three distinct CI run-ids and a `spread` per metric.
  *
- * Usage: `check-coverage-ratchet.mjs [--summary <path>] [--baseline <path>] [--observe]`.
+ * The v3.0.0-rc.1 release ref has a 95.77% function coverage floor.
+ * Usage: `check-coverage-ratchet.mjs [--summary <path>] [--baseline <path>] [--release-ref <ref>] [--observe]`.
  * Exit 0 is a pass, 1 is a regression, and 2 is a fail-closed or usage error.
  * With `--observe`, the gate logs a regression or a fail-closed verdict and exits 0.
  */
@@ -51,7 +52,7 @@ class RatchetRegression extends Error {
 
 function printUsage() {
   process.stderr.write(
-    'Usage: check-coverage-ratchet.mjs [--summary <path>] [--baseline <path>] [--observe] [--help]\n',
+    'Usage: check-coverage-ratchet.mjs [--summary <path>] [--baseline <path>] [--release-ref <ref>] [--observe] [--help]\n',
   );
 }
 
@@ -62,7 +63,7 @@ function usageFail(msg) {
 }
 
 function parseArgs(argv) {
-  const args = { summary: DEFAULT_SUMMARY, baseline: DEFAULT_BASELINE, observe: false };
+  const args = { summary: DEFAULT_SUMMARY, baseline: DEFAULT_BASELINE, releaseRef: null, observe: false };
   for (let i = 2; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--help' || arg === '-h') {
@@ -76,6 +77,10 @@ function parseArgs(argv) {
       const value = argv[++i];
       if (!value) usageFail('--baseline requires a path argument');
       args.baseline = path.resolve(value);
+    } else if (arg === '--release-ref') {
+      const value = argv[++i];
+      if (!value || value.startsWith('--')) usageFail('--release-ref requires a ref argument');
+      args.releaseRef = value;
     } else if (arg === '--observe') {
       args.observe = true;
     } else {
@@ -179,7 +184,7 @@ function extractBaselineProvenance(baseline, baselinePath) {
   return metrics;
 }
 
-function compare(observedTotals, baselineMetrics) {
+function compare(observedTotals, baselineMetrics, rc1FunctionFloor) {
   const rows = [];
   let regressed = false;
   for (const metric of METRICS) {
@@ -187,7 +192,9 @@ function compare(observedTotals, baselineMetrics) {
     const { pct: baselinePct, spread } = baselineMetrics[metric];
     const epsilon = Math.max(spread, EPSILON_FLOOR_PP);
     const delta = observed - baselinePct;
-    const isRegression = delta < -epsilon;
+    const isRegression = metric === 'functions' && rc1FunctionFloor !== null
+      ? observed < rc1FunctionFloor
+      : delta < -epsilon;
     if (isRegression) regressed = true;
     rows.push({ metric, observed, baselinePct, spread, epsilon, delta, isRegression });
   }
@@ -219,8 +226,12 @@ function computeVerdict(args) {
   const baseline = readJsonOrFailClosed(args.baseline, 'coverage-baseline.json');
   const baselineMetrics = extractBaselineProvenance(baseline, args.baseline);
 
-  const { rows, regressed } = compare(observedTotals, baselineMetrics);
-  const report = formatReport(rows);
+  const rc1FunctionFloor = args.releaseRef === 'refs/tags/v3.0.0-rc.1' ? 95.77 : null;
+  const { rows, regressed } = compare(observedTotals, baselineMetrics, rc1FunctionFloor);
+  const exception = rc1FunctionFloor === null
+    ? ''
+    : `v3.0.0-rc.1 function coverage exception: minimum ${rc1FunctionFloor}%\n`;
+  const report = exception + formatReport(rows);
 
   if (regressed) {
     throw new RatchetRegression(

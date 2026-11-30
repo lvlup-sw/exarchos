@@ -186,7 +186,8 @@ describe('Release workflow (task 2.7)', () => {
     const coverage = jobs?.['candidate-coverage'];
     const steps = coverage?.steps ?? [];
     const measureIndex = steps.findIndex(({ run }) => run === 'npm run test:coverage');
-    const enforceIndex = steps.findIndex(({ run }) => run === 'node tools/audit/gates/check-coverage-ratchet.mjs');
+    const enforceIndex = steps.findIndex(({ run }) =>
+      run === 'node tools/audit/gates/check-coverage-ratchet.mjs --release-ref "$GITHUB_REF"');
     expect(measureIndex).toBeGreaterThanOrEqual(0);
     expect(enforceIndex).toBeGreaterThan(measureIndex);
     for (const index of [measureIndex, enforceIndex]) {
