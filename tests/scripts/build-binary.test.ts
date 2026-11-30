@@ -104,6 +104,10 @@ describe('tools/release/build-binary.ts', () => {
     expect(reference.stdout).toBe(readFileSync(join(
       REPO_ROOT, 'rendered/skills/standard/test-campaign/references/generation.md',
     ), 'utf8'));
+    const shared = await invoke(['skills', 'get', '_shared', 'references/verification.md']);
+    expect(shared.status).toBe(0);
+    expect(shared.stdout).toBe(readFileSync(join(REPO_ROOT, 'content/_shared/references/verification.md'), 'utf8'));
+    expect((await invoke(['skills', 'list'])).stdout).not.toContain('_shared');
     expect((await invoke(['skills', 'get', 'test-campaign', '../plan/SKILL.md'])).status).toBe(2);
 
     const missing = await invoke(['testgen', 'describe', '--json']);

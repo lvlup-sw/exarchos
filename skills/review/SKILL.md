@@ -5,4 +5,5 @@ description: "Single adversarial review pass over the integrated diff at the tip
 
 Run `exarchos skills get review` and follow the returned skill.
 Read its relative references with `exarchos skills get review <relative-path>`, for example `references/example.md`.
+For a path like `@skills/<skill>/<path>`, run `exarchos skills get <skill> <path>`. Use `_shared` as the skill name for shared references.
 If the CLI is unavailable, use the Exarchos installation instructions before continuing.

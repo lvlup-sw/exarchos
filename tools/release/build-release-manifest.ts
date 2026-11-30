@@ -56,6 +56,7 @@ export const SOURCE_TREE_ROOTS = [
   'tools/release',
   'content/harness/runtimes',
   'content/harness/binding',
+  'content/_shared',
   'rendered/skills',
   'plugin.json',
   '.claude-plugin/plugin.json',

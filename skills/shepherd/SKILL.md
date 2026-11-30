@@ -5,4 +5,5 @@ description: "Shepherd PRs through CI and reviews to merge readiness, after the 
 
 Run `exarchos skills get shepherd` and follow the returned skill.
 Read its relative references with `exarchos skills get shepherd <relative-path>`, for example `references/example.md`.
+For a path like `@skills/<skill>/<path>`, run `exarchos skills get <skill> <path>`. Use `_shared` as the skill name for shared references.
 If the CLI is unavailable, use the Exarchos installation instructions before continuing.

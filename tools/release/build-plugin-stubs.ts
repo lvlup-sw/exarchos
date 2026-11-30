@@ -11,6 +11,7 @@ const library = readSkillLibrary(root);
 const stale = new Set(existsSync(output) ? readdirSync(output) : []);
 
 for (const [name, files] of Object.entries(library)) {
+  if (name === '_shared') continue;
   const source = files['SKILL.md'];
   if (source === undefined) throw new Error(`Skill ${name} lacks SKILL.md.`);
   const { data } = matter(source);
@@ -25,6 +26,7 @@ for (const [name, files] of Object.entries(library)) {
     '',
     `Run \`exarchos skills get ${name}\` and follow the returned skill.`,
     `Read its relative references with \`exarchos skills get ${name} <relative-path>\`, for example \`references/example.md\`.`,
+    'For a path like `@skills/<skill>/<path>`, run `exarchos skills get <skill> <path>`. Use `_shared` as the skill name for shared references.',
     'If the CLI is unavailable, use the Exarchos installation instructions before continuing.',
     '',
   ].join('\n');

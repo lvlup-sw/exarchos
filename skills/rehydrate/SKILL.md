@@ -5,4 +5,5 @@ description: "Read workflow state after a context break and restore the working 
 
 Run `exarchos skills get rehydrate` and follow the returned skill.
 Read its relative references with `exarchos skills get rehydrate <relative-path>`, for example `references/example.md`.
+For a path like `@skills/<skill>/<path>`, run `exarchos skills get <skill> <path>`. Use `_shared` as the skill name for shared references.
 If the CLI is unavailable, use the Exarchos installation instructions before continuing.
