@@ -10,10 +10,10 @@ appends that directory to the user's Path environment variable.
 Mirrors tools/release/get-exarchos.sh. Both scripts share a
 contract: same URL layout, same asset naming, same quality tiers.
 
-Before it installs, the script checks the signed release manifest. When no
-release verifier is installed (the `irm | iex` case), it runs the verifier it
-carries, which needs Node.js 20 or later on PATH. Without Node.js it refuses to
-install.
+Before it installs, the script checks the signed release manifest. It never
+runs a verifier that it finds on PATH. Outside a checkout (the `irm | iex`
+case), it runs the verifier it carries, which needs Node.js 20 or later on
+PATH. Without Node.js it refuses to install.
 
 .PARAMETER Tier
 Quality tier to install from: `release` (default, tagged GitHub
@@ -513,9 +513,11 @@ function Resolve-ReleaseVerifier {
     Locate a release verifier, or return $null.
 
     Discovery order: explicit override, the package's own `dist/` (repo checkout
-    or an npm-installed @lvlup-sw/exarchos), the `exarchos-release-verify` bin
-    that package.json exposes, and last the built-in verifier written into
-    $WorkDir, which needs `node`. It is NEVER downloaded from the release being
+    or an npm-installed @lvlup-sw/exarchos), and last the built-in verifier
+    written into $WorkDir, which needs `node`. A command named
+    `exarchos-release-verify` on PATH is NEVER used: any package or directory on
+    PATH can supply that name, and the verifier receives the path of the bytes
+    that get installed. The verifier is NEVER downloaded from the release being
     verified — fetching your verifier from the origin you are verifying is not
     verification.
     #>
@@ -530,8 +532,6 @@ function Resolve-ReleaseVerifier {
         $candidate = Join-Path $ScriptRoot '../../dist/release-verify.js'
         if (Test-Path $candidate) { return (Resolve-Path $candidate).Path }
     }
-    $bin = Get-Command exarchos-release-verify -ErrorAction SilentlyContinue
-    if ($null -ne $bin) { return $bin.Source }
     if ([string]::IsNullOrEmpty($WorkDir)) { return $null }
     $node = Get-Command node -CommandType Application -ErrorAction SilentlyContinue
     if ($null -eq $node) { return $null }
@@ -587,6 +587,10 @@ function Invoke-ReleaseManifestVerification {
     Steps 3/4/5 are additionally re-checked natively (Test-Manifest*) as
     defense in depth, so a tampered source/contract/asset is caught even if the
     delegated pass were ever weakened.
+
+    The SHA-256 of $AssetPath is recorded before any check reads it. The gate
+    throws if the verifier changed those bytes, and returns the digest so the
+    caller installs only these bytes.
     #>
     [CmdletBinding()]
     param(
@@ -604,6 +608,11 @@ function Invoke-ReleaseManifestVerification {
         throw "Release REJECTED [manifest-missing]: no signed $($script:ReleaseManifestFilename) was published for $ExpectedTag. Refusing to install an unverifiable release."
     }
 
+    if (-not (Test-Path -LiteralPath $AssetPath -PathType Leaf)) {
+        throw "Release REJECTED [asset-digest]: $AssetName was not downloaded. Refusing to install."
+    }
+    $boundDigest = Get-AssetSha256 -Path $AssetPath
+
     $identity = Get-EmbeddedBuildIdentity -Path $AssetPath
     if ($null -eq $identity) {
         throw "Release REJECTED [build-identity]: $AssetName carries no '$($script:BuildIdentityMarker)' build identity — its source and contract provenance cannot be established. Refusing to install."
@@ -617,6 +626,10 @@ function Invoke-ReleaseManifestVerification {
             -ExpectedContractDigest $identity.ContractDigest `
             -AssetName $AssetName -AssetPath $AssetPath)) {
         throw "Release REJECTED: the signed release manifest did not verify (signature / source / contract / asset digest). Refusing to install."
+    }
+    $afterDigest = Get-AssetSha256 -Path $AssetPath
+    if ($afterDigest -ne $boundDigest) {
+        throw "Release REJECTED [asset-digest]: $AssetName changed while the release verifier ran ($boundDigest != $afterDigest). Refusing to install."
     }
     if (-not (Test-ManifestSourceIdentity -Manifest $manifest -ExpectedCommit $identity.Commit -ExpectedTreeDigest $identity.TreeDigest)) {
         throw "Release REJECTED [source-mismatch]: the signed manifest describes a different source than the downloaded artifact. Refusing to install."
@@ -641,6 +654,40 @@ function Invoke-ReleaseManifestVerification {
     }
 
     Write-Host "[exarchos] Release manifest verified — signature, source, contract, asset digest, release binding and source state all match."
+    return $boundDigest
+}
+
+function Install-VerifiedBinary {
+    <#
+    .SYNOPSIS
+    Move the verified download to a staging file in the install directory, and
+    rename it to $Destination only when the staged bytes still have $Digest. A
+    mismatch removes the staging file and throws, so $Destination never holds
+    other bytes.
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory)][string]$SourcePath,
+        [Parameter(Mandatory)][string]$Destination,
+        [Parameter(Mandatory)][AllowEmptyString()][string]$Digest
+    )
+
+    if ([string]::IsNullOrEmpty($Digest)) {
+        throw 'Refusing to install: no verified asset digest was recorded.'
+    }
+    $stage = "$Destination.partial-" + [Guid]::NewGuid()
+    try {
+        Move-Item -LiteralPath $SourcePath -Destination $stage -Force
+        $staged = Get-AssetSha256 -Path $stage
+        if ($staged -ne $Digest) {
+            throw "Release REJECTED [asset-digest]: the staged binary ($staged) is not the verified asset ($Digest). Refusing to install."
+        }
+        Move-Item -LiteralPath $stage -Destination $Destination -Force
+    } finally {
+        if (Test-Path -LiteralPath $stage) {
+            Remove-Item -LiteralPath $stage -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 function Add-ToUserPath {
@@ -927,7 +974,7 @@ function Install-Binary {
             throw "Release REJECTED [manifest-missing]: could not download $ManifestUrl ($($_.Exception.Message)). Releases without a signed manifest cannot be verified and are refused by design."
         }
 
-        Invoke-ReleaseManifestVerification `
+        $verifiedDigest = Invoke-ReleaseManifestVerification `
             -VerifierPath $verifier `
             -ManifestPath $tmpManifest `
             -TrustRootKeyId $trustRootKeyId `
@@ -940,7 +987,7 @@ function Install-Binary {
         $finalName = 'exarchos.exe'
         $finalPath = Join-Path $InstallDir $finalName
 
-        Move-Item -Path $tmpBinary -Destination $finalPath -Force
+        Install-VerifiedBinary -SourcePath $tmpBinary -Destination $finalPath -Digest $verifiedDigest
         Write-Host "[exarchos] Installed to $finalPath"
 
         if ($GithubActionsMode) {

@@ -50,9 +50,10 @@
 #                          Path to the shipped release verifier
 #                          (dist/release-verify.js, or the
 #                          `exarchos-release-verify` bin). Overrides discovery.
-#                          When no verifier is found, the installer runs the
-#                          verifier it carries. That needs Node.js 20 or later
-#                          on PATH; without Node.js the install is refused.
+#                          The installer never looks up a verifier on PATH.
+#                          Outside a checkout, it runs the verifier it
+#                          carries. That needs Node.js 20 or later on PATH;
+#                          without Node.js the install is refused.
 #   EXARCHOS_TRUST_ROOT_PEM_FILE
 #                          Path to the publisher Ed25519 PUBLIC key to verify
 #                          the release manifest against, replacing the key
@@ -211,11 +212,15 @@ identity_contract_digest() {
 }
 
 # resolve_release_verifier <workdir> → prints a path to a verifier, or fails.
-# Discovery order: explicit override, the package's own dist/ (only when this
-# script runs from a file), the `exarchos-release-verify` bin, and last the
-# built-in verifier written into <workdir>, which needs `node`. NEVER downloaded
-# from the release being verified — fetching your verifier from the origin you
-# are verifying is not verification.
+# Discovery order: explicit override, the package's own dist/ (only when bash
+# runs this script from a file and $0 names that same file, so a piped install
+# never trusts a file in the working directory), and last the built-in verifier
+# written into <workdir>, which needs `node`. A program named
+# `exarchos-release-verify` on PATH is NEVER used: any package or directory on
+# PATH can supply that name, and the verifier receives the path of the bytes
+# that get installed. The verifier is NEVER downloaded from the release being
+# verified — fetching your verifier from the origin you are verifying is not
+# verification.
 resolve_release_verifier() {
     if [ -n "${EXARCHOS_RELEASE_VERIFIER:-}" ]; then
         [ -f "$EXARCHOS_RELEASE_VERIFIER" ] || return 1
@@ -223,15 +228,11 @@ resolve_release_verifier() {
         return 0
     fi
     _script_dir=""
-    if [ -f "$0" ]; then
+    if [ -n "${BASH_SOURCE:-}" ] && [ -f "$0" ] && [ "$0" -ef "${BASH_SOURCE:-}" ]; then
         _script_dir="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || _script_dir=""
     fi
     if [ -n "$_script_dir" ] && [ -f "${_script_dir}/../../dist/release-verify.js" ]; then
         printf '%s\n' "${_script_dir}/../../dist/release-verify.js"
-        return 0
-    fi
-    if command -v exarchos-release-verify >/dev/null 2>&1; then
-        command -v exarchos-release-verify
         return 0
     fi
     if [ -n "${1:-}" ] && command -v node >/dev/null 2>&1; then
@@ -243,7 +244,7 @@ resolve_release_verifier() {
 }
 
 # write_embedded_verifier <path> → writes the built-in release verifier.
-# It is the verifier for `curl | sh`, where neither dist/ nor the npm bin exists.
+# It is the verifier for `curl | sh` and for any run outside a checkout.
 # It travels in this script with the pinned key, so it adds no new trust origin.
 # It takes the same arguments and exit codes as dist/release-verify.js, and
 # get-exarchos.ps1 carries a byte-identical copy.
@@ -434,7 +435,9 @@ verify_release_manifest() {
 
 # verify_release_or_die <workdir> <artifact> <manifest> <asset-name> <tag>
 # The complete gate. Any failure exits non-zero BEFORE anything is written to
-# the install location.
+# the install location. The SHA-256 of <artifact> is recorded before any check
+# reads it, the gate refuses if the verifier changed those bytes, and the digest
+# is left in VERIFIED_ASSET_DIGEST so the install step installs only these bytes.
 verify_release_or_die() {
     _vr_work="$1"; _vr_bin="$2"; _vr_manifest="$3"; _vr_asset="$4"; _vr_tag="$5"
 
@@ -446,6 +449,8 @@ verify_release_or_die() {
     log "release verifier: ${_vr_verifier}"
     _vr_pem="$(resolve_trust_root_pem "$_vr_work")" || die "release REJECTED [trust-root-unavailable]: no publisher trust root to verify the manifest signature against"
     _vr_key_id="${EXARCHOS_TRUST_ROOT_KEY_ID:-$PINNED_TRUST_ROOT_KEY_ID}"
+    VERIFIED_ASSET_DIGEST=""
+    _vr_digest="$(asset_sha256 "$_vr_bin")" || die "release REJECTED [asset-digest]: cannot digest ${_vr_asset} — refusing to install (fail-closed)"
 
     # 1. Build identity — present, and stamped by the current (v2) format.
     _vr_window="$(build_identity_window "$_vr_bin")"
@@ -467,6 +472,10 @@ verify_release_or_die() {
             "${_vr_commit}#${_vr_tree}" "$_vr_contract" "$_vr_asset" "$_vr_bin"; then
         die "refusing to install ${_vr_asset}: the signed release manifest did not verify"
     fi
+    _vr_after="$(asset_sha256 "$_vr_bin")" || die "release REJECTED [asset-digest]: cannot digest ${_vr_asset} — refusing to install (fail-closed)"
+    if [ "$_vr_after" != "$_vr_digest" ]; then
+        die "release REJECTED [asset-digest]: ${_vr_asset} changed while the release verifier ran (${_vr_digest} != ${_vr_after}) — refusing to install"
+    fi
 
     # 6. Release binding — a validly-signed OLDER release is still the wrong one.
     _vr_expected_version="${_vr_tag#v}"
@@ -482,7 +491,27 @@ verify_release_or_die() {
         warn "artifact reports sourceState=${_vr_state} — accepted only because --allow-modified-source was given"
     fi
 
+    VERIFIED_ASSET_DIGEST="$_vr_digest"
     log "release manifest verified — signature, source, contract, asset digest, release binding and source state all match"
+}
+
+# install_verified_binary <artifact> <destination> <digest>
+# Copies <artifact> to a staging file next to <destination>, and renames it into
+# place only when the staged bytes still have <digest>. A mismatch removes the
+# staging file and exits non-zero, so <destination> never holds other bytes.
+install_verified_binary() {
+    _ib_src="$1"; _ib_dest="$2"; _ib_digest="$3"
+    [ -n "$_ib_digest" ] || die "refusing to install: no verified asset digest was recorded"
+    _ib_stage="${_ib_dest}.partial.$$"
+    rm -f "$_ib_stage"
+    cp "$_ib_src" "$_ib_stage" || { rm -f "$_ib_stage"; die "failed to stage $_ib_dest"; }
+    _ib_staged="$(asset_sha256 "$_ib_stage")" || { rm -f "$_ib_stage"; die "cannot digest the staged binary — refusing to install"; }
+    if [ "$_ib_staged" != "$_ib_digest" ]; then
+        rm -f "$_ib_stage"
+        die "release REJECTED [asset-digest]: the staged binary (${_ib_staged}) is not the verified asset (${_ib_digest}) — refusing to install"
+    fi
+    chmod +x "$_ib_stage" || { rm -f "$_ib_stage"; die "failed to mark $_ib_stage executable"; }
+    mv -f "$_ib_stage" "$_ib_dest" || { rm -f "$_ib_stage"; die "failed to move the verified binary to $_ib_dest"; }
 }
 
 
@@ -745,10 +774,9 @@ verify_release_or_die "$TMP_WORK" "$TMP_BIN" "$TMP_MANIFEST" "$ASSET_NAME" "$VER
 # Install
 # ------------------------------------------------------------------
 mkdir -p "$INSTALL_DIR"
-# Use `cp` then `chmod` rather than mv so we retain a clean copy semantics
-# on filesystems that don't support atomic rename across mounts.
-cp "$TMP_BIN" "$BINARY_PATH"
-chmod +x "$BINARY_PATH"
+# Copy into a staging file inside the install dir, then rename it in place:
+# the copy works across mounts, and the rename is on one filesystem.
+install_verified_binary "$TMP_BIN" "$BINARY_PATH" "$VERIFIED_ASSET_DIGEST"
 log "installed to $BINARY_PATH"
 
 # ------------------------------------------------------------------
