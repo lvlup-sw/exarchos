@@ -24,9 +24,7 @@ export interface ReportCouplingSeedEntry {
   /** ISO date (YYYY-MM-DD) after which the entry is expired and the audit FAILS. */
   readonly expires: string;
   /**
-   * The issue that blocks the paydown of this entry, when one exists. Only `team.spawned` and
-   * `team.disbanded` carry it, because they cannot be re-coupled until #1473 lands. A test pins
-   * this exemption at the two team types, so a third `blockedBy` entry is a visible change.
+   * The issue that blocks the paydown of this entry, when one exists.
    */
   readonly blockedBy?: string;
 }
@@ -62,16 +60,8 @@ export const REPORT_COUPLING_SEED: Readonly<Record<string, ReportCouplingSeedEnt
     'review.escalated': { owner: 'gate:review-verdict', expires: '2027-02-28' },
     'review.finding': { owner: 'gate:review-verdict', expires: '2027-02-28' },
     'session.tagged': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'shepherd.iteration': { owner: 'workflow:feature', expires: '2027-02-28' },
     'stack.submitted': { owner: 'workflow:feature', expires: '2027-02-28' },
     'task.progressed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.disbanded': { owner: 'workflow:feature', expires: '2027-02-28', blockedBy: '#1473' },
-    'team.spawned': { owner: 'workflow:feature', expires: '2027-02-28', blockedBy: '#1473' },
-    'team.task.assigned': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.task.completed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.task.failed': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.task.planned': { owner: 'workflow:feature', expires: '2027-02-28' },
-    'team.teammate.dispatched': { owner: 'workflow:feature', expires: '2027-02-28' },
     'test.result': { owner: 'gate:test-adequacy', expires: '2027-02-28' },
     'typecheck.result': { owner: 'gate:static-analysis', expires: '2027-02-28' },
     'workflow.handoff_summarized': { owner: 'workflow:feature', expires: '2027-02-28' },
@@ -93,6 +83,14 @@ export const REPORT_COUPLING_RETIRED: Readonly<Record<string, ReportCouplingReti
      * `prepare_delegation` appends it before the readiness fold. Its tier is `capability`.
      */
     'task.assigned': { owner: 'workflow:feature', retiredAt: '2026-09-14' },
+    'shepherd.iteration': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.disbanded': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.spawned': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.assigned': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.completed': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.failed': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.task.planned': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
+    'team.teammate.dispatched': { owner: 'workflow:feature', retiredAt: '2026-11-29' },
   });
 
 /** Every seeded event type, sorted — the ratchet's population. */

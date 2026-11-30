@@ -7,7 +7,7 @@ import { fc } from '@fast-check/vitest';
 import { estimateOutputTokens } from '../../../../src/dispatch/core/economy.js';
 
 /**
- * The token formula of `projections/telemetry/middleware.ts`, copied here as the oracle. It
+ * The original token formula, copied here as the oracle. It
  * serializes the payload and uses `'{}'` when `JSON.stringify` throws. Then it divides the UTF-8
  * byte count by 4 and rounds up.
  */

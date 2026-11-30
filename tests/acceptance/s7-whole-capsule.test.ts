@@ -2,14 +2,14 @@
 /** Public typed preparation executes its complete approved graph and exposes bounded authentic detail. */
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { TELEMETRY_STREAM } from '../../src/dispatch/core/infra-streams.js';
 import { estimateOutputTokens } from '../../src/dispatch/core/economy.js';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { EventStore } from '../../src/events/store.js';
-import { WorkflowPreparedData, type WorkflowEvent } from '../../src/events/schemas.js';
+import { WorkflowPreparedData } from '../../src/events/schemas.js';
 import { PreparedDetailOutputSchema, PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { ExarchosCapsuleV1Schema } from '../../src/contract/capsule/exarchos-capsule.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
@@ -21,7 +21,6 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
 
-function emissionAudit(row: WorkflowEvent): boolean { return row.type === 'gate.executed' && row.data?.gateName === 'event-emissions'; }
 
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => { for (const close of cleanup.splice(0).reverse()) await close(); });
@@ -44,14 +43,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, mediu
   const events = new EventStore(stateDir); await events.initialize(); cleanup.push(() => events.close());
   const stream = 'whole-capsule';
   const ctx: DispatchContext = { stateDir, eventStore: events, enableTelemetry: true, callerIdentity: deriveLocalOperatorIdentity(stateDir) };
-  const call = async (action: string, args: Record<string, unknown>) => {
-    const auditCount = (await events.query(stream)).filter(emissionAudit).length;
-    const result = await dispatch('exarchos_orchestrate', { action, ...args }, ctx);
-    if (action !== 'read_prepared_capsule') {
-      await vi.waitFor(async () => expect((await events.query(stream)).filter(emissionAudit)).toHaveLength(auditCount + 1));
-    }
-    return result;
-  };
+  const call = (action: string, args: Record<string, unknown>) => dispatch('exarchos_orchestrate', { action, ...args }, ctx);
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
     approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepare = async () => enforceResponseEconomy(await runAsTrustedCaller(stateDir,
@@ -100,7 +92,7 @@ describe('activated whole capsule', () => {
       const rows = await f.events.query(f.stream); expect(foldWorkflowState(rows).phase).toBe('review'); expect(rows.filter(r => r.type === 'workflow.prepared')).toHaveLength(1);
       expect(rows.filter(r => r.type === 'task.completed')).toHaveLength(4);
       const replay = await f.settle(partial ? ['finish', 'right', 'left'] : ['finish', 'right', 'left', 'root'], 'rest');
-      expect(replay.data).toEqual(result.data); expect((await f.events.query(f.stream)).filter(row => !emissionAudit(row))).toEqual(rows.filter(row => !emissionAudit(row)));
+      expect(replay.data).toEqual(result.data); expect(await f.events.query(f.stream)).toEqual(rows);
     }
   }, 60000);
 
@@ -146,10 +138,9 @@ describe('activated whole capsule', () => {
     expect(items.map(item => item.resultContract)).toEqual(f.tasks.map(task => f.capsule.contracts.taskResults[task.id]));
     expect(await f.events.query(f.stream)).toEqual(before);
     expect(await f.events.query(TELEMETRY_STREAM)).toEqual(telemetryBefore);
-    const telemetered = await dispatch('exarchos_orchestrate', { action: 'settle', featureId: f.stream, capsuleVersion: f.record.capsuleVersion, batchId: 'telemetry-probe', claims: [] }, f.ctx);
-    expect(telemetered.success).toBe(false);
-    await vi.waitFor(async () => expect((await f.events.query(TELEMETRY_STREAM)).filter(row => row.type === 'tool.invoked'
-      && row.data?.tool === 'exarchos_orchestrate').length).toBeGreaterThan(telemetryBefore.filter(row => row.type === 'tool.invoked').length));
+    const rejected = await dispatch('exarchos_orchestrate', { action: 'settle', featureId: f.stream, capsuleVersion: f.record.capsuleVersion, batchId: 'telemetry-probe', claims: [] }, f.ctx);
+    expect(rejected.success).toBe(false);
+    expect(await f.events.query(TELEMETRY_STREAM)).toEqual(telemetryBefore);
     expect(f.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(f.record.operationId)).toEqual(f.claim);
     expect((await f.prepare()).data).toEqual(f.preparedResult.data);
     expect(f.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(f.record.operationId)).toEqual(f.claim);

@@ -119,11 +119,8 @@ describe('EVENT_EMISSION_REGISTRY', () => {
   });
 
   /** `prepare` and `prepare_delegation` append `task.assigned`, so its source is `auto`. */
-  it('EventEmissionRegistry_ModelEvents_IncludesTeamAndReview', () => {
+  it('EventEmissionRegistry_ModelEvents_IncludesProgressAndReview', () => {
     const modelSpotChecks: Array<typeof EventTypes[number]> = [
-      'team.spawned',
-      'team.task.assigned',
-      'team.disbanded',
       'review.finding',
       'review.escalated',
       'session.tagged',
@@ -133,6 +130,8 @@ describe('EVENT_EMISSION_REGISTRY', () => {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('model');
     }
     expect(EVENT_EMISSION_REGISTRY['task.assigned']).toBe('auto');
+    expect(EVENT_EMISSION_REGISTRY['team.spawned']).toBe('retired');
+    expect(EVENT_EMISSION_REGISTRY['shepherd.iteration']).toBe('retired');
   });
 
   /**
@@ -147,12 +146,11 @@ describe('EVENT_EMISSION_REGISTRY', () => {
       'task.completed',
       'gate.executed',
       'state.patched',
-      'tool.invoked',
     ];
     for (const eventType of autoSpotChecks) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('auto');
     }
-    for (const eventType of ['task.claimed', 'task.failed', 'review.routed', 'workflow.checkpoint', 'workflow.cancel', 'quality.regression'] as const) {
+    for (const eventType of ['task.claimed', 'task.failed', 'review.routed', 'workflow.checkpoint', 'workflow.cancel', 'quality.regression', 'tool.invoked'] as const) {
       expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('retired');
     }
   });
@@ -2024,13 +2022,13 @@ describe('serializeEventCatalog', () => {
   it('SerializeEventCatalog_IncludesEmissionSource', () => {
     const catalog = serializeEventCatalog();
     expect(catalog.types['workflow.started'].source).toBe('auto');
-    expect(catalog.types['team.spawned'].source).toBe('model');
+    expect(catalog.types['team.spawned'].source).toBe('retired');
   });
 
   it('SerializeEventCatalog_GroupsBySource', () => {
     const catalog = serializeEventCatalog();
     expect(catalog.bySource.auto).toContain('workflow.started');
-    expect(catalog.bySource.model).toContain('team.spawned');
+    expect(catalog.bySource.retired).toContain('team.spawned');
   });
 
   it('SerializeEventCatalog_IncludesBuiltInFlag', () => {
@@ -3429,10 +3427,10 @@ describe('EventStoreSchemas_ToolActionErrored_HasRegisteredType', () => {
     expect((EventTypes as readonly string[])).toContain('tool.action_errored');
   });
 
-  it('classifies tool.action_errored as auto-emitted', () => {
+  it('classifies tool.action_errored as replay-only', () => {
     expect(
       EVENT_EMISSION_REGISTRY['tool.action_errored' as keyof typeof EVENT_EMISSION_REGISTRY],
-    ).toBe('auto');
+    ).toBe('retired');
   });
 
   it('has a data schema accepting the action-errored shape', () => {
