@@ -3,7 +3,9 @@
  *
  * `audit` runs the gold audit and prints its table. `ingest`, `grade`, `settle` and `score`
  * are the steps of a replay on a candidate bank. `prepare-run`, `finalize-run` and
- * `run-arm --dry-run` go to the arm runner.
+ * `run-arm --dry-run` go to the arm runner. `transcripts` goes to the transcript reader.
+ * `second-grade` writes the packets of the second grader. `headroom` writes the report of the
+ * baseline arm from the grades of the two graders.
  *
  * No command starts a model. A workflow agent does the work between `prepare-run` and
  * `finalize-run`, so this entry refuses `run-arm` with no `--dry-run`.
@@ -32,7 +34,10 @@ import {
   readJsonFile,
   type VersionStamps,
 } from './schema.js';
+import { headroomCommand } from './headroom.js';
 import { SCORER_VERSION } from './score.js';
+import { DEFAULT_SECOND_GRADE_FRACTION, writeSecondGradePackets } from './second-grade.js';
+import { transcriptsCli } from './transcripts.js';
 
 /** The commands that go to the arm runner with their arguments as they are. */
 const RUNNER_COMMANDS: readonly string[] = ['prepare-run', 'finalize-run', 'run-arm'];
@@ -46,12 +51,17 @@ const USAGE = [
   '  grade    --bank <dir>',
   '  settle   --bank <dir> --name <settlement> (--gold | --capsules <dir>)',
   '  score    --bank <dir> [--settlement <name>] [--experiment E0..E5] [--split <split>] [--arm <arm>] [--out <file>]',
+  '  second-grade --bank <dir> [--out <dir>] [--arm <arm>] [--fraction <0..1>] [--seed <n>]',
+  '  headroom --bank <dir> --second <grades.json> --out <dir> [--arm <arm>] [--settlement <name>] [--costs <file>] [--model <id>] [--harness <name>]',
   '  prepare-run  --item <family/item> --arm A0 --seed <n> --bank <dir>',
   '  finalize-run --bank <dir> --run-id <id> [--agent-status completed|error|timeout] [--tokens <n>] [--wall-ms <n>] [--transcript <file>]...',
   '  run-arm --dry-run --item <family/item> --arm A0 --seed <n> --bank <dir>',
-  'Each command but the last three takes --corpus <dir>. The default is the corpus of this repository.',
+  '  transcripts  --root <transcript dir> --bank <dir> --out <dir> [--run-id <id>]... [--costs <file>] [--checkout <dir>]...',
+  'Each command but the last four takes --corpus <dir>. The default is the corpus of this repository.',
   '--gold builds each capsule from the hidden gold record. It is for the pipeline smoke test only.',
   '--capsules <dir> reads <dir>/<itemId>/capsule.json and alignment.json.',
+  'second-grade writes one packet for each sampled row outside the repository. It prints no check and no grade.',
+  'headroom scores the baseline rows with the automated grades, the second grades and the confirmed grades.',
 ].join('\n');
 
 /** The flags of the commands that this file runs. */
@@ -70,6 +80,12 @@ const FLAGS = {
   split: { type: 'string' },
   arm: { type: 'string' },
   out: { type: 'string' },
+  fraction: { type: 'string' },
+  seed: { type: 'string' },
+  second: { type: 'string' },
+  costs: { type: 'string' },
+  model: { type: 'string' },
+  harness: { type: 'string' },
   'corpus-version': { type: 'string' },
   'graders-version': { type: 'string' },
   'scorer-version': { type: 'string' },
@@ -227,6 +243,36 @@ function scoreCommand(flags: Flags): CommandResult {
   return json(report, report.status === 'valid' ? 0 : 1);
 }
 
+/** Returns a number that a flag states, or the default when the flag is absent. It throws on text that is no number. */
+function numberOf(flags: Flags, name: 'fraction' | 'seed', fallback: number): number {
+  const text = flags[name];
+  if (text === undefined) return fallback;
+  const value = Number(text);
+  if (text.trim() === '' || !Number.isFinite(value)) throw new Error(`--${name} is not a number`);
+  return value;
+}
+
+/**
+ * Writes the packets of the second grader for a sample of the rows of a bank. It prints the
+ * directories and the obligations of each packet, and no check and no automated grade.
+ */
+function secondGradeCommand(flags: Flags): CommandResult {
+  const bankRoot = required(flags, 'bank');
+  const arm = flags.arm === undefined ? null : ArmSchema.parse(flags.arm);
+  const fraction = numberOf(flags, 'fraction', DEFAULT_SECOND_GRADE_FRACTION);
+  const seed = numberOf(flags, 'seed', 0);
+  if (!Number.isInteger(seed) || seed < 0) throw new Error('--seed is a whole number that is not negative');
+  const result = writeSecondGradePackets({
+    bankRoot,
+    arm,
+    fraction,
+    seed,
+    corpusRoot: corpusRootOf(flags),
+    ...(flags.out === undefined ? {} : { outRoot: flags.out }),
+  });
+  return json({ bank: path.resolve(bankRoot), out: result.outRoot, arm, fraction, seed, rows: { ...result.rows, sampled: result.packets.length }, packets: result.packets });
+}
+
 /** Runs one command of this file. */
 async function runCommand(command: string, flags: Flags): Promise<CommandResult> {
   if (command === 'audit') return auditCommand(flags);
@@ -234,6 +280,20 @@ async function runCommand(command: string, flags: Flags): Promise<CommandResult>
   if (command === 'grade') return gradeCommand(flags);
   if (command === 'settle') return settleCommand(flags);
   if (command === 'score') return scoreCommand(flags);
+  if (command === 'second-grade') return secondGradeCommand(flags);
+  if (command === 'headroom') {
+    return headroomCommand({
+      bank: required(flags, 'bank'),
+      corpusRoot: corpusRootOf(flags),
+      arm: flags.arm === undefined ? null : ArmSchema.parse(flags.arm),
+      second: flags.second,
+      out: flags.out,
+      settlement: flags.settlement,
+      costs: flags.costs,
+      model: flags.model,
+      harness: flags.harness,
+    });
+  }
   throw new Error(`unknown command ${command}`);
 }
 
@@ -260,6 +320,7 @@ export async function runCli(argv: readonly string[], streams: CliStreams = { ou
     }
     return runArmCli(argv, streams);
   }
+  if (command === 'transcripts') return transcriptsCli(rest, streams);
   let flags: Flags;
   try {
     flags = parseArgs({ args: rest, options: FLAGS }).values;

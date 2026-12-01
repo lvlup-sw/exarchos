@@ -40,7 +40,7 @@ RULES:
 - The repository rules for tests, strict TypeScript and comments apply.
 - Report honestly: list each command with pass or fail, and keep failures in the report.
 - Keep the structured report compact: plain text, no markdown. Put detail in the files, not in the report.${holdout ? `
-- HOLDOUT RULE. These families are the sealed holdout. Do not read ${TOOLS}/algo/, ${TESTS}/capsules/, ${TESTS}/bank/, the loop ledger or reports/design-fidelity/. Nothing about the algorithm under test or its results may shape these items.` : ''}`
+- HOLDOUT RULE. These families are the sealed holdout. Do not read ${TOOLS}/algo/, ${TOOLS}/pipeline/, the loop ledger, or anything under reports/design-fidelity/ but the corpus-audit files that this workflow writes: no capsule, no bank row, no counterfeit, no experiment report, no fault model. Nothing about the algorithm under test or its results may shape these items. The freeze step alone reads and writes the bank directory.` : ''}`
 
 const FAMILY = {
   type: 'object',
@@ -150,7 +150,7 @@ ${fam.items.map((it) => `ITEM ${it.id}\n${it.obligations.map((o) => `- ${o.id} [
 
 const work = [
   ...cfg.families.map((f) => ({ name: f.name, theme: f.theme, isNew: true })),
-  ...(holdout ? [] : cfg.auditOnly.map((name) => ({ name, isNew: false }))),
+  ...cfg.auditOnly.map((name) => ({ name, isNew: false })),
 ]
 
 const auditLog = []
@@ -224,7 +224,7 @@ Families of this round: ${work.map((w) => w.name).join(', ')}. Not clean after r
 0. Write ${OUT}/corpus-audit-${roundLabel}.json from this audit log of the round (mode ${cfg.mode}${cfg.strict ? ', strict: whole obligations removed, no statement reworded' : ''}), and rewrite ${OUT}/corpus-audit.md so that it covers each round whose corpus-audit-*.json file is in ${OUT}/ and ends with the state of each family after the last round that read it: for each family the number of obligations that the two auditors judged, each obligation that an auditor did not support, and each requirement that an auditor listed as missing from the gold record, by auditor A and B. Say that the missing requirements have no gold obligation, so a row that the graders call faithful can still break one of them. Say plainly that agents did each audit and no person did. Keep what an earlier round wrote in ${OUT}/ (for example corpus-audit-round1.json) and name it. AUDIT LOG: ${JSON.stringify(auditLog)}
 1. Update the split manifest. Whole families only. ${holdout ? 'Put each family of this round in the holdout split. Do not move a family of another split.' : 'A family that already has a split and is not in this round keeps its split. A family of this round that already has a split keeps it too, unless it is not clean, and then it leaves the manifest. Give a new clean family a split so that about 60% of all development families are in training and the rest in validation, by a fixed rule on the sorted names. The holdout split stays empty; it is written after the algorithm is frozen.'}
 2. Run the gold audit over every family of the manifest. It must pass.
-3. Stamp a new corpus version in the split manifest (design-fidelity-corpus-<n+1>). Remove the bank directory of each earlier corpus version under ${OUT}/bank/ (list it first; it holds reference rows only and no agent run; stop and report if one holds a row of source agent run). Make a new candidate bank at ${OUT}/bank/<corpus version>/ and ingest each reference overlay of the manifest families into it as a row with that stamp. Then grade the bank, settle it with the gold capsules (the smoke test of the README) and score it; the invariants must hold.
+3. Stamp a new corpus version in the split manifest (design-fidelity-corpus-<n+1>). List the bank directory of each earlier corpus version under ${OUT}/bank/. Remove one only when it holds reference rows alone. Keep, untouched, a bank that holds a row of source agent-run or a counterfeits/ directory: it is the record of an experiment, and its commands will refuse it from now on because the split manifest changed; say so in the README state. Make a new candidate bank at ${OUT}/bank/<corpus version>/ and ingest each reference overlay of the manifest families into it as a row with that stamp. Then grade the bank, settle it with the gold capsules (the smoke test of the README) and score it; the invariants must hold.
 4. Run npm run typecheck, npm run lint:comments, npx eslint ${TOOLS} ${TESTS}, and npm run test:files -- ${TESTS}/*.test.ts . Fix what this round broke. Do not run the whole suite. npx vitest run tests/architecture has 9 known failing tests that the orchestrator repairs when the programme ends (build-graph 2: tracked fixture package.json files; directory-readmes 1 and top-level-contract 2: reports/ and research_notes/; guard-liveness 1; reference-census 1; test-inventory 1; temp-dir-removal 1: a pilot test file); report a failure outside that list and change no baseline.
 5. Update the state section of ${TOOLS}/README.md: families, items, splits, corpus version, and the next workflow (${holdout ? 'design-fidelity-6-end-to-end on the holdout, called by design-fidelity-7-confirm' : 'design-fidelity-3-baseline'}).
 Report counts by split and each failure.`, { label: 'freeze', phase: 'Freeze', schema: REPORT })

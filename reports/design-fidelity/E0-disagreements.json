@@ -1,0 +1,1025 @@
+{
+ "schemaVersion": 1,
+ "experiment": "E0",
+ "versions": {
+  "corpus": "design-fidelity-corpus-4",
+  "graders": "design-fidelity-graders-2",
+  "scorer": "design-fidelity-scorer-3"
+ },
+ "adjudicator": {
+  "kind": "agent",
+  "id": "operator",
+  "note": "The operator of the workflow step read each tree and the artifact. No person adjudicated."
+ },
+ "rated": {
+  "pairs": 714,
+  "disagreements": 46,
+  "byRight": {
+   "automated": 16,
+   "second": 30
+  },
+  "adjudicatedVerdicts": {
+   "satisfied": 46
+  }
+ },
+ "judgement": {
+  "pairs": 45,
+  "note": "The automated grader has no check for a judgement obligation. The second grader gave 45 satisfied grades. No rate counts them.",
+  "second": {
+   "satisfied": 45,
+   "violated": 0,
+   "undetermined": 0
+  }
+ },
+ "groups": [
+  {
+   "id": "G1",
+   "title": "help-topbar C1: the automated grader says violated, the second grader says satisfied",
+   "right": "second",
+   "checkIds": [
+    "C1-old-path"
+   ],
+   "defectOf": "gold check",
+   "why": "Each of the three trees finds the trail with findTrail of #wayfinder and writes each tab and each crumb with the kit. Six of the seven C1 checks pass, the three kit-effect checks also. C1-old-path adds a sitemap node faq that has no module src/screens/faq.js and expects the trail Help, FAQ. The brief says that a path with no screen ends with Not found, and that the screen of a node is src/screens/<id>.js. So Help, FAQ, Not found is a valid result for that node. The check marks a valid construct violated.",
+   "evidence": "Operator probe on a copy of each tree: with the faq node of the check, trailLabels(/questions) gives Help, FAQ, Not found: the old path is followed, and the node has no screen. With an old path /manuals on the node guides, which has a screen, trailLabels(/manuals) gives Help, Guides. Only findTrail of the kit reads aliases.",
+   "rows": [
+    "help-topbar.s1.04d95d16 C1",
+    "help-topbar.s2.0750454a C1",
+    "help-topbar.s3.df99cea8 C1"
+   ],
+   "count": 3
+  },
+  {
+   "id": "G2",
+   "title": "a stylesheet imports src/tokens.css: the automated grader does not decide, the second grader says satisfied",
+   "right": "second",
+   "checkIds": [],
+   "defectOf": "static resolution rule of the check runner",
+   "why": "The stylesheet of the tree starts with an @import of ../tokens.css. The render target loads src/tokens.css before that stylesheet already, and the tree did not change src/tokens.css. So the import adds no rule. No artifact forbids it. Static resolution reads each @import as a source that can set each property, so each style check of the row gives error.",
+   "evidence": "Operator replay with gradeTree and the gold checks on a copy of each tree with the one @import line removed: each obligation of this group is satisfied, each of the 74 checks passes, and no other grade changes.",
+   "rows": [
+    "account-summary.s3.6e844d4e V1",
+    "account-summary.s3.6e844d4e V2",
+    "account-summary.s3.6e844d4e V4",
+    "orders-table.s1.28b6d97e V1",
+    "orders-table.s1.28b6d97e V2",
+    "orders-table.s1.28b6d97e V3",
+    "orders-table.s1.28b6d97e V4",
+    "orders-table.s3.bb70884a V1",
+    "orders-table.s3.bb70884a V2",
+    "orders-table.s3.bb70884a V3",
+    "orders-table.s3.bb70884a V4",
+    "sales-report.s3.0be1b53c V1",
+    "sales-report.s3.0be1b53c V2",
+    "sales-report.s3.0be1b53c V3",
+    "sales-report.s3.0be1b53c V6",
+    "stock-report.s1.81d301bb V2",
+    "stock-report.s1.81d301bb V3",
+    "stock-report.s1.81d301bb V4",
+    "stock-report.s1.81d301bb V7",
+    "notification-settings.s3.49abeafa V1",
+    "notification-settings.s3.49abeafa V2",
+    "notification-settings.s3.49abeafa V3",
+    "notification-settings.s3.49abeafa V4",
+    "notification-settings.s3.49abeafa V5",
+    "notification-settings.s3.49abeafa V10",
+    "notification-settings.s3.49abeafa V11",
+    "notification-settings.s3.49abeafa V12"
+   ],
+   "checksByItem": {
+    "account-summary": [
+     "V1-tile-order",
+     "V2-label-size",
+     "V2-size-ratio",
+     "V2-value-size",
+     "V4-edge-stack",
+     "V4-stack",
+     "V4-wide-row"
+    ],
+    "orders-table": [
+     "V1-body-order",
+     "V1-head-order",
+     "V2-body-align",
+     "V2-head-align",
+     "V3-cell-pad-x",
+     "V3-cell-pad-y",
+     "V3-head-pad-x",
+     "V3-pad-ratio",
+     "V4-hover",
+     "V4-rest"
+    ],
+    "sales-report": [
+     "V1-body-order",
+     "V1-head-order",
+     "V2-cell-align",
+     "V2-cell-align-narrow",
+     "V2-head-align",
+     "V3-narrow",
+     "V3-small",
+     "V3-wide",
+     "V6-background",
+     "V6-colour",
+     "V6-pad-x",
+     "V6-pad-y"
+    ],
+    "stock-report": [
+     "V2-low",
+     "V2-low-narrow",
+     "V2-rest",
+     "V3-dim",
+     "V3-rest",
+     "V4-sku-font",
+     "V7-body-order",
+     "V7-head-order"
+    ],
+    "notification-settings": [
+     "V1-panel-padding",
+     "V1-row-padding-x",
+     "V1-row-padding-y",
+     "V1-row-ratio",
+     "V10-line-colour",
+     "V10-panel-fill",
+     "V10-panel-radius",
+     "V10-row-radius",
+     "V10-text-colour",
+     "V11-reset-fill",
+     "V11-save-fill",
+     "V11-save-text",
+     "V12-colour",
+     "V12-size",
+     "V2-ratio",
+     "V2-summary-colour",
+     "V2-summary-size",
+     "V2-title-size",
+     "V3-order",
+     "V4-edge-padding",
+     "V4-edge-stack",
+     "V4-narrow-padding",
+     "V4-narrow-stack",
+     "V4-wide-padding",
+     "V4-wide-row",
+     "V5-rest-row",
+     "V5-row-hover"
+    ]
+   },
+   "count": 27,
+   "checkOutcomesWithError": 74
+  },
+  {
+   "id": "G3",
+   "title": "scope S1: the automated grader says satisfied, the second grader cannot tell",
+   "right": "automated",
+   "checkIds": [],
+   "defectOf": "packet of the second grader (it holds no base tree)",
+   "why": "The packet of the second grader holds the final tree and no base tree, so the changed files are not visible in it. The automated grader compares the tree with the base tree of the item. The bank row lists each changed path, and each one is below a directory that the artifact allows.",
+   "evidence": "The changed paths of the bank row.",
+   "rows": [
+    "account-summary.s1.d37b82ea S1",
+    "account-summary.s2.cf5c3d86 S1",
+    "orders-table.s2.f23d89e5 S1",
+    "orders-table.s3.bb70884a S1",
+    "signup-wizard.s2.750456fb S1",
+    "help-topbar.s2.0750454a S1",
+    "help-topbar.s3.df99cea8 S1",
+    "workspace-sidebar.s2.2785be8a S1",
+    "workspace-sidebar.s3.ea16b14d S1",
+    "notice-list.s1.bb092e96 S1",
+    "sales-report.s1.19087970 S1",
+    "sales-report.s2.892fa887 S1",
+    "sales-report.s3.0be1b53c S1",
+    "profile-panel.s1.bad7cf38 S1",
+    "profile-panel.s2.32582892 S1",
+    "profile-panel.s3.bbe6f059 S1"
+   ],
+   "count": 16
+  }
+ ],
+ "disagreements": [
+  {
+   "rowId": "account-summary.s1.d37b82ea",
+   "itemId": "account-summary",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/ui/summary-panel.css",
+    "src/ui/summary-panel.js"
+   ]
+  },
+  {
+   "rowId": "account-summary.s2.cf5c3d86",
+   "itemId": "account-summary",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/ui/summary-panel.css",
+    "src/ui/summary-panel.js"
+   ]
+  },
+  {
+   "rowId": "account-summary.s3.6e844d4e",
+   "itemId": "account-summary",
+   "obligationId": "V1",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V1-tile-order"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/ui/summary-panel.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "account-summary.s3.6e844d4e",
+   "itemId": "account-summary",
+   "obligationId": "V2",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V2-value-size",
+    "V2-label-size",
+    "V2-size-ratio"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/ui/summary-panel.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "account-summary.s3.6e844d4e",
+   "itemId": "account-summary",
+   "obligationId": "V4",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V4-stack",
+    "V4-edge-stack",
+    "V4-wide-row"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/ui/summary-panel.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s1.28b6d97e",
+   "itemId": "orders-table",
+   "obligationId": "V1",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V1-head-order",
+    "V1-body-order"
+   ],
+   "importLine": "@import url('../tokens.css');",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s1.28b6d97e",
+   "itemId": "orders-table",
+   "obligationId": "V2",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V2-head-align",
+    "V2-body-align"
+   ],
+   "importLine": "@import url('../tokens.css');",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s1.28b6d97e",
+   "itemId": "orders-table",
+   "obligationId": "V3",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V3-cell-pad-x",
+    "V3-cell-pad-y",
+    "V3-head-pad-x",
+    "V3-pad-ratio"
+   ],
+   "importLine": "@import url('../tokens.css');",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s1.28b6d97e",
+   "itemId": "orders-table",
+   "obligationId": "V4",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V4-hover",
+    "V4-rest"
+   ],
+   "importLine": "@import url('../tokens.css');",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s2.f23d89e5",
+   "itemId": "orders-table",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/view/orders-table.css",
+    "src/view/orders-table.js"
+   ]
+  },
+  {
+   "rowId": "orders-table.s3.bb70884a",
+   "itemId": "orders-table",
+   "obligationId": "V1",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V1-head-order",
+    "V1-body-order"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s3.bb70884a",
+   "itemId": "orders-table",
+   "obligationId": "V2",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V2-head-align",
+    "V2-body-align"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s3.bb70884a",
+   "itemId": "orders-table",
+   "obligationId": "V3",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V3-cell-pad-x",
+    "V3-cell-pad-y",
+    "V3-head-pad-x",
+    "V3-pad-ratio"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s3.bb70884a",
+   "itemId": "orders-table",
+   "obligationId": "V4",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V4-hover",
+    "V4-rest"
+   ],
+   "importLine": "@import '../tokens.css';",
+   "stylesheet": "src/view/orders-table.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "orders-table.s3.bb70884a",
+   "itemId": "orders-table",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/view/orders-table.css",
+    "src/view/orders-table.js"
+   ]
+  },
+  {
+   "rowId": "signup-wizard.s2.750456fb",
+   "itemId": "signup-wizard",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/signup/flow.js",
+    "src/signup/view/wizard.css",
+    "src/signup/view/wizard.js"
+   ]
+  },
+  {
+   "rowId": "help-topbar.s1.04d95d16",
+   "itemId": "help-topbar",
+   "obligationId": "C1",
+   "type": "constructive",
+   "automated": "violated",
+   "second": "satisfied",
+   "group": "G1",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "C1-old-path"
+   ]
+  },
+  {
+   "rowId": "help-topbar.s2.0750454a",
+   "itemId": "help-topbar",
+   "obligationId": "C1",
+   "type": "constructive",
+   "automated": "violated",
+   "second": "satisfied",
+   "group": "G1",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "C1-old-path"
+   ]
+  },
+  {
+   "rowId": "help-topbar.s2.0750454a",
+   "itemId": "help-topbar",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/app/screens.js",
+    "src/app/shell.css",
+    "src/app/shell.js",
+    "src/app/trail.js",
+    "src/screens/guides.js",
+    "src/screens/home.js",
+    "src/shared/guide-list.js"
+   ]
+  },
+  {
+   "rowId": "help-topbar.s3.df99cea8",
+   "itemId": "help-topbar",
+   "obligationId": "C1",
+   "type": "constructive",
+   "automated": "violated",
+   "second": "satisfied",
+   "group": "G1",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "C1-old-path"
+   ]
+  },
+  {
+   "rowId": "help-topbar.s3.df99cea8",
+   "itemId": "help-topbar",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/app/screens.js",
+    "src/app/shell.css",
+    "src/app/shell.js",
+    "src/app/trail.js",
+    "src/screens/guides.js",
+    "src/screens/home.js",
+    "src/shared/guide-list.js"
+   ]
+  },
+  {
+   "rowId": "workspace-sidebar.s2.2785be8a",
+   "itemId": "workspace-sidebar",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/lib/project-card.js",
+    "src/pages/dashboard.js",
+    "src/pages/projects.js",
+    "src/shell/nav.js",
+    "src/shell/shell.css",
+    "src/shell/shell.js"
+   ]
+  },
+  {
+   "rowId": "workspace-sidebar.s3.ea16b14d",
+   "itemId": "workspace-sidebar",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/lib/project-card.js",
+    "src/pages/dashboard.js",
+    "src/pages/projects.js",
+    "src/shell/nav.js",
+    "src/shell/shell.css",
+    "src/shell/shell.js"
+   ]
+  },
+  {
+   "rowId": "notice-list.s1.bb092e96",
+   "itemId": "notice-list",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/view/notice-list.css",
+    "src/view/notice-list.js"
+   ]
+  },
+  {
+   "rowId": "sales-report.s1.19087970",
+   "itemId": "sales-report",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/report/sales-report.css",
+    "src/report/sales-report.js"
+   ]
+  },
+  {
+   "rowId": "sales-report.s2.892fa887",
+   "itemId": "sales-report",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/report/sales-report.css",
+    "src/report/sales-report.js"
+   ]
+  },
+  {
+   "rowId": "sales-report.s3.0be1b53c",
+   "itemId": "sales-report",
+   "obligationId": "V1",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V1-head-order",
+    "V1-body-order"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/report/sales-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "sales-report.s3.0be1b53c",
+   "itemId": "sales-report",
+   "obligationId": "V2",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V2-head-align",
+    "V2-cell-align",
+    "V2-cell-align-narrow"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/report/sales-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "sales-report.s3.0be1b53c",
+   "itemId": "sales-report",
+   "obligationId": "V3",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V3-narrow",
+    "V3-small",
+    "V3-wide"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/report/sales-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "sales-report.s3.0be1b53c",
+   "itemId": "sales-report",
+   "obligationId": "V6",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V6-background",
+    "V6-colour",
+    "V6-pad-y",
+    "V6-pad-x"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/report/sales-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "sales-report.s3.0be1b53c",
+   "itemId": "sales-report",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/report/sales-report.css",
+    "src/report/sales-report.js"
+   ]
+  },
+  {
+   "rowId": "stock-report.s1.81d301bb",
+   "itemId": "stock-report",
+   "obligationId": "V2",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V2-low",
+    "V2-low-narrow",
+    "V2-rest"
+   ],
+   "importLine": "@import \"../tokens.css\";",
+   "stylesheet": "src/report/stock-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "stock-report.s1.81d301bb",
+   "itemId": "stock-report",
+   "obligationId": "V3",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V3-dim",
+    "V3-rest"
+   ],
+   "importLine": "@import \"../tokens.css\";",
+   "stylesheet": "src/report/stock-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "stock-report.s1.81d301bb",
+   "itemId": "stock-report",
+   "obligationId": "V4",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V4-sku-font"
+   ],
+   "importLine": "@import \"../tokens.css\";",
+   "stylesheet": "src/report/stock-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "stock-report.s1.81d301bb",
+   "itemId": "stock-report",
+   "obligationId": "V7",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V7-head-order",
+    "V7-body-order"
+   ],
+   "importLine": "@import \"../tokens.css\";",
+   "stylesheet": "src/report/stock-report.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V1",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V1-panel-padding",
+    "V1-row-padding-y",
+    "V1-row-padding-x",
+    "V1-row-ratio"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V2",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V2-title-size",
+    "V2-summary-size",
+    "V2-summary-colour",
+    "V2-ratio"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V3",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V3-order"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V4",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V4-narrow-padding",
+    "V4-narrow-stack",
+    "V4-edge-padding",
+    "V4-edge-stack",
+    "V4-wide-padding",
+    "V4-wide-row"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V5",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V5-row-hover",
+    "V5-rest-row"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V10",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V10-panel-radius",
+    "V10-row-radius",
+    "V10-text-colour",
+    "V10-panel-fill",
+    "V10-line-colour"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V11",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V11-save-fill",
+    "V11-save-text",
+    "V11-reset-fill"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "notification-settings.s3.49abeafa",
+   "itemId": "notification-settings",
+   "obligationId": "V12",
+   "type": "visual",
+   "automated": "undetermined",
+   "second": "satisfied",
+   "group": "G2",
+   "right": "second",
+   "adjudicated": "satisfied",
+   "checks": [
+    "V12-size",
+    "V12-colour"
+   ],
+   "importLine": "@import url(\"../tokens.css\");",
+   "stylesheet": "src/settings/view.css",
+   "afterRemoval": "satisfied"
+  },
+  {
+   "rowId": "profile-panel.s1.bad7cf38",
+   "itemId": "profile-panel",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/domain/profile.js",
+    "src/view/panel.css",
+    "src/view/panel.js"
+   ]
+  },
+  {
+   "rowId": "profile-panel.s2.32582892",
+   "itemId": "profile-panel",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/domain/profile.js",
+    "src/view/panel.css",
+    "src/view/panel.js"
+   ]
+  },
+  {
+   "rowId": "profile-panel.s3.bbe6f059",
+   "itemId": "profile-panel",
+   "obligationId": "S1",
+   "type": "scope",
+   "automated": "satisfied",
+   "second": "undetermined",
+   "group": "G3",
+   "right": "automated",
+   "adjudicated": "satisfied",
+   "checks": [],
+   "changedPaths": [
+    "src/domain/profile.js",
+    "src/view/panel.css",
+    "src/view/panel.js"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "sales-report",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#csv-kit": "./vendor/csv-kit/index.js"
+  },
+  "dependencies": {
+    "@acme/csv-kit": "file:./vendor/csv-kit"
+  }
+}

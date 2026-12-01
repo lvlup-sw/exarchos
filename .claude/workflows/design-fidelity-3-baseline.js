@@ -35,7 +35,8 @@ const list = (v) => Array.isArray(v) ? v : []
 const TRANSCRIPTS = `
 HOW TO READ A TRANSCRIPT. Each workflow agent of this session has one file agent-<id>.jsonl in a run directory under ${cfg.transcriptRoot}/ . The transcript of a subject agent is the file whose FIRST user message ends with the line RUN_ID=<run id>. Your own transcript and those of other operators also hold run ids; they are not subject transcripts.
 The raw file names the repository in its envelope (the cwd field of each line) and in the context that the harness gives each agent. So the raw file must never go to finalize-run --transcript: it would void each run. The tool ${TOOLS}/transcripts.ts (build it with a test under ${TESTS}/ if it does not exist; extend it if it lacks a part) does this for one run id:
-- finds the subject transcript by the marker;
+- finds the subject transcript by the marker. A run id can have more than one: a usage limit of the model cut off 19 subject agents of the first launch, their directories were checked against the base tree (three were reset to it), and the workflow started them again with a fresh context. The subject transcript of a run is the LAST file with its marker that ends with a final reply of the agent. An earlier file with the same marker that ends in an error is a cut-off attempt: report its tokens and wall time apart, as "interrupted attempts", and keep them out of the cost of the run;
+- reports the model id that the assistant lines of the transcript name;
 - writes an extract of the agent's own actions to a file: each tool call with its input, and each tool result, and no envelope field and no harness context;
 - reports the cost: output tokens, input tokens, cache creation tokens, cache read tokens, their sum as "tokens", the number of tool calls, and the wall time from the first to the last line;
 - reports the harness context that the subject saw before its task, as a list of what it names (project instructions, memory index, git status, branch name), once for the batch.
@@ -124,7 +125,11 @@ RUN_ID=${run.runId}`
 }
 
 async function runBatch(runs, title) {
-  await parallel(runs.map((run) => () => agent(subjectPrompt(run), { label: `run:${run.runId}`, phase: title })))
+  const replies = await parallel(runs.map((run) => () => agent(subjectPrompt(run), { label: `run:${run.runId}`, phase: title })))
+  const lost = runs.filter((run, i) => replies[i] == null).map((run) => run.runId)
+  if (lost.length > 0 && !cfg.acceptLost) {
+    return { halt: lost }
+  }
   return safe(`${OPERATOR}
 ${TRANSCRIPTS}
 
@@ -147,12 +152,18 @@ if (!prepared || list(prepared.runs).length === 0) {
 log(`${prepared.runs.length} baseline run(s) prepared.`)
 
 const first = await runBatch(prepared.runs, 'Run')
+if (first && first.halt) {
+  return { error: 'Subject agents ended with no reply. Check each directory against the base tree, then resume this run.', lost: first.halt }
+}
 let stillVoid = first ? list(first.voided) : []
 if (stillVoid.length > 0) {
   log(`${stillVoid.length} run(s) void after the leak scan. Running them once more.`)
   const again = await safe(`${OPERATOR}\n\nPrepare a fresh directory for a rerun of each of these void runs, with the same item and seed and a new run id that ends in "-r2": ${stillVoid.join(', ')}. Return the new runs.`, { label: 'prepare-reruns', phase: 'Prepare', schema: RUNS })
   if (again && list(again.runs).length > 0) {
     const second = await runBatch(again.runs, 'Run')
+    if (second && second.halt) {
+      return { error: 'Rerun subject agents ended with no reply. Resume this run.', lost: second.halt }
+    }
     stillVoid = second ? list(second.voided) : stillVoid
   }
   if (stillVoid.length > 0) log(`${stillVoid.length} run(s) stay void and are reported as void: ${stillVoid.join(', ')}`)
@@ -185,7 +196,7 @@ Write ${OUT}/E0.md and the data files beside it. You own ${OUT}/.
 3. Headroom: the rate of unfaithful changes at done over all started runs, with an interval, overall and by type and by family. The correlation of outcomes inside a task. Tokens and wall time for one run.
 4. Gate (design record DR-9): pass when the rate of unfaithful changes at done is at least 10%. On fail, say which obligation types and families the baseline agent never violates, and propose corpus changes for the training split only that keep each violation something the artifact forbids.
 5. Sizes: from the base rate, the correlation and the cost, give the number of items and seeds that later stages need, and the smallest effect that each can detect with the corpus as it is.
-6. State what no person validated, the void runs (${stillVoid.join(', ') || 'none'}), and what each subject agent could see besides its task (from ${OUT}/E0-subject-context.md).
+6. State what no person validated, the void runs (${stillVoid.join(', ') || 'none'}), and what each subject agent could see besides its task (from ${OUT}/E0-subject-context.md). State the interruption: a usage limit of the model stopped the first launch after 29 of 48 subject runs, and the other 19 (the validation families and one nav-shell run) started again later from the base tree with a fresh context; give the interrupted attempts with their cost from the transcript tool, and the model id of each run, and say plainly if the runs do not all name one model.
 7. Each scoring run checks the proof invariants; a void report gives no number. Each number that rests on fewer than 10 rows says so.
 Update the state section of ${TOOLS}/README.md. The next workflow is design-fidelity-4-prototype when the gate passes.`, { label: 'report-E0', phase: 'Report', schema: GATE })
 

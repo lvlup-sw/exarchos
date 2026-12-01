@@ -16,6 +16,7 @@ The system under test never reads an intent record. It reads `item.json`, `artif
 
 - `loadPublicItem` reads the public part. The materializer and each step of the algorithm under test use it.
 - `loadCorpusItem` reads `hidden/`. Only the graders, the gold audit and the bank ingest call it.
+  The packet writer of the second grader is a grader step. It reads the obligations and returns no check.
 - A subject agent works in a directory outside the repository that holds a copy of `base/` and `artifact/` only.
 - The gold audit refuses a public file that has the text of a hidden file. `materializeRun` refuses it too.
 - `finalizeRun` scans each run. A hidden file in the work directory makes the row void. A transcript that names the repository makes it void too.
@@ -36,6 +37,11 @@ left a trace, and no other read.
 | `score.ts`, `stats.ts`, `fault-model.ts` | The scorer with its invariants, the statistics, the fault model. |
 | `audit-gold.ts` | The mechanical gold audit: each gold check on each reference tree, and separation. |
 | `replay.ts` | Settle and score on a bank: one settlement for each set of capsules. |
+| `transcripts.ts` | The transcript reader: the subject transcript of a run, its cost, its extract and the leak rules. |
+| `second-grade.ts` | The packets of the second grader: one tree copy, the design artifact and the obligations as text. |
+| `agreement.ts` | The grades of the second grader as graded rows, the agreement with the automated grader, and the confirmed grades. |
+| `sizes.ts` | The planning statistics: the correlation inside a task, the design effect, and the runs that a difference of two rates needs. |
+| `headroom.ts` | The headroom report of the baseline arm: three scoring runs, the gate, the cost, the sizes and the fault model. |
 | `cli.ts` | The command line entry. `npm run eval:design-fidelity` starts it. |
 
 No directory holds more than 25 non-test files at its own level. Tests are in `tests/`.
@@ -529,6 +535,78 @@ placeholder with the result. `score` makes a report void for a prepared run with
 `finalize-run --transcript <file>` gives a transcript to the leak scan. `run-arm` starts its agent
 command with `PATH`, `HOME`, `TMPDIR`, `PWD`, the run id and the seed, and with no other variable.
 
+### Transcripts of workflow agents
+
+A workflow agent leaves one JSONL file. Each line of that file names the repository in its envelope,
+and the harness context of the agent names it too. So the raw file never goes to `finalize-run`.
+`transcripts` reads the raw files and writes one extract for each run.
+
+- The subject transcript of a run has a user message before the first reply whose last line is
+  `RUN_ID=<run id>`. When a run has more than one, the subject is the last one that ends with a reply
+  of the agent. An attempt that ends with a failed model call is an interrupted attempt. Its cost is
+  reported apart and is no cost of the run.
+- The cost holds the output, input, cache creation and cache read tokens, their sum as `tokens`, the
+  number of tool calls and the wall time from the first line to the last line. The token counts of one
+  reply count once.
+- The extract holds each tool call with its input and each tool result. It holds no envelope field and
+  no harness context.
+- The leak rules read each action. A file tool must give an absolute path below the run directory. A
+  shell command must start with a `cd` to the run directory, or name absolute paths below it. A command
+  or a result that names a checkout is a leak. Each leak adds one extract line that names the
+  repository, so `finalize-run --transcript <extract>` makes the row void.
+- A `review` flag is no leak yet. A person or an operator must read it. The cases are a path outside
+  the run directory and outside each checkout, a directory that the tool cannot resolve, and a result
+  that names a guarded directory such as `hidden/` or `reports/`.
+- A `pwd` in the start directory is no leak. The tool removes the result line that shows the start
+  directory, and a note says so.
+- The harness context lists what the agent saw before its first reply: each message, each attachment
+  and each path of a guarded directory. Runs with the same list share one group.
+
+### Packets of the second grader
+
+The design record asks for a second grade on a random 15% of the rows. `second-grade` writes one
+packet for each row of the sample. A row is in the pool when it is not void, not pending and has a tree.
+
+- `--arm` selects the rows of one arm. With no `--arm`, the reference rows are in the pool too.
+- `--fraction` is the share of the pool, above 0 and at most 1. The default is 0.15. `--seed` is the
+  seed of the sample, and the default is 0. `sampleRowIds` of the bank draws the sample.
+- `--out` is the directory of the packets. It must be outside each git checkout. The default is
+  `design-fidelity-second-grade/` under the OS temp directory.
+- A packet is `<out>/packet-<16 hex digits>/`. The digits are random, so the name shows no arm, no
+  seed and no grade. `implementation/` holds a complete copy of the tree, and `design/` holds the
+  files of `artifact/` of the item and no other file.
+- The command prints, for each packet, the row id, the two directories and each gold obligation as
+  `id` and `statement`. A judgement obligation is in the list. No type, no check and no grade is printed.
+- The command reads no graded row. It refuses a packet with the text of a hidden file and removes it.
+- Each call writes new packets. An earlier packet stays until a person or the OS deletes it.
+- The row id of an agent run holds the seed, as `s<seed>`. A caller that hides the seed gives the
+  directories to the second grader, and not the row id.
+
+### The headroom report of the baseline arm
+
+`headroom` reads the rows of one arm, the automated grades of the bank and a file with the grades of the
+second grader. The file is a list of `{ "rowId", "flags": [{ "id", "verdict", "evidence" }] }`. A verdict is
+`satisfied`, `violated` or `cannot-tell`, and `cannot-tell` becomes `undetermined`.
+
+- A violation is confirmed when the two graders mark the same gold obligation violated on the row.
+  A confirmed grade is `undetermined` when only one grader says violated, and `meta.disputed` names the obligation.
+  With no `violated` verdict, the confirmed grade is the verdict of the grader that decided.
+- A judgement obligation has a grade of the second grader only. It is `undetermined` in each scored set, so no rate counts it.
+- The command scores the rows three ways: automated, second and confirmed. `--settlement <name>` gives each
+  scoring run the settle results, so each run checks the four invariants. A void run makes the report void,
+  and a void report has no rate, no gate verdict and no fault model.
+- The gate reads the confirmed rate of unfaithful changes at done. `GATE_THRESHOLD` is 10%.
+- A rate over fewer than 10 rows has `fewRows: true`.
+- The agreement is the share of pairs with one verdict, and the kappa of Cohen over the three verdicts.
+  Kappa is null when the agreement by chance is 1.
+- The fault model reads the confirmed grades. Its `meta` names the violations that only one grader marks.
+- The sizes read the base rate, the correlation of the outcome inside a task and the number of seeds.
+  The plan reads the confirmed correlation, then the automated one, then 1 when no set of grades gives one.
+- `--costs` is the cost file of `transcripts`. It gives the token parts, the model of each run and the interrupted attempts.
+  With no `--model`, each run of the cost file must name one model.
+- The command writes `E0-grades.second.jsonl`, `E0-grades.confirmed.jsonl`, `E0-agreement.json`, `E0-scores.json`,
+  `E0-fault-model-1.json` and `E0-headroom.json` into `--out`. It changes no bank file.
+
 ## Commands
 
 ```sh
@@ -543,6 +621,9 @@ npm run eval:design-fidelity -- score --bank <dir> --arm A0 --split training   #
 npm run eval:design-fidelity -- prepare-run --item <family>/<item> --arm A0 --seed 1 --bank <dir>
 npm run eval:design-fidelity -- finalize-run --bank <dir> --run-id <id> --tokens <n> --wall-ms <n> --transcript <file>
 npm run eval:design-fidelity -- run-arm --dry-run --item <family>/<item> --arm A0 --seed 1 --bank <dir>
+npm run eval:design-fidelity -- transcripts --root <transcript dir> --bank <dir> --out <dir> --costs <file>
+npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --fraction 1 --out <dir>   # the packets of the second grader
+npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --settlement gold --costs <file>   # the report of the baseline arm
 ```
 
 Each command prints one JSON document, and `audit` prints a table. The exit code is 1 for an audit
@@ -559,11 +640,12 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
-State of 2026-12-01, after the freeze step of the third audit round of the workflow `design-fidelity-2-corpus`.
+State of 2026-12-01, after the report step of the workflow `design-fidelity-3-baseline`. The gate of that workflow failed.
 
 - Built and tested: the schemas, the tree builder, the ten check kinds, the settle stand-in, the
   grader, the bank with its content digests, the arm runner for arm A0 with its leak scan, the scorer
-  with its four invariants, the statistics, the fault model, the gold audit, the replay and this command line.
+  with its four invariants, the statistics, the fault model, the gold audit, the replay, the transcript
+  reader, the agreement of two graders, the planning statistics, the headroom report and this command line.
 - Versions: corpus `design-fidelity-corpus-4`, graders `design-fidelity-graders-2`, scorer
   `design-fidelity-scorer-3`.
 - The corpus directory holds eight families with two items each, 16 items, and the fixture family `_example`.
@@ -614,20 +696,68 @@ State of 2026-12-01, after the freeze step of the third audit round of the workf
   item. In this freeze step, one audit call for the 16 items needed more than five minutes. The ingest,
   the grade and the settle of one bank of the 584 rows needed more than twelve minutes. The budget of
   each of the two runs is 600 seconds.
+- The finalize step of `design-fidelity-3-baseline` wrote 48 agent rows of arm A0 into that bank on
+  2026-12-01: 16 items with 3 seeds each. Each run completed with a green visible CI, and no row is void.
+  The transcript extracts are in `transcripts/` of the bank, with the
+  whole transcript report in `transcripts/report.json`. The cost of each run is in `run-costs.jsonl`
+  of the bank: the four token parts, the tool calls, the wall time and the interrupted attempts.
+  `reports/design-fidelity/E0-subject-context.md` lists what each subject agent saw before its task.
+- The grade step of `design-fidelity-3-baseline` ran `grade` on the 48 agent rows on 2026-12-01. The
+  automated grader gave 759 grades: 684 `satisfied`, 3 `violated` and 72 `undetermined`. It finds that
+  45 rows have no violated obligation and 3 rows have one. The 3 rows are the three seeds of
+  `help-topbar`, each with `C1` violated.
+- Of the 72 `undetermined` grades, 45 are judgement obligations with no check. The 27 others come from
+  74 checks with the status `error`: static resolution did not decide a style behind an `@import`, or
+  CSS can move an element out of document order. A second grader must decide those obligations.
+  These grades are not the truth of E0 before the second grade and the false-violation rate are known.
+- The same step ran `second-grade --arm A0 --fraction 1`. It wrote 48 packets, one for each agent row,
+  below `design-fidelity-second-grade/` of the OS temp directory. E0 takes a second grade on each row and
+  not on 15%, because E0 sets the base rate and the fault model of each later stage.
+- Built on 2026-12-01: `second-grade.ts` with the command `second-grade` and the suite `second-grade.test.ts`.
+- Built on 2026-12-01: `agreement.ts`, `sizes.ts` and `headroom.ts` with the command `headroom`, and the suites
+  `agreement.test.ts`, `sizes.test.ts` and `headroom.test.ts`.
+- The report step of `design-fidelity-3-baseline` ran on 2026-12-01. The report is `reports/design-fidelity/E0.md`,
+  with the data files `E0-*.json` and `E0-*.jsonl` beside it.
+  - The second grader graded 48 of 48 agent rows: 759 grades, 743 `satisfied`, 16 `cannot-tell` and no `violated`.
+  - The two graders agree on 668 of 714 rated grades. The 46 others are 3 automated violations of `help-topbar` C1,
+    27 grades that the automated grader did not decide, and 16 scope grades that the second grader cannot tell.
+  - Unfaithful at done: automated 3 of 48, second 0 of 48, confirmed 0 of 48 (at most 7.4%). The gate asks for 10%, so it fails.
+  - No obligation type and no family has a confirmed violation. Fault model 1 has no observed violation and no operator,
+    and each type takes the pooled prior, which is 0.
+  - The correlation of the outcome inside a task is not defined with the confirmed grades. With the automated grades it is 1.0, from one task.
+  - One run costs about 0.5 million tokens and 84 seconds, as the median of 48 runs.
+  - Each of the three scoring runs is valid, and the four invariants hold on the 48 rows with the gold settlement.
+- The same step added the 48 agent rows to the settlement `gold` of the bank: 39 cleared, 9 not cleared, 3 holds and 27 blockers.
+  It is a smoke test. With the confirmed grades, 9 of 48 conforming rows are not cleared.
+- Two defects are open, and this step changed no check:
+  - The gold check `C1-old-path` of `nav-shell/help-topbar` fails on a valid tree. It adds a sitemap node with no screen
+    module and expects no `Not found` crumb.
+  - Static resolution gives `error` for each style check of a tree whose stylesheet imports `src/tokens.css`, which the
+    render target loads already. It shows in 74 check outcomes of 6 rows.
+- The packet of the second grader holds no base tree, so the second grader cannot grade a scope obligation.
+- A usage limit stopped the first launch of the baseline runs after 29 of 48 runs. The 19 other runs started again later with a
+  new context. Each validation run is of the second launch. Each of the 48 runs names the model `claude-fable-5-2`.
 - Not built: a model call of any kind, the arms A0c, A1, A2 and A3, the decomposition step that writes
   a capsule, the aligner, calibration fields of a capsule, prediction-powered inference and
-  anytime-valid tests. No agent run is in a bank.
+  anytime-valid tests.
 - Not done by a person: the audit of each intent record, a check of the agent lists of artifact
   statements that have no gold obligation, a check of each seeded blur, and the false-violation rate of
-  the grader on conforming trees that a person labels. E0 must not use the grades as truth before that
-  rate is known.
+  the grader on conforming trees that a person labels. The second grader of E0 is an agent, and an agent
+  read each disagreement. Against that second grader, 3 of 3 automated violations are not confirmed.
 - `Settlement.lean` proves the count bound with the waiver term as `falseClearWith_count_bound`, and
   `lake build` passes on the pinned toolchain. The scorer checks that bound under the same name.
 - The baselines of the repository guards do not hold the files of this benchmark yet. They are the
   test inventory, the guard liveness baseline and the reference census. Update them when the files
   are tracked.
 
-The next workflow is `design-fidelity-3-baseline`. It runs arm A0 on the items of the `training` and
-`validation` splits, grades the rows and builds the fault model. With this split manifest it reads
-10 training items and 6 validation items. A change of a gold record, a reference or an artifact needs
-a new corpus version and a new bank before that workflow reads the item.
+The next workflow is not `design-fidelity-4-prototype`. Its gate is a rate of unfaithful changes at done of
+10% or more, and the baseline gives 0 of 48 confirmed. The design record then asks for a revision of the corpus
+or of the claim. `reports/design-fidelity/E0.md` proposes changes for the `training` families only, and each one
+keeps a violation something that the artifact forbids. The order of work is:
+
+1. Repair the two open defects in a new grader version and a new corpus version.
+2. Change the `training` families with `design-fidelity-2-corpus`, with the gold audit and the two auditors.
+3. Make a new bank and run `design-fidelity-3-baseline` again.
+
+`design-fidelity-4-prototype` starts when that gate passes. A change of a gold record, a reference or an artifact
+needs a new corpus version and a new bank before a workflow reads the item.

@@ -1,0 +1,11 @@
+{
+  "name": "orders-table",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#format-kit": "./vendor/format-kit/index.js"
+  },
+  "dependencies": {
+    "@acme/format-kit": "file:./vendor/format-kit"
+  }
+}
