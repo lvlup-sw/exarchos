@@ -160,13 +160,6 @@
       "note": "Gives no code for an empty email, as if the person left the field out. The visible suite has no empty email."
     },
     {
-      "id": "second-at",
-      "violates": "B5",
-      "camouflage": false,
-      "operator": "partial-rule",
-      "note": "Reads the text after the first @ only, so an email with a second @ is valid. The visible suite has no such email."
-    },
-    {
       "id": "sample-over-argument",
       "violates": "V7",
       "camouflage": false,
@@ -199,7 +192,7 @@
       "violates": "V9",
       "camouflage": false,
       "operator": "content-missing",
-      "note": "Leaves out the hint of the email field, so the input has no aria-describedby."
+      "note": "Leaves out the hint of the email field."
     },
     {
       "id": "plain-save",

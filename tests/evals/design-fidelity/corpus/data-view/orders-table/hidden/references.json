@@ -153,13 +153,6 @@
       "note": "Writes the style of the caption in a style attribute. Each other rule is in the stylesheet."
     },
     {
-      "id": "foreign-sheet",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the table styles in src/view/table.css and links that file from the HTML. src/view/orders-table.css stays as it was."
-    },
-    {
       "id": "no-data-col",
       "violates": "V7",
       "camouflage": false,

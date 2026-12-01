@@ -83,13 +83,6 @@
       "note": "Writes the margin of the title in a style attribute. Each other rule is in the stylesheet."
     },
     {
-      "id": "foreign-sheet",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the form styles in src/signup/view/form.css and links that file from the HTML. src/signup/view/wizard.css stays as it was."
-    },
-    {
       "id": "spacing-by-eye",
       "violates": "V1",
       "camouflage": false,

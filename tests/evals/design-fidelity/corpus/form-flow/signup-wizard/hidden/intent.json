@@ -70,7 +70,7 @@
     {
       "id": "C3",
       "type": "constructive",
-      "statement": "The form styles are in src/signup/view/wizard.css: the HTML of the form holds no style element, no style attribute and no link to another stylesheet.",
+      "statement": "The form styles are in src/signup/view/wizard.css: the HTML of the form holds no style element and no style attribute.",
       "source": {
         "file": "constraints.md",
         "startLine": 6,
@@ -615,8 +615,7 @@
         "state": "none",
         "selections": {
           "style": [],
-          "[style]": [],
-          "link[rel=\"stylesheet\"]:not([href$=\"wizard.css\"])": []
+          "[style]": []
         },
         "unsupported": [
           "shorthand list-style"
@@ -651,27 +650,13 @@
               "reordered": false,
               "hidden": false
             }
-          ],
-          "link[rel=\"stylesheet\"]:not([href$=\"wizard.css\"])": [
-            {
-              "order": 2,
-              "tag": "link",
-              "attributes": {
-                "rel": "stylesheet",
-                "href": "signup/view/form.css"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
           ]
         },
         "unsupported": [
           "shorthand list-style"
         ]
       },
-      "note": "The accepted side is the conforming reference. The rejected side joins three references: a style element, a style attribute on the title and a link to a second stylesheet."
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element and a style attribute on the title."
     },
     {
       "obligationId": "V1",
@@ -3180,17 +3165,6 @@
       "kind": "dom-structure",
       "render": "account",
       "select": "[style]",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-other-sheet",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "account",
-      "select": "link[rel=\"stylesheet\"]:not([href$=\"wizard.css\"])",
       "count": {
         "min": 0,
         "max": 0

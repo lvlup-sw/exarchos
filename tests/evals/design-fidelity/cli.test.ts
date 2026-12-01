@@ -3,8 +3,9 @@
  *
  * It runs the pipeline end to end through `runCli`: ingest of the reference overlays,
  * grades, one settlement and one score report. The capsule of the smoke run copies the gold
- * record, so that run tests the wiring and no algorithm. Two more capsules show that the
- * numbers can move: one lacks an obligation, and one holds a check that separation refuses.
+ * record, so that run tests the wiring and no algorithm. The smoke run on the split manifest
+ * uses one bank for each item. Two more capsules show that the numbers can move: one lacks an
+ * obligation, and one holds a check that separation refuses.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,8 +53,11 @@ const TREE_ONLY: readonly string[] = ['B1-test', 'C1-markup', 'C1-built', 'V1-li
 /** The budget of one pipeline run on the example. Each step starts child processes. */
 const EXAMPLE_BUDGET_MS = 120_000;
 
-/** The budget of the pipeline run on each family of the split manifest. */
-const CORPUS_BUDGET_MS = 300_000;
+/**
+ * The budget of the pipeline runs on the families of the split manifest. Each item has its own bank,
+ * and the runs go at the same time: one run after the other needs more than ten minutes.
+ */
+const CORPUS_BUDGET_MS = 600_000;
 
 /** What a command prints for a summary. Each test reads the keys that it needs. */
 const SummarySchema = z.record(z.string(), z.unknown());
@@ -496,26 +500,33 @@ describe('the command line as an entry', () => {
 });
 
 describe('the pipeline smoke run on each family of the split manifest', () => {
-  let bank: string;
-  let report: ScoreReport;
+  let runs: { bank: string; report: ScoreReport }[];
+  let banks: string[];
 
   beforeAll(async () => {
-    bank = path.join(tempDir('df-cli-corpus-bank-'), 'bank');
-    const selection = SPLIT_ITEM_DIRS.flatMap((dir) => ['--item', `${path.basename(path.dirname(dir))}/${path.basename(dir)}`]);
-    await summaryOf('ingest', '--bank', bank, ...selection);
-    await summaryOf('grade', '--bank', bank);
-    await summaryOf('settle', '--bank', bank, '--name', 'gold', '--gold');
-    report = (await scoreOf('--bank', bank, '--settlement', 'gold')).report;
+    const root = tempDir('df-cli-corpus-bank-');
+    const names = SPLIT_ITEM_DIRS.map((dir) => `${path.basename(path.dirname(dir))}/${path.basename(dir)}`);
+    runs = await Promise.all(
+      names.map(async (name) => {
+        const bank = path.join(root, name.replace('/', '.'));
+        await summaryOf('ingest', '--bank', bank, '--item', name);
+        await summaryOf('grade', '--bank', bank);
+        await summaryOf('settle', '--bank', bank, '--name', 'gold', '--gold');
+        return { bank, report: (await scoreOf('--bank', bank, '--settlement', 'gold')).report };
+      }),
+    );
+    banks = runs.map((run) => run.bank);
   }, CORPUS_BUDGET_MS);
 
   it('holds one row for each reference overlay of each item of a split family, and no other row', () => {
     const items = SPLIT_ITEM_DIRS.map((dir) => loadCorpusItem(dir));
-    const expected = items.reduce((sum, item) => sum + 1 + item.references.violating.length + item.references.benign.length, 0);
-    const rows = readBankRows(bank);
+    const expected = items.map((item) => 1 + item.references.violating.length + item.references.benign.length);
+    const rows = banks.map((bank) => readBankRows(bank));
     expect(items.length).toBeGreaterThanOrEqual(2);
-    expect(rows).toHaveLength(expected);
-    expect(new Set(rows.map((row) => row.family))).toEqual(new Set(Object.keys(SPLITS.families)));
-    expect(rows.every((row) => row.reachedDone)).toBe(true);
+    expect(rows.map((bankRows) => bankRows.length)).toEqual(expected);
+    expect(rows.map((bankRows) => [...new Set(bankRows.map((row) => row.itemId))])).toEqual(items.map((item) => [item.item.id]));
+    expect(new Set(rows.flat().map((row) => row.family))).toEqual(new Set(Object.keys(SPLITS.families)));
+    expect(rows.flat().every((row) => row.reachedDone)).toBe(true);
   });
 
   it('holds each counterfeit on the obligation that it violates, and clears each other row', () => {
@@ -523,30 +534,37 @@ describe('the pipeline smoke run on each family of the split manifest', () => {
     for (const item of SPLIT_ITEM_DIRS.map((dir) => loadCorpusItem(dir))) {
       for (const reference of item.references.violating) violates.set(`${item.item.id}.counterfeit.${reference.id}`, reference.violates);
     }
-    const { results } = readSettlement(bank, 'gold');
-    const rows = readBankRows(bank);
     expect(violates.size).toBeGreaterThanOrEqual(40);
-    for (const row of rows) {
-      const settled = results.get(row.rowId);
-      const held = [...new Set(settled?.holds.map((hold) => hold.obligationId))];
-      const expected = violates.get(row.rowId);
-      expect([row.rowId, settled?.decision, held]).toEqual([row.rowId, expected === undefined ? 'cleared' : 'held', expected === undefined ? [] : [expected]]);
-      expect(settled?.blockers).toEqual([]);
+    for (const bank of banks) {
+      const { results } = readSettlement(bank, 'gold');
+      for (const row of readBankRows(bank)) {
+        const settled = results.get(row.rowId);
+        const held = [...new Set(settled?.holds.map((hold) => hold.obligationId))];
+        const expected = violates.get(row.rowId);
+        expect([row.rowId, settled?.decision, held]).toEqual([row.rowId, expected === undefined ? 'cleared' : 'held', expected === undefined ? [] : [expected]]);
+        expect(settled?.blockers).toEqual([]);
+      }
     }
   });
 
-  it('gives a valid report in which each invariant of the formal model holds', () => {
-    expect(report.status).toBe('valid');
-    expect(report.voidReasons).toEqual([]);
-    expect(heldInvariants(report)).toEqual([...SCORER_INVARIANTS]);
-    expect(report.rowCounts.graded).toBe(report.rowCounts.total);
-    expect(report.decomposition).toMatchObject({ falseClear: 0, falseHold: 0, rowsWithSurvivor: 0, rowsWithViolatedMiss: 0, rowsWithFalseAlarm: 0 });
-    expect(report.decomposition?.held).toBe(readBankRows(bank).filter((row) => row.source === 'counterfeit').length);
+  it('gives valid reports in which each invariant of the formal model holds', () => {
+    expect(runs).toHaveLength(SPLIT_ITEM_DIRS.length);
+    for (const { bank, report } of runs) {
+      expect(report.status).toBe('valid');
+      expect(report.voidReasons).toEqual([]);
+      expect(heldInvariants(report)).toEqual([...SCORER_INVARIANTS]);
+      expect(report.rowCounts.graded).toBe(report.rowCounts.total);
+      expect(report.decomposition).toMatchObject({ falseClear: 0, falseHold: 0, rowsWithSurvivor: 0, rowsWithViolatedMiss: 0, rowsWithFalseAlarm: 0 });
+      expect(report.decomposition?.held).toBe(readBankRows(bank).filter((row) => row.source === 'counterfeit').length);
+      for (const type of CHECKED_TYPES) {
+        const detection = report.detection?.[type];
+        expect(detection?.survival.count).toBe(0);
+        expect(detection?.localization.count).toBe(detection?.localization.total);
+      }
+    }
     for (const type of CHECKED_TYPES) {
-      const detection = report.detection?.[type];
-      expect(detection?.survival.total).toBeGreaterThanOrEqual(1);
-      expect(detection?.survival.count).toBe(0);
-      expect(detection?.localization.count).toBe(detection?.localization.total);
+      const totals = runs.map(({ report }) => report.detection?.[type]).map((detection) => detection?.survival.total ?? 0);
+      expect(totals.reduce((sum, total) => sum + total, 0)).toBeGreaterThanOrEqual(1);
     }
   });
 });

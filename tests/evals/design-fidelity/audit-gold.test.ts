@@ -49,9 +49,10 @@ const SPLIT_FAMILIES: readonly string[] = Object.keys(readJsonFile(LIVE_SPLITS, 
 
 /**
  * The families that the audit round did not reconcile clean. No split holds one of them,
- * so the split rule names each one. Remove a family here when a split gets it.
+ * so the split rule names each one. The second round reconciled each family clean, and the list is empty.
+ * Add a family here when a later round holds it back.
  */
-const HELD_BACK_FAMILIES: readonly string[] = ['card-list', 'data-view', 'nav-shell', 'notice-center', 'report-export', 'settings-sync', 'ui-panel'];
+const HELD_BACK_FAMILIES: readonly string[] = [];
 
 /** The family of an item directory. */
 function familyOf(itemDir: string): string {
@@ -63,8 +64,8 @@ const FROZEN_ITEMS: readonly string[] = listItemDirs(CORPUS_ROOT, true)
   .filter((dir) => familyOf(dir).startsWith('_') || SPLIT_FAMILIES.includes(familyOf(dir)))
   .map((dir) => `${familyOf(dir)}/${path.basename(dir)}`);
 
-/** The budget of the audit of the frozen corpus. It starts some hundred child processes. */
-const CORPUS_AUDIT_BUDGET_MS = 300_000;
+/** The budget of the audit of the frozen corpus. It starts some thousand child processes. */
+const CORPUS_AUDIT_BUDGET_MS = 600_000;
 
 /** The budget of the audit of one item. */
 const ITEM_AUDIT_BUDGET_MS = 90_000;
@@ -126,6 +127,22 @@ function named(findings: readonly AuditFinding[]): string[] {
   return findings.map((finding) => `${finding.rule} ${finding.subject}`);
 }
 
+/**
+ * Audits each named item with its own call of `auditCorpus`, all at the same time, and joins the results
+ * in the order of the names. One call for 16 items needs more than six minutes, because it audits one item after the other.
+ */
+async function auditEachAtOnce(names: readonly string[]): Promise<CorpusAudit> {
+  const parts = await Promise.all(names.map((name) => auditCorpus({ items: [name] })));
+  const findings = parts.flatMap((part) => part.findings);
+  return {
+    corpusRoot: path.resolve(CORPUS_ROOT),
+    items: parts.flatMap((part) => part.items),
+    findings,
+    warnings: parts.flatMap((part) => part.warnings),
+    ok: findings.length === 0,
+  };
+}
+
 afterAll(() => {
   for (const dir of tempDirs) rmrf(dir);
 });
@@ -134,7 +151,7 @@ describe('the gold audit on the frozen corpus of this repository', () => {
   let audit: CorpusAudit;
 
   beforeAll(async () => {
-    audit = await auditCorpus({ items: FROZEN_ITEMS });
+    audit = await auditEachAtOnce(FROZEN_ITEMS);
   }, CORPUS_AUDIT_BUDGET_MS);
 
   it('reads the example and each item of each family of the split manifest', () => {

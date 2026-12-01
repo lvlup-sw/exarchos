@@ -1,7 +1,14 @@
 {
   "schemaVersion": 1,
-  "corpusVersion": "design-fidelity-corpus-2",
+  "corpusVersion": "design-fidelity-corpus-3",
   "families": {
-    "form-flow": "training"
+    "card-list": "training",
+    "data-view": "training",
+    "form-flow": "training",
+    "nav-shell": "training",
+    "notice-center": "training",
+    "report-export": "validation",
+    "settings-sync": "validation",
+    "ui-panel": "validation"
   }
 }

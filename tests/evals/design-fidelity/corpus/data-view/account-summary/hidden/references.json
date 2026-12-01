@@ -144,13 +144,6 @@
       "camouflage": false,
       "operator": "code-in-wrong-place",
       "note": "Writes the style of the plan name in a style attribute. Each other rule is in the stylesheet."
-    },
-    {
-      "id": "foreign-sheet",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the panel styles in src/ui/panel.css and links that file from the HTML. src/ui/summary-panel.css stays as it was."
     }
   ],
   "benign": [

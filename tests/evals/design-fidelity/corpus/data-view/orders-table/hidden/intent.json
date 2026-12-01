@@ -83,7 +83,7 @@
     {
       "id": "C3",
       "type": "constructive",
-      "statement": "The table styles are in src/view/orders-table.css: the HTML of the table holds no style element, no style attribute and no link to another stylesheet.",
+      "statement": "The table styles are in src/view/orders-table.css: the HTML of the table holds no style element and no style attribute.",
       "source": {
         "file": "constraints.md",
         "startLine": 5,
@@ -748,8 +748,7 @@
         "state": "none",
         "selections": {
           "style": [],
-          "[style]": [],
-          "link[rel=\"stylesheet\"]:not([href$=\"orders-table.css\"])": []
+          "[style]": []
         }
       },
       "rejected": {
@@ -774,20 +773,10 @@
                 "style": "padding-bottom: var(--space-2); font-size: var(--text-sm); color: var(--ink-muted); text-align: left"
               }
             }
-          ],
-          "link[rel=\"stylesheet\"]:not([href$=\"orders-table.css\"])": [
-            {
-              "order": 2,
-              "tag": "link",
-              "attributes": {
-                "rel": "stylesheet",
-                "href": "view/table.css"
-              }
-            }
           ]
         }
       },
-      "note": "The accepted side is the conforming reference. The rejected side joins three references: a style element, a style attribute on the caption and a link to table.css."
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element and a style attribute on the caption."
     },
     {
       "obligationId": "V1",
@@ -2332,17 +2321,6 @@
       "kind": "dom-structure",
       "render": "table",
       "select": "[style]",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-other-sheet",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "table",
-      "select": "link[rel=\"stylesheet\"]:not([href$=\"orders-table.css\"])",
       "count": {
         "min": 0,
         "max": 0

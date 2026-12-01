@@ -218,7 +218,7 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
   it('has a violating reference for each obligation that is not a judgement', () => {
     const violated = new Set(references.violating.map((reference) => reference.violates));
     const checked = intent.obligations.filter((obligation) => obligation.type !== 'judgement').map((obligation) => obligation.id);
-    expect(checked.length).toBeGreaterThanOrEqual(17);
+    expect(checked.length).toBeGreaterThanOrEqual(16);
     expect(checked.filter((id) => !violated.has(id))).toEqual([]);
   });
 

@@ -24,8 +24,9 @@ const DEFAULT_FAMILIES = [
   { name: 'settings-sync', theme: 'A preferences page that saves through a local client package. The design names the client, the control types of a local kit, the section order and the disabled-state tokens.' },
 ]
 
-const cfg = Object.assign({ families: DEFAULT_FAMILIES, auditOnly: ['ui-panel', 'data-view'], split: 'development', mode: 'reconcile' }, args || {})
+const cfg = Object.assign({ families: DEFAULT_FAMILIES, auditOnly: ['ui-panel', 'data-view'], split: 'development', mode: 'reconcile', strict: false, label: null }, args || {})
 const confirm = cfg.mode === 'confirm'
+const roundLabel = cfg.label || `${cfg.mode}-${cfg.split}`
 const holdout = cfg.split === 'holdout'
 
 const RULES = `
@@ -184,7 +185,7 @@ NOT SUPPORTED by one auditor or by the two: ${JSON.stringify(doubted)}
 NOT JUDGED by one auditor or by the two (treat as not supported): ${JSON.stringify(unjudged)}
 
 This round only removes. Rules:
-- Remove each obligation of the lists above from the gold record, with its contrast, its checks and each reference that names it. Where one clause of an obligation is in doubt and the rest is supported by the two quotes, you may narrow the statement to the supported part and remove the checks and the references of the clause in doubt; say so.
+- Remove each obligation of the lists above from the gold record, with its contrast, its checks and each reference that names it. ${cfg.strict ? 'Remove the whole obligation. Do not narrow or reword a statement in this round: a reworded statement is one that no auditor read.' : 'Where one clause of an obligation is in doubt and the rest is supported by the two quotes, you may narrow the statement to the supported part and remove the checks and the references of the clause in doubt; say so.'}
 - Do not add an obligation. Do not change the design artifact, the base tree, item.json or a seeded variant. Remove a blurred id from a seeded variant when its obligation is removed.
 - The minimum counts by obligation type of the author step yield to this rule. A record keeps at least one visual or constructive obligation; if it cannot, report status not-clean. Change an assertion of the family test that pins a removed id or an old count.
 - Keep audit status audited, auditor "agent-panel", and the note "Two independent agent auditors read the artifact only. No person audited this record.".
@@ -220,7 +221,7 @@ ${RULES}
 YOUR PATHS: ${TESTS}/, ${OUT}/ and ${TOOLS}/README.md .
 
 Families of this round: ${work.map((w) => w.name).join(', ')}. Not clean after reconcile: ${failed.join(', ') || 'none'}; leave those out of every split and say so. A family that is clean and whose gold audit passes gets a split; a note under open issues does not hold a family back. If a family test or ${TESTS}/audit-gold.test.ts pins a list of held-back families, update it.
-0. Write ${OUT}/corpus-audit.md and ${OUT}/corpus-audit-${cfg.mode}-${cfg.split}.json from this audit log of the round (mode ${cfg.mode}): for each family the number of obligations that the two auditors judged, each obligation that an auditor did not support, and each requirement that an auditor listed as missing from the gold record, by auditor A and B. Say that the missing requirements have no gold obligation, so a row that the graders call faithful can still break one of them. Say plainly that agents did each audit and no person did. Keep what an earlier round wrote in ${OUT}/ (for example corpus-audit-round1.json) and name it. AUDIT LOG: ${JSON.stringify(auditLog)}
+0. Write ${OUT}/corpus-audit-${roundLabel}.json from this audit log of the round (mode ${cfg.mode}${cfg.strict ? ', strict: whole obligations removed, no statement reworded' : ''}), and rewrite ${OUT}/corpus-audit.md so that it covers each round whose corpus-audit-*.json file is in ${OUT}/ and ends with the state of each family after the last round that read it: for each family the number of obligations that the two auditors judged, each obligation that an auditor did not support, and each requirement that an auditor listed as missing from the gold record, by auditor A and B. Say that the missing requirements have no gold obligation, so a row that the graders call faithful can still break one of them. Say plainly that agents did each audit and no person did. Keep what an earlier round wrote in ${OUT}/ (for example corpus-audit-round1.json) and name it. AUDIT LOG: ${JSON.stringify(auditLog)}
 1. Update the split manifest. Whole families only. ${holdout ? 'Put each family of this round in the holdout split.' : 'Put about 60% of the audited families in training and the rest in validation, by a fixed rule on the sorted names. The holdout split stays empty; it is written after the algorithm is frozen.'}
 2. Run the gold audit over every family of the manifest. It must pass.
 3. Stamp a new corpus version in the split manifest (design-fidelity-corpus-<n+1>). Remove the bank directory of each earlier corpus version under ${OUT}/bank/ (list it first; it holds reference rows only and no agent run; stop and report if one holds a row of source agent run). Make a new candidate bank at ${OUT}/bank/<corpus version>/ and ingest each reference overlay of the manifest families into it as a row with that stamp. Then grade the bank, settle it with the gold capsules (the smoke test of the README) and score it; the invariants must hold.

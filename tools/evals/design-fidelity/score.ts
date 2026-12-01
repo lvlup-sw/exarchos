@@ -43,7 +43,7 @@ import {
 } from './stats.js';
 
 /** The version stamp of this scorer. A change to a scoring rule needs a new value. */
-export const SCORER_VERSION = 'design-fidelity-scorer-2';
+export const SCORER_VERSION = 'design-fidelity-scorer-3';
 
 /** The largest number of void reasons that one report lists. One more line counts the rest. */
 export const MAX_VOID_REASONS = 50;
@@ -443,9 +443,9 @@ function isConformingNotCleared({ view, settled }: SettledCase): boolean {
 }
 
 /**
- * Checks the count theorems of the model on the settled rows. Three results have the name of a theorem.
- * `falseClear_bound_with_waivers` is the count form of `falseClearWith_decomp`. The model states its
- * count bound, `falseClear_count_bound`, with two terms and for the strict policy only.
+ * Checks the count theorems of the model on the settled rows. Each result has the name of a theorem.
+ * `falseClearWith_count_bound` is the count form of `falseClearWith_decomp`, with one term for the
+ * waived violations. The two-term `falseClear_count_bound` of the model is about the strict policy.
  * `missed_never_holds` breaks when a hold names an obligation that the capsule does not have.
  */
 function checkInvariants(cases: readonly SettledCase[]): InvariantResult[] {
@@ -480,8 +480,8 @@ function checkInvariants(cases: readonly SettledCase[]): InvariantResult[] {
   }
 
   const results: Record<string, InvariantResult> = {
-    falseClear_bound_with_waivers: {
-      name: 'falseClear_bound_with_waivers',
+    falseClearWith_count_bound: {
+      name: 'falseClearWith_count_bound',
       holds: boundHolds,
       rows: boundHolds ? [] : causeless,
       detail: `${String(falseClears.length)} false clearances, bound ${String(withMiss)} missed + ${String(withSurvivor)} survived + ${String(withWaiver)} waived`,

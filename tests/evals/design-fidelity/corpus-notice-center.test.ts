@@ -43,7 +43,10 @@ const AGENT_AUDIT = {
   notes: 'Two independent agent auditors read the artifact only. No person audited this record.',
 };
 
-/** The gold obligations of each item after the two audits. The digest has no V5: one auditor read it as ambiguous. */
+/**
+ * The gold obligations of each item after the audits. The digest has no V5: one auditor read it as ambiguous.
+ * The confirmation audit removed no id. It made C3 of each item and V3 of the digest narrower.
+ */
 const AUDITED_OBLIGATIONS: Readonly<Record<string, readonly string[]>> = {
   'notice-list': ['B1', 'B2', 'B3', 'C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'V3', 'V4', 'S1', 'J1'],
   'severity-digest': ['B1', 'B2', 'C1', 'C2', 'C3', 'C4', 'V1', 'V2', 'V3', 'V4', 'S1', 'J1'],
@@ -272,9 +275,11 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     expect(types.has('constructive')).toBe(true);
   });
 
-  it('has a reference for each place that holds styles outside the stylesheet, and for each wider output of the entry point', () => {
+  /** The confirmation audit left the style attribute open, so no check and no reference of the stylesheet obligation reads it. */
+  it('has a reference for a style element and for a foreign stylesheet, and for each wider output of the entry point', () => {
     const violatorsOf = (id: string): string[] => loaded.references.violating.filter((reference) => reference.violates === id).map((reference) => reference.id);
-    expect(violatorsOf('C3')).toEqual(['inline-styles', 'style-attributes', 'foreign-sheet']);
+    expect(violatorsOf('C3')).toEqual(['inline-styles', 'foreign-sheet']);
+    expect(loaded.intent.checks.filter((check) => check.obligationId === 'C3').map((check) => check.id)).toEqual(['C3-no-style-element', 'C3-no-other-sheet']);
     expect(violatorsOf('C4')).toEqual(['full-page', 'console-shell']);
     expect(loaded.intent.checks.filter((check) => check.obligationId === 'C3' || check.obligationId === 'C4').every((check) => check.kind === 'dom-structure')).toBe(true);
   });

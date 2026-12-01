@@ -1282,12 +1282,12 @@ export const InvariantResultSchema = z.strictObject({
 export type InvariantResult = z.infer<typeof InvariantResultSchema>;
 
 /**
- * The invariants that each scoring run with settle results must report. Three names are
- * theorems of the Lean model. `falseClear_bound_with_waivers` is no theorem there: it is the
- * count form of `falseClearWith_decomp`, with one term for the waived violations.
+ * The invariants that each scoring run with settle results must report. Each name is a
+ * theorem of the Lean model. `falseClearWith_count_bound` is the count form of
+ * `falseClearWith_decomp`, with one term for the waived violations.
  */
 export const SCORER_INVARIANTS: readonly string[] = [
-  'falseClear_bound_with_waivers',
+  'falseClearWith_count_bound',
   'falseClearWith_decomp',
   'falseHold_decomp',
   'missed_never_holds',

@@ -97,14 +97,11 @@
       "note": "Saves the settings of the form without the locked ones, and returns the page for each setting of the form. A locked row then shows the value of the form and not the stored value."
     },
     {
-      "id": "lists-moved",
-      "violates": "C5",
+      "id": "confirmation-page",
+      "violates": "C4",
       "camouflage": false,
-      "operator": "module-relocated",
-      "delete": [
-        "src/backup/choices.js"
-      ],
-      "note": "Moves the three lists to the new module src/backup/lists.js and deletes src/backup/choices.js. The page shows the same options."
+      "operator": "confirmation-in-place-of-page",
+      "note": "Saves the settings of the form without the locked ones, and returns a confirmation with the stored start time in a field of another name. It does not return the page, so the returned HTML is not the page that loadPage returns."
     },
     {
       "id": "form-read-in-page",

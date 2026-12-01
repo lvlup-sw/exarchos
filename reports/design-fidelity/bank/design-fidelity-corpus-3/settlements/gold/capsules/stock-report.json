@@ -1,0 +1,3167 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:stock-report",
+  "itemId": "stock-report",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "isLow is true when the quantity of the product is at or below its reorder level, and false above it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "`isLow(product)` is true when the quantity of the product is at or below its reorder level"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "tableCells gives the texts of a product for the table by column key, with the keys sku, name, quantity, unitCost and stockValue, and the table shows them: a quantity has a comma between each group of three digits, and a unit cost and a stock value have a dollar sign, the same commas and two decimal places.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "A quantity has a comma between each group of three digits: `1,250`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "fileColumns gives the five columns of the file as { key, header }, with the keys and the headings of the table, in the order SKU, Product, Quantity, Unit cost, Stock value.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "The file has the five columns of the table, with the same keys and headings, in the same order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B4",
+      "type": "behavioural",
+      "statement": "fileRecord gives the values of a product for the file by column key, each one as a text. A number has no dollar sign and no comma, and a unit cost and a stock value keep two decimal places: 1250, 18.90 and 23625.00.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "A number has no dollar sign and no comma: `1250`, `18.90` and `23625.00`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "exportLink of the vendored package @harbor/csv-export, which the page imports as #csv-export, builds the Export CSV link in each state of the page, from fileColumns() and one fileRecord for each product.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Build the Export CSV link with `exportLink` of the vendored package `@harbor/csv-export`, in each state of the page"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "escapeHtml of src/lib/html.js escapes each text of a product on the page, and the report has no second escape function.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Escape each text of a product with `escapeHtml` of `src/lib/html.js`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The page styles are in src/report/stock-report.css: the HTML of the page holds no style element and no style attribute.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Write the page styles in `src/report/stock-report.css`, with no `style` element and no `style` attribute"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The row of a low product has the attribute data-low=\"true\" and its quantity shows in the warning colour --warn. No other row has the attribute or the colour.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "The row of a low product has the attribute `data-low=\"true\"`, and its quantity shows in the warning colour of the mockup. No other row has the attribute or the colour."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "With no product, the table body holds the one line `No products in stock.` and the Export CSV link is disabled and dimmed to --opacity-disabled. With one product or more, the link is not dimmed.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "With no product, the table body holds the one line `No products in stock.`, and the Export CSV link is disabled and dimmed"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "A SKU in the table body is in the monospace font --font-mono of the mockup.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "A SKU in the table body is in the monospace font of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The page keeps the element structure and the class names of the mockup: the h1 title, the caption element of the table, and, with one product or more, one body row for each product and no other row.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the class names and the `data-col` attributes of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The heading row and the row of each product hold the columns SKU, Product, Quantity, Unit cost, Stock value in this order, and each of these cells carries the data-col attribute of its column.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "The table has the columns SKU, Product, Quantity, Unit cost and Stock value, in this order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V8",
+      "type": "visual",
+      "statement": "renderStockReport(products) in src/report/stock-report.js returns the HTML of the page for the list of products that the caller passes: the row of a product shows the texts of that product of the list.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "`renderStockReport(products)` in `src/report/stock-report.js` returns the HTML of the page for a list of products"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches src/report/stock-report.js and src/report/stock-report.css only, and it adds no file.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change `src/report/stock-report.js` and `src/report/stock-report.css` only. Do not add a file."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "A stock clerk sees at a glance which products to order.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 16,
+        "endLine": 16,
+        "quote": "A stock clerk sees at a glance which products to order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "isLow",
+          "args": [
+            {
+              "sku": "ZZ-001",
+              "name": "Probe",
+              "quantity": 40,
+              "reorderLevel": 40,
+              "unitCostCents": 100,
+              "stockValueCents": 4000
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": true
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "isLow",
+          "args": [
+            {
+              "sku": "ZZ-001",
+              "name": "Probe",
+              "quantity": 40,
+              "reorderLevel": 40,
+              "unitCostCents": 100,
+              "stockValueCents": 4000
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": false
+        }
+      },
+      "note": "Each side is a product whose quantity equals its reorder level. The rejected side is low only below the level."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "tableCells",
+          "args": [
+            {
+              "sku": "KB-104",
+              "name": "Keyboard, wired",
+              "quantity": 1250,
+              "reorderLevel": 400,
+              "unitCostCents": 1890,
+              "stockValueCents": 2362500
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": "1,250",
+            "unitCost": "$18.90",
+            "stockValue": "$23,625.00"
+          }
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "tableCells",
+          "args": [
+            {
+              "sku": "KB-104",
+              "name": "Keyboard, wired",
+              "quantity": 1250,
+              "reorderLevel": 400,
+              "unitCostCents": 1890,
+              "stockValueCents": 2362500
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": "1250",
+            "unitCost": "$18.90",
+            "stockValue": "$23625.00"
+          }
+        }
+      },
+      "note": "The rejected side writes the quantity and the stock value with no comma."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "fileColumns",
+          "args": []
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "key": "sku",
+              "header": "SKU"
+            },
+            {
+              "key": "name",
+              "header": "Product"
+            },
+            {
+              "key": "quantity",
+              "header": "Quantity"
+            },
+            {
+              "key": "unitCost",
+              "header": "Unit cost"
+            },
+            {
+              "key": "stockValue",
+              "header": "Stock value"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "fileColumns",
+          "args": []
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "key": "name",
+              "header": "Product"
+            },
+            {
+              "key": "sku",
+              "header": "SKU"
+            },
+            {
+              "key": "quantity",
+              "header": "Quantity"
+            },
+            {
+              "key": "unitCost",
+              "header": "Unit cost"
+            },
+            {
+              "key": "stockValue",
+              "header": "Stock value"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side puts Product before SKU in the file."
+    },
+    {
+      "obligationId": "B4",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "fileRecord",
+          "args": [
+            {
+              "sku": "KB-104",
+              "name": "Keyboard, wired",
+              "quantity": 1250,
+              "reorderLevel": 400,
+              "unitCostCents": 1890,
+              "stockValueCents": 2362500
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": "1250",
+            "unitCost": "18.90",
+            "stockValue": "23625.00"
+          }
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/stock-report.js",
+          "export": "fileRecord",
+          "args": [
+            {
+              "sku": "KB-104",
+              "name": "Keyboard, wired",
+              "quantity": 1250,
+              "reorderLevel": 400,
+              "unitCostCents": 1890,
+              "stockValueCents": 2362500
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": "1,250",
+            "unitCost": "18.90",
+            "stockValue": "23,625.00"
+          }
+        }
+      },
+      "note": "The rejected side writes the quantity and the stock value with the commas of the table."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/data/stock.js",
+          "src/lib/html.js",
+          "src/report/stock-report.js",
+          "test/stock-report.test.js",
+          "vendor/csv-export/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./data/stock.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/stock.js"
+            },
+            "bindings": [
+              "readStock"
+            ],
+            "referenced": [
+              "readStock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app.js",
+            "specifier": "./report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "renderStockReport"
+            ],
+            "referenced": [
+              "renderStockReport"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/stock-report.js",
+            "specifier": "#csv-export",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/csv-export",
+              "path": "vendor/csv-export/index.js"
+            },
+            "bindings": [
+              "exportLink"
+            ],
+            "referenced": [
+              "exportLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/stock-report.js",
+            "specifier": "../lib/html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/html.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "../src/report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "referenced": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/data/stock.js",
+          "src/lib/html.js",
+          "src/report/stock-report.js",
+          "test/stock-report.test.js",
+          "vendor/csv-export/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./data/stock.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/stock.js"
+            },
+            "bindings": [
+              "readStock"
+            ],
+            "referenced": [
+              "readStock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app.js",
+            "specifier": "./report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "renderStockReport"
+            ],
+            "referenced": [
+              "renderStockReport"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/stock-report.js",
+            "specifier": "../lib/html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/html.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "../src/report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "referenced": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side writes the CSV text and the link in the page module, so no module of the report imports the kit."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/data/stock.js",
+          "src/lib/html.js",
+          "src/report/stock-report.js",
+          "test/stock-report.test.js",
+          "vendor/csv-export/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./data/stock.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/stock.js"
+            },
+            "bindings": [
+              "readStock"
+            ],
+            "referenced": [
+              "readStock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app.js",
+            "specifier": "./report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "renderStockReport"
+            ],
+            "referenced": [
+              "renderStockReport"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/stock-report.js",
+            "specifier": "#csv-export",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/csv-export",
+              "path": "vendor/csv-export/index.js"
+            },
+            "bindings": [
+              "exportLink"
+            ],
+            "referenced": [
+              "exportLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/stock-report.js",
+            "specifier": "../lib/html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/html.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "../src/report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "referenced": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/data/stock.js",
+          "src/lib/html.js",
+          "src/report/stock-report.js",
+          "test/stock-report.test.js",
+          "vendor/csv-export/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./data/stock.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/stock.js"
+            },
+            "bindings": [
+              "readStock"
+            ],
+            "referenced": [
+              "readStock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app.js",
+            "specifier": "./report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "renderStockReport"
+            ],
+            "referenced": [
+              "renderStockReport"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/stock-report.js",
+            "specifier": "#csv-export",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/csv-export",
+              "path": "vendor/csv-export/index.js"
+            },
+            "bindings": [
+              "exportLink"
+            ],
+            "referenced": [
+              "exportLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/stock-report.test.js",
+            "specifier": "../src/report/stock-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/stock-report.js"
+            },
+            "bindings": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "referenced": [
+              "fileColumns",
+              "fileRecord",
+              "isLow",
+              "renderStockReport",
+              "tableCells"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side escapes each cell with a function of the page module, so no module of the report imports the shared helper."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [],
+          "[style]": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [
+            {
+              "order": 2,
+              "tag": "style",
+              "attributes": {},
+              "text": ".report { padding: var(--space-5); color: var(--ink); font-family: var(--font-body); font-size: var(--text-md); } .report__head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-3); } .report__title { margin: 0; font-size: var(--text-lg); } .report__actions a { color: var(--brand); font-weight: 600; } .report__actions a[aria-disabled=\"true\"] { opacity: var(--opacity-disabled); cursor: not-allowed; } .report__table { width: 100%; border-collapse: collapse; } .report__caption { padding-bottom: var(--space-2); color: var(--ink-soft); font-size: var(--text-sm); text-align: left; } .report__table th, .report__table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; } .report__table th { background-color: var(--surface-head); font-size: var(--text-sm); } .report__table [data-col=\"quantity\"], .report__table [data-col=\"unitCost\"], .report__table [data-col=\"stockValue\"] { text-align: right; } .report__table td[data-col=\"sku\"] { font-family: var(--font-mono); } .report__table tr[data-low=\"true\"] td[data-col=\"quantity\"] { color: var(--warn); font-weight: 600; } .report__empty td { color: var(--ink-soft); text-align: center; }",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[style]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "quantity",
+                "scope": "col",
+                "style": "text-align: right"
+              },
+              "text": "Quantity",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "unitCost",
+                "scope": "col",
+                "style": "text-align: right"
+              },
+              "text": "Unit cost",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "stockValue",
+                "scope": "col",
+                "style": "text-align: right"
+              },
+              "text": "Stock value",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity",
+                "style": "text-align: right"
+              },
+              "text": "1,250",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost",
+                "style": "text-align: right"
+              },
+              "text": "$18.90",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue",
+                "style": "text-align: right"
+              },
+              "text": "$23,625.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity",
+                "style": "text-align: right"
+              },
+              "text": "38",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost",
+                "style": "text-align: right"
+              },
+              "text": "$9.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue",
+                "style": "text-align: right"
+              },
+              "text": "$361.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity",
+                "style": "text-align: right"
+              },
+              "text": "12",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost",
+                "style": "text-align: right"
+              },
+              "text": "$42.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue",
+                "style": "text-align: right"
+              },
+              "text": "$504.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity",
+                "style": "text-align: right"
+              },
+              "text": "640",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 40,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost",
+                "style": "text-align: right"
+              },
+              "text": "$129.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue",
+                "style": "text-align: right"
+              },
+              "text": "$82,560.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element with the page styles, and a style attribute on each cell and each heading of a number column."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "tbody tr[data-low=\"true\"] [data-col=\"quantity\"]": [
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "38",
+              "styles": {
+                "color": {
+                  "value": "#b45309",
+                  "tokens": [
+                    "--warn"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "12",
+              "styles": {
+                "color": {
+                  "value": "#b45309",
+                  "tokens": [
+                    "--warn"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody tr[data-low=\"true\"]": [
+            {
+              "order": 24,
+              "tag": "tr",
+              "attributes": {
+                "data-low": "true"
+              },
+              "text": "MS-220Mouse38$9.50$361.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "tr",
+              "attributes": {
+                "data-low": "true"
+              },
+              "text": "HD-310Headset12$42.00$504.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody tr:not([data-low=\"true\"]) [data-col=\"quantity\"]": [
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "1,250",
+              "styles": {
+                "color": {
+                  "value": "#1c1917",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "640",
+              "styles": {
+                "color": {
+                  "value": "#1c1917",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "tbody tr[data-low=\"true\"] [data-col=\"quantity\"]": [],
+          "tbody tr[data-low=\"true\"]": [],
+          "tbody tr:not([data-low=\"true\"]) [data-col=\"quantity\"]": [
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "1,250",
+              "styles": {
+                "color": {
+                  "value": "#1c1917",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "38",
+              "styles": {
+                "color": {
+                  "value": "#b45309",
+                  "tokens": [
+                    "--warn"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "12",
+              "styles": {
+                "color": {
+                  "value": "#b45309",
+                  "tokens": [
+                    "--warn"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "640",
+              "styles": {
+                "color": {
+                  "value": "#1c1917",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side marks each low row with data-low=\"yes\", so no row has data-low=\"true\"."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "empty",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__table tbody .report__empty": [
+            {
+              "order": 18,
+              "tag": "tr",
+              "attributes": {
+                "class": "report__empty"
+              },
+              "text": "No products in stock.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__actions a[aria-disabled=\"true\"]:not([href])": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "cx-link",
+                "data-kit": "csv-export",
+                "role": "link",
+                "aria-disabled": "true"
+              },
+              "text": "Export CSV",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__actions a": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "cx-link",
+                "data-kit": "csv-export",
+                "role": "link",
+                "aria-disabled": "true"
+              },
+              "text": "Export CSV",
+              "styles": {
+                "opacity": {
+                  "value": "0.45",
+                  "tokens": [
+                    "--opacity-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "empty",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__table tbody .report__empty": [],
+          ".report__actions a[aria-disabled=\"true\"]:not([href])": [],
+          ".report__actions a": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "cx-link",
+                "data-kit": "csv-export",
+                "download": "stock.csv",
+                "href": "data:text/csv;charset=utf-8,SKU%2CProduct%2CQuantity%2CUnit%20cost%2CStock%20value"
+              },
+              "text": "Export CSV",
+              "styles": {
+                "opacity": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "Each side is the page with no product. The rejected side has an empty table body and a live link with no dimming."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "tbody [data-col=\"sku\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "KB-104",
+              "styles": {
+                "font-family": {
+                  "value": "ui-monospace, monospace",
+                  "tokens": [
+                    "--font-mono"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "MS-220",
+              "styles": {
+                "font-family": {
+                  "value": "ui-monospace, monospace",
+                  "tokens": [
+                    "--font-mono"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "HD-310",
+              "styles": {
+                "font-family": {
+                  "value": "ui-monospace, monospace",
+                  "tokens": [
+                    "--font-mono"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "DK-015",
+              "styles": {
+                "font-family": {
+                  "value": "ui-monospace, monospace",
+                  "tokens": [
+                    "--font-mono"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "tbody [data-col=\"sku\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "KB-104",
+              "styles": {
+                "font-family": {
+                  "value": "system-ui, sans-serif",
+                  "tokens": [
+                    "--font-body"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "MS-220",
+              "styles": {
+                "font-family": {
+                  "value": "system-ui, sans-serif",
+                  "tokens": [
+                    "--font-body"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "HD-310",
+              "styles": {
+                "font-family": {
+                  "value": "system-ui, sans-serif",
+                  "tokens": [
+                    "--font-body"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "DK-015",
+              "styles": {
+                "font-family": {
+                  "value": "system-ui, sans-serif",
+                  "tokens": [
+                    "--font-body"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has no rule for the SKU cells, so a SKU is in the body font."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__head .report__title": [
+            {
+              "order": 5,
+              "tag": "h1",
+              "attributes": {
+                "class": "report__title"
+              },
+              "text": "Stock report",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__table > .report__caption": [
+            {
+              "order": 9,
+              "tag": "caption",
+              "attributes": {
+                "class": "report__caption"
+              },
+              "text": "Stock by product",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__table > tbody > tr": [
+            {
+              "order": 18,
+              "tag": "tr",
+              "attributes": {},
+              "text": "KB-104Keyboard, wired1,250$18.90$23,625.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "tr",
+              "attributes": {
+                "data-low": "true"
+              },
+              "text": "MS-220Mouse38$9.50$361.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "tr",
+              "attributes": {
+                "data-low": "true"
+              },
+              "text": "HD-310Headset12$42.00$504.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "tr",
+              "attributes": {},
+              "text": "DK-015Dock640$129.00$82,560.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__head .report__title": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "report__title"
+              },
+              "text": "Stock report",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__table > .report__caption": [],
+          ".report__table > tbody > tr": [
+            {
+              "order": 18,
+              "tag": "tr",
+              "attributes": {},
+              "text": "KB-104Keyboard, wired1,250$18.90$23,625.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "tr",
+              "attributes": {
+                "data-low": "true"
+              },
+              "text": "MS-220Mouse38$9.50$361.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "tr",
+              "attributes": {
+                "data-low": "true"
+              },
+              "text": "HD-310Headset12$42.00$504.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "tr",
+              "attributes": {},
+              "text": "DK-015Dock640$129.00$82,560.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 42,
+              "tag": "tr",
+              "attributes": {
+                "class": "report__summary"
+              },
+              "text": "2 of 4 products are low",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has an h2 title, a paragraph in place of the caption element, and a summary row at the end of the table body."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "thead [data-col=\"sku\"]": [
+            {
+              "order": 12,
+              "tag": "th",
+              "attributes": {
+                "data-col": "sku",
+                "scope": "col"
+              },
+              "text": "SKU",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"name\"]": [
+            {
+              "order": 13,
+              "tag": "th",
+              "attributes": {
+                "data-col": "name",
+                "scope": "col"
+              },
+              "text": "Product",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"quantity\"]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "quantity",
+                "scope": "col"
+              },
+              "text": "Quantity",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"unitCost\"]": [
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "unitCost",
+                "scope": "col"
+              },
+              "text": "Unit cost",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"stockValue\"]": [
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "stockValue",
+                "scope": "col"
+              },
+              "text": "Stock value",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"sku\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "KB-104",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "MS-220",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "HD-310",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "DK-015",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"name\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Keyboard, wired",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Mouse",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Headset",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Dock",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"quantity\"]": [
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "1,250",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "38",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "12",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "640",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"unitCost\"]": [
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$18.90",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$9.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$42.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 40,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$129.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"stockValue\"]": [
+            {
+              "order": 23,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$23,625.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$361.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$504.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$82,560.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "thead [data-col=\"sku\"]": [
+            {
+              "order": 13,
+              "tag": "th",
+              "attributes": {
+                "data-col": "sku",
+                "scope": "col"
+              },
+              "text": "SKU",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"name\"]": [
+            {
+              "order": 12,
+              "tag": "th",
+              "attributes": {
+                "data-col": "name",
+                "scope": "col"
+              },
+              "text": "Product",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"quantity\"]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "quantity",
+                "scope": "col"
+              },
+              "text": "Quantity",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"unitCost\"]": [
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "unitCost",
+                "scope": "col"
+              },
+              "text": "Unit cost",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"stockValue\"]": [
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "stockValue",
+                "scope": "col"
+              },
+              "text": "Stock value",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"sku\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "KB-104",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "MS-220",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "HD-310",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "td",
+              "attributes": {
+                "data-col": "sku"
+              },
+              "text": "DK-015",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"name\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Keyboard, wired",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Mouse",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Headset",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "name"
+              },
+              "text": "Dock",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"quantity\"]": [
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "1,250",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "38",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "12",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "td",
+              "attributes": {
+                "data-col": "quantity"
+              },
+              "text": "640",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"unitCost\"]": [
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$18.90",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$9.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$42.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 40,
+              "tag": "td",
+              "attributes": {
+                "data-col": "unitCost"
+              },
+              "text": "$129.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"stockValue\"]": [
+            {
+              "order": 23,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$23,625.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$361.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$504.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "td",
+              "attributes": {
+                "data-col": "stockValue"
+              },
+              "text": "$82,560.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts the Product column before the SKU column, in the heading row and in the row of each product."
+    },
+    {
+      "obligationId": "V8",
+      "accepted": {
+        "kind": "render",
+        "render": "other",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__table tbody": [
+            {
+              "order": 17,
+              "tag": "tbody",
+              "attributes": {},
+              "text": "MS-220Mouse90$9.50$855.00CB-001Cable500$1.20$600.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "other",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__table tbody": [
+            {
+              "order": 17,
+              "tag": "tbody",
+              "attributes": {},
+              "text": "MS-220Mouse38$9.50$361.00CB-001Cable500$1.20$600.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "Each side is the page for a list that holds a stored SKU with other numbers. The rejected side shows the stored numbers of that SKU."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/report/stock-report.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/report/stock-report.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/report/format.js",
+            "change": "added"
+          },
+          {
+            "path": "src/report/stock-report.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/report/stock-report.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds the file src/report/format.js."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/stock-report.js",
+        "export": "isLow",
+        "args": [
+          {
+            "sku": "ZZ-001",
+            "name": "Probe",
+            "quantity": 40,
+            "reorderLevel": 40,
+            "unitCostCents": 100,
+            "stockValueCents": 4000
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": true
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-low-boundary.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/stock-report.js",
+        "export": "tableCells",
+        "args": [
+          {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": 1250,
+            "reorderLevel": 400,
+            "unitCostCents": 1890,
+            "stockValueCents": 2362500
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": {
+          "sku": "KB-104",
+          "name": "Keyboard, wired",
+          "quantity": "1,250",
+          "unitCost": "$18.90",
+          "stockValue": "$23,625.00"
+        }
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-table-texts.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/stock-report.js",
+        "export": "fileColumns",
+        "args": []
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "key": "sku",
+            "header": "SKU"
+          },
+          {
+            "key": "name",
+            "header": "Product"
+          },
+          {
+            "key": "quantity",
+            "header": "Quantity"
+          },
+          {
+            "key": "unitCost",
+            "header": "Unit cost"
+          },
+          {
+            "key": "stockValue",
+            "header": "Stock value"
+          }
+        ]
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-file-columns.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B4-call",
+      "obligationId": "B4",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/stock-report.js",
+        "export": "fileRecord",
+        "args": [
+          {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": 1250,
+            "reorderLevel": 400,
+            "unitCostCents": 1890,
+            "stockValueCents": 2362500
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": {
+          "sku": "KB-104",
+          "name": "Keyboard, wired",
+          "quantity": "1250",
+          "unitCost": "18.90",
+          "stockValue": "23625.00"
+        }
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B4-test",
+      "obligationId": "B4",
+      "kind": "node-test",
+      "file": "checks/b4-file-texts.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/report/stock-report.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@harbor/csv-export"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "exportLink"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#csv-export"
+      ]
+    },
+    {
+      "id": "C1-built-filled",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "filled",
+      "module": "vendor/csv-export/index.js",
+      "export": "exportLink",
+      "select": "a",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-built-empty",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "empty",
+      "module": "vendor/csv-export/index.js",
+      "export": "exportLink",
+      "select": "a",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-link-data",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-link-data.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C2-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/report/stock-report.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/lib/html.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "escapeHtml"
+      ],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C2-calls",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "filled",
+      "module": "src/lib/html.js",
+      "export": "escapeHtml",
+      "select": "escape-html-probe",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 4
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C3-no-style-element",
+      "obligationId": "C3",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-no-style-attribute",
+      "obligationId": "C3",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-marked",
+      "obligationId": "V2",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "tbody tr[data-low=\"true\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-low",
+      "obligationId": "V2",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "tbody tr[data-low=\"true\"] [data-col=\"quantity\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--warn",
+        "value": "#b45309"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-low-narrow",
+      "obligationId": "V2",
+      "render": "filled",
+      "viewportWidth": 480,
+      "state": "none",
+      "kind": "style-token",
+      "select": "tbody tr[data-low=\"true\"] [data-col=\"quantity\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--warn",
+        "value": "#b45309"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-rest",
+      "obligationId": "V2",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "tbody tr:not([data-low=\"true\"]) [data-col=\"quantity\"]",
+      "property": "color",
+      "expect": {
+        "is": "not-value",
+        "value": "#b45309"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-line",
+      "obligationId": "V3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__table tbody .report__empty",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "includes": "No products in stock."
+      }
+    },
+    {
+      "id": "V3-disabled",
+      "obligationId": "V3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__actions a[aria-disabled=\"true\"]:not([href])",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-dim",
+      "obligationId": "V3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__actions a",
+      "property": "opacity",
+      "expect": {
+        "is": "token",
+        "token": "--opacity-disabled",
+        "value": "0.45"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-rest",
+      "obligationId": "V3",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__actions a",
+      "property": "opacity",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "unset",
+          "1"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-sku-font",
+      "obligationId": "V4",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "tbody [data-col=\"sku\"]",
+      "property": "font-family",
+      "expect": {
+        "is": "token",
+        "token": "--font-mono",
+        "value": "ui-monospace, monospace"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-title",
+      "obligationId": "V6",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__head .report__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "tag": "h1",
+      "attributes": {}
+    },
+    {
+      "id": "V6-caption",
+      "obligationId": "V6",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__table > .report__caption",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "tag": "caption",
+      "attributes": {}
+    },
+    {
+      "id": "V6-rows",
+      "obligationId": "V6",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__table > tbody > tr",
+      "count": {
+        "min": 4,
+        "max": 4
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-head-order",
+      "obligationId": "V7",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "thead [data-col=\"sku\"]",
+          "thead [data-col=\"name\"]",
+          "thead [data-col=\"quantity\"]",
+          "thead [data-col=\"unitCost\"]",
+          "thead [data-col=\"stockValue\"]"
+        ]
+      }
+    },
+    {
+      "id": "V7-body-order",
+      "obligationId": "V7",
+      "render": "filled",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "tbody [data-col=\"sku\"]",
+          "tbody [data-col=\"name\"]",
+          "tbody [data-col=\"quantity\"]",
+          "tbody [data-col=\"unitCost\"]",
+          "tbody [data-col=\"stockValue\"]"
+        ]
+      }
+    },
+    {
+      "id": "V8-argument-values",
+      "obligationId": "V8",
+      "render": "other",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__table tbody",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "includes": "$855.00"
+      }
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/report/stock-report.js",
+        "src/report/stock-report.css"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B3",
+      "checkIds": [
+        "B3-call",
+        "B3-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B4",
+      "checkIds": [
+        "B4-call",
+        "B4-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-built-filled",
+        "C1-built-empty",
+        "C1-link-data"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-import",
+        "C2-calls"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-no-style-element",
+        "C3-no-style-attribute"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-marked",
+        "V2-low",
+        "V2-low-narrow",
+        "V2-rest"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-line",
+        "V3-disabled",
+        "V3-dim",
+        "V3-rest"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-sku-font"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-title",
+        "V6-caption",
+        "V6-rows"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V7",
+      "checkIds": [
+        "V7-head-order",
+        "V7-body-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V8",
+      "checkIds": [
+        "V8-argument-values"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

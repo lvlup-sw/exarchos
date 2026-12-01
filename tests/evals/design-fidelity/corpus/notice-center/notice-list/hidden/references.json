@@ -76,13 +76,6 @@
       "note": "Writes the list styles in a style element of the HTML and leaves src/view/notice-list.css as it was."
     },
     {
-      "id": "style-attributes",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the style of the list title in a style attribute. Each other rule is in the stylesheet."
-    },
-    {
       "id": "foreign-sheet",
       "violates": "C3",
       "camouflage": false,

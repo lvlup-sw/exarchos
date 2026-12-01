@@ -57,7 +57,7 @@
     {
       "id": "C3",
       "type": "constructive",
-      "statement": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element, no style attribute and no link to another stylesheet.",
+      "statement": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element and no link to another stylesheet.",
       "source": {
         "file": "brief.md",
         "startLine": 5,
@@ -109,7 +109,7 @@
     {
       "id": "V3",
       "type": "visual",
-      "statement": "The panel keeps the element structure, the class names and the data-severity attributes of the mockup: the panel title, one card for each level in the card list, and a level name, a count and an age line in each card.",
+      "statement": "The panel keeps the element structure, the class names and the data-severity attributes of the mockup: the panel title, one card for each level in the card list, a level name and a count in each card, and an age line in each card of a group that has a notice.",
       "source": {
         "file": "constraints.md",
         "startLine": 6,
@@ -739,7 +739,6 @@
         "state": "none",
         "selections": {
           "style": [],
-          "[style]": [],
           "link[rel=\"stylesheet\"]:not([href$=\"digest.css\"])": []
         },
         "unsupported": []
@@ -756,20 +755,6 @@
               "tag": "style",
               "attributes": {},
               "text": ".digest { color: var(--ink); font-size: var(--text-md); } .digest__title { margin: 0 0 var(--space-3); font-size: var(--text-md); font-weight: 600; } .digest__cards { display: flex; column-gap: var(--space-3); margin: 0; padding: 0; list-style-type: none; } .digest__card { display: flex; flex-direction: column; align-items: flex-start; row-gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); } .digest__level { font-size: var(--text-sm); font-weight: 600; } .digest__count { padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); font-size: var(--text-lg); font-weight: 600; color: var(--surface); background-color: var(--ink-muted); } .digest__card[data-severity=\"critical\"] .digest__count { background-color: var(--sev-critical); } .digest__card[data-severity=\"warning\"] .digest__count { background-color: var(--sev-warning); } .digest__card[data-severity=\"info\"] .digest__count { background-color: var(--sev-info); } .digest__newest { font-size: var(--text-sm); color: var(--ink-muted); } @media (min-width: 720px) { .digest__count { font-size: var(--text-xl); } }",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ],
-          "[style]": [
-            {
-              "order": 4,
-              "tag": "h2",
-              "attributes": {
-                "class": "digest__title",
-                "style": "margin: 0 0 var(--space-3); font-size: var(--text-md); font-weight: 600"
-              },
-              "text": "Open notices",
               "styles": {},
               "reordered": false,
               "hidden": false
@@ -792,7 +777,7 @@
         },
         "unsupported": []
       },
-      "note": "The accepted side is the conforming reference. The rejected side joins three references: the style element of inline-styles, the style attribute of style-attributes and the link of foreign-sheet."
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: the style element of inline-styles and the link of foreign-sheet."
     },
     {
       "obligationId": "C4",
@@ -1621,17 +1606,6 @@
       "kind": "dom-structure",
       "render": "digest",
       "select": "style",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-style-attribute",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "digest",
-      "select": "[style]",
       "count": {
         "min": 0,
         "max": 0

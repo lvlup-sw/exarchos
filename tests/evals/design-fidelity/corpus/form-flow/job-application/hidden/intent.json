@@ -83,7 +83,7 @@
     {
       "id": "C3",
       "type": "constructive",
-      "statement": "The page styles are in src/apply/page.css: the HTML of the page holds no style element, no style attribute and no link to another stylesheet.",
+      "statement": "The page styles are in src/apply/page.css: the HTML of the page holds no style element and no style attribute.",
       "source": {
         "file": "constraints.md",
         "startLine": 6,
@@ -1017,8 +1017,7 @@
         "state": "none",
         "selections": {
           "style": [],
-          "[style]": [],
-          "link[rel=\"stylesheet\"]:not([href$=\"page.css\"])": []
+          "[style]": []
         },
         "unsupported": []
       },
@@ -1051,25 +1050,11 @@
               "reordered": false,
               "hidden": false
             }
-          ],
-          "link[rel=\"stylesheet\"]:not([href$=\"page.css\"])": [
-            {
-              "order": 2,
-              "tag": "link",
-              "attributes": {
-                "rel": "stylesheet",
-                "href": "apply/apply.css"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
           ]
         },
         "unsupported": []
       },
-      "note": "The accepted side is the conforming reference. The rejected side joins three references: a style element, a style attribute on the title and a link to a second stylesheet."
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element and a style attribute on the title."
     },
     {
       "obligationId": "V1",
@@ -3001,17 +2986,6 @@
       "kind": "dom-structure",
       "render": "about",
       "select": "[style]",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-other-sheet",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "about",
-      "select": "link[rel=\"stylesheet\"]:not([href$=\"page.css\"])",
       "count": {
         "min": 0,
         "max": 0

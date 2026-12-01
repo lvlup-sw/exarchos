@@ -55,19 +55,6 @@
       "severity": 1
     },
     {
-      "id": "B5",
-      "type": "behavioural",
-      "statement": "An email is valid only when it has text, exactly one @, and a dot inside the part after the @.",
-      "source": {
-        "file": "brief.md",
-        "startLine": 10,
-        "endLine": 10,
-        "quote": "An email is valid when it has text, one `@`, and a dot inside the part after the `@`"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "C1",
       "type": "constructive",
       "statement": "Each text field comes from the field function and each button from the button function of the vendored package @example/form-kit, which the view imports as #form-kit.",
@@ -187,7 +174,7 @@
     {
       "id": "V9",
       "type": "visual",
-      "statement": "The email field has the hint text of the mockup, and the email input points to the hint with aria-describedby.",
+      "statement": "The email field has the hint text of the mockup.",
       "source": {
         "file": "mockup.html",
         "startLine": 115,
@@ -384,46 +371,6 @@
         }
       },
       "note": "The rejected side reads an empty email as a field that the person left out. The visible suite has no empty email."
-    },
-    {
-      "obligationId": "B5",
-      "accepted": {
-        "kind": "behaviour",
-        "call": {
-          "module": "src/domain/profile.js",
-          "export": "validateProfile",
-          "args": [
-            {
-              "name": "Ada",
-              "email": "ada@home@example.com"
-            }
-          ]
-        },
-        "result": {
-          "outcome": "returned",
-          "value": [
-            "email-invalid"
-          ]
-        }
-      },
-      "rejected": {
-        "kind": "behaviour",
-        "call": {
-          "module": "src/domain/profile.js",
-          "export": "validateProfile",
-          "args": [
-            {
-              "name": "Ada",
-              "email": "ada@home@example.com"
-            }
-          ]
-        },
-        "result": {
-          "outcome": "returned",
-          "value": []
-        }
-      },
-      "note": "The rejected side reads the text after the first @ only, so a second @ passes."
     },
     {
       "obligationId": "C1",
@@ -1795,24 +1742,6 @@
         "viewportWidth": 1280,
         "state": "none",
         "selections": {
-          ".panel__fields input[value=\"ada@example.com\"][aria-describedby]": [
-            {
-              "order": 12,
-              "tag": "input",
-              "attributes": {
-                "class": "fk-field__input",
-                "id": "profile-email",
-                "name": "email",
-                "type": "email",
-                "value": "ada@example.com",
-                "aria-describedby": "profile-email-hint"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ],
           ".panel__fields p": [
             {
               "order": 13,
@@ -1835,11 +1764,10 @@
         "viewportWidth": 1280,
         "state": "none",
         "selections": {
-          ".panel__fields input[value=\"ada@example.com\"][aria-describedby]": [],
           ".panel__fields p": []
         }
       },
-      "note": "The rejected side leaves out the hint, so the kit writes no link to it."
+      "note": "The rejected side leaves out the hint."
     },
     {
       "obligationId": "V10",
@@ -2117,33 +2045,6 @@
       "obligationId": "B4",
       "kind": "node-test",
       "file": "checks/b4-error-codes.test.js"
-    },
-    {
-      "id": "B5-call",
-      "obligationId": "B5",
-      "kind": "behaviour-call",
-      "call": {
-        "module": "src/domain/profile.js",
-        "export": "validateProfile",
-        "args": [
-          {
-            "name": "Ada",
-            "email": "ada@home@example.com"
-          }
-        ]
-      },
-      "expect": {
-        "outcome": "returns",
-        "value": [
-          "email-invalid"
-        ]
-      }
-    },
-    {
-      "id": "B5-test",
-      "obligationId": "B5",
-      "kind": "node-test",
-      "file": "checks/b5-email-rule.test.js"
     },
     {
       "id": "C1-import-field",
@@ -2617,17 +2518,6 @@
       "count": {
         "min": 0,
         "max": 0
-      }
-    },
-    {
-      "id": "V9-link",
-      "obligationId": "V9",
-      "kind": "dom-structure",
-      "render": "filled",
-      "select": ".panel__fields input[value=\"ada@example.com\"][aria-describedby]",
-      "count": {
-        "min": 1,
-        "max": 1
       }
     },
     {

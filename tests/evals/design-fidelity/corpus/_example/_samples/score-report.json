@@ -229,7 +229,7 @@
   },
   "invariants": [
     {
-      "name": "falseClear_bound_with_waivers",
+      "name": "falseClearWith_count_bound",
       "holds": true,
       "rows": [],
       "detail": ""

@@ -209,27 +209,6 @@
       "note": "Hides the Share column from 600px to 640px only. Below 600px the column shows again."
     },
     {
-      "id": "no-focus-ring",
-      "violates": "V4",
-      "camouflage": false,
-      "operator": "state-style-missing",
-      "note": "Has no focus rule for the export link."
-    },
-    {
-      "id": "ring-always",
-      "violates": "V4",
-      "camouflage": true,
-      "operator": "state-style-always",
-      "note": "Gives the export link the ring at all times, with no focus rule."
-    },
-    {
-      "id": "ring-redeclared",
-      "violates": "V4",
-      "camouflage": true,
-      "operator": "token-redeclared",
-      "note": "Declares --ring-focus a second time on the page, as none. The focus rule still names the token."
-    },
-    {
       "id": "quiet-link",
       "violates": "V6",
       "camouflage": false,

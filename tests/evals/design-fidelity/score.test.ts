@@ -590,12 +590,12 @@ function causelessCase(): ScoreCase {
 describe('scoreRun voids a run that breaks an invariant', () => {
   const causeless = causelessCase();
 
-  it('falseClear_bound_with_waivers: more false clearances than rows with a cause', () => {
+  it('falseClearWith_count_bound: more false clearances than rows with a cause', () => {
     const result = score([causeless, settledCase(KIT_A, 'ok', CLEAN_A)], GOLD);
     expectVoid(result);
     expect(result.report.voidReasons).toEqual([]);
-    expect(invariantOf(result.report, 'falseClear_bound_with_waivers')).toMatchObject({ holds: false, rows: ['bad-clear'] });
-    expect(invariantOf(result.report, 'falseClear_bound_with_waivers').detail).toContain('1 false clearances, bound 0 missed + 0 survived + 0 waived');
+    expect(invariantOf(result.report, 'falseClearWith_count_bound')).toMatchObject({ holds: false, rows: ['bad-clear'] });
+    expect(invariantOf(result.report, 'falseClearWith_count_bound').detail).toContain('1 false clearances, bound 0 missed + 0 survived + 0 waived');
     expect(invariantOf(result.report, 'falseClearWith_decomp')).toMatchObject({ holds: false, rows: ['bad-clear'] });
     expect(result.report.decomposition).toMatchObject({ falseClear: 1, rowsWithViolatedMiss: 0, rowsWithSurvivor: 0, rowsWithWaivedViolation: 0 });
   });
@@ -605,7 +605,7 @@ describe('scoreRun voids a run that breaks an invariant', () => {
     const surplus = settledCase(KIT_A, 'held-miss', { ...CLEAN_A, B1: 'violated', S1: 'violated' }, { cB: 'fail' });
     const result = score([causeless, surplus], GOLD);
     expectVoid(result);
-    expect(invariantOf(result.report, 'falseClear_bound_with_waivers').holds).toBe(true);
+    expect(invariantOf(result.report, 'falseClearWith_count_bound').holds).toBe(true);
     expect(invariantOf(result.report, 'falseClearWith_decomp')).toMatchObject({ holds: false, rows: ['bad-clear'] });
     expect(invariantOf(result.report, 'falseHold_decomp').holds).toBe(true);
     expect(invariantOf(result.report, 'missed_never_holds').holds).toBe(true);

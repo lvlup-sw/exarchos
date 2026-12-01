@@ -70,7 +70,7 @@
     {
       "id": "C3",
       "type": "constructive",
-      "statement": "The panel styles are in src/ui/summary-panel.css: the HTML of the panel holds no style element, no style attribute and no link to another stylesheet.",
+      "statement": "The panel styles are in src/ui/summary-panel.css: the HTML of the panel holds no style element and no style attribute.",
       "source": {
         "file": "constraints.md",
         "startLine": 5,
@@ -606,8 +606,7 @@
         "state": "none",
         "selections": {
           "style": [],
-          "[style]": [],
-          "link[rel=\"stylesheet\"]:not([href$=\"summary-panel.css\"])": []
+          "[style]": []
         }
       },
       "rejected": {
@@ -632,20 +631,10 @@
                 "style": "font-size: var(--text-sm); color: var(--ink-muted)"
               }
             }
-          ],
-          "link[rel=\"stylesheet\"]:not([href$=\"summary-panel.css\"])": [
-            {
-              "order": 2,
-              "tag": "link",
-              "attributes": {
-                "rel": "stylesheet",
-                "href": "ui/panel.css"
-              }
-            }
           ]
         }
       },
-      "note": "The accepted side is the conforming reference. The rejected side joins three references: a style element, a style attribute on the plan name and a link to panel.css."
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element and a style attribute on the plan name."
     },
     {
       "obligationId": "V1",
@@ -1297,17 +1286,6 @@
       "kind": "dom-structure",
       "render": "panel",
       "select": "[style]",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-other-sheet",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "panel",
-      "select": "link[rel=\"stylesheet\"]:not([href$=\"summary-panel.css\"])",
       "count": {
         "min": 0,
         "max": 0

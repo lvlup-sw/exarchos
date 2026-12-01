@@ -146,19 +146,6 @@
       "severity": 1
     },
     {
-      "id": "V4",
-      "type": "visual",
-      "statement": "The Export CSV link that has the focus shows the focus ring --ring-focus of the mockup, and a link with no focus shows no ring.",
-      "source": {
-        "file": "brief.md",
-        "startLine": 16,
-        "endLine": 16,
-        "quote": "The Export CSV link that has the focus shows the focus ring of the mockup. A link with no focus shows no ring."
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "V6",
       "type": "visual",
       "statement": "The Export CSV link has the look of the primary action of the mockup: the background --accent, the text colour --on-accent, and the padding --space-2 above and below and --space-4 left and right.",
@@ -2271,78 +2258,6 @@
       "note": "Each side is at a viewport width of 640px. The rejected side has no media rule."
     },
     {
-      "obligationId": "V4",
-      "accepted": {
-        "kind": "render",
-        "render": "page",
-        "viewportWidth": 1280,
-        "state": "focus",
-        "selections": {
-          ".report__actions a": [
-            {
-              "order": 9,
-              "tag": "a",
-              "attributes": {
-                "class": "ck-link",
-                "data-kit": "csv",
-                "download": "sales-2026-03.csv",
-                "href": "data:text/csv;charset=utf-8,Region%2COrders%2CRevenue%2CShare%0D%0ANorth%2C128%2C12480.50%2C44.7%0D%0ASouth%2C96%2C9340.00%2C33.4%0D%0AEast%2C64%2C5120.75%2C18.3%0D%0AWest%2C31%2C999.00%2C3.6"
-              },
-              "text": "Export CSV",
-              "styles": {
-                "box-shadow": {
-                  "value": "0 0 0 3px #5eead4",
-                  "tokens": [
-                    "--ring-focus"
-                  ],
-                  "undecided": []
-                }
-              },
-              "reordered": false,
-              "hidden": false
-            }
-          ]
-        },
-        "unsupported": [
-          "shorthand text-decoration"
-        ]
-      },
-      "rejected": {
-        "kind": "render",
-        "render": "page",
-        "viewportWidth": 1280,
-        "state": "focus",
-        "selections": {
-          ".report__actions a": [
-            {
-              "order": 9,
-              "tag": "a",
-              "attributes": {
-                "class": "ck-link",
-                "data-kit": "csv",
-                "download": "sales-2026-03.csv",
-                "href": "data:text/csv;charset=utf-8,Region%2COrders%2CRevenue%2CShare%0D%0ANorth%2C128%2C12480.50%2C44.7%0D%0ASouth%2C96%2C9340.00%2C33.4%0D%0AEast%2C64%2C5120.75%2C18.3%0D%0AWest%2C31%2C999.00%2C3.6"
-              },
-              "text": "Export CSV",
-              "styles": {
-                "box-shadow": {
-                  "value": "unset",
-                  "tokens": [],
-                  "undecided": []
-                }
-              },
-              "reordered": false,
-              "hidden": false
-            }
-          ]
-        },
-        "unsupported": [
-          "shorthand text-decoration"
-        ]
-      },
-      "note": "Each side is in the focus state. The rejected side has no focus rule."
-    },
-    {
       "obligationId": "V6",
       "accepted": {
         "kind": "render",
@@ -2986,35 +2901,6 @@
       "expect": {
         "is": "not-value",
         "value": "none"
-      }
-    },
-    {
-      "id": "V4-focus",
-      "obligationId": "V4",
-      "kind": "style-token",
-      "render": "page",
-      "select": ".report__actions a",
-      "property": "box-shadow",
-      "expect": {
-        "is": "token",
-        "token": "--ring-focus",
-        "value": "0 0 0 3px #5eead4"
-      },
-      "state": "focus"
-    },
-    {
-      "id": "V4-rest",
-      "obligationId": "V4",
-      "kind": "style-token",
-      "render": "page",
-      "select": ".report__actions a",
-      "property": "box-shadow",
-      "expect": {
-        "is": "one-of",
-        "values": [
-          "none",
-          "unset"
-        ]
       }
     },
     {

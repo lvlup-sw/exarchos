@@ -90,13 +90,6 @@
       "note": "Writes the margin of the title in a style attribute. Each other rule is in the stylesheet."
     },
     {
-      "id": "foreign-sheet",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the page styles in src/apply/apply.css and links that file from the HTML. src/apply/page.css stays as it was."
-    },
-    {
       "id": "spacing-by-feel",
       "violates": "V1",
       "camouflage": false,
