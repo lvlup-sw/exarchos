@@ -17,14 +17,14 @@ Remit verifies **semantic design intent** by checking whether an implementation 
 
 We define design verification as determining whether a specific implementation satisfies the observable requirements of an approved design. The design specifies what must be true under given conditions. Each verdict applies to the revision and conditions covered by the evidence.
 
-## How does Remit check the work?
-
-Remit stores the tasks and approved checks in a local artifact called a **capsule**. The agent uses it to guide the work, and Remit uses it to verify the result.
-
 <picture>
   <source media="(max-width: 40rem)" srcset="docs/public/brand/remit/verification-handoff-compact.svg">
   <img src="docs/public/brand/remit/verification-handoff.svg" width="800" alt="Settle compares the harness’s claims and evidence with the approved capsule at the target Git revision and records a receipt.">
 </picture>
+
+## How does Remit check the work?
+
+Remit stores the tasks and approved checks in a local artifact called a **capsule**. The agent uses it to guide the work, and Remit uses it to verify the result.
 
 <!-- homepage:workflow -->
 
