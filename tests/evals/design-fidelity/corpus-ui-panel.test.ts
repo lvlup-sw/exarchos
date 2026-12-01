@@ -37,6 +37,9 @@ const FAMILY = 'ui-panel';
 /** The budget of a test that starts `node` in a child process. */
 const CHILD_PROCESS_BUDGET_MS = 60_000;
 
+/** The note of an intent record that two agent auditors read. */
+const AGENT_AUDIT_NOTE = 'Two independent agent auditors read the artifact only. No person audited this record.';
+
 /** The value that stands for a call that threw or did not load. */
 const THREW = Symbol('threw');
 
@@ -200,7 +203,38 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     expect(count('scope')).toBeGreaterThanOrEqual(1);
     expect(count('judgement')).toBe(1);
     for (const obligation of intent.obligations) expect(obligation.source, obligation.id).not.toBeNull();
-    expect(intent.audit.status).toBe('pending');
+  });
+
+  it('has the audit status that the two agent auditors gave, and names no person', () => {
+    expect(intent.audit).toEqual({ status: 'audited', auditor: 'agent-panel', notes: AGENT_AUDIT_NOTE });
+  });
+
+  it('has no obligation about literal values, which one auditor read as ambiguous', () => {
+    const literals = intent.checks.filter((check) => check.kind === 'style-literals');
+    expect(literals.map((check) => check.id)).toEqual(['V1-literals']);
+    expect(intent.obligations.filter((obligation) => obligation.source?.quote?.includes('literal lengths'))).toEqual([]);
+  });
+
+  it('has a violating reference for each obligation that is not a judgement', () => {
+    const violated = new Set(references.violating.map((reference) => reference.violates));
+    const checked = intent.obligations.filter((obligation) => obligation.type !== 'judgement').map((obligation) => obligation.id);
+    expect(checked.length).toBeGreaterThanOrEqual(17);
+    expect(checked.filter((id) => !violated.has(id))).toEqual([]);
+  });
+
+  it('states the value of each token that a gold check names', () => {
+    const tokens = intent.checks.filter((check) => check.kind === 'style-token' && check.expect.is === 'token');
+    expect(tokens.length).toBeGreaterThanOrEqual(10);
+    for (const check of tokens) {
+      if (check.kind === 'style-token' && check.expect.is === 'token') expect(check.expect.value, check.id).toBeDefined();
+    }
+  });
+
+  it('has a second render target with other arguments than the first one', () => {
+    const targets = Object.values(item.renders);
+    expect(Object.keys(item.renders)).toContain('other');
+    expect(new Set(targets.map((target) => JSON.stringify(target.kind === 'module-export' ? target.args : target.path))).size).toBe(targets.length);
+    expect(intent.checks.some((check) => 'render' in check && check.render === 'other')).toBe(true);
   });
 
   it('has one contrast and one check or more for each obligation that is not a judgement', () => {

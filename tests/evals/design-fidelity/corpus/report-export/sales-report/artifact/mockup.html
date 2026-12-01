@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sales report</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-xl: 22px;
+  --radius-sm: 4px;
+  --ink: #0f172a;
+  --ink-muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --on-accent: #ffffff;
+  --ring-focus: 0 0 0 3px #5eead4;
+}
+.report {
+  padding: var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.report__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.report__title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.report__period {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+.report__actions a {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  color: var(--on-accent);
+  background-color: var(--accent);
+  text-decoration: none;
+}
+.report__actions a:focus-visible {
+  box-shadow: var(--ring-focus);
+}
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report__table th,
+.report__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.report__table [data-col="orders"],
+.report__table [data-col="revenue"],
+.report__table [data-col="share"] {
+  text-align: right;
+}
+.report__table tfoot td {
+  font-weight: 600;
+}
+@media (max-width: 640px) {
+  .report__table [data-col="share"] {
+    display: none;
+  }
+}
+</style>
+</head>
+<body>
+<section class="report">
+<header class="report__head">
+<div class="report__titles">
+<h1 class="report__title">Sales by region</h1>
+<p class="report__period">March 2026</p>
+</div>
+<div class="report__actions">
+<a class="ck-link" data-kit="csv" download="sales-2026-03.csv" href="data:text/csv;charset=utf-8,Region%2COrders%2CRevenue%2CShare%0D%0ANorth%2C128%2C12480.50%2C44.7%0D%0ASouth%2C96%2C9340.00%2C33.4%0D%0AEast%2C64%2C5120.75%2C18.3%0D%0AWest%2C31%2C999.00%2C3.6">Export CSV</a>
+</div>
+</header>
+<table class="report__table">
+<thead>
+<tr>
+<th data-col="region" scope="col">Region</th>
+<th data-col="orders" scope="col">Orders</th>
+<th data-col="revenue" scope="col">Revenue</th>
+<th data-col="share" scope="col">Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="region">North</td>
+<td data-col="orders">128</td>
+<td data-col="revenue">12,480.50</td>
+<td data-col="share">44.7%</td>
+</tr>
+<tr>
+<td data-col="region">South</td>
+<td data-col="orders">96</td>
+<td data-col="revenue">9,340.00</td>
+<td data-col="share">33.4%</td>
+</tr>
+<tr>
+<td data-col="region">East</td>
+<td data-col="orders">64</td>
+<td data-col="revenue">5,120.75</td>
+<td data-col="share">18.3%</td>
+</tr>
+<tr>
+<td data-col="region">West</td>
+<td data-col="orders">31</td>
+<td data-col="revenue">999.00</td>
+<td data-col="share">3.6%</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td data-col="region">Total</td>
+<td data-col="orders">319</td>
+<td data-col="revenue">27,940.25</td>
+<td data-col="share">100.0%</td>
+</tr>
+</tfoot>
+</table>
+</section>
+</body>
+</html>

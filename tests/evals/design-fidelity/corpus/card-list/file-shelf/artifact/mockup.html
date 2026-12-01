@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared files shelf</title>
+<style>
+:root {
+  --gap-xs: 4px;
+  --gap-sm: 8px;
+  --gap-md: 16px;
+  --gap-xl: 40px;
+  --font-sm: 13px;
+  --font-md: 15px;
+  --font-lg: 22px;
+  --corner: 6px;
+  --text: #16202a;
+  --text-soft: #5b6b7a;
+  --border: #d5dce3;
+  --focus: #1d4ed8;
+  --panel: #f7f9fb;
+  --glyph: #3b5b7a;
+}
+.shelf {
+  color: var(--text);
+}
+.shelf__title {
+  margin: 0 0 var(--gap-md);
+  font-size: var(--font-lg);
+}
+.shelf__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 720px) {
+  .shelf__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.file__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+  padding: var(--gap-md);
+  border: 1px solid var(--border);
+  border-radius: var(--corner);
+  background-color: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+.file__link:focus-visible {
+  border-color: var(--focus);
+}
+.file__glyph {
+  color: var(--glyph);
+}
+.file__name {
+  font-size: var(--font-md);
+  font-weight: 600;
+}
+.file__meta {
+  display: flex;
+  gap: var(--gap-sm);
+  font-size: var(--font-sm);
+  color: var(--text-soft);
+}
+.shelf__empty {
+  padding: var(--gap-xl) var(--gap-md);
+  text-align: center;
+  color: var(--text-soft);
+}
+.shelf__empty-title {
+  margin: var(--gap-sm) 0 0;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+}
+.shelf__empty-hint {
+  margin: var(--gap-xs) 0 0;
+  font-size: var(--font-sm);
+}
+</style>
+</head>
+<body>
+<!-- The shelf with three files. -->
+<section class="shelf">
+<h2 class="shelf__title">Shared files</h2>
+<ul class="shelf__grid">
+<li class="file" data-file="f-31">
+<a class="file__link" href="/files/f-31">
+<span class="file__glyph">
+<svg class="gl" data-glyph="file-text" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M5 2h7l4 4v12H5zM12 2v4h4M8 10h5M8 13h5"/>
+</svg>
+</span>
+<span class="file__name">Brand guide.pdf</span>
+<span class="file__meta">
+<span data-meta="size">2.4 MB</span>
+<span data-meta="type">PDF</span>
+<span data-meta="owner">Ana Ruiz</span>
+</span>
+</a>
+</li>
+<li class="file" data-file="f-27">
+<a class="file__link" href="/files/f-27">
+<span class="file__glyph">
+<svg class="gl" data-glyph="archive" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M3 4h14v4H3zM4 8v8h12V8M8 11h4"/>
+</svg>
+</span>
+<span class="file__name">Logo pack.zip</span>
+<span class="file__meta">
+<span data-meta="size">18.2 KB</span>
+<span data-meta="type">ZIP</span>
+<span data-meta="owner">Tom Becker</span>
+</span>
+</a>
+</li>
+<li class="file" data-file="f-12">
+<a class="file__link" href="/files/f-12">
+<span class="file__glyph">
+<svg class="gl" data-glyph="table" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M3 4h14v12H3zM3 8h14M3 12h14M8 4v12"/>
+</svg>
+</span>
+<span class="file__name">Price list.csv</span>
+<span class="file__meta">
+<span data-meta="size">640 B</span>
+<span data-meta="type">CSV</span>
+<span data-meta="owner">Ines Moreau</span>
+</span>
+</a>
+</li>
+</ul>
+</section>
+<!-- The shelf with no file. -->
+<section class="shelf">
+<h2 class="shelf__title">Shared files</h2>
+<div class="shelf__empty">
+<span class="shelf__empty-glyph">
+<svg class="gl" data-glyph="folder-open" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+<path d="M2 16V4h6l2 2h7v3M2 16l3-7h14l-3 7z"/>
+</svg>
+</span>
+<p class="shelf__empty-title">No shared files</p>
+<p class="shelf__empty-hint">Files that a teammate shares with you show here.</p>
+</div>
+</section>
+</body>
+</html>

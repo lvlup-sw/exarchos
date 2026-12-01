@@ -1,0 +1,26 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --weight-semibold: 600;
+  --radius-sm: 6px;
+  --border-thin: 1px;
+  --border-bar: 3px;
+  --size-sidebar: 240px;
+  --shell-gutter: var(--space-6);
+  --color-ink: #1f2937;
+  --color-line: #e5e7eb;
+  --color-surface: #ffffff;
+  --color-sidebar: #f8fafc;
+  --nav-ink: #374151;
+  --nav-hover-bg: #eef2ff;
+  --nav-active-bg: #e0e7ff;
+  --nav-active-ink: #3730a3;
+  --nav-active-bar: #4f46e5;
+}

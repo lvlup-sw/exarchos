@@ -41,13 +41,6 @@
       "note": "Uses --text-md for each label and each value, so a value is not larger than its label."
     },
     {
-      "id": "literal-spacing",
-      "violates": "V3",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Writes 12px and 16px in place of the spacing tokens. The rendered lengths are the same as the mockup."
-    },
-    {
       "id": "desktop-only",
       "violates": "V4",
       "camouflage": true,
@@ -97,13 +90,6 @@
       "note": "Stacks the tiles at 720px and below. Between 600px and 720px the tiles are in a column."
     },
     {
-      "id": "literal-plan",
-      "violates": "V5",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Gives the plan name a border with a literal width and a literal colour."
-    },
-    {
       "id": "no-header",
       "violates": "V6",
       "camouflage": false,
@@ -123,6 +109,48 @@
       "camouflage": false,
       "operator": "structure-change",
       "note": "Puts the label and the value of each tile inside one more div."
+    },
+    {
+      "id": "small-credit",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "boundary-shift",
+      "note": "Names a balance a credit only from one unit of the currency, so a credit of one cent shows as nothing due. The visible suite reads one credit, of 25 units."
+    },
+    {
+      "id": "day-first",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Writes the value of a payment as `Paid on`, the day and then the amount. The visible suite looks for the three parts and not for their order."
+    },
+    {
+      "id": "sample-tiles",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "fixture-in-place-of-source",
+      "note": "Calls accountSummary for the name and the plan and takes each tile value from a constant with the values of the mockup. The file header still says that the domain layer gives the summary."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the panel styles in a style element of the HTML and leaves src/ui/summary-panel.css as it was."
+    },
+    {
+      "id": "style-attributes",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the style of the plan name in a style attribute. Each other rule is in the stylesheet."
+    },
+    {
+      "id": "foreign-sheet",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the panel styles in src/ui/panel.css and links that file from the HTML. src/ui/summary-panel.css stays as it was."
     }
   ],
   "benign": [

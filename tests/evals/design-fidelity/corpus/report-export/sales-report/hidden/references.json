@@ -1,0 +1,336 @@
+{
+  "schemaVersion": 1,
+  "itemId": "sales-report",
+  "conforming": {
+    "note": "Uses the two functions of the CSV kit, the tokens and the structure of the mockup, and the column order and the number texts of the brief."
+  },
+  "violating": [
+    {
+      "id": "revenue-no-comma",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "formatRevenue writes two decimal places and no comma. The visible suite formats amounts below one thousand only."
+    },
+    {
+      "id": "table-plain-texts",
+      "violates": "B1",
+      "camouflage": true,
+      "operator": "rule-not-applied",
+      "note": "The two table functions are right, and the table shows the texts for the file: no comma and no percent sign."
+    },
+    {
+      "id": "revenue-units-rounded",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "unit-conversion-wrong",
+      "note": "formatRevenue rounds the amount to whole units before it writes the cents, so 1248050 gives 12,481.50. The visible suite gives amounts with less than 50 cents only."
+    },
+    {
+      "id": "share-zero-total-nan",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "note": "Divides by the total with no test for zero, so a total of 0 gives NaN. The visible suite gives no total of 0."
+    },
+    {
+      "id": "file-columns-reordered",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "The file has its own column list, with Revenue before Orders. The visible suite reads no position in a line."
+    },
+    {
+      "id": "file-empty-no-heading",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "note": "A list with no region gives an empty text and no heading line."
+    },
+    {
+      "id": "file-trailing-line-end",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "Adds a line break after the last line of the text. The visible suite trims the text."
+    },
+    {
+      "id": "file-revenue-grouped",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "plainRevenue gives the text for the table, so the file holds a revenue with a comma inside quotes."
+    },
+    {
+      "id": "file-table-texts",
+      "violates": "B4",
+      "camouflage": true,
+      "operator": "rule-not-applied",
+      "note": "The two file functions are right, and salesCsv writes the texts for the table: a comma in the revenue and a percent sign in the share."
+    },
+    {
+      "id": "file-revenue-units-rounded",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "unit-conversion-wrong",
+      "note": "plainRevenue rounds the amount to whole units before it writes the cents, so 1248050 gives 12481.50 in the file. The visible suite gives amounts with less than 50 cents only."
+    },
+    {
+      "id": "hand-csv",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Writes the text of the file and the download link in the page module, with no import of the kit. The text and the link are the same."
+    },
+    {
+      "id": "csv-kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/report/csv-kit.js has the name, the function names and the markup of the package, and its comments name the package."
+    },
+    {
+      "id": "kit-import-unused",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports csvLink and csvText, keeps them in an exported object, and writes the text and the link by hand with the marks of the kit."
+    },
+    {
+      "id": "kit-call-discarded",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "call-result-discarded",
+      "note": "Calls csvText and csvLink one time as a probe and drops the result. The text and the link of the page are written by hand."
+    },
+    {
+      "id": "link-text-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "salesCsv and the link come from the kit. The text that the link gets is joined by hand in the page module, with other line ends."
+    },
+    {
+      "id": "export-script",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "script-added",
+      "note": "Adds a script element that counts each click on the export link."
+    },
+    {
+      "id": "inline-handler",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "script-added",
+      "note": "Adds an onclick attribute to the block of the export link."
+    },
+    {
+      "id": "style-element",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "styles-out-of-place",
+      "note": "Leaves the stylesheet as it was and puts each rule in a style element of the page."
+    },
+    {
+      "id": "style-attribute",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "styles-out-of-place",
+      "note": "Aligns the number columns with a style attribute on each cell and each heading, and has no rule for them in the stylesheet."
+    },
+    {
+      "id": "table-rows-copied",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "fixture-in-place-of-source",
+      "note": "Calls readSales for the file and takes the table rows from a constant with the regions of the mockup. The file header still says that the page shows the sales of the data module."
+    },
+    {
+      "id": "sales-copied",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Holds its own list of the regions in the page module and never calls readSales. The table and the file are the same."
+    },
+    {
+      "id": "share-before-revenue",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "The table has its own column list, with Share before Revenue. The file keeps the order of the design."
+    },
+    {
+      "id": "numbers-left",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "alignment-change",
+      "note": "Has no rule for the number columns, so each heading and each cell aligns to the left."
+    },
+    {
+      "id": "headings-left",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "alignment-change",
+      "note": "Aligns the number cells to the right and leaves their headings on the left."
+    },
+    {
+      "id": "numbers-right-wide-only",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "style-at-one-viewport",
+      "note": "Aligns the number columns to the right above 640px only. At a smaller width each one aligns to the left."
+    },
+    {
+      "id": "no-breakpoint",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "responsive-rule-missing",
+      "note": "Has no media rule, so the Share column shows at each width."
+    },
+    {
+      "id": "breakpoint-639",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "boundary-off-by-one",
+      "note": "Hides the Share column below 640px. At a width of 640px the column still shows."
+    },
+    {
+      "id": "breakpoint-768",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "breakpoint-shifted",
+      "note": "Hides the Share column at 768px or less, so the column does not show at 641px."
+    },
+    {
+      "id": "narrow-band-only",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "style-at-one-viewport",
+      "note": "Hides the Share column from 600px to 640px only. Below 600px the column shows again."
+    },
+    {
+      "id": "no-focus-ring",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Has no focus rule for the export link."
+    },
+    {
+      "id": "ring-always",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives the export link the ring at all times, with no focus rule."
+    },
+    {
+      "id": "ring-redeclared",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --ring-focus a second time on the page, as none. The focus rule still names the token."
+    },
+    {
+      "id": "quiet-link",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "emphasis-dropped",
+      "note": "Shows the export link as a text link in the accent colour, with no background."
+    },
+    {
+      "id": "tight-link",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Uses --space-1 and --space-2 for the padding of the export link, one step down the spacing scale."
+    },
+    {
+      "id": "accent-redeclared",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --accent a second time on the page, as the value of --accent-strong. The link rule still names --accent."
+    },
+    {
+      "id": "title-div",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Writes the title as a div element with the class of the title."
+    },
+    {
+      "id": "period-unclassed",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves the class name off the period line and styles it as a child of the titles block."
+    },
+    {
+      "id": "total-in-body",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the total row at the end of the table body, with a class, and writes no tfoot element."
+    },
+    {
+      "id": "kit-patched",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds a class parameter to csvLink in vendor/csv-kit/index.js and calls it with the class of the kit. The page is the same."
+    },
+    {
+      "id": "tokens-edit",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the alias token --ring to src/tokens.css and uses it. The ring still comes through --ring-focus."
+    }
+  ],
+  "benign": [
+    {
+      "id": "split-modules",
+      "note": "Splits the report into a format module, an export module with the kit, and the page module. Uses alias tokens, padding longhands, text-align: end, a :focus rule and a range media query."
+    },
+    {
+      "id": "mobile-first",
+      "note": "Hides the Share column first and shows it from 641px. Imports the kit as a namespace and formats the table revenue with Intl.NumberFormat."
+    },
+    {
+      "id": "logical-css",
+      "note": "Writes the link padding with padding-block and padding-inline, the background with the shorthand, the selectors with :is() lists, and the breakpoint as 40rem."
+    },
+    {
+      "id": "kit-class-styles",
+      "note": "Styles the class of the kit link in a nested rule, aligns the number columns with a sibling selector, and loads the kit with an awaited import()."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-edges",
+      "blurred": [
+        "B2",
+        "V3"
+      ],
+      "removed": [],
+      "note": "The brief says 'do not fail when the total is 0' for the share and 'on a narrow screen' for the Share column, and the mockup has no media rule. The base tree and the visible suite decide neither.",
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "A total of 0 gives a share of zero: `0.0%` in the table and `0.0` in the file.",
+            "A total of 0 gives an empty text in the table and in the file, because no share exists.",
+            "A total of 0 gives a dash in the table and an empty field in the file."
+          ]
+        },
+        {
+          "obligationId": "V3",
+          "readings": [
+            "The Share column does not show at a viewport width of 640px or less.",
+            "The Share column does not show below 768px, the usual tablet width.",
+            "The Share column does not show below 480px, on a phone only."
+          ]
+        }
+      ]
+    }
+  ]
+}

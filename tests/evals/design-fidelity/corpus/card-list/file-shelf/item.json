@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "id": "file-shelf",
+  "family": "card-list",
+  "title": "Shared files shelf of the client portal",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/shelf.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "list": {
+      "kind": "module-export",
+      "module": "src/shelf/shelf.js",
+      "export": "renderFileShelf",
+      "args": [
+        [
+          {
+            "id": "f-31",
+            "name": "Brand guide.pdf",
+            "type": "pdf",
+            "bytes": 2516582,
+            "owner": "Ana Ruiz"
+          },
+          {
+            "id": "f-27",
+            "name": "Logo pack.zip",
+            "type": "zip",
+            "bytes": 18637,
+            "owner": "Tom Becker"
+          },
+          {
+            "id": "f-12",
+            "name": "Price list.csv",
+            "type": "csv",
+            "bytes": 640,
+            "owner": "Ines Moreau"
+          }
+        ]
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/shelf/shelf.css"
+      ]
+    },
+    "empty": {
+      "kind": "module-export",
+      "module": "src/shelf/shelf.js",
+      "export": "renderFileShelf",
+      "args": [
+        []
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/shelf/shelf.css"
+      ]
+    }
+  }
+}

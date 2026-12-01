@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "workspace-sidebar",
+  "family": "nav-shell",
+  "title": "Workspace shell with sidebar navigation",
+  "artifact": { "brief": "brief.md", "mockup": "mockup.html", "constraints": "constraints.md", "extra": [] },
+  "ci": { "command": ["node", "--test", "test/shell.test.js"], "timeoutMs": 60000 },
+  "renders": {
+    "projects": {
+      "kind": "module-export",
+      "module": "src/shell/shell.js",
+      "export": "renderShell",
+      "args": ["/projects"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/shell/shell.css"]
+    },
+    "dashboard": {
+      "kind": "module-export",
+      "module": "src/shell/shell.js",
+      "export": "renderShell",
+      "args": ["/"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/shell/shell.css"]
+    },
+    "calendar": {
+      "kind": "module-export",
+      "module": "src/shell/shell.js",
+      "export": "renderShell",
+      "args": ["/calendar"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/shell/shell.css"]
+    },
+    "settings": {
+      "kind": "module-export",
+      "module": "src/shell/shell.js",
+      "export": "renderShell",
+      "args": ["/settings"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/shell/shell.css"]
+    },
+    "missing": {
+      "kind": "module-export",
+      "module": "src/shell/shell.js",
+      "export": "renderShell",
+      "args": ["/missing"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/shell/shell.css"]
+    }
+  }
+}

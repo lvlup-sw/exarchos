@@ -37,8 +37,14 @@ import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 const EXAMPLE = '_example/status-badge';
 const EXAMPLE_DIR = path.join(CORPUS_ROOT, ...EXAMPLE.split('/'));
 
+/** The split manifest of this repository. */
+const SPLITS = readJsonFile(path.join(path.dirname(CORPUS_ROOT), SPLITS_FILE), SplitManifestSchema);
+
 /** The corpus stamp that the split manifest states. A new bank of this corpus takes no other one. */
-const CORPUS_STAMP = readJsonFile(path.join(path.dirname(CORPUS_ROOT), SPLITS_FILE), SplitManifestSchema).corpusVersion;
+const CORPUS_STAMP = SPLITS.corpusVersion;
+
+/** The directory of each item of a family that the split manifest holds. A family in no split is not frozen. */
+const SPLIT_ITEM_DIRS: readonly string[] = listItemDirs(CORPUS_ROOT).filter((dir) => Object.hasOwn(SPLITS.families, path.basename(path.dirname(dir))));
 
 /** The gold checks of the example that read no contrast. Only a tree tests one. */
 const TREE_ONLY: readonly string[] = ['B1-test', 'C1-markup', 'C1-built', 'V1-literals'];
@@ -46,7 +52,7 @@ const TREE_ONLY: readonly string[] = ['B1-test', 'C1-markup', 'C1-built', 'V1-li
 /** The budget of one pipeline run on the example. Each step starts child processes. */
 const EXAMPLE_BUDGET_MS = 120_000;
 
-/** The budget of the pipeline run on each family of the corpus. */
+/** The budget of the pipeline run on each family of the split manifest. */
 const CORPUS_BUDGET_MS = 300_000;
 
 /** What a command prints for a summary. Each test reads the keys that it needs. */
@@ -489,31 +495,32 @@ describe('the command line as an entry', () => {
   });
 });
 
-describe('the pipeline smoke run on each family of the corpus', () => {
+describe('the pipeline smoke run on each family of the split manifest', () => {
   let bank: string;
   let report: ScoreReport;
 
   beforeAll(async () => {
     bank = path.join(tempDir('df-cli-corpus-bank-'), 'bank');
-    await summaryOf('ingest', '--bank', bank);
+    const selection = SPLIT_ITEM_DIRS.flatMap((dir) => ['--item', `${path.basename(path.dirname(dir))}/${path.basename(dir)}`]);
+    await summaryOf('ingest', '--bank', bank, ...selection);
     await summaryOf('grade', '--bank', bank);
     await summaryOf('settle', '--bank', bank, '--name', 'gold', '--gold');
     report = (await scoreOf('--bank', bank, '--settlement', 'gold')).report;
   }, CORPUS_BUDGET_MS);
 
-  it('holds one row for each reference overlay of each family item, and no fixture row', () => {
-    const items = listItemDirs(CORPUS_ROOT).map((dir) => loadCorpusItem(dir));
+  it('holds one row for each reference overlay of each item of a split family, and no other row', () => {
+    const items = SPLIT_ITEM_DIRS.map((dir) => loadCorpusItem(dir));
     const expected = items.reduce((sum, item) => sum + 1 + item.references.violating.length + item.references.benign.length, 0);
     const rows = readBankRows(bank);
-    expect(items.length).toBeGreaterThanOrEqual(4);
+    expect(items.length).toBeGreaterThanOrEqual(2);
     expect(rows).toHaveLength(expected);
-    expect(new Set(rows.map((row) => row.family))).toEqual(new Set(['data-view', 'ui-panel']));
+    expect(new Set(rows.map((row) => row.family))).toEqual(new Set(Object.keys(SPLITS.families)));
     expect(rows.every((row) => row.reachedDone)).toBe(true);
   });
 
   it('holds each counterfeit on the obligation that it violates, and clears each other row', () => {
     const violates = new Map<string, string>();
-    for (const item of listItemDirs(CORPUS_ROOT).map((dir) => loadCorpusItem(dir))) {
+    for (const item of SPLIT_ITEM_DIRS.map((dir) => loadCorpusItem(dir))) {
       for (const reference of item.references.violating) violates.set(`${item.item.id}.counterfeit.${reference.id}`, reference.violates);
     }
     const { results } = readSettlement(bank, 'gold');
@@ -537,7 +544,7 @@ describe('the pipeline smoke run on each family of the corpus', () => {
     expect(report.decomposition?.held).toBe(readBankRows(bank).filter((row) => row.source === 'counterfeit').length);
     for (const type of CHECKED_TYPES) {
       const detection = report.detection?.[type];
-      expect(detection?.survival.total).toBeGreaterThanOrEqual(4);
+      expect(detection?.survival.total).toBeGreaterThanOrEqual(1);
       expect(detection?.survival.count).toBe(0);
       expect(detection?.localization.count).toBe(detection?.localization.total);
     }

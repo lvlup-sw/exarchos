@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sync preferences</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-xl: 22px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --tracking-wide: 0.04em;
+  --radius-md: 8px;
+  --border-thin: 1px;
+  --size-page: 560px;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-text-disabled: #9ca3af;
+  --color-surface: #ffffff;
+  --color-surface-disabled: #f3f4f6;
+  --color-border: #d1d5db;
+  --color-border-disabled: #e5e7eb;
+  --color-accent: #0f766e;
+  --color-on-accent: #ffffff;
+}
+.prefs {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-6);
+  max-width: var(--size-page);
+  padding: var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.prefs__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+.prefs__section {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+.prefs__heading {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.ik-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+}
+.ik-field__label {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.ik-field__control {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-field[data-disabled] .ik-field__label {
+  color: var(--color-text-disabled);
+}
+.ik-field[data-disabled] .ik-field__control {
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+  background-color: var(--color-surface-disabled);
+  cursor: not-allowed;
+}
+.prefs__actions {
+  display: flex;
+  justify-content: flex-end;
+  column-gap: var(--space-2);
+}
+.ik-button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-button[data-kind="primary"] {
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+</style>
+</head>
+<body>
+<form class="prefs" method="post">
+  <h1 class="prefs__title">Sync preferences</h1>
+  <section class="prefs__section" id="prefs-sync">
+    <h2 class="prefs__heading">Sync</h2>
+    <div class="ik-field ik-field--switch" data-kit="switch" data-field="syncEnabled">
+      <label class="ik-field__label" for="pref-sync-enabled">Sync this device</label>
+      <input class="ik-field__control" type="checkbox" role="switch" id="pref-sync-enabled" name="syncEnabled" value="on">
+    </div>
+    <div class="ik-field ik-field--choice" data-kit="choice" data-field="interval" data-disabled="true">
+      <label class="ik-field__label" for="pref-interval">Sync every</label>
+      <select class="ik-field__control" id="pref-interval" name="interval" disabled>
+        <option value="15">15 minutes</option>
+        <option value="30" selected>30 minutes</option>
+        <option value="60">1 hour</option>
+      </select>
+    </div>
+    <div class="ik-field ik-field--switch" data-kit="switch" data-field="wifiOnly" data-disabled="true">
+      <label class="ik-field__label" for="pref-wifi-only">Wi-Fi only</label>
+      <input class="ik-field__control" type="checkbox" role="switch" id="pref-wifi-only" name="wifiOnly" value="on" checked disabled>
+    </div>
+  </section>
+  <section class="prefs__section" id="prefs-conflicts">
+    <h2 class="prefs__heading">Conflicts</h2>
+    <div class="ik-field ik-field--choice" data-kit="choice" data-field="conflictPolicy">
+      <label class="ik-field__label" for="pref-conflict-policy">When two edits conflict</label>
+      <select class="ik-field__control" id="pref-conflict-policy" name="conflictPolicy">
+        <option value="ask">Ask me</option>
+        <option value="newest" selected>Keep the newest edit</option>
+        <option value="local">Keep the edit of this device</option>
+      </select>
+    </div>
+  </section>
+  <section class="prefs__section" id="prefs-device">
+    <h2 class="prefs__heading">Device</h2>
+    <div class="ik-field ik-field--text" data-kit="text" data-field="deviceName">
+      <label class="ik-field__label" for="pref-device-name">Device name</label>
+      <input class="ik-field__control" type="text" id="pref-device-name" name="deviceName" value="Studio laptop">
+    </div>
+  </section>
+  <div class="prefs__actions">
+    <button class="ik-button" data-kit="button" data-kind="secondary" type="reset" name="discard">Discard</button>
+    <button class="ik-button" data-kit="button" data-kind="primary" type="submit" name="save">Save</button>
+  </div>
+</form>
+</body>
+</html>

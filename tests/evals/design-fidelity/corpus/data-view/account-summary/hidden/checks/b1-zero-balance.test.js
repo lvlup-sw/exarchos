@@ -8,7 +8,6 @@ test('balanceLabel names a balance of zero', () => {
   assert.equal(balanceLabel(0), 'Nothing due');
 });
 
-test('balanceLabel still names the smallest balance that is due and the smallest credit', () => {
+test('balanceLabel still names the smallest balance that is due', () => {
   assert.equal(balanceLabel(1), 'Amount due');
-  assert.equal(balanceLabel(-1), 'Credit');
 });

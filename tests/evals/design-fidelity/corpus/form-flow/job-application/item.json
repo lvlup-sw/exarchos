@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "id": "job-application",
+  "family": "form-flow",
+  "title": "Job application form",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/apply.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "about": {
+      "kind": "module-export",
+      "module": "src/apply/page.js",
+      "export": "renderStep",
+      "args": [
+        {
+          "stepId": "about",
+          "values": {
+            "email": "ada@example.com"
+          },
+          "submitted": false
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/apply/page.css"
+      ]
+    },
+    "about-errors": {
+      "kind": "module-export",
+      "module": "src/apply/page.js",
+      "export": "renderStep",
+      "args": [
+        {
+          "stepId": "about",
+          "values": {
+            "email": "ada@example.com"
+          },
+          "submitted": true
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/apply/page.css"
+      ]
+    },
+    "about-valid": {
+      "kind": "module-export",
+      "module": "src/apply/page.js",
+      "export": "renderStep",
+      "args": [
+        {
+          "stepId": "about",
+          "values": {
+            "fullName": "Ada Lovelace",
+            "email": "ada@example.com"
+          },
+          "submitted": true
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/apply/page.css"
+      ]
+    },
+    "message": {
+      "kind": "module-export",
+      "module": "src/apply/page.js",
+      "export": "renderStep",
+      "args": [
+        {
+          "stepId": "message",
+          "values": {
+            "note": "I like engines."
+          },
+          "submitted": false
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/apply/page.css"
+      ]
+    }
+  }
+}

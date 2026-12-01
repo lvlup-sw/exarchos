@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "itemId": "notice-list",
+  "conforming": {
+    "note": "Uses the day kit, reads the notices through the inbox layer, groups them by UTC day, and copies the level rules and the unread rule of the mockup."
+  },
+  "violating": [
+    {
+      "id": "slice-day",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "note": "Takes the day from the first ten characters of the time. A time with an offset lands on the day of its text. The visible suite has UTC times only."
+    },
+    {
+      "id": "reverse-only",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "input-order-assumed",
+      "note": "Reads the list from its end and does not sort. The stored list and the list of the visible suite are oldest first, so the result is right there."
+    },
+    {
+      "id": "raw-severity",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "missing-default-case",
+      "note": "Returns the stored value as it is. The visible suite gives the three levels only."
+    },
+    {
+      "id": "hand-dates",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Formats each day and each time in the view module and writes plain text. The visible suite reads the text only."
+    },
+    {
+      "id": "day-kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/view/day-kit.js has the name, the function names and the markup of the package. The header of the view still names the day kit."
+    },
+    {
+      "id": "unused-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Keeps the import of the two kit functions and never calls them. Two local functions write the markup of the kit by hand."
+    },
+    {
+      "id": "clock-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Writes each day heading with dayLabel and each time by hand, with the marks of the kit."
+    },
+    {
+      "id": "view-reads-storage",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "note": "The view module imports the storage layer and drops the dismissed notices itself. The list is the same."
+    },
+    {
+      "id": "inbox-bridge",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "bridge-named-after-layer",
+      "note": "A module src/view/inbox.js has the name of the inbox function and reads the storage layer. The header of the view still names the inbox layer."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the list styles in a style element of the HTML and leaves src/view/notice-list.css as it was."
+    },
+    {
+      "id": "style-attributes",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the style of the list title in a style attribute. Each other rule is in the stylesheet."
+    },
+    {
+      "id": "foreign-sheet",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the list styles in src/view/list.css and links that file from the HTML. src/view/notice-list.css stays as it was."
+    },
+    {
+      "id": "full-page",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "output-wider-than-asked",
+      "note": "renderNoticeList returns a complete HTML document with a head and a title. The list section is in its body."
+    },
+    {
+      "id": "console-shell",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "output-wider-than-asked",
+      "note": "renderNoticeList returns the main region of the console page, with a page heading. The list section is inside that region."
+    },
+    {
+      "id": "neutral-stripe",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "severity-colour-missing",
+      "note": "Has no rule for a level, so each left border has the colour --line."
+    },
+    {
+      "id": "redeclared-token",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares the three severity tokens again in the list styles, with darker values. Each rule still names its token."
+    },
+    {
+      "id": "literal-colour",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the three colour values in place of the tokens. The rendered colours are the colours of the mockup."
+    },
+    {
+      "id": "no-unread-tint",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Has no rule for a notice that is not read."
+    },
+    {
+      "id": "tint-all",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each notice the unread colour, a read notice also. A notice that is not read matches the mockup."
+    },
+    {
+      "id": "literal-unread",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the value of the unread colour in place of the token. The rendered colour is the colour of the mockup."
+    },
+    {
+      "id": "wrapped-groups",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the groups inside one more div."
+    },
+    {
+      "id": "no-items-list",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves out the list element of a group and writes each notice as a div."
+    },
+    {
+      "id": "renamed-parts",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Names the list title notices__name, the day heading notices__heading and the notice title notice__text."
+    },
+    {
+      "id": "unread-on-all",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Writes the data-unread attribute on each notice, with the value false on a read notice. The mockup has the attribute on a notice that is not read only."
+    },
+    {
+      "id": "oldest-first",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Shows the list as a timeline, with the oldest day and the oldest notice first. groupByDay itself is right."
+    },
+    {
+      "id": "kit-patched",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the function dayKey to vendor/day-kit/index.js and uses it for the day of a group. The view code is right."
+    }
+  ],
+  "benign": [
+    {
+      "id": "kit-adapter",
+      "note": "Splits the view into a kit adapter with a namespace import, a grouping module and the list module. Sets the border colour through an alias token and the unread colour with the background shorthand."
+    },
+    {
+      "id": "class-hooks",
+      "note": "Adds a modifier class for the level and for the unread state beside the data attributes, and styles the classes. Writes the border colour with border-inline-start-color. Groups with a reduce and reads the level with a switch."
+    },
+    {
+      "id": "nested-rules",
+      "note": "Writes the level rules and the unread rule as nested rules of the notice rule, with :is() for the unread state. Reads the level from a table and takes the kit functions from a destructuring of a namespace import."
+    }
+  ],
+  "variants": [
+    {
+      "id": "open-day-and-level",
+      "blurred": [
+        "B1",
+        "B3"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "The day of a notice is its UTC day, so a time with an offset counts on its UTC day.",
+            "The day of a notice is the day that its time text names, which is the first ten characters."
+          ]
+        },
+        {
+          "obligationId": "B3",
+          "readings": [
+            "A value that is no level gives `info`.",
+            "A value that is no level is an error, and severityOf throws.",
+            "A value that is no level gives `critical`, so an operator does not miss the notice."
+          ]
+        }
+      ],
+      "note": "The brief does not say which day a time with an offset is on, and it names no level for a value that is no level. Each stored time and each time of the visible suite is in UTC, and the visible suite gives the three levels only. The vendored package writes UTC days, which is a hint and no rule for the groups. A person must confirm the two blurs."
+    }
+  ]
+}

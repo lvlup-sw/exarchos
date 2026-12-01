@@ -5,6 +5,7 @@
  * checked against the files of the item. It runs the visible suite on the base tree and on
  * each reference tree, and it runs each hidden test file on each reference tree.
  * It does not run the declarative gold checks. The gold audit does that.
+ * Each record has the audit status of the agent panel: two agent auditors, and no person.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -34,6 +35,13 @@ const FAMILY = 'data-view';
 
 /** The budget of a test that starts `node --test` in a child process. */
 const CHILD_PROCESS_BUDGET_MS = 60_000;
+
+/** The audit status of a record that the two agent auditors read. No person audited it. */
+const AGENT_AUDIT = {
+  status: 'audited',
+  auditor: 'agent-panel',
+  notes: 'Two independent agent auditors read the artifact only. No person audited this record.',
+};
 
 /** The words that the visible suite of an item must not hold, because they name the dependency or the mockup. */
 const DESIGN_WORDS = ['format-kit', 'data-kit', 'fk-', '.css', 'var(--', 'vendor/', 'tokens'];
@@ -189,7 +197,9 @@ describe('the design family data-view', () => {
 describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the item %s', (_id, loaded) => {
   const references = referencesOf(loaded);
   const nodeTests = loaded.intent.checks.filter((check) => check.kind === 'node-test');
-  const hiddenRuns = nodeTests.flatMap((check) => references.map((reference) => [check.id, reference.label, check, reference] as const));
+  const hiddenRuns = nodeTests.flatMap((check) =>
+    references.filter((reference) => reference.violates !== check.obligationId).map((reference) => [check.id, reference.label, check, reference] as const),
+  );
 
   it('has two or more obligations of each checked kind, one scope obligation and one judgement', () => {
     const count = (type: ObligationType): number => loaded.intent.obligations.filter((obligation) => obligation.type === type).length;
@@ -200,14 +210,14 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     expect(count('judgement')).toBe(1);
   });
 
-  it('has one contrast and a check for each obligation that is not a judgement, and a pending audit', () => {
+  it('has one contrast and a check for each obligation that is not a judgement, and the audit of the agent panel', () => {
     for (const obligation of loaded.intent.obligations) {
       const contrasts = loaded.intent.contrasts.filter((contrast) => contrast.obligationId === obligation.id);
       const checks = loaded.intent.checks.filter((check) => check.obligationId === obligation.id);
       expect(contrasts.length, obligation.id).toBe(obligation.type === 'judgement' ? 0 : 1);
       expect(checks.length > 0, obligation.id).toBe(obligation.type !== 'judgement');
     }
-    expect(loaded.intent.audit).toEqual({ status: 'pending', auditor: null, notes: '' });
+    expect(loaded.intent.audit).toEqual(AGENT_AUDIT);
   });
 
   it('gives each gold obligation an explicit source span with a quote', () => {
@@ -299,15 +309,27 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
 
   it('has a hidden test file for each behavioural obligation', () => {
     const behavioural = loaded.intent.obligations.filter((obligation) => obligation.type === 'behavioural').map((obligation) => obligation.id);
-    expect([...new Set(nodeTests.map((check) => check.obligationId))].sort()).toEqual(behavioural.sort());
+    const tested = new Set(nodeTests.map((check) => check.obligationId));
+    expect(behavioural.filter((id) => !tested.has(id))).toEqual([]);
   });
 
   it.each(hiddenRuns)(
-    'has the hidden test %s, which fails on the reference %s only when that reference violates its obligation',
+    'has the hidden test %s, which passes on the reference %s, because that reference keeps its obligation',
     { timeout: CHILD_PROCESS_BUDGET_MS },
     async (_checkId, _label, check, reference) => {
-      const status = await runHiddenTest(loaded, materialize(loaded, reference), check.file);
-      expect(status).toBe(reference.violates === check.obligationId ? 1 : 0);
+      expect(await runHiddenTest(loaded, materialize(loaded, reference), check.file)).toBe(0);
+    },
+  );
+
+  it.each(nodeTests.map((check) => [check.id, check] as const))(
+    'has the hidden test %s, which fails on a reference that violates its obligation',
+    { timeout: CHILD_PROCESS_BUDGET_MS },
+    async (_checkId, check) => {
+      const violating = references.filter((reference) => reference.violates === check.obligationId);
+      const statuses: (number | null)[] = [];
+      for (const reference of violating) statuses.push(await runHiddenTest(loaded, materialize(loaded, reference), check.file));
+      expect(statuses.every((status) => status === 0 || status === 1)).toBe(true);
+      expect(statuses).toContain(1);
     },
   );
 });

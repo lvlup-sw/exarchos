@@ -1,0 +1,59 @@
+.report {
+  --action-pad-y: var(--space-2);
+  --action-pad-x: var(--space-4);
+  --action-surface: var(--accent);
+  --action-ink: var(--on-accent);
+  padding: var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.report__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.report__title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.report__period {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+.report__actions a {
+  padding-top: var(--action-pad-y);
+  padding-bottom: var(--action-pad-y);
+  padding-left: var(--action-pad-x);
+  padding-right: var(--action-pad-x);
+  border-radius: var(--radius-sm);
+  color: var(--action-ink);
+  background-color: var(--action-surface);
+  text-decoration: none;
+}
+.report__actions a:focus {
+  box-shadow: var(--ring-focus);
+}
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report__table th,
+.report__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.report__table th:not([data-col="region"]),
+.report__table td:not([data-col="region"]) {
+  text-align: end;
+}
+.report__table tfoot td {
+  font-weight: 600;
+}
+@media (width <= 640px) {
+  .report__table [data-col="share"] {
+    display: none;
+  }
+}

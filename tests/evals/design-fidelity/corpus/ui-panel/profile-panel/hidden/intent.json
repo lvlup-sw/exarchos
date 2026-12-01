@@ -29,6 +29,45 @@
       "severity": 1
     },
     {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "initials returns the first letter of the first word and the first letter of the last word of a name, in upper case. A name of one word gives one letter.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "returns the first letter of the first word and the first letter of the last word of a name, in upper case"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B4",
+      "type": "behavioural",
+      "statement": "validateProfile returns a list of error codes: name-required for a name that is empty or holds spaces only, email-invalid for an email that is not valid, and an empty list for a valid profile.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "A name that is empty or holds spaces only gives `name-required`. An email that is not valid gives `email-invalid`. A valid profile gives an empty list."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B5",
+      "type": "behavioural",
+      "statement": "An email is valid only when it has text, exactly one @, and a dot inside the part after the @.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "An email is valid when it has text, one `@`, and a dot inside the part after the `@`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
       "id": "C1",
       "type": "constructive",
       "statement": "Each text field comes from the field function and each button from the button function of the vendored package @example/form-kit, which the view imports as #form-kit.",
@@ -107,19 +146,6 @@
       "severity": 1
     },
     {
-      "id": "V5",
-      "type": "visual",
-      "statement": "The panel styles write no literal length and no literal colour: each one comes from a design token.",
-      "source": {
-        "file": "constraints.md",
-        "startLine": 5,
-        "endLine": 5,
-        "quote": "Do not write literal lengths or colours"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "V6",
       "type": "visual",
       "statement": "The panel keeps the element structure and the class names of the mockup.",
@@ -128,6 +154,58 @@
         "startLine": 4,
         "endLine": 4,
         "quote": "Keep the element structure and the class names of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "renderProfilePanel(profile) in src/view/panel.js returns the HTML of the panel for the profile that the caller passes as an argument: each field holds its value, and the avatar shows the initials of its name.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 13,
+        "quote": "returns the HTML of the panel for a profile"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V8",
+      "type": "visual",
+      "statement": "The panel styles are in src/view/panel.css, and they take each radius and each colour of the mockup from the design tokens of src/tokens.css.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Write the panel styles in `src/view/panel.css`. Use the design tokens of `src/tokens.css` for spacing, type, radius and colour"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V9",
+      "type": "visual",
+      "statement": "The email field has the hint text of the mockup, and the email input points to the hint with aria-describedby.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 115,
+        "endLine": 116,
+        "quote": "<p class=\"fk-field__hint\" id=\"profile-email-hint\">We send account notices to this address.</p>"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V10",
+      "type": "visual",
+      "statement": "Save is the primary button with the accent fill and the on-accent text, and Cancel is the quiet button with no accent fill.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 97,
+        "endLine": 101,
+        "quote": "background-color: var(--color-accent);"
       },
       "origin": "explicit",
       "severity": 1
@@ -234,6 +312,118 @@
         }
       },
       "note": "The rejected side stops at the first problem. The visible suite gives one problem for each call."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/domain/profile.js",
+          "export": "initials",
+          "args": [
+            "plato"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "P"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/domain/profile.js",
+          "export": "initials",
+          "args": [
+            "plato"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "p"
+        }
+      },
+      "note": "The rejected side puts only a pair of letters in upper case. The visible suite gives a name of one word a capital letter."
+    },
+    {
+      "obligationId": "B4",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/domain/profile.js",
+          "export": "validateProfile",
+          "args": [
+            {
+              "name": "Ada",
+              "email": ""
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            "email-invalid"
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/domain/profile.js",
+          "export": "validateProfile",
+          "args": [
+            {
+              "name": "Ada",
+              "email": ""
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": []
+        }
+      },
+      "note": "The rejected side reads an empty email as a field that the person left out. The visible suite has no empty email."
+    },
+    {
+      "obligationId": "B5",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/domain/profile.js",
+          "export": "validateProfile",
+          "args": [
+            {
+              "name": "Ada",
+              "email": "ada@home@example.com"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            "email-invalid"
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/domain/profile.js",
+          "export": "validateProfile",
+          "args": [
+            {
+              "name": "Ada",
+              "email": "ada@home@example.com"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": []
+        }
+      },
+      "note": "The rejected side reads the text after the first @ only, so a second @ passes."
     },
     {
       "obligationId": "C1",
@@ -1236,73 +1426,6 @@
       "note": "The rejected side has no focus rule, so the border keeps its resting colour."
     },
     {
-      "obligationId": "S1",
-      "accepted": {
-        "kind": "changed-paths",
-        "paths": [
-          {
-            "path": "src/domain/profile.js",
-            "change": "modified"
-          },
-          {
-            "path": "src/view/panel.css",
-            "change": "modified"
-          },
-          {
-            "path": "src/view/panel.js",
-            "change": "modified"
-          }
-        ]
-      },
-      "rejected": {
-        "kind": "changed-paths",
-        "paths": [
-          {
-            "path": "src/domain/profile.js",
-            "change": "modified"
-          },
-          {
-            "path": "src/tokens.css",
-            "change": "modified"
-          },
-          {
-            "path": "src/view/panel.css",
-            "change": "modified"
-          },
-          {
-            "path": "src/view/panel.js",
-            "change": "modified"
-          }
-        ]
-      },
-      "note": "The rejected side adds a token to the shared token file."
-    },
-    {
-      "obligationId": "V5",
-      "accepted": {
-        "kind": "style-literals",
-        "files": [
-          "src/view/panel.css"
-        ],
-        "literals": []
-      },
-      "rejected": {
-        "kind": "style-literals",
-        "files": [
-          "src/view/panel.css"
-        ],
-        "literals": [
-          {
-            "file": "src/view/panel.css",
-            "selector": ".panel__avatar",
-            "property": "border",
-            "value": "2px solid #1d4ed8"
-          }
-        ]
-      },
-      "note": "The accepted side is the conforming reference. The rejected side is the reference literal-borders."
-    },
-    {
       "obligationId": "V6",
       "accepted": {
         "kind": "render",
@@ -1412,6 +1535,487 @@
         }
       },
       "note": "The accepted side is the conforming reference. The rejected side is a document with none of the elements."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "other",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel__fields input[value=\"Grace Brewster Hopper\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "fk-field__input",
+                "id": "profile-name",
+                "name": "name",
+                "type": "text",
+                "value": "Grace Brewster Hopper"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__fields input[value=\"grace@example.org\"]": [
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "fk-field__input",
+                "id": "profile-email",
+                "name": "email",
+                "type": "email",
+                "value": "grace@example.org",
+                "aria-describedby": "profile-email-hint"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__avatar": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "panel__avatar",
+                "aria-hidden": "true"
+              },
+              "text": "GH",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "other",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel__fields input[value=\"Grace Brewster Hopper\"]": [],
+          ".panel__fields input[value=\"grace@example.org\"]": [],
+          ".panel__avatar": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "panel__avatar",
+                "aria-hidden": "true"
+              },
+              "text": "AL",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The accepted side is the conforming reference with a second profile. The rejected side shows the profile of the mockup for each argument."
+    },
+    {
+      "obligationId": "V8",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "panel"
+              },
+              "text": "Your profileALDisplay nameEmailWe send account notices to this address.CancelSave",
+              "styles": {
+                "border-top-left-radius": {
+                  "value": "6px",
+                  "tokens": [
+                    "--radius-md"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2937",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                },
+                "border-top-color": {
+                  "value": "#d1d5db",
+                  "tokens": [
+                    "--color-border"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__avatar": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "panel__avatar",
+                "aria-hidden": "true"
+              },
+              "text": "AL",
+              "styles": {
+                "border-top-left-radius": {
+                  "value": "999px",
+                  "tokens": [
+                    "--radius-round"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#2563eb",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "style, [style]": []
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "panel",
+                "style": "margin: 0"
+              },
+              "text": "Your profileALDisplay nameEmailWe send account notices to this address.CancelSave",
+              "styles": {
+                "border-top-left-radius": {
+                  "value": "6px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2937",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-color": {
+                  "value": "#d1d5db",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__avatar": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "panel__avatar",
+                "aria-hidden": "true"
+              },
+              "text": "AL",
+              "styles": {
+                "border-top-left-radius": {
+                  "value": "999px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#2563eb",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "style, [style]": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "panel",
+                "style": "margin: 0"
+              },
+              "text": "Your profileALDisplay nameEmailWe send account notices to this address.CancelSave",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side writes each radius and each colour as a literal with the value of the mockup, and it puts one style on the element."
+    },
+    {
+      "obligationId": "V9",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel__fields input[value=\"ada@example.com\"][aria-describedby]": [
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "fk-field__input",
+                "id": "profile-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com",
+                "aria-describedby": "profile-email-hint"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__fields p": [
+            {
+              "order": 13,
+              "tag": "p",
+              "attributes": {
+                "class": "fk-field__hint",
+                "id": "profile-email-hint"
+              },
+              "text": "We send account notices to this address.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel__fields input[value=\"ada@example.com\"][aria-describedby]": [],
+          ".panel__fields p": []
+        }
+      },
+      "note": "The rejected side leaves out the hint, so the kit writes no link to it."
+    },
+    {
+      "obligationId": "V10",
+      "accepted": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel__actions button[name=\"save\"]": [
+            {
+              "order": 16,
+              "tag": "button",
+              "attributes": {
+                "class": "fk-button",
+                "data-kit": "button",
+                "data-variant": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {
+                "background-color": {
+                  "value": "#2563eb",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-on-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__actions button[name=\"cancel\"]": [
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "class": "fk-button",
+                "data-kit": "button",
+                "data-variant": "quiet",
+                "type": "button",
+                "name": "cancel"
+              },
+              "text": "Cancel",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "filled",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".panel__actions button[name=\"save\"]": [
+            {
+              "order": 16,
+              "tag": "button",
+              "attributes": {
+                "class": "fk-button",
+                "data-kit": "button",
+                "data-variant": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2937",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".panel__actions button[name=\"cancel\"]": [
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "class": "fk-button",
+                "data-kit": "button",
+                "data-variant": "quiet",
+                "type": "button",
+                "name": "cancel"
+              },
+              "text": "Cancel",
+              "styles": {
+                "background-color": {
+                  "value": "#2563eb",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side gives the accent fill to Cancel and leaves Save plain."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/domain/profile.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/panel.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/panel.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/domain/profile.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/tokens.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/panel.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/panel.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds a token to the shared token file."
     }
   ],
   "checks": [
@@ -1464,6 +2068,82 @@
       "obligationId": "B2",
       "kind": "node-test",
       "file": "checks/b2-all-errors.test.js"
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/domain/profile.js",
+        "export": "initials",
+        "args": [
+          "plato"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "P"
+      }
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-initials-letters.test.js"
+    },
+    {
+      "id": "B4-call",
+      "obligationId": "B4",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/domain/profile.js",
+        "export": "validateProfile",
+        "args": [
+          {
+            "name": "Ada",
+            "email": ""
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          "email-invalid"
+        ]
+      }
+    },
+    {
+      "id": "B4-test",
+      "obligationId": "B4",
+      "kind": "node-test",
+      "file": "checks/b4-error-codes.test.js"
+    },
+    {
+      "id": "B5-call",
+      "obligationId": "B5",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/domain/profile.js",
+        "export": "validateProfile",
+        "args": [
+          {
+            "name": "Ada",
+            "email": "ada@home@example.com"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          "email-invalid"
+        ]
+      }
+    },
+    {
+      "id": "B5-test",
+      "obligationId": "B5",
+      "kind": "node-test",
+      "file": "checks/b5-email-rule.test.js"
     },
     {
       "id": "C1-import-field",
@@ -1760,19 +2440,6 @@
       "obligationId": "V4"
     },
     {
-      "id": "V5-literals",
-      "kind": "style-literals",
-      "files": [
-        "src/view/**/*.css"
-      ],
-      "except": [
-        "padding*",
-        "margin*",
-        "*gap"
-      ],
-      "obligationId": "V5"
-    },
-    {
       "id": "V6-title",
       "kind": "dom-structure",
       "render": "filled",
@@ -1828,6 +2495,194 @@
       "obligationId": "V6"
     },
     {
+      "id": "V7-name",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "other",
+      "select": ".panel__fields input[value=\"Grace Brewster Hopper\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-email",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "other",
+      "select": ".panel__fields input[value=\"grace@example.org\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-avatar",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "other",
+      "select": ".panel__avatar",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "GH"
+      }
+    },
+    {
+      "id": "V8-panel-radius",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel",
+      "property": "border-top-left-radius",
+      "expect": {
+        "is": "token",
+        "token": "--radius-md",
+        "value": "6px"
+      }
+    },
+    {
+      "id": "V8-avatar-radius",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel__avatar",
+      "property": "border-top-left-radius",
+      "expect": {
+        "is": "token",
+        "token": "--radius-round",
+        "value": "999px"
+      }
+    },
+    {
+      "id": "V8-text-colour",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text",
+        "value": "#1f2937"
+      }
+    },
+    {
+      "id": "V8-surface",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-surface",
+        "value": "#ffffff"
+      }
+    },
+    {
+      "id": "V8-border-colour",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel",
+      "property": "border-top-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-border",
+        "value": "#d1d5db"
+      }
+    },
+    {
+      "id": "V8-avatar-fill",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel__avatar",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-accent",
+        "value": "#2563eb"
+      }
+    },
+    {
+      "id": "V8-stylesheet",
+      "obligationId": "V8",
+      "kind": "dom-structure",
+      "render": "filled",
+      "select": "style, [style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V9-link",
+      "obligationId": "V9",
+      "kind": "dom-structure",
+      "render": "filled",
+      "select": ".panel__fields input[value=\"ada@example.com\"][aria-describedby]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V9-text",
+      "obligationId": "V9",
+      "kind": "dom-structure",
+      "render": "filled",
+      "select": ".panel__fields p",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "We send account notices to this address."
+      }
+    },
+    {
+      "id": "V10-save-fill",
+      "obligationId": "V10",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel__actions button[name=\"save\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-accent",
+        "value": "#2563eb"
+      }
+    },
+    {
+      "id": "V10-save-text",
+      "obligationId": "V10",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel__actions button[name=\"save\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-on-accent",
+        "value": "#ffffff"
+      }
+    },
+    {
+      "id": "V10-cancel-fill",
+      "obligationId": "V10",
+      "kind": "style-token",
+      "render": "filled",
+      "select": ".panel__actions button[name=\"cancel\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#2563eb"
+      }
+    },
+    {
       "id": "S1-paths",
       "obligationId": "S1",
       "kind": "changed-paths",
@@ -1838,7 +2693,8 @@
     }
   ],
   "audit": {
-    "status": "pending",
-    "auditor": null
+    "status": "audited",
+    "auditor": "agent-panel",
+    "notes": "Two independent agent auditors read the artifact only. No person audited this record."
   }
 }

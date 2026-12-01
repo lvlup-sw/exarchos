@@ -8,13 +8,13 @@ export const CHANNELS = [
   { key: 'sms', label: 'SMS', description: 'Text messages for urgent alerts.', initial: false },
 ];
 
-/** The settings of a new account. */
-const DEFAULTS = { email: true, push: false, sms: false, digest: DEFAULT_FREQUENCY };
-
-/** Returns complete settings. The input goes over the defaults. */
+/** Returns complete settings. The result starts as a copy of the input, so each key of the input stays. */
 export function normalizeSettings(input = {}) {
-  const settings = { ...DEFAULTS, ...input };
-  if (!FREQUENCIES.some((choice) => choice.value === settings.digest)) settings.digest = DEFAULT_FREQUENCY;
+  const settings = { ...input };
+  for (const channel of CHANNELS) {
+    settings[channel.key] = typeof input[channel.key] === 'boolean' ? input[channel.key] : channel.initial;
+  }
+  if (!FREQUENCIES.some((choice) => choice.value === input.digest)) settings.digest = DEFAULT_FREQUENCY;
   if (!settings.email) settings.digest = 'never';
   return settings;
 }

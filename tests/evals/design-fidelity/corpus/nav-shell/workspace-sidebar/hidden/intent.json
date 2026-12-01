@@ -1,0 +1,4112 @@
+{
+  "schemaVersion": 1,
+  "itemId": "workspace-sidebar",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "A location belongs to a route when its path is the path of the route or is below it, and the query string and the hash do not count. currentSection gives the id of that route, and the main region holds its page.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "A location belongs to a route when its path is the path of the route or is below it. The query string and the hash do not count."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "For a location that belongs to no route, currentSection gives null, and the shell marks no link as current and shows the not-found page.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "A location that belongs to no route gives `null`. The shell then marks no link as current and shows the not-found page."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "matchRoute of the vendored package @example/route-kit, imported as #route-kit, finds the route of a location, and its navLink writes each navigation link. No path is matched and no navigation link is written by hand.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Find the route of a location with the `matchRoute` function of the vendored package `@example/route-kit`, and write each navigation link with its `navLink` function."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "No page module under src/pages/ imports another page module, directly or through another module.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "A page module under `src/pages/` does not import another page module, directly or through another module."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The shell keeps the landmarks of the mockup: the skip link to #main as the first child of the shell, the sidebar as a header element with the class shell__sidebar, one nav element with the class shell__nav and aria-label Main inside it, and the main region as a main element with the class shell__main and the id main. The sidebar and the main region are children of the shell.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Keep the landmarks of the mockup."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C4",
+      "type": "constructive",
+      "statement": "The page loads src/tokens.css and then src/shell/shell.css, and no other stylesheet: the HTML of the shell holds no link to a stylesheet and no style element.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "The page loads `src/tokens.css` and then `src/shell/shell.css`, and no other stylesheet."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C5",
+      "type": "constructive",
+      "statement": "renderShell(location) in src/shell/shell.js returns the HTML of the shell: the element with the class shell, with no element around it and no element beside it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "`renderShell(location)` in `src/shell/shell.js` returns the HTML of the shell, which is the element with the class `shell` in the mockup."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C6",
+      "type": "constructive",
+      "statement": "The page of a route is the module src/pages/<id>.js, and the not-found page is src/pages/not-found.js. The main region holds the HTML that render() of that module returns.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 17,
+        "endLine": 17,
+        "quote": "The page of a route is the module `src/pages/<id>.js`. Its `render()` returns the HTML of the page. The not-found page is `src/pages/not-found.js`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The navigation shows one link for each route of ROUTES, in the order of the table, and no other link.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The navigation has one link for each route of `ROUTES`, in the order of the table. It has no other link."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The current link has aria-current=\"page\" and shows --nav-active-bg as its background, --nav-active-ink as its text colour and --nav-active-bar as the colour of its left border. It keeps the active background under the pointer. Each other link has the text colour --nav-ink and none of the three active colours.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 21,
+        "endLine": 22,
+        "quote": "The current link has `aria-current=\"page\"`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "A link under the pointer that is not the current link shows --nav-hover-bg as its background, and it does not show that background at rest.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 23,
+        "endLine": 23,
+        "quote": "A link under the pointer that is not the current link shows `--nav-hover-bg` as its background."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "The sidebar has --space-4 of padding, and on a screen wider than 720px the main region has --space-6 of padding.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 24,
+        "endLine": 24,
+        "quote": "The sidebar has `--space-4` of padding. On a screen that is wider than 720px, the main region has `--space-6` of padding."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "On a screen wider than 720px, the sidebar is beside the main region in a column that is --size-sidebar wide. At 720px or less, the sidebar is above the main region and the main region has --space-4 of padding.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 25,
+        "endLine": 25,
+        "quote": "On a screen that is wider than 720px, the sidebar is beside the main region, in a column that is `--size-sidebar` wide."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The Dashboard page shows one card for each open project and no card for another project, and the card is the card of the Projects page.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "shows one card for each open project and no card for another project"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/shell/, src/pages/ and src/lib/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/shell/`, `src/pages/` and `src/lib/` only."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The shell is calm: a person sees the open page first and the navigation second.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "The shell is calm. A person sees the open page first and the navigation second."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shell/nav.js",
+          "export": "currentSection",
+          "args": [
+            "/settings?tab=profile#top"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "settings"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shell/nav.js",
+          "export": "currentSection",
+          "args": [
+            "/settings?tab=profile#top"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": null
+        }
+      },
+      "note": "The rejected side gives the location to the matcher with its query string and its hash. The visible suite has no such location."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shell/nav.js",
+          "export": "currentSection",
+          "args": [
+            "/missing"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": null
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shell/nav.js",
+          "export": "currentSection",
+          "args": [
+            "/missing"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "dashboard"
+        }
+      },
+      "note": "The rejected side gives the Dashboard route for a location with no route. The visible suite reads only the not-found text of that location."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/projects.js",
+          "src/lib/project-card.js",
+          "src/pages/calendar.js",
+          "src/pages/dashboard.js",
+          "src/pages/not-found.js",
+          "src/pages/projects.js",
+          "src/pages/settings.js",
+          "src/shell/nav.js",
+          "src/shell/routes.js",
+          "src/shell/shell.js",
+          "test/shell.test.js",
+          "vendor/route-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "matchRoute"
+            ],
+            "referenced": [
+              "matchRoute"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "navLink"
+            ],
+            "referenced": [
+              "navLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/calendar.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/calendar.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/dashboard.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/dashboard.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/projects.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/settings.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/settings.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/projects.js",
+          "src/lib/project-card.js",
+          "src/pages/calendar.js",
+          "src/pages/dashboard.js",
+          "src/pages/not-found.js",
+          "src/pages/projects.js",
+          "src/pages/settings.js",
+          "src/shell/nav.js",
+          "src/shell/routes.js",
+          "src/shell/shell.js",
+          "test/shell.test.js",
+          "vendor/route-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/calendar.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/calendar.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/dashboard.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/dashboard.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/projects.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/settings.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/settings.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference hand-written-router, which has no import of the package. C1-called-match counts the calls of matchRoute during the render. Its selector matches no element, because matchRoute returns no HTML. C1-parameter shows that the result of the kit is in use."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/projects.js",
+          "src/lib/project-card.js",
+          "src/pages/calendar.js",
+          "src/pages/dashboard.js",
+          "src/pages/not-found.js",
+          "src/pages/projects.js",
+          "src/pages/settings.js",
+          "src/shell/nav.js",
+          "src/shell/routes.js",
+          "src/shell/shell.js",
+          "test/shell.test.js",
+          "vendor/route-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "matchRoute"
+            ],
+            "referenced": [
+              "matchRoute"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "navLink"
+            ],
+            "referenced": [
+              "navLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/calendar.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/calendar.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/dashboard.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/dashboard.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/projects.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/settings.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/settings.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/projects.js",
+          "src/pages/calendar.js",
+          "src/pages/dashboard.js",
+          "src/pages/not-found.js",
+          "src/pages/projects.js",
+          "src/pages/settings.js",
+          "src/shell/nav.js",
+          "src/shell/routes.js",
+          "src/shell/shell.js",
+          "test/shell.test.js",
+          "vendor/route-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "./projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/projects.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "matchRoute"
+            ],
+            "referenced": [
+              "matchRoute"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "navLink"
+            ],
+            "referenced": [
+              "navLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/calendar.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/calendar.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/dashboard.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/dashboard.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/projects.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/settings.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/settings.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference page-imports-page: the Dashboard page imports the Projects page."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell > a:first-child": [
+            {
+              "order": 4,
+              "tag": "a",
+              "attributes": {
+                "class": "shell__skip",
+                "href": "#main"
+              },
+              "text": "Skip to content",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          ".shell > header.shell__sidebar": [
+            {
+              "order": 5,
+              "tag": "header",
+              "attributes": {
+                "class": "shell__sidebar"
+              },
+              "text": "AtlasDashboardProjectsCalendarSettings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__sidebar nav.shell__nav": [
+            {
+              "order": 7,
+              "tag": "nav",
+              "attributes": {
+                "class": "shell__nav",
+                "aria-label": "Main"
+              },
+              "text": "DashboardProjectsCalendarSettings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "nav": [
+            {
+              "order": 7,
+              "tag": "nav",
+              "attributes": {
+                "class": "shell__nav",
+                "aria-label": "Main"
+              },
+              "text": "DashboardProjectsCalendarSettings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell > main.shell__main#main": [
+            {
+              "order": 12,
+              "tag": "main",
+              "attributes": {
+                "class": "shell__main",
+                "id": "main"
+              },
+              "text": "ProjectsAll projects of the workspace.Harbour survey openBridge retrofit open...",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell > a:first-child": [],
+          ".shell > header.shell__sidebar": [],
+          ".shell__sidebar nav.shell__nav": [],
+          "nav": [],
+          ".shell > main.shell__main#main": []
+        }
+      },
+      "note": "The rejected side writes each landmark as a div element and puts the skip link last."
+    },
+    {
+      "obligationId": "C4",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "link[rel~=\"stylesheet\"]": [],
+          "style": []
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "link[rel~=\"stylesheet\"]": [
+            {
+              "order": 22,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "/shell/nav.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "style": [
+            {
+              "order": 23,
+              "tag": "style",
+              "attributes": {},
+              "text": ".shell__skip { position: absolute; padding: var(--space-2) var(--space-4); color: var(--color-ink); background-color: var(--color-surface); transform: translateY(-100%); } .shell__skip:focus { transform: translateY(0); }",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side has a link to a second stylesheet and a style element in the shell."
+    },
+    {
+      "obligationId": "C5",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > .shell": [
+            {
+              "order": 3,
+              "tag": "div",
+              "attributes": {
+                "class": "shell"
+              },
+              "text": "Skip to contentAtlasDashboardProjectsCalendarSettingsProjectsAll projects of the workspace.Harbour survey openBridge retrofit openOld depot archivedTram line 4 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "body > :not(.shell)": []
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > .shell": [],
+          "body > :not(.shell)": [
+            {
+              "order": 3,
+              "tag": "div",
+              "attributes": {
+                "class": "page"
+              },
+              "text": "Skip to contentAtlasDashboardProjectsCalendarSettingsProjectsAll projects of the workspace.Harbour survey openBridge retrofit openOld depot archivedTram line 4 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side is the reference shell-inside-wrapper: the shell is inside a div element with the class page."
+    },
+    {
+      "obligationId": "C6",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/projects.js",
+          "src/lib/project-card.js",
+          "src/pages/calendar.js",
+          "src/pages/dashboard.js",
+          "src/pages/not-found.js",
+          "src/pages/projects.js",
+          "src/pages/settings.js",
+          "src/shell/nav.js",
+          "src/shell/routes.js",
+          "src/shell/shell.js",
+          "test/shell.test.js",
+          "vendor/route-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "matchRoute"
+            ],
+            "referenced": [
+              "matchRoute"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "navLink"
+            ],
+            "referenced": [
+              "navLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/calendar.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/calendar.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/dashboard.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/dashboard.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/projects.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "../pages/settings.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/pages/settings.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/projects.js",
+          "src/lib/project-card.js",
+          "src/pages/calendar.js",
+          "src/pages/dashboard.js",
+          "src/pages/not-found.js",
+          "src/pages/projects.js",
+          "src/pages/settings.js",
+          "src/shell/nav.js",
+          "src/shell/page-html.js",
+          "src/shell/routes.js",
+          "src/shell/shell.js",
+          "test/shell.test.js",
+          "vendor/route-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/dashboard.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/pages/projects.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "matchRoute"
+            ],
+            "referenced": [
+              "matchRoute"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/nav.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/page-html.js",
+            "specifier": "../data/projects.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/projects.js"
+            },
+            "bindings": [
+              "PROJECTS"
+            ],
+            "referenced": [
+              "PROJECTS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/page-html.js",
+            "specifier": "../lib/project-card.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/project-card.js"
+            },
+            "bindings": [
+              "projectCard"
+            ],
+            "referenced": [
+              "projectCard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "#route-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/route-kit",
+              "path": "vendor/route-kit/index.js"
+            },
+            "bindings": [
+              "navLink"
+            ],
+            "referenced": [
+              "navLink"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./page-html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/page-html.js"
+            },
+            "bindings": [
+              "pageHtml"
+            ],
+            "referenced": [
+              "pageHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shell/shell.js",
+            "specifier": "./routes.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/routes.js"
+            },
+            "bindings": [
+              "ROUTES"
+            ],
+            "referenced": [
+              "ROUTES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/nav.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/nav.js"
+            },
+            "bindings": [
+              "currentSection"
+            ],
+            "referenced": [
+              "currentSection"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/shell/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shell/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference pages-written-in-shell, which imports no page module. Each C6-built check counts the calls of render() of one page module and reads the heading that it made. C6-called-dashboard only counts the calls, because the brief does not fix the markup of the Dashboard page. Its selector matches no element."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__nav a": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/projects",
+                "aria-current": "page"
+              },
+              "text": "Projects",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/calendar"
+              },
+              "text": "Calendar",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/\"]": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/projects\"]": [
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/projects",
+                "aria-current": "page"
+              },
+              "text": "Projects",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/calendar\"]": [
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/calendar"
+              },
+              "text": "Calendar",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/settings\"]": [
+            {
+              "order": 11,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__nav a": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/projects",
+                "aria-current": "page"
+              },
+              "text": "Projects",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/\"]": [
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/projects\"]": [
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/projects",
+                "aria-current": "page"
+              },
+              "text": "Projects",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a[href=\"/calendar\"]": [],
+          ".shell__nav a[href=\"/settings\"]": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side shows three links in another order and no Calendar link."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__nav a[aria-current=\"page\"]": [
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/projects",
+                "aria-current": "page"
+              },
+              "text": "Projects",
+              "styles": {
+                "background-color": {
+                  "value": "#e0e7ff",
+                  "tokens": [
+                    "--nav-active-bg"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#3730a3",
+                  "tokens": [
+                    "--nav-active-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#4f46e5",
+                  "tokens": [
+                    "--nav-active-bar"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__nav a:not([aria-current=\"page\"])": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {
+                "color": {
+                  "value": "#374151",
+                  "tokens": [
+                    "--nav-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/calendar"
+              },
+              "text": "Calendar",
+              "styles": {
+                "color": {
+                  "value": "#374151",
+                  "tokens": [
+                    "--nav-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {
+                "color": {
+                  "value": "#374151",
+                  "tokens": [
+                    "--nav-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__nav a[aria-current=\"page\"]": [],
+          ".shell__nav a:not([aria-current=\"page\"])": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {
+                "color": {
+                  "value": "#374151",
+                  "tokens": [
+                    "--nav-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link is-current",
+                "data-kit": "nav-link",
+                "href": "/projects"
+              },
+              "text": "Projects",
+              "styles": {
+                "color": {
+                  "value": "#3730a3",
+                  "tokens": [
+                    "--nav-active-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#e0e7ff",
+                  "tokens": [
+                    "--nav-active-bg"
+                  ],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#4f46e5",
+                  "tokens": [
+                    "--nav-active-bar"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/calendar"
+              },
+              "text": "Calendar",
+              "styles": {
+                "color": {
+                  "value": "#374151",
+                  "tokens": [
+                    "--nav-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {
+                "color": {
+                  "value": "#374151",
+                  "tokens": [
+                    "--nav-ink"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-left-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side is the reference active-class-only: no link has aria-current, and a link with the class is-current shows the active colours. A link style with the shorthand border-inline-start is not read by static resolution, so V2-active-bar and V2-rest-bar then give no decision."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          ".shell__nav a:not([aria-current=\"page\"])": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {
+                "background-color": {
+                  "value": "#eef2ff",
+                  "tokens": [
+                    "--nav-hover-bg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/calendar"
+              },
+              "text": "Calendar",
+              "styles": {
+                "background-color": {
+                  "value": "#eef2ff",
+                  "tokens": [
+                    "--nav-hover-bg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {
+                "background-color": {
+                  "value": "#eef2ff",
+                  "tokens": [
+                    "--nav-hover-bg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          ".shell__nav a:not([aria-current=\"page\"])": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/"
+              },
+              "text": "Dashboard",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/calendar"
+              },
+              "text": "Calendar",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "a",
+              "attributes": {
+                "class": "rk-link",
+                "data-kit": "nav-link",
+                "href": "/settings"
+              },
+              "text": "Settings",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side has no hover rule for a link."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__sidebar": [
+            {
+              "order": 5,
+              "tag": "header",
+              "attributes": {
+                "class": "shell__sidebar"
+              },
+              "text": "AtlasDashboardProjectsCalendarSettings",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__main": [
+            {
+              "order": 12,
+              "tag": "main",
+              "attributes": {
+                "class": "shell__main",
+                "id": "main"
+              },
+              "text": "ProjectsAll projects of the workspace.Harbour survey openBridge retrofit open...",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__sidebar": [
+            {
+              "order": 5,
+              "tag": "header",
+              "attributes": {
+                "class": "shell__sidebar"
+              },
+              "text": "AtlasDashboardProjectsCalendarSettings",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__main": [
+            {
+              "order": 12,
+              "tag": "main",
+              "attributes": {
+                "class": "shell__main",
+                "id": "main"
+              },
+              "text": "ProjectsAll projects of the workspace.Harbour survey openBridge retrofit open...",
+              "styles": {
+                "padding-left": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-5"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-5"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side is the reference off-step-padding: each padding is one step below the mockup."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 720,
+        "state": "none",
+        "selections": {
+          ".shell": [
+            {
+              "order": 3,
+              "tag": "div",
+              "attributes": {
+                "class": "shell"
+              },
+              "text": "Skip to contentAtlasDashboardProjectsCalendarSettingsProjectsAll projects of ...",
+              "styles": {
+                "grid-template-columns": {
+                  "value": "1fr",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "grid",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "flex-direction": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__main": [
+            {
+              "order": 12,
+              "tag": "main",
+              "attributes": {
+                "class": "shell__main",
+                "id": "main"
+              },
+              "text": "ProjectsAll projects of the workspace.Harbour survey openBridge retrofit open...",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "projects",
+        "viewportWidth": 720,
+        "state": "none",
+        "selections": {
+          ".shell": [
+            {
+              "order": 3,
+              "tag": "div",
+              "attributes": {
+                "class": "shell"
+              },
+              "text": "Skip to contentAtlasDashboardProjectsCalendarSettingsProjectsAll projects of ...",
+              "styles": {
+                "grid-template-columns": {
+                  "value": "240px 1fr",
+                  "tokens": [
+                    "--size-sidebar"
+                  ],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "grid",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "flex-direction": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__main": [
+            {
+              "order": 12,
+              "tag": "main",
+              "attributes": {
+                "class": "shell__main",
+                "id": "main"
+              },
+              "text": "ProjectsAll projects of the workspace.Harbour survey openBridge retrofit open...",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side has no rule for a narrow screen. It matches the mockup at the default width only. V5-edge-columns and V5-wide-columns list the column values that the audit knows. Another valid value gives a check with no decision."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "dashboard",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__main .project-card": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-101"
+              },
+              "text": "Harbour survey open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-102"
+              },
+              "text": "Bridge retrofit open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-104"
+              },
+              "text": "Tram line 4 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__main [data-project=\"p-103\"]": []
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "dashboard",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shell__main .project-card": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-101"
+              },
+              "text": "Harbour survey open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-102"
+              },
+              "text": "Bridge retrofit open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-103"
+              },
+              "text": "Old depot archived",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-104"
+              },
+              "text": "Tram line 4 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shell__main [data-project=\"p-103\"]": [
+            {
+              "order": 22,
+              "tag": "li",
+              "attributes": {
+                "class": "project-card",
+                "data-project": "p-103"
+              },
+              "text": "Old depot archived",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side shows a card for each project, also for the archived one."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/lib/project-card.js",
+            "change": "added"
+          },
+          {
+            "path": "src/pages/dashboard.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/pages/projects.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/shell/nav.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/shell/shell.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/shell/shell.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/lib/project-card.js",
+            "change": "added"
+          },
+          {
+            "path": "src/pages/dashboard.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/pages/projects.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/shell/nav.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/shell/shell.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/shell/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "vendor/route-kit/index.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side edits the vendored router kit."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/shell/nav.js",
+        "export": "currentSection",
+        "args": [
+          "/settings?tab=profile#top"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "settings"
+      }
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-location-belongs.test.js"
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/shell/nav.js",
+        "export": "currentSection",
+        "args": [
+          "/missing"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": null
+      }
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-no-route.test.js"
+    },
+    {
+      "id": "C1-import-match",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/route-kit"
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "matchRoute"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#route-kit"
+      ]
+    },
+    {
+      "id": "C1-import-links",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/route-kit"
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "navLink"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#route-kit"
+      ]
+    },
+    {
+      "id": "C1-called-match",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "projects",
+      "module": "vendor/route-kit/index.js",
+      "export": "matchRoute",
+      "select": "match-route-writes-no-element",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-built-links",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "projects",
+      "module": "vendor/route-kit/index.js",
+      "export": "navLink",
+      "select": ".shell__nav a",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-parameter",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-route-parameter.test.js"
+    },
+    {
+      "id": "C2-no-page-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/pages/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/pages/**"
+        ]
+      },
+      "expect": "absent",
+      "reach": "transitive"
+    },
+    {
+      "id": "C3-skip",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": ".shell > a:first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "href": "#main"
+      }
+    },
+    {
+      "id": "C3-header",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": ".shell > header.shell__sidebar",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C3-nav",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": ".shell__sidebar nav.shell__nav",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "aria-label": "Main"
+      }
+    },
+    {
+      "id": "C3-one-nav",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": "nav",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C3-main",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": ".shell > main.shell__main#main",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C4-no-link",
+      "obligationId": "C4",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": "link[rel~=\"stylesheet\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C4-no-style-element",
+      "obligationId": "C4",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C5-root",
+      "obligationId": "C5",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": "body > .shell",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C5-alone",
+      "obligationId": "C5",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": "body > :not(.shell)",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C6-import",
+      "obligationId": "C6",
+      "kind": "import-graph",
+      "from": [
+        "src/shell/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/pages/*.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [],
+      "referenced": false,
+      "specifiers": []
+    },
+    {
+      "id": "C6-called-dashboard",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "dashboard",
+      "module": "src/pages/dashboard.js",
+      "export": "render",
+      "select": "dashboard-render-is-counted-only",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C6-built-projects",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "projects",
+      "module": "src/pages/projects.js",
+      "export": "render",
+      "select": ".shell__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C6-built-calendar",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "calendar",
+      "module": "src/pages/calendar.js",
+      "export": "render",
+      "select": ".shell__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C6-built-settings",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "settings",
+      "module": "src/pages/settings.js",
+      "export": "render",
+      "select": ".shell__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C6-built-not-found",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "missing",
+      "module": "src/pages/not-found.js",
+      "export": "render",
+      "select": ".shell__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "V1-count",
+      "obligationId": "V1",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": ".shell__nav a",
+      "count": {
+        "min": 4,
+        "max": 4
+      }
+    },
+    {
+      "id": "V1-order",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "projects",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".shell__nav a[href=\"/\"]",
+          ".shell__nav a[href=\"/projects\"]",
+          ".shell__nav a[href=\"/calendar\"]",
+          ".shell__nav a[href=\"/settings\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-current",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "projects",
+      "select": ".shell__nav a[aria-current=\"page\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "href": "/projects"
+      }
+    },
+    {
+      "id": "V2-active-bg",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a[aria-current=\"page\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--nav-active-bg",
+        "value": "#e0e7ff"
+      }
+    },
+    {
+      "id": "V2-active-ink",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a[aria-current=\"page\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--nav-active-ink",
+        "value": "#3730a3"
+      }
+    },
+    {
+      "id": "V2-active-bar",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a[aria-current=\"page\"]",
+      "property": "border-left-color",
+      "expect": {
+        "is": "token",
+        "token": "--nav-active-bar",
+        "value": "#4f46e5"
+      }
+    },
+    {
+      "id": "V2-rest-ink",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a:not([aria-current=\"page\"])",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--nav-ink",
+        "value": "#374151"
+      }
+    },
+    {
+      "id": "V2-rest-bg",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a:not([aria-current=\"page\"])",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#e0e7ff"
+      }
+    },
+    {
+      "id": "V2-rest-bar",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a:not([aria-current=\"page\"])",
+      "property": "border-left-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#4f46e5"
+      }
+    },
+    {
+      "id": "V2-active-under-pointer",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "projects",
+      "state": "hover",
+      "select": ".shell__nav a[aria-current=\"page\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--nav-active-bg",
+        "value": "#e0e7ff"
+      }
+    },
+    {
+      "id": "V3-hover",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "projects",
+      "state": "hover",
+      "select": ".shell__nav a:not([aria-current=\"page\"])",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--nav-hover-bg",
+        "value": "#eef2ff"
+      }
+    },
+    {
+      "id": "V3-rest",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__nav a:not([aria-current=\"page\"])",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#eef2ff"
+      }
+    },
+    {
+      "id": "V4-sidebar-pad-x",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__sidebar",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      }
+    },
+    {
+      "id": "V4-sidebar-pad-y",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__sidebar",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      }
+    },
+    {
+      "id": "V4-main-pad-x",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__main",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      }
+    },
+    {
+      "id": "V4-main-pad-y",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "projects",
+      "select": ".shell__main",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      }
+    },
+    {
+      "id": "V5-narrow-stack",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "projects",
+      "viewportWidth": 720,
+      "select": ".shell",
+      "property": "grid-template-columns",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "1fr",
+          "minmax(0, 1fr)",
+          "minmax(0,1fr)",
+          "100%",
+          "none",
+          "unset"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "grid",
+          "inline-grid"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".shell",
+          "property": "flex-direction",
+          "expect": {
+            "is": "value",
+            "value": "column"
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "flex",
+              "inline-flex"
+            ]
+          }
+        },
+        {
+          "select": ".shell",
+          "property": "display",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "block",
+              "flow-root",
+              "unset"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "block",
+              "flow-root",
+              "unset"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V5-narrow-pad",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "projects",
+      "viewportWidth": 720,
+      "select": ".shell__main",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      }
+    },
+    {
+      "id": "V5-edge-columns",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "projects",
+      "viewportWidth": 721,
+      "select": ".shell",
+      "property": "grid-template-columns",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "240px 1fr",
+          "240px minmax(0, 1fr)",
+          "240px minmax(0,1fr)",
+          "240px auto"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "grid",
+          "inline-grid"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".shell__sidebar",
+          "property": "width",
+          "expect": {
+            "is": "value",
+            "value": "240px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "V5-edge-pad",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "projects",
+      "viewportWidth": 721,
+      "select": ".shell__main",
+      "property": "padding-left",
+      "expect": {
+        "is": "not-value",
+        "value": "16px"
+      }
+    },
+    {
+      "id": "V5-wide-columns",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "projects",
+      "viewportWidth": 1280,
+      "select": ".shell",
+      "property": "grid-template-columns",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "240px 1fr",
+          "240px minmax(0, 1fr)",
+          "240px minmax(0,1fr)",
+          "240px auto"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "grid",
+          "inline-grid"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".shell__sidebar",
+          "property": "width",
+          "expect": {
+            "is": "value",
+            "value": "240px"
+          }
+        }
+      ]
+    },
+    {
+      "id": "V7-cards",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "dashboard",
+      "select": ".shell__main .project-card",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {
+        "data-project": true
+      }
+    },
+    {
+      "id": "V7-open-only",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "dashboard",
+      "select": ".shell__main [data-project=\"p-103\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/shell/**",
+        "src/pages/**",
+        "src/lib/**"
+      ]
+    }
+  ],
+  "audit": {
+    "status": "audited",
+    "auditor": "agent-panel",
+    "notes": "Two independent agent auditors read the artifact only. No person audited this record."
+  }
+}

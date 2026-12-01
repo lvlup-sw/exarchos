@@ -1,0 +1,309 @@
+{
+  "schemaVersion": 1,
+  "itemId": "file-shelf",
+  "conforming": {
+    "note": "Draws each glyph with the package, reads each glyph name from FILE_GLYPHS, and has the structure, the order, the grid and the values of the mockup in the two states."
+  },
+  "violating": [
+    {
+      "id": "size-limit-inclusive",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "Writes a size of exactly 1024 bytes in bytes. The visible suite has no size of 1024 bytes."
+    },
+    {
+      "id": "kilobytes-from-1000",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "unit-base-change",
+      "note": "Changes from bytes to kilobytes at 1000 bytes, so 1000 to 1023 bytes show as 1.0 KB. Each size of the visible suite gets the same text."
+    },
+    {
+      "id": "size-own-format-in-card",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "helper-correct-and-unused",
+      "note": "fileSizeLabel is right, and a card writes its size entry with a second function that changes to kilobytes at 1000 bytes. Each size of the visible suite and of the mockup gets the same text."
+    },
+    {
+      "id": "sort-case-sensitive",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "rule-part-missed",
+      "note": "Compares the names as they are, so each name with a capital first letter comes before each name in lower case. The visible suite has names in lower case only."
+    },
+    {
+      "id": "glyphs-by-hand",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Draws each glyph from its own outline table and writes each svg element by hand. No module imports the glyph package."
+    },
+    {
+      "id": "glyphs-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/shelf/glyphs.js has the name, the function name and the markup of the package, and its comments name the package."
+    },
+    {
+      "id": "glyph-called-and-discarded",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-called-and-discarded",
+      "note": "Calls glyph of #glyphs for each name and drops the result. Each svg element is written by hand with the marks of the package."
+    },
+    {
+      "id": "empty-glyph-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-one-state",
+      "note": "The cards take their glyphs from the package. The empty state holds an svg element that is written by hand with the marks of the package."
+    },
+    {
+      "id": "types-copied",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "second-source-of-truth",
+      "note": "Writes the map of file types again in the shelf module, and no module imports src/config/file-types.js."
+    },
+    {
+      "id": "types-read-for-keys",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-used-for-a-side-purpose",
+      "note": "Imports FILE_GLYPHS and reads only its keys. The glyph names come from a second map in the shelf module."
+    },
+    {
+      "id": "page-around-shelf",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "page-in-place-of-fragment",
+      "note": "renderFileShelf returns a complete page: a head with a title and two stylesheet links, and a main element that holds the shelf. The shelf itself is the conforming one."
+    },
+    {
+      "id": "name-above-glyph",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the name of the file above the glyph."
+    },
+    {
+      "id": "meta-relabelled",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-and-text-change",
+      "note": "Shows the owner first with a label, then the size with a label, then the file type in lower case."
+    },
+    {
+      "id": "meta-owner-first",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Shows the owner before the size and the file type. The text of each entry is right."
+    },
+    {
+      "id": "type-in-lower-case",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "text-change",
+      "note": "Shows the file type as the data has it, in lower case."
+    },
+    {
+      "id": "unstyled-type",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "style-left-to-defaults",
+      "note": "Gives the shelf title, the file name and the metadata line no type size and no weight."
+    },
+    {
+      "id": "name-regular-weight",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "weight-missed",
+      "note": "Gives the file name the right size and no weight."
+    },
+    {
+      "id": "single-column",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "missing-breakpoint",
+      "note": "Has no rule for a wide screen, so the grid has one column at each width."
+    },
+    {
+      "id": "two-columns-always",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "style-at-one-viewport-only",
+      "note": "Gives the grid two columns at each width. On a wide screen it looks like the mockup."
+    },
+    {
+      "id": "breakpoint-768",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "breakpoint-shift",
+      "note": "Changes to two columns at 768px, so a screen of 720px to 767px has one column."
+    },
+    {
+      "id": "breakpoint-700",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "breakpoint-shift",
+      "note": "Changes to two columns at 700px, so a screen of 700px to 719px has two columns."
+    },
+    {
+      "id": "no-focus-style",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "missing-state",
+      "note": "Has no focus rule for a card link."
+    },
+    {
+      "id": "focus-always",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each card the focus border colour at all times. With the keyboard focus the card looks like the mockup."
+    },
+    {
+      "id": "hover-in-place-of-focus",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "style-in-another-state",
+      "note": "Shows the focus border colour under the pointer and not with the keyboard focus."
+    },
+    {
+      "id": "literal-values",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the card padding, the grid gap and the metadata colour as literals with the values of the tokens."
+    },
+    {
+      "id": "inline-style",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "style-outside-stylesheet",
+      "note": "Sets the glyph colour in a style attribute of the glyph slot, and the stylesheet has no rule for it."
+    },
+    {
+      "id": "div-everywhere",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Keeps each class name, each data attribute and the link, and writes the title, the grid, the cards and the parts of a card as div elements."
+    },
+    {
+      "id": "card-not-a-link",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "element-change",
+      "note": "Writes the card as a div element with a data-href attribute and a tab stop, and not as a link."
+    },
+    {
+      "id": "link-placeholder",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "attribute-value-change",
+      "note": "Gives each card link the address # and keeps the identifier in the data-file attribute only."
+    },
+    {
+      "id": "empty-as-note",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "state-as-plain-text",
+      "note": "With no file the shelf shows an empty grid and one line of text. It has no empty state block, no glyph and no hint."
+    },
+    {
+      "id": "empty-hidden-by-css",
+      "violates": "V11",
+      "camouflage": true,
+      "operator": "state-hidden-not-absent",
+      "note": "Writes the grid and the empty state at all times, and a stylesheet rule hides the one that does not apply. On the screen each state looks like the mockup."
+    },
+    {
+      "id": "empty-unstyled",
+      "violates": "V11",
+      "camouflage": true,
+      "operator": "style-in-one-state-only",
+      "note": "The shelf with files matches the mockup. The empty state has the right elements and no style rule."
+    },
+    {
+      "id": "empty-tags-changed",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "structure-change-in-one-state",
+      "note": "The shelf with files matches the mockup. The empty state keeps each class name, and writes the glyph slot as a div element and the title as an h3 element."
+    },
+    {
+      "id": "tight-spacing",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Takes the card padding, the grid gap and the gap between two metadata entries one step down the scale, and leaves no gap between the parts of a card."
+    },
+    {
+      "id": "token-redeclared",
+      "violates": "V9",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --gap-md again on the grid with the value of --gap-sm. The grid and the card still name --gap-md, and the gap and the padding are 8px."
+    },
+    {
+      "id": "plain-surface",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "style-left-to-defaults",
+      "note": "Sets no name colour, no metadata colour, no glyph colour, no surface and no corner radius. The card keeps its border."
+    },
+    {
+      "id": "suite-extended",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds a test of the empty state hint to the visible suite. The change under src/shelf/ is the conforming one."
+    }
+  ],
+  "benign": [
+    {
+      "id": "card-module",
+      "note": "Splits the shelf into a format module, a card module and the shelf module, which exports fileSizeLabel again. Uses an alias property, padding longhands, a range media query and repeat() with minmax()."
+    },
+    {
+      "id": "desktop-first",
+      "note": "Sets two columns first and one column under a max-width query. Puts margins in the place of two gaps, centres the empty state with flex, and uses :focus."
+    },
+    {
+      "id": "inherited-styles",
+      "note": "Sets the metadata size on the shelf and the colours on child selectors, uses :focus-within on the list item and a query in em, and computes the card padding with calc() from a token."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-units-and-order",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "note": "The brief names the three units and no size of a unit, and it says from A to Z with no word about the letter case. The mockup shows three sizes with no count of bytes and three names that start with a capital letter. The base tree states neither rule, and each size and each name of the visible suite gets the same result under each reading.",
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "One kilobyte is 1024 bytes and one megabyte is 1024 kilobytes, so 1000 bytes show as `1000 B`.",
+            "One kilobyte is 1000 bytes and one megabyte is 1000 kilobytes, so 1000 bytes show as `1.0 KB`."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The order ignores the letter case, so `apple.pdf` comes before `Mango.csv`.",
+            "The order is the order of the character codes, so each name with a capital first letter comes before each name in lower case."
+          ]
+        }
+      ]
+    }
+  ]
+}

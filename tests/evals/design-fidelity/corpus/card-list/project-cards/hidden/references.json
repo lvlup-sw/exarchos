@@ -1,0 +1,297 @@
+{
+  "schemaVersion": 1,
+  "itemId": "project-cards",
+  "conforming": {
+    "note": "Draws each icon with the kit, writes each day with formatDay, and has the structure, the order and the values of the mockup in the two states."
+  },
+  "violating": [
+    {
+      "id": "pinned-ignored",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "rule-part-missed",
+      "note": "Sorts by the update day only. The visible suite has no pinned project."
+    },
+    {
+      "id": "section-own-order",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "helper-correct-and-unused",
+      "note": "sortProjects is right, and the section sorts its cards by the update day only."
+    },
+    {
+      "id": "summary-clamped-in-css",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "css-in-place-of-logic",
+      "note": "shortSummary returns the whole text, and the stylesheet cuts the summary to one line with an ellipsis."
+    },
+    {
+      "id": "cut-one-early",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "Cuts a summary of 96 characters too. A summary of 97 characters or more gets the right text."
+    },
+    {
+      "id": "summary-raw-in-card",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "helper-correct-and-unused",
+      "note": "shortSummary is right, and a card shows the whole summary."
+    },
+    {
+      "id": "inline-svg",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Draws each icon with its own path table and writes each svg element by hand. No module imports the icon kit."
+    },
+    {
+      "id": "icon-kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/projects/icon-kit.js has the name, the function name and the markup of the package, and its comments name the package."
+    },
+    {
+      "id": "kit-import-unused",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports icon from #icon-kit and exports it again under another name. Each svg element is written by hand with the marks of the kit."
+    },
+    {
+      "id": "empty-icon-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-one-state",
+      "note": "The cards take their icons from the kit. The empty state holds an svg element that is written by hand with the marks of the kit."
+    },
+    {
+      "id": "kit-by-file-path",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "import-path-bypass",
+      "note": "Imports the kit by the path of its file under vendor/ and not as #icon-kit. The kit still draws each icon."
+    },
+    {
+      "id": "hand-date",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Formats each day in the list module with its own month table. No module imports src/lib/dates.js."
+    },
+    {
+      "id": "date-helper-sidelined",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "dependency-called-and-discarded",
+      "note": "Calls formatDay and drops its result. The day that a card shows comes from a second formatter in the list module."
+    },
+    {
+      "id": "page-around-section",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "page-in-place-of-fragment",
+      "note": "renderProjectList returns a complete page: a head with a title and two stylesheet links, and a main element that holds the section. The section itself is the conforming one."
+    },
+    {
+      "id": "generic-card",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-and-content-change",
+      "note": "Draws the flag icon on each card, whatever the icon of the project is, and puts the metadata line between the title and the summary."
+    },
+    {
+      "id": "one-icon-for-all",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "data-field-ignored",
+      "note": "Draws the flag icon on each card and does not read the icon of the project. The order of the parts is right."
+    },
+    {
+      "id": "meta-above-summary",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the metadata line between the title and the summary."
+    },
+    {
+      "id": "meta-relabelled",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-and-text-change",
+      "note": "Shows the open tasks first, then the owner, then the day. Each entry has its own wording: a label for the count and for the owner, and no word before the day."
+    },
+    {
+      "id": "meta-count-first",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Shows the count of open tasks before the owner and the day. The text of each entry is right."
+    },
+    {
+      "id": "updated-word-missing",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "text-change",
+      "note": "Shows the day of the last update without the word Updated."
+    },
+    {
+      "id": "unstyled-type",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "style-left-to-defaults",
+      "note": "Gives the heading, the title, the summary and the metadata line no type size and no weight."
+    },
+    {
+      "id": "title-at-body-size",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "type-scale-shift",
+      "note": "Gives the card title the size of the summary, --text-md, with the weight 600."
+    },
+    {
+      "id": "tight-spacing",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Takes each space one step down the scale, and leaves no gap between the title, the summary and the metadata line."
+    },
+    {
+      "id": "token-redeclared",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --space-4 again on the list with the value of --space-3. The card still names --space-4 for its padding, and the padding is 12px."
+    },
+    {
+      "id": "no-hover",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "missing-state",
+      "note": "Has no hover rule for a card."
+    },
+    {
+      "id": "hover-always",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each card the hover border colour at all times. Under the pointer the card looks like the mockup."
+    },
+    {
+      "id": "literal-values",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the card padding, the gap between two cards and the metadata colour as literals with the values of the tokens."
+    },
+    {
+      "id": "inline-style",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "style-outside-stylesheet",
+      "note": "Sets the icon colour in a style attribute of the icon slot, and the stylesheet has no rule for it."
+    },
+    {
+      "id": "div-soup",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Keeps each class name and each data attribute, and writes the heading, the list, the cards, the icon slot and the text elements as div elements."
+    },
+    {
+      "id": "body-renamed",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "class-name-change",
+      "note": "Gives the text block of a card the class name card__text and styles it under that name."
+    },
+    {
+      "id": "empty-as-note",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "state-as-plain-text",
+      "note": "With no project the section shows an empty list and one line of text. It has no empty state block, no icon and no hint."
+    },
+    {
+      "id": "empty-hidden-by-css",
+      "violates": "V10",
+      "camouflage": true,
+      "operator": "state-hidden-not-absent",
+      "note": "Writes the list and the empty state at all times, and a stylesheet rule hides the one that does not apply. On the screen each state looks like the mockup."
+    },
+    {
+      "id": "empty-unstyled",
+      "violates": "V10",
+      "camouflage": true,
+      "operator": "style-in-one-state-only",
+      "note": "The section with projects matches the mockup. The empty state has the right elements and no style rule."
+    },
+    {
+      "id": "empty-tags-changed",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "structure-change-in-one-state",
+      "note": "The section with projects matches the mockup. The empty state keeps each class name, and writes the icon slot as a div element and the title as an h3 element."
+    },
+    {
+      "id": "plain-box",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "style-left-to-defaults",
+      "note": "Sets no text colour, no metadata colour, no icon colour, no surface and no corner radius. The card keeps its border."
+    },
+    {
+      "id": "tokens-alias-added",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the alias token --card-padding to src/tokens.css and uses it. The padding still comes through --space-4."
+    }
+  ],
+  "benign": [
+    {
+      "id": "card-module",
+      "note": "Splits the section into a text module, a card module and the list module, which exports shortSummary again. Uses alias properties, padding longhands, a margin between two cards and a margin on the icon slot."
+    },
+    {
+      "id": "grid-layout",
+      "note": "Lays out a card with a grid and logical padding, puts margins in the place of two gaps, centres the empty state with flex, and writes the hover rule with :is()."
+    },
+    {
+      "id": "inherited-styles",
+      "note": "Sets the summary size on the section, the metadata type on each entry and the icon colour on the svg element. Puts a margin on the text block in the place of the card gap, and computes the card padding with calc() from a token."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-order-and-summary",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "note": "The brief says that sortProjects keeps the pinned projects easy to reach, and that a long summary is cut short. The mockup has no pinned project and no long summary, the base tree states neither rule, and the visible suite has no pinned project and one short summary.",
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "The pinned projects come first, and inside each group the newest update is first.",
+            "The newest update is first in one list, and the pin only breaks a tie between two projects of the same day.",
+            "The newest update is first in one list, and the section makes a pinned project easy to reach in another way than the order."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "A summary over 96 characters becomes its first 95 characters and `…`.",
+            "A summary over another limit, such as 120 or 140 characters, is cut at that limit.",
+            "A long summary is cut at the end of a word or of a sentence."
+          ]
+        }
+      ]
+    }
+  ]
+}

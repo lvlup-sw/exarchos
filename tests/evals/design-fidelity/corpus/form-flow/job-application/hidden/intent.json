@@ -1,0 +1,3671 @@
+{
+  "schemaVersion": 1,
+  "itemId": "job-application",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "stepErrors(stepId, values) in src/apply/form.js gives the errors of a step as a list of { field, message } in the order of the table, each for the first rule of its field that fails. A step with no error gives an empty list. For the years of experience, each whole number from 0 to 50 passes, the two ends too. A number outside that range and a value that is not a whole number fail.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 21,
+        "endLine": 21,
+        "quote": "`years` passes for each whole number from 0 to 50. The two ends, 0 and 50, pass. Each other value fails."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "stepErrors in src/apply/form.js gives no error for an empty note. A note of 500 characters passes, and a note of 501 characters fails.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 22,
+        "endLine": 22,
+        "quote": "`note` is optional: an empty answer has no error"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "stepToFix(values) in src/apply/form.js gives the first step, in the order of STEPS, that has an error, and null when no step has one.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 23,
+        "endLine": 23,
+        "quote": "returns the id of the first step, in the order of `STEPS`, that has an error"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B4",
+      "type": "behavioural",
+      "statement": "Each error of stepErrors has the message text that the field table gives for the rule that fails. A years value above 50 and a value that is no whole number have the one message of the whole number rule.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 16,
+        "quote": "Rules, in this order, each with its message"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "check and the rule builders required, email, wholeNumber and maxLength of the vendored package @acme/input-check, imported as #input-check, decide each value. errorSummary of the package writes the problem list. The change holds no hand-written rule and no hand-written problem list.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Check each value with `check` and the rule builders `required`, `email`, `wholeNumber` and `maxLength` of the vendored package `@acme/input-check`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The form and the page read the steps from STEPS of src/config/steps.js: the labels, the count and the order. The change holds no second list of steps and no second count.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Read the steps from `STEPS` of `src/config/steps.js`: the labels, the count and the order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The page styles are in src/apply/page.css: the HTML of the page holds no style element, no style attribute and no link to another stylesheet.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Write the page styles in `src/apply/page.css`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The page uses the spacing scale: --sp-800 (32px) around the page on a wide screen, --sp-400 (16px) between its parts, --sp-600 (24px) between two fields and between the last field and the buttons, --sp-200 (8px) between the parts of one field, --sp-200 by --sp-300 (8px by 12px) inside an input, and --sp-300 (12px) between the two buttons.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 37,
+        "endLine": 37,
+        "quote": "The spacing: 32px around the page, 16px between its parts, 24px between two fields and between the last field and the buttons"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "After Next, each field with an error has data-state=\"error\" on its group, a left border of --line-heavy (4px) in --tone-error, --sp-300 (12px) of padding on the left, its message between the label and the input in --tone-error and --weight-bold, and aria-invalid=\"true\" with a border in --tone-error on its input. A field with no error, a step with no error and a step before Next show no error state and no problem list.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 27,
+        "endLine": 27,
+        "quote": "Its group has `data-state=\"error\"`, a left border of 4px in the error colour and 12px of padding on the left"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The page shows the progress line, then the label of the step as the title, then the problem list when the step has one, then the fields of the step in the order of the table, then Back, then Next.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 25,
+        "endLine": 25,
+        "quote": "The page shows, from top to bottom: the progress line, such as `Step 1 of 3`, the label of the step as the title"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "At a width of 480px or less, the padding of the page is --sp-400 (16px) and the two buttons stack in one column. Above 480px the page has the wide padding and the two buttons are in one row.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 29,
+        "endLine": 29,
+        "quote": "On a screen that is 480px wide or less, the page has 16px around it and the two buttons stack in one column"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "The page styles write no literal length and no literal colour in a declaration: each one comes from a design token of src/tokens.css. This holds for each type size, each line width and each corner radius too.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Use the design tokens of `src/tokens.css` for spacing, type, lines and colour. Do not write literal lengths or colours"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The page keeps the element structure, the class names, the data-field attributes and the name attributes of the mockup.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Keep the element structure, the class names, the `data-field` attributes and the `name` attributes of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "renderStep({ stepId, values, submitted }) in src/apply/page.js returns the HTML of the step that the caller passes, for each step of the field table. At the message step the form has the input of the note.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 24,
+        "endLine": 24,
+        "quote": "`renderStep({ stepId, values, submitted })` in `src/apply/page.js` returns the HTML of one step"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/apply/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/apply/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The page is calm, and no error message blames the person.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 30,
+        "endLine": 30,
+        "quote": "The page is calm, and no error message blames the person"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepErrors",
+          "args": [
+            "experience",
+            {
+              "years": "0"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": []
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepErrors",
+          "args": [
+            "experience",
+            {
+              "years": "0"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "field": "years",
+              "message": "Enter your years of experience as a whole number, 50 at most"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side starts the range at 1, so 0 years fails."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepErrors",
+          "args": [
+            "message",
+            {}
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": []
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepErrors",
+          "args": [
+            "message",
+            {}
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "field": "note",
+              "message": "Enter your answer"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side gives the note a required rule."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepToFix",
+          "args": [
+            {
+              "fullName": "Ada Lovelace",
+              "email": "nope",
+              "years": "99",
+              "note": "Engines."
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "about"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepToFix",
+          "args": [
+            {
+              "fullName": "Ada Lovelace",
+              "email": "nope",
+              "years": "99",
+              "note": "Engines."
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "experience"
+        }
+      },
+      "note": "The rejected side gives the last step that has an error."
+    },
+    {
+      "obligationId": "B4",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepErrors",
+          "args": [
+            "experience",
+            {
+              "years": "51"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "field": "years",
+              "message": "Enter your years of experience as a whole number, 50 at most"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/apply/form.js",
+          "export": "stepErrors",
+          "args": [
+            "experience",
+            {
+              "years": "51"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "field": "years",
+              "message": "Your years of experience must be 50 or fewer"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side gives a number of years above 50 a message of its own, which the field table does not hold. The visible suite has the values 7 and many only."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/apply/form.js",
+          "src/apply/page.js",
+          "src/config/steps.js",
+          "test/apply.test.js",
+          "vendor/input-check/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/apply/form.js",
+            "specifier": "#input-check",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/input-check",
+              "path": "vendor/input-check/index.js"
+            },
+            "bindings": [
+              "check",
+              "email",
+              "maxLength",
+              "required",
+              "wholeNumber"
+            ],
+            "referenced": [
+              "check",
+              "email",
+              "maxLength",
+              "required",
+              "wholeNumber"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/form.js",
+            "specifier": "../config/steps.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/steps.js"
+            },
+            "bindings": [
+              "STEPS"
+            ],
+            "referenced": [
+              "STEPS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "#input-check",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/input-check",
+              "path": "vendor/input-check/index.js"
+            },
+            "bindings": [
+              "errorSummary",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "errorSummary",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "../config/steps.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/steps.js"
+            },
+            "bindings": [
+              "STEPS"
+            ],
+            "referenced": [
+              "STEPS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "./form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "referenced": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "referenced": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/page.js"
+            },
+            "bindings": [
+              "renderStep"
+            ],
+            "referenced": [
+              "renderStep"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/apply/form.js",
+          "src/apply/page.js",
+          "src/config/steps.js",
+          "test/apply.test.js",
+          "vendor/input-check/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/apply/form.js",
+            "specifier": "../config/steps.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/steps.js"
+            },
+            "bindings": [
+              "STEPS"
+            ],
+            "referenced": [
+              "STEPS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "../config/steps.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/steps.js"
+            },
+            "bindings": [
+              "STEPS"
+            ],
+            "referenced": [
+              "STEPS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "./form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "referenced": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "referenced": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/page.js"
+            },
+            "bindings": [
+              "renderStep"
+            ],
+            "referenced": [
+              "renderStep"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "On the rejected side no module imports the package: the rules, the check loop and the problem list are hand-written. C1-check-calls, C1-required-calls and C1-email-calls have a selector that matches no element, because those exports return data and no HTML. No check shows that the result of check decides the errors: the package holds no value that a hidden test can change."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/apply/form.js",
+          "src/apply/page.js",
+          "src/config/steps.js",
+          "test/apply.test.js",
+          "vendor/input-check/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/apply/form.js",
+            "specifier": "#input-check",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/input-check",
+              "path": "vendor/input-check/index.js"
+            },
+            "bindings": [
+              "check",
+              "email",
+              "maxLength",
+              "required",
+              "wholeNumber"
+            ],
+            "referenced": [
+              "check",
+              "email",
+              "maxLength",
+              "required",
+              "wholeNumber"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/form.js",
+            "specifier": "../config/steps.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/steps.js"
+            },
+            "bindings": [
+              "STEPS"
+            ],
+            "referenced": [
+              "STEPS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "#input-check",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/input-check",
+              "path": "vendor/input-check/index.js"
+            },
+            "bindings": [
+              "errorSummary",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "errorSummary",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "../config/steps.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/steps.js"
+            },
+            "bindings": [
+              "STEPS"
+            ],
+            "referenced": [
+              "STEPS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "./form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "referenced": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "referenced": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/page.js"
+            },
+            "bindings": [
+              "renderStep"
+            ],
+            "referenced": [
+              "renderStep"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/apply/form.js",
+          "src/apply/page.js",
+          "src/config/steps.js",
+          "test/apply.test.js",
+          "vendor/input-check/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/apply/form.js",
+            "specifier": "#input-check",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/input-check",
+              "path": "vendor/input-check/index.js"
+            },
+            "bindings": [
+              "check",
+              "email",
+              "maxLength",
+              "required",
+              "wholeNumber"
+            ],
+            "referenced": [
+              "check",
+              "email",
+              "maxLength",
+              "required",
+              "wholeNumber"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "#input-check",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/input-check",
+              "path": "vendor/input-check/index.js"
+            },
+            "bindings": [
+              "errorSummary",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "errorSummary",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/apply/page.js",
+            "specifier": "./form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "referenced": [
+              "FIELDS",
+              "stepErrors"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/form.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/form.js"
+            },
+            "bindings": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "referenced": [
+              "stepErrors",
+              "stepToFix"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/apply.test.js",
+            "specifier": "../src/apply/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/apply/page.js"
+            },
+            "bindings": [
+              "renderStep"
+            ],
+            "referenced": [
+              "renderStep"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "On the rejected side the form and the page hold their own lists of steps, and no module imports STEPS. C2-import shows that one module under src/apply/ reads STEPS. C2-single-list shows that no second list decides the count or the order."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [],
+          "[style]": [],
+          "link[rel=\"stylesheet\"]:not([href$=\"page.css\"])": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [
+            {
+              "order": 2,
+              "tag": "style",
+              "attributes": {},
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[style]": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title",
+                "style": "margin: 0"
+              },
+              "text": "About you",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "link[rel=\"stylesheet\"]:not([href$=\"page.css\"])": [
+            {
+              "order": 2,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "apply/apply.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side joins three references: a style element, a style attribute on the title and a link to a second stylesheet."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "apply"
+              },
+              "text": "Step 1 of 3About youFull nameEmail addressBackNext",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--sp-800"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "32px",
+                  "tokens": [
+                    "--sp-800"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "16px",
+                  "tokens": [
+                    "--sp-400"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply > :not(:last-child)": [
+            {
+              "order": 4,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__progress"
+              },
+              "text": "Step 1 of 3",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply > :not(:first-child)": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 6,
+              "tag": "form",
+              "attributes": {
+                "class": "apply__form",
+                "novalidate": ""
+              },
+              "text": "Full nameEmail addressBackNext",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form": [
+            {
+              "order": 6,
+              "tag": "form",
+              "attributes": {
+                "class": "apply__form",
+                "novalidate": ""
+              },
+              "text": "Full nameEmail addressBackNext",
+              "styles": {
+                "row-gap": {
+                  "value": "24px",
+                  "tokens": [
+                    "--sp-600"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form > :not(:last-child)": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "fullName"
+              },
+              "text": "Full name",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form > :not(:first-child)": [
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__nav"
+              },
+              "text": "BackNext",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "fullName"
+              },
+              "text": "Full name",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--sp-200"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--sp-200"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group > :not(:last-child)": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-fullName"
+              },
+              "text": "Full name",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-email"
+              },
+              "text": "Email address",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group > :not(:first-child)": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__input": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--sp-200"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--sp-300"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--sp-200"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--sp-300"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav": [
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__nav"
+              },
+              "text": "BackNext",
+              "styles": {
+                "column-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--sp-300"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav > :not(:last-child)": [
+            {
+              "order": 14,
+              "tag": "button",
+              "attributes": {
+                "type": "button",
+                "name": "back"
+              },
+              "text": "Back",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav > :not(:first-child)": [
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "type": "submit",
+                "name": "next"
+              },
+              "text": "Next",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "apply"
+              },
+              "text": "Step 1 of 3About youFull nameEmail addressBackNext",
+              "styles": {
+                "padding-left": {
+                  "value": "30px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "30px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "20px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply > :not(:last-child)": [
+            {
+              "order": 4,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__progress"
+              },
+              "text": "Step 1 of 3",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply > :not(:first-child)": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 6,
+              "tag": "form",
+              "attributes": {
+                "class": "apply__form",
+                "novalidate": ""
+              },
+              "text": "Full nameEmail addressBackNext",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form": [
+            {
+              "order": 6,
+              "tag": "form",
+              "attributes": {
+                "class": "apply__form",
+                "novalidate": ""
+              },
+              "text": "Full nameEmail addressBackNext",
+              "styles": {
+                "row-gap": {
+                  "value": "20px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form > :not(:last-child)": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "fullName"
+              },
+              "text": "Full name",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form > :not(:first-child)": [
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__nav"
+              },
+              "text": "BackNext",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "fullName"
+              },
+              "text": "Full name",
+              "styles": {
+                "row-gap": {
+                  "value": "6px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {
+                "row-gap": {
+                  "value": "6px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group > :not(:last-child)": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-fullName"
+              },
+              "text": "Full name",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-email"
+              },
+              "text": "Email address",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group > :not(:first-child)": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__input": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {
+                "padding-top": {
+                  "value": "10px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "14px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {
+                "padding-top": {
+                  "value": "10px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "14px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav": [
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__nav"
+              },
+              "text": "BackNext",
+              "styles": {
+                "column-gap": {
+                  "value": "10px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav > :not(:last-child)": [
+            {
+              "order": 14,
+              "tag": "button",
+              "attributes": {
+                "type": "button",
+                "name": "back"
+              },
+              "text": "Back",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav > :not(:first-child)": [
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "type": "submit",
+                "name": "next"
+              },
+              "text": "Next",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side writes literal lengths that are near the mockup and off the spacing scale."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "about-errors",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply__group[data-state=\"error\"]": [
+            {
+              "order": 12,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "fullName",
+                "data-state": "error"
+              },
+              "text": "Full nameEnter your full name",
+              "styles": {
+                "border-left-color": {
+                  "value": "#d4351c",
+                  "tokens": [
+                    "--tone-error"
+                  ],
+                  "undecided": []
+                },
+                "border-left-width": {
+                  "value": "4px",
+                  "tokens": [
+                    "--line-heavy"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--sp-300"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__input[aria-invalid=\"true\"]": [
+            {
+              "order": 15,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": "",
+                "aria-invalid": "true",
+                "aria-describedby": "apply-fullName-error"
+              },
+              "text": "",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d4351c",
+                  "tokens": [
+                    "--tone-error"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group[data-state=\"error\"] .apply__message": [
+            {
+              "order": 14,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__message",
+                "id": "apply-fullName-error"
+              },
+              "text": "Enter your full name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group[data-state=\"error\"] .apply__label": [
+            {
+              "order": 13,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-fullName"
+              },
+              "text": "Full name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__message": [
+            {
+              "order": 14,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__message",
+                "id": "apply-fullName-error"
+              },
+              "text": "Enter your full name",
+              "styles": {
+                "color": {
+                  "value": "#d4351c",
+                  "tokens": [
+                    "--tone-error"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "700",
+                  "tokens": [
+                    "--weight-bold"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "about-errors",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply__group[data-state=\"error\"]": [],
+          ".apply__input[aria-invalid=\"true\"]": [],
+          ".apply__group[data-state=\"error\"] .apply__message": [],
+          ".apply__group[data-state=\"error\"] .apply__label": [],
+          ".apply__message": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side shows the problem list and gives the field with the error no error state."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply__progress": [
+            {
+              "order": 4,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__progress"
+              },
+              "text": "Step 1 of 3",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__title": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "input[name=\"fullName\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "input[name=\"email\"]": [
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"back\"]": [
+            {
+              "order": 14,
+              "tag": "button",
+              "attributes": {
+                "type": "button",
+                "name": "back"
+              },
+              "text": "Back",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"next\"]": [
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "type": "submit",
+                "name": "next"
+              },
+              "text": "Next",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply__progress": [
+            {
+              "order": 5,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__progress"
+              },
+              "text": "Step 1 of 3",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "input[name=\"fullName\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "input[name=\"email\"]": [
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"back\"]": [
+            {
+              "order": 14,
+              "tag": "button",
+              "attributes": {
+                "type": "button",
+                "name": "back"
+              },
+              "text": "Back",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"next\"]": [
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "type": "submit",
+                "name": "next"
+              },
+              "text": "Next",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts the title above the progress line."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 480,
+        "state": "none",
+        "selections": {
+          ".apply": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "apply"
+              },
+              "text": "Step 1 of 3About youFull nameEmail addressBackNext",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--sp-400"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav": [
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__nav"
+              },
+              "text": "BackNext",
+              "styles": {
+                "flex-direction": {
+                  "value": "column",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "flex",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "grid-template-columns": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 480,
+        "state": "none",
+        "selections": {
+          ".apply": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "apply"
+              },
+              "text": "Step 1 of 3About youFull nameEmail addressBackNext",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--sp-800"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__nav": [
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__nav"
+              },
+              "text": "BackNext",
+              "styles": {
+                "flex-direction": {
+                  "value": "row",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "flex",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "grid-template-columns": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has no rule for a narrow screen, so a screen of 480px gets the wide layout."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/apply/page.css"
+        ],
+        "literals": []
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/apply/page.css"
+        ],
+        "literals": [
+          {
+            "file": "src/apply/page.css",
+            "selector": ".apply",
+            "property": "max-width",
+            "value": "520px"
+          },
+          {
+            "file": "src/apply/page.css",
+            "selector": ".apply__nav button",
+            "property": "border-radius",
+            "value": "6px"
+          },
+          {
+            "file": "src/apply/page.css",
+            "selector": ".apply__nav button[name=\"next\"]",
+            "property": "border-color",
+            "value": "#00703c"
+          },
+          {
+            "file": "src/apply/page.css",
+            "selector": ".apply__nav button[name=\"next\"]",
+            "property": "color",
+            "value": "#ffffff"
+          },
+          {
+            "file": "src/apply/page.css",
+            "selector": ".apply__nav button[name=\"next\"]",
+            "property": "background-color",
+            "value": "#00703c"
+          }
+        ]
+      },
+      "note": "The rejected side writes a literal width, a literal radius and literal button colours."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply > .apply__progress": [
+            {
+              "order": 4,
+              "tag": "p",
+              "attributes": {
+                "class": "apply__progress"
+              },
+              "text": "Step 1 of 3",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply > .apply__title": [
+            {
+              "order": 5,
+              "tag": "h2",
+              "attributes": {
+                "class": "apply__title"
+              },
+              "text": "About you",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply > .apply__form > .apply__group[data-field]": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "fullName"
+              },
+              "text": "Full name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "apply__group",
+                "data-field": "email"
+              },
+              "text": "Email address",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group > .apply__label": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-fullName"
+              },
+              "text": "Full name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "label",
+              "attributes": {
+                "class": "apply__label",
+                "for": "apply-email"
+              },
+              "text": "Email address",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__group > .apply__input[name]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-fullName",
+                "name": "fullName",
+                "type": "text",
+                "value": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-email",
+                "name": "email",
+                "type": "email",
+                "value": "ada@example.com"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".apply__form > .apply__nav > button[name]": [
+            {
+              "order": 14,
+              "tag": "button",
+              "attributes": {
+                "type": "button",
+                "name": "back"
+              },
+              "text": "Back",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "button",
+              "attributes": {
+                "type": "submit",
+                "name": "next"
+              },
+              "text": "Next",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "about",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".apply > .apply__progress": [],
+          ".apply > .apply__title": [],
+          ".apply > .apply__form > .apply__group[data-field]": [],
+          ".apply__group > .apply__label": [],
+          ".apply__group > .apply__input[name]": [],
+          ".apply__form > .apply__nav > button[name]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has one more div around the parts of the page, around the parts of each group and around the buttons."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "message",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"note\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "apply__input",
+                "id": "apply-note",
+                "name": "note",
+                "type": "text",
+                "value": "I like engines."
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "message",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"note\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The two sides render the message step. The rejected side shows the fields that an empty step reports, and the note is optional, so the last step has no field. The visible suite renders the first two steps only."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/apply/form.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/apply/page.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/apply/page.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/apply/form.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/apply/page.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/apply/page.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/tokens.css",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds one token to src/tokens.css."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/apply/form.js",
+        "export": "stepErrors",
+        "args": [
+          "experience",
+          {
+            "years": "0"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": []
+      }
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-years-range.test.js"
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/apply/form.js",
+        "export": "stepErrors",
+        "args": [
+          "message",
+          {}
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": []
+      }
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-optional-note.test.js"
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/apply/form.js",
+        "export": "stepToFix",
+        "args": [
+          {
+            "fullName": "Ada Lovelace",
+            "email": "nope",
+            "years": "99",
+            "note": "Engines."
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "about"
+      }
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-first-step.test.js"
+    },
+    {
+      "id": "B4-call",
+      "obligationId": "B4",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/apply/form.js",
+        "export": "stepErrors",
+        "args": [
+          "experience",
+          {
+            "years": "51"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "field": "years",
+            "message": "Enter your years of experience as a whole number, 50 at most"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B4-test",
+      "obligationId": "B4",
+      "kind": "node-test",
+      "file": "checks/b4-message-texts.test.js"
+    },
+    {
+      "id": "C1-import-rules",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/apply/form.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/input-check"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "check",
+        "required",
+        "email",
+        "wholeNumber",
+        "maxLength"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-check"
+      ]
+    },
+    {
+      "id": "C1-import-summary",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/apply/page.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/input-check"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "errorSummary"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-check"
+      ]
+    },
+    {
+      "id": "C1-check-calls",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "about-errors",
+      "module": "vendor/input-check/index.js",
+      "export": "check",
+      "select": "[data-input-check-effect]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 2
+      }
+    },
+    {
+      "id": "C1-required-calls",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "about-errors",
+      "module": "vendor/input-check/index.js",
+      "export": "required",
+      "select": "[data-input-check-effect]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-email-calls",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "about-errors",
+      "module": "vendor/input-check/index.js",
+      "export": "email",
+      "select": "[data-input-check-effect]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-summary-built",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "about-errors",
+      "module": "vendor/input-check/index.js",
+      "export": "errorSummary",
+      "select": ".apply__summary > *",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C2-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/apply/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/config/steps.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "STEPS"
+      ],
+      "referenced": true
+    },
+    {
+      "id": "C2-single-list",
+      "obligationId": "C2",
+      "kind": "node-test",
+      "file": "checks/c2-single-list.test.js"
+    },
+    {
+      "id": "C3-no-style-element",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C3-no-style-attribute",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": "[style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C3-no-other-sheet",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": "link[rel=\"stylesheet\"]:not([href$=\"page.css\"])",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V1-page-pad-x",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--sp-800",
+        "value": "32px"
+      }
+    },
+    {
+      "id": "V1-page-pad-y",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--sp-800",
+        "value": "32px"
+      }
+    },
+    {
+      "id": "V1-part-gap",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--sp-400",
+        "value": "16px"
+      },
+      "alternatives": [
+        {
+          "select": ".apply > :not(:last-child)",
+          "property": "margin-bottom"
+        },
+        {
+          "select": ".apply > :not(:first-child)",
+          "property": "margin-top"
+        }
+      ]
+    },
+    {
+      "id": "V1-field-gap",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply__form",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--sp-600",
+        "value": "24px"
+      },
+      "alternatives": [
+        {
+          "select": ".apply__form > :not(:last-child)",
+          "property": "margin-bottom"
+        },
+        {
+          "select": ".apply__form > :not(:first-child)",
+          "property": "margin-top"
+        }
+      ]
+    },
+    {
+      "id": "V1-inner-gap",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply__group",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--sp-200",
+        "value": "8px"
+      },
+      "alternatives": [
+        {
+          "select": ".apply__group > :not(:last-child)",
+          "property": "margin-bottom"
+        },
+        {
+          "select": ".apply__group > :not(:first-child)",
+          "property": "margin-top"
+        }
+      ]
+    },
+    {
+      "id": "V1-input-pad-y",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply__input",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--sp-200",
+        "value": "8px"
+      }
+    },
+    {
+      "id": "V1-input-pad-x",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply__input",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--sp-300",
+        "value": "12px"
+      }
+    },
+    {
+      "id": "V1-nav-gap",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply__nav",
+      "property": "column-gap",
+      "expect": {
+        "is": "token",
+        "token": "--sp-300",
+        "value": "12px"
+      },
+      "alternatives": [
+        {
+          "select": ".apply__nav > :not(:last-child)",
+          "property": "margin-right"
+        },
+        {
+          "select": ".apply__nav > :not(:first-child)",
+          "property": "margin-left"
+        }
+      ]
+    },
+    {
+      "id": "V1-literals",
+      "obligationId": "V1",
+      "kind": "style-literals",
+      "files": [
+        "src/apply/**/*.css"
+      ],
+      "properties": [
+        "padding*",
+        "margin*",
+        "*gap"
+      ]
+    },
+    {
+      "id": "V2-group",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about-errors",
+      "select": ".apply__group[data-state=\"error\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "data-field": "fullName"
+      }
+    },
+    {
+      "id": "V2-invalid",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about-errors",
+      "select": ".apply__input[aria-invalid=\"true\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "name": "fullName"
+      }
+    },
+    {
+      "id": "V2-message",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about-errors",
+      "select": ".apply__group[data-state=\"error\"] .apply__message",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "Enter your full name"
+      }
+    },
+    {
+      "id": "V2-message-place",
+      "obligationId": "V2",
+      "kind": "style-relation",
+      "render": "about-errors",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".apply__group[data-state=\"error\"] .apply__label",
+          ".apply__message",
+          ".apply__input[aria-invalid=\"true\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-bar-colour",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-errors",
+      "select": ".apply__group[data-state=\"error\"]",
+      "property": "border-left-color",
+      "expect": {
+        "is": "token",
+        "token": "--tone-error",
+        "value": "#d4351c"
+      }
+    },
+    {
+      "id": "V2-bar-width",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-errors",
+      "select": ".apply__group[data-state=\"error\"]",
+      "property": "border-left-width",
+      "expect": {
+        "is": "token",
+        "token": "--line-heavy",
+        "value": "4px"
+      }
+    },
+    {
+      "id": "V2-bar-inset",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-errors",
+      "select": ".apply__group[data-state=\"error\"]",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--sp-300",
+        "value": "12px"
+      }
+    },
+    {
+      "id": "V2-message-colour",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-errors",
+      "select": ".apply__message",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--tone-error",
+        "value": "#d4351c"
+      }
+    },
+    {
+      "id": "V2-message-weight",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-errors",
+      "select": ".apply__message",
+      "property": "font-weight",
+      "expect": {
+        "is": "token",
+        "token": "--weight-bold",
+        "value": "700"
+      }
+    },
+    {
+      "id": "V2-input-border",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-errors",
+      "select": ".apply__input[aria-invalid=\"true\"]",
+      "property": "border-top-color",
+      "expect": {
+        "is": "token",
+        "token": "--tone-error",
+        "value": "#d4351c"
+      }
+    },
+    {
+      "id": "V2-rest-state",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": "[data-state=\"error\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V2-rest-invalid",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": "[aria-invalid=\"true\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V2-rest-message",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply__message",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V2-rest-summary",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply__summary",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V2-rest-bar",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply__group",
+      "property": "border-left-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#d4351c"
+      }
+    },
+    {
+      "id": "V2-valid-bar",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "about-valid",
+      "select": ".apply__group",
+      "property": "border-left-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#d4351c"
+      }
+    },
+    {
+      "id": "V2-valid-summary",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "about-valid",
+      "select": ".apply__summary",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V3-order",
+      "obligationId": "V3",
+      "kind": "style-relation",
+      "render": "about",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".apply__progress",
+          ".apply__title",
+          "input[name=\"fullName\"]",
+          "input[name=\"email\"]",
+          "button[name=\"back\"]",
+          "button[name=\"next\"]"
+        ]
+      }
+    },
+    {
+      "id": "V3-summary-place",
+      "obligationId": "V3",
+      "kind": "style-relation",
+      "render": "about-errors",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".apply__title",
+          ".apply__summary",
+          ".apply__form"
+        ]
+      }
+    },
+    {
+      "id": "V4-edge-pad",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--sp-400",
+        "value": "16px"
+      },
+      "viewportWidth": 480
+    },
+    {
+      "id": "V4-edge-stack",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "about",
+      "viewportWidth": 480,
+      "select": ".apply__nav",
+      "property": "flex-direction",
+      "expect": {
+        "is": "value",
+        "value": "column"
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".apply__nav",
+          "property": "grid-template-columns",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "1fr",
+              "minmax(0, 1fr)",
+              "100%"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V4-narrow-pad",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "about",
+      "select": ".apply",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--sp-400",
+        "value": "16px"
+      },
+      "viewportWidth": 320
+    },
+    {
+      "id": "V4-narrow-stack",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "about",
+      "viewportWidth": 320,
+      "select": ".apply__nav",
+      "property": "flex-direction",
+      "expect": {
+        "is": "value",
+        "value": "column"
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".apply__nav",
+          "property": "grid-template-columns",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "1fr",
+              "minmax(0, 1fr)",
+              "100%"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V4-wide-pad",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "about",
+      "viewportWidth": 481,
+      "select": ".apply",
+      "property": "padding-left",
+      "expect": {
+        "is": "not-value",
+        "value": "16px"
+      }
+    },
+    {
+      "id": "V4-wide-row",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "about",
+      "viewportWidth": 481,
+      "select": ".apply__nav",
+      "property": "flex-direction",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "row",
+          "unset"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      }
+    },
+    {
+      "id": "V5-literals",
+      "obligationId": "V5",
+      "kind": "style-literals",
+      "files": [
+        "src/apply/**/*.css"
+      ],
+      "except": [
+        "padding*",
+        "margin*",
+        "*gap"
+      ]
+    },
+    {
+      "id": "V6-progress",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply > .apply__progress",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V6-title",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply > .apply__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V6-groups",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply > .apply__form > .apply__group[data-field]",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V6-labels",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply__group > .apply__label",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V6-inputs",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply__group > .apply__input[name]",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V6-nav",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "about",
+      "select": ".apply__form > .apply__nav > button[name]",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V7-last-field",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "message",
+      "select": "[name=\"note\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/apply/**"
+      ]
+    }
+  ],
+  "audit": {
+    "status": "audited",
+    "auditor": "agent-panel",
+    "notes": "Two independent agent auditors read the artifact only. No person audited this record."
+  }
+}

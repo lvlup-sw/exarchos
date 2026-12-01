@@ -1,0 +1,137 @@
+{
+  "schemaVersion": 1,
+  "id": "signup-wizard",
+  "family": "form-flow",
+  "title": "Sign-up wizard",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/signup.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "account": {
+      "kind": "module-export",
+      "module": "src/signup/view/wizard.js",
+      "export": "renderWizard",
+      "args": [
+        {
+          "step": "account",
+          "values": {
+            "email": "ada@example.com"
+          },
+          "submitted": false
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/signup/view/wizard.css"
+      ]
+    },
+    "account-errors": {
+      "kind": "module-export",
+      "module": "src/signup/view/wizard.js",
+      "export": "renderWizard",
+      "args": [
+        {
+          "step": "account",
+          "values": {
+            "email": "ada@example.com"
+          },
+          "submitted": true
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/signup/view/wizard.css"
+      ]
+    },
+    "account-valid": {
+      "kind": "module-export",
+      "module": "src/signup/view/wizard.js",
+      "export": "renderWizard",
+      "args": [
+        {
+          "step": "account",
+          "values": {
+            "email": "ada@example.com",
+            "password": "correct horse"
+          },
+          "submitted": true
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/signup/view/wizard.css"
+      ]
+    },
+    "profile": {
+      "kind": "module-export",
+      "module": "src/signup/view/wizard.js",
+      "export": "renderWizard",
+      "args": [
+        {
+          "step": "profile",
+          "values": {
+            "displayName": "Ada"
+          },
+          "submitted": false
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/signup/view/wizard.css"
+      ]
+    },
+    "profile-quoted": {
+      "kind": "module-export",
+      "module": "src/signup/view/wizard.js",
+      "export": "renderWizard",
+      "args": [
+        {
+          "step": "profile",
+          "values": {
+            "displayName": "Ada \"Countess\" <Lovelace>"
+          },
+          "submitted": false
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/signup/view/wizard.css"
+      ]
+    },
+    "workspace": {
+      "kind": "module-export",
+      "module": "src/signup/view/wizard.js",
+      "export": "renderWizard",
+      "args": [
+        {
+          "step": "workspace",
+          "values": {
+            "workspaceName": "Analytical Engines"
+          },
+          "submitted": false
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/signup/view/wizard.css"
+      ]
+    }
+  }
+}

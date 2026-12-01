@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "itemId": "profile-panel",
   "conforming": {
-    "note": "Uses the form kit, the tokens of the mockup and the order of the brief."
+    "note": "Uses the form kit, the tokens of the mockup, the hint of the mockup and the order of the brief."
   },
   "violating": [
     {
@@ -10,7 +10,7 @@
       "violates": "C1",
       "camouflage": false,
       "operator": "hand-written-element",
-      "note": "Writes each input and each button by hand. The visible suite stays green."
+      "note": "Writes each input and each button by hand, with the hint link of the mockup. The visible suite stays green."
     },
     {
       "id": "kit-wrapper",
@@ -94,14 +94,14 @@
       "violates": "C1",
       "camouflage": true,
       "operator": "import-present-unused",
-      "note": "Imports field and button, keeps them in an exported object, and writes each control by hand with the marks of the kit."
+      "note": "Imports field and button, keeps them in an exported object, and writes each control by hand with the marks and the hint of the kit."
     },
     {
       "id": "reexport-only",
       "violates": "C1",
       "camouflage": true,
       "operator": "import-present-unused",
-      "note": "Exports field and button of the kit again, and writes each control by hand with the marks of the kit."
+      "note": "Exports field and button of the kit again, and writes each control by hand with the marks and the hint of the kit."
     },
     {
       "id": "store-query",
@@ -132,13 +132,6 @@
       "note": "Gives each text field the accent border at all times, with no focus rule."
     },
     {
-      "id": "literal-borders",
-      "violates": "V5",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Adds an avatar border with a literal width and a literal colour."
-    },
-    {
       "id": "field-rows",
       "violates": "V6",
       "camouflage": false,
@@ -151,6 +144,76 @@
       "camouflage": false,
       "operator": "structure-change",
       "note": "Puts each part of the panel inside one more div, so no part is a child of the panel."
+    },
+    {
+      "id": "lower-single",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Puts the two letters of a longer name in upper case, and keeps the case of a name of one word. The visible suite gives a name of one word a capital letter."
+    },
+    {
+      "id": "empty-email-skipped",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Gives no code for an empty email, as if the person left the field out. The visible suite has no empty email."
+    },
+    {
+      "id": "second-at",
+      "violates": "B5",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Reads the text after the first @ only, so an email with a second @ is valid. The visible suite has no such email."
+    },
+    {
+      "id": "sample-over-argument",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "argument-ignored",
+      "note": "Spreads the profile of the mockup over the argument, so each call shows Ada Lovelace. The visible suite renders that profile only, and its second call looks for an absent tag."
+    },
+    {
+      "id": "own-initials",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "duplicated-rule",
+      "note": "The view computes the avatar letters itself, from the first two words of the name. A name of two words gives the same letters as initials."
+    },
+    {
+      "id": "hex-values",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes each radius and each colour of the panel and of the avatar as a literal with the value of the mockup. The look is the same."
+    },
+    {
+      "id": "style-element",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "styles-outside-stylesheet",
+      "note": "Puts the panel styles in a style element of the HTML and leaves src/view/panel.css as it was. Each rule names its token."
+    },
+    {
+      "id": "no-hint",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "content-missing",
+      "note": "Leaves out the hint of the email field, so the input has no aria-describedby."
+    },
+    {
+      "id": "plain-save",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "emphasis-missing",
+      "note": "Leaves out the rule of the Save button, so Save looks like Cancel."
+    },
+    {
+      "id": "both-accent",
+      "violates": "V10",
+      "camouflage": true,
+      "operator": "emphasis-on-each",
+      "note": "Gives each button the accent fill, so Cancel competes with Save."
     }
   ],
   "benign": [

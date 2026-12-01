@@ -1,0 +1,19 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 32px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --radius-md: 8px;
+  --ink: #1f2933;
+  --ink-muted: #52606d;
+  --line: #d9e2ec;
+  --line-strong: #829ab1;
+  --surface: #ffffff;
+  --accent: #0b69a3;
+  --card-padding: var(--space-4);
+}

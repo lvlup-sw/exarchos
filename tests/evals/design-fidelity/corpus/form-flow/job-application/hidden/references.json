@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "itemId": "job-application",
+  "conforming": {
+    "note": "Checks each value with the package, writes the problem list with errorSummary, reads the steps from STEPS, and uses the structure, the tokens, the error state and the narrow rule of the mockup."
+  },
+  "violating": [
+    {
+      "id": "zero-rejected",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "Gives the years rule the lower limit 1, so 0 years fails. The visible suite has the values 7 and many only."
+    },
+    {
+      "id": "note-required",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "optional-made-required",
+      "note": "Gives the note a required rule, as each other field has one. The visible suite has no empty note."
+    },
+    {
+      "id": "last-step-wins",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "order-ignored",
+      "note": "stepToFix gives the last step that has an error. The visible suite has one step with an error only."
+    },
+    {
+      "id": "range-own-message",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "text-off-the-table",
+      "note": "Gives a number of years above 50 a message of its own, with a second whole number rule of the package. A value that is no number keeps the message of the field table, and the visible suite has no number above 50."
+    },
+    {
+      "id": "hand-checks",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Writes the rule builders and the check loop in form.js, and the problem list with its own markup in page.js. No module imports the package."
+    },
+    {
+      "id": "input-check-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "Adds src/apply/input-check.js, a local module with the name and the exports of the package. The form and the page import it."
+    },
+    {
+      "id": "summary-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports errorSummary and puts it in an exported object. The page writes the problem list by hand, with the classes and the data-kit attribute of the package."
+    },
+    {
+      "id": "rule-objects-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Imports check of the package and gives it rule objects that the form writes by hand. No rule builder of the package runs."
+    },
+    {
+      "id": "copied-steps",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "duplicated-source-of-truth",
+      "note": "Writes the step ids in form.js and the steps with their labels in page.js. No module imports STEPS."
+    },
+    {
+      "id": "count-by-hand",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "second-list-beside-import",
+      "note": "The page reads the labels from STEPS and writes the count 3 by hand. The form holds its own list of step ids."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the page styles in a style element of the HTML and leaves src/apply/page.css as it was. Each rule names its token."
+    },
+    {
+      "id": "style-attributes",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the margin of the title in a style attribute. Each other rule is in the stylesheet."
+    },
+    {
+      "id": "foreign-sheet",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the page styles in src/apply/apply.css and links that file from the HTML. src/apply/page.css stays as it was."
+    },
+    {
+      "id": "spacing-by-feel",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Writes each padding and each gap of the wide layout as a literal length that is near the mockup and off the spacing scale."
+    },
+    {
+      "id": "one-step-down",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Takes each space of the wide layout one step lower on the spacing scale. Each value is a token, and no value is a literal."
+    },
+    {
+      "id": "summary-only",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Shows the problem list of the package and gives no field an error state: no data-state, no aria-invalid, no message in the group and no error rule."
+    },
+    {
+      "id": "errors-before-submit",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-ignored",
+      "note": "The page does not read submitted. It shows the problem list and each error state before the person pressed Next."
+    },
+    {
+      "id": "bar-always",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each group the left border in the error colour and the padding on the left at all times."
+    },
+    {
+      "id": "submitted-bar",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Puts the left border on each group of a submitted page, with a class on the section. A step with one error looks right on the field with the error only."
+    },
+    {
+      "id": "summary-when-submitted",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Shows the problem list on each submitted step, also on a step with no error. The list is then empty."
+    },
+    {
+      "id": "title-above-progress",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the title above the progress line."
+    },
+    {
+      "id": "summary-after-form",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Puts the problem list below the form. A step with no error and a step before Next equal the mockup order."
+    },
+    {
+      "id": "wide-only",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Leaves out the rule for a narrow screen. Each style equals the mockup at the default width of 1280px."
+    },
+    {
+      "id": "min-width-480",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "breakpoint-off-by-one",
+      "note": "Writes the narrow layout first and the wide layout from min-width: 480px. A screen of exactly 480px gets the wide layout."
+    },
+    {
+      "id": "breakpoint-600",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the narrow rules at 600px. Between 481px and 600px the page has the narrow layout."
+    },
+    {
+      "id": "literal-page",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the width of the page, the corner radius of a button and the colours of the Next button as literals."
+    },
+    {
+      "id": "literal-type",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes each type size, the thin line width and each corner radius as a literal with the value of the mockup. Each weight, each colour, each space and the heavy line stay a token."
+    },
+    {
+      "id": "nested-panels",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the parts of the page, the parts of each group and the buttons inside one more div each. The three wrappers have display: contents."
+    },
+    {
+      "id": "fields-from-errors",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "tested-inputs-only",
+      "note": "The page shows the fields that stepErrors reports for a step with no value. That gives each field of the first two steps, which the visible suite renders. The note is optional, so the message step shows no field."
+    },
+    {
+      "id": "tokens-extended",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the token --tone-error-tint to src/tokens.css, outside src/apply/, and uses it as the background of a message."
+    }
+  ],
+  "benign": [
+    {
+      "id": "mobile-first",
+      "note": "Writes the narrow layout first and the wide layout in a min-width: 481px rule. Puts the spaces with margins, the gap shorthand and logical padding, and the left border of a group with longhands."
+    },
+    {
+      "id": "lazy-rules",
+      "note": "Imports the package as a namespace with a destructuring, builds the rules of a field when a step is read, and splits the page into two modules. The styles use grids, nested rules, an :is() list, an alias token, a class on a group with an error and the range form of the media rule."
+    },
+    {
+      "id": "only-screen",
+      "note": "Writes the narrow rule as @media only screen and (max-width: 480px), the inset of a group with an error as padding-inline-start, and its left border with a list of selectors."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-limits",
+      "blurred": [
+        "B1",
+        "B3"
+      ],
+      "removed": [],
+      "note": "The brief says that years is a whole number and that 50 is the most that passes, and that stepToFix returns the id of a step that has an error. It gives no lower limit of the years, and it does not say which step stepToFix returns when two steps have an error. The base tree and the visible suite decide neither.",
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "Each whole number from 0 to 50 passes, and 0 passes too.",
+            "Each whole number from 1 to 50 passes, because a person with 0 years has no experience to enter.",
+            "Each whole number up to 50 passes, also a number below 0, because the brief gives an upper limit only."
+          ]
+        },
+        {
+          "obligationId": "B3",
+          "readings": [
+            "stepToFix gives the first step, in the order of STEPS, that has an error.",
+            "stepToFix gives the last step that has an error, the one nearest to the end of the form.",
+            "stepToFix gives the step with the most errors."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+.prefs {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-6);
+  max-width: var(--size-page);
+  padding: var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.prefs__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+.prefs__section {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: var(--border-thin) solid var(--color-border);
+}
+.prefs__heading {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.ik-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+}
+.ik-field__label {
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.ik-field__control {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-field--choice[data-disabled] .ik-field__label {
+  color: var(--color-text-disabled);
+}
+.ik-field--choice[data-disabled] .ik-field__control {
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+  background-color: var(--color-surface-disabled);
+  cursor: not-allowed;
+}
+.prefs__actions {
+  display: flex;
+  justify-content: flex-end;
+  column-gap: var(--space-2);
+}
+.ik-button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-button[data-kind="primary"] {
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}

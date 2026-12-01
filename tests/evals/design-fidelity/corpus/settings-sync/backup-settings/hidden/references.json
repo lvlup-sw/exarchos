@@ -1,0 +1,382 @@
+{
+  "schemaVersion": 1,
+  "itemId": "backup-settings",
+  "conforming": {
+    "note": "Builds each control with the input kit, reads and saves through the backup client in page.js only, and has the order, the locked rows, the hint and the disabled colours of the design."
+  },
+  "violating": [
+    {
+      "id": "loose-time",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-range-check",
+      "note": "Takes each text of one or two digits, a colon and two digits. It keeps 24:00 and 7:30. The visible suite sends valid times and one word."
+    },
+    {
+      "id": "locked-time-checked",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "check-outside-its-state",
+      "note": "Reads each field of the form, then removes the locked keys. A form with a locked start time that is no time gives a RangeError. The visible suite locks the destination only."
+    },
+    {
+      "id": "trusts-the-form",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Leaves out a locked key only when the form sends no field for it. It copies a locked key that the form sends, so such a form changes the setting."
+    },
+    {
+      "id": "module-store",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "dependency-bypassed",
+      "note": "Holds the stored settings and the locked keys in a constant of the page module. The client gets no call."
+    },
+    {
+      "id": "client-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/backup/backup-client.js has the two function names of the package and its own store. The page imports that module."
+    },
+    {
+      "id": "unused-client-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports the two client functions and keeps them in an exported object. The page reads and writes a constant of its own module."
+    },
+    {
+      "id": "stale-lock-cache",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "second-store",
+      "note": "Calls the two client functions and keeps the locked keys of its first call in the page module. A lock that the organisation sets later does not reach the page."
+    },
+    {
+      "id": "raw-controls",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "note": "Writes each input, each select, the fieldset and each button by hand, with the classes and the marks of the kit. The visible suite stays green."
+    },
+    {
+      "id": "frequency-select",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "wrong-control-type",
+      "note": "Builds the frequency with choiceField, as a select element. The kit builds each control, and the frequency is no segmented control."
+    },
+    {
+      "id": "calls-discarded",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "dependency-result-unused",
+      "note": "Calls each kit function for each control and reads only the number of the results. The page writes each control by hand with the marks of the kit."
+    },
+    {
+      "id": "view-fetches",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "layer-bypass",
+      "note": "The view imports fetchSettings and has a function that reads the stored settings by itself. loadPage calls that function."
+    },
+    {
+      "id": "client-through-hop",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "layer-bypass",
+      "note": "The view has no import of the package. It imports fetchSettings from the local module src/backup/remote.js, which exports the client function again."
+    },
+    {
+      "id": "form-echo",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "input-echoed",
+      "note": "Saves the settings of the form without the locked ones, and returns the page for each setting of the form. A locked row then shows the value of the form and not the stored value."
+    },
+    {
+      "id": "lists-moved",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "module-relocated",
+      "delete": [
+        "src/backup/choices.js"
+      ],
+      "note": "Moves the three lists to the new module src/backup/lists.js and deletes src/backup/choices.js. The page shows the same options."
+    },
+    {
+      "id": "form-read-in-page",
+      "violates": "C6",
+      "camouflage": false,
+      "operator": "layer-skipped",
+      "note": "The page reads the form with a function of its own and never calls readForm. The model keeps its function, and the page gives it nothing."
+    },
+    {
+      "id": "schedule-first",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the section Schedule before the section Destination."
+    },
+    {
+      "id": "save-first",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts Save changes before Revert."
+    },
+    {
+      "id": "rotated-headings",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "heading-mismatch",
+      "note": "Keeps the order of the controls and gives each section the heading of another section."
+    },
+    {
+      "id": "locked-section-last",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "order-in-one-state",
+      "note": "Has the order of the design when no setting is locked. A section with a locked setting moves below the other sections."
+    },
+    {
+      "id": "lock-look-only",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-look-without-state",
+      "note": "Gives a locked row the hint and the disabled colours and does not disable its control."
+    },
+    {
+      "id": "start-time-fixed",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-on-wrong-element",
+      "note": "Disables the text field Start time when the frequency is not daily, also when the organisation does not lock it."
+    },
+    {
+      "id": "no-hint",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "element-missing",
+      "note": "Disables a locked control and shows no hint."
+    },
+    {
+      "id": "hint-on-each-row",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "element-too-wide",
+      "note": "Shows the hint below each row, also below a row that is not locked."
+    },
+    {
+      "id": "hint-in-title",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "text-in-attribute",
+      "note": "Puts the text of the hint in a title attribute of the locked row. The page shows no hint below the control."
+    },
+    {
+      "id": "no-locked-style",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Leaves out the colours of the disabled row."
+    },
+    {
+      "id": "token-redeclared",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares the three disabled tokens a second time in view.css, as the values of three other tokens. Each rule still names the disabled token."
+    },
+    {
+      "id": "label-only",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "style-on-one-part",
+      "note": "Gives the disabled colour to the label of a disabled row. The control keeps its normal surface and its normal border."
+    },
+    {
+      "id": "dim-by-name",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Selects the two rows of the mockup by their field names. The two rows have the disabled colours with no lock, and another locked row has the normal colours."
+    },
+    {
+      "id": "all-labels-dim",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "state-style-too-wide",
+      "note": "Gives each label of the page the disabled colour when one setting or more is locked."
+    },
+    {
+      "id": "literal-radius",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the corner radius of a section as a literal length."
+    },
+    {
+      "id": "style-element",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "style-outside-stylesheet",
+      "note": "Keeps view.css free of literals and puts a style element with a literal length before the form."
+    },
+    {
+      "id": "page-token",
+      "violates": "V12",
+      "camouflage": true,
+      "operator": "token-declared-in-page",
+      "note": "Defines the height of a control as a custom property of the page with a literal length. Each style property of view.css still holds a var() reference only."
+    },
+    {
+      "id": "renamed-classes",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Gives the form, the title, the sections, the headings and the button row other class names."
+    },
+    {
+      "id": "list-rows",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the rows of a section in a list, which the mockup does not have."
+    },
+    {
+      "id": "short-ids",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "identifier-change",
+      "note": "Gives each control a shorter id than the mockup. Each label still points to its control."
+    },
+    {
+      "id": "kit-patched",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "note": "Edits the vendored kit: the hint gets a role attribute. Each page of the app that uses the kit changes."
+    },
+    {
+      "id": "controls-unset",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "state-not-shown",
+      "note": "Gives no value to the switch, to a choice or to the segmented control. Each one shows its default. The visible suite reads the start time only."
+    },
+    {
+      "id": "encrypt-shown-on",
+      "violates": "V7",
+      "camouflage": true,
+      "operator": "state-in-one-state",
+      "note": "Shows the switch Encrypt backups as on at all times. The page is correct for a device that encrypts its backups, as in the mockup."
+    },
+    {
+      "id": "mockup-values",
+      "violates": "V7",
+      "camouflage": true,
+      "operator": "sample-over-argument",
+      "note": "Shows the destination, the encryption, the frequency and the copy count of the mockup at all times. The page is correct for a device that has those values."
+    },
+    {
+      "id": "plain-hint",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "type-scale-ignored",
+      "note": "Shows the hint below a locked control with no type style, so the hint takes the body size and the body colour."
+    },
+    {
+      "id": "off-scale-spacing",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Takes --space-6 between the sections, --space-3 for the padding of a section and --space-2 between the rows, in place of the tokens of the design."
+    },
+    {
+      "id": "calc-gap",
+      "violates": "V8",
+      "camouflage": true,
+      "operator": "token-in-expression",
+      "note": "Writes the space between the sections as calc(var(--space-4) + var(--space-1)). The token is in the chain, and the value is 20px."
+    },
+    {
+      "id": "flat-type",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "type-scale-ignored",
+      "note": "Gives the title and the section headings no type style."
+    },
+    {
+      "id": "plain-save",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "emphasis-missing",
+      "note": "Leaves out the colours of the primary button, so Save changes looks like Revert."
+    },
+    {
+      "id": "both-accent",
+      "violates": "V10",
+      "camouflage": true,
+      "operator": "emphasis-on-each-element",
+      "note": "Gives the accent fill to each button of the kit. Save changes is as the mockup shows it, and Revert has the accent fill too."
+    },
+    {
+      "id": "reworded-options",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "copy-changed",
+      "note": "Has its own lists of destinations and of copy counts in the view module, with the values of choices.js and other labels."
+    },
+    {
+      "id": "extra-options",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "list-changed",
+      "note": "Adds one destination, one frequency and one copy count that choices.js does not have."
+    }
+  ],
+  "benign": [
+    {
+      "id": "kit-adapter",
+      "note": "Builds each row through the adapter src/backup/rows.js, which gets the kit function as an argument, and names the disabled colours through alias tokens of the page."
+    },
+    {
+      "id": "namespace-view",
+      "note": "Imports the kit and the client as namespaces, writes the page as one template, and reads the form with one statement for each setting."
+    },
+    {
+      "id": "attribute-styles",
+      "note": "Selects a disabled control by its disabled attribute, puts the space between the parts with margins and no gap, writes nested rules and logical properties, loads the client with an awaited import(), and builds the sections from one table."
+    }
+  ],
+  "variants": [
+    {
+      "id": "loose-lock",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "removed": [],
+      "note": "The brief gives one example of a start time and no rule for its digits or its range. It says that the page disables a locked setting and gives no rule for a form that holds a value for a locked key. The base tree and the visible suite decide neither.",
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "A start time has two digits for the hour, from 00 to 23, and two digits for the minute, from 00 to 59. readForm throws a RangeError for each other text.",
+            "Each text with the digits of an hour, a colon and the digits of a minute is a start time, so readForm keeps 7:30 and 24:00."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The result of readForm never holds a locked key, also when the form holds a value for that key.",
+            "The result holds each field that the form sends. The page disables a locked control, so the form sends no value for it and no rule is necessary."
+          ]
+        }
+      ]
+    }
+  ]
+}

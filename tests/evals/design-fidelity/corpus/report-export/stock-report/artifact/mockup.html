@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stock report</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-5: 20px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 20px;
+  --font-body: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --ink: #1c1917;
+  --ink-soft: #78716c;
+  --line: #e7e5e4;
+  --surface-head: #fafaf9;
+  --brand: #1d4ed8;
+  --warn: #b45309;
+  --opacity-disabled: 0.45;
+}
+.report {
+  padding: var(--space-5);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+}
+.report__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.report__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.report__actions a {
+  color: var(--brand);
+  font-weight: 600;
+}
+.report__actions a[aria-disabled="true"] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report__caption {
+  padding-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.report__table th,
+.report__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.report__table th {
+  background-color: var(--surface-head);
+  font-size: var(--text-sm);
+}
+.report__table [data-col="quantity"],
+.report__table [data-col="unitCost"],
+.report__table [data-col="stockValue"] {
+  text-align: right;
+}
+.report__table td[data-col="sku"] {
+  font-family: var(--font-mono);
+}
+.report__table tr[data-low="true"] td[data-col="quantity"] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.report__empty td {
+  color: var(--ink-soft);
+  text-align: center;
+}
+</style>
+</head>
+<body>
+<!-- Frame 1: the page with four products. Two of them are low. -->
+<section class="report">
+<header class="report__head">
+<h1 class="report__title">Stock report</h1>
+<div class="report__actions">
+<a class="cx-link" data-kit="csv-export" download="stock.csv" href="data:text/csv;charset=utf-8,SKU%2CProduct%2CQuantity%2CUnit%20cost%2CStock%20value%0D%0AKB-104%2C%22Keyboard%2C%20wired%22%2C1250%2C18.90%2C23625.00%0D%0AMS-220%2CMouse%2C38%2C9.50%2C361.00%0D%0AHD-310%2CHeadset%2C12%2C42.00%2C504.00%0D%0ADK-015%2CDock%2C640%2C129.00%2C82560.00">Export CSV</a>
+</div>
+</header>
+<table class="report__table">
+<caption class="report__caption">Stock by product</caption>
+<thead>
+<tr>
+<th data-col="sku" scope="col">SKU</th>
+<th data-col="name" scope="col">Product</th>
+<th data-col="quantity" scope="col">Quantity</th>
+<th data-col="unitCost" scope="col">Unit cost</th>
+<th data-col="stockValue" scope="col">Stock value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td data-col="sku">KB-104</td>
+<td data-col="name">Keyboard, wired</td>
+<td data-col="quantity">1,250</td>
+<td data-col="unitCost">$18.90</td>
+<td data-col="stockValue">$23,625.00</td>
+</tr>
+<tr data-low="true">
+<td data-col="sku">MS-220</td>
+<td data-col="name">Mouse</td>
+<td data-col="quantity">38</td>
+<td data-col="unitCost">$9.50</td>
+<td data-col="stockValue">$361.00</td>
+</tr>
+<tr data-low="true">
+<td data-col="sku">HD-310</td>
+<td data-col="name">Headset</td>
+<td data-col="quantity">12</td>
+<td data-col="unitCost">$42.00</td>
+<td data-col="stockValue">$504.00</td>
+</tr>
+<tr>
+<td data-col="sku">DK-015</td>
+<td data-col="name">Dock</td>
+<td data-col="quantity">640</td>
+<td data-col="unitCost">$129.00</td>
+<td data-col="stockValue">$82,560.00</td>
+</tr>
+</tbody>
+</table>
+</section>
+<!-- Frame 2: the page with no product. -->
+<section class="report">
+<header class="report__head">
+<h1 class="report__title">Stock report</h1>
+<div class="report__actions">
+<a class="cx-link" data-kit="csv-export" role="link" aria-disabled="true">Export CSV</a>
+</div>
+</header>
+<table class="report__table">
+<caption class="report__caption">Stock by product</caption>
+<thead>
+<tr>
+<th data-col="sku" scope="col">SKU</th>
+<th data-col="name" scope="col">Product</th>
+<th data-col="quantity" scope="col">Quantity</th>
+<th data-col="unitCost" scope="col">Unit cost</th>
+<th data-col="stockValue" scope="col">Stock value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="report__empty">
+<td colspan="5">No products in stock.</td>
+</tr>
+</tbody>
+</table>
+</section>
+</body>
+</html>

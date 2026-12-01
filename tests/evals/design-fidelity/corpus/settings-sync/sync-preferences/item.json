@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "id": "sync-preferences",
+  "family": "settings-sync",
+  "title": "Sync preferences page",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/prefs.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "sync-off": {
+      "kind": "module-export",
+      "module": "src/prefs/page.js",
+      "export": "renderPreferencesPage",
+      "args": [
+        {
+          "syncEnabled": false,
+          "interval": 30,
+          "wifiOnly": true,
+          "conflictPolicy": "newest",
+          "deviceName": "Studio laptop"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/prefs/page.css"
+      ]
+    },
+    "sync-on": {
+      "kind": "module-export",
+      "module": "src/prefs/page.js",
+      "export": "renderPreferencesPage",
+      "args": [
+        {
+          "syncEnabled": true,
+          "interval": 30,
+          "wifiOnly": true,
+          "conflictPolicy": "newest",
+          "deviceName": "Studio laptop"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/prefs/page.css"
+      ]
+    },
+    "second-device": {
+      "kind": "module-export",
+      "module": "src/prefs/page.js",
+      "export": "renderPreferencesPage",
+      "args": [
+        {
+          "syncEnabled": true,
+          "interval": 60,
+          "wifiOnly": false,
+          "conflictPolicy": "local",
+          "deviceName": "Attic desktop"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/prefs/page.css"
+      ]
+    },
+    "loaded": {
+      "kind": "module-export",
+      "module": "src/prefs/page.js",
+      "export": "loadPage",
+      "args": [],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/prefs/page.css"
+      ]
+    },
+    "submitted": {
+      "kind": "module-export",
+      "module": "src/prefs/page.js",
+      "export": "submitPreferences",
+      "args": [
+        {
+          "syncEnabled": "on",
+          "interval": "60",
+          "conflictPolicy": "newest",
+          "deviceName": "Kitchen tablet"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/prefs/page.css"
+      ]
+    }
+  }
+}

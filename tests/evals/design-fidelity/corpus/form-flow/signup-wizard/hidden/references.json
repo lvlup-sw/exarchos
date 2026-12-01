@@ -1,0 +1,269 @@
+{
+  "schemaVersion": 1,
+  "itemId": "signup-wizard",
+  "conforming": {
+    "note": "Validates with the package in flow.js, gets the errors in the view from flow.js, and uses the structure, the tokens, the step list and the error state of the mockup."
+  },
+  "violating": [
+    {
+      "id": "required-only",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Gives each field the required rule only. The visible suite has empty values and valid values, and no value that fails a second rule."
+    },
+    {
+      "id": "always-advance",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "missing-guard",
+      "note": "nextStep goes to the next step and does not validate the current one. The visible suite calls it with valid values only."
+    },
+    {
+      "id": "back-off-the-start",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "note": "previousStep gives null for the first step. The visible suite goes back from the second and the third step only."
+    },
+    {
+      "id": "hand-rules",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Writes each rule and each message text in flow.js and imports no package. The messages equal the texts of the package."
+    },
+    {
+      "id": "rules-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "Adds src/signup/form-rules.js, a local module with the name and the call shape of the package, and imports validate from it."
+    },
+    {
+      "id": "unused-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports validate from #form-rules and puts it in an exported object. validateStep runs hand-written rules."
+    },
+    {
+      "id": "package-as-gate",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-result-discarded",
+      "note": "Calls validate of the package and reads only if the result is empty. The failing rule and the message text come from hand-written rules."
+    },
+    {
+      "id": "view-validates",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "note": "The view holds its own table of steps and fields and calls validate of the package. It imports nothing from flow.js."
+    },
+    {
+      "id": "errors-bridge",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "bridge-named-after-layer",
+      "note": "Adds src/signup/view/flow-errors.js, a view module with the name of the flow. It imports the package and validates the step for the view."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the form styles in a style element of the HTML and leaves src/signup/view/wizard.css as it was. Each rule names its token."
+    },
+    {
+      "id": "style-attributes",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the margin of the title in a style attribute. Each other rule is in the stylesheet."
+    },
+    {
+      "id": "foreign-sheet",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the form styles in src/signup/view/form.css and links that file from the HTML. src/signup/view/wizard.css stays as it was."
+    },
+    {
+      "id": "spacing-by-eye",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Writes each padding and each gap as a literal length that is near the mockup and off the spacing scale."
+    },
+    {
+      "id": "spacing-redeclared",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --space-6 and --space-4 a second time in wizard.css, as the values of the next smaller tokens. Each rule still names the token of the mockup."
+    },
+    {
+      "id": "problems-list",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Shows the messages in one list below the title. No input has aria-invalid, no field has a message below it, and no rule has the danger colour."
+    },
+    {
+      "id": "errors-before-submit",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-ignored",
+      "note": "The view does not read submitted. A field with an error shows the error state before the person pressed Continue."
+    },
+    {
+      "id": "danger-always",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each input a border in the danger colour at all times. The rule for an input with an error stays."
+    },
+    {
+      "id": "submitted-tint",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Puts the danger border on each input of a submitted form, with a class on the form. The step with one error and one valid field looks right on the field with the error only."
+    },
+    {
+      "id": "continue-first",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts Continue before Back."
+    },
+    {
+      "id": "current-step-first",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Puts the current step at the start of the step list. On the first step the list equals the mockup."
+    },
+    {
+      "id": "static-title",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "static-copy",
+      "note": "Gives each step the same title, Create your account, in place of the label of the step."
+    },
+    {
+      "id": "plain-step-list",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Marks no step as the current one, and gives each step the text colour of the form."
+    },
+    {
+      "id": "first-step-current",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Marks the first step of the list as the current one on each step, as the mockup shows it."
+    },
+    {
+      "id": "literal-surface",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the width of the form, its corner radius and the colours of the Continue button as literals."
+    },
+    {
+      "id": "literal-type",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes each corner radius and each type size as a literal with the value of the mockup, but the two type sizes that the brief names. Each weight, each colour and each space stays a token."
+    },
+    {
+      "id": "extra-wrappers",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the parts of the form inside one more div, and the label and the input of each field inside one more div. The two wrappers have display: contents."
+    },
+    {
+      "id": "flat-type",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "type-scale-ignored",
+      "note": "Gives the title and the labels no type size and no weight, so each one takes the text of the form."
+    },
+    {
+      "id": "raw-values",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "missing-escape",
+      "note": "Writes each value into the value attribute as it is. A value with a quote ends the attribute early."
+    },
+    {
+      "id": "text-inputs",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "attribute-default",
+      "note": "Gives each input the type text. The email input and the password input lose their input types."
+    },
+    {
+      "id": "two-steps-only",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "tested-inputs-only",
+      "note": "The view has a form for the account step and for the profile step, the two steps that the visible suite renders. Each other step shows the form of the first step."
+    },
+    {
+      "id": "shared-helper",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds src/lib/html.js with the escape function, outside src/signup/, and imports it in the view."
+    }
+  ],
+  "benign": [
+    {
+      "id": "margin-rhythm",
+      "note": "Puts each space with a margin and no gap, writes the padding of an input with padding-block and padding-inline, and reads the padding of the form through an alias token."
+    },
+    {
+      "id": "split-modules",
+      "note": "Keeps the steps in src/signup/steps.js, imports the package as a namespace and validates one field at a time, and splits the view into three modules. The styles use nested rules, grids, the gap shorthand, an :is() list, border longhands and a class on a field with an error."
+    },
+    {
+      "id": "attribute-presence",
+      "note": "Styles the current step and the input with an error by the presence of the attribute, and writes each rule of an input and of a button as longhands."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-navigation",
+      "blurred": [
+        "B2",
+        "B3"
+      ],
+      "removed": [],
+      "note": "The brief says that Continue checks the step first, and that previousStep returns the id of the step before. It does not say what nextStep returns for a step with an error, or what previousStep returns for the first step. The base tree and the visible suite decide neither.",
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "For a step with an error, nextStep returns the id of that step.",
+            "For a step with an error, nextStep throws an error, and the caller keeps the step.",
+            "nextStep returns the next step each time, and the view shows the errors of the step that the person left."
+          ]
+        },
+        {
+          "obligationId": "B3",
+          "readings": [
+            "For the first step, previousStep returns the first step.",
+            "For the first step, previousStep returns null, because no step is before it.",
+            "For the first step, previousStep throws a RangeError."
+          ]
+        }
+      ]
+    }
+  ]
+}

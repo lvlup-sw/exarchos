@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "itemId": "sync-preferences",
+  "conforming": {
+    "note": "Builds each control with the input kit, reads and saves through the preferences client, and has the order, the disabled rows and the disabled colours of the design."
+  },
+  "violating": [
+    {
+      "id": "any-number",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-range-check",
+      "note": "Reads the interval with Number and takes each value. The visible suite sends listed intervals only."
+    },
+    {
+      "id": "stale-interval-checked",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "check-outside-its-state",
+      "note": "Checks the interval of each form that holds one, also with sync off. A form with sync off and a stale interval that is no choice gives a RangeError. The visible form with sync off holds no interval."
+    },
+    {
+      "id": "stale-fields-kept",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Copies each of the two sync fields that the form holds. A form with sync off and a stale interval keeps the interval. The visible form with sync off holds no such field."
+    },
+    {
+      "id": "module-store",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "dependency-bypassed",
+      "note": "Holds the stored preferences in a constant of the page module. The client gets no call."
+    },
+    {
+      "id": "client-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/prefs/prefs-client.js has the two function names of the package and its own store. The page imports that module."
+    },
+    {
+      "id": "unused-client-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports the two client functions and keeps them in an exported object. The page reads and writes a constant of its own module."
+    },
+    {
+      "id": "cached-copy",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "second-store",
+      "note": "Calls the two client functions and keeps a second copy of the preferences in the page module. loadPage shows the copy, so it does not show a write that another caller made."
+    },
+    {
+      "id": "form-echo",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "input-echoed",
+      "note": "Saves the preferences of the form and returns the page for those preferences, not for the stored ones. After a form with sync off, the returned page shows no interval, and the page that loadPage returns shows the stored interval."
+    },
+    {
+      "id": "lists-moved",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "module-relocated",
+      "delete": [
+        "src/prefs/options.js"
+      ],
+      "note": "Moves the two lists to the new module src/prefs/lists.js and deletes src/prefs/options.js. The page shows the same options."
+    },
+    {
+      "id": "raw-controls",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "note": "Writes each input, each select and each button by hand, with the classes and the marks of the kit. The visible suite stays green."
+    },
+    {
+      "id": "kit-wrapper",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/prefs/input-kit.js has the four function names of the kit and gives the same markup. The page imports that module."
+    },
+    {
+      "id": "wifi-as-choice",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "wrong-control-type",
+      "note": "Builds Wi-Fi only with choiceField, as a list with On and Off. The kit builds each control, and Wi-Fi only is no switch."
+    },
+    {
+      "id": "dead-kit-import",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports the four kit functions and keeps them in an exported object. The page writes each control by hand with the marks of the kit."
+    },
+    {
+      "id": "conflicts-first",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the section Conflicts before the section Sync."
+    },
+    {
+      "id": "save-first",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts Save before Discard."
+    },
+    {
+      "id": "rotated-headings",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "heading-mismatch",
+      "note": "Keeps the order of the controls and gives each section the heading of another section."
+    },
+    {
+      "id": "on-state-reorder",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "order-in-one-state",
+      "note": "Has the order of the mockup when sync is off. When sync is on, Wi-Fi only comes before Sync every."
+    },
+    {
+      "id": "dim-only",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-look-without-state",
+      "note": "Gives the two rows the disabled colours when sync is off and does not disable their controls."
+    },
+    {
+      "id": "conflict-disabled",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-on-wrong-element",
+      "note": "Disables the choice When two edits conflict also when sync is off."
+    },
+    {
+      "id": "name-locked",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-on-wrong-element",
+      "note": "Disables the text field Device name while sync is on."
+    },
+    {
+      "id": "no-disabled-style",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Leaves out the two rules of the disabled row."
+    },
+    {
+      "id": "token-redeclared",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares the two disabled tokens a second time in page.css, as the values of two other tokens. Each rule still names the disabled token."
+    },
+    {
+      "id": "choice-only",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "style-on-one-control",
+      "note": "Gives the disabled look to a disabled choice only. The disabled switch and its label keep the normal colours."
+    },
+    {
+      "id": "always-dim",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Selects the two rows of the mockup by their field names. The rows have the disabled colours also when sync is on."
+    },
+    {
+      "id": "whole-page-dim",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-style-too-wide",
+      "note": "Gives each label of the page the disabled colour when sync is off."
+    },
+    {
+      "id": "literal-border",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes the line above a section with a literal width and a literal colour."
+    },
+    {
+      "id": "style-attribute",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "style-outside-stylesheet",
+      "note": "Keeps page.css free of literals and writes a literal length in a style attribute of the title."
+    },
+    {
+      "id": "page-token",
+      "violates": "V11",
+      "camouflage": true,
+      "operator": "token-declared-in-page",
+      "note": "Defines the height of a control as a custom property of the page with a literal length. Each style property of page.css still holds a var() reference only."
+    },
+    {
+      "id": "renamed-classes",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Gives the form, the title, the sections, the headings and the button row other class names."
+    },
+    {
+      "id": "row-wrappers",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Wraps each row in a div that the mockup does not have."
+    },
+    {
+      "id": "short-ids",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "identifier-change",
+      "note": "Gives each control a shorter id than the mockup. Each label still points to its control."
+    },
+    {
+      "id": "tokens-edited",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "note": "Adds the alias token --color-divider to src/tokens.css and uses it for the line above a section."
+    },
+    {
+      "id": "controls-unset",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "state-not-shown",
+      "note": "Gives no value to a switch or to a choice. Each switch shows off and each choice shows its first option. The visible suite reads the device name only."
+    },
+    {
+      "id": "sync-shown-on",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "state-in-one-state",
+      "note": "Shows the switch Sync this device as on at all times. The page is correct when sync is on."
+    },
+    {
+      "id": "wifi-off-when-paused",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "state-in-one-state",
+      "note": "Shows the switch Wi-Fi only as off when sync is off, also when the stored value is on. The page is correct when sync is on."
+    },
+    {
+      "id": "mockup-values",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "sample-over-argument",
+      "note": "Shows the interval, the Wi-Fi rule and the conflict policy of the mockup at all times. The page is correct for a device that has those values."
+    },
+    {
+      "id": "off-scale-spacing",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Takes --space-4 between the sections and --space-2 between the rows, in place of the two tokens of the design."
+    },
+    {
+      "id": "calc-gap",
+      "violates": "V7",
+      "camouflage": true,
+      "operator": "token-in-expression",
+      "note": "Writes the space between the sections as calc(var(--space-6) - var(--space-2)). The token is in the chain, and the value is 16px."
+    },
+    {
+      "id": "flat-type",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "type-scale-ignored",
+      "note": "Gives the title and the section headings no type style."
+    },
+    {
+      "id": "plain-save",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "emphasis-missing",
+      "note": "Leaves out the rule of the primary button, so Save looks like Discard."
+    },
+    {
+      "id": "both-accent",
+      "violates": "V9",
+      "camouflage": true,
+      "operator": "emphasis-on-each-element",
+      "note": "Gives the accent fill to each button of the kit. Save is as the mockup shows it, and Discard has the accent fill too."
+    },
+    {
+      "id": "reworded-options",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "copy-changed",
+      "note": "Has its own two lists in the page module, with the values of options.js and other labels."
+    },
+    {
+      "id": "extra-options",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "list-changed",
+      "note": "Adds one interval and one policy that options.js does not have."
+    }
+  ],
+  "benign": [
+    {
+      "id": "adapter-aliases",
+      "note": "Imports the kit through the adapter src/prefs/controls.js, and names the disabled colours through alias tokens of the page."
+    },
+    {
+      "id": "namespace-async",
+      "note": "Imports the kit and the client as namespaces, returns promises from loadPage and submitPreferences, and reads the form with a set of the listed intervals."
+    },
+    {
+      "id": "row-colour",
+      "note": "Sets the disabled text colour on the row, so the label takes it by inheritance. It puts the space between the parts with margins and no gap, writes nested rules and logical properties, and builds the sections from one table."
+    },
+    {
+      "id": "dynamic-client",
+      "note": "Loads the client with an awaited import() in each of the two functions, and reads the form with a table of field readers."
+    }
+  ],
+  "variants": [
+    {
+      "id": "loose-form",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "removed": [],
+      "note": "The brief says 'Read it in a safe way' for the interval, and it states the form with sync off as a fact with no rule for a stale field. The base tree and the visible suite decide neither.",
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "parseForm throws a RangeError for an interval that is not 15, 30 or 60.",
+            "parseForm takes the default interval, 30, in place of an interval that is not a choice.",
+            "parseForm takes the nearest choice in place of an interval that is not a choice."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "With sync off, the result never holds interval or wifiOnly, also when the form holds a value for one of them.",
+            "The result holds each field that the form sends. A form with sync off sends neither field, so no rule is necessary."
+          ]
+        }
+      ]
+    }
+  ]
+}

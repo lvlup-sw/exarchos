@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "notice-list",
+  "family": "notice-center",
+  "title": "Notice list of the admin console",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/notice-list.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "list": {
+      "kind": "module-export",
+      "module": "src/view/notice-list.js",
+      "export": "renderNoticeList",
+      "args": [],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/view/notice-list.css"
+      ]
+    }
+  }
+}

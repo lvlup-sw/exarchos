@@ -1,0 +1,79 @@
+.prefs > * + * {
+  margin-block-start: var(--space-6);
+}
+.prefs__section > * + * {
+  margin-top: var(--space-3);
+}
+.prefs {
+  display: flex;
+  flex-direction: column;
+  max-inline-size: var(--size-page);
+  padding-block: var(--space-6);
+  padding-inline: var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+
+  .prefs__title {
+    margin: 0;
+    font-size: var(--text-xl);
+    font-weight: var(--weight-bold);
+  }
+  .prefs__section {
+    display: flex;
+    flex-direction: column;
+    padding-block-start: var(--space-4);
+    border-top: var(--border-thin) solid var(--color-border);
+  }
+  .prefs__heading {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+  .prefs__actions {
+    display: flex;
+    justify-content: flex-end;
+    column-gap: var(--space-2);
+  }
+}
+.ik-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  font-weight: var(--weight-medium);
+}
+.ik-field[data-disabled] {
+  color: var(--color-text-disabled);
+}
+.ik-field__control {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+  font-weight: var(--weight-regular);
+}
+.ik-field__control[disabled] {
+  border-color: var(--color-border-disabled);
+  color: var(--color-text-disabled);
+  background-color: var(--color-surface-disabled);
+  cursor: not-allowed;
+}
+.ik-button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-button[data-kind="primary"] {
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}

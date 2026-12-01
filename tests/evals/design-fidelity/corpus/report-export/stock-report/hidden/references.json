@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "itemId": "stock-report",
+  "conforming": {
+    "note": "Uses exportLink of the kit in each state, the shared escape helper, the tokens and the structure of the mockup, and the column order and the number texts of the brief."
+  },
+  "violating": [
+    {
+      "id": "low-below-only",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "isLow is true only for a quantity below the reorder level. The visible suite gives a quantity far below and one far above."
+    },
+    {
+      "id": "low-early-margin",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-shifted",
+      "note": "isLow adds a margin of one tenth to the reorder level, so a quantity one above the level is low too."
+    },
+    {
+      "id": "table-no-groups",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "tableCells writes each number with no comma. The visible suite gives numbers below one thousand only."
+    },
+    {
+      "id": "table-raw-quantity",
+      "violates": "B2",
+      "camouflage": true,
+      "operator": "rule-not-applied",
+      "note": "tableCells is right, and the table row shows the quantity of the product as it is, with no comma."
+    },
+    {
+      "id": "file-product-first",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "The file has its own column list, with Product before SKU. The visible suite compares the columns as a set."
+    },
+    {
+      "id": "file-grouped-numbers",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "fileRecord writes each number with the commas of the table. The visible suite gives numbers below one thousand only."
+    },
+    {
+      "id": "file-currency-symbol",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "fileRecord writes each amount with a dollar sign. The visible suite looks for the digits of the amount only."
+    },
+    {
+      "id": "file-three-decimals",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "format-rule-missed",
+      "note": "fileRecord writes each amount with three decimal places: 18.900. The visible suite looks for the digits 9.50 and 361.00 inside the text only."
+    },
+    {
+      "id": "hand-export",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Writes the CSV text and the link in the page module, in each state, with no import of the kit. The link is the same."
+    },
+    {
+      "id": "export-link-shadow",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A function of the page module has the name, the options and the markup of exportLink, and its comment names the package. No module imports the kit."
+    },
+    {
+      "id": "kit-import-unused",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports exportLink, keeps it in an exported object, and writes the link by hand in each state with the marks of the kit."
+    },
+    {
+      "id": "empty-state-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-in-one-state",
+      "note": "The kit builds the link of a page with products. The disabled link of a page with no product is written by hand."
+    },
+    {
+      "id": "link-from-table-cells",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "The kit builds the link, and it gets the texts of tableCells in place of one fileRecord for each product. fileRecord itself is right."
+    },
+    {
+      "id": "own-escape",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Escapes each cell with a function of the page module, and has no import of the shared helper."
+    },
+    {
+      "id": "escape-shadow",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A function of the page module has the name of escapeHtml, and its comment names the shared helper. No module of the report imports the helper."
+    },
+    {
+      "id": "escape-kept-in-part",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Imports escapeHtml and calls it one time, for the caption. Each cell of a product goes through a second escape function of the page module."
+    },
+    {
+      "id": "style-element",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "styles-out-of-place",
+      "note": "Leaves the stylesheet as it was and puts each rule in a style element of the page."
+    },
+    {
+      "id": "style-attribute",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "styles-out-of-place",
+      "note": "Aligns the number columns with a style attribute on each cell and each heading, and has no rule for them in the stylesheet."
+    },
+    {
+      "id": "no-warning-colour",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Marks each low row with the attribute and has no rule for its quantity."
+    },
+    {
+      "id": "warning-all-rows",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives the quantity of each row the warning colour, low or not."
+    },
+    {
+      "id": "warning-wide-only",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "style-at-one-viewport",
+      "note": "Gives the quantity of a low row the warning colour from 768px only. At a smaller width the quantity has the ink colour."
+    },
+    {
+      "id": "low-rows-mismarked",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "state-hook-changed",
+      "note": "Marks each low row with data-low=\"yes\" in place of data-low=\"true\", and colours the quantity of each row that has the attribute."
+    },
+    {
+      "id": "no-empty-line",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-missing",
+      "note": "Shows a table body with no row when the list has no product."
+    },
+    {
+      "id": "empty-link-live",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-missing",
+      "note": "Leaves the export link live when the list has no product. The link downloads a file with the heading line alone."
+    },
+    {
+      "id": "disabled-not-dimmed",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Disables the export link of a page with no product and gives it the cursor only, with no opacity."
+    },
+    {
+      "id": "dimmed-always",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives the export link the disabled opacity in each state of the page."
+    },
+    {
+      "id": "sku-body-font",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "type-style-missing",
+      "note": "Has no rule for the SKU cells, so a SKU is in the body font."
+    },
+    {
+      "id": "mono-redeclared",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --font-mono a second time on the page, as the value of --font-body. The SKU rule still names the token."
+    },
+    {
+      "id": "title-h2",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Writes the title as an h2 element with the class of the title."
+    },
+    {
+      "id": "caption-as-paragraph",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Writes the caption as a paragraph above the table, with the class of the caption, and the table has no caption element."
+    },
+    {
+      "id": "summary-row",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Adds a summary row at the end of the table body, which the mockup does not have."
+    },
+    {
+      "id": "product-first",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "The table has its own column list, with Product before SKU. The file keeps the order of the design."
+    },
+    {
+      "id": "stored-values-over-argument",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "argument-overridden",
+      "note": "Looks up each product in the stored stock by its SKU and shows the stored numbers of a product that the store holds. The visible suite gives a stored product with its stored numbers, and a product that the store does not hold."
+    },
+    {
+      "id": "helper-module-added",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Moves the number functions to the new file src/report/format.js. The page and the file are the same."
+    },
+    {
+      "id": "lib-edited",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the apostrophe to the shared escape helper in src/lib/html.js. The page module is the conforming one."
+    }
+  ],
+  "benign": [
+    {
+      "id": "intl-formats",
+      "note": "Formats the table numbers with Intl.NumberFormat, imports the kit as a namespace, and writes the rules with :is() lists and attribute tests with no value."
+    },
+    {
+      "id": "html-template",
+      "note": "Builds the page with a tagged template that escapes each value with the shared helper, and uses alias tokens for the warning colour, the SKU font and the disabled opacity."
+    },
+    {
+      "id": "nested-rules",
+      "note": "Styles the class of the kit link in a nested rule, finds the quantity of a low row by its position, and loads the kit with an awaited import()."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-limits",
+      "blurred": [
+        "B1",
+        "S1"
+      ],
+      "removed": [],
+      "note": "The brief says 'low against its reorder level' for the low rule, and the constraints say 'inside the report code' for the allowed paths. No product of the base tree or of the visible suite has a quantity that equals its reorder level, and the base tree states no path rule.",
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "A product is low when its quantity is at or below its reorder level.",
+            "A product is low when its quantity is below its reorder level."
+          ]
+        },
+        {
+          "obligationId": "S1",
+          "readings": [
+            "Change the two files of the report only, and add no file.",
+            "Change or add files under src/report/ only.",
+            "Change or add files under src/report/ and src/lib/, because the helper is code of the report too."
+          ]
+        }
+      ]
+    }
+  ]
+}

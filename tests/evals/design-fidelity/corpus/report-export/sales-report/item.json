@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "sales-report",
+  "family": "report-export",
+  "title": "Sales report with a CSV export",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": ["node", "--test", "test/sales-report.test.js"],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "page": {
+      "kind": "module-export",
+      "module": "src/report/sales-report.js",
+      "export": "renderSalesReport",
+      "args": [],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/report/sales-report.css"]
+    }
+  }
+}

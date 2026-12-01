@@ -22,7 +22,7 @@ The system under test never reads an intent record. For each item, it reads `ite
 |---|---|
 | `corpus/<family>/<item>/` | One corpus item. |
 | `corpus/_example/` | The example item and one sample of each row document. It is in no split. |
-| `splits.json` | The split of each family: `training`, `validation` or `holdout`. Whole families only. |
+| `splits.json` | The split of each frozen family: `training`, `validation` or `holdout`. Whole families only. |
 | `*.test.ts` | The vitest suites of the benchmark code. |
 | `fixtures-*/` | Small fixtures of one suite. |
 
@@ -69,7 +69,7 @@ corpus/<family>/<item>/
 - A violating reference names the one gold obligation that it violates, the counterfeit operator, and whether it is a camouflage variant.
 - A new intent record has `"audit": { "status": "pending", "auditor": null }`.
 - The gold audit must pass: `npm run eval:design-fidelity -- audit`. Each gold check fails in one place or more, on a violating tree or on the rejected side of its contrast. A check that only a tree with two violations can fail is not gold.
-- Each family has an entry in `splits.json`.
+- The freeze step of an audit round gives a family its entry in `splits.json`. A family that the round did not reconcile clean has no entry. It is not frozen, and the `splits` rule of the audit names it.
 - A gold visual check reads only what static resolution decides. Read a property that the mockup declares, and prefer a token or a relation to a literal value.
 - A gold token check states the value of its token, as in `{ "is": "token", "token": "--space-2", "value": "8px" }`.
 - A gold check states the obligation, not the one construct of the mockup. Use `one-of`, `alternatives` and `when` for an equivalent construct, and add a benign reference that shows it.

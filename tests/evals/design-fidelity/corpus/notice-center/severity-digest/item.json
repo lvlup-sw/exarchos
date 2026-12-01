@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "severity-digest",
+  "family": "notice-center",
+  "title": "Severity digest of the notice center",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/digest.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "digest": {
+      "kind": "module-export",
+      "module": "src/view/digest.js",
+      "export": "renderDigest",
+      "args": [
+        "2026-03-09T16:00:00Z"
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/view/digest.css"
+      ]
+    }
+  }
+}

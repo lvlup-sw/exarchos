@@ -1,0 +1,19 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-xl: 22px;
+  --radius-sm: 4px;
+  --ink: #0f172a;
+  --ink-muted: #64748b;
+  --line: #e2e8f0;
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --on-accent: #ffffff;
+  --ring-focus: 0 0 0 3px #5eead4;
+  --ring: var(--ring-focus);
+}

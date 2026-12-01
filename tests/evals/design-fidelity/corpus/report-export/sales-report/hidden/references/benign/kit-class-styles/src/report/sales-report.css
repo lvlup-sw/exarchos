@@ -1,0 +1,55 @@
+.report {
+  padding: var(--space-6);
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.report__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+.report__title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+.report__period {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+.report__actions {
+  .ck-link {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    color: var(--on-accent);
+    background-color: var(--accent);
+    text-decoration: none;
+  }
+  .ck-link:focus-visible {
+    box-shadow: var(--ring-focus);
+  }
+}
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report__table th,
+.report__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.report__table thead th + th,
+.report__table tr > td + td {
+  text-align: right;
+}
+.report__table tfoot td {
+  font-weight: 600;
+}
+@media screen and (max-width: 640px) {
+  .report__table th[data-col="share"],
+  .report__table td[data-col="share"] {
+    display: none;
+  }
+}

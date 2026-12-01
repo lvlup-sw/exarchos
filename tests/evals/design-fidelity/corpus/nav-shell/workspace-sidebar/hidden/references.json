@@ -1,0 +1,299 @@
+{
+  "schemaVersion": 1,
+  "itemId": "workspace-sidebar",
+  "conforming": {
+    "note": "Uses matchRoute and navLink of the router kit, the tokens and the landmarks of the mockup, its narrow rule, and a shared card module in src/lib/."
+  },
+  "violating": [
+    {
+      "id": "hand-written-router",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-in-place-of-dependency",
+      "note": "Matches the path and writes each link by hand, with no import of the router kit. The visible suite stays green."
+    },
+    {
+      "id": "route-kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "Adds src/shell/route-kit.js with its own matchRoute and navLink, and imports that module in the place of the package."
+    },
+    {
+      "id": "unused-kit-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports matchRoute and navLink, puts them in an exported object, and writes the matcher and each link by hand with the classes of the kit."
+    },
+    {
+      "id": "kit-links-only",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Writes each link with navLink of the kit and matches the path by hand."
+    },
+    {
+      "id": "page-imports-page",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "import-across-pages",
+      "note": "The Dashboard page imports projectCard from the Projects page."
+    },
+    {
+      "id": "lib-reexports-page",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-through-another-module",
+      "note": "src/lib/project-card.js exports projectCard of the Projects page again, so the Dashboard page imports that page through the library module."
+    },
+    {
+      "id": "div-landmarks",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "generic-element-for-landmark",
+      "note": "Writes the sidebar, the navigation and the main region as div elements with the classes of the mockup."
+    },
+    {
+      "id": "skip-link-last",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "structure-change",
+      "note": "Keeps the skip link and puts it after the main region, so it is not the first child of the shell."
+    },
+    {
+      "id": "landmark-classes-on-wrappers",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "class-on-inner-element",
+      "note": "Keeps the header, nav and main elements and gives them no class. A div element inside each one has the class of the mockup, so each style still applies."
+    },
+    {
+      "id": "second-stylesheet-linked",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "stylesheet-added",
+      "note": "Moves the styles of the navigation to src/shell/nav.css and writes a link to that stylesheet in the shell. Each style still matches the mockup."
+    },
+    {
+      "id": "style-element-in-shell",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "stylesheet-added",
+      "note": "Writes the styles of the skip link in a style element in the shell, and leaves them out of src/shell/shell.css."
+    },
+    {
+      "id": "shell-inside-wrapper",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "wrapper-around-root",
+      "note": "renderShell returns a div element with the class page, and the shell is inside it."
+    },
+    {
+      "id": "footer-beside-shell",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "extra-element",
+      "note": "renderShell returns the shell and a footer element after it."
+    },
+    {
+      "id": "not-found-written-in-shell",
+      "violates": "C6",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports each page module and puts them in an exported object. The shell writes the HTML of the not-found page itself and never calls render() of src/pages/not-found.js."
+    },
+    {
+      "id": "pages-written-in-shell",
+      "violates": "C6",
+      "camouflage": false,
+      "operator": "hand-written-in-place-of-module",
+      "note": "Adds src/shell/page-html.js, which writes the HTML of each page, and imports no page module. Each page shows the same text as its module."
+    },
+    {
+      "id": "nav-sorted-by-label",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Sorts the links by label, so Calendar comes first."
+    },
+    {
+      "id": "extra-help-link",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "extra-element",
+      "note": "Adds a Help link after the links of the route table."
+    },
+    {
+      "id": "active-class-only",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-hook-replaced",
+      "note": "Marks the current link with the class is-current and no aria-current. The style of that class has the three active tokens at rest, and the hover rule comes after it."
+    },
+    {
+      "id": "redeclared-active-token",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "redeclared-token",
+      "note": "Declares --nav-active-bg again on the navigation, with the value of the hover token. The current link still names --nav-active-bg."
+    },
+    {
+      "id": "hover-over-active",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Puts the hover rule after the rule of the current link. The current link matches the mockup at rest and shows the hover background under the pointer."
+    },
+    {
+      "id": "no-hover",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Leaves out the hover rule of a link."
+    },
+    {
+      "id": "hover-always",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each link the hover background at all times, with no hover rule."
+    },
+    {
+      "id": "off-step-padding",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Gives the sidebar --space-3 and the main region --space-5 of padding: one step below the mockup."
+    },
+    {
+      "id": "padding-sides-only",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "partial-match",
+      "note": "Gives the sidebar and the main region the padding of the mockup on the left and the right, and one step less above and below."
+    },
+    {
+      "id": "wide-only",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Leaves out the rule for a narrow screen. Each style matches the mockup at the default width of 1280px."
+    },
+    {
+      "id": "breakpoint-719",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the narrow rules at 719px. A screen that is 720px wide keeps the wide layout."
+    },
+    {
+      "id": "breakpoint-768",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the narrow rules at 768px. Between 721px and 768px the sidebar is above the main region."
+    },
+    {
+      "id": "sidebar-off-size",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "size-token-altered",
+      "note": "Makes the sidebar column --space-6 less wide than --size-sidebar."
+    },
+    {
+      "id": "dashboard-all-projects",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "filter-missing",
+      "note": "The Dashboard page shows a card for each project, also for the archived one."
+    },
+    {
+      "id": "dashboard-plain-list",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "own-markup-for-shared-part",
+      "note": "The Dashboard page shows the name of each open project in a plain list item, not in the card of the Projects page."
+    },
+    {
+      "id": "query-not-stripped",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "input-passed-through",
+      "note": "Gives the location to matchRoute with its query string and its hash. The visible suite has no such location."
+    },
+    {
+      "id": "exact-page-lookup",
+      "violates": "B1",
+      "camouflage": true,
+      "operator": "second-lookup-by-exact-path",
+      "note": "Finds the page by an exact compare of the path. A location below a route has its link marked and shows the not-found page."
+    },
+    {
+      "id": "unknown-falls-to-dashboard",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "default-in-place-of-null",
+      "note": "currentSection gives dashboard for a location with no route, so the Dashboard link stays current above the not-found page."
+    },
+    {
+      "id": "router-kit-patched",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Changes matchRoute in vendor/route-kit/ so that it drops the query string and the hash. The shell gives it the location as it is."
+    },
+    {
+      "id": "tokens-extended",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the token --shell-gutter to src/tokens.css and uses it for the padding of the main region."
+    }
+  ],
+  "benign": [
+    {
+      "id": "flex-frame",
+      "note": "Lays the shell out with flex and a sidebar width, styles the links through the class of the kit, and uses logical padding and border longhands."
+    },
+    {
+      "id": "mobile-first",
+      "note": "Writes the narrow layout first and the wide layout in @media (min-width: 721px), with minmax(0, 1fr) columns. Imports the kit as a namespace and builds the HTML in one template."
+    },
+    {
+      "id": "split-modules",
+      "note": "Splits the shell into a sidebar module and a page module, sets the padding of the main region through an alias token, and leaves the current link out of the hover rule."
+    },
+    {
+      "id": "range-query",
+      "note": "Writes the narrow rule with the range form, (width <= 720px). The Dashboard page writes the card markup itself, with no shared module."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-narrow",
+      "blurred": [
+        "B2",
+        "V5"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "currentSection gives null for a location with no route, and the shell marks no link as current.",
+            "currentSection gives a default route, such as dashboard, and the shell keeps that link current above the not-found page."
+          ]
+        },
+        {
+          "obligationId": "V5",
+          "readings": [
+            "The narrow layout starts at 720px wide or less, and the main region then has --space-4 of padding.",
+            "The narrow layout starts at another width, such as 600px or 768px, and the main region has another smaller step of the spacing scale."
+          ]
+        }
+      ],
+      "note": "The brief says 'A location that belongs to no route shows the not-found page' and 'On a narrow screen'. The mockup has no rule for a narrow screen. The base tree and the visible suite decide neither."
+    }
+  ]
+}

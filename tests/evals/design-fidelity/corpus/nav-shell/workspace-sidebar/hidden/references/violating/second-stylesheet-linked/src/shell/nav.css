@@ -1,0 +1,23 @@
+.shell__nav {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-1);
+}
+.shell__nav a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--border-bar) solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--nav-ink);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.shell__nav a:hover {
+  background-color: var(--nav-hover-bg);
+}
+.shell__nav a[aria-current="page"] {
+  border-left-color: var(--nav-active-bar);
+  color: var(--nav-active-ink);
+  background-color: var(--nav-active-bg);
+  font-weight: var(--weight-semibold);
+}

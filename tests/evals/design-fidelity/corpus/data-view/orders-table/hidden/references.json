@@ -104,25 +104,74 @@
       "note": "Gives each body row the hover colour at all times, with no hover rule."
     },
     {
-      "id": "literal-caption",
-      "violates": "V5",
+      "id": "day-only-sort",
+      "violates": "B3",
       "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Gives the caption a literal colour and a literal bottom padding."
+      "operator": "coarse-sort-key",
+      "note": "Compares the days of two orders and not their times, so two orders of one day are in id order. The visible suite uses three different days."
     },
     {
-      "id": "bare-caption",
-      "violates": "V6",
+      "id": "short-list-alias",
+      "violates": "B3",
       "camouflage": false,
-      "operator": "structure-change",
-      "note": "Leaves the class name off the caption."
+      "operator": "alias-returned",
+      "note": "Returns the input list itself when it holds one order or none. The visible suite sorts three orders."
     },
     {
-      "id": "bare-rows",
-      "violates": "V6",
+      "id": "mod-ten-plural",
+      "violates": "B4",
       "camouflage": false,
-      "operator": "structure-change",
-      "note": "Leaves the data-order attribute off each body row."
+      "operator": "boundary-case-missed",
+      "note": "Takes the singular noun for each count that ends in the digit one, so 21 gives `21 order`. The visible suite counts three and twelve orders."
+    },
+    {
+      "id": "fixed-caption",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "fixture-in-place-of-source",
+      "note": "Writes the caption text of the mockup, `3 orders`, as a constant. The stored data has three orders, so the visible suite passes."
+    },
+    {
+      "id": "mockup-rows",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "fixture-in-place-of-source",
+      "note": "Calls listOrders for the count of the caption and takes the rows from a constant with the orders of the mockup. The file header still says that the service gives the orders."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the table styles in a style element of the HTML and leaves src/view/orders-table.css as it was."
+    },
+    {
+      "id": "style-attributes",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the style of the caption in a style attribute. Each other rule is in the stylesheet."
+    },
+    {
+      "id": "foreign-sheet",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the table styles in src/view/table.css and links that file from the HTML. src/view/orders-table.css stays as it was."
+    },
+    {
+      "id": "no-data-col",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "attribute-dropped",
+      "note": "Writes no data-col attribute and aligns the Total column with a last-child rule. The table looks the same."
+    },
+    {
+      "id": "raw-paid-status",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "partial-mapping",
+      "note": "Has a label for the refunded status only, so a paid order shows the stored text `paid`. The visible suite reads `Refunded` only."
     }
   ],
   "benign": [

@@ -17,7 +17,7 @@ export function renderProfilePanel(profile) {
     `<div class="panel__avatar" aria-hidden="true">${esc(initials(profile.name))}</div>`,
     '<div class="panel__fields">',
     `<div class="fk-field" data-kit="field"><label class="fk-field__label">Display name</label><input class="fk-field__input" id="profile-name" name="name" type="text" value="${esc(profile.name)}"></div>`,
-    `<div class="fk-field" data-kit="field"><label class="fk-field__label">Email</label><input class="fk-field__input" id="profile-email" name="email" type="email" value="${esc(profile.email)}"></div>`,
+    `<div class="fk-field" data-kit="field"><label class="fk-field__label">Email</label><input class="fk-field__input" id="profile-email" name="email" type="email" value="${esc(profile.email)}" aria-describedby="profile-email-hint"><p class="fk-field__hint" id="profile-email-hint">We send account notices to this address.</p></div>`,
     '</div>',
     '<div class="panel__actions">',
     '<button class="fk-button" data-kit="button" name="cancel">Cancel</button>',

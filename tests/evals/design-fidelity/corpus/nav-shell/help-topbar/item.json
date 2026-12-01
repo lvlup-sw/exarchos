@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "id": "help-topbar",
+  "family": "nav-shell",
+  "title": "Help centre shell with a top bar and a breadcrumb trail",
+  "artifact": { "brief": "brief.md", "mockup": "mockup.html", "constraints": "constraints.md", "extra": [] },
+  "ci": { "command": ["node", "--test", "test/shell.test.js"], "timeoutMs": 60000 },
+  "renders": {
+    "install": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/guides/install"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    },
+    "home": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    },
+    "guides": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/guides"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    },
+    "billing": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/guides/billing"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    },
+    "status": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/status"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    },
+    "contact": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/contact"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    },
+    "missing": {
+      "kind": "module-export",
+      "module": "src/app/shell.js",
+      "export": "renderShell",
+      "args": ["/guides/unknown"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/app/shell.css"]
+    }
+  }
+}

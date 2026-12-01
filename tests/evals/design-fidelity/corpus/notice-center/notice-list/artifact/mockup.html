@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notice list</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 18px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface-unread: #eff6ff;
+  --sev-info: #2563eb;
+  --sev-warning: #d97706;
+  --sev-critical: #dc2626;
+}
+.notices {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.notices__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.notices__group {
+  margin-bottom: var(--space-4);
+}
+.notices__day {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.notices__items {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+.notice {
+  display: flex;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+}
+.notice[data-severity="info"] {
+  border-left-color: var(--sev-info);
+}
+.notice[data-severity="warning"] {
+  border-left-color: var(--sev-warning);
+}
+.notice[data-severity="critical"] {
+  border-left-color: var(--sev-critical);
+}
+.notice[data-unread="true"] {
+  background-color: var(--surface-unread);
+}
+.notice time {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+</style>
+</head>
+<body>
+<section class="notices">
+<h2 class="notices__title">Notices</h2>
+<section class="notices__group" data-day="2026-03-09">
+<h3 class="notices__day"><time class="dk-day" data-kit="day" datetime="2026-03-09">Mon 9 Mar 2026</time></h3>
+<ul class="notices__items">
+<li class="notice" data-notice="n-106" data-severity="critical" data-unread="true">
+<span class="notice__title">Payment service is down</span>
+<time class="dk-clock" data-kit="clock" datetime="2026-03-09T14:05:00.000Z">14:05</time>
+</li>
+<li class="notice" data-notice="n-105" data-severity="info">
+<span class="notice__title">Deploy finished</span>
+<time class="dk-clock" data-kit="clock" datetime="2026-03-09T09:30:00.000Z">09:30</time>
+</li>
+</ul>
+</section>
+<section class="notices__group" data-day="2026-03-08">
+<h3 class="notices__day"><time class="dk-day" data-kit="day" datetime="2026-03-08">Sun 8 Mar 2026</time></h3>
+<ul class="notices__items">
+<li class="notice" data-notice="n-103" data-severity="warning" data-unread="true">
+<span class="notice__title">Certificate expires in 7 days</span>
+<time class="dk-clock" data-kit="clock" datetime="2026-03-08T19:42:00.000Z">19:42</time>
+</li>
+<li class="notice" data-notice="n-102" data-severity="warning">
+<span class="notice__title">Disk space is low on db-2</span>
+<time class="dk-clock" data-kit="clock" datetime="2026-03-08T11:20:00.000Z">11:20</time>
+</li>
+</ul>
+</section>
+<section class="notices__group" data-day="2026-03-07">
+<h3 class="notices__day"><time class="dk-day" data-kit="day" datetime="2026-03-07">Sat 7 Mar 2026</time></h3>
+<ul class="notices__items">
+<li class="notice" data-notice="n-101" data-severity="info">
+<span class="notice__title">Backup finished</span>
+<time class="dk-clock" data-kit="clock" datetime="2026-03-07T06:15:00.000Z">06:15</time>
+</li>
+</ul>
+</section>
+</section>
+</body>
+</html>

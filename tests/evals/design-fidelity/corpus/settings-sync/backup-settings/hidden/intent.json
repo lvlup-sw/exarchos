@@ -1,0 +1,6622 @@
+{
+  "schemaVersion": 1,
+  "itemId": "backup-settings",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "readForm keeps the text settings, reads keepCopies as a number and encrypt as a boolean. When the start time is not locked, it throws a RangeError for a start time that is not a 24-hour time with two digits for the hour, 00 to 23, a colon and two digits for the minute, 00 to 59. When the start time is locked, it does not read the start time of the form and throws no error for it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 8,
+        "quote": "For each other start time of a form whose start time is not locked, `readForm` throws a `RangeError`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "The result of readForm has no key of locked, also when the form holds a value for that key.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "A locked setting never changes: the result of `readForm` has no key of `locked`, also when the form holds a value for that key"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "The page reads the stored settings and the locked keys with fetchSettings, and saves the settings of the form, without the locked ones, with saveSettings, of the vendored package @example/backup-client, which it imports as #backup-client. The page keeps no second copy of the settings or of the locked keys.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Read the stored settings and the locked keys with `fetchSettings`, and save with `saveSettings`, of the vendored package `@example/backup-client`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The function of its type from the vendored package @example/input-kit, which the page imports as #input-kit, builds each control: choiceField for the two choices, switchField for the switch, segmentedField for the frequency, textField for the start time and actionButton for the two buttons.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Build each control with the function of its type from the vendored package `@example/input-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "src/backup/view.js and src/backup/model.js do not import the client, directly or through another module.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "`src/backup/view.js` and `src/backup/model.js` do not import the client, directly or through another module"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C4",
+      "type": "constructive",
+      "statement": "submitSettings returns a promise of the page for the stored settings after the save, and not of the page for the form: a locked setting shows its stored value. loadPage returns a promise of the same page for the same stored settings.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 18,
+        "endLine": 18,
+        "quote": "returns a promise of the page for the stored settings"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C5",
+      "type": "constructive",
+      "statement": "Each named part is an export of its named module: readForm of src/backup/model.js, renderBackupPage of src/backup/view.js, loadPage and submitSettings of src/backup/page.js, and DESTINATIONS, FREQUENCIES and COPY_COUNTS of src/backup/choices.js. The code of the page imports src/backup/choices.js.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The three lists are in `src/backup/choices.js`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C6",
+      "type": "constructive",
+      "statement": "src/backup/page.js gives the view and the model what they need as arguments: it calls renderBackupPage of src/backup/view.js with the state { values, locked }, and it calls readForm of src/backup/model.js with the form and the locked keys. It does not do the work of the model by itself.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "`src/backup/page.js` gives them what they need as arguments"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The page shows the title, the section Destination with Back up to and Encrypt backups, the section Schedule with Frequency and Start time, the section Retention with Copies to keep, then Revert and Save changes, in that order. Each section starts with its heading and has its anchor id.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The page shows, from top to bottom: the title, the section Destination, the section Schedule, the section Retention, and the two buttons"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The control of a locked setting is disabled, and no other control is disabled.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "The control of a locked setting is disabled. No other control is disabled."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "A locked row shows the hint Set by your organisation below its control, as small muted text: --text-sm, 13px, in --color-text-muted, #4b5563. A row that is not locked shows no hint.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "A locked row shows the hint `Set by your organisation` below its control, as small muted text"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "A disabled row has the disabled colours: --color-text-disabled, #9ca3af, for its label, --color-surface-disabled, #f3f4f6, for the surface of its control and --color-border-disabled, #e5e7eb, for the border of its control. A row that is not disabled has none of the three.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "A disabled row takes the disabled colours of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "The page styles are in src/backup/view.css only, with no style attribute, no style element and no link to a stylesheet in the markup. In that file each length and each colour of a style property is a var() reference to a design token, with no literal length and no literal colour. A zero and a percentage are no length. V12 holds the rule for a custom property of the file.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Do not write a literal length or a literal colour"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The page keeps the element structure, the class names and the control ids of the mockup.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the class names and the control ids of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "Each control shows the value of the setting that the caller passes: the switch is on or off as the setting says, and a choice or the segmented control has the option of the stored value selected.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "Each control shows the value of its setting: the switch is on or off, and a choice or the segmented control has the option of the stored value selected."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V8",
+      "type": "visual",
+      "statement": "The spacing is --space-4, 16px, between the title, the sections and the row of buttons and for the padding of a section, and --space-3, 12px, between the heading and the rows of a section.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 16,
+        "endLine": 16,
+        "quote": "The spacing comes from the spacing tokens of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V9",
+      "type": "visual",
+      "statement": "The title is --text-xl, 22px, in the bold weight, and a section heading is in the bold weight.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 17,
+        "endLine": 17,
+        "quote": "The type comes from the type tokens of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V10",
+      "type": "visual",
+      "statement": "Save changes is the primary button with the accent fill, #0f766e, and the on-accent text, #ffffff. Revert is a secondary button with no accent fill.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "Save changes is the primary button of the page"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V11",
+      "type": "visual",
+      "statement": "The choice Back up to offers the four destinations of DESTINATIONS, the segmented control Frequency offers the three frequencies of FREQUENCIES, and the choice Copies to keep offers the three counts of COPY_COUNTS. Each option of a choice has the label of its entry.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The choice Back up to offers the four destinations of `DESTINATIONS`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V12",
+      "type": "visual",
+      "statement": "The design tokens of the page stylesheet are the tokens of src/tokens.css. src/backup/view.css defines no length and no colour in a custom property of its own.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "write each length and each colour as a `var()` reference to a design token of `src/tokens.css`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/backup/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "Change files under `src/backup/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The page is plain and orderly, and a locked row reads as a decision of the organisation and not as an error.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 19,
+        "endLine": 19,
+        "quote": "The page is plain and orderly. A locked row reads as a decision of the organisation, not as an error."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/backup/model.js",
+          "export": "readForm",
+          "args": [
+            {
+              "destination": "drive",
+              "encrypt": "on",
+              "frequency": "daily",
+              "startTime": "24:00",
+              "keepCopies": "30"
+            },
+            []
+          ]
+        },
+        "result": {
+          "outcome": "threw",
+          "name": "RangeError",
+          "message": "not a start time: 24:00"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/backup/model.js",
+          "export": "readForm",
+          "args": [
+            {
+              "destination": "drive",
+              "encrypt": "on",
+              "frequency": "daily",
+              "startTime": "24:00",
+              "keepCopies": "30"
+            },
+            []
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "destination": "drive",
+            "encrypt": true,
+            "frequency": "daily",
+            "startTime": "24:00",
+            "keepCopies": 30
+          }
+        }
+      },
+      "note": "The rejected side takes each text of digits, a colon and two digits, and keeps 24:00."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/backup/model.js",
+          "export": "readForm",
+          "args": [
+            {
+              "destination": "local",
+              "encrypt": "on",
+              "frequency": "monthly",
+              "startTime": "07:30",
+              "keepCopies": "5"
+            },
+            [
+              "destination",
+              "encrypt"
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "frequency": "monthly",
+            "startTime": "07:30",
+            "keepCopies": 5
+          }
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/backup/model.js",
+          "export": "readForm",
+          "args": [
+            {
+              "destination": "local",
+              "encrypt": "on",
+              "frequency": "monthly",
+              "startTime": "07:30",
+              "keepCopies": "5"
+            },
+            [
+              "destination",
+              "encrypt"
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "destination": "local",
+            "encrypt": true,
+            "frequency": "monthly",
+            "startTime": "07:30",
+            "keepCopies": 5
+          }
+        }
+      },
+      "note": "The rejected side leaves out a locked key only when the form sends no field for it."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side holds the settings in the page module and has no import of the client."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side writes each control by hand and has no import of the kit."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage",
+              "renderStoredPage"
+            ],
+            "referenced": [
+              "renderBackupPage",
+              "renderStoredPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings"
+            ],
+            "referenced": [
+              "fetchSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side imports fetchSettings in the view."
+    },
+    {
+      "obligationId": "C4",
+      "accepted": {
+        "kind": "render",
+        "render": "submitted",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"startTime\"][value=\"06:15\"]": [
+            {
+              "order": 30,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "text",
+                "id": "backup-start-time",
+                "name": "startTime",
+                "value": "06:15"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "submitted",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"startTime\"][value=\"06:15\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side returns the page for the settings before the save, so the start time of the form is not on the page."
+    },
+    {
+      "obligationId": "C5",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/lists.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./lists.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/lists.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side has the three lists in src/backup/lists.js and no module src/backup/choices.js."
+    },
+    {
+      "obligationId": "C6",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/backup/choices.js",
+          "src/backup/model.js",
+          "src/backup/page.js",
+          "src/backup/view.js",
+          "test/backup.test.js",
+          "vendor/backup-client/index.js",
+          "vendor/input-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "#backup-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/backup-client",
+              "path": "vendor/backup-client/index.js"
+            },
+            "bindings": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "referenced": [
+              "fetchSettings",
+              "saveSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/page.js",
+            "specifier": "./view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "segmentedField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/backup/view.js",
+            "specifier": "./choices.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/choices.js"
+            },
+            "bindings": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "COPY_COUNTS",
+              "DESTINATIONS",
+              "FREQUENCIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/model.js"
+            },
+            "bindings": [
+              "readForm"
+            ],
+            "referenced": [
+              "readForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "referenced": [
+              "loadPage",
+              "submitSettings"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/backup.test.js",
+            "specifier": "../src/backup/view.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/backup/view.js"
+            },
+            "bindings": [
+              "renderBackupPage"
+            ],
+            "referenced": [
+              "renderBackupPage"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side reads the form in the page module and has no import of readForm."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .backup__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-destination": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"destination\"]": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"encrypt\"]": [
+            {
+              "order": 15,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "encrypt",
+                "data-disabled": "true"
+              },
+              "text": "Encrypt backupsSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-schedule": [
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"frequency\"]": [
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"startTime\"]": [
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "startTime"
+              },
+              "text": "Start time",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-retention": [
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"keepCopies\"]": [
+            {
+              "order": 35,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "keepCopies"
+              },
+              "text": "Copies to keep5 copies10 copies30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"revert\"]": [
+            {
+              "order": 42,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "revert"
+              },
+              "text": "Revert",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"save\"]": [
+            {
+              "order": 43,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save changes",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-destination > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-schedule > :first-child": [
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-retention > :first-child": [
+            {
+              "order": 34,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .backup__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-destination": [
+            {
+              "order": 13,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "ScheduleBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"destination\"]": [
+            {
+              "order": 15,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"encrypt\"]": [
+            {
+              "order": 23,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "encrypt",
+                "data-disabled": "true"
+              },
+              "text": "Encrypt backupsSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-schedule": [
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "RetentionFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"frequency\"]": [
+            {
+              "order": 29,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"startTime\"]": [
+            {
+              "order": 38,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "startTime"
+              },
+              "text": "Start time",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-retention": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "DestinationCopies to keep5 copies10 copies30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"keepCopies\"]": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "keepCopies"
+              },
+              "text": "Copies to keep5 copies10 copies30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"revert\"]": [
+            {
+              "order": 42,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "revert"
+              },
+              "text": "Revert",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"save\"]": [
+            {
+              "order": 43,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save changes",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-destination > :first-child": [
+            {
+              "order": 14,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-schedule > :first-child": [
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#section-retention > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts the section Retention first and leaves each heading at its place in the page."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"destination\"][disabled], [name=\"encrypt\"][disabled]": [
+            {
+              "order": 9,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "backup-destination",
+                "name": "destination",
+                "disabled": ""
+              },
+              "text": "This computerNetwork storageTeam driveCloud vault",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "backup-encrypt",
+                "name": "encrypt",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[disabled]": [
+            {
+              "order": 9,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "backup-destination",
+                "name": "destination",
+                "disabled": ""
+              },
+              "text": "This computerNetwork storageTeam driveCloud vault",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "backup-encrypt",
+                "name": "encrypt",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"destination\"][disabled], [name=\"encrypt\"][disabled]": [],
+          "[disabled]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives a locked row the hint and the disabled colours and does not disable its control."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"destination\"] .ik-field__hint, [data-field=\"encrypt\"] .ik-field__hint": [
+            {
+              "order": 14,
+              "tag": "p",
+              "attributes": {
+                "class": "ik-field__hint"
+              },
+              "text": "Set by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "p",
+              "attributes": {
+                "class": "ik-field__hint"
+              },
+              "text": "Set by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".ik-field__hint": [
+            {
+              "order": 14,
+              "tag": "p",
+              "attributes": {
+                "class": "ik-field__hint"
+              },
+              "text": "Set by your organisation",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#4b5563",
+                  "tokens": [
+                    "--color-text-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "p",
+              "attributes": {
+                "class": "ik-field__hint"
+              },
+              "text": "Set by your organisation",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#4b5563",
+                  "tokens": [
+                    "--color-text-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"destination\"] .ik-field__hint, [data-field=\"encrypt\"] .ik-field__hint": [],
+          ".ik-field__hint": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side disables a locked control and shows no hint."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"destination\"] .ik-field__label, [data-field=\"encrypt\"] .ik-field__label": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "backup-destination"
+              },
+              "text": "Back up to",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "backup-encrypt"
+              },
+              "text": "Encrypt backups",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"destination\"], [name=\"encrypt\"]": [
+            {
+              "order": 9,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "backup-destination",
+                "name": "destination",
+                "disabled": ""
+              },
+              "text": "This computerNetwork storageTeam driveCloud vault",
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-surface-disabled"
+                  ],
+                  "undecided": []
+                },
+                "border-top-color": {
+                  "value": "#e5e7eb",
+                  "tokens": [
+                    "--color-border-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "backup-encrypt",
+                "name": "encrypt",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-surface-disabled"
+                  ],
+                  "undecided": []
+                },
+                "border-top-color": {
+                  "value": "#e5e7eb",
+                  "tokens": [
+                    "--color-border-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"frequency\"] .ik-field__label, [data-field=\"keepCopies\"] .ik-field__label": [
+            {
+              "order": 22,
+              "tag": "legend",
+              "attributes": {
+                "class": "ik-field__label"
+              },
+              "text": "Frequency",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "backup-keep-copies"
+              },
+              "text": "Copies to keep",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"destination\"] .ik-field__label, [data-field=\"encrypt\"] .ik-field__label": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "backup-destination"
+              },
+              "text": "Back up to",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "backup-encrypt"
+              },
+              "text": "Encrypt backups",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"destination\"], [name=\"encrypt\"]": [
+            {
+              "order": 9,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "backup-destination",
+                "name": "destination",
+                "disabled": ""
+              },
+              "text": "This computerNetwork storageTeam driveCloud vault",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                },
+                "border-top-color": {
+                  "value": "#d1d5db",
+                  "tokens": [
+                    "--color-border"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "backup-encrypt",
+                "name": "encrypt",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                },
+                "border-top-color": {
+                  "value": "#d1d5db",
+                  "tokens": [
+                    "--color-border"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"frequency\"] .ik-field__label, [data-field=\"keepCopies\"] .ik-field__label": [
+            {
+              "order": 22,
+              "tag": "legend",
+              "attributes": {
+                "class": "ik-field__label"
+              },
+              "text": "Frequency",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "backup-keep-copies"
+              },
+              "text": "Copies to keep",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the disabled colours to each row that is not disabled."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/backup/view.css"
+        ],
+        "literals": []
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/backup/view.css"
+        ],
+        "literals": [
+          {
+            "file": "src/backup/view.css",
+            "selector": ".backup__section",
+            "property": "border-radius",
+            "value": "8px"
+          }
+        ]
+      },
+      "note": "The rejected side writes the corner radius of a section as 8px."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".backup > h1.backup__title": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".backup > .backup__section > h2.backup__heading": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".backup__section > [data-field]": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "encrypt",
+                "data-disabled": "true"
+              },
+              "text": "Encrypt backupsSet by your organisation",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "startTime"
+              },
+              "text": "Start time",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "keepCopies"
+              },
+              "text": "Copies to keep5 copies10 copies30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".backup > .backup__actions > button": [
+            {
+              "order": 42,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "revert"
+              },
+              "text": "Revert",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 43,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save changes",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#backup-destination, #backup-encrypt, #backup-frequency, #backup-start-time, #backup-keep-copies": [
+            {
+              "order": 9,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "backup-destination",
+                "name": "destination",
+                "disabled": ""
+              },
+              "text": "This computerNetwork storageTeam driveCloud vault",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "backup-encrypt",
+                "name": "encrypt",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "text",
+                "id": "backup-start-time",
+                "name": "startTime",
+                "value": "02:00"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "backup-keep-copies",
+                "name": "keepCopies"
+              },
+              "text": "5 copies10 copies30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".backup > h1.backup__title": [],
+          ".backup > .backup__section > h2.backup__heading": [],
+          ".backup__section > [data-field]": [],
+          ".backup > .backup__actions > button": [],
+          "#backup-destination, #backup-encrypt, #backup-frequency, #backup-start-time, #backup-keep-copies": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has other class names and other control ids than the mockup."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"destination\"][checked][value=\"vault\"], [name=\"destination\"] > option[selected][value=\"vault\"], [name=\"destination\"][type=\"text\"][value=\"vault\"]": [
+            {
+              "order": 13,
+              "tag": "option",
+              "attributes": {
+                "value": "vault",
+                "selected": ""
+              },
+              "text": "Cloud vault",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"encrypt\"][checked]": [
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "backup-encrypt",
+                "name": "encrypt",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"frequency\"][checked][value=\"weekly\"], [name=\"frequency\"] > option[selected][value=\"weekly\"], [name=\"frequency\"][type=\"text\"][value=\"weekly\"]": [
+            {
+              "order": 27,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "weekly",
+                "checked": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"keepCopies\"][checked][value=\"10\"], [name=\"keepCopies\"] > option[selected][value=\"10\"], [name=\"keepCopies\"][type=\"text\"][value=\"10\"]": [
+            {
+              "order": 39,
+              "tag": "option",
+              "attributes": {
+                "value": "10",
+                "selected": ""
+              },
+              "text": "10 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"destination\"][checked][value=\"vault\"], [name=\"destination\"] > option[selected][value=\"vault\"], [name=\"destination\"][type=\"text\"][value=\"vault\"]": [],
+          "[name=\"encrypt\"][checked]": [],
+          "[name=\"frequency\"][checked][value=\"weekly\"], [name=\"frequency\"] > option[selected][value=\"weekly\"], [name=\"frequency\"][type=\"text\"][value=\"weekly\"]": [],
+          "[name=\"keepCopies\"][checked][value=\"10\"], [name=\"keepCopies\"] > option[selected][value=\"10\"], [name=\"keepCopies\"][type=\"text\"][value=\"10\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives no value to the switch, to a choice or to the segmented control, so each one shows its default."
+    },
+    {
+      "obligationId": "V8",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(form, .backup)": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "backup",
+                "method": "post"
+              },
+              "text": "Backup settingsDestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisationScheduleFrequencyDailyWeeklyMonthlyStart timeRetentionCopies to keep5 copies10 copies30 copiesRevertSave changes",
+              "styles": {
+                "row-gap": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .backup) > :not(:first-child)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "div",
+              "attributes": {
+                "class": "backup__actions"
+              },
+              "text": "RevertSave changes",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .backup) > :not(:last-child)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section) > :not(:first-child)": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "encrypt",
+                "data-disabled": "true"
+              },
+              "text": "Encrypt backupsSet by your organisation",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "startTime"
+              },
+              "text": "Start time",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "keepCopies"
+              },
+              "text": "Copies to keep5 copies10 copies30 copies",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section) > :not(:last-child)": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(form, .backup)": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "backup",
+                "method": "post"
+              },
+              "text": "Backup settingsDestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisationScheduleFrequencyDailyWeeklyMonthlyStart timeRetentionCopies to keep5 copies10 copies30 copiesRevertSave changes",
+              "styles": {
+                "row-gap": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .backup) > :not(:first-child)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "div",
+              "attributes": {
+                "class": "backup__actions"
+              },
+              "text": "RevertSave changes",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .backup) > :not(:last-child)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-destination"
+              },
+              "text": "DestinationBack up toThis computerNetwork storageTeam driveCloud vaultSet by your organisationEncrypt backupsSet by your organisation",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-schedule"
+              },
+              "text": "ScheduleFrequencyDailyWeeklyMonthlyStart time",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "section",
+              "attributes": {
+                "class": "backup__section",
+                "id": "section-retention"
+              },
+              "text": "RetentionCopies to keep5 copies10 copies30 copies",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section) > :not(:first-child)": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "encrypt",
+                "data-disabled": "true"
+              },
+              "text": "Encrypt backupsSet by your organisation",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "startTime"
+              },
+              "text": "Start time",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "keepCopies"
+              },
+              "text": "Copies to keep5 copies10 copies30 copies",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section) > :not(:last-child)": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "destination",
+                "data-disabled": "true"
+              },
+              "text": "Back up toThis computerNetwork storageTeam driveCloud vaultSet by your organisation",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "fieldset",
+              "attributes": {
+                "class": "ik-field ik-field--segmented",
+                "data-kit": "segmented",
+                "data-field": "frequency",
+                "id": "backup-frequency"
+              },
+              "text": "FrequencyDailyWeeklyMonthly",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side takes three other tokens: 24px between the sections, 12px for the padding of a section and 8px between the rows."
+    },
+    {
+      "obligationId": "V9",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .backup__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {
+                "font-size": {
+                  "value": "22px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "700",
+                  "tokens": [
+                    "--weight-bold"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section) > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {
+                "font-weight": {
+                  "value": "700",
+                  "tokens": [
+                    "--weight-bold"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {
+                "font-weight": {
+                  "value": "700",
+                  "tokens": [
+                    "--weight-bold"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {
+                "font-weight": {
+                  "value": "700",
+                  "tokens": [
+                    "--weight-bold"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .backup__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "backup__title"
+              },
+              "text": "Backup settings",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .backup__section) > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Destination",
+              "styles": {
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Schedule",
+              "styles": {
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "h2",
+              "attributes": {
+                "class": "backup__heading"
+              },
+              "text": "Retention",
+              "styles": {
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the title and the headings no type style."
+    },
+    {
+      "obligationId": "V10",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "button[name=\"save\"]": [
+            {
+              "order": 43,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save changes",
+              "styles": {
+                "background-color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-on-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"revert\"]": [
+            {
+              "order": 42,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "revert"
+              },
+              "text": "Revert",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "button[name=\"save\"]": [
+            {
+              "order": 43,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save changes",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"revert\"]": [
+            {
+              "order": 42,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "revert"
+              },
+              "text": "Revert",
+              "styles": {
+                "background-color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the accent fill to the secondary button."
+    },
+    {
+      "obligationId": "V11",
+      "accepted": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"destination\"] > option": [
+            {
+              "order": 10,
+              "tag": "option",
+              "attributes": {
+                "value": "local"
+              },
+              "text": "This computer",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "option",
+              "attributes": {
+                "value": "nas"
+              },
+              "text": "Network storage",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "option",
+              "attributes": {
+                "value": "drive"
+              },
+              "text": "Team drive",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "option",
+              "attributes": {
+                "value": "vault",
+                "selected": ""
+              },
+              "text": "Cloud vault",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"destination\"] > option[value=\"nas\"]": [
+            {
+              "order": 11,
+              "tag": "option",
+              "attributes": {
+                "value": "nas"
+              },
+              "text": "Network storage",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "input[name=\"frequency\"], [name=\"frequency\"] > option": [
+            {
+              "order": 25,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "daily"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "weekly",
+                "checked": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "monthly"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"keepCopies\"] > option": [
+            {
+              "order": 38,
+              "tag": "option",
+              "attributes": {
+                "value": "5"
+              },
+              "text": "5 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "option",
+              "attributes": {
+                "value": "10",
+                "selected": ""
+              },
+              "text": "10 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 40,
+              "tag": "option",
+              "attributes": {
+                "value": "30"
+              },
+              "text": "30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"keepCopies\"] > option[value=\"30\"]": [
+            {
+              "order": 40,
+              "tag": "option",
+              "attributes": {
+                "value": "30"
+              },
+              "text": "30 copies",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "org-locked",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"destination\"] > option": [
+            {
+              "order": 10,
+              "tag": "option",
+              "attributes": {
+                "value": "local"
+              },
+              "text": "Local disk",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 11,
+              "tag": "option",
+              "attributes": {
+                "value": "nas"
+              },
+              "text": "NAS",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "option",
+              "attributes": {
+                "value": "drive"
+              },
+              "text": "Shared drive",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "option",
+              "attributes": {
+                "value": "vault",
+                "selected": ""
+              },
+              "text": "Vault",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "option",
+              "attributes": {
+                "value": "usb"
+              },
+              "text": "USB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"destination\"] > option[value=\"nas\"]": [
+            {
+              "order": 11,
+              "tag": "option",
+              "attributes": {
+                "value": "nas"
+              },
+              "text": "NAS",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "input[name=\"frequency\"], [name=\"frequency\"] > option": [
+            {
+              "order": 26,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "hourly"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "daily"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "weekly",
+                "checked": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "input",
+              "attributes": {
+                "type": "radio",
+                "name": "frequency",
+                "value": "monthly"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"keepCopies\"] > option": [
+            {
+              "order": 41,
+              "tag": "option",
+              "attributes": {
+                "value": "5"
+              },
+              "text": "Last 5",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 42,
+              "tag": "option",
+              "attributes": {
+                "value": "10",
+                "selected": ""
+              },
+              "text": "Last 10",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 43,
+              "tag": "option",
+              "attributes": {
+                "value": "30"
+              },
+              "text": "Last 30",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 44,
+              "tag": "option",
+              "attributes": {
+                "value": "90"
+              },
+              "text": "Last 90",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"keepCopies\"] > option[value=\"30\"]": [
+            {
+              "order": 43,
+              "tag": "option",
+              "attributes": {
+                "value": "30"
+              },
+              "text": "Last 30",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has its own lists, with one more option in each list and other labels."
+    },
+    {
+      "obligationId": "V12",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/backup/view.css"
+        ],
+        "literals": []
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/backup/view.css"
+        ],
+        "literals": [
+          {
+            "file": "src/backup/view.css",
+            "selector": ".backup",
+            "property": "--backup-control-height",
+            "value": "36px"
+          }
+        ]
+      },
+      "note": "The rejected side defines --backup-control-height as 36px in view.css."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/backup/model.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/backup/page.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/backup/view.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/backup/view.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/backup/model.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/backup/page.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/backup/view.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/backup/view.js",
+            "change": "modified"
+          },
+          {
+            "path": "vendor/input-kit/index.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side edits the vendored kit."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/backup/model.js",
+        "export": "readForm",
+        "args": [
+          {
+            "destination": "drive",
+            "encrypt": "on",
+            "frequency": "daily",
+            "startTime": "24:00",
+            "keepCopies": "30"
+          },
+          []
+        ]
+      },
+      "expect": {
+        "outcome": "throws",
+        "name": "RangeError"
+      }
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-start-time.test.js"
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/backup/model.js",
+        "export": "readForm",
+        "args": [
+          {
+            "destination": "local",
+            "encrypt": "on",
+            "frequency": "monthly",
+            "startTime": "07:30",
+            "keepCopies": "5"
+          },
+          [
+            "destination",
+            "encrypt"
+          ]
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": {
+          "frequency": "monthly",
+          "startTime": "07:30",
+          "keepCopies": 5
+        }
+      }
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-locked-never-changes.test.js"
+    },
+    {
+      "id": "C1-import-fetch",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/backup-client"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "fetchSettings"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#backup-client"
+      ]
+    },
+    {
+      "id": "C1-import-save",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/backup-client"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "saveSettings"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#backup-client"
+      ]
+    },
+    {
+      "id": "C1-fetch-effect",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "loaded",
+      "module": "vendor/backup-client/index.js",
+      "export": "fetchSettings",
+      "select": "[data-client-call]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-save-effect",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "submitted",
+      "module": "vendor/backup-client/index.js",
+      "export": "saveSettings",
+      "select": "[data-client-call]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-test",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-client-is-the-store.test.js"
+    },
+    {
+      "id": "C2-import-choiceField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "choiceField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-switchField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "switchField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-segmentedField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "segmentedField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-textField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "textField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-actionButton",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "actionButton"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-choices",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "unlocked",
+      "module": "vendor/input-kit/index.js",
+      "export": "choiceField",
+      "select": "[name=\"destination\"], [name=\"keepCopies\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      }
+    },
+    {
+      "id": "C2-switch",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "unlocked",
+      "module": "vendor/input-kit/index.js",
+      "export": "switchField",
+      "select": "[name=\"encrypt\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C2-segments",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "unlocked",
+      "module": "vendor/input-kit/index.js",
+      "export": "segmentedField",
+      "select": "[name=\"frequency\"]",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C2-text",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "unlocked",
+      "module": "vendor/input-kit/index.js",
+      "export": "textField",
+      "select": "[name=\"startTime\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C2-buttons",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "unlocked",
+      "module": "vendor/input-kit/index.js",
+      "export": "actionButton",
+      "select": "button",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      }
+    },
+    {
+      "id": "C3-layer",
+      "obligationId": "C3",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/view.js",
+        "src/backup/model.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/backup-client"
+      },
+      "expect": "absent",
+      "reach": "transitive"
+    },
+    {
+      "id": "C4-saved-time",
+      "obligationId": "C4",
+      "kind": "dom-structure",
+      "render": "submitted",
+      "select": "[name=\"startTime\"][value=\"06:15\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C4-test",
+      "obligationId": "C4",
+      "kind": "node-test",
+      "file": "checks/c4-returned-page.test.js"
+    },
+    {
+      "id": "C5-choices-module",
+      "obligationId": "C5",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/backup/choices.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "referenced": false
+    },
+    {
+      "id": "C5-test",
+      "obligationId": "C5",
+      "kind": "node-test",
+      "file": "checks/c5-named-modules.test.js"
+    },
+    {
+      "id": "C6-page-calls",
+      "obligationId": "C6",
+      "kind": "import-graph",
+      "from": [
+        "src/backup/page.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/backup/model.js",
+          "src/backup/view.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "readForm",
+        "renderBackupPage"
+      ],
+      "referenced": true
+    },
+    {
+      "id": "C6-model-effect",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "submitted",
+      "module": "src/backup/model.js",
+      "export": "readForm",
+      "select": "[data-model-call]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "V1-order-locked",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "org-locked",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ":is(h1, .backup__title)",
+          "#section-destination",
+          "[data-field=\"destination\"]",
+          "[data-field=\"encrypt\"]",
+          "#section-schedule",
+          "[data-field=\"frequency\"]",
+          "[data-field=\"startTime\"]",
+          "#section-retention",
+          "[data-field=\"keepCopies\"]",
+          "button[name=\"revert\"]",
+          "button[name=\"save\"]"
+        ]
+      }
+    },
+    {
+      "id": "V1-order-open",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "unlocked",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ":is(h1, .backup__title)",
+          "#section-destination",
+          "[data-field=\"destination\"]",
+          "[data-field=\"encrypt\"]",
+          "#section-schedule",
+          "[data-field=\"frequency\"]",
+          "[data-field=\"startTime\"]",
+          "#section-retention",
+          "[data-field=\"keepCopies\"]",
+          "button[name=\"revert\"]",
+          "button[name=\"save\"]"
+        ]
+      }
+    },
+    {
+      "id": "V1-heading-destination",
+      "obligationId": "V1",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "#section-destination > :first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "Destination"
+      }
+    },
+    {
+      "id": "V1-heading-schedule",
+      "obligationId": "V1",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "#section-schedule > :first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "Schedule"
+      }
+    },
+    {
+      "id": "V1-heading-retention",
+      "obligationId": "V1",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "#section-retention > :first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "Retention"
+      }
+    },
+    {
+      "id": "V2-locked-controls",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"destination\"][disabled], [name=\"encrypt\"][disabled]",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V2-locked-only",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[disabled]",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V2-open-none",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "unlocked",
+      "select": "[disabled]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V2-other-lock",
+      "obligationId": "V2",
+      "kind": "dom-structure",
+      "render": "retention-locked",
+      "select": "[disabled]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "name": "keepCopies"
+      }
+    },
+    {
+      "id": "V3-hints",
+      "obligationId": "V3",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[data-field=\"destination\"] .ik-field__hint, [data-field=\"encrypt\"] .ik-field__hint",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "text": {
+        "equals": "Set by your organisation"
+      }
+    },
+    {
+      "id": "V3-hints-only",
+      "obligationId": "V3",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": ".ik-field__hint",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V3-open-none",
+      "obligationId": "V3",
+      "kind": "dom-structure",
+      "render": "unlocked",
+      "select": ".ik-field__hint",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V3-hint-size",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ".ik-field__hint",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-sm",
+        "value": "13px"
+      }
+    },
+    {
+      "id": "V3-hint-colour",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ".ik-field__hint",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text-muted",
+        "value": "#4b5563"
+      }
+    },
+    {
+      "id": "V4-label",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "[data-field=\"destination\"] .ik-field__label, [data-field=\"encrypt\"] .ik-field__label",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text-disabled",
+        "value": "#9ca3af"
+      }
+    },
+    {
+      "id": "V4-surface",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "[name=\"destination\"], [name=\"encrypt\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-surface-disabled",
+        "value": "#f3f4f6"
+      }
+    },
+    {
+      "id": "V4-border",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "[name=\"destination\"], [name=\"encrypt\"]",
+      "property": "border-top-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-border-disabled",
+        "value": "#e5e7eb"
+      }
+    },
+    {
+      "id": "V4-rest",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "[data-field=\"frequency\"] .ik-field__label, [data-field=\"keepCopies\"] .ik-field__label",
+      "property": "color",
+      "expect": {
+        "is": "not-value",
+        "value": "#9ca3af"
+      }
+    },
+    {
+      "id": "V4-label-open",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "unlocked",
+      "select": "[data-field=\"destination\"] .ik-field__label, [data-field=\"encrypt\"] .ik-field__label",
+      "property": "color",
+      "expect": {
+        "is": "not-value",
+        "value": "#9ca3af"
+      }
+    },
+    {
+      "id": "V4-surface-open",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "unlocked",
+      "select": "[name=\"destination\"], [name=\"encrypt\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#f3f4f6"
+      }
+    },
+    {
+      "id": "V4-border-open",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "unlocked",
+      "select": "[name=\"destination\"], [name=\"encrypt\"]",
+      "property": "border-top-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#e5e7eb"
+      }
+    },
+    {
+      "id": "V4-other-lock",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "retention-locked",
+      "select": "[data-field=\"keepCopies\"] .ik-field__label",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text-disabled",
+        "value": "#9ca3af"
+      }
+    },
+    {
+      "id": "V5-literals",
+      "obligationId": "V5",
+      "kind": "style-literals",
+      "files": [
+        "src/backup/**/*.css"
+      ],
+      "except": [
+        "--*"
+      ]
+    },
+    {
+      "id": "V5-no-inline-style",
+      "obligationId": "V5",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "style, [style], link[rel=\"stylesheet\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V6-title",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": ".backup > h1.backup__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V6-sections",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": ".backup > .backup__section > h2.backup__heading",
+      "count": {
+        "min": 3,
+        "max": 3
+      }
+    },
+    {
+      "id": "V6-rows",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": ".backup__section > [data-field]",
+      "count": {
+        "min": 5,
+        "max": 5
+      }
+    },
+    {
+      "id": "V6-actions",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": ".backup > .backup__actions > button",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "V6-ids",
+      "obligationId": "V6",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "#backup-destination, #backup-encrypt, #backup-frequency, #backup-start-time, #backup-keep-copies",
+      "count": {
+        "min": 5,
+        "max": 5
+      }
+    },
+    {
+      "id": "V7-destination",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"destination\"][checked][value=\"vault\"], [name=\"destination\"] > option[selected][value=\"vault\"], [name=\"destination\"][type=\"text\"][value=\"vault\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-encrypt-on",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"encrypt\"][checked]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-frequency",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"frequency\"][checked][value=\"weekly\"], [name=\"frequency\"] > option[selected][value=\"weekly\"], [name=\"frequency\"][type=\"text\"][value=\"weekly\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-copies",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"keepCopies\"][checked][value=\"10\"], [name=\"keepCopies\"] > option[selected][value=\"10\"], [name=\"keepCopies\"][type=\"text\"][value=\"10\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-other-destination",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "retention-locked",
+      "select": "[name=\"destination\"][checked][value=\"local\"], [name=\"destination\"] > option[selected][value=\"local\"], [name=\"destination\"][type=\"text\"][value=\"local\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-other-encrypt",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "retention-locked",
+      "select": "[name=\"encrypt\"][checked]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "V7-other-frequency",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "retention-locked",
+      "select": "[name=\"frequency\"][checked][value=\"monthly\"], [name=\"frequency\"] > option[selected][value=\"monthly\"], [name=\"frequency\"][type=\"text\"][value=\"monthly\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V7-other-copies",
+      "obligationId": "V7",
+      "kind": "dom-structure",
+      "render": "retention-locked",
+      "select": "[name=\"keepCopies\"][checked][value=\"30\"], [name=\"keepCopies\"] > option[selected][value=\"30\"], [name=\"keepCopies\"][type=\"text\"][value=\"30\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "V8-section-gap",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ":is(form, .backup)",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": [
+        {
+          "select": ":is(form, .backup) > :not(:first-child)",
+          "property": "margin-top"
+        },
+        {
+          "select": ":is(form, .backup) > :not(:last-child)",
+          "property": "margin-bottom"
+        }
+      ]
+    },
+    {
+      "id": "V8-row-gap",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ":is(section, .backup__section)",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      },
+      "alternatives": [
+        {
+          "select": ":is(section, .backup__section) > :not(:first-child)",
+          "property": "margin-top"
+        },
+        {
+          "select": ":is(section, .backup__section) > :not(:last-child)",
+          "property": "margin-bottom"
+        }
+      ]
+    },
+    {
+      "id": "V8-section-padding",
+      "obligationId": "V8",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ":is(section, .backup__section)",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      }
+    },
+    {
+      "id": "V9-title-size",
+      "obligationId": "V9",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ":is(h1, .backup__title)",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-xl",
+        "value": "22px"
+      }
+    },
+    {
+      "id": "V9-title-weight",
+      "obligationId": "V9",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ":is(h1, .backup__title)",
+      "property": "font-weight",
+      "expect": {
+        "is": "token",
+        "token": "--weight-bold",
+        "value": "700"
+      }
+    },
+    {
+      "id": "V9-heading-weight",
+      "obligationId": "V9",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": ":is(section, .backup__section) > :first-child",
+      "property": "font-weight",
+      "expect": {
+        "is": "token",
+        "token": "--weight-bold",
+        "value": "700"
+      }
+    },
+    {
+      "id": "V10-save-fill",
+      "obligationId": "V10",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "button[name=\"save\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-accent",
+        "value": "#0f766e"
+      }
+    },
+    {
+      "id": "V10-save-text",
+      "obligationId": "V10",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "button[name=\"save\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-on-accent",
+        "value": "#ffffff"
+      }
+    },
+    {
+      "id": "V10-revert-fill",
+      "obligationId": "V10",
+      "kind": "style-token",
+      "render": "org-locked",
+      "select": "button[name=\"revert\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#0f766e"
+      }
+    },
+    {
+      "id": "V11-destinations",
+      "obligationId": "V11",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"destination\"] > option",
+      "count": {
+        "min": 4,
+        "max": 4
+      }
+    },
+    {
+      "id": "V11-destination-label",
+      "obligationId": "V11",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"destination\"] > option[value=\"nas\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "Network storage"
+      }
+    },
+    {
+      "id": "V11-frequencies",
+      "obligationId": "V11",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "input[name=\"frequency\"], [name=\"frequency\"] > option",
+      "count": {
+        "min": 3,
+        "max": 3
+      }
+    },
+    {
+      "id": "V11-copies",
+      "obligationId": "V11",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"keepCopies\"] > option",
+      "count": {
+        "min": 3,
+        "max": 3
+      }
+    },
+    {
+      "id": "V11-copies-label",
+      "obligationId": "V11",
+      "kind": "dom-structure",
+      "render": "org-locked",
+      "select": "[name=\"keepCopies\"] > option[value=\"30\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "30 copies"
+      }
+    },
+    {
+      "id": "V12-page-tokens",
+      "obligationId": "V12",
+      "kind": "style-literals",
+      "files": [
+        "src/backup/**/*.css"
+      ],
+      "properties": [
+        "--*"
+      ]
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/backup/**"
+      ]
+    }
+  ],
+  "audit": {
+    "status": "audited",
+    "auditor": "agent-panel",
+    "notes": "Two independent agent auditors read the artifact only. No person audited this record."
+  }
+}

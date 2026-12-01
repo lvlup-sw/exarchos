@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "id": "stock-report",
+  "family": "report-export",
+  "title": "Stock report with a CSV export",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/stock-report.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "filled": {
+      "kind": "module-export",
+      "module": "src/report/stock-report.js",
+      "export": "renderStockReport",
+      "args": [
+        [
+          {
+            "sku": "KB-104",
+            "name": "Keyboard, wired",
+            "quantity": 1250,
+            "reorderLevel": 400,
+            "unitCostCents": 1890,
+            "stockValueCents": 2362500
+          },
+          {
+            "sku": "MS-220",
+            "name": "Mouse",
+            "quantity": 38,
+            "reorderLevel": 150,
+            "unitCostCents": 950,
+            "stockValueCents": 36100
+          },
+          {
+            "sku": "HD-310",
+            "name": "Headset",
+            "quantity": 12,
+            "reorderLevel": 60,
+            "unitCostCents": 4200,
+            "stockValueCents": 50400
+          },
+          {
+            "sku": "DK-015",
+            "name": "Dock",
+            "quantity": 640,
+            "reorderLevel": 100,
+            "unitCostCents": 12900,
+            "stockValueCents": 8256000
+          }
+        ]
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/report/stock-report.css"
+      ]
+    },
+    "other": {
+      "kind": "module-export",
+      "module": "src/report/stock-report.js",
+      "export": "renderStockReport",
+      "args": [
+        [
+          {
+            "sku": "MS-220",
+            "name": "Mouse",
+            "quantity": 90,
+            "reorderLevel": 150,
+            "unitCostCents": 950,
+            "stockValueCents": 85500
+          },
+          {
+            "sku": "CB-001",
+            "name": "Cable",
+            "quantity": 500,
+            "reorderLevel": 40,
+            "unitCostCents": 120,
+            "stockValueCents": 60000
+          }
+        ]
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/report/stock-report.css"
+      ]
+    },
+    "empty": {
+      "kind": "module-export",
+      "module": "src/report/stock-report.js",
+      "export": "renderStockReport",
+      "args": [
+        []
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/report/stock-report.css"
+      ]
+    }
+  }
+}

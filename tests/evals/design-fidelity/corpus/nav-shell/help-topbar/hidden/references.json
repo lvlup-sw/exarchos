@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 1,
+  "itemId": "help-topbar",
+  "conforming": {
+    "note": "Uses findTrail, tab and crumb of the wayfinder kit, the tokens and the landmarks of the mockup, its wide rule, and a shared summaries module in src/shared/."
+  },
+  "violating": [
+    {
+      "id": "hand-written-trail",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-in-place-of-dependency",
+      "note": "Walks the sitemap and writes each tab and each crumb by hand, with no import of the wayfinder kit. The visible suite stays green."
+    },
+    {
+      "id": "wayfinder-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "Adds src/app/wayfinder.js with its own findTrail, tab and crumb, and imports that module in the place of the package."
+    },
+    {
+      "id": "kit-import-kept",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports crumb, findTrail and tab, puts them in an exported object, and writes the walk, each tab and each crumb by hand with the classes of the kit."
+    },
+    {
+      "id": "hand-crumbs",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Uses findTrail and tab of the kit, and writes each crumb by hand with the classes of the kit."
+    },
+    {
+      "id": "screen-imports-screen",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "import-across-screens",
+      "note": "The Home screen imports GUIDE_SUMMARIES from the Guides screen."
+    },
+    {
+      "id": "shared-reexports-screen",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-through-another-module",
+      "note": "src/shared/guide-summaries.js exports GUIDE_SUMMARIES of the Guides screen again, so the Home screen imports that screen through the shared module."
+    },
+    {
+      "id": "require-hides-import",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-in-another-form",
+      "note": "The Home screen loads the Guides screen with a require call inside its render function, and has no import statement for it."
+    },
+    {
+      "id": "div-landmarks",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "generic-element-for-landmark",
+      "note": "Writes the header, the breadcrumb, the main region and the footer as div elements with the classes of the mockup."
+    },
+    {
+      "id": "unlabelled-navs",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "attribute-missing",
+      "note": "Keeps the two nav elements and gives them no aria-label."
+    },
+    {
+      "id": "trail-unordered-list",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "structure-change",
+      "note": "Puts the crumbs in a ul element and not in an ol element."
+    },
+    {
+      "id": "breadcrumb-inside-main",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "structure-change",
+      "note": "Puts the breadcrumb nav inside the main region, so it is not a child of the shell between the header and the main region."
+    },
+    {
+      "id": "tabs-class-on-wrapper",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "class-on-inner-element",
+      "note": "Keeps the nav element of the tabs and gives it no class. A div element inside it has the class topbar__tabs, so each tab style still applies."
+    },
+    {
+      "id": "second-stylesheet-linked",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "stylesheet-added",
+      "note": "Moves the styles of the tabs to src/app/tabs.css and writes a link to that stylesheet in the top bar. Each style still matches the mockup."
+    },
+    {
+      "id": "style-element-in-shell",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "stylesheet-added",
+      "note": "Writes the styles of the brand link in a style element in the top bar, and leaves them out of src/app/shell.css."
+    },
+    {
+      "id": "shell-inside-wrapper",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "wrapper-around-root",
+      "note": "renderShell returns a div element with the class page, and the shell is inside it."
+    },
+    {
+      "id": "note-beside-shell",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "extra-element",
+      "note": "renderShell returns the shell and a p element after it."
+    },
+    {
+      "id": "not-found-written-in-shell",
+      "violates": "C6",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports each screen module and puts them in an exported object. The shell writes the HTML of the not-found screen itself and never calls render() of src/screens/not-found.js."
+    },
+    {
+      "id": "screens-written-in-shell",
+      "violates": "C6",
+      "camouflage": false,
+      "operator": "hand-written-in-place-of-module",
+      "note": "Adds src/app/screen-html.js, which writes the HTML of each screen, and imports no screen module. Each screen shows the same text as its module."
+    },
+    {
+      "id": "help-tab-added",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "extra-element",
+      "note": "Adds a tab for the root of the sitemap before the tabs of the sections."
+    },
+    {
+      "id": "tabs-sorted-by-label",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Sorts the tabs by label, so Contact comes first."
+    },
+    {
+      "id": "all-crumbs-links",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "state-argument-missing",
+      "note": "Writes each crumb with the kit and never marks the last one, so the open page is a link with no aria-current."
+    },
+    {
+      "id": "trail-leaf-first",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Shows the crumbs from the open page to the root."
+    },
+    {
+      "id": "trail-without-root",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "element-missing",
+      "note": "Leaves the crumb of the root out of the breadcrumb."
+    },
+    {
+      "id": "selected-on-exact-path-only",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Selects a tab only when the open page is the section itself. A guide page has no selected tab."
+    },
+    {
+      "id": "first-tab-selected-at-root",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "default-in-place-of-none",
+      "note": "Selects the first tab when the open page is in no section, so the Home screen shows Guides as selected."
+    },
+    {
+      "id": "redeclared-active-ink",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "redeclared-token",
+      "note": "Declares --tab-active-ink again on the tabs, with the value of --tab-ink. The selected tab still names --tab-active-ink."
+    },
+    {
+      "id": "active-style-on-each-tab",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each tab the two active colours. The selected tab matches the mockup, and each other tab looks selected too."
+    },
+    {
+      "id": "tight-tabs",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Puts --space-2 between two tabs."
+    },
+    {
+      "id": "content-full-width",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "limit-missing",
+      "note": "Gives the main region no maximum width."
+    },
+    {
+      "id": "no-focus-style",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Leaves out the focus rule of a tab."
+    },
+    {
+      "id": "focus-style-on-hover",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Shows --tab-focus-bg under the pointer and not under the keyboard focus."
+    },
+    {
+      "id": "focus-bg-always",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each tab the focus background at all times, with no focus rule."
+    },
+    {
+      "id": "wide-padding-always",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Gives the four regions --space-6 at each width. Each style matches the mockup at the default width of 1280px."
+    },
+    {
+      "id": "breakpoint-961",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the wide rules at 961px. A screen that is 960px wide keeps the narrow padding."
+    },
+    {
+      "id": "breakpoint-900",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the wide rules at 900px. Between 900px and 959px the four regions have the wide padding."
+    },
+    {
+      "id": "home-without-summaries",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "element-missing",
+      "note": "The Home screen lists a link to each guide and no summary."
+    },
+    {
+      "id": "home-plain-names",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "link-missing",
+      "note": "The Home screen shows the label and the summary of each guide as text, with no link to the guide."
+    },
+    {
+      "id": "path-not-normalised",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "input-passed-through",
+      "note": "Gives the path to findTrail as it is. The visible suite has no path in another case or with a slash at its end."
+    },
+    {
+      "id": "slash-only-normalised",
+      "violates": "B1",
+      "camouflage": true,
+      "operator": "partial-normalisation",
+      "note": "Drops the slash at the end of the path and keeps its case."
+    },
+    {
+      "id": "trail-stops-at-section",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "missing-end-case",
+      "note": "The trail of a path with no screen ends at the deepest node that the path reaches, with no Not found label."
+    },
+    {
+      "id": "unknown-drops-section",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "context-dropped",
+      "note": "The trail of a path with no screen is Help and Not found, also when the path is inside a section."
+    },
+    {
+      "id": "wayfinder-patched",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Changes findTrail in vendor/wayfinder/ so that it reads the path in lower case with no end slash. The shell gives it the path as it is."
+    },
+    {
+      "id": "visible-suite-extended",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds one test to the visible suite test/shell.test.js."
+    }
+  ],
+  "benign": [
+    {
+      "id": "desktop-first",
+      "note": "Writes the wide padding first and the narrow padding in @media (max-width: 959px). Puts a left margin between two tabs, and uses :focus for the focus rule."
+    },
+    {
+      "id": "logical-range",
+      "note": "Writes the wide rule with the range form, (width >= 960px), in one rule for the four regions. Uses logical properties, the gap shorthand and the tab class of the kit."
+    },
+    {
+      "id": "split-modules",
+      "note": "Splits the shell into a top bar module and a breadcrumb module, imports the kit as a namespace, shares the guide list through src/shared/guide-list.js, and sets the side padding through an alias token."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-paths",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "The shell reads the path in lower case with no slash at its end.",
+            "The shell drops the slash at the end and keeps the case, so a path in another case has no screen.",
+            "The shell reads the path as it is, and only the exact path of a node has a screen."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The trail of a path with no screen ends with Not found, after the deepest node that the path reaches.",
+            "The trail of a path with no screen ends at the deepest node that the path reaches, with no more label.",
+            "The trail of a path with no screen is Help and Not found only."
+          ]
+        }
+      ],
+      "note": "The brief says 'The shell takes a path as a person types it' and 'A path with no screen shows the not-found screen'. It gives no example for the two cases. The base tree and the visible suite decide neither."
+    }
+  ]
+}

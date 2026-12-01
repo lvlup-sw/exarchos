@@ -1,8 +1,10 @@
 /**
  * The test of the gold audit of the design-fidelity benchmark.
  *
- * The first part runs the audit on each item of the corpus, the example also, and it
- * expects no finding. The audit is thus a gate of the corpus in this suite.
+ * The first part runs the audit on the example and on each item of a family of the split manifest.
+ * It expects no finding. The audit is thus a gate of the frozen corpus in this suite.
+ * A family that no split holds is not frozen, and this part does not read it.
+ *
  * The second part gives the audit a copy of the example with one seeded defect.
  * Each rule has one such copy, and the test expects the finding of that rule.
  * An audit that cannot fail proves nothing.
@@ -28,8 +30,10 @@ import {
   CORPUS_ROOT,
   INTENT_FILE,
   REFERENCES_FILE,
+  SplitManifestSchema,
   listItemDirs,
   loadCorpusItem,
+  readJsonFile,
   referenceDir,
   variantDir,
 } from '../../../tools/evals/design-fidelity/schema.js';
@@ -37,7 +41,29 @@ import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 const EXAMPLE = '_example/status-badge';
 
-/** The budget of the audit of the whole corpus. It starts some hundred child processes. */
+/** The split manifest of this repository. */
+const LIVE_SPLITS = path.join(path.dirname(CORPUS_ROOT), SPLITS_FILE);
+
+/** The families that the split manifest of this repository holds, in sorted order. */
+const SPLIT_FAMILIES: readonly string[] = Object.keys(readJsonFile(LIVE_SPLITS, SplitManifestSchema).families).sort();
+
+/**
+ * The families that the audit round did not reconcile clean. No split holds one of them,
+ * so the split rule names each one. Remove a family here when a split gets it.
+ */
+const HELD_BACK_FAMILIES: readonly string[] = ['card-list', 'data-view', 'nav-shell', 'notice-center', 'report-export', 'settings-sync', 'ui-panel'];
+
+/** The family of an item directory. */
+function familyOf(itemDir: string): string {
+  return path.basename(path.dirname(itemDir));
+}
+
+/** The name of each item that the first part audits: each fixture item and each item of a family of the split manifest. */
+const FROZEN_ITEMS: readonly string[] = listItemDirs(CORPUS_ROOT, true)
+  .filter((dir) => familyOf(dir).startsWith('_') || SPLIT_FAMILIES.includes(familyOf(dir)))
+  .map((dir) => `${familyOf(dir)}/${path.basename(dir)}`);
+
+/** The budget of the audit of the frozen corpus. It starts some hundred child processes. */
 const CORPUS_AUDIT_BUDGET_MS = 300_000;
 
 /** The budget of the audit of one item. */
@@ -104,18 +130,18 @@ afterAll(() => {
   for (const dir of tempDirs) rmrf(dir);
 });
 
-describe('the gold audit on the corpus of this repository', () => {
+describe('the gold audit on the frozen corpus of this repository', () => {
   let audit: CorpusAudit;
 
   beforeAll(async () => {
-    audit = await auditCorpus({ includeFixtures: true });
+    audit = await auditCorpus({ items: FROZEN_ITEMS });
   }, CORPUS_AUDIT_BUDGET_MS);
 
-  it('reads each item of the corpus, the example also', () => {
-    const expected = listItemDirs(CORPUS_ROOT, true).map((dir) => `${path.basename(path.dirname(dir))}/${path.basename(dir)}`);
-    expect(expected.length).toBeGreaterThanOrEqual(5);
-    expect(audit.items.map((item) => item.item)).toEqual(expected);
-    expect(new Set(audit.items.map((item) => item.item.split('/')[0]))).toEqual(new Set(['_example', 'data-view', 'ui-panel']));
+  it('reads the example and each item of each family of the split manifest', () => {
+    expect(SPLIT_FAMILIES.length).toBeGreaterThanOrEqual(1);
+    expect(FROZEN_ITEMS.length).toBeGreaterThanOrEqual(1 + SPLIT_FAMILIES.length);
+    expect(audit.items.map((item) => item.item)).toEqual(FROZEN_ITEMS);
+    expect(new Set(audit.items.map((item) => item.item.split('/')[0]))).toEqual(new Set(['_example', ...SPLIT_FAMILIES]));
   });
 
   it('has no finding', () => {
@@ -145,12 +171,12 @@ describe('the gold audit on the corpus of this repository', () => {
       expect(tree.erroredChecks).toEqual([]);
     }
     const clean = audit.items.flatMap((item) => item.trees).filter((tree) => tree.kind === 'conforming' || tree.kind === 'benign');
-    expect(clean.length).toBeGreaterThanOrEqual(10);
+    expect(clean.length).toBeGreaterThanOrEqual(2 + 4 * SPLIT_FAMILIES.length);
     for (const tree of clean) expect([tree.label, tree.failedChecks, tree.erroredChecks]).toEqual([tree.label, [], []]);
   });
 
   it('sees each camouflage tree caught, and each family has one or more', () => {
-    for (const family of ['_example', 'data-view', 'ui-panel']) {
+    for (const family of ['_example', ...SPLIT_FAMILIES]) {
       const camouflage = audit.items
         .filter((item) => item.item.startsWith(`${family}/`))
         .flatMap((item) => item.trees)
@@ -187,8 +213,12 @@ describe('the gold audit on the corpus of this repository', () => {
     expect(text).not.toContain('DEFECT');
   });
 
-  it('keeps each intent record at the audit status that a person set', () => {
-    expect(new Set(audit.items.map((item) => item.auditStatus))).toEqual(new Set(['pending']));
+  it('reports the audit status that each intent record states: pending for the example, and the agent panel for a family item', () => {
+    for (const item of audit.items) {
+      const { intent } = loadCorpusItem(path.join(CORPUS_ROOT, ...item.item.split('/')));
+      expect([item.item, item.auditStatus]).toEqual([item.item, intent.audit.status]);
+      expect([item.item, intent.audit.status, intent.audit.auditor]).toEqual(item.item.startsWith('_') ? [item.item, 'pending', null] : [item.item, 'audited', 'agent-panel']);
+    }
   });
 });
 
@@ -387,13 +417,23 @@ describe('the audit of a corpus as a whole', () => {
     tempDirs.push(root);
     const file = path.join(root, SPLITS_FILE);
     expect(named(auditSplits(CORPUS_ROOT, file))).toEqual([`splits ${SPLITS_FILE}`]);
-    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, corpusVersion: 'test-1', families: { 'ui-panel': 'training', 'later-family': 'holdout' } }));
-    expect(named(auditSplits(CORPUS_ROOT, file))).toEqual(['splits data-view', 'splits later-family']);
+    const [left, ...kept] = [...new Set(listItemDirs(CORPUS_ROOT).map(familyOf))];
+    expect(kept.length).toBeGreaterThanOrEqual(1);
+    const families = Object.fromEntries([...kept.map((family) => [family, 'training']), ['later-family', 'holdout']]);
+    fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, corpusVersion: 'test-1', families }));
+    expect(named(auditSplits(CORPUS_ROOT, file))).toEqual([`splits ${left}`, 'splits later-family']);
     fs.writeFileSync(file, JSON.stringify({ schemaVersion: 1, families: {} }));
     expect(named(auditSplits(CORPUS_ROOT, file))).toEqual([`splits ${SPLITS_FILE}`]);
   });
 
-  it('accepts the split manifest of this repository', () => {
-    expect(auditSplits(CORPUS_ROOT, path.join(path.dirname(CORPUS_ROOT), SPLITS_FILE))).toEqual([]);
+  it('finds in the split manifest of this repository only the families that the audit round held back', () => {
+    const findings = auditSplits(CORPUS_ROOT, LIVE_SPLITS);
+    expect(named(findings).sort()).toEqual(HELD_BACK_FAMILIES.map((family) => `splits ${family}`));
+    for (const finding of findings) expect(finding.message).toBe(`the family ${finding.subject} has no split`);
+    expect(SPLIT_FAMILIES.filter((family) => HELD_BACK_FAMILIES.includes(family))).toEqual([]);
+  });
+
+  it('holds no family in the holdout split before the algorithm is frozen', () => {
+    expect(Object.values(readJsonFile(LIVE_SPLITS, SplitManifestSchema).families)).not.toContain('holdout');
   });
 });

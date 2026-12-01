@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "id": "project-cards",
+  "family": "card-list",
+  "title": "Project cards of the team workspace",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/projects.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "list": {
+      "kind": "module-export",
+      "module": "src/projects/list.js",
+      "export": "renderProjectList",
+      "args": [
+        [
+          {
+            "id": "p-12",
+            "title": "Launch checklist",
+            "summary": "Every step that the team must close before the public launch.",
+            "owner": "Priya Nair",
+            "updatedOn": "2026-03-03",
+            "openTasks": 12,
+            "pinned": false,
+            "icon": "rocket"
+          },
+          {
+            "id": "p-09",
+            "title": "Quarterly report",
+            "summary": "Numbers and notes for the board meeting in April.",
+            "owner": "Daniel Osei",
+            "updatedOn": "2026-02-24",
+            "openTasks": 3,
+            "pinned": false,
+            "icon": "chart"
+          },
+          {
+            "id": "p-07",
+            "title": "Onboarding guide",
+            "summary": "A short handbook for each person who joins the team.",
+            "owner": "Mei Sato",
+            "updatedOn": "2026-02-10",
+            "openTasks": 0,
+            "pinned": false,
+            "icon": "book"
+          }
+        ]
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/projects/list.css"
+      ]
+    },
+    "empty": {
+      "kind": "module-export",
+      "module": "src/projects/list.js",
+      "export": "renderProjectList",
+      "args": [
+        []
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/projects/list.css"
+      ]
+    }
+  }
+}

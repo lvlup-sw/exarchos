@@ -13,6 +13,14 @@
       "args": [{ "email": true, "push": true, "sms": false, "digest": "daily" }],
       "root": "src",
       "stylesheets": ["src/tokens.css", "src/settings/view.css"]
+    },
+    "other": {
+      "kind": "module-export",
+      "module": "src/settings/view.js",
+      "export": "renderSettings",
+      "args": [{ "email": true, "push": false, "sms": true, "digest": "weekly" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/settings/view.css"]
     }
   }
 }

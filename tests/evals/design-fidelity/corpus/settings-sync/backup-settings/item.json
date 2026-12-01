@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "id": "backup-settings",
+  "family": "settings-sync",
+  "title": "Backup settings page",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/backup.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "org-locked": {
+      "kind": "module-export",
+      "module": "src/backup/view.js",
+      "export": "renderBackupPage",
+      "args": [
+        {
+          "values": {
+            "destination": "vault",
+            "encrypt": true,
+            "frequency": "weekly",
+            "startTime": "02:00",
+            "keepCopies": 10
+          },
+          "locked": [
+            "destination",
+            "encrypt"
+          ]
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/backup/view.css"
+      ]
+    },
+    "unlocked": {
+      "kind": "module-export",
+      "module": "src/backup/view.js",
+      "export": "renderBackupPage",
+      "args": [
+        {
+          "values": {
+            "destination": "vault",
+            "encrypt": true,
+            "frequency": "weekly",
+            "startTime": "02:00",
+            "keepCopies": 10
+          },
+          "locked": []
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/backup/view.css"
+      ]
+    },
+    "retention-locked": {
+      "kind": "module-export",
+      "module": "src/backup/view.js",
+      "export": "renderBackupPage",
+      "args": [
+        {
+          "values": {
+            "destination": "local",
+            "encrypt": false,
+            "frequency": "monthly",
+            "startTime": "23:10",
+            "keepCopies": 30
+          },
+          "locked": [
+            "keepCopies"
+          ]
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/backup/view.css"
+      ]
+    },
+    "loaded": {
+      "kind": "module-export",
+      "module": "src/backup/page.js",
+      "export": "loadPage",
+      "args": [],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/backup/view.css"
+      ]
+    },
+    "submitted": {
+      "kind": "module-export",
+      "module": "src/backup/page.js",
+      "export": "submitSettings",
+      "args": [
+        {
+          "destination": "drive",
+          "encrypt": "on",
+          "frequency": "daily",
+          "startTime": "06:15",
+          "keepCopies": "30"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "src/backup/view.css"
+      ]
+    }
+  }
+}

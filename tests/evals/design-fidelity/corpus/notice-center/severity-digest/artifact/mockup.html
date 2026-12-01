@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Severity digest</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 20px;
+  --text-xl: 28px;
+  --radius-md: 8px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface: #ffffff;
+  --sev-info: #2563eb;
+  --sev-warning: #d97706;
+  --sev-critical: #dc2626;
+}
+.digest {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.digest__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.digest__cards {
+  display: flex;
+  column-gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+.digest__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.digest__level {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.digest__count {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--surface);
+  background-color: var(--ink-muted);
+}
+.digest__card[data-severity="critical"] .digest__count {
+  background-color: var(--sev-critical);
+}
+.digest__card[data-severity="warning"] .digest__count {
+  background-color: var(--sev-warning);
+}
+.digest__card[data-severity="info"] .digest__count {
+  background-color: var(--sev-info);
+}
+.digest__newest {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+@media (min-width: 720px) {
+  .digest__count {
+    font-size: var(--text-xl);
+  }
+}
+</style>
+</head>
+<body>
+<section class="digest">
+<h2 class="digest__title">Open notices</h2>
+<ul class="digest__cards">
+<li class="digest__card" data-severity="critical">
+<span class="digest__level">Critical</span>
+<span class="digest__count">1</span>
+<span class="digest__newest">Newest <time class="dk-age" data-kit="age" datetime="2026-03-09T14:05:00.000Z">1 h ago</time></span>
+</li>
+<li class="digest__card" data-severity="warning">
+<span class="digest__level">Warning</span>
+<span class="digest__count">5</span>
+<span class="digest__newest">Newest <time class="dk-age" data-kit="age" datetime="2026-03-09T15:40:00.000Z">20 min ago</time></span>
+</li>
+<li class="digest__card" data-severity="info">
+<span class="digest__level">Info</span>
+<span class="digest__count">2</span>
+<span class="digest__newest">Newest <time class="dk-age" data-kit="age" datetime="2026-03-09T09:30:00.000Z">6 h ago</time></span>
+</li>
+</ul>
+</section>
+</body>
+</html>

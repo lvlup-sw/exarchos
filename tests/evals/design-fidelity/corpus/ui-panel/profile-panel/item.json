@@ -13,6 +13,14 @@
       "args": [{ "name": "Ada Lovelace", "email": "ada@example.com" }],
       "root": "src",
       "stylesheets": ["src/tokens.css", "src/view/panel.css"]
+    },
+    "other": {
+      "kind": "module-export",
+      "module": "src/view/panel.js",
+      "export": "renderProfilePanel",
+      "args": [{ "name": "Grace Brewster Hopper", "email": "grace@example.org" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/view/panel.css"]
     }
   }
 }

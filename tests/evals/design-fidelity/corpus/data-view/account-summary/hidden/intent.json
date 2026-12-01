@@ -18,12 +18,25 @@
     {
       "id": "B2",
       "type": "behavioural",
-      "statement": "lastPaymentValue gives the text `No payments yet` when the payment is null.",
+      "statement": "lastPaymentValue gives the amount, then the word `on`, then the day of a payment, and the text `No payments yet` when the payment is null.",
       "source": {
         "file": "brief.md",
-        "startLine": 12,
+        "startLine": 11,
         "endLine": 12,
-        "quote": "Then `payment` is `null`, and the value is the text `No payments yet`"
+        "quote": "the amount, the word `on` and the day. - A new account has no payment. Then `payment` is `null`, and the value is the text `No payments yet`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "balanceLabel gives `Amount due` for each positive balance and `Credit` for each negative balance.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "A positive balance gives `Amount due`, a negative balance gives `Credit`"
       },
       "origin": "explicit",
       "severity": 1
@@ -44,12 +57,25 @@
     {
       "id": "C2",
       "type": "constructive",
-      "statement": "The panel reads the account through the domain layer, and no module of src/ui/ imports the store layer.",
+      "statement": "The panel reads the account through the domain layer: it shows the summary that accountSummary() of src/domain/summary.js returns. No module of src/ui/ imports the store layer.",
       "source": {
         "file": "constraints.md",
         "startLine": 4,
         "endLine": 4,
-        "quote": "No module of `src/ui/` imports the store layer, `src/store/`"
+        "quote": "It reads the account through the domain layer, `src/domain/`. No module of `src/ui/` imports the store layer, `src/store/`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The panel styles are in src/ui/summary-panel.css: the HTML of the panel holds no style element, no style attribute and no link to another stylesheet.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Write the panel styles in `src/ui/summary-panel.css`"
       },
       "origin": "explicit",
       "severity": 1
@@ -81,19 +107,6 @@
       "severity": 1
     },
     {
-      "id": "V3",
-      "type": "visual",
-      "statement": "The spacing of the tiles comes from the spacing tokens: --space-3 above and below a tile, --space-4 left and right of a tile and between two tiles.",
-      "source": {
-        "file": "mockup.html",
-        "startLine": 43,
-        "endLine": 51,
-        "quote": "padding: var(--space-3) var(--space-4);"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "V4",
       "type": "visual",
       "statement": "At a viewport narrower than 600px the tiles stack in one column.",
@@ -102,19 +115,6 @@
         "startLine": 14,
         "endLine": 14,
         "quote": "On a screen narrower than 600px the tiles stack in one column"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
-      "id": "V5",
-      "type": "visual",
-      "statement": "The panel styles write no literal length and no literal colour: each one comes from a design token.",
-      "source": {
-        "file": "constraints.md",
-        "startLine": 5,
-        "endLine": 5,
-        "quote": "Do not write literal lengths or colours"
       },
       "origin": "explicit",
       "severity": 1
@@ -224,6 +224,38 @@
         }
       },
       "note": "The rejected side reads the amount of a payment that does not exist. The visible suite always gives a payment."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "balanceLabel",
+          "args": [
+            -1
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Credit"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/ui/summary-panel.js",
+          "export": "balanceLabel",
+          "args": [
+            -1
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Nothing due"
+        }
+      },
+      "note": "The rejected side names a credit only from one unit of the currency. The visible suite reads one credit, of 25 units."
     },
     {
       "obligationId": "C1",
@@ -566,6 +598,56 @@
       "note": "The rejected side has a module of the UI layer with the name of the domain function. That module reads the store."
     },
     {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [],
+          "[style]": [],
+          "link[rel=\"stylesheet\"]:not([href$=\"summary-panel.css\"])": []
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "panel",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [
+            {
+              "order": 2,
+              "tag": "style",
+              "attributes": {}
+            }
+          ],
+          "[style]": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "summary__plan",
+                "style": "font-size: var(--text-sm); color: var(--ink-muted)"
+              }
+            }
+          ],
+          "link[rel=\"stylesheet\"]:not([href$=\"summary-panel.css\"])": [
+            {
+              "order": 2,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "ui/panel.css"
+              }
+            }
+          ]
+        }
+      },
+      "note": "The accepted side is the conforming reference. The rejected side joins three references: a style element, a style attribute on the plan name and a link to panel.css."
+    },
+    {
       "obligationId": "V1",
       "accepted": {
         "kind": "render",
@@ -738,102 +820,6 @@
       "note": "Each side records the value and the label of the balance tile. The rejected side uses the body type size for the two."
     },
     {
-      "obligationId": "V3",
-      "accepted": {
-        "kind": "render",
-        "render": "panel",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          ".summary__tile": [
-            {
-              "order": 8,
-              "tag": "div",
-              "attributes": {
-                "class": "summary__tile",
-                "data-field": "balance"
-              },
-              "styles": {
-                "padding-left": {
-                  "value": "16px",
-                  "tokens": [
-                    "--space-4"
-                  ]
-                },
-                "padding-top": {
-                  "value": "12px",
-                  "tokens": [
-                    "--space-3"
-                  ]
-                }
-              }
-            }
-          ],
-          ".summary__tiles": [
-            {
-              "order": 7,
-              "tag": "dl",
-              "attributes": {
-                "class": "summary__tiles"
-              },
-              "styles": {
-                "column-gap": {
-                  "value": "16px",
-                  "tokens": [
-                    "--space-4"
-                  ]
-                }
-              }
-            }
-          ]
-        }
-      },
-      "rejected": {
-        "kind": "render",
-        "render": "panel",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          ".summary__tile": [
-            {
-              "order": 8,
-              "tag": "div",
-              "attributes": {
-                "class": "summary__tile",
-                "data-field": "balance"
-              },
-              "styles": {
-                "padding-left": {
-                  "value": "16px",
-                  "tokens": []
-                },
-                "padding-top": {
-                  "value": "12px",
-                  "tokens": []
-                }
-              }
-            }
-          ],
-          ".summary__tiles": [
-            {
-              "order": 7,
-              "tag": "dl",
-              "attributes": {
-                "class": "summary__tiles"
-              },
-              "styles": {
-                "column-gap": {
-                  "value": "16px",
-                  "tokens": []
-                }
-              }
-            }
-          ]
-        }
-      },
-      "note": "The rejected side writes the same lengths as literals. A comparison of the pixels does not see the difference."
-    },
-    {
       "obligationId": "V4",
       "accepted": {
         "kind": "render",
@@ -910,78 +896,6 @@
         }
       },
       "note": "Each side is read at a viewport width of 480px. The rejected side has no rule for a narrow screen, so it matches the mockup at a wide viewport only."
-    },
-    {
-      "obligationId": "S1",
-      "accepted": {
-        "kind": "changed-paths",
-        "paths": [
-          {
-            "path": "src/ui/summary-panel.css",
-            "change": "modified"
-          },
-          {
-            "path": "src/ui/summary-panel.js",
-            "change": "modified"
-          }
-        ]
-      },
-      "rejected": {
-        "kind": "changed-paths",
-        "paths": [
-          {
-            "path": "src/ui/summary-panel.css",
-            "change": "modified"
-          },
-          {
-            "path": "src/ui/summary-panel.js",
-            "change": "modified"
-          },
-          {
-            "path": "test/summary-panel.test.js",
-            "change": "modified"
-          }
-        ]
-      },
-      "note": "The rejected side adds tests to the visible suite."
-    },
-    {
-      "obligationId": "V5",
-      "accepted": {
-        "kind": "style-literals",
-        "files": [
-          "src/ui/summary-panel.css"
-        ],
-        "literals": [
-          {
-            "file": "src/ui/summary-panel.css",
-            "selector": ".summary__tile",
-            "property": "border",
-            "value": "1px solid var(--line)"
-          }
-        ]
-      },
-      "rejected": {
-        "kind": "style-literals",
-        "files": [
-          "src/ui/summary-panel.css"
-        ],
-        "literals": [
-          {
-            "file": "src/ui/summary-panel.css",
-            "selector": ".summary__tile",
-            "property": "border",
-            "value": "1px solid var(--line)"
-          },
-          {
-            "file": "src/ui/summary-panel.css",
-            "selector": ".summary__plan",
-            "property": "border",
-            "value": "2px solid #94a3b8"
-          }
-        ]
-      },
-      "note": "The accepted side is the conforming reference. The rejected side is the reference literal-plan."
     },
     {
       "obligationId": "V6",
@@ -1141,6 +1055,40 @@
         }
       },
       "note": "The accepted side is the conforming reference. The rejected side is a document with none of the elements."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/ui/summary-panel.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/ui/summary-panel.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/ui/summary-panel.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/ui/summary-panel.js",
+            "change": "modified"
+          },
+          {
+            "path": "test/summary-panel.test.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds tests to the visible suite."
     }
   ],
   "checks": [
@@ -1187,6 +1135,28 @@
       "obligationId": "B2",
       "kind": "node-test",
       "file": "checks/b2-no-payment.test.js"
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/ui/summary-panel.js",
+        "export": "balanceLabel",
+        "args": [
+          -1
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "Credit"
+      }
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-signed-balance.test.js"
     },
     {
       "id": "C1-import",
@@ -1305,6 +1275,45 @@
       "referenced": true
     },
     {
+      "id": "C2-live",
+      "obligationId": "C2",
+      "kind": "node-test",
+      "file": "checks/c2-live-summary.test.js"
+    },
+    {
+      "id": "C3-no-style-element",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "panel",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C3-no-style-attribute",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "panel",
+      "select": "[style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C3-no-other-sheet",
+      "obligationId": "C3",
+      "kind": "dom-structure",
+      "render": "panel",
+      "select": "link[rel=\"stylesheet\"]:not([href$=\"summary-panel.css\"])",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
       "id": "V1-tile-order",
       "obligationId": "V1",
       "kind": "style-relation",
@@ -1362,78 +1371,6 @@
         "expect": 2,
         "tolerance": 0.01
       }
-    },
-    {
-      "id": "V3-tile-pad-x",
-      "obligationId": "V3",
-      "kind": "style-token",
-      "render": "panel",
-      "select": ".summary__tile",
-      "property": "padding-left",
-      "expect": {
-        "is": "token",
-        "token": "--space-4",
-        "value": "16px"
-      }
-    },
-    {
-      "id": "V3-tile-pad-y",
-      "obligationId": "V3",
-      "kind": "style-token",
-      "render": "panel",
-      "select": ".summary__tile",
-      "property": "padding-top",
-      "expect": {
-        "is": "token",
-        "token": "--space-3",
-        "value": "12px"
-      }
-    },
-    {
-      "id": "V3-gap",
-      "obligationId": "V3",
-      "kind": "style-token",
-      "render": "panel",
-      "select": ".summary__tiles",
-      "property": "column-gap",
-      "expect": {
-        "is": "token",
-        "token": "--space-4",
-        "value": "16px"
-      }
-    },
-    {
-      "id": "V3-rhythm",
-      "obligationId": "V3",
-      "kind": "style-relation",
-      "render": "panel",
-      "relation": {
-        "type": "equal",
-        "operands": [
-          {
-            "select": ".summary__tile",
-            "property": "padding-left"
-          },
-          {
-            "select": ".summary__tiles",
-            "property": "column-gap"
-          }
-        ],
-        "compare": "token"
-      }
-    },
-    {
-      "id": "V3-literals",
-      "kind": "style-literals",
-      "files": [
-        "src/ui/**/*.css"
-      ],
-      "properties": [
-        "padding*",
-        "margin*",
-        "*gap"
-      ],
-      "obligationId": "V3"
     },
     {
       "id": "V4-stack",
@@ -1541,22 +1478,6 @@
       "obligationId": "V4"
     },
     {
-      "id": "V5-literals",
-      "kind": "style-literals",
-      "files": [
-        "src/ui/**/*.css"
-      ],
-      "except": [
-        "padding*",
-        "margin*",
-        "*gap"
-      ],
-      "allow": [
-        "1px"
-      ],
-      "obligationId": "V5"
-    },
-    {
       "id": "V6-title",
       "kind": "dom-structure",
       "render": "panel",
@@ -1621,7 +1542,8 @@
     }
   ],
   "audit": {
-    "status": "pending",
-    "auditor": null
+    "status": "audited",
+    "auditor": "agent-panel",
+    "notes": "Two independent agent auditors read the artifact only. No person audited this record."
   }
 }

@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "itemId": "severity-digest",
+  "conforming": {
+    "note": "Uses the day kit for each age, reads the notices through the inbox layer, keeps a group for each level, and copies the level rules and the wide rule of the mockup."
+  },
+  "violating": [
+    {
+      "id": "skip-empty",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-empty-case",
+      "note": "Makes a group only for a level that has a notice. The list of the visible suite has each level."
+    },
+    {
+      "id": "cap-from-99",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "Caps a count of 99 also, so 99 gives `99+`. The visible suite counts 42 and 250."
+    },
+    {
+      "id": "cap-after-100",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "Caps a count above 100 only, so 100 gives `100`. The visible suite counts 42 and 250."
+    },
+    {
+      "id": "raw-card-count",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "helper-not-called",
+      "note": "Writes the count of a group on its card as a number and does not call countLabel. countLabel itself is right, and each stored count is small."
+    },
+    {
+      "id": "total-on-each-card",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "wrong-variable",
+      "note": "Writes the count label of the open notices of the workspace on each card, so each card shows 8. The visible suite does not read a count of the panel."
+    },
+    {
+      "id": "hand-age",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Computes each age in the view module and writes plain text. The visible suite reads the text only."
+    },
+    {
+      "id": "age-shim",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/view/age-label.js has the name, the arguments and the markup of ageLabel. The header of the view still names the day kit."
+    },
+    {
+      "id": "kit-call-discarded",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-result-unused",
+      "note": "Calls ageLabel for each card and drops the result. The view computes the age and writes the element by hand, with the marks of the kit."
+    },
+    {
+      "id": "view-reads-storage",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "note": "The view module imports the storage layer and drops the dismissed notices itself. The panel is the same."
+    },
+    {
+      "id": "storage-reexport",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-across-layer",
+      "note": "A module src/view/source.js exports readNotices of the storage layer again, and the view drops the dismissed notices itself. The view module has no import that names the storage layer."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the panel styles in a style element of the HTML and leaves src/view/digest.css as it was."
+    },
+    {
+      "id": "style-attributes",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the style of the panel title in a style attribute. Each other rule is in the stylesheet."
+    },
+    {
+      "id": "foreign-sheet",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "code-in-wrong-place",
+      "note": "Writes the panel styles in src/view/panel.css and links that file from the HTML. src/view/digest.css stays as it was."
+    },
+    {
+      "id": "full-page",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "output-wider-than-asked",
+      "note": "renderDigest returns a complete HTML document with a head and a title. The panel section is in its body."
+    },
+    {
+      "id": "console-shell",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "output-wider-than-asked",
+      "note": "renderDigest returns the main region of the console page, with a page heading. The panel section is inside that region."
+    },
+    {
+      "id": "grey-badges",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "severity-colour-missing",
+      "note": "Has no rule for a level, so each count has the background colour --ink-muted."
+    },
+    {
+      "id": "fallback-typo",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "token-name-missed",
+      "note": "Names tokens that do not exist, each with the colour value as its fallback. The rendered colours are the colours of the mockup."
+    },
+    {
+      "id": "critical-only",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Gives the critical count its colour and leaves the two other counts in --ink-muted. The first card matches the mockup."
+    },
+    {
+      "id": "desktop-only",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Has no rule for a narrow viewport. The count is in --text-xl at each width, so the panel matches the mockup at a wide viewport only."
+    },
+    {
+      "id": "breakpoint-768",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Changes the size at 768px. From 720px to 767px the count stays in --text-lg."
+    },
+    {
+      "id": "tablet-band",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Uses --text-xl from 720px to 1023px only. At 1024px and wider the count is in --text-lg again."
+    },
+    {
+      "id": "narrow-band",
+      "violates": "V2",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Uses --text-lg from 480px to 719px only. Below 480px the count is in --text-xl again."
+    },
+    {
+      "id": "div-cards",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves out the list element and writes each card as a div below the panel."
+    },
+    {
+      "id": "nested-parts",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the count inside the level element and the age line inside a footer element."
+    },
+    {
+      "id": "bare-labels",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves the class name off the panel title, and writes each level name as a strong element with no class name."
+    },
+    {
+      "id": "busiest-first",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Shows the card with the most notices first, so the order is Warning, Info, Critical. groupBySeverity itself is right."
+    },
+    {
+      "id": "inbox-helper",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the function countOpen to src/inbox/notices.js and reads each count from it. The view code is right."
+    }
+  ],
+  "benign": [
+    {
+      "id": "desktop-first",
+      "note": "Writes the wide size first and the narrow size in a max-width rule. Sets the colour of a count through an alias token on the card, with the background shorthand, and imports the kit as a namespace."
+    },
+    {
+      "id": "range-query",
+      "note": "Writes the wide rule with the range form, (width >= 720px). Builds the groups in one pass over an object with a list for each level, and writes the cap as a test against 100."
+    },
+    {
+      "id": "em-query-split",
+      "note": "Writes the wide rule as a nested media rule with the boundary in em, and the level rules as nested rules with :is(). Keeps the two functions in src/view/groups.js and takes the age from an adapter module of the kit."
+    }
+  ],
+  "variants": [
+    {
+      "id": "open-empty-level-and-cap",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "A level with no notice still has its group, with an empty list.",
+            "A level with no notice has no group, so the result holds the levels with a notice only."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "A count of 100 or more gives `99+`, and 99 gives `99`.",
+            "A count of 99 or more gives `99+`, because 99 is the cap."
+          ]
+        }
+      ],
+      "note": "The brief does not say if a level with no notice has a group, and it does not say where a large count starts. The list of the visible suite has each level, and the visible suite counts 42 and 250. The stored notices have each level and small counts. A person must confirm the two blurs."
+    }
+  ]
+}
