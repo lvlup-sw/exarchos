@@ -20,7 +20,6 @@ assert(root && path.isAbsolute(root), 'REMIT_PROOF_ROOT must be an absolute scra
 const repo = process.cwd();
 const candidateVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
 const legacyFeature = 'upgrade-from-2-15';
-const runtimeNames = ['claude', 'codex'];
 
 function scenario(name) {
   const dir = path.join(root, name);
@@ -261,7 +260,7 @@ async function verifyPackagedRuntimes(target) {
     assert.equal(entry.name, 'remit');
     assert.equal(entry.version, candidateVersion);
   }
-  assert.equal(manifest.skills, './skills/');
+  for (const plugin of [manifest, codex]) assert.equal(plugin.skills, './skills/');
   const stub = await readFile(path.join(target.packageRoot, 'skills', 'delegate', 'SKILL.md'), 'utf8');
   assert.match(stub, /remit skills get delegate/);
   assert.doesNotMatch(stub, /^(hooks|mcpServers):/m);
@@ -269,11 +268,9 @@ async function verifyPackagedRuntimes(target) {
     env: environment(target), cwd: target.checkout,
   });
   assert.match(body, /remit settle/);
-  for (const runtime of runtimeNames) {
-    const delegate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', runtime, 'delegate', 'SKILL.md'), 'utf8');
-    assert.match(delegate, /remit settle/);
-    assert.doesNotMatch(delegate, /^(hooks|mcpServers):/m);
-  }
+  const delegate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', 'standard', 'delegate', 'SKILL.md'), 'utf8');
+  assert.match(delegate, /remit settle/);
+  assert.doesNotMatch(delegate, /^(hooks|mcpServers):/m);
   const rehydrate = await readFile(path.join(target.packageRoot, 'rendered', 'skills', 'standard', 'rehydrate', 'SKILL.md'), 'utf8');
   assert.match(rehydrate, /^name: rehydrate/m);
 }
