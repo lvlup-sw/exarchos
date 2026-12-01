@@ -963,7 +963,7 @@
         ],
         "opaque": []
       },
-      "note": "The accepted side is the conforming reference. The rejected side is the reference hand-written-trail, which has no import of the package. C1-called-find counts the calls of findTrail during the render. Its selector matches no element, because findTrail returns no HTML. C1-old-path shows that the result of the kit is in use."
+      "note": "The accepted side is the conforming reference. The rejected side is the reference hand-written-trail, which has no import of the package. C1-called-find counts the calls of findTrail during the render. Its selector matches no element, because findTrail returns no HTML. C1-old-path shows that the walk reads an old path of a node, as the kit does. C1-kit-result puts a copy of the kit in its place and shows that the labels, the last crumb and the selected tab come from the result of findTrail."
     },
     {
       "obligationId": "C2",
@@ -3930,6 +3930,12 @@
       "obligationId": "C1",
       "kind": "node-test",
       "file": "checks/c1-old-path.test.js"
+    },
+    {
+      "id": "C1-kit-result",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-kit-result.test.js"
     },
     {
       "id": "C2-no-screen-import",

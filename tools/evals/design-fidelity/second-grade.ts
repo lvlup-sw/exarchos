@@ -1,10 +1,12 @@
 /**
  * The packets of the second grader of the design-fidelity benchmark.
  *
- * A second grader is independent of the automated grader. It reads one implementation tree
- * and the design artifact of the item, and it gets the gold obligations as text. This module
- * writes one packet for each row of a sample. A packet is a new directory outside each git
- * checkout. Its name is random, so it shows no arm, no seed and no grade.
+ * A second grader is independent of the automated grader. It reads one implementation tree,
+ * the base tree and the design artifact of the item, and it gets the gold obligations as text.
+ * The base tree shows which files the change touched, so the grader can decide a scope
+ * obligation. This module writes one packet for each row of a sample. A packet is a new
+ * directory outside each git checkout. Its name is random, so it shows no arm, no seed and
+ * no grade.
  *
  * The module reads the rows of a bank and the obligations of a gold record. It reads no
  * graded row, and it returns no gold check. A packet holds no hidden file.
@@ -16,7 +18,7 @@ import path from 'node:path';
 
 import { assertBankItem, isPendingRow, openBank, readBankRows, sameVersions, sampleRowIds } from './bank.js';
 import { assertOutsideRepository, copyTree, findHiddenLeaks } from './materialize.js';
-import { ARTIFACT_DIR, CORPUS_ROOT, loadCorpusItem, type Arm, type BankRow } from './schema.js';
+import { ARTIFACT_DIR, BASE_DIR, CORPUS_ROOT, loadCorpusItem, type Arm, type BankRow } from './schema.js';
 import { materializeTree } from './tree.js';
 
 /** The directory that receives the packets when the caller names none. */
@@ -30,6 +32,9 @@ export const PACKET_TREE_DIR = 'implementation';
 
 /** The directory of the design artifact, relative to a packet. */
 export const PACKET_ARTIFACT_DIR = 'design';
+
+/** The directory of the base tree of the item, relative to a packet. It is beside the design artifact. */
+export const PACKET_BASE_DIR = 'base';
 
 /** The share of the rows that the design record gives to the second grader. */
 export const DEFAULT_SECOND_GRADE_FRACTION = 0.15;
@@ -64,6 +69,8 @@ export interface SecondGradePacket {
   readonly treeDir: string;
   /** The absolute directory that holds the design artifact of the item and no other file. */
   readonly artifactDir: string;
+  /** The absolute directory of a complete copy of the base tree of the item: the tree before the change. */
+  readonly baseDir: string;
   /** The gold obligations of the item in the order of the record, the judgement obligations also. */
   readonly obligations: readonly PacketObligation[];
 }
@@ -89,13 +96,15 @@ function writePacket(row: BankRow, options: { readonly bankRoot: string; readonl
   const treeDir = path.join(packetDir, PACKET_TREE_DIR);
   const artifactDir = path.join(packetDir, PACKET_ARTIFACT_DIR);
   fs.renameSync(materializeTree(row.tree, { itemDir: loaded.dir, corpusRoot: options.corpusRoot, bankRoot: options.bankRoot, parent: packetDir }), treeDir);
+  const baseDir = path.join(packetDir, PACKET_BASE_DIR);
   copyTree(path.join(loaded.dir, ARTIFACT_DIR), artifactDir);
+  copyTree(path.join(loaded.dir, BASE_DIR), baseDir);
   const leaks = findHiddenLeaks(loaded.dir, packetDir, { references: false });
   if (leaks.length > 0) {
     fs.rmSync(packetDir, { recursive: true, force: true });
     throw new Error(`hidden material reached the packet of ${row.rowId}: ${leaks.map((leak) => `${leak.path} ${leak.reason}`).join('; ')}`);
   }
-  return { rowId: row.rowId, treeDir, artifactDir, obligations: loaded.intent.obligations.map(({ id, statement }) => ({ id, statement })) };
+  return { rowId: row.rowId, treeDir, artifactDir, baseDir, obligations: loaded.intent.obligations.map(({ id, statement }) => ({ id, statement })) };
 }
 
 /**

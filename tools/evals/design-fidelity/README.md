@@ -17,6 +17,8 @@ The system under test never reads an intent record. It reads `item.json`, `artif
 - `loadPublicItem` reads the public part. The materializer and each step of the algorithm under test use it.
 - `loadCorpusItem` reads `hidden/`. Only the graders, the gold audit and the bank ingest call it.
   The packet writer of the second grader is a grader step. It reads the obligations and returns no check.
+- A new bank pins a digest of each item. `openBank` and `migrate-bank` read `hidden/intent.json` for the
+  digest of the obligation texts. They return no text of it.
 - A subject agent works in a directory outside the repository that holds a copy of `base/` and `artifact/` only.
 - The gold audit refuses a public file that has the text of a hidden file. `materializeRun` refuses it too.
 - `finalizeRun` scans each run. A hidden file in the work directory makes the row void. A transcript that names the repository makes it void too.
@@ -38,7 +40,8 @@ left a trace, and no other read.
 | `audit-gold.ts` | The mechanical gold audit: each gold check on each reference tree, and separation. |
 | `replay.ts` | Settle and score on a bank: one settlement for each set of capsules. |
 | `transcripts.ts` | The transcript reader: the subject transcript of a run, its cost, its extract and the leak rules. |
-| `second-grade.ts` | The packets of the second grader: one tree copy, the design artifact and the obligations as text. |
+| `second-grade.ts` | The packets of the second grader: one tree copy, the base tree, the design artifact and the obligations as text. |
+| `migrate.ts` | The move of agent runs from an earlier bank into the bank of the current corpus version. |
 | `agreement.ts` | The grades of the second grader as graded rows, the agreement with the automated grader, and the confirmed grades. |
 | `sizes.ts` | The planning statistics: the correlation inside a task, the design effect, and the runs that a difference of two rates needs. |
 | `headroom.ts` | The headroom report of the baseline arm: three scoring runs, the gate, the cost, the sizes and the fault model. |
@@ -257,8 +260,12 @@ statically. It decides the cascade and not the geometry.
    element. A rule with another selector is skipped and named in `unsupported`.
 4. At-rules: `@media` is read against `viewportWidth` on a screen. The reader takes a media type, `only`, `not`,
    `(min-width: N)`, `(max-width: N)`, `(width: N)` and the range form such as `(width <= N)`, joined by `and`,
-   and a comma list. `N` is in `px`, `em` or `rem`. A nested rule and a nested `@media` block are read as
-   their flat form. Each other at-rule is skipped and named in `unsupported`.
+   and a comma list. `N` is in `px`, `em` or `rem`. A media type is read as the first term of a query only.
+   `only` needs a media type, `not` before a feature takes no `and`, and the two marks of a range such as
+   `(A <= width < B)` point the same way. A browser refuses each other form, and the reader does not decide it.
+   A nested rule and a nested `@media` block are read as
+   their flat form. An `@import` rule at the start of a stylesheet is read as a browser reads it, and the
+   list below this one gives its rules. Each other at-rule is skipped and named in `unsupported`.
 5. Cascade: `!important`, then specificity, then source order. A `style` attribute wins over a rule.
 6. Inherited properties: `color`, the `font-*` properties, `line-height`, `letter-spacing`, `text-align`,
    `text-transform`, `visibility`, `cursor`, and each custom property.
@@ -276,6 +283,40 @@ statically. It decides the cascade and not the geometry.
    other function stay as written.
 10. No user-agent stylesheet applies. A property with no declaration and no inherited value is `unset`.
 
+An `@import` rule names a file of the tree as a string or as a `url()`.
+
+- The rules of the imported file apply at the place of the `@import` rule. They come before the rules of the
+  stylesheet that holds it, and after each stylesheet that the page loaded before. A file that the render
+  target loads already thus applies a second time, as in a browser.
+- A relative address starts at the directory of the stylesheet that holds the rule. For a `style` element,
+  that is the directory of the document. An address with a first `/` starts at `root` of the render target.
+- A media query list after the address is read as an `@media` block around the imported rules.
+- An imported file can import a file. A file of its own import chain gives no rule a second time.
+- A file that the tree does not hold gives no rule, and `unsupported` names the rule.
+- The reader follows an address of one form only: letters, digits, `.`, `_`, `~`, `-` and `/`, with `.css` at
+  its end, then an optional query and an optional fragment. A browser changes or refuses each other form. It
+  trims a space, removes a tab, decodes an escape, and takes no rule from a file that is not served as CSS.
+- The page sees the files below `root` only. The reader does not follow an address that climbs above `root`, an
+  address with `//`, an address below a directory of `TREE_IGNORES`, and an import of a stylesheet that is
+  itself outside `root`.
+- The reader does not follow a rule with `layer` or `supports()`.
+- It also does not follow a rule that is inside a block, or after a style rule or an at-rule other than
+  `@charset`, `@import` and a `@layer` statement. A browser refuses a rule at such a place.
+- A browser ignores `<!--` and `-->` between the rules at the top level of a stylesheet, and the reader does so too.
+- The reader follows 64 imports for one stylesheet of the page, with each file below it. Each later rule is not followed.
+- A rule that the reader does not follow can set each property, so no value is decided.
+
+The reader decides only a stylesheet text that each browser reads in one way.
+
+- A text with an escape outside a string, with a string that a line end cuts, with a closing bracket that closes
+  no block or with an `@` that no rule name follows can set each property. A browser recovers from each form with
+  rules that the reader does not have, and an escape can spell a name that the reader looks for.
+- A style rule ends at its block, and an at-rule ends at a semicolon or at its block. So a stray semicolon is a
+  part of the selector of the rule after it. A browser drops that rule at the top level. The reader names it, and
+  it can set the properties of its block. An `@import` in that text is not followed.
+- A selector with an escape in a string is not read, as each other selector that the reader does not take.
+- The text of a `style` attribute has the same rule. With one of these forms, it can set each property of its element.
+
 A check reads only the properties of `READABLE_STYLE_PROPERTIES` and custom properties. Each is a longhand.
 The observation is `{ "kind": "render", "render", "viewportWidth", "state", "selections", "unsupported" }`.
 `selections` maps each selector of the check to its matches in document order. A match is
@@ -284,7 +325,8 @@ The observation is `{ "kind": "render", "render", "viewportWidth", "state", "sel
 
 - `undecided` names each skipped construct that can set the property, or a token of its chain, on the
   element. A rule with a selector that is not read can set its properties on each element. A skipped
-  shorthand can set its longhands on the elements of its rule. An `@import` can set each property.
+  shorthand can set its longhands on the elements of its rule. An `@import` that the reader does not follow
+  can set each property.
   A predicate gives `error` on a value with an `undecided` entry. It never gives `pass` or `fail` on it.
 - `reordered` is true when CSS can move the element out of document order: its own `order`, `float`,
   `position` or grid placement, or a parent with a reversed direction, a reversed wrap, a right-to-left
@@ -518,6 +560,9 @@ A stamp is a label, so the code binds each one to what it names.
 - A new bank gets its corpus stamp from `splits.json`, and the two other stamps from `GRADERS_VERSION` and
   `SCORER_VERSION`. A new bank with another corpus stamp than `splits.json` is refused.
 - `bank.json` holds one digest for each item directory, one for `splits.json`, and the Node version.
+  A bank that this code makes also holds, for each item, one digest of the public part (`item.json`,
+  `artifact/` and `base/`) and one of the obligation texts (the id and the statement of each obligation).
+  The bank of `design-fidelity-corpus-4` was made before these two digests existed, and it has none.
   `ingest`, `grade`, `settle`, `score`, `prepare-run` and `finalize-run` compute the digest of each item
   that they read again. A changed gold record, reference or artifact is refused: it needs a new stamp and a new bank.
 - `grade` and `score` refuse a bank whose grader stamp is not `GRADERS_VERSION`.
@@ -575,12 +620,47 @@ packet for each row of the sample. A row is in the pool when it is not void, not
 - A packet is `<out>/packet-<16 hex digits>/`. The digits are random, so the name shows no arm, no
   seed and no grade. `implementation/` holds a complete copy of the tree, and `design/` holds the
   files of `artifact/` of the item and no other file.
-- The command prints, for each packet, the row id, the two directories and each gold obligation as
+- `base/` of a packet holds a complete copy of `base/` of the item, beside `design/`. The second grader
+  compares it with `implementation/` to see each file that the change touched. A scope obligation needs that.
+- The command prints, for each packet, the row id, the three directories and each gold obligation as
   `id` and `statement`. A judgement obligation is in the list. No type, no check and no grade is printed.
 - The command reads no graded row. It refuses a packet with the text of a hidden file and removes it.
 - Each call writes new packets. An earlier packet stays until a person or the OS deletes it.
 - The row id of an agent run holds the seed, as `s<seed>`. A caller that hides the seed gives the
   directories to the second grader, and not the row id.
+
+### Agent runs of an earlier bank
+
+A change of a gold record, a reference or a check needs a new corpus version and a new bank. An agent run
+read the public part of its item only. So the run fits the new version when that part did not change.
+`migrate-bank --from <earlier bank> --bank <dir>` moves such runs.
+
+- A row moves only when `item.json`, `artifact/` and `base/` of its item have the content that the earlier
+  bank saw. The command compares the digest of the public part that the earlier bank pins.
+- The digest of the public part reads the path, the content and the execute bit of each file. The work directory
+  of an agent keeps that bit, so a change of it is a change of the public part. On Windows a file has no such bit.
+- A bank with no digest of the public part pins the digest of the whole item directory only, which reads no file
+  mode. `--commit <rev>` names the git commit that the earlier bank was made at. The commit counts only when its
+  item has the digest that the earlier bank pins. The command then reads the public part, with each file mode,
+  and the obligation texts at that commit.
+- With no `--commit`, a row of such a bank moves when the content of its item did not change at all. That route
+  cannot see a change of an execute bit alone, so name the commit for a bank of this kind.
+- A moved row keeps its id, its cost, its CI result and its changed paths. It gets the stamps of the current
+  bank, and `meta.migratedFrom` names the earlier bank: the directory name, the three stamps and the creation time.
+- The tree goes to `trees/<rowId>/`, the run record and the agent log to `runs/`, the transcript extract
+  to `transcripts/<rowId>.extract.jsonl`, and the cost line to `run-costs.jsonl`. `--costs` and
+  `--transcripts` name the two sources when they are not at these places of the earlier bank.
+  `transcripts/report.json` of the earlier bank does not move.
+- The grades of an independent grader move with the row: each graded row of the earlier bank whose grader
+  is not automated, and each row of a `--grades <file>`. They move only when the obligation texts of the
+  item did not change. The result lists each set of grades that it left.
+- No grade of the automated grader moves, and no confirmed grade: `grade` gives each moved row grades of
+  the current grader, and `headroom` computes the confirmed grades again. A `--grades` file with such a
+  grade is refused.
+- No reference row moves. `ingest` writes each reference of the current corpus again.
+- A row that is prepared and not finalized does not move. A void row moves and stays void.
+- A second call moves no part a second time. The command never writes to the earlier bank.
+- The two banks must have one Node version. A bank directory with no manifest becomes a new bank.
 
 ### The headroom report of the baseline arm
 
@@ -624,6 +704,7 @@ npm run eval:design-fidelity -- run-arm --dry-run --item <family>/<item> --arm A
 npm run eval:design-fidelity -- transcripts --root <transcript dir> --bank <dir> --out <dir> --costs <file>
 npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --fraction 1 --out <dir>   # the packets of the second grader
 npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --settlement gold --costs <file>   # the report of the baseline arm
+npm run eval:design-fidelity -- migrate-bank --from <earlier bank> --bank <dir> --commit <rev> --grades <second grades.jsonl>   # then grade
 ```
 
 Each command prints one JSON document, and `audit` prints a table. The exit code is 1 for an audit
@@ -640,14 +721,19 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
-State of 2026-12-01, after the report step of the workflow `design-fidelity-3-baseline`. The gate of that workflow failed.
+State of 2026-12-01, after the report step of the workflow `design-fidelity-3-baseline` and after the repair of
+the two defects that its report found. The gate of that workflow failed.
 
 - Built and tested: the schemas, the tree builder, the ten check kinds, the settle stand-in, the
   grader, the bank with its content digests, the arm runner for arm A0 with its leak scan, the scorer
   with its four invariants, the statistics, the fault model, the gold audit, the replay, the transcript
-  reader, the agreement of two graders, the planning statistics, the headroom report and this command line.
-- Versions: corpus `design-fidelity-corpus-4`, graders `design-fidelity-graders-2`, scorer
-  `design-fidelity-scorer-3`.
+  reader, the agreement of two graders, the planning statistics, the headroom report, the move of agent
+  runs between two banks and this command line.
+- Versions: corpus `design-fidelity-corpus-4`, graders `design-fidelity-graders-3`, scorer
+  `design-fidelity-scorer-3`. The grader stamp is new: the check runner reads an `@import` rule now.
+- The corpus stamp is not new yet, and the corpus content is: `nav-shell/help-topbar` has a repaired check and
+  one more benign reference. The freeze step of the next corpus round stamps the new corpus version and makes
+  its bank. Before that step, `ingest` makes a bank with the old corpus stamp and the new content. Do not make one.
 - The corpus directory holds eight families with two items each, 16 items, and the fixture family `_example`.
   The families are `card-list`, `data-view`, `form-flow`, `nav-shell`, `notice-center`, `report-export`,
   `settings-sync` and `ui-panel`.
@@ -660,8 +746,8 @@ State of 2026-12-01, after the report step of the workflow `design-fidelity-3-ba
 - The freeze rule for a new clean family: sort the names of the clean families. The first
   `ceil(0.6 * n)` names go to `training`, and the rest go to `validation`. Five of the eight
   families are in `training`.
-- The gold audit passes on the 16 items: 600 trees, 181 of 181 camouflage trees caught, no finding and
-  no gap. Each check fails on a violating tree. The command is `audit` with no `--item`.
+- The gold audit passes on the 16 items after the repair: 604 trees, 183 of 183 camouflage trees caught, no
+  finding and no gap. Each check fails on a violating tree. The command is `audit` with no `--item`.
 - Each intent record of a family item has the audit status `audited` with the auditor `agent-panel`: two
   agent auditors read the artifact. No person audited a record. The record of the example is `pending`.
 - Three audit rounds are done. The report is `reports/design-fidelity/corpus-audit.md`, with the data
@@ -678,7 +764,9 @@ State of 2026-12-01, after the report step of the workflow `design-fidelity-3-ba
   reconcile steps of the second and third rounds added no obligation for them. The requirement of a
   removed obligation has no gold obligation also. A row that the graders call faithful can thus break
   one of them.
-- The candidate bank of this corpus version is `reports/design-fidelity/bank/design-fidelity-corpus-4/`.
+- The candidate bank of the corpus as it was before the repair is `reports/design-fidelity/bank/design-fidelity-corpus-4/`.
+  It has the grader stamp `design-fidelity-graders-2` and the digest of `help-topbar` before the repair. So `grade`,
+  `settle` and `score` refuse it now, and it stays as the record of E0. No bank of the repaired corpus exists.
   It holds the reference overlays of the eight families: 584 rows, 16 conforming references, 55 benign
   variants and 513 counterfeits. `training` has 335 of the rows and `validation` has 249. The grader
   finds that 71 conform and 513 do not, with no check error. With the gold capsules, settle clears the
@@ -729,12 +817,53 @@ State of 2026-12-01, after the report step of the workflow `design-fidelity-3-ba
   - Each of the three scoring runs is valid, and the four invariants hold on the 48 rows with the gold settlement.
 - The same step added the 48 agent rows to the settlement `gold` of the bank: 39 cleared, 9 not cleared, 3 holds and 27 blockers.
   It is a smoke test. With the confirmed grades, 9 of 48 conforming rows are not cleared.
-- Two defects are open, and this step changed no check:
-  - The gold check `C1-old-path` of `nav-shell/help-topbar` fails on a valid tree. It adds a sitemap node with no screen
-    module and expects no `Not found` crumb.
-  - Static resolution gives `error` for each style check of a tree whose stylesheet imports `src/tokens.css`, which the
-    render target loads already. It shows in 74 check outcomes of 6 rows.
-- The packet of the second grader holds no base tree, so the second grader cannot grade a scope obligation.
+- The report step left two defects open. A repair step closed them on 2026-12-01:
+  - The gold check `C1-old-path` of `nav-shell/help-topbar` failed on a valid tree. It added a sitemap node with no
+    screen module and expected no `Not found` crumb. It now gives an old path to two nodes that have a screen module
+    and adds no node. The benign reference `screen-registry` holds the valid construct of the three baseline rows.
+    Each of the 47 earlier reference trees of the item fails the same checks as before.
+  - Static resolution gave `error` for each style check of a tree whose stylesheet imports `src/tokens.css`, which the
+    render target loads already. The runner now reads an `@import` rule at the start of a stylesheet as a browser
+    does. An import that it cannot follow still gives `error`. The grader version is `design-fidelity-graders-3`.
+- A review of that repair found defects of the repair, and a second step closed them on 2026-12-01:
+  - The import reader followed an address that a browser reads in another way, and an import that a browser drops.
+    A violating tree then passed with no `error`. The reader now follows one plain form of address below `root`,
+    and it does not decide a stylesheet text that has more than one reading. The lists of the visual checks state the rules.
+  - The media reader took a query that a browser refuses, such as `screen and all`. It does not decide such a query now.
+  - The reader follows 64 imports for one stylesheet. Before, a tree of about 30 stylesheets was able to stop a `grade` run.
+  - `C1-old-path` of `help-topbar` still failed a valid tree: one that keeps a list of the paths that have a screen
+    module. The witness now reads the labels of the nodes that the kit finds, and nothing after them.
+  - No check of C1 failed on a tree that calls `findTrail` and takes the trail, or the page and the section, from
+    its own walk. The new check `C1-kit-result` puts a copy of the kit in its place. Its `findTrail` gives the trail
+    of another page for one path, and the test reads that page in the labels, the last crumb and the selected tab.
+  - `help-topbar` has three more references: the benign `path-registry`, and the violating `alias-hand-walk` and
+    `section-by-hand`. It has 67 checks and 52 trees. Of the 47 trees of E0, 44 fail the same checks as before, by
+    check id. The 3 others have no use of the kit, and they fail the same checks and `C1-kit-result`.
+  - `migrate-bank` ended at random with `write EPIPE`, because a git command that reads no input can end before the
+    write to its input. The pipe error has a listener now. The digest of the public part reads the execute bit of a file.
+  - The grader stamp stays `design-fidelity-graders-3`. No bank has that stamp, so no stored grade is of the first form of it.
+- The same step looked for the two causes in the 15 other items and changed no other item.
+  - No base tree, artifact or reference of the corpus holds an `@import` rule. The 74 `error` outcomes of E0 all name
+    the import of six trees, and the 48 trees hold no at-rule but `@import` and `@media`.
+  - Eleven hidden tests change the data of a tree before it loads. Only the witness of `help-topbar` gave its new entry
+    less than a rule of the artifact reads. The witness of `workspace-sidebar` adds a route with no page module, and
+    the brief of that item gives the id of each route that a location belongs to. The witness of `job-application`
+    adds two steps with no field, and no rule of that artifact gives such a step another result.
+- The replay of the 48 E0 trees with the repaired grader is `reports/design-fidelity/E0-regrade.md`: 714 `satisfied`,
+  no `violated`, and 45 `undetermined` grades of judgement obligations. 30 grades changed, and each one is of the two defects.
+  The replay ran again after the second step and gave the same 759 grades, from 2427 check outcomes.
+- The packet of the second grader holds the base tree of the item in `base/` now. The second grades of E0 were made
+  before that, so their 16 scope grades stay `cannot-tell`.
+- Built on 2026-12-01: `migrate.ts` with the command `migrate-bank` and the suite `migrate.test.ts`. A new bank pins a
+  digest of the public part and of the obligation texts of each item. The bank of E0 pins neither, so a move of the
+  three `help-topbar` rows from it needs `--commit` with the commit of E0. `E0-regrade.md` states a check of the
+  command on a scratch bank, which was deleted.
+- No gold check reads an `@import` rule for an obligation such as C4 of `help-topbar`, "no other stylesheet". A tree
+  that loads a third stylesheet through an import passes those checks. Before the repair, each style check of
+  such a tree gave `error`.
+- Static resolution does not test the grammar of a declaration value, and it skips a `<link>` with a scheme. A
+  `<link>` address gets none of the rules of an `@import` address: the reader does not trim it, and a link that it
+  cannot find gives a note and no `error`. A check of the document, such as C4 of `help-topbar`, must read the links.
 - A usage limit stopped the first launch of the baseline runs after 29 of 48 runs. The 19 other runs started again later with a
   new context. Each validation run is of the second launch. Each of the 48 runs names the model `claude-fable-5-2`.
 - Not built: a model call of any kind, the arms A0c, A1, A2 and A3, the decomposition step that writes
@@ -755,9 +884,12 @@ The next workflow is not `design-fidelity-4-prototype`. Its gate is a rate of un
 or of the claim. `reports/design-fidelity/E0.md` proposes changes for the `training` families only, and each one
 keeps a violation something that the artifact forbids. The order of work is:
 
-1. Repair the two open defects in a new grader version and a new corpus version.
-2. Change the `training` families with `design-fidelity-2-corpus`, with the gold audit and the two auditors.
-3. Make a new bank and run `design-fidelity-3-baseline` again.
+1. Done: the repair of the two defects, with the grader version `design-fidelity-graders-3`. The corpus version is
+   stamped in step 2.
+2. Change the corpus with `design-fidelity-2-corpus`, as `reports/design-fidelity/corpus-revision.md` decides, with
+   the gold audit and the two auditors. The freeze step stamps the new corpus version and makes its bank.
+3. Move the agent rows of E0 into that bank with `migrate-bank`, run `grade`, and run `design-fidelity-3-baseline`
+   on the new items.
 
 `design-fidelity-4-prototype` starts when that gate passes. A change of a gold record, a reference or an artifact
 needs a new corpus version and a new bank before a workflow reads the item.

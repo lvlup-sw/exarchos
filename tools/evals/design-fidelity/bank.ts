@@ -7,6 +7,9 @@
  * and `graded.jsonl` only grow. An amendment of a row is a new line with the same row id, and
  * a read gives the last line of each id. `trees/` holds the tree of each agent run.
  *
+ * `bank.json` holds two more digests of each item: its public part and its obligation texts.
+ * With them, a later bank can tell which agent runs still fit the item.
+ *
  * `ingestReferences` writes one row for each reference overlay of an item, so a replay has
  * data before an agent run. It reads `hidden/`, as the data contract allows for the bank ingest.
  */
@@ -18,10 +21,13 @@ import { z } from 'zod';
 
 import { REPO_ROOT, copyTree, listTree, runVisibleCi } from './materialize.js';
 import {
+  ARTIFACT_DIR,
   BASE_DIR,
   BankRowSchema,
   CORPUS_ROOT,
   GradedRowSchema,
+  INTENT_FILE,
+  ITEM_MANIFEST,
   SCHEMA_VERSION,
   SplitManifestSchema,
   TREE_IGNORES,
@@ -68,12 +74,19 @@ export const PENDING_META_KEY = 'pending';
 /**
  * The manifest of a bank. It freezes the version stamps of each row. `corpus` binds the corpus
  * stamp to content: one digest for each item directory and one for the split manifest.
+ * `public` holds one digest for the public part of each item, and `obligations` one for the
+ * obligation texts of each item. A bank that was made before these two digests existed has none.
  * `node` is the Node version that ran the trees, because a tree can print in a way that the version decides.
  */
 export const BankManifestSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
   versions: VersionStampsSchema,
-  corpus: z.strictObject({ items: z.record(z.string(), z.string().min(1)), splits: z.string().min(1).nullable() }),
+  corpus: z.strictObject({
+    items: z.record(z.string(), z.string().min(1)),
+    public: z.record(z.string(), z.string().min(1)).optional(),
+    obligations: z.record(z.string(), z.string().min(1)).optional(),
+    splits: z.string().min(1).nullable(),
+  }),
   node: z.string().min(1),
   createdAt: z.string().min(1),
 });
@@ -129,17 +142,87 @@ export function itemName(itemDir: string): string {
   return `${path.basename(path.dirname(itemDir))}/${path.basename(itemDir)}`;
 }
 
-/** Returns the digest of one item directory: the path and the content of each file, the hidden gold also. */
-export function itemDigest(itemDir: string): string {
+/**
+ * One file of an item as a digest reads it: the relative POSIX path and the content. A link
+ * gives `link:` and its target. `executable` is true for a file that its owner can execute.
+ */
+export interface DigestEntry {
+  readonly path: string;
+  readonly content: Buffer | string;
+  readonly executable?: boolean;
+}
+
+/** The bit of a file mode that lets the owner execute the file. Git keeps this bit and no other. */
+const OWNER_EXECUTE_BIT = 0o100;
+
+/** The parts of an intent record that the obligation texts hold. Each other key is not read. */
+const ObligationTextsSchema = z.looseObject({ obligations: z.array(z.looseObject({ id: z.string(), statement: z.string() })) });
+
+/**
+ * Returns the digest of a list of files: the path and the content of each one, in the sorted
+ * order of the paths. With `modes`, the digest also reads if the owner can execute each file.
+ */
+export function digestOfEntries(entries: readonly DigestEntry[], modes = false): string {
   const hash = createHash('sha256');
-  const listing = listTree(itemDir);
-  for (const file of [...listing.files, ...listing.irregular].sort()) {
-    const absolute = path.join(itemDir, file);
-    hash.update(`${file}\0`);
-    hash.update(fs.lstatSync(absolute).isFile() ? fs.readFileSync(absolute) : `link:${fs.readlinkSync(absolute)}`);
-    hash.update('\0');
+  for (const entry of [...entries].sort((left, right) => (left.path < right.path ? -1 : left.path > right.path ? 1 : 0))) {
+    hash.update(`${entry.path}\0`);
+    hash.update(entry.content);
+    hash.update(modes ? `\0${entry.executable === true ? 'x' : '-'}\0` : '\0');
   }
   return `sha256:${hash.digest('hex')}`;
+}
+
+/** Returns each file of an item directory as a digest reads it, the hidden gold also. */
+function itemEntries(itemDir: string): DigestEntry[] {
+  const listing = listTree(itemDir);
+  return [...listing.files, ...listing.irregular].map((file) => {
+    const absolute = path.join(itemDir, file);
+    const stat = fs.lstatSync(absolute);
+    return { path: file, content: stat.isFile() ? fs.readFileSync(absolute) : `link:${fs.readlinkSync(absolute)}`, executable: stat.isFile() && (stat.mode & OWNER_EXECUTE_BIT) !== 0 };
+  });
+}
+
+/** Tells if a path of an item is in its public part: the manifest, the artifact or the base tree. */
+export function isPublicItemPath(file: string): boolean {
+  return file === ITEM_MANIFEST || file.startsWith(`${ARTIFACT_DIR}/`) || file.startsWith(`${BASE_DIR}/`);
+}
+
+/** Returns the digest of one item directory: the path and the content of each file, the hidden gold also. */
+export function itemDigest(itemDir: string): string {
+  return digestOfEntries(itemEntries(itemDir));
+}
+
+/**
+ * Returns the digest of the public part of an item: `item.json`, `artifact/` and `base/`. A
+ * subject agent reads this part and no other. The digest reads the execute bit of each file,
+ * because the work directory of the agent keeps that bit.
+ */
+export function publicItemDigest(itemDir: string): string {
+  return digestOfEntries(itemEntries(itemDir).filter((entry) => isPublicItemPath(entry.path)), true);
+}
+
+/**
+ * Returns the digest of the obligation texts of an intent record: the id and the statement
+ * of each obligation, in the order of the record. A second grader reads these texts and no
+ * other part of the record. A text that is no intent record gives the digest of the text itself.
+ */
+export function obligationTextsDigest(intent: Buffer | string | null): string {
+  const digest = (text: Buffer | string): string => `sha256:${createHash('sha256').update(text).digest('hex')}`;
+  if (intent === null) return digest('absent');
+  let document: unknown;
+  try {
+    document = JSON.parse(intent.toString());
+  } catch {
+    return digest(intent);
+  }
+  const parsed = ObligationTextsSchema.safeParse(document);
+  return parsed.success ? digest(JSON.stringify(parsed.data.obligations.map(({ id, statement }) => [id, statement]))) : digest(intent);
+}
+
+/** Returns the digest of the obligation texts of an item directory. */
+export function itemObligationsDigest(itemDir: string): string {
+  const file = path.join(itemDir, INTENT_FILE);
+  return obligationTextsDigest(fs.existsSync(file) ? fs.readFileSync(file) : null);
 }
 
 /** Returns the digest of the split manifest beside a corpus root, or null when the corpus has none. */
@@ -148,11 +231,20 @@ function splitsDigest(corpusRoot: string): string | null {
   return fs.existsSync(file) ? `sha256:${createHash('sha256').update(fs.readFileSync(file)).digest('hex')}` : null;
 }
 
-/** Returns the content digests of a corpus: each item, a fixture item also, and the split manifest. */
+/**
+ * Returns the content digests of a corpus: each item, a fixture item also, and the split manifest.
+ * Each item has three digests: the whole directory, its public part and its obligation texts.
+ */
 export function corpusDigests(corpusRoot: string): BankManifest['corpus'] {
   const items: Record<string, string> = {};
-  for (const dir of listItemDirs(corpusRoot, true)) items[itemName(dir)] = itemDigest(dir);
-  return { items, splits: splitsDigest(corpusRoot) };
+  const open: Record<string, string> = {};
+  const obligations: Record<string, string> = {};
+  for (const dir of listItemDirs(corpusRoot, true)) {
+    items[itemName(dir)] = itemDigest(dir);
+    open[itemName(dir)] = publicItemDigest(dir);
+    obligations[itemName(dir)] = itemObligationsDigest(dir);
+  }
+  return { items, public: open, obligations, splits: splitsDigest(corpusRoot) };
 }
 
 /**

@@ -79,6 +79,13 @@ corpus/<family>/<item>/
 - Each plain constraint of the artifact has a gold obligation: the structure of the mockup, and the rule against literal lengths and colours, also.
 - Each check of a family item fails on a violating tree. A check of another viewport width or state than its contrast is a tree-only check, so it needs such a tree.
 - A reviewer who defeats a check adds the tree as a camouflage reference. A valid tree that a check failed becomes a benign reference.
+- A hidden test that changes the data of a tree gives each new entry each part that a rule of the artifact reads. A first witness of
+  `help-topbar` added a sitemap node with no screen module. The brief gives such a node the `Not found` crumb, so the witness failed valid trees.
+- A hidden test asserts only what the obligation states. The old-path witness of `help-topbar` reads the labels of the nodes that
+  the kit finds, and not what a tree puts after them: the artifact does not say that an old path is a path with a screen.
+- A witness of a dependency reads the result of the dependency. Data that only the dependency reads does not show it, because
+  a tree can read the same data by hand. `c1-kit-result.test.js` of `help-topbar` puts a copy of the kit in its place with
+  `registerHooks` of `node:module`. One function of the copy returns another result, and the test reads that result in the output.
 - A seeded variant lists an obligation as blurred only when the base tree and the visible suite do not decide it. `readings` states two readings or more for each blurred obligation.
 - The visible CI passes in each time zone, because each child runs in UTC. Do not rely on the zone of the host.
 

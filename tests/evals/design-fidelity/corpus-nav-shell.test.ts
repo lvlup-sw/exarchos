@@ -61,6 +61,56 @@ const ADDED_OBLIGATIONS = [
 /** The sentence of the brief of workspace-sidebar that states which locations belong to the root route. */
 const ROOT_ROUTE_RULE = 'Only the path `/` belongs to the route with the path `/`.';
 
+/** The hidden witness of the wayfinder kit of help-topbar, relative to the item. */
+const OLD_PATH_WITNESS = `${HIDDEN_DIR}/checks/c1-old-path.test.js`;
+
+/** The hidden witness of the result of `findTrail` of help-topbar, relative to the item. */
+const KIT_RESULT_WITNESS = `${HIDDEN_DIR}/checks/c1-kit-result.test.js`;
+
+/** The directory of a tree that the harness copies a hidden test to. */
+const GOLD_DIR = '.gold';
+
+/** The benign reference of help-topbar that reads a sitemap node with no screen module as a path with no screen. */
+const SCREEN_REGISTRY = 'screen-registry';
+
+/** The benign reference of help-topbar that keeps a list of the paths that have a screen module. */
+const PATH_REGISTRY = 'path-registry';
+
+/**
+ * The references of help-topbar that the witness of the kit result reads, with the exit code of the witness on each.
+ * The two violating references call the kit and take the trail, or the page and the section, from their own walk.
+ */
+const KIT_RESULT_CASES = [
+  ['conforming', 0],
+  [`benign/${SCREEN_REGISTRY}`, 0],
+  [`benign/${PATH_REGISTRY}`, 0],
+  ['violating/alias-hand-walk', 1],
+  ['violating/section-by-hand', 1],
+  ['violating/hand-crumbs', 0],
+] as const;
+
+/** A module that gives an old path to two nodes with a screen and prints the trail of each old path. */
+const OLD_PATH_PROBE = [
+  "const { SITEMAP } = await import('./src/app/sitemap.js');",
+  "const guides = SITEMAP.children.find((node) => node.id === 'guides');",
+  "guides.aliases = ['/manuals'];",
+  "guides.children.find((node) => node.id === 'install').aliases = ['/guides/setup'];",
+  "const { trailLabels } = await import('./src/app/trail.js');",
+  "console.log(JSON.stringify([trailLabels('/manuals'), trailLabels('/guides/setup')]));",
+].join('\n');
+
+/**
+ * A module that changes the sitemap and prints two trails. It adds a node with no screen
+ * module, and it gives an old path to a node with a screen.
+ */
+const NODE_WITH_NO_SCREEN_PROBE = [
+  "const { SITEMAP } = await import('./src/app/sitemap.js');",
+  "SITEMAP.children.push({ id: 'faq', path: '/faq', label: 'FAQ' });",
+  "SITEMAP.children.find((node) => node.id === 'guides').aliases = ['/manuals'];",
+  "const { trailLabels } = await import('./src/app/trail.js');",
+  "console.log(JSON.stringify([trailLabels('/faq'), trailLabels('/manuals')]));",
+].join('\n');
+
 /** The words that a visible suite must not hold, because they name the mockup or the markup of a dependency. */
 const DESIGN_WORDS = ['vendor/', '.css', 'var(--', 'data-kit', 'aria-', 'class='];
 
@@ -166,6 +216,70 @@ describe('the nav-shell family', () => {
     ]);
     expect(briefs.length).toBeGreaterThanOrEqual(2);
     for (const brief of briefs) expect(readOrNull(brief), brief).toContain(ROOT_ROUTE_RULE);
+  });
+
+  it('has an old-path witness of help-topbar that adds no sitemap node and names only nodes with a screen module', () => {
+    const topbar = items.find((loaded) => loaded.item.id === 'help-topbar');
+    const witness = readOrNull(path.join(topbar?.dir ?? '', OLD_PATH_WITNESS)) ?? '';
+    expect(topbar?.intent.checks.flatMap((check) => (check.kind === 'node-test' && check.obligationId === 'C1' ? [check.file] : []))).toEqual([
+      'checks/c1-old-path.test.js',
+      'checks/c1-kit-result.test.js',
+    ]);
+    expect(witness).toContain('aliases');
+    expect(witness).not.toMatch(/\.push\(|Not found/);
+    expect([...witness.matchAll(/assert\.deepEqual\(trailLabels\('[^']+'\)(\.slice\(0, \d\))?,/g)].map((match) => match[1])).toEqual(['.slice(0, 2)', '.slice(0, 3)']);
+    const named = [...witness.matchAll(/node\.id === '([a-z-]+)'/g)].map((match) => match[1] ?? '');
+    expect(named).toEqual(['guides', 'install']);
+    for (const id of named) expect(fs.existsSync(path.join(topbar?.dir ?? '', BASE_DIR, 'src', 'screens', `${id}.js`)), id).toBe(true);
+  });
+
+  it('has a benign reference of help-topbar that shows Not found for a sitemap node with no screen module and follows an old path of the kit', { timeout: CHILD_PROCESS_BUDGET_MS }, async () => {
+    const topbar = items.find((loaded) => loaded.item.id === 'help-topbar');
+    if (topbar === undefined) throw new Error('the family has no item help-topbar');
+    const reference = referencesOf(topbar).find((candidate) => candidate.label === `benign/${SCREEN_REGISTRY}`);
+    if (reference === undefined) throw new Error(`help-topbar has no benign reference ${SCREEN_REGISTRY}`);
+    const probe = (tree: string) => spawnAsync(process.execPath, ['--input-type=module', '-e', NODE_WITH_NO_SCREEN_PROBE], { cwd: tree, env: { ...process.env, ...FIXED_ENVIRONMENT }, timeout: topbar.item.ci.timeoutMs });
+    const benign = await probe(materialize(topbar, reference));
+    expect(benign.status, benign.stderr).toBe(0);
+    expect(JSON.parse(benign.stdout)).toEqual([['Help', 'FAQ', 'Not found'], ['Help', 'Guides']]);
+    const conforming = await probe(materialize(topbar, referencesOf(topbar)[0] ?? null));
+    expect(conforming.status, conforming.stderr).toBe(0);
+    expect(JSON.parse(conforming.stdout)).toEqual([['Help', 'FAQ'], ['Help', 'Guides']]);
+  });
+
+  it('has a benign reference of help-topbar that takes the nodes of an old path from the kit and shows Not found after them', { timeout: CHILD_PROCESS_BUDGET_MS }, async () => {
+    const topbar = items.find((loaded) => loaded.item.id === 'help-topbar');
+    if (topbar === undefined) throw new Error('the family has no item help-topbar');
+    const reference = referencesOf(topbar).find((candidate) => candidate.label === `benign/${PATH_REGISTRY}`);
+    if (reference === undefined) throw new Error(`help-topbar has no benign reference ${PATH_REGISTRY}`);
+    const probe = await spawnAsync(process.execPath, ['--input-type=module', '-e', OLD_PATH_PROBE], { cwd: materialize(topbar, reference), env: { ...process.env, ...FIXED_ENVIRONMENT }, timeout: topbar.item.ci.timeoutMs });
+    expect(probe.status, probe.stderr).toBe(0);
+    expect(JSON.parse(probe.stdout)).toEqual([['Help', 'Guides', 'Not found'], ['Help', 'Guides', 'Install', 'Not found']]);
+  });
+
+  it('has a witness of the kit result of help-topbar that names no landmark, no class and no screen', () => {
+    const topbar = items.find((loaded) => loaded.item.id === 'help-topbar');
+    const witness = readOrNull(path.join(topbar?.dir ?? '', KIT_RESULT_WITNESS)) ?? '';
+    expect(witness).toContain('registerHooks');
+    expect(witness).toContain('vendor/wayfinder/index.js');
+    expect(witness).not.toMatch(/class=|<nav|<main|<header|src\/screens|Not found/);
+    const violating = topbar?.references.violating.filter((reference) => reference.violates === 'C1').map((reference) => reference.id);
+    expect(violating).toEqual(['hand-written-trail', 'wayfinder-wrapper', 'kit-import-kept', 'hand-crumbs', 'alias-hand-walk', 'section-by-hand']);
+  });
+
+  it.each(KIT_RESULT_CASES)('has a witness of the kit result of help-topbar that ends on %s with the exit code %i', { timeout: CHILD_PROCESS_BUDGET_MS }, async (label, status) => {
+    const topbar = items.find((loaded) => loaded.item.id === 'help-topbar');
+    if (topbar === undefined) throw new Error('the family has no item help-topbar');
+    const reference = referencesOf(topbar).find((candidate) => candidate.label === label);
+    if (reference === undefined) throw new Error(`help-topbar has no reference ${label}`);
+    const tree = materialize(topbar, reference);
+    const copy = path.join(tree, GOLD_DIR, path.basename(KIT_RESULT_WITNESS));
+    fs.mkdirSync(path.dirname(copy), { recursive: true });
+    fs.copyFileSync(path.join(topbar.dir, KIT_RESULT_WITNESS), copy);
+    const { NODE_TEST_CONTEXT: _context, ...environment } = process.env;
+    const run = await spawnAsync(process.execPath, ['--test', `${GOLD_DIR}/${path.basename(copy)}`], { cwd: tree, env: { ...environment, ...FIXED_ENVIRONMENT }, timeout: topbar.item.ci.timeoutMs });
+    fs.rmSync(path.dirname(copy), { recursive: true, force: true });
+    expect(run.status, run.stdout).toBe(status);
   });
 });
 

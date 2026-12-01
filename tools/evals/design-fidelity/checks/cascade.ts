@@ -15,7 +15,7 @@
  */
 import type { StyleState, StyleValue } from '../schema.js';
 import { mediaApplies, parseDeclarations, parseStylesheet, splitTopLevel } from './css.js';
-import type { CssDeclaration, SkippedConstruct } from './css.js';
+import type { CssDeclaration, SheetSource, SkippedConstruct } from './css.js';
 import type { DomDocument, DomElement } from './html.js';
 import { compareSpecificity, parseSelectorList, selectorMatches } from './selectors.js';
 import { DEFAULT_ROOT_FONT_SIZE, UNSET, normaliseValue, parsePx, toHexColour } from './values.js';
@@ -140,10 +140,10 @@ interface Substituted {
   readonly tokens: readonly string[];
 }
 
-/** What the resolver reads. `sheets` holds the CSS texts in the order of their sources. */
+/** What the resolver reads. `sheets` holds the stylesheets in the order of their sources, each with the loader of its imports. */
 export interface ResolverInput {
   readonly document: DomDocument;
-  readonly sheets: readonly string[];
+  readonly sheets: readonly SheetSource[];
   readonly viewportWidth: number;
   readonly state: StyleState;
 }
@@ -310,9 +310,9 @@ export class StyleResolver {
     for (const property of properties) this.#skips.push({ element, name, covers: coverageOf(property) });
   }
 
-  /** Reads one stylesheet and applies each rule to the elements that it matches. */
-  #readSheet(css: string, viewportWidth: number): void {
-    const sheet = parseStylesheet(css);
+  /** Reads one stylesheet with its imports and applies each rule to the elements that it matches. */
+  #readSheet(source: SheetSource, viewportWidth: number): void {
+    const sheet = parseStylesheet(source.css, source.load);
     for (const construct of sheet.skipped) this.#skip(construct.name, construct.properties);
     for (const rule of sheet.rules) {
       const declared = rule.declarations.map((declaration) => declaration.property);

@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { BANK_GRADED, BANK_TREES_DIR, SPLITS_FILE, amendBankRow, appendBankRow, readGradedRows, sampleRowIds } from '../../../tools/evals/design-fidelity/bank.js';
+import { BANK_GRADED, BANK_TREES_DIR, SPLITS_FILE, amendBankRow, appendBankRow, readBankRows, readGradedRows, sampleRowIds } from '../../../tools/evals/design-fidelity/bank.js';
 import { runCli } from '../../../tools/evals/design-fidelity/cli.js';
 import { GRADERS_VERSION } from '../../../tools/evals/design-fidelity/grade.js';
 import { REPO_ROOT, RUN_ARTIFACT_DIR, RUN_BRIEF_FILE, listTree } from '../../../tools/evals/design-fidelity/materialize.js';
@@ -36,6 +36,7 @@ import { SCORER_VERSION } from '../../../tools/evals/design-fidelity/score.js';
 import {
   DEFAULT_SECOND_GRADE_FRACTION,
   PACKET_ARTIFACT_DIR,
+  PACKET_BASE_DIR,
   PACKET_TREE_DIR,
   writeSecondGradePackets,
   type SecondGradePacket,
@@ -72,6 +73,7 @@ const SummarySchema = z.looseObject({
       rowId: z.string(),
       treeDir: z.string(),
       artifactDir: z.string(),
+      baseDir: z.string(),
       obligations: z.array(z.strictObject({ id: z.string(), statement: z.string() })),
     }),
   ),
@@ -181,10 +183,25 @@ describe('the packets of the second grader', () => {
       expect(Object.keys(captured), packet.rowId).not.toContain(RUN_BRIEF_FILE);
       expect(fs.existsSync(path.join(packet.treeDir, RUN_ARTIFACT_DIR)), packet.rowId).toBe(false);
       expect(contentsOf(packet.artifactDir), packet.rowId).toEqual(contentsOf(path.join(EXAMPLE_DIR, ARTIFACT_DIR)));
-      expect(fs.readdirSync(path.dirname(packet.treeDir)).sort(), packet.rowId).toEqual([PACKET_ARTIFACT_DIR, PACKET_TREE_DIR].sort());
+      expect(fs.readdirSync(path.dirname(packet.treeDir)).sort(), packet.rowId).toEqual([PACKET_ARTIFACT_DIR, PACKET_BASE_DIR, PACKET_TREE_DIR].sort());
     }
     const [first, second] = packets.map((packet) => contentsOf(packet.treeDir));
     expect(first).not.toEqual(second);
+  });
+
+  it('puts the base tree of the item beside the artifact, so a reader sees each file that the change touched', () => {
+    const base = contentsOf(path.join(EXAMPLE_DIR, BASE_DIR));
+    const { packets } = allPackets();
+    expect(packets).toHaveLength(3);
+    for (const packet of packets) {
+      expect(packet.baseDir, packet.rowId).toBe(path.join(path.dirname(packet.artifactDir), PACKET_BASE_DIR));
+      expect(contentsOf(packet.baseDir), packet.rowId).toEqual(base);
+      const tree = contentsOf(packet.treeDir);
+      const touched = [...new Set([...Object.keys(base), ...Object.keys(tree)])].filter((file) => base[file] !== tree[file]).sort();
+      const row = readBankRows(bankRoot).find((candidate) => candidate.rowId === packet.rowId);
+      expect(touched.length, packet.rowId).toBeGreaterThan(0);
+      expect(touched, packet.rowId).toEqual(row?.changedPaths.map((changed) => changed.path));
+    }
   });
 
   it('names each packet with random hex digits, outside the repository', () => {
@@ -196,6 +213,7 @@ describe('the packets of the second grader', () => {
       expect(name).toMatch(PACKET_NAME);
       expect(packet.treeDir).toBe(path.join(outRoot, name, PACKET_TREE_DIR));
       expect(packet.artifactDir).toBe(path.join(outRoot, name, PACKET_ARTIFACT_DIR));
+      expect(packet.baseDir).toBe(path.join(outRoot, name, PACKET_BASE_DIR));
       expect(path.relative(outRoot, packet.treeDir)).not.toContain(packet.rowId);
       expect(path.relative(REPO_ROOT, packet.treeDir).startsWith('..')).toBe(true);
     }
@@ -211,7 +229,7 @@ describe('the packets of the second grader', () => {
     expect(FORBIDDEN_KEYS.test(JSON.stringify(example.intent))).toBe(true);
     for (const packet of packets) {
       expect(packet.obligations, packet.rowId).toEqual(gold);
-      expect(Object.keys(packet).sort(), packet.rowId).toEqual(['artifactDir', 'obligations', 'rowId', 'treeDir']);
+      expect(Object.keys(packet).sort(), packet.rowId).toEqual(['artifactDir', 'baseDir', 'obligations', 'rowId', 'treeDir']);
       expect(FORBIDDEN_KEYS.test(JSON.stringify(packet)), packet.rowId).toBe(false);
     }
   });

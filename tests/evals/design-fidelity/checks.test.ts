@@ -13,6 +13,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 
 import { admitSeparatingChecks, checkContext, evaluateCheck, runCheck, runCheckOnTree, runChecks, separate, verifySeparation } from '../../../tools/evals/design-fidelity/checks.js';
 import type { CheckContext } from '../../../tools/evals/design-fidelity/checks.js';
+import { IMPORT_LIMIT, parseStylesheet } from '../../../tools/evals/design-fidelity/checks/css.js';
+import type { ImportLoader } from '../../../tools/evals/design-fidelity/checks/css.js';
 import { matchesGlob } from '../../../tools/evals/design-fidelity/checks/glob.js';
 import {
   BASE_DIR,
@@ -117,9 +119,13 @@ async function resolve(html: string, select: string, property: string, options: 
   return { style: observed.selections[select]?.[0]?.styles[property], unsupported: observed.unsupported, outcome };
 }
 
-/** Runs each gold check of the example on one of its reference trees. Returns the obligations with a failed check and those with an error. */
-async function violatedOn(overlay: string, deleted: readonly string[]): Promise<{ violated: string[]; undecided: string[] }> {
+/**
+ * Runs each gold check of the example on one of its reference trees. Returns the obligations with a
+ * failed check and those with an error. `prepend` maps a file of the tree to a text that goes before its content.
+ */
+async function violatedOn(overlay: string, deleted: readonly string[], prepend: Readonly<Record<string, string>> = {}): Promise<{ violated: string[]; undecided: string[] }> {
   const dir = materializeOverlay({ baseDir: path.join(EXAMPLE_DIR, BASE_DIR), overlayDir: path.join(EXAMPLE_DIR, overlay), delete: deleted, parent });
+  for (const [file, text] of Object.entries(prepend)) fs.writeFileSync(path.join(dir, file), `${text}${fs.readFileSync(path.join(dir, file), 'utf8')}`);
   const tree = { dir, item: example.item, changedPaths: changedPaths(path.join(EXAMPLE_DIR, BASE_DIR), dir), checkFileRoot: path.join(EXAMPLE_DIR, HIDDEN_DIR) };
   const outcomes: CheckOutcome[] = [];
   for (const entry of gold.checks) outcomes.push(await runCheckOnTree(entry, tree));
@@ -950,6 +956,34 @@ describe('static style resolution', () => {
     expect((await resolve('<p>x</p>', 'p', 'width', { css, viewportWidth: 400 })).style?.value).toBe('3px');
   });
 
+  /** Each case is a media query of a form that a browser takes. The rule inside it sets 2px when the query applies at 1280px. */
+  it.each([
+    ['`only` before a media type', 'only screen and (min-width: 600px)', '2px'],
+    ['`not` before a media type', 'not screen', '1px'],
+    ['`not` before a media type and a feature', 'not print and (min-width: 600px)', '2px'],
+    ['`not` before one feature', 'not (max-width: 500px)', '2px'],
+    ['a range with two marks of one direction', '(100px <= width < 2000px)', '2px'],
+    ['a range that does not hold', '(2000px > width >= 1500px)', '1px'],
+    ['a list with one query that applies', 'print, (min-width: 600px)', '2px'],
+  ])('reads a media query with %s', async (_name, query, value) => {
+    const result = await resolve('<p>x</p>', 'p', 'width', { css: `p { width: 1px; } @media ${query} { p { width: 2px; } }` });
+    expect(result.style).toEqual({ value, tokens: [], undecided: [] });
+  });
+
+  /** Each case is a media query that a browser refuses, so its rules never apply there. The reader does not decide it. */
+  it.each([
+    ['a second media type', 'screen and all'],
+    ['a media type after a feature', '(min-width: 1px) and screen'],
+    ['a range with two directions', '(400px <= width >= 100px)'],
+    ['a range with an equal mark and a second mark', '(1280px = width <= 2000px)'],
+    ['`only` with no media type', 'only (min-width: 1px)'],
+    ['`not` before a feature that `and` joins to a second one', 'not (max-width: 1px) and (min-width: 1px)'],
+  ])('does not decide a rule inside a media query with %s', async (_name, query) => {
+    const result = await resolve('<p>x</p>', 'p', 'width', { css: `p { width: 1px; } @media ${query} { p { width: 2px; } }` });
+    expect(result.style?.undecided).toEqual([`@media ${query}`]);
+    expect(result.outcome.status).toBe('error');
+  });
+
   it('names each construct that it skips, and does not decide a value that one can set', async () => {
     const css = [
       '@import url("x.css");',
@@ -958,11 +992,14 @@ describe('static style resolution', () => {
       'p::before { width: 7px; }',
       'p { font: 12px/1 serif; width: calc(100% - 4px); background: url(x.png) red; }',
     ].join('\n');
-    const result = await resolve('<p>x</p>', 'p', 'width', { css });
+    const result = await resolve('<p>x</p>', 'p', 'width', { css: css.replace('x.css', 'https://example.test/x.css') });
     expect(result.style?.value).toBe('calc(100% - 4px)');
-    expect(result.style?.undecided).toEqual(['@import url("x.css")']);
+    expect(result.style?.undecided).toEqual(['@import url("https://example.test/x.css")']);
     expect(result.outcome.status).toBe('error');
-    expect(result.unsupported).toEqual(['@import url("x.css")', '@font-face', 'shorthand font']);
+    expect(result.unsupported).toEqual(['@import url("https://example.test/x.css")', '@font-face', 'shorthand font']);
+    const absent = await resolve('<p>x</p>', 'p', 'width', { css });
+    expect(absent.style?.undecided).toEqual([]);
+    expect(absent.unsupported).toEqual(['@import url("x.css") names a file that the tree does not hold', '@font-face', 'shorthand font']);
     expect((await resolve('<p>x</p>', 'p', 'background-color', { css })).unsupported).toContain('background with more than one colour');
     const type = await resolve('<p>x</p>', 'p', 'font-size', { css: 'p { font-size: 14px; font: 12px/1 serif; }' });
     expect(type.style).toEqual({ value: '14px', tokens: [], undecided: ['shorthand font'] });
@@ -1005,15 +1042,55 @@ describe('static style resolution', () => {
     ['a @layer block', '@layer theme { p { width: 9px; } }', 'error'],
     ['a selector that is not read', 'p:has(b) { width: 9px; }', 'error'],
     ['a media feature that is not read', '@media (orientation: landscape) { p { width: 9px; } }', 'error'],
-    ['an @import rule', '@import url("more.css");', 'error'],
+    ['an @import rule after a style rule', '@import url("more.css");', 'error'],
     ['the all shorthand', 'p.note { all: unset; }', 'error'],
   ])('does not pass a value that %s can override', async (_name, extra, status) => {
+    const context = inlineTree(
+      { 'index.html': '<p class="note">x</p>', 'sheet.css': `p { width: 2px; }\n${extra}\n`, 'more.css': 'p.note { width: 9px; }' },
+      { doc: RenderTargetSchema.parse({ kind: 'html-file', path: 'index.html', stylesheets: ['sheet.css'] }) },
+    );
+    const outcome = await runCheck(check({ kind: 'style-token', render: 'doc', select: 'p', property: 'width', expect: { is: 'value', value: '2px' } }), context);
+    expect(outcome.status).toBe(status);
+  });
+
+  /**
+   * Each case is a text that a browser recovers from with rules that the reader does not have.
+   * The reader and a browser can then see another rule list, so no value after it is decided.
+   */
+  it.each([
+    ['an escape in a property name', 'p.note { w\\69 dth: 9px; }'],
+    ['an escape in the name of an at-rule', '@\\6d edia screen { p { width: 9px; } }'],
+    ['an escape in a string of a selector', 'p[class="n\\6f te"] { width: 9px; }'],
+    ['a string that a line end cuts', 'p::after { content: "a\n; } p.note { width: 9px; } p::before { content: "b"; }'],
+    ['a curly bracket that closes no block', '} p.note { width: 9px; }'],
+    ['a round bracket that a curly bracket closes', 'p::after { width: calc(1px } p.note { width: 9px; }'],
+    ['an `@` with no rule name', '@ media screen; p.note { width: 9px; }'],
+    ['a stray semicolon before the rule', '; p.note { width: 9px; }'],
+    ['a stray semicolon before a rule of a media block', '@media screen { ; p.note { width: 9px; } }'],
+  ])('does not decide a value in a stylesheet with %s', async (_name, extra) => {
     const context = inlineTree(
       { 'index.html': '<p class="note">x</p>', 'sheet.css': `p { width: 2px; }\n${extra}\n` },
       { doc: RenderTargetSchema.parse({ kind: 'html-file', path: 'index.html', stylesheets: ['sheet.css'] }) },
     );
     const outcome = await runCheck(check({ kind: 'style-token', render: 'doc', select: 'p', property: 'width', expect: { is: 'value', value: '2px' } }), context);
-    expect(outcome.status).toBe(status);
+    expect(outcome.status).toBe('error');
+    expect(renderOf(outcome).selections['p']?.[0]?.styles['width']?.undecided.length).toBeGreaterThan(0);
+  });
+
+  it('does not decide a value of an element whose style attribute has an escape outside a string', async () => {
+    const css = 'p { width: 2px; }';
+    const escaped = await resolve('<p style="w\\69 dth: 9px">x</p><b>y</b>', 'p', 'width', { css });
+    expect(escaped.style?.undecided).toEqual(['a style attribute with an escape outside a string']);
+    expect(escaped.outcome.status).toBe('error');
+    const other = await resolve('<p style="w\\69 dth: 9px">x</p><b style="width: 3px">y</b>', 'b', 'width', { css });
+    expect(other.style).toEqual({ value: '3px', tokens: [], undecided: [] });
+  });
+
+  it('reads an escape inside a string of a value, and a semicolon after a rule that no other rule follows', async () => {
+    const css = 'p::before { content: "\\201C"; }\np { width: 2px; };\n';
+    const result = await resolve('<p>x</p>', 'p', 'width', { css });
+    expect(result.style).toEqual({ value: '2px', tokens: [], undecided: [] });
+    expect(result.unsupported).toEqual([]);
   });
 
   it('reads a logical padding as its physical sides, and does not decide it in a right-to-left layout', async () => {
@@ -1053,6 +1130,187 @@ describe('static style resolution', () => {
     expect(await orders('li + li')).toEqual([5]);
     expect(await orders('li:nth-child(odd)')).toEqual([4]);
     expect(await orders('li::marker')).toEqual([]);
+  });
+});
+
+/** The token file of the import tests. The render target loads it before the panel stylesheet. */
+const TOKEN_SHEET = ':root { --space-2: 8px; --space-4: 16px; }\n';
+
+/** The render target of the import tests: one document, the token file and the panel stylesheet. */
+const IMPORT_TARGET = { doc: RenderTargetSchema.parse({ kind: 'html-file', path: 'public/index.html', root: 'src', stylesheets: ['src/tokens.css', 'src/view/panel.css'] }) };
+
+/** The check of the import tests: the left padding of the panel is the token `--space-2`. */
+const PADDING = check({ kind: 'style-token', render: 'doc', select: '.panel', property: 'padding-left', expect: { is: 'token', token: '--space-2', value: '8px' } });
+
+/** Runs the padding check on a tree with the two stylesheets of the import target and the given other files. */
+function runPadding(panel: string, files: Readonly<Record<string, string>> = {}): Promise<CheckOutcome> {
+  const tree = { 'public/index.html': '<div class="panel">x</div>', 'src/tokens.css': TOKEN_SHEET, 'src/view/panel.css': panel, ...files };
+  return runCheck(PADDING, inlineTree(tree, IMPORT_TARGET));
+}
+
+describe('an @import rule of a stylesheet', () => {
+  /** Each case is one way to write the import of the token file that the render target loads already. */
+  it.each([
+    ['a string in single quotes', "@import '../tokens.css';", []],
+    ['a string in double quotes', '@import "../tokens.css";', []],
+    ['a url() with a string', '@import url("../tokens.css");', []],
+    ['a url() with no quotes', '@import url(../tokens.css);', []],
+    ['a comment and a charset before it', '/* The tokens. */\n@charset "utf-8";\n@import "../tokens.css";', ['@charset "utf-8"']],
+    ['an address from the served root', '@import "/tokens.css";', []],
+  ])('gives a tree with %s the verdict of the same tree without the import', async (_name, rule, named) => {
+    for (const [style, status] of [
+      ['.panel { padding-left: var(--space-2); }', 'pass'],
+      ['.panel { padding-left: var(--space-4); }', 'fail'],
+      ['.panel { padding-left: 8px; }', 'fail'],
+    ] as const) {
+      const without = await runPadding(style);
+      const withImport = await runPadding(`${rule}\n${style}`);
+      expect(without.status, style).toBe(status);
+      expect(withImport.status, style).toBe(status);
+      expect(renderOf(withImport).selections['.panel'], style).toEqual(renderOf(without).selections['.panel']);
+      expect(renderOf(withImport).unsupported, style).toEqual(named);
+    }
+  });
+
+  it('puts the rules of the imported file at the place of the rule, as a browser does', async () => {
+    const target = { doc: RenderTargetSchema.parse({ kind: 'html-file', path: 'index.html', stylesheets: ['src/tokens.css', 'src/theme.css', 'src/view/panel.css'] }) };
+    const files = { 'index.html': '<div class="panel">x</div>', 'src/tokens.css': TOKEN_SHEET, 'src/theme.css': ':root { --space-2: 4px; }' };
+    const style = '.panel { padding-left: var(--space-2); }';
+    const without = await runCheck(PADDING, inlineTree({ ...files, 'src/view/panel.css': style }, target));
+    const withImport = await runCheck(PADDING, inlineTree({ ...files, 'src/view/panel.css': `@import "../tokens.css";\n${style}` }, target));
+    expect(renderOf(without).selections['.panel']?.[0]?.styles['padding-left']?.value).toBe('4px');
+    expect(without.status).toBe('fail');
+    expect(renderOf(withImport).selections['.panel']?.[0]?.styles['padding-left']?.value).toBe('8px');
+    expect(withImport.status).toBe('pass');
+  });
+
+  it('reads an override in an imported file, also through a second import and through a loop', async () => {
+    const style = '.panel { padding-left: var(--space-2); }';
+    const direct = await runPadding(`@import "./extra.css";\n${style}`, { 'src/view/extra.css': 'div.panel { padding-left: 9px; }' });
+    expect(direct.status).toBe('fail');
+    expect(renderOf(direct).selections['.panel']?.[0]?.styles['padding-left']).toEqual({ value: '9px', tokens: [], undecided: [] });
+    const second = await runPadding(`@import "extra.css";\n${style}`, { 'src/view/extra.css': '@import "deep/more.css";', 'src/view/deep/more.css': 'div.panel { padding-left: 9px; }' });
+    expect(second.status).toBe('fail');
+    const loop = await runPadding(`@import "extra.css";\n${style}`, { 'src/view/extra.css': '@import "panel.css";\n@import "extra.css";\ndiv.panel { padding-left: 9px; }' });
+    expect(loop.status).toBe('fail');
+    const later = await runPadding(`@import "extra.css";\n${style}`, { 'src/view/extra.css': '.panel { padding-left: 9px; }' });
+    expect(later.status).toBe('pass');
+  });
+
+  it('reads an import that the end of the file closes, with no semicolon', async () => {
+    const files = { 'src/tokens.css': `${TOKEN_SHEET}@import "view/extra.css"`, 'src/view/extra.css': 'div.panel { padding-left: 9px; }' };
+    const read = await runPadding('.panel { padding-left: var(--space-2); }', files);
+    expect(read.status).toBe('error');
+    const first = await runPadding('.panel { padding-left: var(--space-2); }', { ...files, 'src/tokens.css': `@import "view/extra.css"` });
+    expect(first.status).toBe('fail');
+    expect(renderOf(first).selections['.panel']?.[0]?.styles['padding-left']?.value).toBe('9px');
+    const outside = await runPadding('.panel { padding-left: var(--space-2); }', { 'src/tokens.css': `${TOKEN_SHEET}@import "https://example.test/extra.css"` });
+    expect(outside.status).toBe('error');
+  });
+
+  it('reads the media query list of an import against the viewport width', async () => {
+    const files = { 'src/view/narrow.css': 'div.panel { padding-left: var(--space-4); }' };
+    const panel = '@import url("narrow.css") screen and (max-width: 600px);\n.panel { padding-left: var(--space-2); }';
+    expect((await runPadding(panel, files)).status).toBe('pass');
+    const context = inlineTree({ 'public/index.html': '<div class="panel">x</div>', 'src/tokens.css': TOKEN_SHEET, 'src/view/panel.css': panel, ...files }, IMPORT_TARGET);
+    const narrow = await runCheck(CheckSchema.parse({ ...PADDING, viewportWidth: 600 }), context);
+    expect(narrow.status).toBe('fail');
+    expect(renderOf(narrow).selections['.panel']?.[0]?.styles['padding-left']?.value).toBe('16px');
+  });
+
+  it('reads an import of a style element from the directory of the document', async () => {
+    const target = { doc: RenderTargetSchema.parse({ kind: 'html-file', path: 'public/index.html', root: 'public', stylesheets: ['src/tokens.css'] }) };
+    const html = '<style>@import "panel.css";</style><div class="panel">x</div>';
+    const context = inlineTree({ 'public/index.html': html, 'src/tokens.css': TOKEN_SHEET, 'public/panel.css': '.panel { padding-left: var(--space-2); }' }, target);
+    expect((await runCheck(PADDING, context)).status).toBe('pass');
+  });
+
+  it('names an import of a file that the tree does not hold and takes no rule from it', async () => {
+    const outcome = await runPadding('@import "absent.css";\n.panel { padding-left: var(--space-2); }');
+    expect(outcome.status).toBe('pass');
+    expect(renderOf(outcome).unsupported).toEqual(['@import "absent.css" names a file that the tree does not hold']);
+  });
+
+  /** Each case is an import that the reader cannot follow, or that a browser can refuse. The value is then not decided. */
+  it.each([
+    ['an address with a scheme', '@import "https://example.test/extra.css";'],
+    ['an address with no scheme and a host', '@import "//example.test/extra.css";'],
+    ['an address that leaves the tree', '@import "../../../extra.css";'],
+    ['an address with a space before it, which a browser trims', '@import " extra.css";'],
+    ['an address with a space after it, which a browser trims', '@import url("extra.css ");'],
+    ['an address with a tab inside it, which a browser removes', '@import "ex\ttra.css";'],
+    ['an address that climbs above the served root, where a browser stops', '@import "../../view/extra.css";'],
+    ['a rooted address that climbs above the served root', '@import "/../view/extra.css";'],
+    ['an address with two slashes inside it', '@import "/view//extra.css";'],
+    ['a file with another extension, which a browser can refuse', '@import "extra.txt";'],
+    ['a file with no extension', '@import "extra";'],
+    ['an address with a slash at its end', '@import "extra.css/";'],
+    ['an escape in the keyword, which a browser reads as @import', '@\\69mport "extra.css";'],
+    ['a media query that a browser refuses', '@import "extra.css" screen and all;'],
+    ['a stray closing bracket before it', '}\n@import "extra.css";'],
+    ['an address with a percent escape', '@import "ex%74ra.css";'],
+    ['an address below a directory that no tree holds', '@import "../../node_modules/kit/extra.css";'],
+    ['an address with an escape', '@import "ex\\74 ra.css";'],
+    ['a layer', '@import "extra.css" layer(base);'],
+    ['a supports condition', '@import "extra.css" supports(display: grid);'],
+    ['a media query that is not read', '@import "extra.css" (orientation: landscape);'],
+    ['a place after a style rule', 'p { color: red; }\n@import "extra.css";'],
+    ['a place after another at-rule', '@namespace svg url(http://www.w3.org/2000/svg);\n@import "extra.css";'],
+    ['a place inside a media block', '@media screen { @import "extra.css"; }'],
+  ])('does not decide a value behind an import with %s', async (_name, rule) => {
+    const override = 'div.panel { padding-left: 9px; }';
+    const files = { 'src/view/extra.css': override, 'src/view/extra.txt': override, 'src/view/extra': override };
+    const outcome = await runPadding(`${rule}\n.panel { padding-left: var(--space-2); }`, files);
+    expect(outcome.status).toBe('error');
+  });
+
+  it('does not decide an import from a stylesheet that is outside the served root', async () => {
+    const target = { doc: RenderTargetSchema.parse({ kind: 'html-file', path: 'public/index.html', root: 'public', stylesheets: ['src/tokens.css', 'src/view/panel.css'] }) };
+    const files = { 'public/index.html': '<div class="panel">x</div>', 'src/tokens.css': TOKEN_SHEET, 'src/view/extra.css': 'div.panel { padding-left: 9px; }' };
+    const style = '.panel { padding-left: var(--space-2); }';
+    expect((await runCheck(PADDING, inlineTree({ ...files, 'src/view/panel.css': style }, target))).status).toBe('pass');
+    expect((await runCheck(PADDING, inlineTree({ ...files, 'src/view/panel.css': `@import "extra.css";\n${style}` }, target))).status).toBe('error');
+    expect((await runCheck(PADDING, inlineTree({ ...files, 'src/view/panel.css': `@import "/extra.css";\n${style}` }, target))).status).toBe('error');
+  });
+
+  it('takes no rule from an import after a stray semicolon, which a browser reads as a part of the next rule', async () => {
+    const repair = { 'src/view/extra.css': '.panel { padding-left: var(--space-2) !important; }' };
+    const hidden = await runPadding(';\n@import "extra.css";\n.zz {}\n.panel { padding-left: var(--space-4); }', repair);
+    expect(hidden.status).toBe('fail');
+    expect(renderOf(hidden).selections['.panel']?.[0]?.styles['padding-left']).toEqual({ value: '16px', tokens: ['--space-4'], undecided: [] });
+    expect(renderOf(hidden).unsupported).toEqual(['a rule after a stray semicolon: ; @import "extra.css"; .zz']);
+    const after = await runPadding('.panel { padding-left: var(--space-4); }\n;\n.panel { padding-left: var(--space-2) !important; }');
+    expect(after.status).toBe('error');
+    const brace = await runPadding('}\n@import "extra.css";\n.zz {}\n.panel { padding-left: var(--space-4); }', repair);
+    expect(brace.status).toBe('error');
+  });
+
+  it('reads an import after `<!--` and `-->`, which a browser ignores at the top level of a stylesheet', async () => {
+    const files = { 'src/view/extra.css': 'div.panel { padding-left: 9px; }' };
+    const outcome = await runPadding('<!-- -->\n@import "extra.css";\n.panel { padding-left: var(--space-2); }', files);
+    expect(outcome.status).toBe('fail');
+    expect(renderOf(outcome).selections['.panel']?.[0]?.styles['padding-left']?.value).toBe('9px');
+    const inside = await runPadding('@media screen { <!-- div.panel { padding-left: 9px; } }\n.panel { padding-left: var(--space-2); }');
+    expect(inside.status).toBe('error');
+  });
+
+  it('follows a bounded number of imports, and does not decide a stylesheet that has more', async () => {
+    const twice = (level: number): ImportLoader => () => ({ css: level === 40 ? 'p { width: 9px; }' : '@import "a.css"; @import "b.css";', load: twice(level + 1) });
+    const wide = parseStylesheet('@import "a.css";', twice(0));
+    expect(wide.rules.length).toBeLessThanOrEqual(IMPORT_LIMIT);
+    const late = wide.skipped.filter((construct) => construct.properties.includes('*'));
+    expect(late.length).toBeGreaterThan(0);
+    expect(late[0]?.name).toBe(`@import "b.css" is after the limit of ${String(IMPORT_LIMIT)} imports of one stylesheet`);
+    const line = (level: number): ImportLoader => () => ({ css: level === IMPORT_LIMIT - 1 ? 'p { width: 9px; }' : '@import "next.css";', load: line(level + 1) });
+    const whole = parseStylesheet('@import "next.css";', line(0));
+    expect(whole.skipped).toEqual([]);
+    expect(whole.rules.map((rule) => rule.selector)).toEqual(['p']);
+    const last = 23;
+    const files = Object.fromEntries(
+      Array.from({ length: last + 1 }, (_unused, index) => [`src/view/s${String(index)}.css`, index === last ? 'div.panel { padding-left: 9px; }' : `@import "s${String(index + 1)}.css"; @import "s${String(index + 1)}.css?again";`]),
+    );
+    const outcome = await runPadding('@import "s0.css";\n.panel { padding-left: var(--space-2); }', files);
+    expect(outcome.status).toBe('error');
   });
 });
 
@@ -1162,6 +1420,14 @@ describe('the gold checks of the example item', () => {
   it('fail on each violating reference for the one obligation that it violates', { timeout: CHILD_BUDGET_MS }, async () => {
     for (const reference of example.references.violating) {
       expect(await violatedOn(referenceDir('violating', reference.id), reference.delete), reference.id).toEqual({ violated: [reference.violates], undecided: [] });
+    }
+  });
+
+  it('give the same verdicts to a reference whose stylesheet imports the token file of the render target', { timeout: CHILD_BUDGET_MS }, async () => {
+    const prepend = { 'src/badge.css': "@import './tokens.css';\n" };
+    expect(await violatedOn(referenceDir('conforming'), example.references.conforming.delete, prepend)).toEqual({ violated: [], undecided: [] });
+    for (const reference of example.references.violating) {
+      expect(await violatedOn(referenceDir('violating', reference.id), reference.delete, prepend), reference.id).toEqual({ violated: [reference.violates], undecided: [] });
     }
   });
 });

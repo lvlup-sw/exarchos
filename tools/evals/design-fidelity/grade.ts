@@ -40,7 +40,7 @@ import { changedPaths, materializeTree, removeTree } from './tree.js';
 export const AUTOMATED_GRADER: Grader = { kind: 'automated', id: 'gold-checks' };
 
 /** The version stamp of the automated grader and of the check runner. A change to a check rule needs a new value. */
-export const GRADERS_VERSION = 'design-fidelity-graders-2';
+export const GRADERS_VERSION = 'design-fidelity-graders-3';
 
 /** The tree that a check runner reads. */
 export interface GradeTree {

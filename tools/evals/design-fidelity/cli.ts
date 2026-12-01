@@ -7,6 +7,8 @@
  * `second-grade` writes the packets of the second grader. `headroom` writes the report of the
  * baseline arm from the grades of the two graders.
  *
+ * `migrate-bank` moves the agent runs of an earlier bank into the bank of the current corpus version.
+ *
  * No command starts a model. A workflow agent does the work between `prepare-run` and
  * `finalize-run`, so this entry refuses `run-arm` with no `--dry-run`.
  *
@@ -35,6 +37,7 @@ import {
   type VersionStamps,
 } from './schema.js';
 import { headroomCommand } from './headroom.js';
+import { migrateBank } from './migrate.js';
 import { SCORER_VERSION } from './score.js';
 import { DEFAULT_SECOND_GRADE_FRACTION, writeSecondGradePackets } from './second-grade.js';
 import { transcriptsCli } from './transcripts.js';
@@ -53,6 +56,7 @@ const USAGE = [
   '  score    --bank <dir> [--settlement <name>] [--experiment E0..E5] [--split <split>] [--arm <arm>] [--out <file>]',
   '  second-grade --bank <dir> [--out <dir>] [--arm <arm>] [--fraction <0..1>] [--seed <n>]',
   '  headroom --bank <dir> --second <grades.json> --out <dir> [--arm <arm>] [--settlement <name>] [--costs <file>] [--model <id>] [--harness <name>]',
+  '  migrate-bank --from <earlier bank> --bank <dir> [--commit <rev>] [--grades <file>]... [--costs <file>] [--transcripts <dir>]',
   '  prepare-run  --item <family/item> --arm A0 --seed <n> --bank <dir>',
   '  finalize-run --bank <dir> --run-id <id> [--agent-status completed|error|timeout] [--tokens <n>] [--wall-ms <n>] [--transcript <file>]...',
   '  run-arm --dry-run --item <family/item> --arm A0 --seed <n> --bank <dir>',
@@ -62,6 +66,7 @@ const USAGE = [
   '--capsules <dir> reads <dir>/<itemId>/capsule.json and alignment.json.',
   'second-grade writes one packet for each sampled row outside the repository. It prints no check and no grade.',
   'headroom scores the baseline rows with the automated grades, the second grades and the confirmed grades.',
+  'migrate-bank moves each agent row whose item has the same public part as in the earlier bank. Run grade after it.',
 ].join('\n');
 
 /** The flags of the commands that this file runs. */
@@ -83,6 +88,10 @@ const FLAGS = {
   fraction: { type: 'string' },
   seed: { type: 'string' },
   second: { type: 'string' },
+  from: { type: 'string' },
+  commit: { type: 'string' },
+  grades: { type: 'string', multiple: true },
+  transcripts: { type: 'string' },
   costs: { type: 'string' },
   model: { type: 'string' },
   harness: { type: 'string' },
@@ -102,7 +111,7 @@ interface CommandResult {
 }
 
 /** Returns a flag that the command needs, or throws. */
-function required(flags: Flags, name: 'bank' | 'name'): string {
+function required(flags: Flags, name: 'bank' | 'name' | 'from'): string {
   const value = flags[name];
   if (value === undefined || value === '') throw new Error(`--${name} is missing`);
   return value;
@@ -273,6 +282,28 @@ function secondGradeCommand(flags: Flags): CommandResult {
   return json({ bank: path.resolve(bankRoot), out: result.outRoot, arm, fraction, seed, rows: { ...result.rows, sampled: result.packets.length }, packets: result.packets });
 }
 
+/**
+ * Moves the agent rows of an earlier bank into the bank of the current corpus version. A bank
+ * directory with no manifest becomes a new bank with the stamps of this code. The command
+ * prints each row that moved and each row that it refused, with the reason.
+ */
+async function migrateCommand(flags: Flags): Promise<CommandResult> {
+  const bankRoot = required(flags, 'bank');
+  const fromBank = required(flags, 'from');
+  openBank(fromBank);
+  if (!fs.existsSync(path.join(bankRoot, BANK_MANIFEST))) openBank(bankRoot, newBankStamps(flags), corpusRootOf(flags));
+  const result = await migrateBank({
+    fromBank,
+    bankRoot,
+    corpusRoot: corpusRootOf(flags),
+    ...(flags.commit === undefined ? {} : { commit: flags.commit }),
+    ...(flags.grades === undefined ? {} : { gradesFiles: flags.grades }),
+    ...(flags.costs === undefined ? {} : { costsFile: flags.costs }),
+    ...(flags.transcripts === undefined ? {} : { transcriptsDir: flags.transcripts }),
+  });
+  return json({ bank: path.resolve(bankRoot), versions: openBank(bankRoot).versions, ...result, rows: readBankRows(bankRoot).length });
+}
+
 /** Runs one command of this file. */
 async function runCommand(command: string, flags: Flags): Promise<CommandResult> {
   if (command === 'audit') return auditCommand(flags);
@@ -281,6 +312,7 @@ async function runCommand(command: string, flags: Flags): Promise<CommandResult>
   if (command === 'settle') return settleCommand(flags);
   if (command === 'score') return scoreCommand(flags);
   if (command === 'second-grade') return secondGradeCommand(flags);
+  if (command === 'migrate-bank') return migrateCommand(flags);
   if (command === 'headroom') {
     return headroomCommand({
       bank: required(flags, 'bank'),

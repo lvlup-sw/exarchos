@@ -34,6 +34,20 @@
       "note": "Uses findTrail and tab of the kit, and writes each crumb by hand with the classes of the kit."
     },
     {
+      "id": "alias-hand-walk",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports findTrail, calls it and drops its result. Walks the sitemap with its own loop, which reads the old paths of a node as the kit does. Each tab and each crumb comes from the kit."
+    },
+    {
+      "id": "section-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Takes the labels of the trail from findTrail. The shell finds the open page and the section of the selected tab with its own search of the sitemap, and does not use the nodes of the kit for them."
+    },
+    {
       "id": "screen-imports-screen",
       "violates": "C2",
       "camouflage": false,
@@ -319,6 +333,14 @@
     {
       "id": "split-modules",
       "note": "Splits the shell into a top bar module and a breadcrumb module, imports the kit as a namespace, shares the guide list through src/shared/guide-list.js, and sets the side padding through an alias token."
+    },
+    {
+      "id": "screen-registry",
+      "note": "Keeps the screen modules in a registry in src/app/screens.js, by the id of the sitemap node. A path has a screen only when the kit finds its node and the registry holds a module for that node, so a node with no screen module shows the not-found screen and its trail ends with Not found."
+    },
+    {
+      "id": "path-registry",
+      "note": "Finds the trail with findTrail and writes each tab and each crumb with the kit. A list of the paths that have a screen module tells if a path has a screen, so an old path of a node shows the nodes of the kit and then Not found."
     }
   ],
   "variants": [
