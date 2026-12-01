@@ -18,8 +18,8 @@ Remit verifies **semantic design intent** by checking whether an implementation 
 We define design verification as determining whether a specific implementation satisfies the observable requirements of an approved design. The design specifies what must be true under given conditions. Each verdict applies to the revision and conditions covered by the evidence.
 
 <picture>
-  <source media="(max-width: 40rem)" srcset="docs/public/brand/remit/verification-handoff-compact.svg">
-  <img src="docs/public/brand/remit/verification-handoff.svg" width="800" alt="Settle compares the harness’s claims and evidence with the approved capsule at the target Git revision and records a receipt.">
+  <source media="(max-width: 40rem)" srcset="docs/public/brand/remit/verification-verdict-compact.svg">
+  <img src="docs/public/brand/remit/verification-verdict.svg" width="800" alt="The agent claims the work is done. Settle checks the claims against the approved capsule, finds one requirement not met, and verifies the receipt after the agent fixes it.">
 </picture>
 
 ## How does Remit check the work?
