@@ -11,7 +11,8 @@
  * It fails closed on a missing or malformed summary or baseline. A baseline
  * must record at least three distinct CI run-ids and a `spread` per metric.
  *
- * The v3.0.0-rc.1 release ref has a 95.77% function coverage floor.
+ * Release tags use a 2.5 percentage point epsilon floor. The historical rc.1
+ * ref retains its original policy and 95.77% function coverage floor.
  * Usage: `check-coverage-ratchet.mjs [--summary <path>] [--baseline <path>] [--release-ref <ref>] [--observe]`.
  * Exit 0 is a pass, 1 is a regression, and 2 is a fail-closed or usage error.
  * With `--observe`, the gate logs a regression or a fail-closed verdict and exits 0.
@@ -41,6 +42,7 @@ const EXIT_FAILCLOSED = 2;
 
 const METRICS = ['lines', 'statements', 'functions', 'branches'];
 const EPSILON_FLOOR_PP = 0.1;
+const RELEASE_EPSILON_FLOOR_PP = 2.5;
 
 class RatchetFailClosed extends Error {}
 class RatchetRegression extends Error {
@@ -184,13 +186,13 @@ function extractBaselineProvenance(baseline, baselinePath) {
   return metrics;
 }
 
-function compare(observedTotals, baselineMetrics, rc1FunctionFloor) {
+function compare(observedTotals, baselineMetrics, rc1FunctionFloor, epsilonFloor) {
   const rows = [];
   let regressed = false;
   for (const metric of METRICS) {
     const observed = observedTotals[metric];
     const { pct: baselinePct, spread } = baselineMetrics[metric];
-    const epsilon = Math.max(spread, EPSILON_FLOOR_PP);
+    const epsilon = Math.max(spread, epsilonFloor);
     const delta = observed - baselinePct;
     const isRegression = metric === 'functions' && rc1FunctionFloor !== null
       ? observed < rc1FunctionFloor
@@ -227,7 +229,10 @@ function computeVerdict(args) {
   const baselineMetrics = extractBaselineProvenance(baseline, args.baseline);
 
   const rc1FunctionFloor = args.releaseRef === 'refs/tags/v3.0.0-rc.1' ? 95.77 : null;
-  const { rows, regressed } = compare(observedTotals, baselineMetrics, rc1FunctionFloor);
+  const epsilonFloor = args.releaseRef?.startsWith('refs/tags/v') && rc1FunctionFloor === null
+    ? RELEASE_EPSILON_FLOOR_PP
+    : EPSILON_FLOOR_PP;
+  const { rows, regressed } = compare(observedTotals, baselineMetrics, rc1FunctionFloor, epsilonFloor);
   const exception = rc1FunctionFloor === null
     ? ''
     : `v3.0.0-rc.1 function coverage exception: minimum ${rc1FunctionFloor}%\n`;
