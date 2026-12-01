@@ -17,6 +17,8 @@ code here is TypeScript like `src/`, and none of it is in the tarball.
 - `conformance/` — a real package with its own tsconfig, holding the censuses
   that audit the product's contracts. Its suites are co-located under `src/`
   because that is the directory the `conformance` vitest project collects.
+- `formal/` — a Lean 4 model of the settle decision, with its proofs. It has
+  its own toolchain, and no CI step builds it yet.
 - `tools/eslint-rules/`, `tools/renovate-config/`, `tools/migrations/`,
   `tools/evals/`, `tools/test-helpers/` — the rest of the automation, one
   directory per concern. Named with their prefix because several of them used
