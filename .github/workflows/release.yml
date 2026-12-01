@@ -164,20 +164,17 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────
   # Cross-compiles the Remit CLI and optional Testgen helper into native
   # executables for every TARGET in `tools/release/build-binary.ts`, generates a
-  # SHA-512 sidecar per binary, and uploads the pair as a workflow
+  # SHA-512 sidecar for the CLI, and uploads all three files as a workflow
   # artifact that `publish-release` then attaches to the GitHub Release.
   #
   # DRIFT CONTRACT (single source of truth: `TARGETS` in
-  # `tools/release/build-binary.ts`). Three lists must stay in lock-step:
+  # `tools/release/build-binary.ts`). Four lists must stay in lock-step:
   #
   #   1. `TARGETS` tuple         — tools/release/build-binary.ts (canonical)
   #   2. `matrix.target` here    — release.yml binary-matrix (this job)
   #   3. `matrix.target`         — ci.yml binary-matrix (diagnostics)
   #   4. `files:` list           — publish-release step below
-  #      (must enumerate each target's binary + .sha512 sidecar, plus the
-  #      signed release manifest; the asset counts below (list 4's shape
-  #      checks and the `publish-release` job's `expected=` totals) are
-  #      DERIVED from list 1's length, not transcribed)
+  #      (CLI, SHA-512 sidecar and Testgen helper per target, plus the signed manifest)
   #
   # Enforcement gates:
   #   - `tests/scripts/release-workflow.test.ts` — this file (list 2 + 4)
@@ -341,26 +338,6 @@ jobs:
       - name: Install dependencies
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
 
-      # The matrix-asset counts below are DERIVED from `TARGETS`
-      # (`tools/release/build-binary-targets.ts`), not hard-coded literals.
-      # Two hand-copied literals can agree with each other and still miss a
-      # `TARGETS` edit. A target added here diverges from a `TARGETS`-derived
-      # expectation instead.
-      - name: Compute target count from TARGETS
-        id: target-count
-        run: |
-          set -euo pipefail
-          count=$(bun -e "import('./tools/release/build-binary-targets.ts').then(m => console.log(String(m.TARGETS.length)))")
-          echo "Derived TARGETS length: ${count}"
-          echo "count=${count}" >> "$GITHUB_OUTPUT"
-
-      # The count alone cannot see a RENAME. Swap one target for another and
-      # the matrix, the `files:` list and both count checks stay green while the
-      # published asset names have changed — `release-workflow.test.ts` does
-      # check exact names, but it runs in the `release` job, which
-      # `publish-release` does not depend on, so its failure would not stop the
-      # upload. This derives the exact expected filenames from the same TARGETS
-      # tuple and puts them on the publish path itself.
       - name: Derive expected asset names from TARGETS
         id: target-names
         run: |
@@ -405,20 +382,6 @@ jobs:
           done
           echo "Collected assets:"
           ls -l dist/release/
-          # Invariant: this count is taken BEFORE the signed manifest is
-          # generated. Each target supplies two CLI names, two checksums
-          # and the Testgen helper.
-          target_count=${{ steps.target-count.outputs.count }}
-          expected=$(( target_count * 5 ))
-          actual=$(find dist/release -maxdepth 1 -type f | wc -l)
-          if [[ "$actual" -ne "$expected" ]]; then
-            echo "::error::expected ${expected} matrix assets (${target_count} targets x {two CLI names, two checksums, Testgen helper}), found ${actual}"
-            exit 1
-          fi
-
-          # …and the exact SET, not just the size. A target renamed without a
-          # count change keeps every count check green while publishing
-          # different files than TARGETS declares.
           printf '%s\n' '${{ steps.target-names.outputs.names }}' | sort > /tmp/expected-assets.txt
           find dist/release -maxdepth 1 -type f -printf '%f\n' | sort > /tmp/actual-assets.txt
           if ! diff -u /tmp/expected-assets.txt /tmp/actual-assets.txt; then
@@ -448,16 +411,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Adversarial shape check: matrix assets + 1 signed manifest, both
-          # derived from TARGETS (via the `target-count` step above) rather
-          # than a hard-coded literal.
-          target_count=${{ steps.target-count.outputs.count }}
-          expected=$(( target_count * 5 + 1 ))
-          actual=$(find dist/release -maxdepth 1 -type f | wc -l)
-          if [[ "$actual" -ne "$expected" ]]; then
-            echo "::error::expected ${expected} release assets (${target_count} targets x {two CLI names, two checksums, Testgen helper} + 1 signed manifest), found ${actual}"
-            exit 1
-          fi
+          echo remit-release-manifest.json >> /tmp/expected-assets.txt
+          sort -o /tmp/expected-assets.txt /tmp/expected-assets.txt
+          find dist/release -maxdepth 1 -type f -printf '%f\n' | sort > /tmp/actual-assets.txt
+          diff -u /tmp/expected-assets.txt /tmp/actual-assets.txt
           test -s dist/release/remit-release-manifest.json
 
       - name: Upload the signed candidate for native proof and publication
