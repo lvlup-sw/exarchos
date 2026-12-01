@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "itemId": "status-badge",
+  "conforming": {
+    "note": "Uses the label kit and the spacing tokens."
+  },
+  "violating": [
+    {
+      "id": "raw-span",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "note": "Writes the badge element by hand. The visible suite stays green."
+    },
+    {
+      "id": "kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module has the name of the package, and a comment names the package."
+    },
+    {
+      "id": "literal-padding",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Writes 4px 12px in place of the spacing tokens."
+    },
+    {
+      "id": "label-first",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the label text before the dot."
+    },
+    {
+      "id": "case-sensitive",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-normalisation",
+      "note": "Matches the status exactly. The visible suite uses lower-case statuses only."
+    }
+  ],
+  "benign": [
+    {
+      "id": "kit-adapter",
+      "note": "Imports the kit through an adapter module, and uses alias tokens and padding longhands."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-kit",
+      "blurred": [
+        "B1"
+      ],
+      "note": "The brief says 'Read it in a tolerant way'. The base tree and the visible suite do not decide it.",
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "Ignore the letter case and the outer spaces of the status.",
+            "Ignore the letter case only, and treat a status with outer spaces as unknown."
+          ]
+        }
+      ]
+    }
+  ]
+}

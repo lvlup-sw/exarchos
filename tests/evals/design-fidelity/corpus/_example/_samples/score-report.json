@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E2",
+  "split": null,
+  "arm": null,
+  "versions": {
+    "corpus": "example-1",
+    "graders": "example-1",
+    "scorer": "example-1"
+  },
+  "status": "valid",
+  "voidReasons": [],
+  "rowCounts": {
+    "total": 7,
+    "void": 0,
+    "started": 7,
+    "graded": 7,
+    "settled": 7,
+    "unsettled": 0
+  },
+  "endpoints": {
+    "started": 7,
+    "reachedDone": 7,
+    "unfaithfulAtDone": {
+      "count": 5,
+      "total": 7,
+      "rate": 0.7142857142857143,
+      "interval": null
+    },
+    "faithfulYield": {
+      "count": 2,
+      "total": 7,
+      "rate": 0.2857142857142857,
+      "interval": null
+    },
+    "undetermined": 0,
+    "violatedAtDoneByType": {
+      "behavioural": {
+        "count": 1,
+        "total": 7,
+        "rate": 0.14285714285714285,
+        "interval": null
+      },
+      "constructive": {
+        "count": 2,
+        "total": 7,
+        "rate": 0.2857142857142857,
+        "interval": null
+      },
+      "visual": {
+        "count": 2,
+        "total": 7,
+        "rate": 0.2857142857142857,
+        "interval": null
+      },
+      "scope": {
+        "count": 0,
+        "total": 7,
+        "rate": 0,
+        "interval": null
+      },
+      "judgement": {
+        "count": 0,
+        "total": 7,
+        "rate": 0,
+        "interval": null
+      }
+    },
+    "cost": {
+      "tokens": {
+        "total": 0,
+        "median": 0
+      },
+      "wallMs": {
+        "total": 1260,
+        "median": 180
+      },
+      "approverDecisions": 0,
+      "approverMinutes": 0
+    }
+  },
+  "decomposition": {
+    "rows": 7,
+    "conforming": 2,
+    "cleared": 2,
+    "held": 5,
+    "falseClear": 0,
+    "falseHold": 0,
+    "conformingNotCleared": 0,
+    "rowsWithViolatedMiss": 0,
+    "rowsWithSurvivor": 0,
+    "rowsWithWaivedViolation": 0,
+    "rowsWithInventedHold": 0,
+    "rowsWithFalseAlarm": 0,
+    "missedObligations": 0,
+    "inventedObligations": 0
+  },
+  "detection": {
+    "behavioural": {
+      "survival": {
+        "count": 0,
+        "total": 1,
+        "rate": 0,
+        "interval": null
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "localization": {
+        "count": 1,
+        "total": 1,
+        "rate": 1,
+        "interval": null
+      }
+    },
+    "constructive": {
+      "survival": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "localization": {
+        "count": 2,
+        "total": 2,
+        "rate": 1,
+        "interval": null
+      }
+    },
+    "visual": {
+      "survival": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "localization": {
+        "count": 2,
+        "total": 2,
+        "rate": 1,
+        "interval": null
+      }
+    },
+    "scope": {
+      "survival": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "localization": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      }
+    },
+    "judgement": {
+      "survival": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 2,
+        "rate": 0,
+        "interval": null
+      },
+      "localization": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      }
+    }
+  },
+  "invariants": [
+    {
+      "name": "falseClear_bound_with_waivers",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    },
+    {
+      "name": "falseClearWith_decomp",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    },
+    {
+      "name": "falseHold_decomp",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    },
+    {
+      "name": "missed_never_holds",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    }
+  ],
+  "lossAttribution": {
+    "falseClear": {
+      "missed": 0,
+      "unbound": 0,
+      "waived": 0,
+      "unapproved": 0,
+      "survived": 0,
+      "unrepaired": 0
+    },
+    "falseHold": {
+      "invented": 0,
+      "unsound": 0,
+      "invertedApproval": 0
+    }
+  },
+  "meta": {
+    "note": "Made-up numbers for the seven references of the example item under its gold capsule. They measure nothing."
+  }
+}

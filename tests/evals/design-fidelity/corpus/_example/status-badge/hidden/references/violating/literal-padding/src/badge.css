@@ -1,0 +1,26 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  column-gap: var(--space-1);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+.badge[data-tone="pending"] {
+  color: var(--tone-pending);
+  background-color: var(--surface-pending);
+}
+.badge[data-tone="shipped"] {
+  color: var(--tone-shipped);
+  background-color: var(--surface-shipped);
+}
+.badge[data-tone="delivered"] {
+  color: var(--tone-delivered);
+  background-color: var(--surface-delivered);
+}
+.badge__dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+}

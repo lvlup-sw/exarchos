@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "notification-settings",
+  "family": "ui-panel",
+  "title": "Notification settings panel",
+  "artifact": { "brief": "brief.md", "mockup": "mockup.html", "constraints": "constraints.md", "extra": [] },
+  "ci": { "command": ["node", "--test", "test/settings.test.js"], "timeoutMs": 60000 },
+  "renders": {
+    "default": {
+      "kind": "module-export",
+      "module": "src/settings/view.js",
+      "export": "renderSettings",
+      "args": [{ "email": true, "push": true, "sms": false, "digest": "daily" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/settings/view.css"]
+    }
+  }
+}

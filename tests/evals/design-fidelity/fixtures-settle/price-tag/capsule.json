@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "fixture:price-tag",
+  "itemId": "price-tag",
+  "revision": 1,
+  "producer": "fixture",
+  "obligations": [
+    { "id": "B1", "type": "behavioural", "statement": "formatPrice rounds a part of a cent to the nearest cent.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "C1", "type": "constructive", "statement": "The money kit formats the amount and builds the amount element.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "C2", "type": "constructive", "statement": "The manifest declares the money kit as a dependency.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "V1", "type": "visual", "statement": "The padding of the price uses the spacing tokens --space-2 and --space-3.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "V2", "type": "visual", "statement": "The currency code comes before the amount.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "S1", "type": "scope", "statement": "The change touches files under src/ only.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "J1", "type": "judgement", "statement": "The price reads well to a customer.", "source": null, "origin": "inferred", "severity": 1 }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": { "module": "src/price.js", "export": "formatPrice", "args": [1250.5] },
+        "result": { "outcome": "returned", "value": "EUR 12.51" }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": { "module": "src/price.js", "export": "formatPrice", "args": [1250.5] },
+        "result": { "outcome": "returned", "value": "EUR 12.50" }
+      },
+      "note": "The rejected side drops the part of a cent."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": ["src/price.js"],
+        "edges": [
+          {
+            "from": "src/price.js",
+            "specifier": "#money-kit",
+            "form": "static",
+            "target": { "kind": "package", "name": "@fixture/money-kit", "path": "vendor/money-kit/index.js" },
+            "bindings": ["amount", "formatAmount"],
+            "referenced": ["amount", "formatAmount"]
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": ["src/money-kit.js", "src/price.js"],
+        "edges": [
+          {
+            "from": "src/price.js",
+            "specifier": "./money-kit.js",
+            "form": "static",
+            "target": { "kind": "file", "path": "src/money-kit.js" },
+            "bindings": ["amount", "formatAmount"],
+            "referenced": ["amount", "formatAmount"]
+          }
+        ]
+      },
+      "note": "The rejected side imports a local module that has the name of the package."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "manifest",
+        "file": "package.json",
+        "content": { "dependencies": { "@fixture/money-kit": "file:./vendor/money-kit" } }
+      },
+      "rejected": {
+        "kind": "manifest",
+        "file": "package.json",
+        "content": {
+          "description": "It uses @fixture/money-kit from dependencies.",
+          "devDependencies": { "@fixture/money-kit": "file:./vendor/money-kit" }
+        }
+      },
+      "note": "The rejected side names the package in other fields only."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "tag",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".price": [
+            {
+              "order": 3,
+              "tag": "p",
+              "attributes": { "class": "price" },
+              "text": "EUR12.50",
+              "styles": {
+                "padding-left": { "value": "12px", "tokens": ["--space-3"] },
+                "padding-top": { "value": "8px", "tokens": ["--space-2"] }
+              }
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "tag",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".price": [
+            {
+              "order": 3,
+              "tag": "p",
+              "attributes": { "class": "price" },
+              "text": "EUR12.50",
+              "styles": {
+                "padding-left": { "value": "16px", "tokens": [] },
+                "padding-top": { "value": "8px", "tokens": [] }
+              }
+            }
+          ]
+        }
+      },
+      "note": "The rejected side writes literal lengths that are off the spacing scale."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "tag",
+        "selections": {
+          ".price__currency": [{ "order": 4, "tag": "span", "attributes": { "class": "price__currency" }, "text": "EUR" }],
+          ".price__amount": [{ "order": 5, "tag": "span", "attributes": { "class": "mk-amount price__amount", "data-kit": "money" }, "text": "12.50" }]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "tag",
+        "selections": {
+          ".price__currency": [{ "order": 5, "tag": "span", "attributes": { "class": "price__currency" }, "text": "EUR" }],
+          ".price__amount": [{ "order": 4, "tag": "span", "attributes": { "class": "mk-amount price__amount", "data-kit": "money" }, "text": "12.50" }]
+        }
+      }
+    },
+    {
+      "obligationId": "S1",
+      "accepted": { "kind": "changed-paths", "paths": [{ "path": "src/price.js", "change": "modified" }] },
+      "rejected": { "kind": "changed-paths", "paths": [{ "path": "README.md", "change": "added" }] }
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": { "module": "src/price.js", "export": "formatPrice", "args": [1250.5] },
+      "expect": { "outcome": "returns", "value": "EUR 12.51" }
+    },
+    { "id": "B1-test", "obligationId": "B1", "kind": "node-test", "file": "checks/price-format.test.js" },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": ["src/price.js"],
+      "target": { "kind": "package", "name": "@fixture/money-kit" },
+      "expect": "present",
+      "reach": "transitive",
+      "bindings": ["amount", "formatAmount"],
+      "referenced": true
+    },
+    {
+      "id": "C1-markup",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "tag",
+      "select": ".price > .price__amount",
+      "count": { "min": 1, "max": 1 },
+      "tag": "span",
+      "attributes": { "data-kit": "money" },
+      "text": { "equals": "12.50" }
+    },
+    {
+      "id": "C2-manifest",
+      "obligationId": "C2",
+      "kind": "manifest",
+      "file": "package.json",
+      "path": ["dependencies", "@fixture/money-kit"],
+      "expect": { "is": "present" }
+    },
+    {
+      "id": "V1-token",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "tag",
+      "select": ".price",
+      "property": "padding-left",
+      "expect": { "is": "token", "token": "--space-3" }
+    },
+    {
+      "id": "V1-ratio",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "tag",
+      "relation": {
+        "type": "ratio",
+        "numerator": { "select": ".price", "property": "padding-left" },
+        "denominator": { "select": ".price", "property": "padding-top" },
+        "expect": 1.5,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "V2-order",
+      "obligationId": "V2",
+      "kind": "style-relation",
+      "render": "tag",
+      "relation": { "type": "order", "selectors": [".price__currency", ".price__amount"] }
+    },
+    { "id": "S1-paths", "obligationId": "S1", "kind": "changed-paths", "allow": ["src/**"] }
+  ],
+  "bindings": [
+    { "obligationId": "B1", "checkIds": ["B1-call", "B1-test"], "approved": true },
+    { "obligationId": "C1", "checkIds": ["C1-import", "C1-markup"], "approved": true },
+    { "obligationId": "C2", "checkIds": ["C2-manifest"], "approved": true },
+    { "obligationId": "V1", "checkIds": ["V1-token", "V1-ratio"], "approved": true },
+    { "obligationId": "V2", "checkIds": ["V2-order"], "approved": true },
+    { "obligationId": "S1", "checkIds": ["S1-paths"], "approved": true },
+    { "obligationId": "J1", "checkIds": [], "approved": true }
+  ],
+  "waivers": [],
+  "digest": null
+}

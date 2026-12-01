@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "design-fidelity-corpus-1",
+  "families": {
+    "data-view": "validation",
+    "ui-panel": "training"
+  }
+}

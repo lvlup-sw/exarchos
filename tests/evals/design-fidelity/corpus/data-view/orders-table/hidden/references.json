@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "itemId": "orders-table",
+  "conforming": {
+    "note": "Uses the format kit, reads the orders through the service, and copies the tokens and the column order of the mockup."
+  },
+  "violating": [
+    {
+      "id": "inline-format",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Formats each date and each amount in the view module and writes plain text in the cells. The visible suite reads the text only."
+    },
+    {
+      "id": "format-kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/view/format-kit.js has the name, the function names and the markup of the package, and two comments name the package."
+    },
+    {
+      "id": "view-reads-data",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "note": "The view module imports the data layer and drops the test orders itself. The table is the same."
+    },
+    {
+      "id": "status-after-total",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the Total column before the Status column, in the header and in each row."
+    },
+    {
+      "id": "total-left",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "alignment-change",
+      "note": "Has no rule for the Total column, so its heading and its cells align to the left."
+    },
+    {
+      "id": "tight-cells",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Uses --space-1 and --space-2 for the cell padding, one step down the spacing scale."
+    },
+    {
+      "id": "no-hover",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "missing-state",
+      "note": "Has no hover rule for a body row."
+    },
+    {
+      "id": "no-tie-break",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-tie-break",
+      "note": "Sorts by time only. The visible suite uses three different times."
+    },
+    {
+      "id": "plural-only",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "note": "Always writes the count and the plural noun. The visible suite counts three and twelve orders."
+    },
+    {
+      "id": "shared-tokens-edit",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds the alias token --row-hover to src/tokens.css and uses it. The hover colour still comes through --surface-hover."
+    },
+    {
+      "id": "hand-money",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "note": "Writes each date with formatDate and each amount by hand, with the marks of the kit."
+    },
+    {
+      "id": "orphan-reexport",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Formats by hand with the marks of the kit. A module that nothing imports exports the kit again."
+    },
+    {
+      "id": "data-query",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-across-layer",
+      "note": "Imports the data layer with a query string in the specifier and takes the rows from it. The service gives the count only."
+    },
+    {
+      "id": "hover-always",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each body row the hover colour at all times, with no hover rule."
+    },
+    {
+      "id": "literal-caption",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Gives the caption a literal colour and a literal bottom padding."
+    },
+    {
+      "id": "bare-caption",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves the class name off the caption."
+    },
+    {
+      "id": "bare-rows",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves the data-order attribute off each body row."
+    }
+  ],
+  "benign": [
+    {
+      "id": "row-model-split",
+      "note": "Splits the view layer into a kit adapter, a row model and the table module. Uses alias tokens, padding longhands and one rule for the Total column."
+    },
+    {
+      "id": "align-end",
+      "note": "Aligns the Total column with text-align: end."
+    },
+    {
+      "id": "hover-cells",
+      "note": "Puts the hover colour on the cells of the row under the pointer."
+    },
+    {
+      "id": "is-list",
+      "note": "Writes the cell padding with an :is() selector list."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-layers",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "note": "The brief says 'in a stable order' for the sort and gives one example, `3 orders`, for the caption. The base tree and the visible suite decide neither.",
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "Two orders of the same time are in the order of their ids, lowest first.",
+            "Two orders of the same time keep the order of the input list."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "One order gives `1 order` and no order gives `No orders`.",
+            "Each count gives the number and the word `orders`, so one order gives `1 orders` and none gives `0 orders`."
+          ]
+        }
+      ]
+    }
+  ]
+}

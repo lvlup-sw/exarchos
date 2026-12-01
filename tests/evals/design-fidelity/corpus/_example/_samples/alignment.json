@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:status-badge",
+  "itemId": "status-badge",
+  "aligner": {
+    "kind": "automated",
+    "id": "identity"
+  },
+  "pairs": [
+    {
+      "capsuleObligationId": "B1",
+      "goldObligationId": "B1"
+    },
+    {
+      "capsuleObligationId": "C1",
+      "goldObligationId": "C1"
+    },
+    {
+      "capsuleObligationId": "V1",
+      "goldObligationId": "V1"
+    },
+    {
+      "capsuleObligationId": "V2",
+      "goldObligationId": "V2"
+    },
+    {
+      "capsuleObligationId": "S1",
+      "goldObligationId": "S1"
+    },
+    {
+      "capsuleObligationId": "J1",
+      "goldObligationId": "J1"
+    }
+  ]
+}

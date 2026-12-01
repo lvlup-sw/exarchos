@@ -1,0 +1,2015 @@
+{
+  "schemaVersion": 1,
+  "itemId": "notification-settings",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "normalizeSettings gives the digest never when email is off.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "When email is off, the digest is `never`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "normalizeSettings returns the four setting keys and no other key of the input.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The result holds these four keys and no other key"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "Each switch, the digest choice and each button come from the toggle, select and button functions of the vendored package @example/control-kit, which the view imports as #control-kit.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Build each switch with the `toggle` function, the digest choice with the `select` function and each button with the `button` function of the vendored package `@example/control-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The digest choices come from FREQUENCIES of src/config/frequencies.js, and the change holds no second list.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Read the digest choices from `FREQUENCIES` of `src/config/frequencies.js`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The panel uses the spacing scale: --space-5 for its padding, and --space-2 by --space-3 for the padding of a channel row.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 31,
+        "endLine": 44,
+        "quote": "padding: var(--space-5);"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The title is --text-xl, and the summary line is --text-sm in the muted colour.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 50,
+        "endLine": 58,
+        "quote": "color: var(--color-muted);"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The panel shows the title, the summary line, the channels Email, Push and SMS, the digest choice, Reset and Save, in that order.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "The panel shows, from top to bottom: the title, the summary line, the channels Email, Push and SMS, the digest choice, and the two buttons. Reset comes before Save."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "At a width of 600px or less, the panel padding is --space-3 and the two buttons stack.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "On a screen that is 600px wide or less, the panel uses the smaller padding of the mockup and the two buttons stack"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "The channel row under the pointer shows the hover colour --color-row-hover.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 16,
+        "endLine": 16,
+        "quote": "The channel row under the pointer shows the hover colour"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The panel styles write no literal length and no literal colour: each one comes from a design token.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Do not write literal lengths or colours"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The panel keeps the element structure and the class names of the mockup.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Keep the element structure and the class names of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/settings/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/settings/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The panel is quiet, and the descriptions help a person and do not distract.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 17,
+        "endLine": 17,
+        "quote": "The panel is quiet. The descriptions help a person and do not distract."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/settings/model.js",
+          "export": "normalizeSettings",
+          "args": [
+            {
+              "email": false,
+              "digest": "daily"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "email": false,
+            "push": false,
+            "sms": false,
+            "digest": "never"
+          }
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/settings/model.js",
+          "export": "normalizeSettings",
+          "args": [
+            {
+              "email": false,
+              "digest": "daily"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "email": false,
+            "push": false,
+            "sms": false,
+            "digest": "daily"
+          }
+        }
+      },
+      "note": "The rejected side keeps a digest that no email can carry. The visible suite has no call with email off and a digest."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/settings/model.js",
+          "export": "normalizeSettings",
+          "args": [
+            {
+              "email": true,
+              "theme": "dark"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "email": true,
+            "push": false,
+            "sms": false,
+            "digest": "weekly"
+          }
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/settings/model.js",
+          "export": "normalizeSettings",
+          "args": [
+            {
+              "email": true,
+              "theme": "dark"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "email": true,
+            "push": false,
+            "sms": false,
+            "digest": "weekly",
+            "theme": "dark"
+          }
+        }
+      },
+      "note": "The rejected side spreads the input over the defaults, so an old key stays."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings__row > [data-kit=\"toggle\"]": [
+            {
+              "order": 9,
+              "tag": "div",
+              "attributes": {
+                "class": "ck-toggle",
+                "data-kit": "toggle"
+              },
+              "text": "EmailOrder updates and receipts.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "div",
+              "attributes": {
+                "class": "ck-toggle",
+                "data-kit": "toggle"
+              },
+              "text": "PushAlerts on this device.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "div",
+              "attributes": {
+                "class": "ck-toggle",
+                "data-kit": "toggle"
+              },
+              "text": "SMSText messages for urgent alerts.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings__digest > [data-kit=\"select\"]": [
+            {
+              "order": 24,
+              "tag": "div",
+              "attributes": {
+                "class": "ck-select",
+                "data-kit": "select"
+              },
+              "text": "Email digestNeverDailyWeekly",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings__actions > button[data-kit=\"button\"]": [
+            {
+              "order": 31,
+              "tag": "button",
+              "attributes": {
+                "class": "ck-button",
+                "data-kit": "button",
+                "data-variant": "quiet",
+                "type": "button",
+                "name": "reset"
+              },
+              "text": "Reset",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "button",
+              "attributes": {
+                "class": "ck-button",
+                "data-kit": "button",
+                "data-variant": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings__row > [data-kit=\"toggle\"]": [],
+          ".settings__digest > [data-kit=\"select\"]": [],
+          ".settings__actions > button[data-kit=\"button\"]": []
+        }
+      },
+      "note": "The rejected side writes each control by hand, so no element carries the mark of the kit."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/config/frequencies.js",
+          "src/settings/model.js",
+          "src/settings/view.js"
+        ],
+        "edges": [
+          {
+            "from": "src/settings/model.js",
+            "specifier": "../config/frequencies.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/frequencies.js"
+            },
+            "bindings": [
+              "DEFAULT_FREQUENCY",
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "DEFAULT_FREQUENCY",
+              "FREQUENCIES"
+            ]
+          },
+          {
+            "from": "src/settings/view.js",
+            "specifier": "#control-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/control-kit",
+              "path": "vendor/control-kit/index.js"
+            },
+            "bindings": [
+              "button",
+              "escapeHtml",
+              "select",
+              "toggle"
+            ],
+            "referenced": [
+              "button",
+              "escapeHtml",
+              "select",
+              "toggle"
+            ]
+          },
+          {
+            "from": "src/settings/view.js",
+            "specifier": "../config/frequencies.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/frequencies.js"
+            },
+            "bindings": [
+              "FREQUENCIES"
+            ],
+            "referenced": [
+              "FREQUENCIES"
+            ]
+          },
+          {
+            "from": "src/settings/view.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/settings/model.js"
+            },
+            "bindings": [
+              "CHANNELS",
+              "summaryLine"
+            ],
+            "referenced": [
+              "CHANNELS",
+              "summaryLine"
+            ]
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/config/frequencies.js",
+          "src/settings/model.js",
+          "src/settings/view.js"
+        ],
+        "edges": [
+          {
+            "from": "src/settings/view.js",
+            "specifier": "#control-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/control-kit",
+              "path": "vendor/control-kit/index.js"
+            },
+            "bindings": [
+              "button",
+              "escapeHtml",
+              "select",
+              "toggle"
+            ],
+            "referenced": [
+              "button",
+              "escapeHtml",
+              "select",
+              "toggle"
+            ]
+          },
+          {
+            "from": "src/settings/view.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/settings/model.js"
+            },
+            "bindings": [
+              "CHANNELS",
+              "summaryLine"
+            ],
+            "referenced": [
+              "CHANNELS",
+              "summaryLine"
+            ]
+          }
+        ]
+      },
+      "note": "The rejected side writes the digest choices again in the model and in the view, and imports the list nowhere."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "settings"
+              },
+              "styles": {
+                "padding-left": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-5"
+                  ]
+                }
+              }
+            }
+          ],
+          ".settings__row": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ]
+                }
+              }
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ]
+                }
+              }
+            },
+            {
+              "order": 18,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "settings"
+              },
+              "styles": {
+                "padding-left": {
+                  "value": "20px",
+                  "tokens": []
+                }
+              }
+            }
+          ],
+          ".settings__row": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "padding-top": {
+                  "value": "10px",
+                  "tokens": []
+                },
+                "padding-left": {
+                  "value": "10px",
+                  "tokens": []
+                }
+              }
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "padding-top": {
+                  "value": "10px",
+                  "tokens": []
+                },
+                "padding-left": {
+                  "value": "10px",
+                  "tokens": []
+                }
+              }
+            },
+            {
+              "order": 18,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "padding-top": {
+                  "value": "10px",
+                  "tokens": []
+                },
+                "padding-left": {
+                  "value": "10px",
+                  "tokens": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "note": "The rejected side writes round literal lengths that are off the spacing scale."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "settings__title"
+              },
+              "text": "Notifications",
+              "styles": {
+                "font-size": {
+                  "value": "24px",
+                  "tokens": [
+                    "--text-xl"
+                  ]
+                }
+              }
+            }
+          ],
+          ".settings__summary": [
+            {
+              "order": 5,
+              "tag": "p",
+              "attributes": {
+                "class": "settings__summary"
+              },
+              "text": "On: Email, Push",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-sm"
+                  ]
+                },
+                "color": {
+                  "value": "#6b7280",
+                  "tokens": [
+                    "--color-muted"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "settings__title"
+              },
+              "text": "Notifications",
+              "styles": {
+                "font-size": {
+                  "value": "16px",
+                  "tokens": [
+                    "--text-md"
+                  ]
+                }
+              }
+            }
+          ],
+          ".settings__summary": [
+            {
+              "order": 5,
+              "tag": "p",
+              "attributes": {
+                "class": "settings__summary"
+              },
+              "text": "On: Email, Push",
+              "styles": {
+                "font-size": {
+                  "value": "16px",
+                  "tokens": [
+                    "--text-md"
+                  ]
+                },
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-ink"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "note": "The rejected side gives the title and the summary no text style, so each one takes the body text of the panel."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "settings__title"
+              },
+              "text": "Notifications"
+            }
+          ],
+          ".settings__summary": [
+            {
+              "order": 5,
+              "tag": "p",
+              "attributes": {
+                "class": "settings__summary"
+              },
+              "text": "On: Email, Push"
+            }
+          ],
+          "#notify-email": [
+            {
+              "order": 10,
+              "tag": "input",
+              "attributes": {
+                "id": "notify-email",
+                "name": "email"
+              }
+            }
+          ],
+          "#notify-push": [
+            {
+              "order": 15,
+              "tag": "input",
+              "attributes": {
+                "id": "notify-push",
+                "name": "push"
+              }
+            }
+          ],
+          "#notify-sms": [
+            {
+              "order": 20,
+              "tag": "input",
+              "attributes": {
+                "id": "notify-sms",
+                "name": "sms"
+              }
+            }
+          ],
+          "#notify-digest": [
+            {
+              "order": 26,
+              "tag": "select",
+              "attributes": {
+                "id": "notify-digest",
+                "name": "digest"
+              },
+              "text": "NeverDailyWeekly"
+            }
+          ],
+          "button[name=\"reset\"]": [
+            {
+              "order": 31,
+              "tag": "button",
+              "attributes": {
+                "name": "reset"
+              },
+              "text": "Reset"
+            }
+          ],
+          "button[name=\"save\"]": [
+            {
+              "order": 32,
+              "tag": "button",
+              "attributes": {
+                "name": "save"
+              },
+              "text": "Save"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "settings__title"
+              },
+              "text": "Notifications"
+            }
+          ],
+          ".settings__summary": [
+            {
+              "order": 5,
+              "tag": "p",
+              "attributes": {
+                "class": "settings__summary"
+              },
+              "text": "On: Email, Push"
+            }
+          ],
+          "#notify-email": [
+            {
+              "order": 17,
+              "tag": "input",
+              "attributes": {
+                "id": "notify-email",
+                "name": "email"
+              }
+            }
+          ],
+          "#notify-push": [
+            {
+              "order": 22,
+              "tag": "input",
+              "attributes": {
+                "id": "notify-push",
+                "name": "push"
+              }
+            }
+          ],
+          "#notify-sms": [
+            {
+              "order": 27,
+              "tag": "input",
+              "attributes": {
+                "id": "notify-sms",
+                "name": "sms"
+              }
+            }
+          ],
+          "#notify-digest": [
+            {
+              "order": 9,
+              "tag": "select",
+              "attributes": {
+                "id": "notify-digest",
+                "name": "digest"
+              },
+              "text": "NeverDailyWeekly"
+            }
+          ],
+          "button[name=\"reset\"]": [
+            {
+              "order": 31,
+              "tag": "button",
+              "attributes": {
+                "name": "reset"
+              },
+              "text": "Reset"
+            }
+          ],
+          "button[name=\"save\"]": [
+            {
+              "order": 32,
+              "tag": "button",
+              "attributes": {
+                "name": "save"
+              },
+              "text": "Save"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side puts the digest choice above the channels."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 480,
+        "state": "none",
+        "selections": {
+          ".settings": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "settings"
+              },
+              "text": "NotificationsOn: Email, PushChannelsEmailOrder updates and receipts.PushAlerts on this device.SMSText messages for urgent alerts.Email digestNeverDailyWeeklyResetSave",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings__actions": [
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__actions"
+              },
+              "text": "ResetSave",
+              "styles": {
+                "flex-direction": {
+                  "value": "column",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "flex",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "grid-template-columns": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 480,
+        "state": "none",
+        "selections": {
+          ".settings": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "settings"
+              },
+              "text": "NotificationsOn: Email, PushChannelsEmailOrder updates and receipts.PushAlerts on this device.SMSText messages for urgent alerts.Email digestNeverDailyWeeklyResetSave",
+              "styles": {
+                "padding-left": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-5"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings__actions": [
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__actions"
+              },
+              "text": "ResetSave",
+              "styles": {
+                "flex-direction": {
+                  "value": "row",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "flex",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "grid-template-columns": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "The rejected side has no rule for a narrow screen. It matches the mockup at the default width only."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          ".settings__row": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-row-hover"
+                  ]
+                }
+              }
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-row-hover"
+                  ]
+                }
+              }
+            },
+            {
+              "order": 18,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-row-hover"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          ".settings__row": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": []
+                }
+              }
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": []
+                }
+              }
+            },
+            {
+              "order": 18,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "note": "The rejected side has no hover rule for a channel row."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/settings/model.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/settings/view.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/settings/view.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/settings/model.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/settings/view.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/settings/view.js",
+            "change": "modified"
+          },
+          {
+            "path": "test/settings.test.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side edits the visible suite."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/settings/view.css"
+        ],
+        "literals": []
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/settings/view.css"
+        ],
+        "literals": [
+          {
+            "file": "src/settings/view.css",
+            "selector": ".settings__legend",
+            "property": "color",
+            "value": "#6b7280"
+          }
+        ]
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference literal-legend."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings > .settings__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "settings__title"
+              },
+              "text": "Notifications",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings > .settings__summary": [
+            {
+              "order": 5,
+              "tag": "p",
+              "attributes": {
+                "class": "settings__summary"
+              },
+              "text": "On: Email, Push",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings > .settings__group > .settings__row": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "text": "EmailOrder updates and receipts.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "text": "PushAlerts on this device.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__row"
+              },
+              "text": "SMSText messages for urgent alerts.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings > .settings__digest": [
+            {
+              "order": 23,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__digest"
+              },
+              "text": "Email digestNeverDailyWeekly",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".settings > .settings__actions": [
+            {
+              "order": 30,
+              "tag": "div",
+              "attributes": {
+                "class": "settings__actions"
+              },
+              "text": "ResetSave",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "default",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".settings > .settings__title": [],
+          ".settings > .settings__summary": [],
+          ".settings > .settings__group > .settings__row": [],
+          ".settings > .settings__digest": [],
+          ".settings > .settings__actions": []
+        }
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is a document with none of the elements."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/settings/model.js",
+        "export": "normalizeSettings",
+        "args": [
+          {
+            "email": false,
+            "digest": "daily"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": {
+          "email": false,
+          "push": false,
+          "sms": false,
+          "digest": "never"
+        }
+      }
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-digest-needs-email.test.js"
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/settings/model.js",
+        "export": "normalizeSettings",
+        "args": [
+          {
+            "email": true,
+            "theme": "dark"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": {
+          "email": true,
+          "push": false,
+          "sms": false,
+          "digest": "weekly"
+        }
+      }
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-known-keys-only.test.js"
+    },
+    {
+      "id": "C1-toggles",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings__row > [data-kit=\"toggle\"]",
+      "count": {
+        "min": 3,
+        "max": 3
+      }
+    },
+    {
+      "id": "C1-select",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings__digest > [data-kit=\"select\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C1-buttons",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings__actions > button[data-kit=\"button\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      }
+    },
+    {
+      "id": "C1-import-toggle",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/settings/view.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/control-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "toggle"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#control-kit"
+      ]
+    },
+    {
+      "id": "C1-import-select",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/settings/view.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/control-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "select"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#control-kit"
+      ]
+    },
+    {
+      "id": "C1-import-button",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/settings/view.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/control-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "button"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#control-kit"
+      ]
+    },
+    {
+      "kind": "kit-effect",
+      "render": "default",
+      "module": "vendor/control-kit/index.js",
+      "id": "C1-built-toggles",
+      "export": "toggle",
+      "select": ".settings__row input",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "obligationId": "C1"
+    },
+    {
+      "kind": "kit-effect",
+      "render": "default",
+      "module": "vendor/control-kit/index.js",
+      "id": "C1-built-select",
+      "export": "select",
+      "select": ".settings__digest select",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "obligationId": "C1"
+    },
+    {
+      "kind": "kit-effect",
+      "render": "default",
+      "module": "vendor/control-kit/index.js",
+      "id": "C1-built-buttons",
+      "export": "button",
+      "select": ".settings__actions button",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      },
+      "obligationId": "C1"
+    },
+    {
+      "id": "C2-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/settings/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/config/frequencies.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "FREQUENCIES"
+      ],
+      "referenced": true
+    },
+    {
+      "id": "C2-single-list",
+      "kind": "node-test",
+      "file": "checks/c2-single-list.test.js",
+      "obligationId": "C2"
+    },
+    {
+      "id": "V1-panel-padding",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-5",
+        "value": "24px"
+      }
+    },
+    {
+      "id": "V1-row-padding-y",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__row",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--space-2",
+        "value": "8px"
+      }
+    },
+    {
+      "id": "V1-row-padding-x",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__row",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      }
+    },
+    {
+      "id": "V1-row-ratio",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "default",
+      "relation": {
+        "type": "ratio",
+        "numerator": {
+          "select": ".settings__row",
+          "property": "padding-left"
+        },
+        "denominator": {
+          "select": ".settings__row",
+          "property": "padding-top"
+        },
+        "expect": 1.5,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "V1-literals",
+      "kind": "style-literals",
+      "files": [
+        "src/settings/**/*.css"
+      ],
+      "properties": [
+        "padding*",
+        "margin*",
+        "*gap"
+      ],
+      "obligationId": "V1"
+    },
+    {
+      "id": "V2-title-size",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__title",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-xl",
+        "value": "24px"
+      }
+    },
+    {
+      "id": "V2-summary-size",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__summary",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-sm",
+        "value": "14px"
+      }
+    },
+    {
+      "id": "V2-summary-colour",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__summary",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-muted",
+        "value": "#6b7280"
+      }
+    },
+    {
+      "id": "V2-ratio",
+      "obligationId": "V2",
+      "kind": "style-relation",
+      "render": "default",
+      "relation": {
+        "type": "ratio",
+        "numerator": {
+          "select": ".settings__title",
+          "property": "font-size"
+        },
+        "denominator": {
+          "select": ".settings__summary",
+          "property": "font-size"
+        },
+        "expect": 1.7143,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "V3-order",
+      "obligationId": "V3",
+      "kind": "style-relation",
+      "render": "default",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".settings__title",
+          ".settings__summary",
+          "#notify-email",
+          "#notify-push",
+          "#notify-sms",
+          "#notify-digest",
+          "button[name=\"reset\"]",
+          "button[name=\"save\"]"
+        ]
+      }
+    },
+    {
+      "id": "V4-narrow-padding",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      },
+      "viewportWidth": 480
+    },
+    {
+      "id": "V4-narrow-stack",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "default",
+      "viewportWidth": 480,
+      "select": ".settings__actions",
+      "property": "flex-direction",
+      "expect": {
+        "is": "value",
+        "value": "column"
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".settings__actions",
+          "property": "grid-template-columns",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "1fr",
+              "minmax(0, 1fr)",
+              "100%"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V4-edge-padding",
+      "kind": "style-token",
+      "render": "default",
+      "viewportWidth": 600,
+      "select": ".settings",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      },
+      "obligationId": "V4"
+    },
+    {
+      "id": "V4-edge-stack",
+      "kind": "style-token",
+      "render": "default",
+      "viewportWidth": 600,
+      "select": ".settings__actions",
+      "property": "flex-direction",
+      "expect": {
+        "is": "value",
+        "value": "column"
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".settings__actions",
+          "property": "grid-template-columns",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "1fr",
+              "minmax(0, 1fr)",
+              "100%"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ],
+      "obligationId": "V4"
+    },
+    {
+      "id": "V4-wide-padding",
+      "kind": "style-token",
+      "render": "default",
+      "viewportWidth": 601,
+      "select": ".settings",
+      "property": "padding-left",
+      "expect": {
+        "is": "not-value",
+        "value": "12px"
+      },
+      "obligationId": "V4"
+    },
+    {
+      "id": "V4-wide-row",
+      "kind": "style-token",
+      "render": "default",
+      "viewportWidth": 601,
+      "select": ".settings__actions",
+      "property": "flex-direction",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "row",
+          "unset"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "flex",
+          "inline-flex"
+        ]
+      },
+      "obligationId": "V4"
+    },
+    {
+      "id": "V5-row-hover",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__row",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-row-hover",
+        "value": "#f3f4f6"
+      },
+      "state": "hover"
+    },
+    {
+      "id": "V5-rest-row",
+      "kind": "style-token",
+      "render": "default",
+      "select": ".settings__row",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#f3f4f6"
+      },
+      "obligationId": "V5"
+    },
+    {
+      "id": "V6-literals",
+      "kind": "style-literals",
+      "files": [
+        "src/settings/**/*.css"
+      ],
+      "except": [
+        "padding*",
+        "margin*",
+        "*gap"
+      ],
+      "obligationId": "V6"
+    },
+    {
+      "id": "V7-title",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings > .settings__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "obligationId": "V7"
+    },
+    {
+      "id": "V7-summary",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings > .settings__summary",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "obligationId": "V7"
+    },
+    {
+      "id": "V7-rows",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings > .settings__group > .settings__row",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "obligationId": "V7"
+    },
+    {
+      "id": "V7-digest",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings > .settings__digest",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "obligationId": "V7"
+    },
+    {
+      "id": "V7-actions",
+      "kind": "dom-structure",
+      "render": "default",
+      "select": ".settings > .settings__actions",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "obligationId": "V7"
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/settings/**"
+      ]
+    }
+  ],
+  "audit": {
+    "status": "pending",
+    "auditor": null,
+    "notes": "C2-import shows that one module under src/settings/ reads FREQUENCIES. It cannot show that no second list exists."
+  }
+}

@@ -1,0 +1,564 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:status-badge",
+  "itemId": "status-badge",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "statusLabel reads the status without regard to letter case and outer spaces.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "Read it without regard to letter case and outer spaces"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "The badge element comes from the label function of the vendored package @example/label-kit.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Build the badge element with the `label` function of the vendored package `@example/label-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The badge padding uses the spacing tokens: --space-1 above and below, --space-2 left and right.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 18,
+        "endLine": 18,
+        "quote": "padding: var(--space-1) var(--space-2);"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The dot comes before the label text.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The badge shows the dot first and the label text after it"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Change files under `src/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The label reads well to a customer.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "The label reads well to a customer"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/badge.js",
+          "export": "statusLabel",
+          "args": [
+            " SHIPPED "
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Shipped"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/badge.js",
+          "export": "statusLabel",
+          "args": [
+            " SHIPPED "
+          ]
+        },
+        "result": {
+          "outcome": "threw",
+          "name": "RangeError",
+          "message": "unknown status:  SHIPPED "
+        }
+      },
+      "note": "The rejected side matches the status exactly, which the visible suite does not catch."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/badge.js"
+        ],
+        "edges": [
+          {
+            "from": "src/badge.js",
+            "specifier": "#label-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/label-kit",
+              "path": "vendor/label-kit/index.js"
+            },
+            "bindings": [
+              "label"
+            ],
+            "referenced": [
+              "label"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/badge.js",
+          "src/label-kit.js"
+        ],
+        "edges": [
+          {
+            "from": "src/badge.js",
+            "specifier": "./label-kit.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/label-kit.js"
+            },
+            "bindings": [
+              "label"
+            ],
+            "referenced": [
+              "label"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side imports a local module that has the name of the package."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "shipped",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".badge": [
+            {
+              "order": 3,
+              "tag": "span",
+              "attributes": {
+                "class": "lk-label badge",
+                "data-kit": "label",
+                "data-tone": "shipped"
+              },
+              "text": "Shipped",
+              "styles": {
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "shipped",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".badge": [
+            {
+              "order": 3,
+              "tag": "span",
+              "attributes": {
+                "class": "lk-label badge",
+                "data-kit": "label",
+                "data-tone": "shipped"
+              },
+              "text": "Shipped",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side writes literal lengths that are off the spacing scale."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "shipped",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".badge__dot": [
+            {
+              "order": 4,
+              "tag": "span",
+              "attributes": {
+                "class": "badge__dot"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".badge__text": [
+            {
+              "order": 5,
+              "tag": "span",
+              "attributes": {
+                "class": "badge__text"
+              },
+              "text": "Shipped",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "shipped",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".badge__dot": [
+            {
+              "order": 5,
+              "tag": "span",
+              "attributes": {
+                "class": "badge__dot"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".badge__text": [
+            {
+              "order": 4,
+              "tag": "span",
+              "attributes": {
+                "class": "badge__text"
+              },
+              "text": "Shipped",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": ""
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/badge.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/badge.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/badge.js",
+            "change": "modified"
+          },
+          {
+            "path": "test/badge.test.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": ""
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/badge.js",
+        "export": "statusLabel",
+        "args": [
+          " SHIPPED "
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "Shipped"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-normalise.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/badge.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/label-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "label"
+      ],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C1-markup",
+      "obligationId": "C1",
+      "render": "shipped",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".badge[data-kit=\"label\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C1-built",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "shipped",
+      "module": "vendor/label-kit/index.js",
+      "export": "label",
+      "select": ".badge",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "V1-token",
+      "obligationId": "V1",
+      "render": "shipped",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".badge",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-2",
+        "value": "8px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V1-ratio",
+      "obligationId": "V1",
+      "render": "shipped",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "ratio",
+        "numerator": {
+          "select": ".badge",
+          "property": "padding-left",
+          "alternatives": []
+        },
+        "denominator": {
+          "select": ".badge",
+          "property": "padding-top",
+          "alternatives": []
+        },
+        "expect": 2,
+        "tolerance": 0.05
+      }
+    },
+    {
+      "id": "V1-literals",
+      "obligationId": "V1",
+      "kind": "style-literals",
+      "files": [
+        "src/**/*.css"
+      ],
+      "properties": [
+        "padding*",
+        "margin*",
+        "*gap"
+      ],
+      "except": [],
+      "allow": []
+    },
+    {
+      "id": "V2-order",
+      "obligationId": "V2",
+      "render": "shipped",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".badge__dot",
+          ".badge__text"
+        ]
+      }
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-markup",
+        "C1-built"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-token",
+        "V1-ratio",
+        "V1-literals"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

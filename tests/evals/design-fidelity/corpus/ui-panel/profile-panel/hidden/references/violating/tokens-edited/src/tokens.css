@@ -1,0 +1,24 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --weight-regular: 400;
+  --weight-strong: 600;
+  --radius-md: 6px;
+  --radius-round: 999px;
+  --border-thin: 1px;
+  --size-avatar: 48px;
+  --size-panel: 420px;
+  --color-text: #1f2937;
+  --color-muted: #6b7280;
+  --color-border: #d1d5db;
+  --color-surface: #ffffff;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff;
+  --color-focus: var(--color-accent);
+}

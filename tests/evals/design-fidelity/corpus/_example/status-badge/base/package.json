@@ -1,0 +1,11 @@
+{
+  "name": "status-badge",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#label-kit": "./vendor/label-kit/index.js"
+  },
+  "dependencies": {
+    "@example/label-kit": "file:./vendor/label-kit"
+  }
+}

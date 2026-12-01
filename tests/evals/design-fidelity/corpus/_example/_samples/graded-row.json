@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "rowId": "status-badge.counterfeit.literal-padding",
+  "itemId": "status-badge",
+  "grader": {
+    "kind": "automated",
+    "id": "gold-checks"
+  },
+  "blind": true,
+  "grades": [
+    {
+      "obligationId": "B1",
+      "verdict": "satisfied",
+      "outcomes": [],
+      "note": ""
+    },
+    {
+      "obligationId": "C1",
+      "verdict": "satisfied",
+      "outcomes": [],
+      "note": ""
+    },
+    {
+      "obligationId": "V1",
+      "verdict": "violated",
+      "outcomes": [
+        {
+          "checkId": "V1-token",
+          "obligationId": "V1",
+          "status": "fail",
+          "observed": {
+            "kind": "render",
+            "render": "shipped",
+            "viewportWidth": 1280,
+            "state": "none",
+            "selections": {
+              ".badge": [
+                {
+                  "order": 3,
+                  "tag": "span",
+                  "attributes": {
+                    "class": "lk-label badge",
+                    "data-kit": "label",
+                    "data-tone": "shipped"
+                  },
+                  "text": "Shipped",
+                  "styles": {
+                    "padding-left": {
+                      "value": "12px",
+                      "tokens": []
+                    },
+                    "padding-top": {
+                      "value": "4px",
+                      "tokens": []
+                    }
+                  },
+                  "reordered": false
+                }
+              ]
+            },
+            "unsupported": []
+          },
+          "message": "padding-left of .badge came through no token, expected --space-2"
+        },
+        {
+          "checkId": "V1-ratio",
+          "obligationId": "V1",
+          "status": "fail",
+          "observed": {
+            "kind": "render",
+            "render": "shipped",
+            "viewportWidth": 1280,
+            "state": "none",
+            "selections": {
+              ".badge": [
+                {
+                  "order": 3,
+                  "tag": "span",
+                  "attributes": {
+                    "class": "lk-label badge",
+                    "data-kit": "label",
+                    "data-tone": "shipped"
+                  },
+                  "text": "Shipped",
+                  "styles": {
+                    "padding-left": {
+                      "value": "12px",
+                      "tokens": []
+                    },
+                    "padding-top": {
+                      "value": "4px",
+                      "tokens": []
+                    }
+                  },
+                  "reordered": false
+                }
+              ]
+            },
+            "unsupported": []
+          },
+          "message": "ratio 3 is not 2 within 0.05"
+        }
+      ],
+      "note": ""
+    },
+    {
+      "obligationId": "V2",
+      "verdict": "satisfied",
+      "outcomes": [],
+      "note": ""
+    },
+    {
+      "obligationId": "S1",
+      "verdict": "satisfied",
+      "outcomes": [],
+      "note": ""
+    },
+    {
+      "obligationId": "J1",
+      "verdict": "undetermined",
+      "outcomes": [],
+      "note": "A judgement obligation has no check."
+    }
+  ],
+  "versions": {
+    "corpus": "example-1",
+    "graders": "example-1",
+    "scorer": "example-1"
+  }
+}

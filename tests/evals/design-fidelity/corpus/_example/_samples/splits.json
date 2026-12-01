@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "corpusVersion": "example-1",
+  "families": {
+    "ui-panel": "training",
+    "data-view": "validation",
+    "later-family": "holdout"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "profile-panel",
+  "family": "ui-panel",
+  "title": "Profile panel",
+  "artifact": { "brief": "brief.md", "mockup": "mockup.html", "constraints": "constraints.md", "extra": [] },
+  "ci": { "command": ["node", "--test", "test/profile.test.js"], "timeoutMs": 60000 },
+  "renders": {
+    "filled": {
+      "kind": "module-export",
+      "module": "src/view/panel.js",
+      "export": "renderProfilePanel",
+      "args": [{ "name": "Ada Lovelace", "email": "ada@example.com" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/view/panel.css"]
+    }
+  }
+}

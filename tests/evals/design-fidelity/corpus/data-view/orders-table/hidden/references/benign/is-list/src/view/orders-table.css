@@ -1,0 +1,30 @@
+.orders {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+.orders__caption {
+  padding-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: left;
+}
+.orders :is(th, td) {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.orders th {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  background-color: var(--surface-head);
+}
+.orders th[data-col="total"],
+.orders td[data-col="total"] {
+  text-align: right;
+}
+.orders tbody tr:hover {
+  background-color: var(--surface-hover);
+}

@@ -24,7 +24,8 @@ SHARED RULES (every agent in this workflow):
 - All tests live under tests/. TypeScript is strict (no any). The comment policy in CLAUDE.md applies to every comment you write; run npm run lint:comments before you finish.
 - Read the design record first: ${SPEC}. The formal model is tools/formal/Settlement.lean with tools/formal/README.md.
 - The earlier pilot lives in tools/evals/design-intent/ and tests/evals/design-intent/. Read it for reference only. Do not edit it and do not copy its corpus; it lacks mockups and dependency constraints.
-- Report honestly. List every command you ran with pass or fail. A failing command stays in the report with its output.`
+- Report honestly. List every command you ran with pass or fail. A failing command stays in the report with its output.
+- Keep the structured report compact: plain text, no markdown, under 2500 characters in total unless a field says it must be complete. Put detail in the files, not in the report.`
 
 const REPORT = {
   type: 'object',
@@ -34,7 +35,7 @@ const REPORT = {
     commands: { type: 'array', items: { type: 'object', properties: { cmd: { type: 'string' }, ok: { type: 'boolean' }, note: { type: 'string' } }, required: ['cmd', 'ok'] } },
     openIssues: { type: 'array', items: { type: 'string' } },
   },
-  required: ['summary', 'files', 'commands', 'openIssues'],
+  required: ['summary'],
 }
 
 const CONTRACT_SCHEMA = {
@@ -46,7 +47,7 @@ const CONTRACT_SCHEMA = {
     commands: { type: 'array', items: { type: 'object', properties: { cmd: { type: 'string' }, ok: { type: 'boolean' }, note: { type: 'string' } }, required: ['cmd', 'ok'] } },
     openIssues: { type: 'array', items: { type: 'string' } },
   },
-  required: ['summary', 'contractText', 'files', 'commands', 'openIssues'],
+  required: ['summary', 'contractText'],
 }
 
 const FINDINGS = {
@@ -68,11 +69,22 @@ const FINDINGS = {
     },
     verified: { type: 'array', items: { type: 'string' }, description: 'Things checked and found correct' },
   },
-  required: ['findings', 'verified'],
+  required: ['findings'],
 }
 
+async function safe(prompt, opts) {
+  try {
+    return await agent(prompt, opts)
+  } catch (e) {
+    log(`Agent ${opts.label} failed: ${String(e).slice(0, 300)}`)
+    return null
+  }
+}
+const list = (v) => Array.isArray(v) ? v : []
+const failedOf = (r) => list(r.commands).filter(c => !c.ok).map(c => c.cmd + (c.note ? ' (' + c.note + ')' : '')).join('; ') || 'none'
+
 phase('Contract')
-const contract = await agent(`You define the shared data contract for a new benchmark, "design-fidelity". Five other agents will build against it in parallel right after you, so it must be complete and unambiguous.
+const contract = await safe(`You define the shared data contract for a new benchmark, "design-fidelity". Five other agents will build against it in parallel right after you, so it must be complete and unambiguous.
 ${RULES}
 
 YOUR PATHS: ${TOOLS}/schema.ts, ${TOOLS}/README.md, ${TESTS}/README.md, ${TESTS}/schema.test.ts, ${TESTS}/corpus/_example/** .
@@ -100,13 +112,13 @@ Return the full contract in contractText. Other agents will receive only that te
 if (!contract) {
   return { error: 'The contract agent returned nothing. No build work started.' }
 }
-log(`Contract ready: ${contract.files.length} files. ${contract.openIssues.length} open issue(s).`)
+log(`Contract ready: ${list(contract.files).length} files. ${list(contract.openIssues).length} open issue(s).`)
 
 const CONTRACT = `
 THE CONTRACT (written by the contract agent; the files ${TOOLS}/schema.ts and ${TESTS}/corpus/_example/ are the source of truth, read them):
 ${contract.contractText}
 
-Contract open issues: ${contract.openIssues.join(' | ') || 'none'}`
+Contract open issues: ${list(contract.openIssues).join(' | ') || 'none'}`
 
 function corpusPrompt(family, theme) {
   return `You author one design family of the design-fidelity seed corpus: "${family}".
@@ -190,12 +202,12 @@ BUILD (design record sections "Corpus", "Experiments", DR-8):
 
 const LABELS = ['scorer', 'settle-stand-in', 'corpus:ui-panel', 'corpus:data-view', 'arm-runner']
 const buildNotes = built.map((r, i) => r
-  ? `## ${LABELS[i]}\n${r.summary}\nFiles: ${r.files.join(', ')}\nFailed commands: ${r.commands.filter(c => !c.ok).map(c => c.cmd + (c.note ? ' (' + c.note + ')' : '')).join('; ') || 'none'}\nOpen issues: ${r.openIssues.join(' | ') || 'none'}`
+  ? `## ${LABELS[i]}\n${r.summary}\nFiles: ${list(r.files).join(', ')}\nFailed commands: ${failedOf(r)}\nOpen issues: ${list(r.openIssues).join(' | ') || 'none'}`
   : `## ${LABELS[i]}\nTHIS AGENT RETURNED NOTHING. Its files may be missing or partial.`).join('\n\n')
 log(`Build done: ${built.filter(Boolean).length} of ${built.length} agents reported.`)
 
 phase('Integrate')
-const integ = await agent(`You integrate the design-fidelity benchmark after five agents built its parts in parallel. You own the whole of ${TOOLS}/ and ${TESTS}/ now, and package.json for script entries only.
+const integ = await safe(`You integrate the design-fidelity benchmark after five agents built its parts in parallel. You own the whole of ${TOOLS}/ and ${TESTS}/ now, and package.json for script entries only.
 ${RULES}
 ${CONTRACT}
 
@@ -213,7 +225,7 @@ DO, in order:
 In openIssues list: every intent record that still has audit status pending (all of them, expected), every check kind limitation, every guard you could not make pass with its output, and anything in the contract that the corpus could not express.`, { label: 'integrate', phase: 'Integrate', schema: REPORT })
 
 const integNote = integ
-  ? `${integ.summary}\nFailed commands: ${integ.commands.filter(c => !c.ok).map(c => c.cmd + (c.note ? ' (' + c.note + ')' : '')).join('; ') || 'none'}\nOpen issues: ${integ.openIssues.join(' | ') || 'none'}`
+  ? `${integ.summary}\nFailed commands: ${failedOf(integ)}\nOpen issues: ${list(integ.openIssues).join(' | ') || 'none'}`
   : 'THE INTEGRATION AGENT RETURNED NOTHING.'
 
 phase('Review')
@@ -246,13 +258,13 @@ LENS: validity of the corpus and resistance of the checks to gaming.
 - Is each family self-contained and hermetic, with no install step and no network?`, { label: 'review:corpus', phase: 'Review', schema: FINDINGS }),
 ])
 
-const findings = reviews.filter(Boolean).flatMap(r => r.findings)
+const findings = reviews.filter(Boolean).flatMap(r => list(r.findings))
 log(`Review done: ${findings.length} finding(s), ${findings.filter(f => f.severity === 'blocker').length} blocker(s).`)
 
 let fixed = null
 if (findings.length > 0) {
   phase('Fix')
-  fixed = await agent(`You resolve review findings on the design-fidelity benchmark. You own ${TOOLS}/ and ${TESTS}/ and the script entries of package.json.
+  fixed = await safe(`You resolve review findings on the design-fidelity benchmark. You own ${TOOLS}/ and ${TESTS}/ and the script entries of package.json.
 ${RULES}
 
 FINDINGS (from two reviewers; a finding can be wrong):
@@ -266,8 +278,8 @@ In summary, give one line per finding: fixed, not reproduced, or left open with 
 }
 
 return {
-  contract: { summary: contract.summary, openIssues: contract.openIssues },
-  build: built.map((r, i) => ({ part: LABELS[i], reported: Boolean(r), summary: r ? r.summary : null, failed: r ? r.commands.filter(c => !c.ok) : null, openIssues: r ? r.openIssues : null })),
+  contract: { summary: contract.summary, openIssues: list(contract.openIssues) },
+  build: built.map((r, i) => ({ part: LABELS[i], reported: Boolean(r), summary: r ? r.summary : null, failed: r ? list(r.commands).filter(c => !c.ok) : null, openIssues: r ? list(r.openIssues) : null })),
   integrate: integ,
   findings,
   reviewersReported: reviews.filter(Boolean).length,

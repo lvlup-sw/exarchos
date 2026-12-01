@@ -1,0 +1,16 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 4px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #1d4ed8;
+  background-color: #dbeafe;
+}
+.badge__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: currentColor;
+}

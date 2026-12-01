@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "status-badge",
+  "family": "_example",
+  "title": "Order status badge",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": ["node", "--test", "test/badge.test.js"],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "shipped": {
+      "kind": "module-export",
+      "module": "src/badge.js",
+      "export": "renderBadge",
+      "args": ["shipped"],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/badge.css"]
+    }
+  }
+}

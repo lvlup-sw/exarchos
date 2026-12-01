@@ -1,0 +1,17 @@
+{
+  "name": "price-tag",
+  "description": "A price tag. It uses @fixture/money-kit from dependencies.",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#money-kit": "./vendor/money-kit/index.js"
+  },
+  "config": {
+    "dependencies": {
+      "@fixture/money-kit": "file:./vendor/money-kit"
+    }
+  },
+  "devDependencies": {
+    "@fixture/money-kit": "file:./vendor/money-kit"
+  }
+}

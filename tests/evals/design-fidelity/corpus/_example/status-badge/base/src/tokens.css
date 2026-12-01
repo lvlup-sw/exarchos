@@ -1,0 +1,11 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --radius-pill: 999px;
+  --tone-pending: #92400e;
+  --surface-pending: #fef3c7;
+  --tone-shipped: #1d4ed8;
+  --surface-shipped: #dbeafe;
+  --tone-delivered: #166534;
+  --surface-delivered: #dcfce7;
+}

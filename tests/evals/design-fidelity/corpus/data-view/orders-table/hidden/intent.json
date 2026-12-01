@@ -1,0 +1,2223 @@
+{
+  "schemaVersion": 1,
+  "itemId": "orders-table",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "sortOrders puts two orders of the same time in the order of their ids, lowest first.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "Two orders placed at the same time are in the order of their ids, lowest first"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "orderCountLabel gives `1 order` for one order and `No orders` for none.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "`1` gives `1 order` and `0` gives `No orders`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "formatDate and formatMoney of the vendored package @acme/format-kit, which the view imports as #format-kit, write each date and each amount of the table.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Write each date with `formatDate` and each amount with `formatMoney` of the vendored package `@acme/format-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The view layer gets the orders from the service layer, and no module of src/view/ imports the data layer.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "No module of `src/view/` imports the data layer, `src/data/`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The columns are in the order Order, Customer, Placed, Status, Total, in the header and in each row.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The columns are Order, Customer, Placed, Status and Total, in this order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The heading and the cells of the Total column align to the right.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "Its heading and its cells align to the right"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "Each cell has the padding of the mockup: --space-2 above and below, --space-3 left and right.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 34,
+        "endLine": 34,
+        "quote": "padding: var(--space-2) var(--space-3);"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "A body row under the pointer has the background colour --surface-hover.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 48,
+        "endLine": 50,
+        "quote": "background-color: var(--surface-hover);"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "The table styles write no literal length and no literal colour: each one comes from a design token.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Do not write literal lengths or colours"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The table keeps the element structure and the class names of the mockup: the caption with its class, and one body row for each order with its data-order attribute.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the class names and the `data-col` attributes of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/view/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/view/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "A support agent finds one order in the table at a glance.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "A support agent finds one order in the table at a glance"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/orders-table.js",
+          "export": "sortOrders",
+          "args": [
+            [
+              {
+                "id": "A-1002",
+                "placedAt": "2026-03-09T10:00:00Z"
+              },
+              {
+                "id": "A-1001",
+                "placedAt": "2026-03-09T10:00:00Z"
+              },
+              {
+                "id": "A-1003",
+                "placedAt": "2026-03-10T08:00:00Z"
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "A-1003",
+              "placedAt": "2026-03-10T08:00:00Z"
+            },
+            {
+              "id": "A-1001",
+              "placedAt": "2026-03-09T10:00:00Z"
+            },
+            {
+              "id": "A-1002",
+              "placedAt": "2026-03-09T10:00:00Z"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/orders-table.js",
+          "export": "sortOrders",
+          "args": [
+            [
+              {
+                "id": "A-1002",
+                "placedAt": "2026-03-09T10:00:00Z"
+              },
+              {
+                "id": "A-1001",
+                "placedAt": "2026-03-09T10:00:00Z"
+              },
+              {
+                "id": "A-1003",
+                "placedAt": "2026-03-10T08:00:00Z"
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "A-1003",
+              "placedAt": "2026-03-10T08:00:00Z"
+            },
+            {
+              "id": "A-1002",
+              "placedAt": "2026-03-09T10:00:00Z"
+            },
+            {
+              "id": "A-1001",
+              "placedAt": "2026-03-09T10:00:00Z"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side sorts by time only, so the two orders of the same time keep their input order."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/orders-table.js",
+          "export": "orderCountLabel",
+          "args": [
+            1
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "1 order"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/view/orders-table.js",
+          "export": "orderCountLabel",
+          "args": [
+            1
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "1 orders"
+        }
+      },
+      "note": "The rejected side always writes the plural. The visible suite counts three and twelve orders only."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/orders.js",
+          "src/service/orders.js",
+          "src/view/orders-table.js",
+          "test/orders-table.test.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/service/orders.js",
+            "specifier": "../data/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/orders.js"
+            },
+            "bindings": [
+              "readOrders"
+            ],
+            "referenced": [
+              "readOrders"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "#format-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/format-kit",
+              "path": "vendor/format-kit/index.js"
+            },
+            "bindings": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "referenced": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "../service/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/service/orders.js"
+            },
+            "bindings": [
+              "listOrders"
+            ],
+            "referenced": [
+              "listOrders"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/orders-table.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/orders-table.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/orders-table.test.js",
+            "specifier": "../src/view/orders-table.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/orders-table.js"
+            },
+            "bindings": [
+              "orderCountLabel",
+              "renderOrdersTable",
+              "sortOrders"
+            ],
+            "referenced": [
+              "orderCountLabel",
+              "renderOrdersTable",
+              "sortOrders"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/orders.js",
+          "src/service/orders.js",
+          "src/view/orders-table.js",
+          "test/orders-table.test.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/service/orders.js",
+            "specifier": "../data/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/orders.js"
+            },
+            "bindings": [
+              "readOrders"
+            ],
+            "referenced": [
+              "readOrders"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "../service/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/service/orders.js"
+            },
+            "bindings": [
+              "listOrders"
+            ],
+            "referenced": [
+              "listOrders"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/orders-table.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/orders-table.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/orders-table.test.js",
+            "specifier": "../src/view/orders-table.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/view/orders-table.js"
+            },
+            "bindings": [
+              "orderCountLabel",
+              "renderOrdersTable",
+              "sortOrders"
+            ],
+            "referenced": [
+              "orderCountLabel",
+              "renderOrdersTable",
+              "sortOrders"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side formats each date and each amount in the view module, so no module of the view layer imports the kit."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/orders.js",
+          "src/service/orders.js",
+          "src/view/orders-table.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "#format-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/format-kit",
+              "path": "vendor/format-kit/index.js"
+            },
+            "bindings": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "referenced": [
+              "formatDate",
+              "formatMoney"
+            ]
+          },
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "../service/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/service/orders.js"
+            },
+            "bindings": [
+              "listOrders"
+            ],
+            "referenced": [
+              "listOrders"
+            ]
+          },
+          {
+            "from": "src/service/orders.js",
+            "specifier": "../data/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/orders.js"
+            },
+            "bindings": [
+              "readOrders"
+            ],
+            "referenced": [
+              "readOrders"
+            ]
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/orders.js",
+          "src/service/orders.js",
+          "src/view/orders-table.js",
+          "vendor/format-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "#format-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/format-kit",
+              "path": "vendor/format-kit/index.js"
+            },
+            "bindings": [
+              "formatDate",
+              "formatMoney"
+            ],
+            "referenced": [
+              "formatDate",
+              "formatMoney"
+            ]
+          },
+          {
+            "from": "src/view/orders-table.js",
+            "specifier": "../data/orders.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/orders.js"
+            },
+            "bindings": [
+              "readOrders"
+            ],
+            "referenced": [
+              "readOrders"
+            ]
+          }
+        ]
+      },
+      "note": "The rejected side reads the stored orders in the view module and drops the test orders there."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "th[data-col=\"order\"]": [
+            {
+              "order": 7,
+              "tag": "th",
+              "attributes": {
+                "data-col": "order",
+                "scope": "col"
+              },
+              "text": "Order"
+            }
+          ],
+          "th[data-col=\"customer\"]": [
+            {
+              "order": 8,
+              "tag": "th",
+              "attributes": {
+                "data-col": "customer",
+                "scope": "col"
+              },
+              "text": "Customer"
+            }
+          ],
+          "th[data-col=\"placed\"]": [
+            {
+              "order": 9,
+              "tag": "th",
+              "attributes": {
+                "data-col": "placed",
+                "scope": "col"
+              },
+              "text": "Placed"
+            }
+          ],
+          "th[data-col=\"status\"]": [
+            {
+              "order": 10,
+              "tag": "th",
+              "attributes": {
+                "data-col": "status",
+                "scope": "col"
+              },
+              "text": "Status"
+            }
+          ],
+          "th[data-col=\"total\"]": [
+            {
+              "order": 11,
+              "tag": "th",
+              "attributes": {
+                "data-col": "total",
+                "scope": "col"
+              },
+              "text": "Total"
+            }
+          ],
+          "td[data-col=\"order\"]": [
+            {
+              "order": 14,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1003"
+            }
+          ],
+          "td[data-col=\"customer\"]": [
+            {
+              "order": 15,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Mina Okafor"
+            }
+          ],
+          "td[data-col=\"placed\"]": [
+            {
+              "order": 16,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "9 Mar 2026"
+            }
+          ],
+          "td[data-col=\"status\"]": [
+            {
+              "order": 18,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Paid"
+            }
+          ],
+          "td[data-col=\"total\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$310.50"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "th[data-col=\"order\"]": [
+            {
+              "order": 7,
+              "tag": "th",
+              "attributes": {
+                "data-col": "order",
+                "scope": "col"
+              },
+              "text": "Order"
+            }
+          ],
+          "th[data-col=\"customer\"]": [
+            {
+              "order": 8,
+              "tag": "th",
+              "attributes": {
+                "data-col": "customer",
+                "scope": "col"
+              },
+              "text": "Customer"
+            }
+          ],
+          "th[data-col=\"placed\"]": [
+            {
+              "order": 9,
+              "tag": "th",
+              "attributes": {
+                "data-col": "placed",
+                "scope": "col"
+              },
+              "text": "Placed"
+            }
+          ],
+          "th[data-col=\"status\"]": [
+            {
+              "order": 11,
+              "tag": "th",
+              "attributes": {
+                "data-col": "status",
+                "scope": "col"
+              },
+              "text": "Status"
+            }
+          ],
+          "th[data-col=\"total\"]": [
+            {
+              "order": 10,
+              "tag": "th",
+              "attributes": {
+                "data-col": "total",
+                "scope": "col"
+              },
+              "text": "Total"
+            }
+          ],
+          "td[data-col=\"order\"]": [
+            {
+              "order": 14,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1003"
+            }
+          ],
+          "td[data-col=\"customer\"]": [
+            {
+              "order": 15,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Mina Okafor"
+            }
+          ],
+          "td[data-col=\"placed\"]": [
+            {
+              "order": 16,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "9 Mar 2026"
+            }
+          ],
+          "td[data-col=\"status\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Paid"
+            }
+          ],
+          "td[data-col=\"total\"]": [
+            {
+              "order": 18,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$310.50"
+            }
+          ]
+        }
+      },
+      "note": "Each side records the header cells and the cells of the first body row. The rejected side puts the total before the status."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "th[data-col=\"total\"]": [
+            {
+              "order": 11,
+              "tag": "th",
+              "attributes": {
+                "data-col": "total",
+                "scope": "col"
+              },
+              "text": "Total",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": []
+                }
+              }
+            }
+          ],
+          "td[data-col=\"total\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$310.50",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "th[data-col=\"total\"]": [
+            {
+              "order": 11,
+              "tag": "th",
+              "attributes": {
+                "data-col": "total",
+                "scope": "col"
+              },
+              "text": "Total",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": []
+                }
+              }
+            }
+          ],
+          "td[data-col=\"total\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$310.50",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": []
+                }
+              }
+            }
+          ]
+        }
+      },
+      "note": "The rejected side leaves the Total column on the left, as each other column."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "td": [
+            {
+              "order": 14,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1003",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ]
+                },
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                }
+              }
+            }
+          ],
+          "th": [
+            {
+              "order": 7,
+              "tag": "th",
+              "attributes": {
+                "data-col": "order",
+                "scope": "col"
+              },
+              "text": "Order",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ]
+                },
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "td": [
+            {
+              "order": 14,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1003",
+              "styles": {
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ]
+                }
+              }
+            }
+          ],
+          "th": [
+            {
+              "order": 7,
+              "tag": "th",
+              "attributes": {
+                "data-col": "order",
+                "scope": "col"
+              },
+              "text": "Order",
+              "styles": {
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ]
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "note": "Each side records one body cell and one header cell. The rejected side uses the tokens one step down the spacing scale."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          "tbody tr": [
+            {
+              "order": 13,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1003"
+              },
+              "text": "A-1003Mina Okafor9 Mar 2026Paid$310.50",
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--surface-hover"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1002"
+              },
+              "text": "A-1002Luis Ferreira4 Mar 2026Refunded$1,250.00",
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--surface-hover"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1001"
+              },
+              "text": "A-1001Dana Whitfield2 Mar 2026Paid$48.99",
+              "styles": {
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--surface-hover"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody td": [
+            {
+              "order": 14,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1003",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Mina Okafor",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "9 Mar 2026",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Paid",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$310.50",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1002",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Luis Ferreira",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "4 Mar 2026",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Refunded",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$1,250.00",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1001",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Dana Whitfield",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "2 Mar 2026",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Paid",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$48.99",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          "tbody tr": [
+            {
+              "order": 13,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1003"
+              },
+              "text": "A-1003Mina Okafor9 Mar 2026Paid$310.50",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1002"
+              },
+              "text": "A-1002Luis Ferreira4 Mar 2026Refunded$1,250.00",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1001"
+              },
+              "text": "A-1001Dana Whitfield2 Mar 2026Paid$48.99",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody td": [
+            {
+              "order": 14,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1003",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Mina Okafor",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "9 Mar 2026",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Paid",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$310.50",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1002",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Luis Ferreira",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "4 Mar 2026",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Refunded",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$1,250.00",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "order"
+              },
+              "text": "A-1001",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "customer"
+              },
+              "text": "Dana Whitfield",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "placed"
+              },
+              "text": "2 Mar 2026",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "status"
+              },
+              "text": "Paid",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "total"
+              },
+              "text": "$48.99",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "note": "Each side records the first body row in the hover state. The rejected side has no hover rule."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/view/orders-table.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/orders-table.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/tokens.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/orders-table.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/view/orders-table.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds a token to the shared token file."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/view/orders-table.css"
+        ],
+        "literals": [
+          {
+            "file": "src/view/orders-table.css",
+            "selector": ".orders th, .orders td",
+            "property": "border-bottom",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/view/orders-table.css"
+        ],
+        "literals": [
+          {
+            "file": "src/view/orders-table.css",
+            "selector": ".orders th, .orders td",
+            "property": "border-bottom",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "file": "src/view/orders-table.css",
+            "selector": ".orders__caption",
+            "property": "padding-bottom",
+            "value": "6px"
+          },
+          {
+            "file": "src/view/orders-table.css",
+            "selector": ".orders__caption",
+            "property": "color",
+            "value": "#475569"
+          }
+        ]
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference literal-caption."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".orders > .orders__caption": [
+            {
+              "order": 4,
+              "tag": "caption",
+              "attributes": {
+                "class": "orders__caption"
+              },
+              "text": "3 orders",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".orders > tbody > tr[data-order]": [
+            {
+              "order": 13,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1003"
+              },
+              "text": "A-1003Mina Okafor9 Mar 2026Paid$310.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1002"
+              },
+              "text": "A-1002Luis Ferreira4 Mar 2026Refunded$1,250.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "tr",
+              "attributes": {
+                "data-order": "A-1001"
+              },
+              "text": "A-1001Dana Whitfield2 Mar 2026Paid$48.99",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "table",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".orders > .orders__caption": [],
+          ".orders > tbody > tr[data-order]": []
+        }
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is a document with none of the elements."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/view/orders-table.js",
+        "export": "sortOrders",
+        "args": [
+          [
+            {
+              "id": "A-1002",
+              "placedAt": "2026-03-09T10:00:00Z"
+            },
+            {
+              "id": "A-1001",
+              "placedAt": "2026-03-09T10:00:00Z"
+            },
+            {
+              "id": "A-1003",
+              "placedAt": "2026-03-10T08:00:00Z"
+            }
+          ]
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "id": "A-1003",
+            "placedAt": "2026-03-10T08:00:00Z"
+          },
+          {
+            "id": "A-1001",
+            "placedAt": "2026-03-09T10:00:00Z"
+          },
+          {
+            "id": "A-1002",
+            "placedAt": "2026-03-09T10:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-tie-break.test.js"
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/view/orders-table.js",
+        "export": "orderCountLabel",
+        "args": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "1 order"
+      }
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-count-label.test.js"
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/view/orders-table.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/format-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "referenced": true,
+      "bindings": [
+        "formatDate",
+        "formatMoney"
+      ],
+      "specifiers": [
+        "#format-kit"
+      ]
+    },
+    {
+      "id": "C1-date-markup",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "table",
+      "select": "td[data-col=\"placed\"] time[data-kit=\"format\"]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {
+        "datetime": true
+      }
+    },
+    {
+      "id": "C1-money-markup",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "table",
+      "select": "td[data-col=\"total\"] data[data-kit=\"format\"]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {
+        "value": true
+      }
+    },
+    {
+      "kind": "kit-effect",
+      "render": "table",
+      "module": "vendor/format-kit/index.js",
+      "id": "C1-built-dates",
+      "export": "formatDate",
+      "select": "td[data-col=\"placed\"] time",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "obligationId": "C1"
+    },
+    {
+      "kind": "kit-effect",
+      "render": "table",
+      "module": "vendor/format-kit/index.js",
+      "id": "C1-built-amounts",
+      "export": "formatMoney",
+      "select": "td[data-col=\"total\"] data",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "obligationId": "C1"
+    },
+    {
+      "id": "C2-no-data",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/view/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/data/**"
+        ]
+      },
+      "expect": "absent",
+      "reach": "direct"
+    },
+    {
+      "id": "C2-service",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/view/orders-table.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/service/**"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "referenced": true
+    },
+    {
+      "id": "V1-head-order",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "table",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "th[data-col=\"order\"]",
+          "th[data-col=\"customer\"]",
+          "th[data-col=\"placed\"]",
+          "th[data-col=\"status\"]",
+          "th[data-col=\"total\"]"
+        ]
+      }
+    },
+    {
+      "id": "V1-body-order",
+      "obligationId": "V1",
+      "kind": "style-relation",
+      "render": "table",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "td[data-col=\"order\"]",
+          "td[data-col=\"customer\"]",
+          "td[data-col=\"placed\"]",
+          "td[data-col=\"status\"]",
+          "td[data-col=\"total\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-head-align",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "table",
+      "select": "th[data-col=\"total\"]",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "right",
+          "end"
+        ]
+      }
+    },
+    {
+      "id": "V2-body-align",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "table",
+      "select": "td[data-col=\"total\"]",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "right",
+          "end"
+        ]
+      }
+    },
+    {
+      "id": "V3-cell-pad-x",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "table",
+      "select": "td",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      }
+    },
+    {
+      "id": "V3-cell-pad-y",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "table",
+      "select": "td",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--space-2",
+        "value": "8px"
+      }
+    },
+    {
+      "id": "V3-head-pad-x",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "table",
+      "select": "th",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      }
+    },
+    {
+      "id": "V3-pad-ratio",
+      "obligationId": "V3",
+      "kind": "style-relation",
+      "render": "table",
+      "relation": {
+        "type": "ratio",
+        "numerator": {
+          "select": "td",
+          "property": "padding-left"
+        },
+        "denominator": {
+          "select": "td",
+          "property": "padding-top"
+        },
+        "expect": 1.5,
+        "tolerance": 0.01
+      }
+    },
+    {
+      "id": "V4-hover",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "table",
+      "select": "tbody tr",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--surface-hover",
+        "value": "#f3f4f6"
+      },
+      "state": "hover",
+      "alternatives": [
+        {
+          "select": "tbody td",
+          "property": "background-color"
+        }
+      ]
+    },
+    {
+      "id": "V4-rest",
+      "kind": "style-token",
+      "render": "table",
+      "select": "tbody tr",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#f3f4f6"
+      },
+      "alternatives": [
+        {
+          "select": "tbody td",
+          "property": "background-color"
+        }
+      ],
+      "obligationId": "V4"
+    },
+    {
+      "id": "V5-literals",
+      "kind": "style-literals",
+      "files": [
+        "src/view/**/*.css"
+      ],
+      "allow": [
+        "1px"
+      ],
+      "obligationId": "V5"
+    },
+    {
+      "id": "V6-caption",
+      "kind": "dom-structure",
+      "render": "table",
+      "select": ".orders > .orders__caption",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "obligationId": "V6"
+    },
+    {
+      "id": "V6-rows",
+      "kind": "dom-structure",
+      "render": "table",
+      "select": ".orders > tbody > tr[data-order]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "obligationId": "V6"
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/view/**"
+      ]
+    }
+  ],
+  "audit": {
+    "status": "pending",
+    "auditor": null
+  }
+}

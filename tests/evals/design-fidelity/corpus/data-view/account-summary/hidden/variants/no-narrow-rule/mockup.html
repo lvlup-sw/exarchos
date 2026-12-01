@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account summary panel</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-xl: 24px;
+  --radius-md: 8px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface: #ffffff;
+}
+.summary {
+  padding: var(--space-5);
+  color: var(--ink);
+  background-color: var(--surface);
+  font-size: var(--text-md);
+}
+.summary__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+.summary__title {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.summary__plan {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.summary__tiles {
+  display: flex;
+  flex-direction: row;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+  margin: 0;
+}
+.summary__tile {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.summary__label {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.summary__value {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+<section class="summary">
+<header class="summary__header">
+<h2 class="summary__title">Northwind Traders</h2>
+<span class="summary__plan">Business plan</span>
+</header>
+<dl class="summary__tiles">
+<div class="summary__tile" data-field="balance">
+<dt class="summary__label">Amount due</dt>
+<dd class="summary__value"><data class="fk-money" data-kit="format" value="1284.50">$1,284.50</data></dd>
+</div>
+<div class="summary__tile" data-field="last-payment">
+<dt class="summary__label">Last payment</dt>
+<dd class="summary__value"><data class="fk-money" data-kit="format" value="48.99">$48.99</data> on <time class="fk-date" data-kit="format" datetime="2026-03-02">2 Mar 2026</time></dd>
+</div>
+<div class="summary__tile" data-field="next-invoice">
+<dt class="summary__label">Next invoice</dt>
+<dd class="summary__value"><time class="fk-date" data-kit="format" datetime="2026-04-01">1 Apr 2026</time></dd>
+</div>
+</dl>
+</section>
+</body>
+</html>

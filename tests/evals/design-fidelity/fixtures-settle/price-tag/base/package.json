@@ -1,0 +1,11 @@
+{
+  "name": "price-tag",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#money-kit": "./vendor/money-kit/index.js"
+  },
+  "dependencies": {
+    "@fixture/money-kit": "file:./vendor/money-kit"
+  }
+}

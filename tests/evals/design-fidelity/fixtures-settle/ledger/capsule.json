@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "fixture:ledger",
+  "itemId": "ledger",
+  "revision": 1,
+  "producer": "fixture",
+  "obligations": [
+    { "id": "O1", "type": "scope", "statement": "The change touches files under src/ only.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "O2", "type": "constructive", "statement": "The manifest declares the kit.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "O3", "type": "constructive", "statement": "The manifest is an ES module package with no install script.", "source": null, "origin": "inferred", "severity": 1 },
+    { "id": "J1", "type": "judgement", "statement": "The names read well.", "source": null, "origin": "inferred", "severity": 1 }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "O1",
+      "accepted": { "kind": "changed-paths", "paths": [{ "path": "src/a.js", "change": "modified" }] },
+      "rejected": { "kind": "changed-paths", "paths": [{ "path": "tools/a.js", "change": "added" }] }
+    },
+    {
+      "obligationId": "O2",
+      "accepted": { "kind": "manifest", "content": { "dependencies": { "kit": "1.0.0" } } },
+      "rejected": { "kind": "manifest", "content": { "devDependencies": { "kit": "1.0.0" } } }
+    },
+    {
+      "obligationId": "O3",
+      "accepted": { "kind": "manifest", "content": { "type": "module" } },
+      "rejected": { "kind": "manifest", "content": { "type": "commonjs", "scripts": { "install": "node build.js" } } }
+    }
+  ],
+  "checks": [
+    { "id": "O1-paths", "obligationId": "O1", "kind": "changed-paths", "allow": ["src/**"] },
+    { "id": "O2-manifest", "obligationId": "O2", "kind": "manifest", "path": ["dependencies", "kit"], "expect": { "is": "present" } },
+    { "id": "O3-type", "obligationId": "O3", "kind": "manifest", "path": ["type"], "expect": { "is": "equal", "value": "module" } },
+    { "id": "O3-install", "obligationId": "O3", "kind": "manifest", "path": ["scripts", "install"], "expect": { "is": "absent" } }
+  ],
+  "bindings": [
+    { "obligationId": "O1", "checkIds": ["O1-paths"], "approved": true },
+    { "obligationId": "O2", "checkIds": ["O2-manifest"], "approved": true },
+    { "obligationId": "O3", "checkIds": ["O3-type", "O3-install"], "approved": true },
+    { "obligationId": "J1", "checkIds": [], "approved": true }
+  ],
+  "waivers": [],
+  "digest": null
+}

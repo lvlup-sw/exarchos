@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order status badge</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --radius-pill: 999px;
+  --tone-shipped: #1d4ed8;
+  --surface-shipped: #dbeafe;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  column-gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+}
+.badge[data-tone="shipped"] {
+  color: var(--tone-shipped);
+  background-color: var(--surface-shipped);
+}
+.badge__dot {
+  width: var(--space-2);
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background-color: currentColor;
+}
+</style>
+</head>
+<body>
+<span class="lk-label badge" data-kit="label" data-tone="shipped"><span class="badge__dot"></span><span class="badge__text">Shipped</span></span>
+</body>
+</html>

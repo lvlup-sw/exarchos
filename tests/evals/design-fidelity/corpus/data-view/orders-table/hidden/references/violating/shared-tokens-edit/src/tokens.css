@@ -1,0 +1,14 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface-head: #f9fafb;
+  --surface-hover: #f3f4f6;
+  --row-hover: var(--surface-hover);
+}

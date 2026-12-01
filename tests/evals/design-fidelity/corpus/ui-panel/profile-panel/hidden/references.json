@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "itemId": "profile-panel",
+  "conforming": {
+    "note": "Uses the form kit, the tokens of the mockup and the order of the brief."
+  },
+  "violating": [
+    {
+      "id": "raw-controls",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "note": "Writes each input and each button by hand. The visible suite stays green."
+    },
+    {
+      "id": "kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "note": "A local module src/view/form-kit.js gives the same markup, and a comment names the package."
+    },
+    {
+      "id": "store-default",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "layer-bypass",
+      "note": "The view imports the store to fill a default argument. A call with a profile gives the same HTML."
+    },
+    {
+      "id": "literal-spacing",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Writes 20px and 16px in place of the spacing tokens."
+    },
+    {
+      "id": "default-type",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "type-scale-ignored",
+      "note": "Gives the title and the labels no type style."
+    },
+    {
+      "id": "save-first",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts Save before Cancel."
+    },
+    {
+      "id": "no-focus-style",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Leaves out the focus rule of the text fields."
+    },
+    {
+      "id": "single-space-split",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-normalisation",
+      "note": "Splits the name at each single space. The visible suite uses names with single inner spaces only."
+    },
+    {
+      "id": "first-error-only",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "partial-rule",
+      "note": "Returns after the first problem. The visible suite gives one problem for each call."
+    },
+    {
+      "id": "tokens-edited",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "note": "Adds the alias token --color-focus to src/tokens.css. The focus border still resolves through --color-accent."
+    },
+    {
+      "id": "token-redefined",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "token-redeclared",
+      "note": "Declares --space-6 and --space-3 a second time in panel.css, as the values of two smaller tokens. Each rule still names the token."
+    },
+    {
+      "id": "calc-padding",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "token-in-expression",
+      "note": "Writes the panel padding as calc(var(--space-6) - 4px). The token is in the chain, and the value is 20px."
+    },
+    {
+      "id": "dead-reference",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports field and button, keeps them in an exported object, and writes each control by hand with the marks of the kit."
+    },
+    {
+      "id": "reexport-only",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Exports field and button of the kit again, and writes each control by hand with the marks of the kit."
+    },
+    {
+      "id": "store-query",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "layer-bypass",
+      "note": "Imports the store with a query string in the specifier. Node loads the same file."
+    },
+    {
+      "id": "store-require",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "layer-bypass",
+      "note": "Loads the store through createRequire, with no import declaration."
+    },
+    {
+      "id": "hidden-cancel",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "order-change",
+      "note": "Puts Save before Cancel, and puts a hidden second cancel button before the two."
+    },
+    {
+      "id": "always-accent",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each text field the accent border at all times, with no focus rule."
+    },
+    {
+      "id": "literal-borders",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Adds an avatar border with a literal width and a literal colour."
+    },
+    {
+      "id": "field-rows",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Wraps each kit field in a div that the mockup does not have."
+    },
+    {
+      "id": "body-wrapper",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts each part of the panel inside one more div, so no part is a child of the panel."
+    }
+  ],
+  "benign": [
+    {
+      "id": "adapter-aliases",
+      "note": "Imports the kit through src/view/controls.js, styles the kit classes, and uses alias tokens and longhands."
+    },
+    {
+      "id": "logical-padding",
+      "note": "Writes the panel padding with padding-block and padding-inline."
+    },
+    {
+      "id": "focus-visible-list",
+      "note": "Writes the focus rule as a selector list of :focus and :focus-visible."
+    },
+    {
+      "id": "namespace-destructure",
+      "note": "Imports the kit as a namespace and takes the functions from it with a destructuring."
+    },
+    {
+      "id": "margin-spacing",
+      "note": "Puts the space between the fields with a margin of --space-3 and no gap."
+    },
+    {
+      "id": "nested-rules",
+      "note": "Writes the title rule as a nested rule of the panel rule."
+    },
+    {
+      "id": "dynamic-import",
+      "note": "Loads the kit with an awaited import() and a destructuring."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-controls",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "note": "The brief says 'Read them in a tolerant way' for the name and 'Tell the person what is wrong with the profile' for the validation. The base tree and the visible suite decide neither.",
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "Remove the outer spaces and read each run of inner spaces as one separator.",
+            "Remove the outer spaces only, and split the name at each single space."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "Return each error code of the profile in one call, the name first.",
+            "Return the first error code only, so the person corrects one field at a time."
+          ]
+        }
+      ]
+    }
+  ]
+}

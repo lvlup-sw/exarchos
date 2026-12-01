@@ -33,7 +33,8 @@ RULES:
 - Never start a model command line client.
 - The design record is ${SPEC}. The data contract is ${TOOLS}/schema.ts with the example item ${TESTS}/corpus/_example/. The commands are in ${TOOLS}/README.md.
 - The repository rules for tests, strict TypeScript and comments apply.
-- Report honestly: list each command with pass or fail, and keep failures in the report.${holdout ? `
+- Report honestly: list each command with pass or fail, and keep failures in the report.
+- Keep the structured report compact: plain text, no markdown. Put detail in the files, not in the report.${holdout ? `
 - HOLDOUT RULE. These families are the sealed holdout. Do not read ${TOOLS}/algo/, ${TESTS}/capsules/, ${TESTS}/bank/, the loop ledger or reports/design-fidelity/. Nothing about the algorithm under test or its results may shape these items.` : ''}`
 
 const FAMILY = {
@@ -61,7 +62,7 @@ const FAMILY = {
     },
     openIssues: { type: 'array', items: { type: 'string' } },
   },
-  required: ['family', 'items', 'openIssues'],
+  required: ['family', 'items'],
 }
 
 const VERDICTS = {
@@ -82,7 +83,7 @@ const VERDICTS = {
     },
     missing: { type: 'array', items: { type: 'object', properties: { itemId: { type: 'string' }, statement: { type: 'string' }, span: { type: 'string' } }, required: ['itemId', 'statement', 'span'] } },
   },
-  required: ['verdicts', 'missing'],
+  required: ['verdicts'],
 }
 
 const REPORT = {
@@ -94,7 +95,7 @@ const REPORT = {
     failures: { type: 'array', items: { type: 'string' } },
     openIssues: { type: 'array', items: { type: 'string' } },
   },
-  required: ['summary', 'failures', 'openIssues'],
+  required: ['summary'],
 }
 
 function authorPrompt(f) {
@@ -172,7 +173,9 @@ const failed = work.filter((w, i) => !results[i] || (results[i].failures && resu
 log(`${work.length - failed.length} of ${work.length} families reconciled. Not clean: ${failed.join(', ') || 'none'}.`)
 
 phase('Freeze')
-const freeze = await agent(`You freeze the design-fidelity corpus after an audit round.
+let freeze = null
+try {
+  freeze = await agent(`You freeze the design-fidelity corpus after an audit round.
 ${RULES}
 
 YOUR PATHS: ${TESTS}/ and ${TOOLS}/README.md .
@@ -184,5 +187,8 @@ Families of this round: ${work.map((w) => w.name).join(', ')}. Not clean after r
 4. Run npm run typecheck, npm run lint:comments, the tests under ${TESTS}/ and npx vitest run tests/architecture. Fix what this round broke.
 5. Update the state section of ${TOOLS}/README.md: families, items, splits, corpus version, and the next workflow (${holdout ? 'design-fidelity-6-end-to-end on the holdout, called by design-fidelity-7-confirm' : 'design-fidelity-3-baseline'}).
 Report counts by split and each failure.`, { label: 'freeze', phase: 'Freeze', schema: REPORT })
+} catch (e) {
+  log(`Freeze agent failed: ${String(e).slice(0, 300)}`)
+}
 
 return { split: cfg.split, families: work.map((w) => w.name), notClean: failed, reconcile: results, freeze }

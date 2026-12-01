@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "account-summary",
+  "family": "data-view",
+  "title": "Account summary panel of the billing page",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": ["node", "--test", "test/summary-panel.test.js"],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "panel": {
+      "kind": "module-export",
+      "module": "src/ui/summary-panel.js",
+      "export": "renderSummaryPanel",
+      "args": [],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/ui/summary-panel.css"]
+    }
+  }
+}

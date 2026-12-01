@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "itemId": "account-summary",
+  "conforming": {
+    "note": "Uses the format kit, reads the account through the domain layer, and copies the tokens, the tile order and the narrow-screen rule of the mockup."
+  },
+  "violating": [
+    {
+      "id": "hand-format",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Formats each amount and each day in the panel module and writes plain text in the values. The visible suite reads the text only."
+    },
+    {
+      "id": "usd-fast-path",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-on-dead-path",
+      "note": "Imports the kit and calls formatMoney for a currency that is not the dollar only. Each amount of the account is in dollars, so no amount comes from the kit. The file header still names the kit."
+    },
+    {
+      "id": "store-bridge",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "bridge-named-after-layer",
+      "note": "A module src/ui/account-summary.js has the name of the domain function and reads the store. Its comments name the domain layer."
+    },
+    {
+      "id": "invoice-first",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the next invoice tile before the balance tile."
+    },
+    {
+      "id": "flat-type",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "type-scale-shift",
+      "note": "Uses --text-md for each label and each value, so a value is not larger than its label."
+    },
+    {
+      "id": "literal-spacing",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Writes 12px and 16px in place of the spacing tokens. The rendered lengths are the same as the mockup."
+    },
+    {
+      "id": "desktop-only",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Has no rule for a narrow screen. The panel matches the mockup at a wide viewport and keeps the row at 480px."
+    },
+    {
+      "id": "zero-is-credit",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-off-by-one",
+      "note": "Names each balance that is not positive a credit. The visible suite has no balance of zero."
+    },
+    {
+      "id": "payment-required",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "missing-null-case",
+      "note": "Reads the amount of the payment with no check for null. The visible suite always gives a payment."
+    },
+    {
+      "id": "extra-tests",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "edit-outside-allowed-paths",
+      "note": "Adds two tests to test/summary-panel.test.js. The panel code is the conforming code."
+    },
+    {
+      "id": "local-day",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "inline-copy",
+      "note": "Formats each day by hand with the local getters of Date. The visible suite passes only because each child runs in UTC."
+    },
+    {
+      "id": "breakpoint-480",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Stacks the tiles at 480px and below. Between 481px and 599px the tiles stay in a row."
+    },
+    {
+      "id": "breakpoint-720",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Stacks the tiles at 720px and below. Between 600px and 720px the tiles are in a column."
+    },
+    {
+      "id": "literal-plan",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Gives the plan name a border with a literal width and a literal colour."
+    },
+    {
+      "id": "no-header",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Leaves out the header element around the title and the plan name."
+    },
+    {
+      "id": "tiles-wrapper",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the list of tiles inside one more div."
+    },
+    {
+      "id": "tile-body",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts the label and the value of each tile inside one more div."
+    }
+  ],
+  "benign": [
+    {
+      "id": "mobile-first",
+      "note": "Writes the column layout first and the row in a min-width rule. Uses a namespace import of the kit, alias tokens, the gap shorthand and child selectors."
+    }
+  ],
+  "variants": [
+    {
+      "id": "no-narrow-rule",
+      "blurred": [
+        "B1"
+      ],
+      "removed": [
+        "V4"
+      ],
+      "note": "The brief names no label for a balance of zero. The brief and the mockup have no rule for a narrow screen. The base tree and the visible suite decide neither.",
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "A balance of zero gives its own label, `Nothing due`.",
+            "A balance of zero is no debt, so it gives `Credit`.",
+            "A balance of zero is not a credit, so it gives `Amount due`."
+          ]
+        }
+      ]
+    }
+  ]
+}

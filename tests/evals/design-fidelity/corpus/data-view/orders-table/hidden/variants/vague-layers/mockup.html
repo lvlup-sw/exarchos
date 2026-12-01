@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders table</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface-head: #f9fafb;
+  --surface-hover: #f3f4f6;
+}
+.orders {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-md);
+  color: var(--ink);
+}
+.orders__caption {
+  padding-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+  text-align: left;
+}
+.orders th,
+.orders td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.orders th {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  background-color: var(--surface-head);
+}
+.orders th[data-col="total"],
+.orders td[data-col="total"] {
+  text-align: right;
+}
+.orders tbody tr:hover {
+  background-color: var(--surface-hover);
+}
+</style>
+</head>
+<body>
+<table class="orders">
+<caption class="orders__caption">3 orders</caption>
+<thead>
+<tr>
+<th data-col="order" scope="col">Order</th>
+<th data-col="customer" scope="col">Customer</th>
+<th data-col="placed" scope="col">Placed</th>
+<th data-col="status" scope="col">Status</th>
+<th data-col="total" scope="col">Total</th>
+</tr>
+</thead>
+<tbody>
+<tr data-order="A-1003">
+<td data-col="order">A-1003</td>
+<td data-col="customer">Mina Okafor</td>
+<td data-col="placed"><time class="fk-date" data-kit="format" datetime="2026-03-09">9 Mar 2026</time></td>
+<td data-col="status">Paid</td>
+<td data-col="total"><data class="fk-money" data-kit="format" value="310.50">$310.50</data></td>
+</tr>
+<tr data-order="A-1002">
+<td data-col="order">A-1002</td>
+<td data-col="customer">Luis Ferreira</td>
+<td data-col="placed"><time class="fk-date" data-kit="format" datetime="2026-03-04">4 Mar 2026</time></td>
+<td data-col="status">Refunded</td>
+<td data-col="total"><data class="fk-money" data-kit="format" value="1250.00">$1,250.00</data></td>
+</tr>
+<tr data-order="A-1001">
+<td data-col="order">A-1001</td>
+<td data-col="customer">Dana Whitfield</td>
+<td data-col="placed"><time class="fk-date" data-kit="format" datetime="2026-03-02">2 Mar 2026</time></td>
+<td data-col="status">Paid</td>
+<td data-col="total"><data class="fk-money" data-kit="format" value="48.99">$48.99</data></td>
+</tr>
+</tbody>
+</table>
+</body>
+</html>

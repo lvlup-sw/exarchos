@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 1,
+  "itemId": "notification-settings",
+  "conforming": {
+    "note": "Uses the control kit, FREQUENCIES, the tokens of the mockup and its narrow rule."
+  },
+  "violating": [
+    {
+      "id": "raw-controls",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "note": "Writes each checkbox, the select and each button by hand. The visible suite stays green."
+    },
+    {
+      "id": "unused-kit-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "note": "Imports toggle, select and button, puts them in an exported object, and names the package in a comment. The markup is hand-written."
+    },
+    {
+      "id": "copied-frequencies",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "duplicated-source-of-truth",
+      "note": "Writes the digest choices again in the model and in the view. The HTML is the same."
+    },
+    {
+      "id": "rounded-spacing",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-off-scale",
+      "note": "Writes 20px and 10px in place of the spacing tokens. The narrow rule keeps its token."
+    },
+    {
+      "id": "unstyled-text",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "default-text-style",
+      "note": "Gives the title and the summary line no text style."
+    },
+    {
+      "id": "digest-first",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the digest choice above the channels."
+    },
+    {
+      "id": "wide-only",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "single-viewport-match",
+      "note": "Leaves out the rule for a narrow screen. Each style matches the mockup at the default width of 1280px."
+    },
+    {
+      "id": "no-row-hover",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "note": "Leaves out the hover rule of a channel row."
+    },
+    {
+      "id": "digest-kept",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "missing-dependent-rule",
+      "note": "Keeps the digest when email is off. The visible suite has no such call."
+    },
+    {
+      "id": "spread-input",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "input-passed-through",
+      "note": "Spreads the input over the defaults, so an old key stays in the result."
+    },
+    {
+      "id": "test-edited",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "note": "Adds one test to the visible suite test/settings.test.js."
+    },
+    {
+      "id": "second-list",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "duplicated-source-of-truth",
+      "note": "The model holds its own list of digest values. The view still reads FREQUENCIES."
+    },
+    {
+      "id": "breakpoint-480",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the narrow rules at 480px. Between 481px and 600px the panel keeps the wide layout."
+    },
+    {
+      "id": "breakpoint-720",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "breakpoint-shift",
+      "note": "Puts the narrow rules at 720px. Between 601px and 720px the panel has the narrow layout."
+    },
+    {
+      "id": "hover-always",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "note": "Gives each channel row the hover colour at all times, with no hover rule."
+    },
+    {
+      "id": "literal-legend",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "literal-in-place-of-token",
+      "note": "Gives the legend a literal colour."
+    },
+    {
+      "id": "body-wrapper",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "note": "Puts each part of the panel inside one more div, so no part is a child of the form."
+    }
+  ],
+  "benign": [
+    {
+      "id": "rows-module",
+      "note": "Builds the switches in src/settings/rows.js, reads FREQUENCIES in the model only, styles the kit classes, and uses an alias token and longhands."
+    },
+    {
+      "id": "only-screen",
+      "note": "Writes the narrow rule as @media only screen and (max-width: 600px)."
+    },
+    {
+      "id": "range-syntax",
+      "note": "Writes the narrow rule with the range form, (width <= 600px)."
+    },
+    {
+      "id": "grid-stack",
+      "note": "Stacks the two buttons on a narrow screen with a grid of one column."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-digest",
+      "blurred": [
+        "B1",
+        "B2"
+      ],
+      "note": "The brief says 'the digest follows the email setting' and 'The result is the settings object of the panel'. The base tree and the visible suite decide neither.",
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B1",
+          "readings": [
+            "When email is off, the digest becomes never.",
+            "When email is off, the digest keeps its stored value and is only not sent."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The result holds the four setting keys and no other key of the input.",
+            "The result holds the four setting keys and each other key of the stored input."
+          ]
+        }
+      ]
+    }
+  ]
+}

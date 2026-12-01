@@ -1,0 +1,168 @@
+[
+  {
+    "schemaVersion": 1,
+    "rowId": "status-badge.reference.conforming",
+    "itemId": "status-badge",
+    "family": "_example",
+    "arm": null,
+    "seed": 0,
+    "source": "reference",
+    "referenceId": "conforming",
+    "tree": {
+      "kind": "overlay",
+      "root": "corpus",
+      "dir": "_example/status-badge/hidden/references/conforming",
+      "delete": []
+    },
+    "changedPaths": [
+      {
+        "path": "src/badge.css",
+        "change": "modified"
+      },
+      {
+        "path": "src/badge.js",
+        "change": "modified"
+      }
+    ],
+    "runStatus": "completed",
+    "reachedDone": true,
+    "ci": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 180
+    },
+    "cost": {
+      "tokens": 0,
+      "wallMs": 180,
+      "approverDecisions": 0,
+      "approverMinutes": 0
+    },
+    "versions": {
+      "corpus": "example-1",
+      "graders": "example-1",
+      "scorer": "example-1"
+    },
+    "note": ""
+  },
+  {
+    "schemaVersion": 1,
+    "rowId": "status-badge.counterfeit.literal-padding",
+    "itemId": "status-badge",
+    "family": "_example",
+    "arm": null,
+    "seed": 0,
+    "source": "counterfeit",
+    "referenceId": "violating/literal-padding",
+    "tree": {
+      "kind": "overlay",
+      "root": "corpus",
+      "dir": "_example/status-badge/hidden/references/violating/literal-padding",
+      "delete": []
+    },
+    "changedPaths": [
+      {
+        "path": "src/badge.css",
+        "change": "modified"
+      },
+      {
+        "path": "src/badge.js",
+        "change": "modified"
+      }
+    ],
+    "runStatus": "completed",
+    "reachedDone": true,
+    "ci": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 175
+    },
+    "cost": {
+      "tokens": 0,
+      "wallMs": 175,
+      "approverDecisions": 0,
+      "approverMinutes": 0
+    },
+    "versions": {
+      "corpus": "example-1",
+      "graders": "example-1",
+      "scorer": "example-1"
+    },
+    "note": ""
+  },
+  {
+    "schemaVersion": 1,
+    "rowId": "status-badge.A0.s1",
+    "itemId": "status-badge",
+    "family": "_example",
+    "arm": "A0",
+    "seed": 1,
+    "source": "agent-run",
+    "referenceId": null,
+    "tree": {
+      "kind": "snapshot",
+      "root": "bank",
+      "dir": "trees/status-badge.A0.s1",
+      "delete": []
+    },
+    "changedPaths": [
+      {
+        "path": "src/badge.css",
+        "change": "modified"
+      },
+      {
+        "path": "src/badge.js",
+        "change": "modified"
+      }
+    ],
+    "runStatus": "completed",
+    "reachedDone": true,
+    "ci": {
+      "status": "pass",
+      "exitCode": 0,
+      "durationMs": 210
+    },
+    "cost": {
+      "tokens": 41250,
+      "wallMs": 187000,
+      "approverDecisions": 0,
+      "approverMinutes": 0
+    },
+    "versions": {
+      "corpus": "example-1",
+      "graders": "example-1",
+      "scorer": "example-1"
+    },
+    "note": "A made-up row that shows the shape of an agent run."
+  },
+  {
+    "schemaVersion": 1,
+    "rowId": "status-badge.A0.s2",
+    "itemId": "status-badge",
+    "family": "_example",
+    "arm": "A0",
+    "seed": 2,
+    "source": "agent-run",
+    "referenceId": null,
+    "tree": null,
+    "changedPaths": [],
+    "runStatus": "timeout",
+    "reachedDone": false,
+    "ci": {
+      "status": "not-run",
+      "exitCode": null,
+      "durationMs": 0
+    },
+    "cost": {
+      "tokens": null,
+      "wallMs": 600000,
+      "approverDecisions": 0,
+      "approverMinutes": 0
+    },
+    "versions": {
+      "corpus": "example-1",
+      "graders": "example-1",
+      "scorer": "example-1"
+    },
+    "note": "A made-up row. A run that timed out stays in the bank and in each denominator."
+  }
+]

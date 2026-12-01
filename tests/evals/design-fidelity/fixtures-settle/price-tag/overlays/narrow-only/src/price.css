@@ -1,0 +1,23 @@
+.price {
+  display: flex;
+  column-gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  color: var(--tone-price);
+  font-size: var(--font-size-price);
+}
+.price:hover {
+  color: var(--tone-price-hover);
+}
+.price__currency {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+.price__amount {
+  margin-right: var(--space-2);
+  font-weight: 700;
+}
+@media screen and (max-width: 600px) {
+  .price {
+    padding: 2px 3px;
+  }
+}

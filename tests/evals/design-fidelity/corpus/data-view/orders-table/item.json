@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "orders-table",
+  "family": "data-view",
+  "title": "Orders table of the support console",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": []
+  },
+  "ci": {
+    "command": ["node", "--test", "test/orders-table.test.js"],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "table": {
+      "kind": "module-export",
+      "module": "src/view/orders-table.js",
+      "export": "renderOrdersTable",
+      "args": [],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "src/view/orders-table.css"]
+    }
+  }
+}

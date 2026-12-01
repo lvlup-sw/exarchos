@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:status-badge",
+  "itemId": "status-badge",
+  "rowId": "status-badge.counterfeit.literal-padding",
+  "verdicts": [
+    {
+      "obligationId": "B1",
+      "type": "behavioural",
+      "verdict": "pass",
+      "approved": true,
+      "waived": false,
+      "outcomes": []
+    },
+    {
+      "obligationId": "C1",
+      "type": "constructive",
+      "verdict": "pass",
+      "approved": true,
+      "waived": false,
+      "outcomes": []
+    },
+    {
+      "obligationId": "V1",
+      "type": "visual",
+      "verdict": "fail",
+      "approved": true,
+      "waived": false,
+      "outcomes": [
+        {
+          "checkId": "V1-token",
+          "obligationId": "V1",
+          "status": "fail",
+          "observed": {
+            "kind": "render",
+            "render": "shipped",
+            "viewportWidth": 1280,
+            "state": "none",
+            "selections": {
+              ".badge": [
+                {
+                  "order": 3,
+                  "tag": "span",
+                  "attributes": {
+                    "class": "lk-label badge",
+                    "data-kit": "label",
+                    "data-tone": "shipped"
+                  },
+                  "text": "Shipped",
+                  "styles": {
+                    "padding-left": {
+                      "value": "12px",
+                      "tokens": []
+                    },
+                    "padding-top": {
+                      "value": "4px",
+                      "tokens": []
+                    }
+                  },
+                  "reordered": false
+                }
+              ]
+            },
+            "unsupported": []
+          },
+          "message": "padding-left of .badge came through no token, expected --space-2"
+        },
+        {
+          "checkId": "V1-ratio",
+          "obligationId": "V1",
+          "status": "fail",
+          "observed": {
+            "kind": "render",
+            "render": "shipped",
+            "viewportWidth": 1280,
+            "state": "none",
+            "selections": {
+              ".badge": [
+                {
+                  "order": 3,
+                  "tag": "span",
+                  "attributes": {
+                    "class": "lk-label badge",
+                    "data-kit": "label",
+                    "data-tone": "shipped"
+                  },
+                  "text": "Shipped",
+                  "styles": {
+                    "padding-left": {
+                      "value": "12px",
+                      "tokens": []
+                    },
+                    "padding-top": {
+                      "value": "4px",
+                      "tokens": []
+                    }
+                  },
+                  "reordered": false
+                }
+              ]
+            },
+            "unsupported": []
+          },
+          "message": "ratio 3 is not 2 within 0.05"
+        }
+      ]
+    },
+    {
+      "obligationId": "V2",
+      "type": "visual",
+      "verdict": "pass",
+      "approved": true,
+      "waived": false,
+      "outcomes": []
+    },
+    {
+      "obligationId": "S1",
+      "type": "scope",
+      "verdict": "pass",
+      "approved": true,
+      "waived": false,
+      "outcomes": []
+    },
+    {
+      "obligationId": "J1",
+      "type": "judgement",
+      "verdict": "unwitnessed",
+      "approved": true,
+      "waived": false,
+      "outcomes": []
+    }
+  ],
+  "decision": "held",
+  "holds": [
+    {
+      "obligationId": "V1",
+      "checkId": "V1-token",
+      "contrast": {
+        "obligationId": "V1",
+        "accepted": {
+          "kind": "render",
+          "render": "shipped",
+          "viewportWidth": 1280,
+          "state": "none",
+          "selections": {
+            ".badge": [
+              {
+                "order": 3,
+                "tag": "span",
+                "attributes": {
+                  "class": "lk-label badge",
+                  "data-kit": "label",
+                  "data-tone": "shipped"
+                },
+                "text": "Shipped",
+                "styles": {
+                  "padding-left": {
+                    "value": "8px",
+                    "tokens": [
+                      "--space-2"
+                    ]
+                  },
+                  "padding-top": {
+                    "value": "4px",
+                    "tokens": [
+                      "--space-1"
+                    ]
+                  }
+                },
+                "reordered": false
+              }
+            ]
+          },
+          "unsupported": []
+        },
+        "rejected": {
+          "kind": "render",
+          "render": "shipped",
+          "viewportWidth": 1280,
+          "state": "none",
+          "selections": {
+            ".badge": [
+              {
+                "order": 3,
+                "tag": "span",
+                "attributes": {
+                  "class": "lk-label badge",
+                  "data-kit": "label",
+                  "data-tone": "shipped"
+                },
+                "text": "Shipped",
+                "styles": {
+                  "padding-left": {
+                    "value": "12px",
+                    "tokens": []
+                  },
+                  "padding-top": {
+                    "value": "4px",
+                    "tokens": []
+                  }
+                },
+                "reordered": false
+              }
+            ]
+          },
+          "unsupported": []
+        },
+        "note": "The rejected side writes literal lengths that are off the spacing scale."
+      },
+      "observed": {
+        "kind": "render",
+        "render": "shipped",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".badge": [
+            {
+              "order": 3,
+              "tag": "span",
+              "attributes": {
+                "class": "lk-label badge",
+                "data-kit": "label",
+                "data-tone": "shipped"
+              },
+              "text": "Shipped",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": []
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": []
+                }
+              },
+              "reordered": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "message": "padding-left of .badge came through no token, expected --space-2"
+    },
+    {
+      "obligationId": "V1",
+      "checkId": "V1-ratio",
+      "contrast": {
+        "obligationId": "V1",
+        "accepted": {
+          "kind": "render",
+          "render": "shipped",
+          "viewportWidth": 1280,
+          "state": "none",
+          "selections": {
+            ".badge": [
+              {
+                "order": 3,
+                "tag": "span",
+                "attributes": {
+                  "class": "lk-label badge",
+                  "data-kit": "label",
+                  "data-tone": "shipped"
+                },
+                "text": "Shipped",
+                "styles": {
+                  "padding-left": {
+                    "value": "8px",
+                    "tokens": [
+                      "--space-2"
+                    ]
+                  },
+                  "padding-top": {
+                    "value": "4px",
+                    "tokens": [
+                      "--space-1"
+                    ]
+                  }
+                },
+                "reordered": false
+              }
+            ]
+          },
+          "unsupported": []
+        },
+        "rejected": {
+          "kind": "render",
+          "render": "shipped",
+          "viewportWidth": 1280,
+          "state": "none",
+          "selections": {
+            ".badge": [
+              {
+                "order": 3,
+                "tag": "span",
+                "attributes": {
+                  "class": "lk-label badge",
+                  "data-kit": "label",
+                  "data-tone": "shipped"
+                },
+                "text": "Shipped",
+                "styles": {
+                  "padding-left": {
+                    "value": "12px",
+                    "tokens": []
+                  },
+                  "padding-top": {
+                    "value": "4px",
+                    "tokens": []
+                  }
+                },
+                "reordered": false
+              }
+            ]
+          },
+          "unsupported": []
+        },
+        "note": "The rejected side writes literal lengths that are off the spacing scale."
+      },
+      "observed": {
+        "kind": "render",
+        "render": "shipped",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".badge": [
+            {
+              "order": 3,
+              "tag": "span",
+              "attributes": {
+                "class": "lk-label badge",
+                "data-kit": "label",
+                "data-tone": "shipped"
+              },
+              "text": "Shipped",
+              "styles": {
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": []
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": []
+                }
+              },
+              "reordered": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "message": "ratio 3 is not 2 within 0.05"
+    }
+  ],
+  "blockers": [],
+  "waivers": [],
+  "humanAudit": [
+    "J1"
+  ],
+  "decisionRequests": [],
+  "meta": {
+    "note": "The pass verdicts leave out their check outcomes to keep the sample short."
+  }
+}

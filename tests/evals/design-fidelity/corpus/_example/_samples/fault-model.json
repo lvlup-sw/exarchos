@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "versions": {
+    "corpus": "example-1",
+    "graders": "example-1",
+    "scorer": "example-1"
+  },
+  "agent": {
+    "model": "example-model",
+    "harness": "example-harness"
+  },
+  "pooled": {
+    "count": 3,
+    "total": 40,
+    "rate": 0.075,
+    "interval": null
+  },
+  "types": {
+    "behavioural": {
+      "violationRate": {
+        "count": 0,
+        "total": 40,
+        "rate": 0,
+        "interval": null
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0.075
+    },
+    "constructive": {
+      "violationRate": {
+        "count": 1,
+        "total": 40,
+        "rate": 0.025,
+        "interval": null
+      },
+      "gradedViolations": 1,
+      "pooledPrior": true,
+      "prior": 0.075
+    },
+    "visual": {
+      "violationRate": {
+        "count": 2,
+        "total": 40,
+        "rate": 0.05,
+        "interval": null
+      },
+      "gradedViolations": 2,
+      "pooledPrior": true,
+      "prior": 0.075
+    },
+    "scope": {
+      "violationRate": {
+        "count": 0,
+        "total": 40,
+        "rate": 0,
+        "interval": null
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0.075
+    },
+    "judgement": {
+      "violationRate": {
+        "count": 0,
+        "total": 40,
+        "rate": 0,
+        "interval": null
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0.075
+    }
+  },
+  "operators": [
+    {
+      "id": "spacing-off-scale",
+      "type": "visual",
+      "description": "Literal lengths that are off the spacing scale.",
+      "camouflage": false,
+      "rate": {
+        "count": 2,
+        "total": 40,
+        "rate": 0.05,
+        "interval": null
+      },
+      "runs": [
+        "status-badge.A0.s1",
+        "status-badge.A0.s7"
+      ]
+    }
+  ],
+  "meta": {
+    "note": "Made-up numbers that show the shape. No run produced them."
+  }
+}
