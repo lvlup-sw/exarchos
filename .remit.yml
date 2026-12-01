@@ -1,60 +1,19 @@
 # Remit project configuration
-# See docs/guide/configuration.md. Run `npm run docs:mount` to link the docs into docs/.
-
-agents:
-  default-model: opus
-  models:
-    implementer: opus
-    fixer: opus
-    reviewer: sonnet
-    scaffolder: haiku
-
-review:
-  dimensions:
-    D1: blocking
-    D2: blocking
-    D3: blocking
-    D4: blocking
-    D5: blocking
 
 workflow:
-  max-fix-cycles: 3
-  # Plan-review revision cap. Raised from the default (1) to allow the
-  # harness-launcher rev.4 revision after a fresh independent adversarial
-  # panel refuted the round-4 "survives-after-polish" self-assessment.
+  # Allow up to five plan-review revisions before blocking the workflow.
   max-plan-revisions: 5
 
-tools:
-  commit-style: conventional
-  auto-merge: true
-  pr-strategy: github-native
-
-plugins:
-  impeccable:
-    enabled: true
-
-# invariants-catalog: the catalogs that this repo loads.
-#
-# Registration in `catalogs:` is the only opt-in. The dev catalog is a
-# `{ path, tier }` registration like a user catalog, so it goes through the same
-# `resolveCatalogSources` discovery. `tier: dev` sets only the audience scope.
-#
-# The config schema changes the deprecated `devCatalog: enabled` key into this
-# registration, and `remit doctor` reports the key as deprecated.
-#
-# To author new entries, run `/remit:invariants`.
 invariants:
   catalogs:
     - { path: .remit/invariants.md, tier: dev }
 
-# The verification profile terms that this repository sets. The built-in
-# seeds give only `lint` and `typecheck`, so `quality-check` comes back here.
-# The integration suite is every root project but `process`, which tests the
-# installed `remit` binary, not the tree of the task.
 verification:
+  # This list replaces the detected checks and runs in order.
   staticAnalysis:
     lint: npm run lint
     typecheck: npm run typecheck
     quality-check: npm run quality-check
   integration:
+    # test:integration excludes the process suite, which tests the installed binary.
     command: npm run test:integration

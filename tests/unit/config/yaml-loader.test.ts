@@ -251,8 +251,8 @@ describe('discoverProjectRoot', () => {
       const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
       const repoRoot = path.resolve(__dirname, '../../..');
       const config = loadProjectConfig(repoRoot);
-      expect(config.agents).toBeDefined();
       expect(config.invariants).toBeDefined();
+      expect(config.verification).toBeDefined();
     });
   });
 });
