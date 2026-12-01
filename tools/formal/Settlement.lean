@@ -358,6 +358,66 @@ theorem falseClearWith_decomp (w : World Impl Obl) (c : Capsule Impl Obl) (waive
     | inl hw => exact Or.inr (Or.inr ⟨hh, hw, hns⟩)
     | inr hw => exact Or.inr (Or.inl ⟨hh, hc o hh hw, hns⟩)
 
+/-! ### The accounting bound with waivers -/
+
+section CountingWithWaivers
+
+open Classical
+
+/-- One benchmark row under a policy with waivers. -/
+structure CaseWith (Impl Obl : Type) where
+  world : World Impl Obl
+  capsule : Capsule Impl Obl
+  waived : Obl → Prop
+  impl : Impl
+
+def CaseWith.falseClear (x : CaseWith Impl Obl) : Prop :=
+  ClearsWith x.waived x.capsule x.impl ∧ ¬ Conforms x.world x.impl
+
+def CaseWith.hasViolatedMiss (x : CaseWith Impl Obl) : Prop :=
+  ∃ o, Missed x.world x.capsule o ∧ ¬ x.world.sat o x.impl
+
+def CaseWith.hasSurvivor (x : CaseWith Impl Obl) : Prop :=
+  ∃ o, Survives x.world x.capsule o x.impl
+
+def CaseWith.hasWaivedViolation (x : CaseWith Impl Obl) : Prop :=
+  ∃ o, WaivedViolation x.world x.capsule x.waived o x.impl
+
+theorem countP_le_add3 {α : Type} (p q r s : α → Bool)
+    (h : ∀ x, p x = true → q x = true ∨ r x = true ∨ s x = true) (l : List α) :
+    l.countP p ≤ l.countP q + l.countP r + l.countP s := by
+  induction l with
+  | nil => simp
+  | cons x xs ih =>
+    have hx := h x
+    simp only [List.countP_cons]
+    cases hp : p x <;> cases hq : q x <;> cases hr : r x <;> cases hs : s x <;>
+      simp_all <;> omega
+
+/--
+On any sample scored under a policy with waivers, the number of false clearances is at
+most the number of rows with a violated missed obligation, plus the number of rows with
+a surviving check, plus the number of rows with a violated waived obligation.
+-/
+theorem falseClearWith_count_bound (l : List (CaseWith Impl Obl)) :
+    l.countP (fun x => decide x.falseClear)
+      ≤ l.countP (fun x => decide x.hasViolatedMiss)
+        + l.countP (fun x => decide x.hasSurvivor)
+        + l.countP (fun x => decide x.hasWaivedViolation) := by
+  apply countP_le_add3
+  intro x hx
+  have hfc : x.falseClear := of_decide_eq_true hx
+  obtain ⟨o, _, hns, hcase⟩ :=
+    falseClearWith_decomp x.world x.capsule x.waived x.impl hfc.1 hfc.2
+  cases hcase with
+  | inl hm => exact Or.inl (decide_eq_true ⟨o, hm, hns⟩)
+  | inr h2 =>
+    cases h2 with
+    | inl hs => exact Or.inr (Or.inl (decide_eq_true ⟨o, hs⟩))
+    | inr hw => exact Or.inr (Or.inr (decide_eq_true ⟨o, hw⟩))
+
+end CountingWithWaivers
+
 /-! ## 12. Several checks for one obligation -/
 
 /-- The conjunction of two checks. -/

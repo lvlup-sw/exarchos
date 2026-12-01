@@ -45,6 +45,7 @@ A build with no error means that each theorem checks. No CI step runs it yet.
 | `agree_of_sound_adequate`, `disagreement_certifies` | Two correct checks for one meaning agree. One implementation on which they differ shows that no single meaning fits both. |
 | `refines_of_more_obligations`, `strict_not_symmetric` | A design that keeps each obligation and adds more admits fewer implementations. A witness makes the refinement strict. |
 | `falseClearWith_decomp` | A policy with waivers adds one cause of a false clearance: a waived obligation that is violated. |
+| `falseClearWith_count_bound` | On a finite sample under a policy with waivers, the false clearances are at most the rows with a violated missed obligation, plus the rows with a surviving check, plus the rows with a violated waived obligation. |
 | `sound_both`, `adequate_both_left`, `unsound_both_left` | A conjunction of sound checks is sound. One adequate check makes it adequate. One unsound check makes it unsound. |
 | `divergence_dichotomy` | Two candidates that differ at an input show a defect or an ambiguity. |
 | `agreeing_input_uninformative` | An input on which the candidate pool agrees gives the approver no choice to make. |
