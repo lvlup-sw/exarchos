@@ -11,6 +11,8 @@ Remit verifies **semantic design intent** by checking whether an implementation 
 
 <!-- /homepage:intro -->
 
+[Read the Remit docs](https://remit.lvlup.software/docs/)
+
 ## What is design verification?
 
 We define design verification as determining whether a specific implementation satisfies the observable requirements of an approved design. The design specifies what must be true under given conditions. Each verdict applies to the revision and conditions covered by the evidence.

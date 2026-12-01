@@ -1,0 +1,49 @@
+---
+import { githubRepoUrl, postHogConfig } from '../lib/site-config';
+
+interface Props { placement: 'home_hero' | 'docs_title' }
+const { placement } = Astro.props;
+const analytics = postHogConfig();
+---
+
+<a
+  class="github-star"
+  href={githubRepoUrl}
+  data-star-placement={placement}
+  data-posthog-token={analytics?.token}
+  data-posthog-host={analytics?.host}
+>Star on GitHub</a>
+
+<script>
+  import { trackStarLink } from '../lib/star-analytics';
+
+  const link = document.querySelector<HTMLAnchorElement>('a[data-star-placement][data-posthog-token]');
+  if (link && window.location.origin === 'https://remit.lvlup.software') trackStarLink(link);
+</script>
+
+<style>
+  .github-star {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding: .5rem .85rem;
+    border: 1px solid transparent;
+    border-radius: .35rem;
+    background: var(--remit-star-background, #f3be65);
+    color: var(--remit-star-text, #251e1c);
+    font-size: .9rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .github-star:hover {
+    background: var(--remit-star-hover, #ffda94);
+    color: var(--remit-star-text, #251e1c);
+  }
+  .github-star:focus-visible {
+    outline: 2px solid var(--remit-star-background, #f3be65);
+    outline-offset: 3px;
+  }
+</style>

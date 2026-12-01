@@ -296,7 +296,9 @@ export function diffScopeArgs(scope, context) {
 export function staticPlan(manifest, context) {
   const workers = String(workerCount(context.limits, WORKER_MEMORY_GIB.static));
   const fill = (run) => run.replaceAll('{base}', context.base).replaceAll('{workers}', workers);
-  const gates = manifest.static.gates.map(({ diffScope, ...gate }) => ({ ...gate, run: fill(gate.run) + diffScopeArgs(diffScope, context) }));
+  const gates = manifest.static.gates
+    .filter(({ paths }) => paths === undefined || context.changed.some((file) => matchesAny(paths, file)))
+    .map(({ id, run, exclusive, diffScope }) => ({ id, run: fill(run) + diffScopeArgs(diffScope, context), exclusive }));
   return {
     build: manifest.static.build.map((step) => ({ ...step, run: fill(step.run) })),
     parallel: gates.filter((gate) => gate.exclusive !== true),

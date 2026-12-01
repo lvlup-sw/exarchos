@@ -18,6 +18,11 @@
       { "id": "tsc-eslint-rules", "run": "npx --no-install tsc -p tools/eslint-rules/tsconfig.json" }
     ],
     "gates": [
+      {
+        "id": "docs-build",
+        "run": "ASTRO_TELEMETRY_DISABLED=1 npm run docs:build",
+        "paths": ["docs/**", "README.md", "package.json", "package-lock.json", ".github/workflows/docs.yml", "tools/audit/gates/check-site-output.mjs", "tools/release/get-remit.sh", "tools/release/get-remit.ps1"]
+      },
       { "id": "installer-shells", "run": "command -v bash >/dev/null && { command -v pwsh >/dev/null || command -v powershell >/dev/null; }" },
       { "id": "withsession-idempotency", "run": "bash tools/audit/gates/check-withsession-idempotency.sh src" },
       { "id": "begin-immediate-substrate", "run": "bash tools/audit/gates/check-begin-immediate-substrate.sh src" },

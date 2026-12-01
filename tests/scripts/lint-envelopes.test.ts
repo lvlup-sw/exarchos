@@ -52,7 +52,7 @@ const ACTION_HANDLERS = {
     writeFileSync(filename, source);
     writeFileSync(join(root, 'imported.ts'), 'export function imported(args: { value: string }) { throw new Error(args.value); }');
     const program = ts.createProgram([filename], { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.NodeNext,
-      moduleResolution: ts.ModuleResolutionKind.NodeNext, strict: true });
+      moduleResolution: ts.ModuleResolutionKind.NodeNext, strict: true, types: [] });
     expect(ts.getPreEmitDiagnostics(program).map(diagnostic => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))).toEqual([]);
     const ruleModule: { default: Rule.RuleModule } = await import(new URL('../../tools/eslint-rules/no-handler-throw.js', import.meta.url).href);
     const linter = new Linter({ cwd: root, configType: 'flat' });
