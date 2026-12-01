@@ -133,19 +133,6 @@
       "severity": 1
     },
     {
-      "id": "V5",
-      "type": "visual",
-      "statement": "The form styles write no literal length and no literal colour: each one comes from a design token of src/tokens.css. This holds for each type size and each corner radius too.",
-      "source": {
-        "file": "constraints.md",
-        "startLine": 6,
-        "endLine": 6,
-        "quote": "Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "V6",
       "type": "visual",
       "statement": "The form keeps the element structure, the class names, the data-step attributes and the name attributes of the mockup.",
@@ -2291,55 +2278,6 @@
       "note": "The rejected side marks no step and gives each step the text colour of the form."
     },
     {
-      "obligationId": "V5",
-      "accepted": {
-        "kind": "style-literals",
-        "files": [
-          "src/signup/view/wizard.css"
-        ],
-        "literals": []
-      },
-      "rejected": {
-        "kind": "style-literals",
-        "files": [
-          "src/signup/view/wizard.css"
-        ],
-        "literals": [
-          {
-            "file": "src/signup/view/wizard.css",
-            "selector": ".wizard",
-            "property": "max-width",
-            "value": "440px"
-          },
-          {
-            "file": "src/signup/view/wizard.css",
-            "selector": ".wizard",
-            "property": "border-radius",
-            "value": "10px"
-          },
-          {
-            "file": "src/signup/view/wizard.css",
-            "selector": ".wizard__actions button[name=\"next\"]",
-            "property": "border-color",
-            "value": "#4338ca"
-          },
-          {
-            "file": "src/signup/view/wizard.css",
-            "selector": ".wizard__actions button[name=\"next\"]",
-            "property": "color",
-            "value": "#ffffff"
-          },
-          {
-            "file": "src/signup/view/wizard.css",
-            "selector": ".wizard__actions button[name=\"next\"]",
-            "property": "background-color",
-            "value": "#4338ca"
-          }
-        ]
-      },
-      "note": "The rejected side writes a literal width, a literal radius and literal button colours."
-    },
-    {
       "obligationId": "V6",
       "accepted": {
         "kind": "render",
@@ -3609,19 +3547,6 @@
         "token": "--color-muted",
         "value": "#64748b"
       }
-    },
-    {
-      "id": "V5-literals",
-      "obligationId": "V5",
-      "kind": "style-literals",
-      "files": [
-        "src/signup/**/*.css"
-      ],
-      "except": [
-        "padding*",
-        "margin*",
-        "*gap"
-      ]
     },
     {
       "id": "V6-steps",

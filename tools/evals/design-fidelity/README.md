@@ -559,51 +559,61 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
-State of 2026-12-01, after the freeze step of the second run of the workflow `design-fidelity-2-corpus`.
+State of 2026-12-01, after the freeze step of the third audit round of the workflow `design-fidelity-2-corpus`.
 
 - Built and tested: the schemas, the tree builder, the ten check kinds, the settle stand-in, the
   grader, the bank with its content digests, the arm runner for arm A0 with its leak scan, the scorer
   with its four invariants, the statistics, the fault model, the gold audit, the replay and this command line.
-- Versions: corpus `design-fidelity-corpus-3`, graders `design-fidelity-graders-2`, scorer
+- Versions: corpus `design-fidelity-corpus-4`, graders `design-fidelity-graders-2`, scorer
   `design-fidelity-scorer-3`.
 - The corpus directory holds eight families with two items each, 16 items, and the fixture family `_example`.
   The families are `card-list`, `data-view`, `form-flow`, `nav-shell`, `notice-center`, `report-export`,
   `settings-sync` and `ui-panel`.
 - The split manifest holds the eight families. `training`: `card-list`, `data-view`, `form-flow`,
-  `nav-shell` and `notice-center`, 10 items. `validation`: `report-export`, `settings-sync` and
-  `ui-panel`, 6 items. `holdout`: no family. The holdout is written after the algorithm is frozen.
-- No family is held back. The reconcile step of the second audit round reported each family clean.
-- The freeze rule: sort the names of the families that the audit round reconciled clean. The first
-  `ceil(0.6 * n)` names go to `training`, and the rest go to `validation`. With eight clean families,
-  `training` gets five and `validation` gets three.
-- The gold audit passes on the 16 items: 608 trees, 181 of 181 camouflage trees caught, no finding and
+  `nav-shell` and `notice-center`, 10 items and 148 obligations. `validation`: `report-export`,
+  `settings-sync` and `ui-panel`, 6 items and 105 obligations. `holdout`: no family. The holdout is
+  written after the algorithm is frozen.
+- The third round changed no split. Each family had a split before it, and a family that has a split keeps it.
+- No family is held back. The reconcile step of the third audit round reported each of its five families clean.
+- The freeze rule for a new clean family: sort the names of the clean families. The first
+  `ceil(0.6 * n)` names go to `training`, and the rest go to `validation`. Five of the eight
+  families are in `training`.
+- The gold audit passes on the 16 items: 600 trees, 181 of 181 camouflage trees caught, no finding and
   no gap. Each check fails on a violating tree. The command is `audit` with no `--item`.
 - Each intent record of a family item has the audit status `audited` with the auditor `agent-panel`: two
   agent auditors read the artifact. No person audited a record. The record of the example is `pending`.
-- The second audit round has the mode confirm. Its report is `reports/design-fidelity/corpus-audit.md`,
-  with the data in `corpus-audit-confirm-development.json`. The two auditors judged 262 obligations and
-  did not support 13 of them. The reconcile step removed 4 of the 13 and restated 9, so the corpus holds
-  258 obligations. No auditor read a restated statement.
-- The auditors also listed requirements of the artifacts that no gold obligation covers: 58 entries by
-  one auditor and 61 by the other. The reconcile step added no obligation for them. A row that the
-  graders call faithful can thus break one of them.
-- The candidate bank of this corpus version is `reports/design-fidelity/bank/design-fidelity-corpus-3/`.
-  It holds the reference overlays of the eight families: 592 rows, 16 conforming references, 55 benign
-  variants and 521 counterfeits. `training` has 343 of the rows and `validation` has 249. The grader
-  finds that 71 conform and 521 do not, with no check error. With the gold capsules, settle clears the
-  71 and holds the 521, with 1220 holds and no blocker, and the four invariants hold. The report is
-  `reports/design-fidelity/smoke-gold.design-fidelity-corpus-3.json`.
+- Three audit rounds are done. The report is `reports/design-fidelity/corpus-audit.md`, with the data
+  in `corpus-audit-round1.json`, `corpus-audit-round2.json` and `corpus-audit-round3.json`.
+- The third round has the mode confirm, strict. It read the five families that hold a statement that
+  the second round restated: `data-view`, `form-flow`, `notice-center`, `settings-sync` and `ui-panel`.
+  The two auditors judged 162 obligations and did not support 5 of them. The reconcile step removed
+  the 5 whole obligations and reworded no statement. The corpus holds 253 obligations.
+- The third round read each of the 9 statements that the second round restated. The auditors supported
+  7, and 2 are among the 5 removed obligations. The second round is the last round that read
+  `card-list`, `nav-shell` and `report-export`.
+- The auditors also listed requirements of the artifacts that no gold obligation covers. After the
+  last round that read each family, the lists hold 59 entries by auditor A and 67 by auditor B. The
+  reconcile steps of the second and third rounds added no obligation for them. The requirement of a
+  removed obligation has no gold obligation also. A row that the graders call faithful can thus break
+  one of them.
+- The candidate bank of this corpus version is `reports/design-fidelity/bank/design-fidelity-corpus-4/`.
+  It holds the reference overlays of the eight families: 584 rows, 16 conforming references, 55 benign
+  variants and 513 counterfeits. `training` has 335 of the rows and `validation` has 249. The grader
+  finds that 71 conform and 513 do not, with no check error. With the gold capsules, settle clears the
+  71 and holds the 513, with 1212 holds and no blocker, and the four invariants hold. The report is
+  `reports/design-fidelity/smoke-gold.design-fidelity-corpus-4.json`.
   These rows are references that people or agents wrote, and the capsule is the gold record.
   The numbers show that the parts fit. They say nothing about an agent or about the algorithm.
-- The freeze step removed the bank of `design-fidelity-corpus-2`. It held reference rows of `form-flow`
-  only. The reports `corpus-audit-round1.json` and `smoke-gold.design-fidelity-corpus-2.json` of the
-  first run stay in `reports/design-fidelity/`.
+- The freeze step removed the bank of `design-fidelity-corpus-3`. It held 592 reference rows of the
+  eight families and no agent run. The reports `corpus-audit-round1.json`, `corpus-audit-round2.json`
+  and `smoke-gold.design-fidelity-corpus-3.json` of the earlier rounds stay in `reports/design-fidelity/`.
 - The suites `audit-gold.test.ts` and `cli.test.ts` read the example and the families of the split
-  manifest, which are now the 16 items. The list of held-back families in `audit-gold.test.ts` is
+  manifest, which are the 16 items. The list of held-back families in `audit-gold.test.ts` is
   empty. Add a family to that list when a later round holds it back.
 - The two suites run the items at the same time: one audit call for each item, and one bank for each
-  item. One audit of the 16 items after the other needs more than six minutes, and one bank of the
-  592 rows needs more than ten minutes. The budget of each of the two runs is 600 seconds.
+  item. In this freeze step, one audit call for the 16 items needed more than five minutes. The ingest,
+  the grade and the settle of one bank of the 584 rows needed more than twelve minutes. The budget of
+  each of the two runs is 600 seconds.
 - Not built: a model call of any kind, the arms A0c, A1, A2 and A3, the decomposition step that writes
   a capsule, the aligner, calibration fields of a capsule, prediction-powered inference and
   anytime-valid tests. No agent run is in a bank.

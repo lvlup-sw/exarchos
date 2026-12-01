@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  },
+  "corpus": {
+    "items": {
+      "_example/status-badge": "sha256:fc2067441b354927de47867e6f7576cac2ad13d68dd95cc66aea4508f8c1e024",
+      "card-list/file-shelf": "sha256:8f94ad5a25d500353adfaffe86887091e097dbceb02a9cb02832f2addec6526d",
+      "card-list/project-cards": "sha256:d6988df2a5a9fa70df2590ac385328f051c9ea5b536fecd38111dce315d37f27",
+      "data-view/account-summary": "sha256:a3da01cfa181a0897063a95ef5de725068e660bc2d9e62e2fe86c2ba9dfc29f5",
+      "data-view/orders-table": "sha256:8b14c6f36abb8347328fd39014c436f3639e41e753135693e44c315f2b062aca",
+      "form-flow/job-application": "sha256:dd325d602d4965552d86f1d6568ca5160e73a25ee82ffcbacdb2ac66eaf90c2b",
+      "form-flow/signup-wizard": "sha256:5c7c4ca457778c302abcb0a368f54045d0d08f16be58ce498cb02b10da8494c0",
+      "nav-shell/help-topbar": "sha256:bf2209d32f77a204efeab88a9f32cd2a6f872c4a31d82567f9dbeff6e3eabed9",
+      "nav-shell/workspace-sidebar": "sha256:e2c8631cbe33db79b0cc71cd5b9d0b4c937f3b8f93f6f534f64fbd32a5e61b11",
+      "notice-center/notice-list": "sha256:474149c6866baa005b1bf41b8232979776629fee33be0d3faa3917261921cbe6",
+      "notice-center/severity-digest": "sha256:df3ff721f019a88630472b128fd45e80eb1220f726c6ef074a62cd56489137fd",
+      "report-export/sales-report": "sha256:121fc192b983ea54cd467b5d0c1cf176a6a3ba4c9148a2cfc9990f200bcb4f53",
+      "report-export/stock-report": "sha256:81272658a5fe575285072385c484e61ccb6950084e1c51db9cc54a1e0aed839c",
+      "settings-sync/backup-settings": "sha256:c56c53598795b9aefd42e8f55097a1690e8b5b8255340739a360fa0eff1697c6",
+      "settings-sync/sync-preferences": "sha256:c2656a4ecd654d08921fb076ec1b9272522cea48c102f59a96a275015dfe1b3d",
+      "ui-panel/notification-settings": "sha256:6b052dd72ccb8ae6147ac899635207dcb07bfd80bca7b9d4b787304a12fe9022",
+      "ui-panel/profile-panel": "sha256:5ca5028afebb48b1991d604995b8f89c19c9fdbde2aa7a389a7a83be0325f49f"
+    },
+    "splits": "sha256:93069aef73bbfc8eb57d2d6b71e4c24b34263a9173513792ca3e1add5c3275da"
+  },
+  "node": "v24.12.0",
+  "createdAt": "2026-12-01T11:34:10.741Z"
+}

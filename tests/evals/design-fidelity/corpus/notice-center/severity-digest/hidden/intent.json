@@ -55,19 +55,6 @@
       "severity": 1
     },
     {
-      "id": "C3",
-      "type": "constructive",
-      "statement": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element and no link to another stylesheet.",
-      "source": {
-        "file": "brief.md",
-        "startLine": 5,
-        "endLine": 5,
-        "quote": "The console page loads two stylesheets: `src/tokens.css` and then `src/view/digest.css`"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "C4",
       "type": "constructive",
       "statement": "renderDigest(now) in src/view/digest.js returns the HTML of the panel at the time `now`, an ISO date-time: the panel section alone, with no page and no other element around it.",
@@ -729,55 +716,6 @@
         "opaque": []
       },
       "note": "The rejected side is the reference storage-reexport. A view module exports the storage function again, and no view module imports the inbox layer."
-    },
-    {
-      "obligationId": "C3",
-      "accepted": {
-        "kind": "render",
-        "render": "digest",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          "style": [],
-          "link[rel=\"stylesheet\"]:not([href$=\"digest.css\"])": []
-        },
-        "unsupported": []
-      },
-      "rejected": {
-        "kind": "render",
-        "render": "digest",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          "style": [
-            {
-              "order": 2,
-              "tag": "style",
-              "attributes": {},
-              "text": ".digest { color: var(--ink); font-size: var(--text-md); } .digest__title { margin: 0 0 var(--space-3); font-size: var(--text-md); font-weight: 600; } .digest__cards { display: flex; column-gap: var(--space-3); margin: 0; padding: 0; list-style-type: none; } .digest__card { display: flex; flex-direction: column; align-items: flex-start; row-gap: var(--space-1); padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); } .digest__level { font-size: var(--text-sm); font-weight: 600; } .digest__count { padding: var(--space-1) var(--space-2); border-radius: var(--radius-md); font-size: var(--text-lg); font-weight: 600; color: var(--surface); background-color: var(--ink-muted); } .digest__card[data-severity=\"critical\"] .digest__count { background-color: var(--sev-critical); } .digest__card[data-severity=\"warning\"] .digest__count { background-color: var(--sev-warning); } .digest__card[data-severity=\"info\"] .digest__count { background-color: var(--sev-info); } .digest__newest { font-size: var(--text-sm); color: var(--ink-muted); } @media (min-width: 720px) { .digest__count { font-size: var(--text-xl); } }",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ],
-          "link[rel=\"stylesheet\"]:not([href$=\"digest.css\"])": [
-            {
-              "order": 2,
-              "tag": "link",
-              "attributes": {
-                "rel": "stylesheet",
-                "href": "view/panel.css"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ]
-        },
-        "unsupported": []
-      },
-      "note": "The accepted side is the conforming reference. The rejected side joins two references: the style element of inline-styles and the link of foreign-sheet."
     },
     {
       "obligationId": "C4",
@@ -1599,28 +1537,6 @@
         "openNotices"
       ],
       "referenced": true
-    },
-    {
-      "id": "C3-no-style-element",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "digest",
-      "select": "style",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-other-sheet",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "digest",
-      "select": "link[rel=\"stylesheet\"]:not([href$=\"digest.css\"])",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
     },
     {
       "id": "C4-no-page-head",

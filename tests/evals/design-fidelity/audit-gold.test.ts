@@ -49,7 +49,7 @@ const SPLIT_FAMILIES: readonly string[] = Object.keys(readJsonFile(LIVE_SPLITS, 
 
 /**
  * The families that the audit round did not reconcile clean. No split holds one of them,
- * so the split rule names each one. The second round reconciled each family clean, and the list is empty.
+ * so the split rule names each one. The third round reconciled each of its families clean, and the list is empty.
  * Add a family here when a later round holds it back.
  */
 const HELD_BACK_FAMILIES: readonly string[] = [];

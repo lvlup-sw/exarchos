@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "corpusVersion": "design-fidelity-corpus-3",
+  "corpusVersion": "design-fidelity-corpus-4",
   "families": {
     "card-list": "training",
     "data-view": "training",

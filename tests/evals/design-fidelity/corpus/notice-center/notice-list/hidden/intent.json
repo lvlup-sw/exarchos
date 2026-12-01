@@ -68,19 +68,6 @@
       "severity": 1
     },
     {
-      "id": "C3",
-      "type": "constructive",
-      "statement": "The list styles are in src/view/notice-list.css, which the page loads after src/tokens.css: the HTML of the list holds no style element and no link to another stylesheet.",
-      "source": {
-        "file": "brief.md",
-        "startLine": 5,
-        "endLine": 5,
-        "quote": "The console page loads two stylesheets: `src/tokens.css` and then `src/view/notice-list.css`"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "C4",
       "type": "constructive",
       "statement": "renderNoticeList() in src/view/notice-list.js returns the HTML of the list: the list section alone, with no page and no other element around it.",
@@ -860,55 +847,6 @@
         "opaque": []
       },
       "note": "The rejected side is the reference view-reads-storage. The view module imports the storage layer and not the inbox layer."
-    },
-    {
-      "obligationId": "C3",
-      "accepted": {
-        "kind": "render",
-        "render": "list",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          "style": [],
-          "link[rel=\"stylesheet\"]:not([href$=\"notice-list.css\"])": []
-        },
-        "unsupported": []
-      },
-      "rejected": {
-        "kind": "render",
-        "render": "list",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          "style": [
-            {
-              "order": 2,
-              "tag": "style",
-              "attributes": {},
-              "text": ".notices { color: var(--ink); font-size: var(--text-md); } .notices__title { margin: 0 0 var(--space-3); font-size: var(--text-lg); font-weight: 600; } .notices__group { margin-bottom: var(--space-4); } .notices__day { margin: 0 0 var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--ink-muted); } .notices__items { margin: 0; padding: 0; list-style-type: none; } .notice { display: flex; justify-content: space-between; column-gap: var(--space-3); padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); border-left: 4px solid var(--line); } .notice[data-severity=\"info\"] { border-left-color: var(--sev-info); } .notice[data-severity=\"warning\"] { border-left-color: var(--sev-warning); } .notice[data-severity=\"critical\"] { border-left-color: var(--sev-critical); } .notice[data-unread=\"true\"] { background-color: var(--surface-unread); } .notice time { font-size: var(--text-sm); color: var(--ink-muted); }",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ],
-          "link[rel=\"stylesheet\"]:not([href$=\"notice-list.css\"])": [
-            {
-              "order": 2,
-              "tag": "link",
-              "attributes": {
-                "rel": "stylesheet",
-                "href": "view/list.css"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ]
-        },
-        "unsupported": []
-      },
-      "note": "The accepted side is the conforming reference. The rejected side joins two references: the style element of inline-styles and the link of foreign-sheet."
     },
     {
       "obligationId": "C4",
@@ -2311,28 +2249,6 @@
         "listNotices"
       ],
       "referenced": true
-    },
-    {
-      "id": "C3-no-style-element",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "list",
-      "select": "style",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
-    },
-    {
-      "id": "C3-no-other-sheet",
-      "obligationId": "C3",
-      "kind": "dom-structure",
-      "render": "list",
-      "select": "link[rel=\"stylesheet\"]:not([href$=\"notice-list.css\"])",
-      "count": {
-        "min": 0,
-        "max": 0
-      }
     },
     {
       "id": "C4-no-page-head",

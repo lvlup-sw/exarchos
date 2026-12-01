@@ -1,0 +1,588 @@
+{
+  "note": "Round 3 of the gold audit, mode confirm, strict. Two independent agent auditors, A and B, read only the design artifact and the obligation statements of each item. Agents did each audit. No person audited a record. The round read five families. Each one holds a statement that the reconcile step of round 2 restated. The three other families hold no such statement, and round 2 is the last round that read them. A missing requirement is a statement of the artifact that an auditor found and that no gold obligation covers. The graders read gold obligations only, so a row that the graders call faithful can still break a missing requirement. After the audit, the reconcile step removed each obligation that an auditor did not support, with its contrast, its checks and each reference that names it. It reworded no statement and added no obligation. The requirement of a removed obligation has no gold obligation now. The field statementJudged is the statement of the record of commit 083ef24e2, which round 2 froze.",
+  "round": 3,
+  "mode": "confirm",
+  "strict": true,
+  "scope": "development",
+  "workflow": "design-fidelity-2-corpus",
+  "date": "2026-12-01",
+  "corpusVersion": "design-fidelity-corpus-4",
+  "earlierCorpusVersion": "design-fidelity-corpus-3",
+  "auditors": {
+    "A": "agent",
+    "B": "agent",
+    "person": null
+  },
+  "familiesOfRound": [
+    "data-view",
+    "form-flow",
+    "notice-center",
+    "settings-sync",
+    "ui-panel"
+  ],
+  "familiesNotRead": {
+    "card-list": "Round 2 is the last round that read this family. See corpus-audit-round2.json.",
+    "nav-shell": "Round 2 is the last round that read this family. See corpus-audit-round2.json.",
+    "report-export": "Round 2 is the last round that read this family. See corpus-audit-round2.json."
+  },
+  "earlierReports": {
+    "corpus-audit-round1.json": "Round 1 of the gold audit, mode reconcile, with its reconcile notes. This round did not change it.",
+    "corpus-audit-round2.json": "Round 2 of the gold audit, mode confirm, with its freeze. This round did not change it.",
+    "smoke-gold.design-fidelity-corpus-3.json": "The smoke report of corpus version 3. Its bank bank/design-fidelity-corpus-3/ is removed. It held 592 reference rows and no agent run."
+  },
+  "earlierReportsNotFound": {
+    "corpus-audit-confirm-development.json": "The report text after round 2 named this file as the data of round 2. It is not in reports/design-fidelity/. corpus-audit-round2.json holds the data of round 2.",
+    "smoke-gold.design-fidelity-corpus-2.json": "corpus-audit-round2.json names this file. It is not in reports/design-fidelity/, and the freeze step of round 3 did not remove it."
+  },
+  "freeze": {
+    "rule": "A family that has a split keeps it. A new clean family gets a split by this rule: sort the names of the clean families, give the first ceil(0.6 * n) names to training and the rest to validation. This round has no new family.",
+    "heldBack": [],
+    "splitsChanged": [],
+    "bySplit": {
+      "training": {
+        "families": [
+          "card-list",
+          "data-view",
+          "form-flow",
+          "nav-shell",
+          "notice-center"
+        ],
+        "items": 10,
+        "obligations": 148,
+        "bankRows": {
+          "reference": 10,
+          "benign": 30,
+          "counterfeit": 295
+        }
+      },
+      "validation": {
+        "families": [
+          "report-export",
+          "settings-sync",
+          "ui-panel"
+        ],
+        "items": 6,
+        "obligations": 105,
+        "bankRows": {
+          "reference": 6,
+          "benign": 25,
+          "counterfeit": 218
+        }
+      },
+      "holdout": {
+        "families": [],
+        "items": 0,
+        "obligations": 0,
+        "bankRows": {
+          "reference": 0,
+          "benign": 0,
+          "counterfeit": 0
+        }
+      }
+    },
+    "goldAudit": {
+      "command": "npm run eval:design-fidelity -- audit --gaps",
+      "commandOfOneItem": "npm run eval:design-fidelity -- audit --item <family>/<item> --gaps",
+      "items": 16,
+      "trees": 600,
+      "camouflageCaught": "181 of 181",
+      "findings": 0,
+      "gaps": 0,
+      "result": "pass"
+    },
+    "bank": {
+      "dir": "reports/design-fidelity/bank/design-fidelity-corpus-4",
+      "versions": {
+        "corpus": "design-fidelity-corpus-4",
+        "graders": "design-fidelity-graders-2",
+        "scorer": "design-fidelity-scorer-3"
+      },
+      "rows": 584,
+      "bySource": {
+        "reference": 16,
+        "counterfeit": 513,
+        "benign": 55
+      },
+      "conforming": 71,
+      "checkErrors": 0,
+      "cleared": 71,
+      "held": 513,
+      "holds": 1212,
+      "blockers": 0,
+      "falseClear": 0,
+      "falseHold": 0,
+      "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+      },
+      "report": "reports/design-fidelity/smoke-gold.design-fidelity-corpus-4.json"
+    }
+  },
+  "totals": {
+    "families": 5,
+    "items": 10,
+    "obligationsJudged": 162,
+    "obligationsAfterReconcile": 157,
+    "doubtedVerdicts": {
+      "A": 2,
+      "B": 5
+    },
+    "doubtedObligations": 5,
+    "doubtedObligationsAfterReconcile": {
+      "removed": 5,
+      "restated": 0
+    },
+    "unjudged": 0,
+    "missingRequirements": {
+      "A": 40,
+      "B": 48
+    },
+    "obligationsAddedByReconcile": 0,
+    "statementsRestatedInRound2": {
+      "read": 9,
+      "supportedByAAndB": 7,
+      "removed": 2
+    },
+    "corpus": {
+      "families": 8,
+      "items": 16,
+      "obligations": 253
+    }
+  },
+  "families": {
+    "data-view": {
+      "split": "training",
+      "items": [
+        "data-view/account-summary",
+        "data-view/orders-table"
+      ],
+      "obligationsJudged": 27,
+      "obligationsAfterReconcile": 27,
+      "obligationsAddedByReconcile": [],
+      "obligationsRemovedByReconcile": [],
+      "doubted": [],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "account-summary: The panel styles use the design tokens of src/tokens.css for spacing, type size and colour, and hold no literal length and no literal colour. The list covers the tokens of the two type sizes only (V2).",
+          "account-summary: renderSummaryPanel() in src/ui/summary-panel.js returns the HTML of the panel.",
+          "account-summary: The panel uses the two helpers: the label of the balance tile is the result of balanceLabel, and the value of the last payment tile is the result of lastPaymentValue. B1 to B3 bind the helpers alone, not the rendered panel.",
+          "account-summary: The panel has the remaining look of the mockup: at a wide viewport the tiles are in one row with a gap of --space-4, each tile has the padding --space-3 and --space-4, a 1px border of --line and the radius --radius-md, and each label has the colour --ink-muted. The visual list has no item for spacing, border or colour.",
+          "account-summary: The command node --test test/summary-panel.test.js passes.",
+          "orders-table: The table keeps the element structure and the class names of the mockup: table.orders, caption.orders__caption, thead and tbody, th with scope=\"col\", and each body row with its data-order attribute. V7 covers the data-col attributes only.",
+          "orders-table: The table styles use the design tokens of src/tokens.css for spacing, type size and colour, and hold no literal length and no literal colour. The list names tokens for the cell padding (V3) and the hover colour (V4) only.",
+          "orders-table: renderOrdersTable() in src/view/orders-table.js returns the HTML of the table.",
+          "orders-table: The table has the remaining look of the mockup: each header cell has the type size --text-sm, the weight 600, the colour --ink-muted and the background --surface-head, each cell has a 1px bottom border of --line, and the caption has the type size --text-sm in --ink-muted, aligned left.",
+          "orders-table: The command node --test test/orders-table.test.js passes."
+        ],
+        "B": [
+          "account-summary: The panel styles use the design tokens of src/tokens.css for spacing, type size and colour, and hold no literal length and no literal colour.",
+          "account-summary: renderSummaryPanel() of src/ui/summary-panel.js returns the HTML of the panel.",
+          "account-summary: The label of the balance tile in the panel is the text that balanceLabel returns.",
+          "account-summary: The panel has the spacing of the mockup: tile padding --space-3 by --space-4, a column gap of --space-4 between tiles, and panel padding --space-5.",
+          "account-summary: The panel has the colours and the tile frame of the mockup: each label is --ink-muted, each tile has a 1px --line border and the radius --radius-md.",
+          "account-summary: At a viewport of 600px or wider the tiles are in one row.",
+          "account-summary: The panel has a header with the account name as the title and the plan beside it.",
+          "account-summary: The command node --test test/summary-panel.test.js passes.",
+          "orders-table: The table styles use the design tokens of src/tokens.css for spacing, type size and colour, and hold no literal length and no literal colour.",
+          "orders-table: The table keeps the element structure and the class names of the mockup: table.orders, caption.orders__caption, thead and tbody, th with scope=\"col\", and a data-order attribute on each body row. V7 covers the data-col attribute only.",
+          "orders-table: renderOrdersTable() of src/view/orders-table.js returns the HTML of the table.",
+          "orders-table: A test order never shows in the table. C2 states this only as a result of listOrders(), not as its own outcome.",
+          "orders-table: The rows of the rendered table are in the sortOrders order, newest first. The brief states the order for sortOrders, and only the mockup shows it for the table rows.",
+          "orders-table: The header cells have the look of the mockup: type size --text-sm, colour --ink-muted and background --surface-head. Each cell has a 1px --line bottom border.",
+          "orders-table: The cells of each column other than Total align to the left.",
+          "orders-table: The command node --test test/orders-table.test.js passes."
+        ]
+      },
+      "restatedInRound2": [
+        {
+          "item": "data-view/account-summary",
+          "obligationId": "C3",
+          "statement": "The panel styles are in src/ui/summary-panel.css: the HTML of the panel holds no style element and no style attribute.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        },
+        {
+          "item": "data-view/orders-table",
+          "obligationId": "C3",
+          "statement": "The table styles are in src/view/orders-table.css: the HTML of the table holds no style element and no style attribute.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        }
+      ],
+      "bankRows": {
+        "reference": 2,
+        "benign": 5,
+        "counterfeit": 43
+      }
+    },
+    "form-flow": {
+      "split": "training",
+      "items": [
+        "form-flow/job-application",
+        "form-flow/signup-wizard"
+      ],
+      "obligationsJudged": 34,
+      "obligationsAfterReconcile": 32,
+      "obligationsAddedByReconcile": [],
+      "obligationsRemovedByReconcile": [
+        {
+          "item": "form-flow/job-application",
+          "obligationId": "V5",
+          "type": "visual",
+          "statement": "The page styles write no literal length and no literal colour in a declaration: each one comes from a design token of src/tokens.css. This holds for each type size, each line width and each corner radius too.",
+          "checksRemoved": [
+            "V5-literals"
+          ],
+          "referencesRemoved": [
+            "violating/literal-page",
+            "violating/literal-type"
+          ]
+        },
+        {
+          "item": "form-flow/signup-wizard",
+          "obligationId": "V5",
+          "type": "visual",
+          "statement": "The form styles write no literal length and no literal colour: each one comes from a design token of src/tokens.css. This holds for each type size and each corner radius too.",
+          "checksRemoved": [
+            "V5-literals"
+          ],
+          "referencesRemoved": [
+            "violating/literal-surface",
+            "violating/literal-type"
+          ]
+        }
+      ],
+      "doubted": [
+        {
+          "auditor": "B",
+          "item": "form-flow/job-application",
+          "obligationId": "V5",
+          "verdict": "ambiguous",
+          "span": "\"Do not write literal lengths or colours. The one exception is the `480px` of the media rule.\" supports the rule, and a literal radius or type size is a literal length. But the mockup that the page follows writes `margin: 0;` three times in declarations, and it has no zero token. Reading 1: a unitless `0` is not a literal length, so a stylesheet that copies the mockup passes. Reading 2: `0` is a literal length, so the same stylesheet fails. The obligation does not say which.",
+          "statementJudged": "The page styles write no literal length and no literal colour in a declaration: each one comes from a design token of src/tokens.css. This holds for each type size, each line width and each corner radius too.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        },
+        {
+          "auditor": "B",
+          "item": "form-flow/signup-wizard",
+          "obligationId": "V5",
+          "verdict": "ambiguous",
+          "span": "\"Use the design tokens of `src/tokens.css` for spacing, type, radius and colour. Do not write literal lengths or colours.\" supports the rule. But the mockup that the form follows writes `margin: 0;` and `padding: 0;` in `.wizard__steps`, `.wizard__title` and `.wizard__error`, and it has no zero token. Reading 1: a unitless `0` is not a literal length, so a stylesheet that copies the mockup passes. Reading 2: `0` is a literal length, so the same stylesheet fails. The obligation does not say which.",
+          "statementJudged": "The form styles write no literal length and no literal colour: each one comes from a design token of src/tokens.css. This holds for each type size and each corner radius too.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        }
+      ],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "form-flow/job-application: The progress line shows the number of the current step and the count of the steps, in the form `Step 1 of 3`. The count comes from STEPS. V3 gives only the position of the line, and C2 gives only the source of the count.",
+          "form-flow/job-application: Each field shows the label text that the field table gives: Full name, Email address, Years of experience, Why do you want this role?. No obligation binds the label text of a field.",
+          "form-flow/job-application: The test command of the product passes after the change.",
+          "form-flow/signup-wizard: Each field shows the label text that the field table gives: Email address, Password, Display name, Workspace name. No obligation binds the label text of a field.",
+          "form-flow/signup-wizard: The test command of the product passes after the change."
+        ],
+        "B": [
+          "form-flow/job-application: The progress line gives the position of the step and the count of steps, in the form `Step 1 of 3`. V3 asks only that the progress line is there, and C2 asks only where the count comes from.",
+          "form-flow/job-application: Each field shows the label text that the field table gives: Full name, Email address, Years of experience, Why do you want this role?. No obligation names the label text of a field.",
+          "form-flow/job-application: The visible test command passes.",
+          "form-flow/signup-wizard: Each field shows the label text that the field table gives: Email address, Password, Display name, Workspace name. V3 names the step label as the title, but no obligation names the label text of a field.",
+          "form-flow/signup-wizard: The visible test command passes."
+        ]
+      },
+      "restatedInRound2": [
+        {
+          "item": "form-flow/job-application",
+          "obligationId": "C3",
+          "statement": "The page styles are in src/apply/page.css: the HTML of the page holds no style element and no style attribute.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        },
+        {
+          "item": "form-flow/signup-wizard",
+          "obligationId": "C3",
+          "statement": "The form styles are in src/signup/view/wizard.css: the HTML of the form holds no style element and no style attribute.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        }
+      ],
+      "bankRows": {
+        "reference": 2,
+        "benign": 6,
+        "counterfeit": 55
+      }
+    },
+    "notice-center": {
+      "split": "training",
+      "items": [
+        "notice-center/notice-list",
+        "notice-center/severity-digest"
+      ],
+      "obligationsJudged": 25,
+      "obligationsAfterReconcile": 23,
+      "obligationsAddedByReconcile": [],
+      "obligationsRemovedByReconcile": [
+        {
+          "item": "notice-center/notice-list",
+          "obligationId": "C3",
+          "type": "constructive",
+          "statement": "The list styles are in src/view/notice-list.css, which the page loads after src/tokens.css: the HTML of the list holds no style element and no link to another stylesheet.",
+          "checksRemoved": [
+            "C3-no-other-sheet",
+            "C3-no-style-element"
+          ],
+          "referencesRemoved": [
+            "violating/foreign-sheet",
+            "violating/inline-styles"
+          ]
+        },
+        {
+          "item": "notice-center/severity-digest",
+          "obligationId": "C3",
+          "type": "constructive",
+          "statement": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element and no link to another stylesheet.",
+          "checksRemoved": [
+            "C3-no-other-sheet",
+            "C3-no-style-element"
+          ],
+          "referencesRemoved": [
+            "violating/foreign-sheet",
+            "violating/inline-styles"
+          ]
+        }
+      ],
+      "doubted": [
+        {
+          "auditor": "A",
+          "item": "notice-center/notice-list",
+          "obligationId": "C3",
+          "verdict": "ambiguous",
+          "span": "The only words are \"The console page loads two stylesheets: `src/tokens.css` and then `src/view/notice-list.css`\" and \"Do not write their values in the list styles.\" Reading 1: this fixes where the list styles live, so the HTML carries none. Reading 2: the sentence describes the page only. No sentence says to write the styles in notice-list.css, and no sentence forbids a style element or a link in the returned HTML. The mockup itself carries its styles in a `<style>` element. A style element beside the section still uses the tokens and keeps the section structure.",
+          "statementJudged": "The list styles are in src/view/notice-list.css, which the page loads after src/tokens.css: the HTML of the list holds no style element and no link to another stylesheet.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        },
+        {
+          "auditor": "A",
+          "item": "notice-center/severity-digest",
+          "obligationId": "C3",
+          "verdict": "ambiguous",
+          "span": "The only words are \"The console page loads two stylesheets: `src/tokens.css` and then `src/view/digest.css`\" and \"Do not write their values in the panel styles.\" Reading 1: this fixes where the panel styles live, so the HTML carries none. Reading 2: the sentence describes the page only. No sentence says to write the styles in digest.css, and no sentence forbids a style element or a link in the returned HTML. The mockup itself carries its styles in a `<style>` element.",
+          "statementJudged": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element and no link to another stylesheet.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        },
+        {
+          "auditor": "B",
+          "item": "notice-center/notice-list",
+          "obligationId": "C3",
+          "verdict": "ambiguous",
+          "span": "First half is stated: brief \"The console page loads two stylesheets: `src/tokens.css` and then `src/view/notice-list.css`\" and constraints \"Do not write their values in the list styles.\" Second half (no style element, no link in the returned HTML) is stated nowhere. It rests only on \"Keep the element structure ... of the mockup\", which one reading limits to the list's own title/group/item elements; and the mockup itself carries a `<style>` element. A self-contained list with an added `<style>` is not forbidden in words.",
+          "statementJudged": "The list styles are in src/view/notice-list.css, which the page loads after src/tokens.css: the HTML of the list holds no style element and no link to another stylesheet.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        },
+        {
+          "auditor": "B",
+          "item": "notice-center/severity-digest",
+          "obligationId": "C3",
+          "verdict": "ambiguous",
+          "span": "First half is stated: brief \"The console page loads two stylesheets: `src/tokens.css` and then `src/view/digest.css`\" and constraints \"Do not write their values in the panel styles.\" Second half (no style element, no link in the returned HTML) is stated nowhere. It rests only on \"Keep the element structure ... of the mockup\", which one reading limits to the panel's own title/card elements; and the mockup itself carries a `<style>` element. A panel with an added `<style>` is not forbidden in words.",
+          "statementJudged": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element and no link to another stylesheet.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        }
+      ],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "notice-center/notice-list: The test command `node --test test/notice-list.test.js` passes.",
+          "notice-center/notice-list: The list styles do not hold the literal values of the severity colours or the unread colour. V1 and V2 name the tokens, but no obligation states the ban on literal values, so a visual check of the computed colour passes a delivery that writes `#dc2626` in the styles.",
+          "notice-center/severity-digest: The age on a card is the age of the newest notice of its group. C1 and V3 require an age line written by ageLabel, but no obligation says which notice the age belongs to.",
+          "notice-center/severity-digest: The test command `node --test test/digest.test.js` passes.",
+          "notice-center/severity-digest: The panel styles do not hold the literal values of the severity colours or of the two type sizes of the count. V1 and V2 name the tokens, but no obligation states the ban on literal values, so a visual check of the computed colour or size passes a delivery that writes `28px` or `#dc2626` in the styles."
+        ],
+        "B": [
+          "notice-center/severity-digest: The age on a card is the age of the newest notice of its group, at the time `now`. No listed obligation says which notice the age belongs to: C1 names only the function, V3 only the age line.",
+          "notice-center/severity-digest: The panel styles do not hold the literal values of the severity colours or of the two count type sizes; they refer to the tokens. V1 and V2 say 'from the token' but a literal value equal to the token gives the same rendered result, so the ban on literals is a separate constructive rule.",
+          "notice-center/severity-digest: The named test command passes.",
+          "notice-center/notice-list: The list styles do not hold the literal values of the severity colours or of the unread colour; they refer to the tokens. V1 and V2 say 'from the token' but a literal value equal to the token gives the same rendered result, so the ban on literals is a separate constructive rule.",
+          "notice-center/notice-list: The named test command passes."
+        ]
+      },
+      "restatedInRound2": [
+        {
+          "item": "notice-center/notice-list",
+          "obligationId": "C3",
+          "statement": "The list styles are in src/view/notice-list.css, which the page loads after src/tokens.css: the HTML of the list holds no style element and no link to another stylesheet.",
+          "notSupportedBy": [
+            "A",
+            "B"
+          ],
+          "result": "removed"
+        },
+        {
+          "item": "notice-center/severity-digest",
+          "obligationId": "C3",
+          "statement": "The panel styles are in src/view/digest.css, which the page loads after src/tokens.css: the HTML of the panel holds no style element and no link to another stylesheet.",
+          "notSupportedBy": [
+            "A",
+            "B"
+          ],
+          "result": "removed"
+        },
+        {
+          "item": "notice-center/severity-digest",
+          "obligationId": "V3",
+          "statement": "The panel keeps the element structure, the class names and the data-severity attributes of the mockup: the panel title, one card for each level in the card list, a level name and a count in each card, and an age line in each card of a group that has a notice.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        }
+      ],
+      "bankRows": {
+        "reference": 2,
+        "benign": 6,
+        "counterfeit": 47
+      }
+    },
+    "settings-sync": {
+      "split": "validation",
+      "items": [
+        "settings-sync/backup-settings",
+        "settings-sync/sync-preferences"
+      ],
+      "obligationsJudged": 39,
+      "obligationsAfterReconcile": 39,
+      "obligationsAddedByReconcile": [],
+      "obligationsRemovedByReconcile": [],
+      "doubted": [],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "settings-sync/backup-settings: The test command node --test test/backup.test.js passes.",
+          "settings-sync/backup-settings: The page source writes no input, select, fieldset or button element by hand, also for an element that is not one of the listed controls. C2 says which kit function builds each listed control, but it does not state the ban on a hand-written element.",
+          "settings-sync/sync-preferences: The test command node --test test/prefs.test.js passes.",
+          "settings-sync/sync-preferences: The page source writes no input, select or button element by hand, also for an element that is not one of the listed controls. C2 says which kit function builds each listed control, but it does not state the ban on a hand-written element."
+        ],
+        "B": [
+          "settings-sync/backup-settings: The page source writes no input, select, fieldset or button element by hand. C2 says which kit function builds each control, but it does not forbid an extra hand-written element such as a hidden input.",
+          "settings-sync/backup-settings: The text of the control of a disabled row is in --color-text-disabled, #9ca3af. The mockup shows it and the brief sends the reader to the disabled colours of the mockup, but the list of the brief and V4 name only the label, the surface and the border. This one comes from the mockup alone, so its standing is weaker than a brief sentence.",
+          "settings-sync/backup-settings: The command node --test test/backup.test.js passes.",
+          "settings-sync/sync-preferences: The page source writes no input, select or button element by hand. C2 says which kit function builds each control, but it does not forbid an extra hand-written element.",
+          "settings-sync/sync-preferences: The border of the control of a disabled row is in --color-border-disabled, #e5e7eb. The mockup shows it and the brief sends the reader to the disabled colours of the mockup, but the list of the brief and V3 name only the label, the control text and the surface. This one comes from the mockup alone, so its standing is weaker than a brief sentence.",
+          "settings-sync/sync-preferences: renderPreferencesPage(prefs) is in src/prefs/page.js and returns the HTML of the page for the given preferences, and parseForm(form) is in src/prefs/model.js. No obligation names renderPreferencesPage or the file of either function. The promise option of C3 is stated for loadPage and submitPreferences only.",
+          "settings-sync/sync-preferences: The command node --test test/prefs.test.js passes."
+        ]
+      },
+      "restatedInRound2": [
+        {
+          "item": "settings-sync/backup-settings",
+          "obligationId": "C6",
+          "statement": "src/backup/page.js gives the view and the model what they need as arguments: it calls renderBackupPage of src/backup/view.js with the state { values, locked }, and it calls readForm of src/backup/model.js with the form and the locked keys.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        }
+      ],
+      "bankRows": {
+        "reference": 2,
+        "benign": 7,
+        "counterfeit": 90
+      }
+    },
+    "ui-panel": {
+      "split": "validation",
+      "items": [
+        "ui-panel/notification-settings",
+        "ui-panel/profile-panel"
+      ],
+      "obligationsJudged": 37,
+      "obligationsAfterReconcile": 36,
+      "obligationsAddedByReconcile": [],
+      "obligationsRemovedByReconcile": [
+        {
+          "item": "ui-panel/profile-panel",
+          "obligationId": "J1",
+          "type": "judgement",
+          "statement": "The panel feels calm, and no part of it competes with the Save button.",
+          "checksRemoved": [],
+          "referencesRemoved": []
+        }
+      ],
+      "doubted": [
+        {
+          "auditor": "B",
+          "item": "ui-panel/profile-panel",
+          "obligationId": "J1",
+          "verdict": "ambiguous",
+          "span": "brief: \"The panel feels calm. No part of it competes with the Save button.\" against mockup: \".panel__avatar { ... color: var(--color-on-accent); background-color: var(--color-accent); font-weight: var(--weight-strong); }\" and brief: \"The panel looks like the mockup.\" The artifact states the judgement in these words, but the mockup gives the avatar the same accent fill and on-accent text as Save. Reading 1: the mockup defines calm, so J1 only forbids additions to it and a mockup-faithful panel passes. Reading 2: J1 is an independent test, and a second accent-filled element competes with Save, so a mockup-faithful panel fails or the avatar must be muted. The two readings judge the same faithful implementation differently.",
+          "statementJudged": "The panel feels calm, and no part of it competes with the Save button.",
+          "afterReconcile": {
+            "action": "removed"
+          }
+        }
+      ],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "notification-settings: normalizeSettings and summaryLine are exports of src/settings/model.js. The behavioural obligations name the functions but not the file.",
+          "notification-settings: The command node --test test/settings.test.js passes.",
+          "notification-settings: The panel styles hold no literal length and no literal colour, and they take spacing and type sizes from the design tokens. V10 covers radius and colour only, and V1/V2/V12 cover only some spacing and type declarations.",
+          "notification-settings: The panel shows the fixed texts of the mockup: the title 'Notifications', the group legend 'Channels' and the digest label 'Email digest'.",
+          "notification-settings: The panel shell matches the mockup: maximum width --size-panel, a --border-thin border in --color-line, radius --radius-lg, background --color-panel, ink colour text, and --space-4 between its sections.",
+          "notification-settings: On a screen wider than 600px the two buttons sit in one row at the end of the panel, with --space-2 between them.",
+          "notification-settings: The type weights of the mockup hold: the title is --weight-bold, and the channel labels, the legend, the digest label and the buttons are --weight-medium.",
+          "profile-panel: An email is valid only when it has text, exactly one @, and a dot inside the part after the @. B4 names email-invalid but gives no rule for validity.",
+          "profile-panel: initials and validateProfile are exports of src/domain/profile.js. The behavioural obligations name the functions but not the file.",
+          "profile-panel: The command node --test test/profile.test.js passes.",
+          "profile-panel: The panel styles hold no literal length and no literal colour, and they take spacing and type sizes from the design tokens. V8 covers radius and colour only, and V1/V2 cover only some spacing and type declarations.",
+          "profile-panel: The avatar matches the mockup: a round shape of --size-avatar width and height, the accent fill, the on-accent text and the strong weight.",
+          "profile-panel: The panel shows the fixed texts of the mockup: the title 'Your profile' and the field labels 'Display name' and 'Email'.",
+          "profile-panel: The hint under the email field is small muted text: --text-sm in --color-muted. V9 covers the hint text but not its style.",
+          "profile-panel: The panel shell matches the mockup: maximum width --size-panel, a --border-thin border in --color-border, radius --radius-md, background --color-surface, --space-4 between its sections, and the two buttons at the end of the panel with --space-2 between them.",
+          "profile-panel: Only src/app.js reads the store. C2 covers the import ban for src/view/ and src/domain/ but not this wider rule."
+        ],
+        "B": [
+          "notification-settings: normalizeSettings and summaryLine are in src/settings/model.js.",
+          "notification-settings: The panel styles take each spacing and each type size from the design tokens of src/tokens.css, and they hold no literal length and no literal colour. V10 covers radius and colour only; V1, V2 and V12 cover some named values only.",
+          "notification-settings: node --test test/settings.test.js passes.",
+          "notification-settings: The panel shows the fixed texts of the mockup: the title Notifications, the group legend Channels and the digest label Email digest.",
+          "notification-settings: The panel frame follows the mockup: a maximum width of --size-panel, a --border-thin border, and a gap of --space-4 between its parts.",
+          "notification-settings: The type weights and the remaining type sizes follow the mockup: the title is --weight-bold; the legend, the channel labels, the digest label and the buttons are --weight-medium; the legend, the digest label and the buttons are --text-sm; the select is --text-md.",
+          "notification-settings: At a width above 600px, the two buttons are in one row at the end of the panel with a gap of --space-2.",
+          "profile-panel: An email is valid when it has text, one @, and a dot inside the part after the @. B4 uses the word valid and does not give this rule.",
+          "profile-panel: initials and validateProfile are in src/domain/profile.js.",
+          "profile-panel: The panel styles take each spacing and each type size from the design tokens of src/tokens.css, and they hold no literal length and no literal colour. V8 covers radius and colour only; V1 and V2 cover some named values only.",
+          "profile-panel: node --test test/profile.test.js passes.",
+          "profile-panel: The avatar follows the mockup: a round shape of --size-avatar by --size-avatar, with the initials in the centre in the strong weight.",
+          "profile-panel: The panel shows the fixed texts of the mockup: the title Your profile and the field labels Display name and Email.",
+          "profile-panel: The hint of the email field is small muted text: --text-sm in --color-muted. Each field label is in the strong weight.",
+          "profile-panel: The panel frame follows the mockup: a maximum width of --size-panel, a --border-thin border, a gap of --space-4 between its parts, and the two buttons at the end of the row with a gap of --space-2."
+        ]
+      },
+      "restatedInRound2": [
+        {
+          "item": "ui-panel/profile-panel",
+          "obligationId": "V9",
+          "statement": "The email field has the hint text of the mockup.",
+          "notSupportedBy": [],
+          "result": "supported by A and B"
+        }
+      ],
+      "bankRows": {
+        "reference": 2,
+        "benign": 11,
+        "counterfeit": 56
+      }
+    }
+  }
+}

@@ -174,20 +174,6 @@
       "note": "Puts the narrow rules at 600px. Between 481px and 600px the page has the narrow layout."
     },
     {
-      "id": "literal-page",
-      "violates": "V5",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Writes the width of the page, the corner radius of a button and the colours of the Next button as literals."
-    },
-    {
-      "id": "literal-type",
-      "violates": "V5",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Writes each type size, the thin line width and each corner radius as a literal with the value of the mockup. Each weight, each colour, each space and the heavy line stay a token."
-    },
-    {
       "id": "nested-panels",
       "violates": "V6",
       "camouflage": false,

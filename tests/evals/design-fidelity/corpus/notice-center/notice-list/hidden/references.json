@@ -69,20 +69,6 @@
       "note": "A module src/view/inbox.js has the name of the inbox function and reads the storage layer. The header of the view still names the inbox layer."
     },
     {
-      "id": "inline-styles",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the list styles in a style element of the HTML and leaves src/view/notice-list.css as it was."
-    },
-    {
-      "id": "foreign-sheet",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the list styles in src/view/list.css and links that file from the HTML. src/view/notice-list.css stays as it was."
-    },
-    {
       "id": "full-page",
       "violates": "C4",
       "camouflage": false,

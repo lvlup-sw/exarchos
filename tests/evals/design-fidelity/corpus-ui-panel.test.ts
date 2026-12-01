@@ -40,6 +40,9 @@ const CHILD_PROCESS_BUDGET_MS = 60_000;
 /** The note of an intent record that two agent auditors read. */
 const AGENT_AUDIT_NOTE = 'Two independent agent auditors read the artifact only. No person audited this record.';
 
+/** The items that keep no judgement obligation. One auditor read the judgement of each one as ambiguous. */
+const ITEMS_WITH_NO_JUDGEMENT: readonly string[] = ['profile-panel'];
+
 /** The value that stands for a call that threw or did not load. */
 const THREW = Symbol('threw');
 
@@ -201,7 +204,7 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     expect(count('constructive')).toBeGreaterThanOrEqual(2);
     expect(count('behavioural')).toBeGreaterThanOrEqual(2);
     expect(count('scope')).toBeGreaterThanOrEqual(1);
-    expect(count('judgement')).toBe(1);
+    expect(count('judgement')).toBe(ITEMS_WITH_NO_JUDGEMENT.includes(item.id) ? 0 : 1);
     for (const obligation of intent.obligations) expect(obligation.source, obligation.id).not.toBeNull();
   });
 

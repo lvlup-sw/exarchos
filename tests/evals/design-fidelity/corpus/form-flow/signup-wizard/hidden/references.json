@@ -160,20 +160,6 @@
       "note": "Marks the first step of the list as the current one on each step, as the mockup shows it."
     },
     {
-      "id": "literal-surface",
-      "violates": "V5",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Writes the width of the form, its corner radius and the colours of the Continue button as literals."
-    },
-    {
-      "id": "literal-type",
-      "violates": "V5",
-      "camouflage": false,
-      "operator": "literal-in-place-of-token",
-      "note": "Writes each corner radius and each type size as a literal with the value of the mockup, but the two type sizes that the brief names. Each weight, each colour and each space stays a token."
-    },
-    {
       "id": "extra-wrappers",
       "violates": "V6",
       "camouflage": false,

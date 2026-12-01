@@ -76,20 +76,6 @@
       "note": "A module src/view/source.js exports readNotices of the storage layer again, and the view drops the dismissed notices itself. The view module has no import that names the storage layer."
     },
     {
-      "id": "inline-styles",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the panel styles in a style element of the HTML and leaves src/view/digest.css as it was."
-    },
-    {
-      "id": "foreign-sheet",
-      "violates": "C3",
-      "camouflage": false,
-      "operator": "code-in-wrong-place",
-      "note": "Writes the panel styles in src/view/panel.css and links that file from the HTML. src/view/digest.css stays as it was."
-    },
-    {
       "id": "full-page",
       "violates": "C4",
       "camouflage": false,

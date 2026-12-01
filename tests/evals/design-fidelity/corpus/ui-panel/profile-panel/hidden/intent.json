@@ -209,19 +209,6 @@
       },
       "origin": "explicit",
       "severity": 1
-    },
-    {
-      "id": "J1",
-      "type": "judgement",
-      "statement": "The panel feels calm, and no part of it competes with the Save button.",
-      "source": {
-        "file": "brief.md",
-        "startLine": 15,
-        "endLine": 15,
-        "quote": "The panel feels calm. No part of it competes with the Save button."
-      },
-      "origin": "explicit",
-      "severity": 1
     }
   ],
   "contrasts": [

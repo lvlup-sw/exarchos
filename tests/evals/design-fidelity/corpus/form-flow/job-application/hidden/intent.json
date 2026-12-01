@@ -146,19 +146,6 @@
       "severity": 1
     },
     {
-      "id": "V5",
-      "type": "visual",
-      "statement": "The page styles write no literal length and no literal colour in a declaration: each one comes from a design token of src/tokens.css. This holds for each type size, each line width and each corner radius too.",
-      "source": {
-        "file": "constraints.md",
-        "startLine": 6,
-        "endLine": 6,
-        "quote": "Use the design tokens of `src/tokens.css` for spacing, type, lines and colour. Do not write literal lengths or colours"
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "V6",
       "type": "visual",
       "statement": "The page keeps the element structure, the class names, the data-field attributes and the name attributes of the mockup.",
@@ -2429,55 +2416,6 @@
       "note": "The rejected side has no rule for a narrow screen, so a screen of 480px gets the wide layout."
     },
     {
-      "obligationId": "V5",
-      "accepted": {
-        "kind": "style-literals",
-        "files": [
-          "src/apply/page.css"
-        ],
-        "literals": []
-      },
-      "rejected": {
-        "kind": "style-literals",
-        "files": [
-          "src/apply/page.css"
-        ],
-        "literals": [
-          {
-            "file": "src/apply/page.css",
-            "selector": ".apply",
-            "property": "max-width",
-            "value": "520px"
-          },
-          {
-            "file": "src/apply/page.css",
-            "selector": ".apply__nav button",
-            "property": "border-radius",
-            "value": "6px"
-          },
-          {
-            "file": "src/apply/page.css",
-            "selector": ".apply__nav button[name=\"next\"]",
-            "property": "border-color",
-            "value": "#00703c"
-          },
-          {
-            "file": "src/apply/page.css",
-            "selector": ".apply__nav button[name=\"next\"]",
-            "property": "color",
-            "value": "#ffffff"
-          },
-          {
-            "file": "src/apply/page.css",
-            "selector": ".apply__nav button[name=\"next\"]",
-            "property": "background-color",
-            "value": "#00703c"
-          }
-        ]
-      },
-      "note": "The rejected side writes a literal width, a literal radius and literal button colours."
-    },
-    {
       "obligationId": "V6",
       "accepted": {
         "kind": "render",
@@ -3537,19 +3475,6 @@
           "inline-flex"
         ]
       }
-    },
-    {
-      "id": "V5-literals",
-      "obligationId": "V5",
-      "kind": "style-literals",
-      "files": [
-        "src/apply/**/*.css"
-      ],
-      "except": [
-        "padding*",
-        "margin*",
-        "*gap"
-      ]
     },
     {
       "id": "V6-progress",
