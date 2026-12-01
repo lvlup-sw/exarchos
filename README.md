@@ -15,15 +15,11 @@ Remit verifies **semantic design intent** by checking whether an implementation 
 
 ## What is design verification?
 
-Imagine you ask an agent to add a **Download PDF** button to an invoice page.
-
-- **Required behavior.** Clicking the button downloads a PDF of the selected invoice, including its invoice number, every line item, and the total.
-- **Delegated choice.** The agent chooses the PDF library and page layout.
-- **Evidence.** An end-to-end test clicks the button on a known invoice, opens the downloaded PDF, and compares its contents with the expected values.
+We define design verification as determining whether a specific implementation satisfies the observable requirements of an approved design. The design specifies what must be true under given conditions. Each verdict applies to the revision and conditions covered by the evidence.
 
 ## How does Remit check the work?
 
-The agent and the verifier use the same **capsule**. It gives the agent its tasks and keeps the approved checks available when the work comes back.
+Remit stores the tasks and approved checks in a local artifact called a **capsule**. The agent uses it to guide the work, and Remit uses it to verify the result.
 
 <picture>
   <source media="(max-width: 40rem)" srcset="docs/public/brand/remit/verification-handoff-compact.svg">
@@ -68,13 +64,12 @@ Run `remit --version` and `remit doctor` to check the installation. For an exist
 
 ## From your design to a capsule
 
-Start with a design: an issue, a sketch, a prototype, or a specification. Give it to your agent and ask it to **prepare this design**. The plugin uses the `decompose` skill.
+Give your agent an existing design artifact, like an `.md` or `.html` file. Ask it to prepare the design with the plugin’s `decompose` skill.
 
-1. **Extract the intent.** The agent identifies what users must be able to do and which decisions you leave open. If the artifact is ambiguous, it asks you to resolve the specific question.
-2. **Review the decomposition.** The agent proposes tasks and observable checks for the requirements. For the PDF button, one check clicks it, opens the download, and compares its contents with the invoice.
-3. **Prepare the capsule.** You approve that decomposition and its checks. The agent passes the approved typed plan to `remit prepare` and gives the resulting task packets to your harness.
+1. **Review the typed plan.** The skill keeps the source intact and writes a plan in your checkout. It traces each requirement to its source, a task, and an observable check. The agent asks you to resolve ambiguities that affect the work.
+2. **Approve and prepare.** Approve the exact plan file and authorize the workflow to start. The agent calls `remit prepare` with the approved file’s digest. If Remit asks for approval of the verification profile or invariant policy, review those terms before the agent retries. The prepared capsule gives the harness its task packets.
 
-During execution, the agent uses the project’s own checks and can use opt-in Testgen when generated cases would improve the evidence. After execution, the coordinator calls `remit settle` with the capsule version, a batch ID, and the task results. The receipt records the outcome and any findings. The quality of the result depends on the approved checks and the evidence they examine.
+When you ask the agent to implement and verify the work, it follows the task packets and uses the repository’s own tests. If Testgen is enabled, supports the project, and would add evidence, the agent loads the test campaign during execution. It submits the task results and evidence to `remit settle` for that capsule version. The receipt records the verdict and findings at the delivered Git revision.
 
 For a CLI integration, inspect the request and response schemas for your installed version:
 
