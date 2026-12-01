@@ -37,7 +37,7 @@ function probeFile(root: string): string {
   ].join('\n');
 }
 
-function vitestConfig(setupFiles: readonly string[]): string {
+function vitestConfig(root: string, setupFiles: readonly string[]): string {
   const test = {
     include: ['probe-*.test.mjs'],
     globals: true,
@@ -45,7 +45,8 @@ function vitestConfig(setupFiles: readonly string[]): string {
     poolOptions: { forks: { singleFork: true } },
     setupFiles: setupFiles.map((file) => file.split(path.sep).join('/')),
   };
-  return `export default ${JSON.stringify({ test }, null, 2)};\n`;
+  const server = { fs: { allow: [root, path.dirname(RESET_SETUP_FILE)] } };
+  return `export default ${JSON.stringify({ test, server }, null, 2)};\n`;
 }
 
 function childEnv(): NodeJS.ProcessEnv {
@@ -73,8 +74,8 @@ async function runTwoProbeFiles(
   name: string,
   setupFiles: readonly string[],
 ): Promise<NestedRun> {
-  const config = sandbox.write(`${name}/vitest.config.mjs`, vitestConfig(setupFiles));
-  const root = path.dirname(config);
+  const root = path.join(sandbox.root, name);
+  const config = sandbox.write(`${name}/vitest.config.mjs`, vitestConfig(root, setupFiles));
   sandbox.write(`${name}/probe-a.test.mjs`, probeFile(root));
   sandbox.write(`${name}/probe-b.test.mjs`, probeFile(root));
   const report = path.join(root, 'report.json');

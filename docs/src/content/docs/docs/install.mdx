@@ -1,0 +1,26 @@
+---
+title: Install Remit
+description: Install the signed CLI and select a coding agent.
+---
+
+import InstallCommands from '../../../components/InstallCommands.astro';
+
+Use Node.js 20 or later. The shell and PowerShell installers verify the signed release before installing the native CLI.
+
+<InstallCommands />
+
+For a CLI-only install, pass `--cli-only` to the shell installer or `-CliOnly` to the PowerShell installer. To register Remit in a supported coding agent later, run one of these commands.
+
+```sh
+remit plugin install --targets codex
+remit plugin install --targets claude-code
+```
+
+Verify the installation.
+
+```sh
+remit --version
+remit doctor
+```
+
+Then [verify a change](/docs/workflow/). If you already have a workflow store, follow the [upgrade guide](/docs/upgrade/).

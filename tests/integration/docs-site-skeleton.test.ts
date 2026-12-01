@@ -22,10 +22,13 @@ describe('public Remit site', () => {
     }
   });
 
-  it('publishes a landing page, brand preview and error page', () => {
+  it('publishes the public pages and guides', () => {
     const pages = readdirSync(output, { recursive: true, encoding: 'utf8' })
       .map(file => file.split(path.sep).join('/')).filter(file => file.endsWith('.html')).sort();
-    expect(pages).toEqual(['404.html', 'brand/remit/index.html', 'index.html']);
+    expect(pages).toEqual([
+      '404.html', 'brand/remit/index.html', 'docs/index.html', 'docs/install/index.html',
+      'docs/privacy/index.html', 'docs/upgrade/index.html', 'docs/workflow/index.html', 'index.html',
+    ]);
     const html = readFileSync(path.join(output, 'index.html'), 'utf8');
     expect(html).toContain('Upcoming release');
     expect(html).toContain('href="/get-remit.sh"');

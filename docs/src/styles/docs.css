@@ -1,0 +1,26 @@
+:root {
+  --sl-color-accent-low: #443021;
+  --sl-color-accent: #f3be65;
+  --sl-color-accent-high: #ffda94;
+  --sl-color-bg: #251e1c;
+  --sl-color-bg-nav: #342823;
+  --sl-color-bg-sidebar: #2d2320;
+  --sl-color-text: #fff1dc;
+}
+
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f7d8af;
+  --sl-color-accent: #752b39;
+  --sl-color-accent-high: #541923;
+  --sl-color-bg: #fff7eb;
+  --sl-color-bg-nav: #fff0dc;
+  --sl-color-bg-sidebar: #fff0dc;
+  --sl-color-text: #342823;
+  --remit-star-background: #752b39;
+  --remit-star-hover: #541923;
+  --remit-star-text: #fff7eb;
+}
+
+main h1 {
+  font-family: Georgia, serif;
+}
