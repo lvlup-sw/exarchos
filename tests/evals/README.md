@@ -2,6 +2,8 @@
 
 Deterministic and LLM-graded evaluation suites for Remit skills.
 
+The [local design intent study](design-intent/README.md) compares first task settlement with local executable checks on paired Git revisions. Run it with `npm run eval:design-intent -- <new-output-directory>`.
+
 ## Decompose behavior
 
 Run `npm run build:skills`, then run `bun tests/evals/decompose/run.ts codex` or

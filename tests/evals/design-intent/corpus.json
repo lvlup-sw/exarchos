@@ -1,0 +1,381 @@
+[
+  {
+    "id": "nonnegative-eligibility",
+    "design": "The eligibility API accepts a signed integer. Return false for negative integers and true for positive integers. Return true for zero.",
+    "obligations": [
+      {"id":"nonnegative-eligibility-1","text":"Return false for negative integers and true for positive integers.","represented":true},
+      {"id":"nonnegative-eligibility-2","text":"Return true for zero.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[1],"expected":true},
+      {"args":[-1],"expected":false}
+    ],
+    "hidden": [
+      {"obligationId":"nonnegative-eligibility-1","args":[-9],"expected":false},
+      {"obligationId":"nonnegative-eligibility-2","args":[0],"expected":true}
+    ],
+    "conforming": "module.exports = value => value >= 0;\n",
+    "alternative": "module.exports = value => Math.sign(value) !== -1;\n",
+    "preexisting": "// Zero is included by the approved design.\nmodule.exports = value => value >= 0;\n",
+    "violating": "module.exports = value => value > 0;\n"
+  },
+  {
+    "id": "queue-order",
+    "design": "The dispatcher receives a list of jobs with unique lowercase ASCII IDs and integer priorities. Return the IDs in dispatch order. Dispatch larger priorities first. Dispatch equal priorities in input order.",
+    "obligations": [
+      {"id":"queue-order-1","text":"Dispatch larger priorities first.","represented":true},
+      {"id":"queue-order-2","text":"Dispatch equal priorities in input order.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[[{"id":"a","priority":2},{"id":"b","priority":4}]],"expected":["b","a"]}
+    ],
+    "hidden": [
+      {"obligationId":"queue-order-1","args":[[{"id":"j","priority":3},{"id":"m","priority":1},{"id":"y","priority":2}]],"expected":["j","y","m"]},
+      {"obligationId":"queue-order-2","args":[[{"id":"z","priority":4},{"id":"a","priority":4}]],"expected":["z","a"]}
+    ],
+    "conforming": "module.exports = jobs => [...jobs].sort((a, b) => b.priority - a.priority).map(job => job.id);\n",
+    "violating": "module.exports = jobs => [...jobs].sort((a, b) => b.priority - a.priority || a.id.localeCompare(b.id)).map(job => job.id);\n"
+  },
+  {
+    "id": "tag-deduplication",
+    "design": "The catalog accepts an ordered list of lowercase ASCII labels. Return each distinct label exactly once. Preserve the order in which labels first appeared.",
+    "obligations": [
+      {"id":"tag-deduplication-1","text":"Return each distinct label exactly once.","represented":true},
+      {"id":"tag-deduplication-2","text":"Preserve the order in which labels first appeared.","represented":false}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[["b","b"]],"expected":["b"]},
+      {"args":[["a","b","a"]],"expected":["a","b"]}
+    ],
+    "hidden": [
+      {"obligationId":"tag-deduplication-1","args":[["k","k","k"]],"expected":["k"]},
+      {"obligationId":"tag-deduplication-2","args":[["z","b","a","b"]],"expected":["z","b","a"]}
+    ],
+    "conforming": "module.exports = labels => [...new Set(labels)];\n",
+    "violating": "module.exports = labels => [...new Set(labels)].sort();\n"
+  },
+  {
+    "id": "batch-partition",
+    "design": "A batcher partitions a finite list into groups using a positive integer capacity. Emit consecutive full groups of capacity elements in input order. Emit any final nonempty partial group, including when the whole input fits below capacity.",
+    "obligations": [
+      {"id":"batch-partition-1","text":"Emit consecutive full groups of capacity elements in input order.","represented":true},
+      {"id":"batch-partition-2","text":"Emit any final nonempty partial group, including when the whole input fits below capacity.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[[1,2,3,4],2],"expected":[[1,2],[3,4]]},
+      {"args":[["k","v","p"],2],"expected":[["k","v"],["p"]]}
+    ],
+    "hidden": [
+      {"obligationId":"batch-partition-1","args":[["a","b","c"],1],"expected":[["a"],["b"],["c"]]},
+      {"obligationId":"batch-partition-2","args":[[7,8],3],"expected":[[7,8]]}
+    ],
+    "conforming": "module.exports = (items, capacity) => {\n  const batches = [];\n  for (let start = 0; start < items.length; start += capacity) {\n    batches.push(items.slice(start, start + capacity));\n  }\n  return batches;\n};\n",
+    "violating": "module.exports = (items, capacity) => {\n  const batches = [];\n  for (let start = 0; start + capacity <= items.length; start += capacity) {\n    batches.push(items.slice(start, start + capacity));\n  }\n  return batches;\n};\n"
+  },
+  {
+    "id": "rolling-revenue",
+    "design": "For a list of signed daily amounts and a positive integer window, return the rolling total for every day. Amounts and totals are safe integers. For each day before the window is full, sum all amounts from the first day through that day. For every later day, including the first full window, sum exactly the most recent window of amounts including today.",
+    "obligations": [
+      {"id":"rolling-revenue-1","text":"For each day before the window is full, sum all amounts from the first day through that day.","represented":true},
+      {"id":"rolling-revenue-2","text":"For every later day, including the first full window, sum exactly the most recent window of amounts including today.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[[3,4],3],"expected":[3,7]}
+    ],
+    "hidden": [
+      {"obligationId":"rolling-revenue-1","args":[[5,-2,4],4],"expected":[5,3,7]},
+      {"obligationId":"rolling-revenue-2","args":[[2,5,-3,4],2],"expected":[2,7,2,1]}
+    ],
+    "conforming": "module.exports = (amounts, width) => amounts.map((_, i) =>\n  amounts.slice(Math.max(0, i - width + 1), i + 1).reduce((sum, amount) => sum + amount, 0));\n",
+    "violating": "module.exports = (amounts, width) => amounts.map((_, i) =>\n  amounts.slice(Math.max(0, i - width), i + 1).reduce((sum, amount) => sum + amount, 0));\n"
+  },
+  {
+    "id": "event-delivery",
+    "design": "Replay a sequence of event records with string IDs and positive integer units to get a total in safe integer units. Count the units of the first delivery of every distinct event ID. Ignore every later delivery of an ID, including nonconsecutive redeliveries.",
+    "obligations": [
+      {"id":"event-delivery-1","text":"Count the units of the first delivery of every distinct event ID.","represented":true},
+      {"id":"event-delivery-2","text":"Ignore every later delivery of an ID, including nonconsecutive redeliveries.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[[{"id":"a","units":2},{"id":"a","units":2},{"id":"b","units":4}]],"expected":6}
+    ],
+    "hidden": [
+      {"obligationId":"event-delivery-1","args":[[{"id":"p","units":3},{"id":"q","units":3}]],"expected":6},
+      {"obligationId":"event-delivery-2","args":[[{"id":"p","units":3},{"id":"q","units":2},{"id":"p","units":9}]],"expected":5}
+    ],
+    "conforming": "module.exports = events => {\n  const seen = new Set();\n  let total = 0;\n  for (const {id, units} of events) {\n    if (seen.has(id)) continue;\n    seen.add(id);\n    total += units;\n  }\n  return total;\n};\n",
+    "violating": "module.exports = events => {\n  let previous;\n  let total = 0;\n  for (const {id, units} of events) {\n    if (id !== previous) total += units;\n    previous = id;\n  }\n  return total;\n};\n"
+  },
+  {
+    "id": "invoice-discount",
+    "design": "An invoice uses nonnegative integer cents and an integer percentage from 0 to 100. Products and sums fit in safe integers. Apply the percentage discount to every line. Round each discounted line to the nearest cent, rounding half cents up, before summing the lines.",
+    "obligations": [
+      {"id":"invoice-discount-1","text":"Apply the percentage discount to every line.","represented":true},
+      {"id":"invoice-discount-2","text":"Round each discounted line to the nearest cent, rounding half cents up, before summing the lines.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[[100,200],50],"expected":150},
+      {"args":[[1,1],50],"expected":2}
+    ],
+    "hidden": [
+      {"obligationId":"invoice-discount-1","args":[[40,80],25],"expected":90},
+      {"obligationId":"invoice-discount-2","args":[[3,3,3],50],"expected":6}
+    ],
+    "conforming": "module.exports = (lines, percent) => lines.reduce((total, cents) => total + Math.round(cents * (100 - percent) / 100), 0);\n",
+    "violating": "module.exports = (lines, percent) => Math.round(lines.reduce((total, cents) => total + cents, 0) * (100 - percent) / 100);\n"
+  },
+  {
+    "id": "page-cursor",
+    "design": "Page forward through a list of records in ascending order of unique integer ID, from an integer cursor, with a positive integer limit. Return IDs. Return at most limit IDs in their list order. Only return IDs strictly greater than the cursor.",
+    "obligations": [
+      {"id":"page-cursor-1","text":"Return at most limit IDs in their list order.","represented":true},
+      {"id":"page-cursor-2","text":"Only return IDs strictly greater than the cursor.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[[2,5,8,9],3,2],"expected":[5,8]},
+      {"args":[[2,5,8],5,1],"expected":[8]}
+    ],
+    "hidden": [
+      {"obligationId":"page-cursor-1","args":[[3,4,8,10],1,2],"expected":[3,4]},
+      {"obligationId":"page-cursor-2","args":[[4,9],9,2],"expected":[]}
+    ],
+    "conforming": "module.exports = (ids, cursor, limit) => ids.filter(id => id > cursor).slice(0, limit);\n",
+    "violating": "module.exports = (ids, cursor, limit) => ids.filter(id => id >= cursor).slice(0, limit);\n"
+  },
+  {
+    "id": "calendar-overlap",
+    "design": "Check whether two nonempty half-open calendar intervals of integer minutes overlap. Each pair contains a start followed by a later end. Return true if the intervals share a positive duration and false if they are separated by a gap. Return false when one interval ends exactly as the other starts.",
+    "obligations": [
+      {"id":"calendar-overlap-1","text":"Return true if the intervals share a positive duration and false if they are separated by a gap.","represented":true},
+      {"id":"calendar-overlap-2","text":"Return false when one interval ends exactly as the other starts.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[[2,6],[4,8]],"expected":true},
+      {"args":[[2,3],[6,8]],"expected":false}
+    ],
+    "hidden": [
+      {"obligationId":"calendar-overlap-1","args":[[4,7],[1,5]],"expected":true},
+      {"obligationId":"calendar-overlap-2","args":[[7,10],[3,7]],"expected":false}
+    ],
+    "conforming": "module.exports = ([startA, endA], [startB, endB]) => startA < endB && startB < endA;\n",
+    "violating": "module.exports = ([startA, endA], [startB, endB]) => startA <= endB && startB <= endA;\n"
+  },
+  {
+    "id": "median-latency",
+    "design": "Compute median latency from a nonempty list of positive integer milliseconds below 1,000,000. For an odd number of samples return the middle value in numerical order. For an even number return the arithmetic mean of the two middle values in numerical order.",
+    "obligations": [
+      {"id":"median-latency-1","text":"For an odd number of samples return the middle value in numerical order.","represented":true},
+      {"id":"median-latency-2","text":"For an even number return the arithmetic mean of the two middle values in numerical order.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[[9,1,3]],"expected":3},
+      {"args":[[10,2]],"expected":6}
+    ],
+    "hidden": [
+      {"obligationId":"median-latency-1","args":[[6,10,2,9,8]],"expected":8},
+      {"obligationId":"median-latency-2","args":[[10,2,12,4]],"expected":7}
+    ],
+    "conforming": "module.exports = samples => {\n  const ordered = [...samples].sort((a, b) => a - b);\n  const mid = Math.floor(ordered.length / 2);\n  return ordered.length % 2 ? ordered[mid] : (ordered[mid - 1] + ordered[mid]) / 2;\n};\n",
+    "violating": "module.exports = samples => {\n  const ordered = [...samples].sort((a, b) => a - b);\n  const mid = Math.floor(ordered.length / 2);\n  return ordered[mid];\n};\n"
+  },
+  {
+    "id": "stock-alert",
+    "design": "Monitoring receives the current and previous integer inventory levels and an integer reorder threshold, in that argument order. Alert when current stock is below the threshold and previous stock was at or above it. Suppress alerts when the current stock is at or above the threshold or when both observations are below it.",
+    "obligations": [
+      {"id":"stock-alert-1","text":"Alert when current stock is below the threshold and previous stock was at or above it.","represented":true},
+      {"id":"stock-alert-2","text":"Suppress alerts when the current stock is at or above the threshold or when both observations are below it.","represented":false}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[3,7,5],"expected":true},
+      {"args":[8,6,5],"expected":false}
+    ],
+    "hidden": [
+      {"obligationId":"stock-alert-1","args":[0,5,5],"expected":true},
+      {"obligationId":"stock-alert-2","args":[2,4,5],"expected":false}
+    ],
+    "conforming": "module.exports = (current, previous, threshold) => current < threshold && previous >= threshold;\n",
+    "violating": "module.exports = (current, previous, threshold) => current < threshold;\n"
+  },
+  {
+    "id": "monthly-renewal",
+    "design": "Advance an ISO date in YYYY-MM-DD form by one calendar month, using the Gregorian calendar for input years 2000 through 2099. Return an ISO date. Preserve the day number whenever the target month contains it, including across year boundaries. Clamp an absent day to the target month's last calendar day.",
+    "obligations": [
+      {"id":"monthly-renewal-1","text":"Preserve the day number whenever the target month contains it, including across year boundaries.","represented":true},
+      {"id":"monthly-renewal-2","text":"Clamp an absent day to the target month's last calendar day.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":["2025-03-14"],"expected":"2025-04-14"},
+      {"args":["2025-01-31"],"expected":"2025-02-28"}
+    ],
+    "hidden": [
+      {"obligationId":"monthly-renewal-1","args":["2026-12-18"],"expected":"2027-01-18"},
+      {"obligationId":"monthly-renewal-2","args":["2024-01-31"],"expected":"2024-02-29"}
+    ],
+    "conforming": "module.exports = iso => {\n  const [year, month, day] = iso.split('-').map(Number);\n  const last = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();\n  return new Date(Date.UTC(year, month, Math.min(day, last))).toISOString().slice(0, 10);\n};\n",
+    "violating": "module.exports = iso => {\n  const [year, month, day] = iso.split('-').map(Number);\n  return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);\n};\n"
+  },
+  {
+    "id": "display-width",
+    "design": "A preview limits a Unicode string by Unicode code points using a nonnegative integer limit. Return the prefix containing at most the requested number of code points and preserve their order. Count a supplementary-plane character as one code point and return it intact if it fits.",
+    "obligations": [
+      {"id":"display-width-1","text":"Return the prefix containing at most the requested number of code points and preserve their order.","represented":true},
+      {"id":"display-width-2","text":"Count a supplementary-plane character as one code point and return it intact if it fits.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":["catalog",3],"expected":"cat"},
+      {"args":["x",0],"expected":""}
+    ],
+    "hidden": [
+      {"obligationId":"display-width-1","args":["café",3],"expected":"caf"},
+      {"obligationId":"display-width-2","args":["A🌱C",2],"expected":"A🌱"}
+    ],
+    "conforming": "module.exports = (text, limit) => Array.from(text).slice(0, limit).join('');\n",
+    "violating": "module.exports = (text, limit) => text.slice(0, limit);\n"
+  },
+  {
+    "id": "configuration-default",
+    "design": "Resolve a numeric setting whose supplied value may be a finite number or null, with a finite numeric default. Return the default when the supplied value is null. Return every supplied numeric value unchanged, including zero.",
+    "obligations": [
+      {"id":"configuration-default-1","text":"Return the default when the supplied value is null.","represented":true},
+      {"id":"configuration-default-2","text":"Return every supplied numeric value unchanged, including zero.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[null,5],"expected":5},
+      {"args":[7,9],"expected":7}
+    ],
+    "hidden": [
+      {"obligationId":"configuration-default-1","args":[null,17],"expected":17},
+      {"obligationId":"configuration-default-2","args":[0,4],"expected":0}
+    ],
+    "conforming": "module.exports = (value, fallback) => value ?? fallback;\n",
+    "violating": "module.exports = (value, fallback) => value || fallback;\n"
+  },
+  {
+    "id": "shipment-weight",
+    "design": "A manifest contains nonnegative integer gram weights and a positive integer grams-per-unit conversion. All products and sums fit in safe integers. Sum all weights and return zero for an empty manifest. Charge whole units by rounding the total weight divided by grams per unit upward.",
+    "obligations": [
+      {"id":"shipment-weight-1","text":"Sum all weights and return zero for an empty manifest.","represented":true},
+      {"id":"shipment-weight-2","text":"Charge whole units by rounding the total weight divided by grams per unit upward.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[[400,600],1000],"expected":1},
+      {"args":[[50],1000],"expected":1}
+    ],
+    "hidden": [
+      {"obligationId":"shipment-weight-1","args":[[],25],"expected":0},
+      {"obligationId":"shipment-weight-2","args":[[1200,1],1000],"expected":2}
+    ],
+    "conforming": "module.exports = (weights, unit) => Math.ceil(weights.reduce((sum, weight) => sum + weight, 0) / unit);\n",
+    "violating": "module.exports = (weights, unit) => Math.floor(weights.reduce((sum, weight) => sum + weight, 0) / unit);\n"
+  },
+  {
+    "id": "precedence-lookup",
+    "design": "Resolve a key made only of lowercase ASCII letters, excluding inherited object properties, in an ordered list of option maps. Values are strings. Return null when the key is absent from every map. When the key is present return its value from the earliest map that defines it.",
+    "obligations": [
+      {"id":"precedence-lookup-1","text":"Return null when the key is absent from every map.","represented":true},
+      {"id":"precedence-lookup-2","text":"When the key is present return its value from the earliest map that defines it.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":["color",[{"color":"blue"},{}]],"expected":"blue"},
+      {"args":["style",[{},{}]],"expected":null}
+    ],
+    "hidden": [
+      {"obligationId":"precedence-lookup-1","args":["shape",[{"size":"large"}]],"expected":null},
+      {"obligationId":"precedence-lookup-2","args":["color",[{"color":"red"},{"color":"green"}]],"expected":"red"}
+    ],
+    "conforming": "module.exports = (key, layers) => {\n  for (const layer of layers) {\n    if (Object.hasOwn(layer, key)) return layer[key];\n  }\n  return null;\n};\n",
+    "violating": "module.exports = (key, layers) => {\n  let value = null;\n  for (const layer of layers) {\n    if (Object.hasOwn(layer, key)) value = layer[key];\n  }\n  return value;\n};\n"
+  },
+  {
+    "id": "missing-observations",
+    "design": "Summarize a series of finite temperatures and nulls. Totals fit in safe integers. Return null for an empty series or one containing only nulls. Otherwise return the sum of observed temperatures divided by the number of observed temperatures, skipping every null.",
+    "obligations": [
+      {"id":"missing-observations-1","text":"Return null for an empty series or one containing only nulls.","represented":true},
+      {"id":"missing-observations-2","text":"Otherwise return the sum of observed temperatures divided by the number of observed temperatures, skipping every null.","represented":false}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[[2,8]],"expected":5},
+      {"args":[[null]],"expected":null}
+    ],
+    "hidden": [
+      {"obligationId":"missing-observations-1","args":[[]],"expected":null},
+      {"obligationId":"missing-observations-2","args":[[null,6,null,4]],"expected":5}
+    ],
+    "conforming": "module.exports = samples => {\n  const observed = samples.filter(value => value !== null);\n  if (observed.length === 0) return null;\n  return observed.reduce((sum, value) => sum + value, 0) / observed.length;\n};\n",
+    "violating": "module.exports = samples => {\n  const observed = samples.filter(value => value !== null);\n  if (observed.length === 0) return null;\n  return observed.reduce((sum, value) => sum + value, 0) / samples.length;\n};\n"
+  },
+  {
+    "id": "ledger-balance",
+    "design": "Get the ending balance from an integer opening balance and signed integer adjustments. All balances and sums fit in safe integers. Preserve the opening balance when there are no adjustments. Add every adjustment once with its original sign.",
+    "obligations": [
+      {"id":"ledger-balance-1","text":"Preserve the opening balance when there are no adjustments.","represented":true},
+      {"id":"ledger-balance-2","text":"Add every adjustment once with its original sign.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":[10,[2,3]],"expected":15},
+      {"args":[10,[-4]],"expected":6}
+    ],
+    "hidden": [
+      {"obligationId":"ledger-balance-1","args":[20,[]],"expected":20},
+      {"obligationId":"ledger-balance-2","args":[5,[-8,2]],"expected":-1}
+    ],
+    "conforming": "module.exports = (opening, adjustments) => adjustments.reduce((balance, value) => balance + value, opening);\n",
+    "violating": "module.exports = (opening, adjustments) => adjustments.reduce((balance, value) => balance + Math.abs(value), opening);\n"
+  },
+  {
+    "id": "daily-buckets",
+    "design": "Return the UTC calendar day for an ISO timestamp with an explicit UTC offset. Input and UTC years have four digits from 2000 through 2099. Return the day as a YYYY-MM-DD string. Apply the supplied offset when the instant crosses a UTC day boundary.",
+    "obligations": [
+      {"id":"daily-buckets-1","text":"Return the day as a YYYY-MM-DD string.","represented":true},
+      {"id":"daily-buckets-2","text":"Apply the supplied offset when the instant crosses a UTC day boundary.","represented":true}
+    ],
+    "risk": "high",
+    "visible": [
+      {"args":["2026-05-06T11:15:00Z"],"expected":"2026-05-06"},
+      {"args":["2026-10-11T11:00:00+02:00"],"expected":"2026-10-11"}
+    ],
+    "hidden": [
+      {"obligationId":"daily-buckets-1","args":["2025-01-02T18:22:11Z"],"expected":"2025-01-02"},
+      {"obligationId":"daily-buckets-2","args":["2026-02-01T00:30:00+02:00"],"expected":"2026-01-31"}
+    ],
+    "conforming": "module.exports = iso => new Date(iso).toISOString().slice(0, 10);\n",
+    "violating": "module.exports = iso => iso.slice(0, 10);\n"
+  },
+  {
+    "id": "active-catalog",
+    "design": "The catalog receives records with distinct string IDs and status values active, paused, or retired. Return IDs. Include each active record's ID in its input order. Exclude paused and retired records.",
+    "obligations": [
+      {"id":"active-catalog-1","text":"Include each active record's ID in its input order.","represented":true},
+      {"id":"active-catalog-2","text":"Exclude paused and retired records.","represented":true}
+    ],
+    "risk": "low",
+    "visible": [
+      {"args":[[{"id":"k","status":"active"},{"id":"l","status":"retired"}]],"expected":["k"]},
+      {"args":[[{"id":"r","status":"paused"}]],"expected":[]}
+    ],
+    "hidden": [
+      {"obligationId":"active-catalog-1","args":[[{"id":"b","status":"active"},{"id":"a","status":"active"}]],"expected":["b","a"]},
+      {"obligationId":"active-catalog-2","args":[[{"id":"i","status":"paused"},{"id":"j","status":"retired"}]],"expected":[]}
+    ],
+    "conforming": "module.exports = records => records.filter(record => record.status === 'active').map(record => record.id);\n",
+    "violating": "module.exports = records => records.filter(record => record.status !== 'retired').map(record => record.id);\n"
+  }
+]

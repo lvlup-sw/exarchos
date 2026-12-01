@@ -1,0 +1,957 @@
+[
+  {
+    "id": "nonnegative-eligibility",
+    "obligations": [
+      "Return false for every integer below zero.",
+      "Return true for zero and for every integer greater than zero."
+    ],
+    "probes": [
+      {
+        "args": [
+          -83
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          0
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          704
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "id": "queue-order",
+    "obligations": [
+      "Return the IDs of all jobs ordered by descending integer priority.",
+      "Keep tied jobs in their original relative order."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            {
+              "id": "yew",
+              "priority": -4
+            },
+            {
+              "id": "ash",
+              "priority": 0
+            },
+            {
+              "id": "oak",
+              "priority": -4
+            },
+            {
+              "id": "elm",
+              "priority": 0
+            }
+          ]
+        ],
+        "expected": [
+          "ash",
+          "elm",
+          "yew",
+          "oak"
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": "zed",
+              "priority": 11
+            },
+            {
+              "id": "ant",
+              "priority": 11
+            },
+            {
+              "id": "bee",
+              "priority": 9
+            }
+          ]
+        ],
+        "expected": [
+          "zed",
+          "ant",
+          "bee"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ],
+    "ambiguity": "The design describes job IDs and priorities in words. The probes encode them as object properties id and priority."
+  },
+  {
+    "id": "tag-deduplication",
+    "obligations": [
+      "Keep exactly one occurrence of each lowercase label.",
+      "Order the result by the first occurrence of each label in the input."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            "zinc",
+            "tin",
+            "zinc",
+            "ash",
+            "tin",
+            "ash"
+          ]
+        ],
+        "expected": [
+          "zinc",
+          "tin",
+          "ash"
+        ]
+      },
+      {
+        "args": [
+          [
+            "pearl",
+            "pearl",
+            "pearl"
+          ]
+        ],
+        "expected": [
+          "pearl"
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "batch-partition",
+    "obligations": [
+      "Split the input into consecutive groups in input order, each of size capacity while enough elements remain.",
+      "Include a final group for any remaining elements, even when it is the only group.",
+      "Produce no empty group at the end or for an empty input."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            71,
+            25
+          ],
+          5
+        ],
+        "expected": [
+          [
+            71,
+            25
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            7,
+            4,
+            7,
+            9,
+            2
+          ],
+          2
+        ],
+        "expected": [
+          [
+            7,
+            4
+          ],
+          [
+            7,
+            9
+          ],
+          [
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            8,
+            3,
+            6,
+            4
+          ],
+          2
+        ],
+        "expected": [
+          [
+            8,
+            3
+          ],
+          [
+            6,
+            4
+          ]
+        ]
+      },
+      {
+        "args": [
+          [],
+          3
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "rolling-revenue",
+    "obligations": [
+      "Emit one signed sum per input day, in chronological order.",
+      "Before the window fills, sum the available prefix through the current day.",
+      "From the first full window onward, sum exactly window days ending on the current day."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            8,
+            -13,
+            6,
+            12,
+            -4
+          ],
+          3
+        ],
+        "expected": [
+          8,
+          -5,
+          1,
+          5,
+          14
+        ]
+      },
+      {
+        "args": [
+          [
+            -6,
+            14,
+            -9
+          ],
+          7
+        ],
+        "expected": [
+          -6,
+          8,
+          -1
+        ]
+      },
+      {
+        "args": [
+          [
+            4,
+            -3,
+            0
+          ],
+          1
+        ],
+        "expected": [
+          4,
+          -3,
+          0
+        ]
+      }
+    ]
+  },
+  {
+    "id": "event-delivery",
+    "obligations": [
+      "Add the units from the first record for each distinct event ID to the returned total.",
+      "Disregard all subsequent records for an ID, even after other events intervene or when the units differ."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            {
+              "id": "m",
+              "units": 7
+            },
+            {
+              "id": "n",
+              "units": 11
+            },
+            {
+              "id": "m",
+              "units": 90
+            },
+            {
+              "id": "n",
+              "units": 2
+            }
+          ]
+        ],
+        "expected": 18
+      },
+      {
+        "args": [
+          [
+            {
+              "id": "p",
+              "units": 3
+            },
+            {
+              "id": "p",
+              "units": 3
+            },
+            {
+              "id": "q",
+              "units": 3
+            }
+          ]
+        ],
+        "expected": 6
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      }
+    ],
+    "ambiguity": "The probes encode each event as an object with id and units properties."
+  },
+  {
+    "id": "invoice-discount",
+    "obligations": [
+      "Apply the discount percentage to each line's price in cents.",
+      "Round each resulting line price to the nearest integer cent with ties rounded upward.",
+      "Sum those rounded line prices to get the invoice total."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            1,
+            3,
+            5,
+            7
+          ],
+          50
+        ],
+        "expected": 10
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1
+          ],
+          60
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            47,
+            53
+          ],
+          100
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            47,
+            53
+          ],
+          0
+        ],
+        "expected": 100
+      }
+    ],
+    "ambiguity": "The design describes line prices in cents without specifying their JSON representation. The probes use an array of numeric prices followed by the discount percentage."
+  },
+  {
+    "id": "page-cursor",
+    "obligations": [
+      "Select only records whose integer ID is strictly greater than the cursor.",
+      "Return their IDs in the ascending order already supplied, stopping at the positive limit."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            -8,
+            -2,
+            4,
+            7
+          ],
+          -2,
+          1
+        ],
+        "expected": [
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            6,
+            11
+          ],
+          11,
+          4
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            2,
+            8,
+            19
+          ],
+          5,
+          4
+        ],
+        "expected": [
+          8,
+          19
+        ]
+      }
+    ],
+    "ambiguity": "The design calls the input items records and does not specify how they are encoded. The supplied wire format represents each record by its integer ID."
+  },
+  {
+    "id": "calendar-overlap",
+    "obligations": [
+      "Return true exactly when the intersection of the two intervals has positive duration.",
+      "Return false for disjoint or touching intervals, in either input order."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            42,
+            65
+          ],
+          [
+            18,
+            42
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          [
+            12,
+            44
+          ],
+          [
+            19,
+            21
+          ]
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          [
+            5,
+            8
+          ],
+          [
+            9,
+            15
+          ]
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          [
+            31,
+            39
+          ],
+          [
+            31,
+            39
+          ]
+        ],
+        "expected": true
+      }
+    ]
+  },
+  {
+    "id": "median-latency",
+    "obligations": [
+      "Put the positive latency samples in numeric order when locating the middle.",
+      "Return the middle sample for an odd count.",
+      "For an even count, return the mean of the central pair, retaining any half millisecond."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            100,
+            9,
+            21,
+            4
+          ]
+        ],
+        "expected": 15
+      },
+      {
+        "args": [
+          [
+            11,
+            2,
+            100,
+            8
+          ]
+        ],
+        "expected": 9.5
+      },
+      {
+        "args": [
+          [
+            101,
+            33,
+            8,
+            7,
+            3
+          ]
+        ],
+        "expected": 8
+      }
+    ]
+  },
+  {
+    "id": "stock-alert",
+    "obligations": [
+      "Read current stock, previous stock, and threshold in that order.",
+      "Return true only on a transition from the threshold or higher to strictly below it.",
+      "Suppress an alert when current stock equals or exceeds the threshold or when both readings are below."
+    ],
+    "probes": [
+      {
+        "args": [
+          -4,
+          -3,
+          -3
+        ],
+        "expected": true
+      },
+      {
+        "args": [
+          -3,
+          10,
+          -3
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          -5,
+          -4,
+          -3
+        ],
+        "expected": false
+      },
+      {
+        "args": [
+          12,
+          5,
+          8
+        ],
+        "expected": false
+      }
+    ]
+  },
+  {
+    "id": "monthly-renewal",
+    "obligations": [
+      "Advance the supplied Gregorian date by one calendar month, including the December-to-January transition.",
+      "Use the original day of month when possible, otherwise use the target month's last valid day.",
+      "Return the date in zero-padded YYYY-MM-DD form."
+    ],
+    "probes": [
+      {
+        "args": [
+          "2000-01-31"
+        ],
+        "expected": "2000-02-29"
+      },
+      {
+        "args": [
+          "2099-01-30"
+        ],
+        "expected": "2099-02-28"
+      },
+      {
+        "args": [
+          "2099-12-17"
+        ],
+        "expected": "2100-01-17"
+      },
+      {
+        "args": [
+          "2032-02-29"
+        ],
+        "expected": "2032-03-29"
+      }
+    ]
+  },
+  {
+    "id": "display-width",
+    "obligations": [
+      "Return the initial segment containing up to limit Unicode code points, in their original order.",
+      "Count a supplementary-plane character as one code point and include the whole character if it fits."
+    ],
+    "probes": [
+      {
+        "args": [
+          "🪁🌒A",
+          1
+        ],
+        "expected": "🪁"
+      },
+      {
+        "args": [
+          "é🦦",
+          2
+        ],
+        "expected": "é"
+      },
+      {
+        "args": [
+          "𝄞A",
+          0
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          "羽🦜",
+          4
+        ],
+        "expected": "羽🦜"
+      }
+    ]
+  },
+  {
+    "id": "configuration-default",
+    "obligations": [
+      "Use the finite numeric default for a null setting.",
+      "Return a supplied finite number as given, including zero."
+    ],
+    "probes": [
+      {
+        "args": [
+          0,
+          81.5
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          null,
+          -7.25
+        ],
+        "expected": -7.25
+      },
+      {
+        "args": [
+          -2.5,
+          0
+        ],
+        "expected": -2.5
+      }
+    ]
+  },
+  {
+    "id": "shipment-weight",
+    "obligations": [
+      "Add all gram weights before converting the total to chargeable units.",
+      "Return the ceiling of total grams divided by the positive conversion factor.",
+      "Return zero for an empty manifest."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            3,
+            3,
+            4
+          ],
+          10
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            3,
+            3,
+            5
+          ],
+          10
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [],
+          17
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            0,
+            0
+          ],
+          12
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "precedence-lookup",
+    "obligations": [
+      "Examine maps in their supplied order for the requested lowercase key.",
+      "Return the value of the first map that defines the key, even when that value is an empty string.",
+      "Return null if every map lacks the key."
+    ],
+    "probes": [
+      {
+        "args": [
+          "hue",
+          [
+            {},
+            {
+              "hue": ""
+            },
+            {
+              "hue": "green"
+            }
+          ]
+        ],
+        "expected": ""
+      },
+      {
+        "args": [
+          "size",
+          [
+            {
+              "hue": "blue"
+            },
+            {
+              "mood": "calm"
+            }
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          "tier",
+          [
+            {
+              "tier": "bronze"
+            },
+            {
+              "tier": "silver"
+            }
+          ]
+        ],
+        "expected": "bronze"
+      }
+    ],
+    "ambiguity": "The design does not specify positional argument order. The supplied wire format uses (key, maps). The phrase excluding inherited object properties could limit the key domain or require an own-property lookup. No probe depends on that distinction."
+  },
+  {
+    "id": "missing-observations",
+    "obligations": [
+      "Skip nulls in both the sum and the observation count.",
+      "Return null when there are no observed temperatures, including for an empty input.",
+      "Otherwise return the sum of the observed values divided by their count, including observed zeroes."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            null,
+            -5,
+            null,
+            0,
+            7,
+            null
+          ]
+        ],
+        "expected": 0.6666666666666666
+      },
+      {
+        "args": [
+          [
+            null,
+            null,
+            null
+          ]
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": null
+      },
+      {
+        "args": [
+          [
+            null,
+            0,
+            null
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "ledger-balance",
+    "obligations": [
+      "Start with the supplied opening balance.",
+      "Add each adjustment once, retaining its sign and counting repeats.",
+      "Return the opening balance when there are no adjustments."
+    ],
+    "probes": [
+      {
+        "args": [
+          -13,
+          []
+        ],
+        "expected": -13
+      },
+      {
+        "args": [
+          -2,
+          [
+            7,
+            -6,
+            -6,
+            0
+          ]
+        ],
+        "expected": -7
+      },
+      {
+        "args": [
+          9,
+          [
+            -13,
+            4
+          ]
+        ],
+        "expected": 0
+      }
+    ]
+  },
+  {
+    "id": "daily-buckets",
+    "obligations": [
+      "Convert the timestamp to the UTC calendar using its explicit offset.",
+      "Return the UTC date as YYYY-MM-DD, including any change of day, month, or year caused by the offset."
+    ],
+    "probes": [
+      {
+        "args": [
+          "2031-01-01T00:15:00+05:45"
+        ],
+        "expected": "2030-12-31"
+      },
+      {
+        "args": [
+          "2024-02-29T23:50:00-03:30"
+        ],
+        "expected": "2024-03-01"
+      },
+      {
+        "args": [
+          "2028-05-07T05:45:00+05:45"
+        ],
+        "expected": "2028-05-07"
+      }
+    ]
+  },
+  {
+    "id": "active-catalog",
+    "obligations": [
+      "Return the string ID of every record whose status is active.",
+      "Keep active IDs in input order and omit paused and retired records."
+    ],
+    "probes": [
+      {
+        "args": [
+          [
+            {
+              "id": "z",
+              "status": "active"
+            },
+            {
+              "id": "x",
+              "status": "retired"
+            },
+            {
+              "id": "a",
+              "status": "active"
+            },
+            {
+              "id": "b",
+              "status": "paused"
+            }
+          ]
+        ],
+        "expected": [
+          "z",
+          "a"
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": "j",
+              "status": "paused"
+            },
+            {
+              "id": "k",
+              "status": "retired"
+            }
+          ]
+        ],
+        "expected": []
+      }
+    ],
+    "ambiguity": "The probes use records with id and status properties."
+  }
+]

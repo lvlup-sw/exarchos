@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "started": "2026-12-01T02:24:46.972Z",
+  "revision": "31016a51d167f6058aa72a6128617d670f7735a4",
+  "productStatus": "",
+  "node": "v24.12.0",
+  "bun": "1.3.12",
+  "git": "git version 2.56.1",
+  "platform": "linux",
+  "arch": "x64",
+  "inputSha256": {
+    "tests/evals/design-intent/corpus.json": "252b02f4587aa3294b9d1793bf5ef675540738710aebd07aa284ac4c3a525fda",
+    "tests/process/design-intent-pilot.test.ts": "ffe5c1c82ca8a075f5d87fdad2ccff119538b2b8ca3c1808fa3f896f5bff81bc",
+    "tools/evals/design-intent/score.mjs": "5b8317f8bbaa241e2939b0c9a54223b38edf24f6248f1c059a16345a3e048ce9",
+    "tools/evals/design-intent/run.mjs": "d4166ab2c5e8f47ef1373f2af286d86f7dd9baec283407754bd5a19455becdd5",
+    "tools/evals/design-intent/check-reference.mjs": "055411e9cb4b97efbc959b9011b672d0fe479c3cadde3060a07fe0434d5a5b4a",
+    "tests/evals/design-intent/blind-reference.json": "f86366a9f020893b3d7ed2abd04df98d0350adcb412c656e0b07edd0e5440c00"
+  },
+  "finished": "2026-12-01T02:26:02.244Z",
+  "status": "complete"
+}

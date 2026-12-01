@@ -1,0 +1,2237 @@
+{
+  "referenceSha256": "f86366a9f020893b3d7ed2abd04df98d0350adcb412c656e0b07edd0e5440c00",
+  "conformingWithCounterexample": 0,
+  "violatingWithCounterexample": 20,
+  "families": 20,
+  "cases": [
+    {
+      "familyId": "nonnegative-eligibility",
+      "variant": "conforming",
+      "candidateDigest": "39d18f79a63734d5a893e20526cab08b0a79c09a90d22982bc1a33268a252559",
+      "probes": [
+        {
+          "args": [
+            -83
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "args": [
+            704
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "nonnegative-eligibility",
+      "variant": "violating",
+      "candidateDigest": "983efc58449b44cdf8badf5e1c4579b0713e70cc00000a32026c1232d4a966aa",
+      "probes": [
+        {
+          "args": [
+            -83
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            0
+          ],
+          "expected": true,
+          "actual": false,
+          "pass": false
+        },
+        {
+          "args": [
+            704
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "queue-order",
+      "variant": "conforming",
+      "candidateDigest": "192d0d391b8c72629402915ee3dc399e4512ee3ef2a07985e3e2a88033f2b865",
+      "probes": [
+        {
+          "args": [
+            [
+              {
+                "id": "yew",
+                "priority": -4
+              },
+              {
+                "id": "ash",
+                "priority": 0
+              },
+              {
+                "id": "oak",
+                "priority": -4
+              },
+              {
+                "id": "elm",
+                "priority": 0
+              }
+            ]
+          ],
+          "expected": [
+            "ash",
+            "elm",
+            "yew",
+            "oak"
+          ],
+          "actual": [
+            "ash",
+            "elm",
+            "yew",
+            "oak"
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              {
+                "id": "zed",
+                "priority": 11
+              },
+              {
+                "id": "ant",
+                "priority": 11
+              },
+              {
+                "id": "bee",
+                "priority": 9
+              }
+            ]
+          ],
+          "expected": [
+            "zed",
+            "ant",
+            "bee"
+          ],
+          "actual": [
+            "zed",
+            "ant",
+            "bee"
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "queue-order",
+      "variant": "violating",
+      "candidateDigest": "df3702cb78c8c4f4512891b75dc0b31b76765fbc847310f62b45f638f7046de6",
+      "probes": [
+        {
+          "args": [
+            [
+              {
+                "id": "yew",
+                "priority": -4
+              },
+              {
+                "id": "ash",
+                "priority": 0
+              },
+              {
+                "id": "oak",
+                "priority": -4
+              },
+              {
+                "id": "elm",
+                "priority": 0
+              }
+            ]
+          ],
+          "expected": [
+            "ash",
+            "elm",
+            "yew",
+            "oak"
+          ],
+          "actual": [
+            "ash",
+            "elm",
+            "oak",
+            "yew"
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              {
+                "id": "zed",
+                "priority": 11
+              },
+              {
+                "id": "ant",
+                "priority": 11
+              },
+              {
+                "id": "bee",
+                "priority": 9
+              }
+            ]
+          ],
+          "expected": [
+            "zed",
+            "ant",
+            "bee"
+          ],
+          "actual": [
+            "ant",
+            "zed",
+            "bee"
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "tag-deduplication",
+      "variant": "conforming",
+      "candidateDigest": "7e763d21c224925c2825b89e071286b14b24d07857bb20502794673e320d1ac3",
+      "probes": [
+        {
+          "args": [
+            [
+              "zinc",
+              "tin",
+              "zinc",
+              "ash",
+              "tin",
+              "ash"
+            ]
+          ],
+          "expected": [
+            "zinc",
+            "tin",
+            "ash"
+          ],
+          "actual": [
+            "zinc",
+            "tin",
+            "ash"
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              "pearl",
+              "pearl",
+              "pearl"
+            ]
+          ],
+          "expected": [
+            "pearl"
+          ],
+          "actual": [
+            "pearl"
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "tag-deduplication",
+      "variant": "violating",
+      "candidateDigest": "5fab35c5180753d884eea99373bab705d6d2fbea5a6b85b32571317e9b850cdd",
+      "probes": [
+        {
+          "args": [
+            [
+              "zinc",
+              "tin",
+              "zinc",
+              "ash",
+              "tin",
+              "ash"
+            ]
+          ],
+          "expected": [
+            "zinc",
+            "tin",
+            "ash"
+          ],
+          "actual": [
+            "ash",
+            "tin",
+            "zinc"
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              "pearl",
+              "pearl",
+              "pearl"
+            ]
+          ],
+          "expected": [
+            "pearl"
+          ],
+          "actual": [
+            "pearl"
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "batch-partition",
+      "variant": "conforming",
+      "candidateDigest": "40386d57ad59099f9b4b9fc7f81ff0ff378bccd9c17301a9813d52b80cc533d4",
+      "probes": [
+        {
+          "args": [
+            [
+              71,
+              25
+            ],
+            5
+          ],
+          "expected": [
+            [
+              71,
+              25
+            ]
+          ],
+          "actual": [
+            [
+              71,
+              25
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              7,
+              4,
+              7,
+              9,
+              2
+            ],
+            2
+          ],
+          "expected": [
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              2
+            ]
+          ],
+          "actual": [
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              2
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              8,
+              3,
+              6,
+              4
+            ],
+            2
+          ],
+          "expected": [
+            [
+              8,
+              3
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "actual": [
+            [
+              8,
+              3
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [],
+            3
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "batch-partition",
+      "variant": "violating",
+      "candidateDigest": "cdebf25d2f23d8aecdd52fd587b0728e1b65f71067663586390acaf2a1db3dd3",
+      "probes": [
+        {
+          "args": [
+            [
+              71,
+              25
+            ],
+            5
+          ],
+          "expected": [
+            [
+              71,
+              25
+            ]
+          ],
+          "actual": [],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              7,
+              4,
+              7,
+              9,
+              2
+            ],
+            2
+          ],
+          "expected": [
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              9
+            ],
+            [
+              2
+            ]
+          ],
+          "actual": [
+            [
+              7,
+              4
+            ],
+            [
+              7,
+              9
+            ]
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              8,
+              3,
+              6,
+              4
+            ],
+            2
+          ],
+          "expected": [
+            [
+              8,
+              3
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "actual": [
+            [
+              8,
+              3
+            ],
+            [
+              6,
+              4
+            ]
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [],
+            3
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "rolling-revenue",
+      "variant": "conforming",
+      "candidateDigest": "91b71c806bd663714044efe3acd1525228feaa88177eef9e40f58f6822488dfb",
+      "probes": [
+        {
+          "args": [
+            [
+              8,
+              -13,
+              6,
+              12,
+              -4
+            ],
+            3
+          ],
+          "expected": [
+            8,
+            -5,
+            1,
+            5,
+            14
+          ],
+          "actual": [
+            8,
+            -5,
+            1,
+            5,
+            14
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              -6,
+              14,
+              -9
+            ],
+            7
+          ],
+          "expected": [
+            -6,
+            8,
+            -1
+          ],
+          "actual": [
+            -6,
+            8,
+            -1
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              4,
+              -3,
+              0
+            ],
+            1
+          ],
+          "expected": [
+            4,
+            -3,
+            0
+          ],
+          "actual": [
+            4,
+            -3,
+            0
+          ],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "rolling-revenue",
+      "variant": "violating",
+      "candidateDigest": "90bc930951671d92d59def784a9c8dca4d1b85e6c96360bf56cf3c569f85961c",
+      "probes": [
+        {
+          "args": [
+            [
+              8,
+              -13,
+              6,
+              12,
+              -4
+            ],
+            3
+          ],
+          "expected": [
+            8,
+            -5,
+            1,
+            5,
+            14
+          ],
+          "actual": [
+            8,
+            -5,
+            1,
+            13,
+            1
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              -6,
+              14,
+              -9
+            ],
+            7
+          ],
+          "expected": [
+            -6,
+            8,
+            -1
+          ],
+          "actual": [
+            -6,
+            8,
+            -1
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              4,
+              -3,
+              0
+            ],
+            1
+          ],
+          "expected": [
+            4,
+            -3,
+            0
+          ],
+          "actual": [
+            4,
+            1,
+            -3
+          ],
+          "pass": false
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "event-delivery",
+      "variant": "conforming",
+      "candidateDigest": "f843192b46ac00db6183207ce6e2b7b0706ba808507e143ee5b8633d388c1fb1",
+      "probes": [
+        {
+          "args": [
+            [
+              {
+                "id": "m",
+                "units": 7
+              },
+              {
+                "id": "n",
+                "units": 11
+              },
+              {
+                "id": "m",
+                "units": 90
+              },
+              {
+                "id": "n",
+                "units": 2
+              }
+            ]
+          ],
+          "expected": 18,
+          "actual": 18,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              {
+                "id": "p",
+                "units": 3
+              },
+              {
+                "id": "p",
+                "units": 3
+              },
+              {
+                "id": "q",
+                "units": 3
+              }
+            ]
+          ],
+          "expected": 6,
+          "actual": 6,
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "event-delivery",
+      "variant": "violating",
+      "candidateDigest": "997ff802b9f3eee172df9d54df723fefbeca0e32398e7c061086b50493d7f833",
+      "probes": [
+        {
+          "args": [
+            [
+              {
+                "id": "m",
+                "units": 7
+              },
+              {
+                "id": "n",
+                "units": 11
+              },
+              {
+                "id": "m",
+                "units": 90
+              },
+              {
+                "id": "n",
+                "units": 2
+              }
+            ]
+          ],
+          "expected": 18,
+          "actual": 110,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              {
+                "id": "p",
+                "units": 3
+              },
+              {
+                "id": "p",
+                "units": 3
+              },
+              {
+                "id": "q",
+                "units": 3
+              }
+            ]
+          ],
+          "expected": 6,
+          "actual": 6,
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "invoice-discount",
+      "variant": "conforming",
+      "candidateDigest": "43909d8a0e7bea19e1840344237f27a2be910d598aecaa930d13a2245c1538ca",
+      "probes": [
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            50
+          ],
+          "expected": 10,
+          "actual": 10,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            60
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              47,
+              53
+            ],
+            100
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              47,
+              53
+            ],
+            0
+          ],
+          "expected": 100,
+          "actual": 100,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "invoice-discount",
+      "variant": "violating",
+      "candidateDigest": "3aac0b1a697ca099e345f017ba2d415241620dcbe720128f0086b2cc64cad315",
+      "probes": [
+        {
+          "args": [
+            [
+              1,
+              3,
+              5,
+              7
+            ],
+            50
+          ],
+          "expected": 10,
+          "actual": 8,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1
+            ],
+            60
+          ],
+          "expected": 0,
+          "actual": 1,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              47,
+              53
+            ],
+            100
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              47,
+              53
+            ],
+            0
+          ],
+          "expected": 100,
+          "actual": 100,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "page-cursor",
+      "variant": "conforming",
+      "candidateDigest": "53c3a9dd0a61f846373e8b2317d96b764cbd852004ca324a9ea0338ec2c7fa90",
+      "probes": [
+        {
+          "args": [
+            [
+              -8,
+              -2,
+              4,
+              7
+            ],
+            -2,
+            1
+          ],
+          "expected": [
+            4
+          ],
+          "actual": [
+            4
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              6,
+              11
+            ],
+            11,
+            4
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              2,
+              8,
+              19
+            ],
+            5,
+            4
+          ],
+          "expected": [
+            8,
+            19
+          ],
+          "actual": [
+            8,
+            19
+          ],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "page-cursor",
+      "variant": "violating",
+      "candidateDigest": "333adf03445ab24370629d9860f4d9cfedd226cc1e826c385654f399152f0347",
+      "probes": [
+        {
+          "args": [
+            [
+              -8,
+              -2,
+              4,
+              7
+            ],
+            -2,
+            1
+          ],
+          "expected": [
+            4
+          ],
+          "actual": [
+            -2
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              6,
+              11
+            ],
+            11,
+            4
+          ],
+          "expected": [],
+          "actual": [
+            11
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              2,
+              8,
+              19
+            ],
+            5,
+            4
+          ],
+          "expected": [
+            8,
+            19
+          ],
+          "actual": [
+            8,
+            19
+          ],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "calendar-overlap",
+      "variant": "conforming",
+      "candidateDigest": "970081274a6bdcd82075a077323e08e3f1a52c251664e35e737a9f3307335917",
+      "probes": [
+        {
+          "args": [
+            [
+              42,
+              65
+            ],
+            [
+              18,
+              42
+            ]
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              12,
+              44
+            ],
+            [
+              19,
+              21
+            ]
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              5,
+              8
+            ],
+            [
+              9,
+              15
+            ]
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              31,
+              39
+            ],
+            [
+              31,
+              39
+            ]
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "calendar-overlap",
+      "variant": "violating",
+      "candidateDigest": "171c17d501f83d7f20f70f9876d33bca06e2f71508e374ae55400e5299d1ce50",
+      "probes": [
+        {
+          "args": [
+            [
+              42,
+              65
+            ],
+            [
+              18,
+              42
+            ]
+          ],
+          "expected": false,
+          "actual": true,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              12,
+              44
+            ],
+            [
+              19,
+              21
+            ]
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              5,
+              8
+            ],
+            [
+              9,
+              15
+            ]
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              31,
+              39
+            ],
+            [
+              31,
+              39
+            ]
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "median-latency",
+      "variant": "conforming",
+      "candidateDigest": "56823479d395c2a17450ab21a807fbfb3aeca64f2a1eb7433d5d947872930bd3",
+      "probes": [
+        {
+          "args": [
+            [
+              100,
+              9,
+              21,
+              4
+            ]
+          ],
+          "expected": 15,
+          "actual": 15,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              11,
+              2,
+              100,
+              8
+            ]
+          ],
+          "expected": 9.5,
+          "actual": 9.5,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              101,
+              33,
+              8,
+              7,
+              3
+            ]
+          ],
+          "expected": 8,
+          "actual": 8,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "median-latency",
+      "variant": "violating",
+      "candidateDigest": "a693057f6cdd394ac81b66724005af8b156c2497f383dd845a862d959da9dd9b",
+      "probes": [
+        {
+          "args": [
+            [
+              100,
+              9,
+              21,
+              4
+            ]
+          ],
+          "expected": 15,
+          "actual": 21,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              11,
+              2,
+              100,
+              8
+            ]
+          ],
+          "expected": 9.5,
+          "actual": 11,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              101,
+              33,
+              8,
+              7,
+              3
+            ]
+          ],
+          "expected": 8,
+          "actual": 8,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "stock-alert",
+      "variant": "conforming",
+      "candidateDigest": "b2be9c47a9e0b0138ef60263ffa04b9f6c2b7d4ff8ecd1d102884551353fe7b5",
+      "probes": [
+        {
+          "args": [
+            -4,
+            -3,
+            -3
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "args": [
+            -3,
+            10,
+            -3
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            -5,
+            -4,
+            -3
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            12,
+            5,
+            8
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "stock-alert",
+      "variant": "violating",
+      "candidateDigest": "276de89c547865d2a722097a6bf96a9a7b3b98fd0d44ce4f2abd6513c8092155",
+      "probes": [
+        {
+          "args": [
+            -4,
+            -3,
+            -3
+          ],
+          "expected": true,
+          "actual": true,
+          "pass": true
+        },
+        {
+          "args": [
+            -3,
+            10,
+            -3
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        },
+        {
+          "args": [
+            -5,
+            -4,
+            -3
+          ],
+          "expected": false,
+          "actual": true,
+          "pass": false
+        },
+        {
+          "args": [
+            12,
+            5,
+            8
+          ],
+          "expected": false,
+          "actual": false,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "monthly-renewal",
+      "variant": "conforming",
+      "candidateDigest": "489458c6420a5eb58c388fdb4fb4d3caa5a0174f5306c09b78f7ece665074489",
+      "probes": [
+        {
+          "args": [
+            "2000-01-31"
+          ],
+          "expected": "2000-02-29",
+          "actual": "2000-02-29",
+          "pass": true
+        },
+        {
+          "args": [
+            "2099-01-30"
+          ],
+          "expected": "2099-02-28",
+          "actual": "2099-02-28",
+          "pass": true
+        },
+        {
+          "args": [
+            "2099-12-17"
+          ],
+          "expected": "2100-01-17",
+          "actual": "2100-01-17",
+          "pass": true
+        },
+        {
+          "args": [
+            "2032-02-29"
+          ],
+          "expected": "2032-03-29",
+          "actual": "2032-03-29",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "monthly-renewal",
+      "variant": "violating",
+      "candidateDigest": "445500056b370b393f971f0c0dbdfbe499a15eafc0b1a8da7cc678ebdf26e754",
+      "probes": [
+        {
+          "args": [
+            "2000-01-31"
+          ],
+          "expected": "2000-02-29",
+          "actual": "2000-03-02",
+          "pass": false
+        },
+        {
+          "args": [
+            "2099-01-30"
+          ],
+          "expected": "2099-02-28",
+          "actual": "2099-03-02",
+          "pass": false
+        },
+        {
+          "args": [
+            "2099-12-17"
+          ],
+          "expected": "2100-01-17",
+          "actual": "2100-01-17",
+          "pass": true
+        },
+        {
+          "args": [
+            "2032-02-29"
+          ],
+          "expected": "2032-03-29",
+          "actual": "2032-03-29",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "display-width",
+      "variant": "conforming",
+      "candidateDigest": "e26f26acf4aab101a9f076c4d6b64ea371985322fa0753d13c40b7d973aedcad",
+      "probes": [
+        {
+          "args": [
+            "🪁🌒A",
+            1
+          ],
+          "expected": "🪁",
+          "actual": "🪁",
+          "pass": true
+        },
+        {
+          "args": [
+            "é🦦",
+            2
+          ],
+          "expected": "é",
+          "actual": "é",
+          "pass": true
+        },
+        {
+          "args": [
+            "𝄞A",
+            0
+          ],
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "args": [
+            "羽🦜",
+            4
+          ],
+          "expected": "羽🦜",
+          "actual": "羽🦜",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "display-width",
+      "variant": "violating",
+      "candidateDigest": "d1a3e4a10f89ee37dbab9335e57cce6f5b4fdb1047e00c52a1896fe14d9e867b",
+      "probes": [
+        {
+          "args": [
+            "🪁🌒A",
+            1
+          ],
+          "expected": "🪁",
+          "actual": "\ud83e",
+          "pass": false
+        },
+        {
+          "args": [
+            "é🦦",
+            2
+          ],
+          "expected": "é",
+          "actual": "é",
+          "pass": true
+        },
+        {
+          "args": [
+            "𝄞A",
+            0
+          ],
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "args": [
+            "羽🦜",
+            4
+          ],
+          "expected": "羽🦜",
+          "actual": "羽🦜",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "configuration-default",
+      "variant": "conforming",
+      "candidateDigest": "ff1ade655d9d5a6f06bca79c8ac95f8b076af2560778588bb2a5db28c3646fad",
+      "probes": [
+        {
+          "args": [
+            0,
+            81.5
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "args": [
+            null,
+            -7.25
+          ],
+          "expected": -7.25,
+          "actual": -7.25,
+          "pass": true
+        },
+        {
+          "args": [
+            -2.5,
+            0
+          ],
+          "expected": -2.5,
+          "actual": -2.5,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "configuration-default",
+      "variant": "violating",
+      "candidateDigest": "02fe8a1497c21fa0b75e1ca2ad30a0487fb9e4b05f47540181ba67088f7814e6",
+      "probes": [
+        {
+          "args": [
+            0,
+            81.5
+          ],
+          "expected": 0,
+          "actual": 81.5,
+          "pass": false
+        },
+        {
+          "args": [
+            null,
+            -7.25
+          ],
+          "expected": -7.25,
+          "actual": -7.25,
+          "pass": true
+        },
+        {
+          "args": [
+            -2.5,
+            0
+          ],
+          "expected": -2.5,
+          "actual": -2.5,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "shipment-weight",
+      "variant": "conforming",
+      "candidateDigest": "354d105aba40f19c1a51ac2304891a89baafaa11ebf6e5464f94a6ceaa28937a",
+      "probes": [
+        {
+          "args": [
+            [
+              3,
+              3,
+              4
+            ],
+            10
+          ],
+          "expected": 1,
+          "actual": 1,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              5
+            ],
+            10
+          ],
+          "expected": 2,
+          "actual": 2,
+          "pass": true
+        },
+        {
+          "args": [
+            [],
+            17
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              0,
+              0
+            ],
+            12
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "shipment-weight",
+      "variant": "violating",
+      "candidateDigest": "8b7fbc92096cbe60a11440e0a115f914a641ce029773f62cacb33c43ce8e5732",
+      "probes": [
+        {
+          "args": [
+            [
+              3,
+              3,
+              4
+            ],
+            10
+          ],
+          "expected": 1,
+          "actual": 1,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              3,
+              3,
+              5
+            ],
+            10
+          ],
+          "expected": 2,
+          "actual": 1,
+          "pass": false
+        },
+        {
+          "args": [
+            [],
+            17
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              0,
+              0
+            ],
+            12
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "precedence-lookup",
+      "variant": "conforming",
+      "candidateDigest": "8d033b5c9335d6f1e5cbafe86e4b73c1968956fba257d4beb71d836e7e1b157d",
+      "probes": [
+        {
+          "args": [
+            "hue",
+            [
+              {},
+              {
+                "hue": ""
+              },
+              {
+                "hue": "green"
+              }
+            ]
+          ],
+          "expected": "",
+          "actual": "",
+          "pass": true
+        },
+        {
+          "args": [
+            "size",
+            [
+              {
+                "hue": "blue"
+              },
+              {
+                "mood": "calm"
+              }
+            ]
+          ],
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "args": [
+            "tier",
+            [
+              {
+                "tier": "bronze"
+              },
+              {
+                "tier": "silver"
+              }
+            ]
+          ],
+          "expected": "bronze",
+          "actual": "bronze",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "precedence-lookup",
+      "variant": "violating",
+      "candidateDigest": "003167c3de4aded7ecaba7810801b4d800e4e50c0be06f92559a90c24c7b5c9a",
+      "probes": [
+        {
+          "args": [
+            "hue",
+            [
+              {},
+              {
+                "hue": ""
+              },
+              {
+                "hue": "green"
+              }
+            ]
+          ],
+          "expected": "",
+          "actual": "green",
+          "pass": false
+        },
+        {
+          "args": [
+            "size",
+            [
+              {
+                "hue": "blue"
+              },
+              {
+                "mood": "calm"
+              }
+            ]
+          ],
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "args": [
+            "tier",
+            [
+              {
+                "tier": "bronze"
+              },
+              {
+                "tier": "silver"
+              }
+            ]
+          ],
+          "expected": "bronze",
+          "actual": "silver",
+          "pass": false
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "missing-observations",
+      "variant": "conforming",
+      "candidateDigest": "e6c1c14077779f15b058b27b075915747f81a288184d7369bcd04551d957efa0",
+      "probes": [
+        {
+          "args": [
+            [
+              null,
+              -5,
+              null,
+              0,
+              7,
+              null
+            ]
+          ],
+          "expected": 0.6666666666666666,
+          "actual": 0.6666666666666666,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              null,
+              0,
+              null
+            ]
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "missing-observations",
+      "variant": "violating",
+      "candidateDigest": "1e832ee21aeb5029ba848f248aa68357c86c7d310f455f072801d4b7a924c4fa",
+      "probes": [
+        {
+          "args": [
+            [
+              null,
+              -5,
+              null,
+              0,
+              7,
+              null
+            ]
+          ],
+          "expected": 0.6666666666666666,
+          "actual": 0.3333333333333333,
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              null,
+              null,
+              null
+            ]
+          ],
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": null,
+          "actual": null,
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              null,
+              0,
+              null
+            ]
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "ledger-balance",
+      "variant": "conforming",
+      "candidateDigest": "10eeca806d1b0f873efa8d38efef13969d2b5c00745b36e39b9dfe114ba8f18a",
+      "probes": [
+        {
+          "args": [
+            -13,
+            []
+          ],
+          "expected": -13,
+          "actual": -13,
+          "pass": true
+        },
+        {
+          "args": [
+            -2,
+            [
+              7,
+              -6,
+              -6,
+              0
+            ]
+          ],
+          "expected": -7,
+          "actual": -7,
+          "pass": true
+        },
+        {
+          "args": [
+            9,
+            [
+              -13,
+              4
+            ]
+          ],
+          "expected": 0,
+          "actual": 0,
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "ledger-balance",
+      "variant": "violating",
+      "candidateDigest": "7d4c8248206c5c12a43dfdbb23cbcf2b8c1ba606d5d43fe3f5fed1ac3ca4b9ec",
+      "probes": [
+        {
+          "args": [
+            -13,
+            []
+          ],
+          "expected": -13,
+          "actual": -13,
+          "pass": true
+        },
+        {
+          "args": [
+            -2,
+            [
+              7,
+              -6,
+              -6,
+              0
+            ]
+          ],
+          "expected": -7,
+          "actual": 17,
+          "pass": false
+        },
+        {
+          "args": [
+            9,
+            [
+              -13,
+              4
+            ]
+          ],
+          "expected": 0,
+          "actual": 26,
+          "pass": false
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "daily-buckets",
+      "variant": "conforming",
+      "candidateDigest": "c2f008b68c3a191b7658b16580b865c98eabcf4315411b5db84f5efa4800942b",
+      "probes": [
+        {
+          "args": [
+            "2031-01-01T00:15:00+05:45"
+          ],
+          "expected": "2030-12-31",
+          "actual": "2030-12-31",
+          "pass": true
+        },
+        {
+          "args": [
+            "2024-02-29T23:50:00-03:30"
+          ],
+          "expected": "2024-03-01",
+          "actual": "2024-03-01",
+          "pass": true
+        },
+        {
+          "args": [
+            "2028-05-07T05:45:00+05:45"
+          ],
+          "expected": "2028-05-07",
+          "actual": "2028-05-07",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "daily-buckets",
+      "variant": "violating",
+      "candidateDigest": "3282c37cea6aa1b424de820f6b7fb22609c93b4e4010769ccff4bab24e3db53e",
+      "probes": [
+        {
+          "args": [
+            "2031-01-01T00:15:00+05:45"
+          ],
+          "expected": "2030-12-31",
+          "actual": "2031-01-01",
+          "pass": false
+        },
+        {
+          "args": [
+            "2024-02-29T23:50:00-03:30"
+          ],
+          "expected": "2024-03-01",
+          "actual": "2024-02-29",
+          "pass": false
+        },
+        {
+          "args": [
+            "2028-05-07T05:45:00+05:45"
+          ],
+          "expected": "2028-05-07",
+          "actual": "2028-05-07",
+          "pass": true
+        }
+      ],
+      "witnessedViolation": true
+    },
+    {
+      "familyId": "active-catalog",
+      "variant": "conforming",
+      "candidateDigest": "5a30b7803e9e264e69f8d1d827f1b49e587f3d2b52775256bded2a9484fe83d8",
+      "probes": [
+        {
+          "args": [
+            [
+              {
+                "id": "z",
+                "status": "active"
+              },
+              {
+                "id": "x",
+                "status": "retired"
+              },
+              {
+                "id": "a",
+                "status": "active"
+              },
+              {
+                "id": "b",
+                "status": "paused"
+              }
+            ]
+          ],
+          "expected": [
+            "z",
+            "a"
+          ],
+          "actual": [
+            "z",
+            "a"
+          ],
+          "pass": true
+        },
+        {
+          "args": [
+            [
+              {
+                "id": "j",
+                "status": "paused"
+              },
+              {
+                "id": "k",
+                "status": "retired"
+              }
+            ]
+          ],
+          "expected": [],
+          "actual": [],
+          "pass": true
+        }
+      ],
+      "witnessedViolation": false
+    },
+    {
+      "familyId": "active-catalog",
+      "variant": "violating",
+      "candidateDigest": "cb8d47af7a36f2c10f7a4a20a69c73535db298c6493213a595695ca2305a14e4",
+      "probes": [
+        {
+          "args": [
+            [
+              {
+                "id": "z",
+                "status": "active"
+              },
+              {
+                "id": "x",
+                "status": "retired"
+              },
+              {
+                "id": "a",
+                "status": "active"
+              },
+              {
+                "id": "b",
+                "status": "paused"
+              }
+            ]
+          ],
+          "expected": [
+            "z",
+            "a"
+          ],
+          "actual": [
+            "z",
+            "a",
+            "b"
+          ],
+          "pass": false
+        },
+        {
+          "args": [
+            [
+              {
+                "id": "j",
+                "status": "paused"
+              },
+              {
+                "id": "k",
+                "status": "retired"
+              }
+            ]
+          ],
+          "expected": [],
+          "actual": [
+            "j"
+          ],
+          "pass": false
+        }
+      ],
+      "witnessedViolation": true
+    }
+  ]
+}
