@@ -1,9 +1,10 @@
 import starlight from '@astrojs/starlight';
-import { defineConfig } from 'astro/config';
+import { defineConfig, passthroughImageService } from 'astro/config';
 
 export default defineConfig({
   site: 'https://remit.lvlup.software',
   output: 'static',
+  image: { service: passthroughImageService() },
   build: { inlineStylesheets: 'always' },
   integrations: [
     starlight({

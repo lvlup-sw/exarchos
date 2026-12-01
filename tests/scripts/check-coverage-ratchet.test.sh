@@ -235,6 +235,10 @@ writeFileSync(join(temp, 'rc1-below-floor.json'), JSON.stringify(summary));
 summary.total.functions = { total: 4047, covered: 3876, skipped: 0, pct: 95.77 };
 summary.total.lines = { total: 100, covered: 79, skipped: 0, pct: 79 };
 writeFileSync(join(temp, 'rc1-lines-regressed.json'), JSON.stringify(summary));
+summary.total.lines.pct = 77.5;
+writeFileSync(join(temp, 'release-at-tolerance.json'), JSON.stringify(summary));
+summary.total.lines.pct = 77.49;
+writeFileSync(join(temp, 'release-below-tolerance.json'), JSON.stringify(summary));
 EOF
 
 check_release() { # <description> <expected-exit> <summary-path> [gate arguments]
@@ -250,7 +254,9 @@ grep_cause "rc1-function-exception" "minimum 95.77%" "$TMP/release.out"
 check_release Rc1_BelowFunctionFloor_Fails 1 "$TMP/rc1-below-floor.json" --release-ref "$RC1_REF"
 check_release Rc1_LineRegression_Fails 1 "$TMP/rc1-lines-regressed.json" --release-ref "$RC1_REF"
 check_release Rc1_InvalidSummary_FailsClosed 2 "$SUMMARY_GARBAGE" --release-ref "$RC1_REF"
-check_release LaterTag_RejectsFunctionRegression 1 "$TMP/rc1-floor.json" --release-ref refs/tags/v3.0.0-rc.2
+RC2_REF=refs/tags/v3.0.0-rc.2
+check_release Release_AtTolerance_Passes 0 "$TMP/release-at-tolerance.json" --release-ref "$RC2_REF"
+check_release Release_BelowTolerance_Fails 1 "$TMP/release-below-tolerance.json" --release-ref "$RC2_REF"
 check_release SameNameBranch_RejectsFunctionRegression 1 "$TMP/rc1-floor.json" --release-ref refs/heads/v3.0.0-rc.1
 check_release Diagnostics_RejectFunctionRegression 1 "$TMP/rc1-floor.json"
 
