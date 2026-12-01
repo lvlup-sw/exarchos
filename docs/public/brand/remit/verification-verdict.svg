@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 440" role="img" aria-labelledby="title desc">
+  <title id="title">Verify an agent&#8217;s work against the design you planned</title>
+  <desc id="desc">Prepare pins three requirements in a capsule. The agent claims the work is complete. Settle finds one requirement not met, the agent fixes it, and the receipt is verified.</desc>
+  <style>
+    svg { color:#662736; background:#fff5e8; --panel:#f7d8af; --card:#fffaf0; --line:#d9a05b; --soft:#9c6b4f; --good:#1e7d4f; --bad:#b3261e; --onaccent:#fff5e8 }
+    @media (prefers-color-scheme:dark) { svg { color:#f3be65; background:#342823; --panel:#503a2c; --card:#3d2d24; --line:#8a6a4a; --soft:#c9a184; --good:#5fd68b; --bad:#ff9a86; --onaccent:#342823 } }
+    text { font:14px system-ui,sans-serif; fill:currentColor }
+    .verb { font:bold 17px monospace }
+    .small { font-size:12px } .tiny { font-size:11px }
+    .soft { fill:var(--soft) } .bold { font-weight:700 }
+    .goodText { fill:var(--good) } .goodFill { fill:var(--good) } .badFill { fill:var(--bad) } .badText { fill:var(--bad) } .onaccentText { fill:var(--onaccent) }
+    .card { fill:var(--card); stroke:var(--line); stroke-width:1.5 }
+    .chip { fill:var(--panel) }
+    .wire { fill:none; stroke:currentColor; stroke-width:2 }
+    @keyframes claims { 0%,16% {opacity:0} 21%,86% {opacity:1} 91%,100% {opacity:0} }
+    .actClaims { animation:claims 16s ease-in-out infinite }
+    @keyframes line1 { 0%,20% {opacity:0; transform:translateY(5px)} 24%,100% {opacity:1; transform:translateY(0)} }
+    @keyframes line2 { 0%,26% {opacity:0; transform:translateY(5px)} 30%,100% {opacity:1; transform:translateY(0)} }
+    @keyframes line3 { 0%,32% {opacity:0; transform:translateY(5px)} 36%,100% {opacity:1; transform:translateY(0)} }
+    .cl1 { animation:line1 16s ease-in-out infinite } .cl2 { animation:line2 16s ease-in-out infinite } .cl3 { animation:line3 16s ease-in-out infinite }
+    @keyframes scan { 0%,40% {opacity:0; transform:translateX(0)} 44% {opacity:.35} 60% {opacity:.35; transform:translateX(208px)} 64%,100% {opacity:0; transform:translateX(208px)} }
+    .scan { animation:scan 16s ease-in infinite }
+    @keyframes vOne { 0%,46% {opacity:0; transform:translateX(6px)} 50%,93% {opacity:1; transform:translateX(0)} 97%,100% {opacity:0} }
+    @keyframes vBad { 0%,52% {opacity:0; transform:translateX(6px)} 56%,70% {opacity:1; transform:translateX(0)} 74%,100% {opacity:0} }
+    @keyframes vThree { 0%,58% {opacity:0; transform:translateX(6px)} 62%,93% {opacity:1; transform:translateX(0)} 97%,100% {opacity:0} }
+    @keyframes vFixed { 0%,74% {opacity:0; transform:translateX(6px)} 78%,93% {opacity:1; transform:translateX(0)} 97%,100% {opacity:0} }
+    .v1 { animation:vOne 16s ease-in-out infinite } .vBad { animation:vBad 16s ease-in-out infinite }
+    .v3 { animation:vThree 16s ease-in-out infinite } .vFixed { animation:vFixed 16s ease-in-out infinite }
+    @keyframes stampBad { 0%,56% {opacity:0; transform:scale(1.7) rotate(-9deg)} 60%,69% {opacity:1; transform:scale(1) rotate(-9deg)} 73%,100% {opacity:0; transform:scale(1) rotate(-9deg)} }
+    @keyframes stampGood { 0%,78% {opacity:0; transform:scale(1.7) rotate(-9deg)} 82%,93% {opacity:1; transform:scale(1) rotate(-9deg)} 97%,100% {opacity:0; transform:scale(1) rotate(-9deg)} }
+    .stampBad { transform-box:fill-box; transform-origin:center; animation:stampBad 16s ease-in-out infinite }
+    .stampGood { transform-box:fill-box; transform-origin:center; animation:stampGood 16s ease-in-out infinite }
+    @keyframes fixLine { 0%,68% {opacity:0} 73%,86% {opacity:1} 91%,100% {opacity:0} }
+    .actFix { animation:fixLine 16s ease-in-out infinite }
+    @keyframes flow { 0% {opacity:0; transform:translateX(0)} 20% {opacity:1} 80% {opacity:1} 100% {opacity:0; transform:translateX(20px)} }
+    .flow { animation:flow 1.6s linear infinite }
+    @keyframes travel { 0% {transform:translateX(0)} 30% {transform:translateX(148px)} 62% {transform:translateX(296px)} 82%,100% {transform:translateX(296px)} }
+    .travel { animation:travel 16s ease-in-out infinite }
+    @keyframes pulseDot { 0%,100% {opacity:1} 50% {opacity:.3} }
+    .live { animation:pulseDot 1.3s ease-in-out infinite }
+    @keyframes riseIn { from {opacity:0; transform:translateY(6px)} to {opacity:1; transform:translateY(0)} }
+    .r1 { animation:riseIn .5s ease-out both; animation-delay:.2s } .r2 { animation:riseIn .5s ease-out both; animation-delay:.55s } .r3 { animation:riseIn .5s ease-out both; animation-delay:.9s }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation:none !important }
+      .actClaims,.actFix,.v1,.v3,.vFixed,.stampGood { opacity:1 !important }
+      .vBad,.stampBad,.scan,.flow { opacity:0 !important }
+    }
+  </style>
+  <defs>
+    <marker id="arrow" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="m0 0 6 3-6 3z" fill="currentColor"/></marker>
+  </defs>
+
+  <text x="28" y="46" style="font-size:22px" class="bold">Verify an agent&#8217;s work against the design you planned</text>
+
+  <rect class="card" x="28" y="72" width="232" height="252" rx="10"/>
+  <text class="verb" x="48" y="102">prepare</text>
+  <g>
+    <g class="r1"><rect class="chip" x="48" y="140" width="192" height="46" rx="7"/><text class="bold" x="60" y="160">R1</text><text class="small" x="88" y="160">Refunds match the</text><text class="small" x="88" y="176">order total</text></g>
+    <g class="r2"><rect class="chip" x="48" y="196" width="192" height="46" rx="7"/><text class="bold" x="60" y="216">R2</text><text class="small" x="88" y="216">Repeat webhooks are</text><text class="small" x="88" y="232">ignored</text></g>
+    <g class="r3"><rect class="chip" x="48" y="252" width="192" height="46" rx="7"/><text class="bold" x="60" y="272">R3</text><text class="small" x="88" y="272">Every refund emits</text><text class="small" x="88" y="288">a receipt event</text></g>
+  </g>
+
+  <path class="wire" marker-end="url(#arrow)" d="M260 198h24"/>
+  <circle class="flow" cx="264" cy="198" r="4" fill="currentColor"/>
+
+  <rect class="card" x="284" y="72" width="232" height="252" rx="10"/>
+  <text class="verb" x="304" y="102">execute</text>
+  <g class="actClaims">
+    <text class="cl1" x="304" y="162"><tspan class="goodText bold">&#10003;</tspan> All tasks implemented</text>
+    <text class="cl2" x="304" y="192"><tspan class="goodText bold">&#10003;</tspan> 128 tests pass</text>
+    <text class="cl3" x="304" y="222"><tspan class="goodText bold">&#10003;</tspan> Ready to merge</text>
+  </g>
+  <g class="actFix">
+    <rect class="chip" x="304" y="240" width="192" height="30" rx="7"/>
+    <text class="small bold" x="316" y="259">Fix pushed: dedupe key added</text>
+  </g>
+
+  <path class="wire" marker-end="url(#arrow)" d="M516 198h24"/>
+  <circle class="flow" cx="520" cy="198" r="4" fill="currentColor" style="animation-delay:.8s"/>
+
+  <rect class="card" x="540" y="72" width="232" height="252" rx="10"/>
+  <rect class="scan badFill" x="552" y="84" width="10" height="228" rx="5"/>
+  <text class="verb" x="560" y="102">settle</text>
+  <g>
+    <text class="bold" x="560" y="160">R1</text>
+    <g class="v1"><rect x="676" y="144" width="76" height="24" rx="12" class="goodFill"/><text class="small bold onaccentText" x="714" y="160" text-anchor="middle">&#10003; MET</text></g>
+    <text class="bold" x="560" y="216">R2</text>
+    <g class="vBad"><rect x="652" y="200" width="100" height="24" rx="12" class="badFill"/><text class="small bold onaccentText" x="702" y="216" text-anchor="middle">&#10007; NOT MET</text></g>
+    <g class="vFixed"><rect x="676" y="200" width="76" height="24" rx="12" class="goodFill"/><text class="small bold onaccentText" x="714" y="216" text-anchor="middle">&#10003; MET</text></g>
+    <g class="vBad"><text class="tiny badText" x="560" y="240">Replay charged the</text><text class="tiny badText" x="560" y="254">customer twice</text></g>
+    <g class="vFixed"><text class="tiny goodText" x="560" y="240">Replay test passes</text></g>
+    <text class="bold" x="560" y="288">R3</text>
+    <g class="v3"><rect x="676" y="272" width="76" height="24" rx="12" class="goodFill"/><text class="small bold onaccentText" x="714" y="288" text-anchor="middle">&#10003; MET</text></g>
+  </g>
+  <g class="stampBad"><rect x="556" y="294" width="120" height="28" rx="6" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text class="bold badText" x="616" y="313" text-anchor="middle" style="font-size:15px">1 FINDING</text></g>
+  <g class="stampGood"><rect x="556" y="294" width="120" height="28" rx="6" fill="none" stroke="var(--good)" stroke-width="2.5"/><text class="bold goodText" x="616" y="313" text-anchor="middle" style="font-size:15px">VERIFIED</text></g>
+
+  <rect class="card" x="28" y="348" width="744" height="64" rx="10"/>
+  <line x1="76" y1="374" x2="372" y2="374" stroke="var(--line)" stroke-width="3"/>
+  <circle class="travel" cx="76" cy="374" r="5" fill="currentColor"/>
+  <g class="small bold">
+    <circle cx="76" cy="374" r="7" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="76" y="398" text-anchor="middle">prepare</text>
+    <circle cx="224" cy="374" r="7" fill="var(--card)" stroke="currentColor" stroke-width="2"/><text x="224" y="398" text-anchor="middle">execute</text>
+    <circle cx="372" cy="374" r="7" fill="currentColor"/><text x="372" y="398" text-anchor="middle">settle</text>
+  </g>
+  <text class="small soft" x="420" y="370">Its receipt ties each finding to a requirement</text>
+  <text class="small soft" x="420" y="390">and the evidence from the Git revision under review.</text>
+</svg>

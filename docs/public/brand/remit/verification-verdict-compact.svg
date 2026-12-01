@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" role="img" aria-labelledby="title desc">
+  <title id="title">Verify an agent&#8217;s work against the design you planned</title>
+  <desc id="desc">Settle checks the agent claims against the approved capsule. One requirement is not met, the agent fixes it, and the receipt is verified.</desc>
+  <style>
+    svg { color:#662736; background:#fff5e8; --panel:#f7d8af; --good:#1e7d4f; --bad:#b3261e }
+    @media (prefers-color-scheme:dark) { svg { color:#f3be65; background:#342823; --panel:#503a2c; --good:#5fd68b; --bad:#ff9a86 } }
+    text { font:14px system-ui,sans-serif; fill:currentColor }
+    .verb { font:bold 16px monospace }
+    .goodText { fill:var(--good) } .badText { fill:var(--bad) } .small { font-size:12px } .bold { font-weight:700 }
+  </style>
+  <text x="20" y="34" class="bold" style="font-size:17px">Verify an agent&#8217;s work</text>
+  <text class="bold" x="20" y="56" style="font-size:17px">against the design you planned</text>
+  <text class="verb" x="20" y="88">settle</text>
+  <g>
+    <text class="bold" x="20" y="140">R1</text><text class="small" x="52" y="140">Refunds match total</text><text class="small bold goodText" x="300" y="140" text-anchor="end">&#10003; MET</text>
+    <text class="bold" x="20" y="170">R2</text><text class="small" x="52" y="170">Repeat webhooks ignored</text><text class="small bold badText" x="300" y="170" text-anchor="end">&#10007; NOT MET</text>
+    <text class="bold" x="20" y="200">R3</text><text class="small" x="52" y="200">Refund emits receipt</text><text class="small bold goodText" x="300" y="200" text-anchor="end">&#10003; MET</text>
+  </g>
+  <rect x="86" y="224" width="148" height="32" rx="6" fill="none" stroke="var(--good)" stroke-width="2.5" transform="rotate(-6 160 240)"/>
+  <text class="bold goodText" x="160" y="245" text-anchor="middle" transform="rotate(-6 160 240)">VERIFIED</text>
+</svg>
