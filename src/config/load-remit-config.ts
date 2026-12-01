@@ -18,9 +18,8 @@ export interface LoadResult {
   /** Absolute path of the file the config came from. */
   source: string;
   /**
-   * Typed deprecations found in the raw document. The schema removes deprecated
-   * keys, so `config` cannot report them. `remit doctor` uses this list to name
-   * the key to delete and its replacement. Empty for a clean config.
+   * Typed deprecations found in the raw document. Some keys parse for compatibility.
+   * `remit doctor` uses this list to name each key and give migration guidance.
    */
   deprecations: ConfigDeprecation[];
 }
@@ -158,8 +157,7 @@ export function loadRemitConfigOutcome(
 
 /**
  * Reads, parses, and validates one config file. An empty document is an empty
- * config. Deprecations come from the raw document, because the schema removes
- * deprecated keys.
+ * config. Deprecations come from the raw document, before the schema transforms it.
  */
 function readAndValidate(path: string): LoadResult {
   let raw: string;

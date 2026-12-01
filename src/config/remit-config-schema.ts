@@ -153,14 +153,44 @@ export interface WorkflowsKeyDeprecation {
   readonly message: string;
 }
 
-/** One typed `.remit.yml` deprecation. The loader reports it and removes the key from the parsed config. */
+const INACTIVE_CONFIG_KEY_CODE = 'DEPRECATED_INACTIVE_CONFIG_KEY';
+
+const INACTIVE_CONFIG_KEYS = {
+  'agents.default-model': 'Set the session default in your coding harness or use `agents.tier-models` for task tiers.',
+  'agents.models': 'Use `agents.tier-models` for task tiers or select a model in your coding harness.',
+  'tools.default-branch': 'Select the base branch in your coding harness. For prepare, supply `intent.baseRef`.',
+  'tools.commit-style': 'Set commit conventions in your project instructions.',
+  'tools.pr-template': 'Use `.remit/pr-template.md` for the synthesis skill.',
+  'tools.auto-merge': 'Set auto-merge through your coding harness.',
+  'tools.pr-strategy': 'Choose the pull request strategy in your coding harness.',
+  'plugins.impeccable': 'Run the optional Impeccable review through your coding harness.',
+  'workflow.max-fix-cycles': 'Use `escalation.maxIterations` for review auto-fixes. Workflow definitions set their own fix-cycle limits.',
+  'workflow.phases': 'Define approval requirements in the workflow definition.',
+  'review.routing': 'Remove the routing block from your config.',
+  prune: 'Manage workflow cleanup through your coding harness.',
+  checkpoint: 'Remove the checkpoint block from your config.',
+  handoffLint: 'Remove the handoff lint block from your config.',
+  'cli.followPollIntervalMs': 'Remove the polling interval from your config.',
+  'hooks.on': 'Configure event hooks in your coding harness.',
+} as const;
+
+/** The loader accepts these keys for compatibility and reports that they have no runtime effect. */
+interface InactiveConfigKeyDeprecation {
+  readonly code: typeof INACTIVE_CONFIG_KEY_CODE;
+  readonly key: keyof typeof INACTIVE_CONFIG_KEYS;
+  readonly replacement: null;
+  readonly message: string;
+}
+
+/** One typed `.remit.yml` deprecation. Some keys remain in the parsed config for compatibility. */
 export type ConfigDeprecation =
   | DevCatalogDeprecation
   | MutationCommandDeprecation
   | MutationReviewDeprecation
   | VcsKeyDeprecation
   | FeedbackUpstreamDeprecation
-  | WorkflowsKeyDeprecation;
+  | WorkflowsKeyDeprecation
+  | InactiveConfigKeyDeprecation;
 
 /** True when `value` is a plain object, not null and not an array. */
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -313,7 +343,26 @@ export function collectConfigDeprecations(document: unknown): ConfigDeprecation[
     ...collectVcsKeyFindings(document),
     ...collectFeedbackUpstreamFindings(document),
     ...collectWorkflowsKeyFindings(document),
+    ...collectInactiveConfigKeyFindings(document),
   ];
+}
+
+function collectInactiveConfigKeyFindings(document: Record<string, unknown>): InactiveConfigKeyDeprecation[] {
+  const keys = Object.keys(INACTIVE_CONFIG_KEYS) as InactiveConfigKeyDeprecation['key'][];
+  const findings: InactiveConfigKeyDeprecation[] = [];
+  for (const key of keys) {
+    const [section, field] = key.split('.', 2);
+    if (section === undefined || !Object.hasOwn(document, section)) continue;
+    const block = document[section];
+    if (field !== undefined && (!isPlainRecord(block) || !Object.hasOwn(block, field))) continue;
+    findings.push({
+      code: INACTIVE_CONFIG_KEY_CODE,
+      key,
+      replacement: null,
+      message: `\`${key}\` is deprecated and has no runtime effect. ${INACTIVE_CONFIG_KEYS[key]}`,
+    });
+  }
+  return findings;
 }
 
 /** Reports the retired workflow registration key before the parser removes it. */

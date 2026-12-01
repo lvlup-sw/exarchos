@@ -325,10 +325,10 @@ describe('RemitConfigSchema — retired mutation review settings', () => {
  */
 describe('FullRemitConfigSchema — retired workflows key', () => {
   it('RetiredWorkflowsKey_StillParses_IsRemoved_AndNamesTheDefinitionsDirectory', () => {
-    const document = { workflows: { custom: { initialPhase: 'plan' } }, tools: { 'default-branch': 'main' } };
+    const document = { workflows: { custom: { initialPhase: 'plan' } }, workflow: { 'max-plan-revisions': 3 } };
     const result = FullRemitConfigSchema.parse(document);
     expect(result).not.toHaveProperty('workflows');
-    expect(result.tools?.['default-branch']).toBe('main');
+    expect(result.workflow?.['max-plan-revisions']).toBe(3);
     expect(collectConfigDeprecations(document)).toEqual([{
       code: 'RETIRED_WORKFLOWS_KEY',
       key: 'workflows',
@@ -340,14 +340,15 @@ describe('FullRemitConfigSchema — retired workflows key', () => {
 
 describe('FullRemitConfigSchema — retired vcs key', () => {
   it('RetiredVcsKey_StillParses_IsRemoved_AndGetsAMigrationFinding', () => {
-    const document = { vcs: { provider: 'github' }, tools: { 'default-branch': 'main' } };
+    const workflow = { 'max-plan-revisions': 3 };
+    const document = { vcs: { provider: 'github' }, workflow };
 
     const result = FullRemitConfigSchema.safeParse(document);
 
     expect(result.success).toBe(true);
     if (result.success) {
       expect('vcs' in result.data).toBe(false);
-      expect(result.data.tools?.['default-branch']).toBe('main');
+      expect(result.data.workflow).toEqual(workflow);
     }
     expect(collectConfigDeprecations(document)).toEqual([
       {
@@ -357,7 +358,7 @@ describe('FullRemitConfigSchema — retired vcs key', () => {
         message: expect.stringContaining('Delete the key'),
       },
     ]);
-    expect(collectConfigDeprecations({ tools: { 'default-branch': 'main' } })).toEqual([]);
+    expect(collectConfigDeprecations({ workflow })).toEqual([]);
   });
 
   /** Nothing reads the key, so any value of it parses. A stale provider or an unknown sub-key gives only the migration finding. */
@@ -366,7 +367,7 @@ describe('FullRemitConfigSchema — retired vcs key', () => {
     ['an unknown sub-key', { provider: 'github', token: 'x' }],
     ['a scalar', 'github'],
   ])('RetiredVcsKey_WithAnyValue_StillParses_%s', (_label, vcs) => {
-    const document = { vcs, tools: { 'default-branch': 'main' } };
+    const document = { vcs };
 
     const result = FullRemitConfigSchema.safeParse(document);
 

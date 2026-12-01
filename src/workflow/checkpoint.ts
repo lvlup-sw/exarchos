@@ -79,12 +79,6 @@ export function buildCheckpointMeta(checkpoint: CheckpointState): CheckpointMeta
   };
 }
 
-export interface CheckpointEnforcementConfig {
-  operationThreshold: number;
-  enforceOnPhaseTransition: boolean;
-  enforceOnWaveDispatch: boolean;
-}
-
 /** Create the initial checkpoint state for a new workflow. */
 export function createInitialCheckpoint(phase: string): CheckpointState {
   const now = new Date().toISOString();

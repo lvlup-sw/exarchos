@@ -48,8 +48,7 @@ export interface ResolvedProjectConfig {
     readonly defaultModel: 'opus' | 'sonnet' | 'haiku';
     readonly models: Readonly<Record<string, 'opus' | 'sonnet' | 'haiku'>>;
     /**
-     * Model for a task by its verification-ladder `riskTier`, independent of the
-     * per-agent `models` map. `resolveModelForTask` reads it.
+     * Models for task dispatch by verification-ladder `riskTier`.
      *
      * Defaults: `low → haiku`, `medium → sonnet`, `high → opus`. The
      * `agents.tier-models` key overrides them. {@link validateTierModels} rejects a

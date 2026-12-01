@@ -19,6 +19,7 @@ import {
   type DetectorFs,
 } from '../../runtime/agent-environment-detector.js';
 import { loadRemitConfig } from '../../config/load-remit-config.js';
+import { projectConfigFilenames } from '../../config/project-names.js';
 import type { ConfigDeprecation } from '../../config/remit-config-schema.js';
 import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
 import { resolveCatalogSources } from '../../architecture/catalog-sources.js';
@@ -185,22 +186,25 @@ const DEFAULT_GIT: DoctorGit = {
 };
 
 /**
- * Returns the first directory, from `startDir` upward, that holds `marker`. It checks at most
+ * Returns the first directory, from `startDir` upward, that holds one of the markers. It checks at most
  * eight directories, `startDir` included. `startDir` defaults to this module directory, which
  * finds the artifacts of the plugin. For a consumer artifact such as `.remit.yml`, pass
  * `process.cwd()`. In plugin mode the module is in the plugin cache, which has no consumer
  * ancestor.
  */
 async function findRepoRoot(
-  marker: string,
+  markers: string | readonly string[],
   startDir: string = dirname(fileURLToPath(import.meta.url)),
 ): Promise<string | null> {
   let dir = startDir;
+  const names = typeof markers === 'string' ? [markers] : markers;
   for (let i = 0; i < 8; i++) {
-    try {
-      await nodeFs.access(join(dir, marker), fsConstants.F_OK);
-      return dir;
-    } catch {
+    for (const name of names) {
+      try {
+        await nodeFs.access(join(dir, name), fsConstants.F_OK);
+        return dir;
+      } catch {
+      }
     }
     const parent = resolve(dir, '..');
     if (parent === dir) return null;
@@ -314,7 +318,7 @@ async function defaultRunningVersion(): Promise<string | null> {
 }
 
 /**
- * Resolves the invariant catalog from the `.remit.yml` above `process.cwd()`.
+ * Resolves the invariant catalog from the Remit config above `process.cwd()`.
  * `configured` is true when `resolveCatalogSources` finds a registered source, for any phase.
  * Deprecated config keys and resolver warnings come back as `warnings`. A config load failure
  * returns a warning, not a throw.
@@ -331,7 +335,7 @@ export async function resolveInvariantsCatalog(
   warnings: string[];
 }> {
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-  const root = await findRepoRoot('.remit.yml', process.cwd());
+  const root = await findRepoRoot(projectConfigFilenames, process.cwd());
   if (root === null) return { configured: false, warnings: [] };
   if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
   let config;
@@ -344,7 +348,7 @@ export async function resolveInvariantsCatalog(
     const reason = err instanceof Error ? err.message : String(err);
     return {
       configured: false,
-      warnings: [`Failed to load .remit.yml at '${root}': ${reason}`],
+      warnings: [`Failed to load Remit config at '${root}': ${reason}`],
     };
   }
   const configured = resolveCatalogSources(config).length > 0;

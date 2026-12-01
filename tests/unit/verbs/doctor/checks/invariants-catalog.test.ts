@@ -57,6 +57,18 @@ describe('invariantsCatalog', () => {
     expect(result.fix).toBeDefined();
   });
 
+  it('InvariantsCatalog_MultipleDeprecations_ShowsEachWarningWithoutACatalog', async () => {
+    const warnings = ['`workflow.max-fix-cycles` is deprecated.', '`tools.auto-merge` is deprecated.'];
+    const probes = makeStubProbes({
+      invariants: { resolve: async () => ({ configured: false, warnings }) },
+    });
+
+    const result = await invariantsCatalog(probes, controller());
+
+    expect(result.status).toBe('Warning');
+    for (const warning of warnings) expect(result.message).toContain(warning);
+  });
+
   /**
    * `configured: false` with no warnings means that `invariants.catalogs` registers nothing.
    * The check skips, and the skip must carry a reason.

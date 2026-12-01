@@ -1,6 +1,6 @@
 /**
  * Doctor check: the configured invariant catalogs parse and merge without warnings.
- * It reads `probes.invariants.resolve()`. Any warning gives a Warning result that names the first warning.
+ * It reads `probes.invariants.resolve()`. A Warning result includes all config and catalog findings.
  * A registered catalog with no warnings gives Pass. When no catalog is registered, the check gives Skipped.
  *
  * The Skip signal is `configured`, which tells if a catalog is registered. It is not an entry count.
@@ -17,17 +17,11 @@ export const invariantsCatalog: CheckFn = async (probes, signal) => {
   const { configured, warnings } = await probes.invariants.resolve(signal);
 
   if (warnings.length > 0) {
-    const first = warnings[0]!;
-    const more = warnings.length > 1 ? ` (+${warnings.length - 1} more)` : '';
     return {
       ...base,
       status: 'Warning',
-      message: `Invariant catalog resolution surfaced ${warnings.length} warning(s): ${first}${more}`,
-      fix:
-        'Fix the offending user catalog: repair its YAML, point ' +
-        'invariants.catalogs at the correct path, or rename any entry that ' +
-        'reuses the reserved INV-* / SDLC-* id namespace. If the warning names ' +
-        'a deprecated key, apply the replacement registration it prints.',
+      message: `Config and invariant catalog warnings (${warnings.length})\n${warnings.join('\n')}`,
+      fix: 'Use the guidance in each warning to update the Remit config or invariant catalog.',
       durationMs: Date.now() - start,
     };
   }

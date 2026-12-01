@@ -293,6 +293,21 @@ describe('resolveInvariantsCatalog — registration gating (DR-31 / T-43)', () =
     }
   });
 
+  it('DoctorInvariantsCatalog_YamlConfigWithoutCatalog_ReportsInactiveKeys', async () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-deprecated-'));
+    fs.writeFileSync(path.join(tmp, '.remit.yaml'), 'tools:\n  auto-merge: false\ncli:\n  followPollIntervalMs: 250\n');
+    try {
+      const result = await resolveIn(tmp);
+      expect(result.configured).toBe(false);
+      expect(result.warnings).toEqual([
+        expect.stringContaining('tools.auto-merge'),
+        expect.stringContaining('cli.followPollIntervalMs'),
+      ]);
+    } finally {
+      rmrf(tmp);
+    }
+  });
+
   /**
    * The test runs the real `loadRemitConfig`, schema, and probe path on a config with only the alias.
    * The schema turns the alias into `{ path: .remit/invariants.md, tier: dev }`, so the probe reports configured.

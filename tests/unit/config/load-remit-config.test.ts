@@ -199,12 +199,44 @@ describe('loadRemitConfig', () => {
     ]);
     expect(strict!.deprecations.map((d) => d.key)).toEqual([
       'invariants.devCatalog',
+      'agents.default-model',
     ]);
 
     const lenient = readInvariantsConfig(cfgPath);
     expect(lenient.invariants?.catalogs).toEqual([
       { path: '.remit/invariants.md', tier: 'dev' },
     ]);
+  });
+
+  it('loadConfig_InactiveKeys_ReportsEachKeyAndPreservesValues', () => {
+    const config = {
+      agents: { 'default-model': 'sonnet', models: { implementer: 'opus' }, 'tier-models': { low: 'haiku' } },
+      tools: {
+        'default-branch': 'trunk', 'commit-style': 'freeform', 'pr-template': 'PR.md',
+        'auto-merge': false, 'pr-strategy': 'single',
+      },
+      plugins: { impeccable: { enabled: false } },
+      workflow: { 'max-fix-cycles': 2, phases: { review: { 'human-checkpoint': false } }, 'max-plan-revisions': 3 },
+      review: { routing: { 'coderabbit-threshold': 0.5 }, dimensions: { D1: 'warning' } },
+      prune: { 'require-dry-run': false },
+      checkpoint: { 'enforce-on-wave-dispatch': false },
+      handoffLint: { hardFail: false },
+      cli: { followPollIntervalMs: 250 },
+      hooks: { on: {} },
+    };
+    writeFileSync(join(tmpRoot, '.remit.yml'), JSON.stringify(config), 'utf-8');
+
+    const loaded = loadRemitConfig(tmpRoot, { findRepoRoot: () => null });
+
+    expect(loaded?.config).toMatchObject(config);
+    expect(loaded?.deprecations.map(({ code, key }) => [code, key])).toEqual([
+      'agents.default-model', 'agents.models',
+      'tools.default-branch', 'tools.commit-style', 'tools.pr-template', 'tools.auto-merge', 'tools.pr-strategy',
+      'plugins.impeccable', 'workflow.max-fix-cycles', 'workflow.phases', 'review.routing',
+      'prune', 'checkpoint', 'handoffLint', 'cli.followPollIntervalMs', 'hooks.on',
+    ].map((key) => ['DEPRECATED_INACTIVE_CONFIG_KEY', key]));
+    expect(loaded?.deprecations.find(({ key }) => key === 'workflow.max-fix-cycles')?.message)
+      .toContain('escalation.maxIterations');
   });
 
   /**

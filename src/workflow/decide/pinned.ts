@@ -10,7 +10,6 @@
 
 import type { ResolvedProjectConfig } from '../../config/resolve.js';
 import type { GuardConfigOptions } from '../../projections/guard-input/config.js';
-import type { CheckpointEnforcementConfig } from '../checkpoint.js';
 import { parseExtension, type RemitExtension } from '../definitions/extension.js';
 
 /**
@@ -22,10 +21,9 @@ export function pinnedExtensionOf(definition: unknown): RemitExtension | undefin
   return parsed.ok ? parsed.extension : undefined;
 }
 
-/** The options of a transition: the guard config, the skipped phases and the checkpoint gate. */
+/** The options of a transition: the guard config and the skipped phases. */
 export interface TransitionOptions extends GuardConfigOptions {
   readonly skipPhases?: readonly string[];
-  readonly checkpoint?: CheckpointEnforcementConfig;
 }
 
 /**
@@ -37,7 +35,6 @@ export interface TransitionOptions extends GuardConfigOptions {
 export function transitionOptionsOf(projectConfig: ResolvedProjectConfig | undefined): TransitionOptions | undefined {
   const skipPhases = projectConfig?.workflow.skipPhases;
   const requiredReviews = projectConfig?.workflow.requiredReviews;
-  const checkpoint: CheckpointEnforcementConfig | undefined = projectConfig?.checkpoint;
   const maxPlanRevisions = projectConfig?.workflow.maxPlanRevisions;
   const mutationEnforcement = projectConfig?.review.mutationEnforcement;
   const mutationParams = projectConfig?.review.gates['mutation-adequacy']?.params;
@@ -50,7 +47,6 @@ export function transitionOptionsOf(projectConfig: ResolvedProjectConfig | undef
   const options: TransitionOptions = {
     ...(skipPhases !== undefined && skipPhases.length > 0 ? { skipPhases } : {}),
     ...(requiredReviews !== undefined && requiredReviews.length > 0 ? { requiredReviews } : {}),
-    ...(checkpoint !== undefined ? { checkpoint } : {}),
     ...(typeof maxPlanRevisions === 'number' ? { maxPlanRevisions } : {}),
     ...(mutationEnforcement !== undefined ? { mutationEnforcement, maxNoCoverage } : {}),
     ...(typeof mutationThreshold === 'number' ? { mutationThreshold } : {}),

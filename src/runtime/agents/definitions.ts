@@ -557,10 +557,8 @@ Rules:
 ${CLAIM_COMPLETION_REPORT}`,
   disallowedTools: ['Agent'],
   /**
-   * `inherit`, not a pinned model id. A pin outranks the `agents.tier-models`
-   * policy that `resolveModelForTask` applies to the task `riskTier`. The risk
-   * tier picks the model strength, and the agent picks the role. `effort: 'low'`
-   * is part of the role of this agent, not a model choice.
+   * Inherit the model so the harness can select it through `agents.tier-models`.
+   * `effort: 'low'` configures reasoning effort for this role.
    */
   model: 'inherit',
   effort: 'low',
