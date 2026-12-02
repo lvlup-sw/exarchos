@@ -33,6 +33,9 @@ export const RUN_MARKER = 'RUN_ID=';
 /** The tool with which a workflow agent gives its final reply. */
 export const HANDBACK_TOOL = 'SubagentHandback';
 
+/** The tool with which a workflow agent with an output schema gives its final reply. */
+export const STRUCTURED_REPLY_TOOL = 'StructuredOutput';
+
 /** The model name of a line that the harness wrote in place of the model. */
 export const SYNTHETIC_MODEL = '<synthetic>';
 
@@ -299,7 +302,7 @@ export function endingOf(lines: readonly TranscriptLine[]): AttemptEnding {
   if (last === undefined || last.message === null) return 'open';
   if (last.apiError) return 'error';
   const blocks = typeof last.message.content === 'string' ? [] : last.message.content;
-  if (blocks.some((block) => block.type === 'tool_use' && block.name === HANDBACK_TOOL)) return 'final-reply';
+  if (blocks.some((block) => block.type === 'tool_use' && (block.name === HANDBACK_TOOL || block.name === STRUCTURED_REPLY_TOOL))) return 'final-reply';
   return last.message.stop_reason === 'end_turn' && textOf(last.message).trim() !== '' ? 'final-reply' : 'open';
 }
 
