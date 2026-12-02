@@ -269,8 +269,6 @@ describe('the guard input of the settlement stages', () => {
   const settledRow = (sequence: number, fields: Record<string, unknown>): WorkflowEvent =>
     row(sequence, 'execution.settled', { operationId: `settle:${sequence}`, ...fields });
 
-  /** The injected required reviews are satisfied only when the critic claim names each required dimension and each passes. */
-
   /** A boundary on a settlement record gives the fact, and a stream with no boundary gives false. */
   it('GuardInput_Boundary_GivesTheSynthesisBoundaryFact', () => {
     const without = completionFactsOf({ ...foldGuardInput(delegateRows(), { config: {} }) });

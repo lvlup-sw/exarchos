@@ -28,8 +28,7 @@ import {
 /** The fixture. Each element is one stored row of the walk stream without its event id. */
 const FIXTURE_PATH = path.resolve(import.meta.dirname, '__fixtures__', 'mixed-history.events.json');
 
-// This captured history predates the direct bootstrap entry. Keep its inactive group row
-// in the fixture while using the current catalog to validate every surviving event.
+/** The captured history predates direct bootstrap and includes this group-entry event. */
 const ARCHIVED_GROUP_ENTRY = 'workflow.compound-entry';
 const StoredFixtureRow = z.union([
   WorkflowEventBase,

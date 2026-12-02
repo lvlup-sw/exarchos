@@ -80,7 +80,6 @@ describe('DR-14: strict-flag ratchet (satellite projects)', () => {
  * `PACKAGE_ROOTS` holds the directories whose tsconfig projects the census roots must cover.
  */
 describe('DR-14: escape-hatch census', () => {
-  // Slice B deletes retired event readers and their schema casts.
   const BASELINE: CastCounts = { nonNull: 31, asCast: 610, asAny: 0 };
 
   const DELTA_BUDGET: CastCounts = { nonNull: 5, asCast: 5, asAny: 0 };

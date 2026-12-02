@@ -24,18 +24,9 @@ export const INTERNAL_ADMISSION_EVENT_TYPES = [
   'admission.evidence-recorded',
 ] as const;
 /**
- * Server-owned execution-ledger facts. Each type is reserved, so its only writer owns the evidence:
- * - `orchestrate.intent_executed`: the bounded executor commits it after the run bundle is in custody.
- * - `execution.settled`: the settle handler commits it after capsule parse, adjudication and custody.
- * - `workflow.prepared`: settlement adjudicates a capsule only when this record pins its digest.
- * - `deviation.proposed`, `deviation.decided` and `design.revised`: the settle handler commits them.
- * - `capsule.recompiled`: the prepare handler commits it with the first capsule after a revision.
- * - `task.completed`: `task_complete`, directly or as a settle leaf. It needs a passing
- *   static-analysis `gate.executed` row, and only a gate handler writes that row.
- * - `task.failed` and `workflow.fix-cycle`: settle records a failed task check or a stage retry.
- *
- * A caller that can append these types can fake a settlement or a recompile, or move the design
- * version. It can also pin any capsule, or write a completion row without `task_complete`.
+ * Lists events that only their handlers can write. The prepared record pins the capsule digest.
+ * Execution events require verified custody. Task completion requires a passing static-analysis gate.
+ * Settle owns task failures, stage retries, and deviation decisions.
  */
 export const INTERNAL_EXECUTION_LEDGER_EVENT_TYPES: readonly [
   'orchestrate.intent_executed',
@@ -539,8 +530,8 @@ export const PhaseExitedData = z.object({
   allRequiredGatesPassed: z
     .boolean()
     .describe('Aggregate status: did every required (enforce-mode) gate pass before advance'),
-});/**
- */
+});
+
 export const WorkspaceResolvedData = z.object({
   source: z.enum(['roots', 'cwd']),
   /** An absolute POSIX or Windows path, because both surfaces use `path.resolve()`. */

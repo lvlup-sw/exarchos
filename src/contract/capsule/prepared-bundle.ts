@@ -64,7 +64,6 @@ function requireCompilerCustody(bundle: PreparedBundleV1): void {
     const prefix = compilerNamespace(bundle.capsule.provenance.compilerVersion) + '.';
     const workflowType = name.startsWith(prefix) ? name.slice(prefix.length) : name;
     const path = stagePathForDefinitionVersion(workflowType, bundle.capsule.identity.definitionVersion);
-    // Retain compiler-9 decoding for existing capsules. Compiler 10 pins the selected stage kernel.
     if (policy.workflowStages && (path === undefined || contentDigest(bundle.definition) !== bundle.capsule.identity.definitionVersion)) {
       throw new Error('Staged custody requires a built-in stage kernel');
     }

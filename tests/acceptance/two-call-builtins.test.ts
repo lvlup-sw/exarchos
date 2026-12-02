@@ -353,11 +353,6 @@ describe('the two-call built-in workflows', () => {
     expect(valueAt(state, 'synthesis.boundaryReached')).toBe(true);
   }, 240000);
 
-  /**
-   * A typed prepare of a user definition compiles compiler 10. The exit of the review step reads a fact that no stage sets,
-   * so that step is no stage. The stage path ends before it, as the compiler 9 locator ends, and the settle walk moves the phase onto it.
-   */
-
   /** A compile prepare reads the stage path facts of the stream. A stream policy that differs from the plan refuses before any row. */
   it('TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses', async () => {
     const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'never' }, { 'oneshot.synthesisPolicy': 'always' });

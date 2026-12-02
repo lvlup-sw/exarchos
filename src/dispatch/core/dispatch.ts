@@ -361,15 +361,11 @@ async function loadCompositeHandler(tool: string): Promise<CompositeHandler | un
 }
 
 /**
- * Routes a tool call to its composite handler. It strips the SDK `task` key before the
- * `.strict()` validation, and it mints the correlation context before any early event.
- * The readonly gate runs first for every tool, before inference or elicitation can append an event.
- * A built-in call then goes through inferred values, validation with a one-field elicitation, and the
- * undeclared-parameter refusal. Next come the store-divergence refusal, admission and the install-freshness gate.
- * Each handler path applies `enforceResponseEconomy`. Performance measurements stay in the capped reply. After the handler,
- * an emission violation, or an indeterminate verdict under `block`, returns a failure that keeps `data`.
- * The effects already happened, so the message tells the caller not to retry.
- * Declared ensures must then show in the store or the persisted-evidence reader.
+ * Sends a tool call through validation, admission, and the handler. The readonly gate runs
+ * before inference or elicitation can append an event.
+ *
+ * After the handler, blocked emission violations return the handler data with a failure.
+ * The caller must not retry because the effects already occurred.
  */
 export async function dispatch(
   tool: string,

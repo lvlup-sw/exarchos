@@ -158,7 +158,7 @@ export interface IntegrationCheckSubject {
  * One request of one check. The plan holds every approved leg, and the coordinate binds a task segment.
  * A check with no stream is a standalone check, and it runs in any registered branch checkout.
  * A check of a stream with a prepared scope runs only in a worktree of that repository.
- * A check of a stream with no prepared scope runs only in a worktree of the workflow repository or a checkout named in the workflow state.
+ * Without a prepared scope, the workflow repository and the recorded checkout determine where the check can run.
  */
 export interface ApprovedCheckRequest {
   readonly eventStore: EventStore;

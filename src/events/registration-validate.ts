@@ -58,9 +58,9 @@ export const MULTI_PRIMARY_OWNER_CODE = 'MULTI_PRIMARY_OWNER';
 /**
  * The measured size of the primary-owner population: distinct event types with at least one
  * declared emission edge. It is a floor with the same ratchet rule as
- * {@link EMISSION_DENOMINATOR_FLOOR}. Stage bootstrap starts at its entry and has no compound-entry event.
+ * {@link EMISSION_DENOMINATOR_FLOOR}. The stage catalog includes task failures and fix cycles.
  */
-export const PRIMARY_OWNER_POPULATION_FLOOR = 21;
+export const PRIMARY_OWNER_POPULATION_FLOOR = 23;
 
 /**
  * The measured size of the set that the provider comparison ranges over: declared emission edges
