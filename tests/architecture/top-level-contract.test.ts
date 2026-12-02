@@ -85,6 +85,27 @@ const trackedRootFiles = new Set(
     .filter((rel) => rel.length > 0 && !rel.includes('/')),
 );
 
+/** The tracked paths that stay under `docs/`. A path that ends in `/` keeps its whole directory. */
+const DOCS_KEPT: readonly string[] = [
+  'docs/README.md',
+  'docs/system-design.html',
+  'docs/phase-gate-taxonomy.html',
+  'docs/migrations/2026-08-10-event-name-grammar.md',
+  'docs/astro.config.mjs',
+  'docs/cloudflare.config.ts',
+  'docs/src/',
+  'docs/public/',
+];
+
+/** The files that git tracks under `docs/`. A symlinked mount is untracked, so it is not in this list. */
+const trackedDocsFiles = (
+  await execFileAsync('git', ['ls-files', '-z', '--', 'docs'], {
+    cwd: REPO_ROOT,
+  })
+)
+  .split('\0')
+  .filter((rel) => rel.length > 0);
+
 describe('top-level contract', () => {
   /**
    * Both directions: no undeclared directory, and no declared directory that does not exist.
@@ -160,6 +181,19 @@ describe('top-level contract', () => {
     expect(stray, 'untracked files at the repository root').toEqual([]);
 
     expect(trackedRootFiles.size).toBeGreaterThan(10);
+  });
+
+  /**
+   * `docs/` holds the site source, the two architecture pages and one read migration record.
+   * Other prose lives in `lvlup-sw/docs`. The last assertion is the denominator.
+   */
+  it('TopLevel_Docs_HoldsOnlyTheSiteAndTheArchitecturePages', () => {
+    const isKept = (rel: string): boolean =>
+      DOCS_KEPT.some((kept) => rel === kept || (kept.endsWith('/') && rel.startsWith(kept)));
+    const stray = trackedDocsFiles.filter((rel) => !isKept(rel));
+
+    expect(stray, 'tracked under docs/ but not kept — move the document to lvlup-sw/docs').toEqual([]);
+    expect(trackedDocsFiles.length).toBeGreaterThan(DOCS_KEPT.length);
   });
 
   /** A reviewer cannot judge an allow-list entry that has no reason. */

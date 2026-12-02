@@ -10,13 +10,8 @@ import { defineConfig, configDefaults } from 'vitest/config';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
-/**
- * Excludes every captured eval run directory (`runs/`) at any depth. A run holds agent-authored
- * `*.test.ts` records that call `process.exit` and are not project tests. The glob keys on `runs/`,
- * not on the eval tree, so the exclusion holds wherever the artifacts live. Grader tests sit beside
- * their grader, outside `runs/`, and the `unit` project collects them.
- */
-const EXCLUDE = [...configDefaults.exclude, '**/runs/**'];
+/** The exclude list of every project. It is the vitest default list. */
+const EXCLUDE = [...configDefaults.exclude];
 
 /**
  * Bench globs for the `core` project. A project does not inherit a root `benchmark.include`. Without
@@ -25,7 +20,6 @@ const EXCLUDE = [...configDefaults.exclude, '**/runs/**'];
 const CORE_BENCHES = [
   'src/**/*.bench.ts',
   'tests/unit/**/*.bench.ts',
-  'tools/evals/bench/**/*.bench.ts',
 ];
 
 /**
@@ -123,11 +117,10 @@ export default defineConfig({
             'tests/smoke/**/*.test.ts',
             'tests/migration/**/*.test.ts',
             /**
-             * The ICPC benchmark suite. The eval glob below collects the eval grader tests beside
-             * their graders. `EXCLUDE` leaves out the captured run artifacts under `runs/`.
+             * The cold-start budget of the compiled binary. It skips without `REMIT_BENCH_BIN`, and
+             * the `startup-budget` CI job sets it.
              */
-            'tests/benchmarks/**/*.test.ts',
-            'tests/evals/**/*.test.ts',
+            'tests/benchmarks/**/*.bench.ts',
           ],
           exclude: [...EXCLUDE],
         },
@@ -177,13 +170,8 @@ export default defineConfig({
             'tests/core/**/*.type-test.ts',
             'tests/unit/**/*.type-test.ts',
             'tests/integration/**/*.type-test.ts',
-            /**
-             * The eval and test-helper suites under `tools/`. Without these globs, no project
-             * collects them.
-             */
-            'tools/evals/**/*.test.ts',
+            /** The test-helper suite under `tools/`. Without this glob, no project collects it. */
             'tools/test-helpers/**/*.test.ts',
-            'tools/evals/bench/**/*.bench.ts',
           ],
           exclude: EXCLUDE,
           setupFiles: [FILE_BOUNDARY_RESET, HERMETIC_INSTALL_IDENTITY, CLOSE_SQLITE, YIELD_BETWEEN_TESTS],
@@ -282,7 +270,7 @@ export default defineConfig({
      * `test`. `vitest bench` writes `benchmark-results.json` for the gate that reads it.
      */
     benchmark: {
-      include: ['src/**/*.bench.ts', 'tools/evals/bench/**/*.bench.ts'],
+      include: ['src/**/*.bench.ts'],
       outputJson: 'benchmark-results.json',
     },
   },

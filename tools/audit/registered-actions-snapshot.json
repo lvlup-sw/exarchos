@@ -1,11 +1,11 @@
 {
   "note": "Live TOOL_REGISTRY and event-annotation denominator. Regenerate with npx tsx tools/audit/registered-actions-denominator.ts whenever a registration is deliberately added or removed; the counts are a measurement, not a target.",
-  "capturedAt": "2026-12-01",
+  "capturedAt": "2026-12-02",
   "counts": {
     "tools": 1,
     "visibleTools": 1,
     "actions": 11,
-    "eventTypes": 36
+    "eventTypes": 32
   },
   "tools": [
     {
@@ -88,30 +88,6 @@
     },
     {
       "type": "emission.violated",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "eval.case.completed",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "eval.judge.calibrated",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "eval.run.completed",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "eval.run.started",
       "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"

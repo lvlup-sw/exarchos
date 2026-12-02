@@ -134,21 +134,6 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     consumedBy: ['workflow-state@v1'],
   },
   /**
-   * Only the evaluation harness under `tools/` appends this event, outside the governed source
-   * root. The eval-results view that folded it is deleted, so it is an operation record.
-   */
-  'eval.judge.calibrated': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** The evaluation harness appends this row when a suite starts. */
-  'eval.run.started': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** The evaluation harness appends this row when one case finishes. */
-  'eval.case.completed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** The evaluation harness appends this row when a suite finishes. */
-  'eval.run.completed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /**
    * `verbs/gates/gate-runner.ts` appends this event and `gate.executed` in one body, so
    * both name the verb router.
    */

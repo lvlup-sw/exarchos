@@ -5,7 +5,13 @@
 
 import type { ResolvedProjectConfig } from '../config/resolve.js';
 import type { GuardConfigOptions } from '../projections/guard-input/config.js';
-import type { CheckpointEnforcementConfig } from './checkpoint.js';
+
+/** The checkpoint gate of a project config: the operation threshold and the two enforcement points. */
+export interface CheckpointEnforcementConfig {
+  operationThreshold: number;
+  enforceOnPhaseTransition: boolean;
+  enforceOnWaveDispatch: boolean;
+}
 
 /** The options of a transition: the guard config, the skipped phases and the checkpoint gate. */
 export interface TransitionOptions extends GuardConfigOptions {

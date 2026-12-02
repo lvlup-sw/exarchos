@@ -23,11 +23,6 @@
 export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/correlation-acceptance.test.ts',
   'tests/integration/cli-table-tree-regression.test.ts',
-  // Moved with `src/stack/` when the stack module joined `verbs/`. The entry is
-  // re-pointed rather than dropped: the file still carries the same unannotated
-  // assertion shape, so removing it would be a silent shrink of a shrink-only
-  // list, which is the one edit this baseline exists to prevent.
-  'tests/unit/workflow/events.test.ts',
   'tests/unit/adapters/cli/cli.test.ts',
   'tests/unit/adapters/cli/schema-to-flags.test.ts',
   'tests/unit/runtime/agents/generate-agents.test.ts',
@@ -62,13 +57,7 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/dispatch/core/onboarding/reconcile.diff.test.ts',
   'tools/conformance/src/ctk/admission-ctk.test.ts',
   'tests/unit/dispatch/caller-identity.test.ts',
-  'tools/evals/evals/auto-triage.test.ts',
-  'tools/evals/evals/benchmarks/exp1-binary-driver.test.ts',
-  'tools/evals/evals/dataset-loader.test.ts',
-  'tools/evals/evals/harness.test.ts',
-  'tools/evals/evals/provenance.test.ts',
   'tests/unit/events/atomic-append-repair.test.ts',
-  'tests/unit/events/atomic-appender-consumers.test.ts',
   'tests/unit/events/atomic-appender-sqlite.test.ts',
   'tests/unit/events/atomic-appender.acceptance.test.ts',
   'tests/unit/events/atomic-appender.gate.test.ts',

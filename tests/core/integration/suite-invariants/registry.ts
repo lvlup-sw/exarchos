@@ -32,12 +32,12 @@ export interface ShapeRatchetEntry {
 }
 
 export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
-  { id: 'empty-census-diff', observed: 42, corpusFloor: 42 },
+  { id: 'empty-census-diff', observed: 41, corpusFloor: 41 },
   { id: 'set-equality', observed: 22, corpusFloor: 17 },
   { id: 'sorted-parity', observed: 64, corpusFloor: 51 },
   { id: 'snapshot-drift', observed: 2, corpusFloor: 1 },
-  { id: 'every-quantified', observed: 31, corpusFloor: 31 },
-  { id: 'pinned-cardinality', observed: 22, corpusFloor: 22 },
+  { id: 'every-quantified', observed: 29, corpusFloor: 29 },
+  { id: 'pinned-cardinality', observed: 20, corpusFloor: 20 },
   { id: 'fs-corpus-sweep', observed: 69, corpusFloor: 55 },
   { id: 'golden-artifact-compare', observed: 13, corpusFloor: 11 },
   { id: 'derived-pair-parity', observed: 152, corpusFloor: 122 },
@@ -52,24 +52,23 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  * `tests/integration` sum to 728, the floor of the `src` root that held their
  * files. The split has the ratio of the file counts.
  *
- * Observed 2026-08-13: `tests/unit` 885, `tests/integration` 14, `tools/evals`
- * 30, and 13 + 2 in the two trees that are now the `tests` root.
+ * Observed 2026-08-13: `tests/unit` 885, `tests/integration` 14, and 13 + 2
+ * in the two trees that are now the `tests` root.
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
     /** The importer and compiler cuts account for the removed suites. */
-    { root: 'tests/unit', floor: 535 },
+    { root: 'tests/unit', floor: 530 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this
      * root (7 + 2). Thus the union does not relax the ratchet.
      */
     { root: 'tests', floor: 9 },
-    { root: 'tools/evals', floor: 7 },
   ]);
 
 /** Observed 2026-08-05: 327 of 920 files match ≥1 covered shape. */
-export const IN_SCOPE_FLOOR = 260;
+export const IN_SCOPE_FLOOR = 252;
 
 /**
  * The minimum number of test blocks with a blocking claim in the corpus. The
@@ -166,18 +165,6 @@ export const ACCEPTED_GAPS: readonly AcceptedGap[] = Object.freeze([
     expires: '2027-02-28',
     why: 'The two files test the contract-drift step of settle, which runs an external codegen and schema-diff tool. They no longer compare a registry baseline. The unit file drives `runContractDrift` with stub git and command runners. The integration file runs the gate through `handleOrchestrate` against a temp git repo with an OpenAPI artifact and shell stubs for codegen and diff. None declares its two sources yet.',
     closedBy: 'DR-11: declare the two sources of each file (the stubbed tool results and the gate verdict; the temp git repo and the OpenAPI artifact for the integration file)',
-  },
-  {
-    id: 'class-b/oracle-fixtures',
-    kind: 'shape-annotation-debt',
-    files: [
-      'tools/evals/evals/benchmarks/seeded-defects/corpus.test.ts',
-    ],
-    suppresses: ['oracle-sources-missing'],
-    owner: 'evals',
-    expires: '2027-02-28',
-    why: "In `oracle-seam.test.ts` the seeded breaks have declaration, handler and detector co-authored in one file, so the detector is measured against its own author's intent. It needs a second observation route. `corpus.test.ts` reads real manifests and the production tier classifier, but declares neither. The oracle already observes the shipped handlers in `fixtures.test.ts`, which is annotated.",
-    closedBy: 'DR-24 (the oracle observes real handler behavior): declare the manifests and the tier classifier in `corpus.test.ts`, and give `oracle-seam.test.ts` an observation route that its seeded breaks do not author',
   },
   {
     id: 'class-b/generated-client-verb-list',

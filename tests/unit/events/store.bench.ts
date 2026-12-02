@@ -16,7 +16,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { EventStore } from '../../../src/events/store.js';
 import { AtomicAppender } from '../../../src/events/atomic-appender.js';
-import { createGateExecutedEvent } from '../../../tools/evals/benchmarks/event-factories.js';
+import { createGateExecutedEvent } from '../../benchmarks/event-factories.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 function createTempDir(): string {

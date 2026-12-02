@@ -19,9 +19,6 @@ export const LINT_GLOBS = Object.freeze([
   `*.{${LINT_EXTENSIONS.join(',')}}`,
 ]);
 
-/** Paths that the lint run never reads. Seeded-defect fixtures are broken on purpose. */
-export const LINT_IGNORES = Object.freeze(['tools/evals/evals/benchmarks/seeded-defects/fixtures/**']);
-
 /**
  * Expand every `{a,b}` set in a glob into separate globs.
  *
@@ -76,5 +73,5 @@ export function globsMatch(globs, relPath) {
  * @returns {boolean}
  */
 export function isInLintScope(relPath) {
-  return globsMatch(LINT_GLOBS, relPath) && !globsMatch(LINT_IGNORES, relPath);
+  return globsMatch(LINT_GLOBS, relPath);
 }

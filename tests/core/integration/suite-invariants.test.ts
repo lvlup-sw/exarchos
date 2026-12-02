@@ -221,7 +221,6 @@ describe('DR-30 part 2 — the real corpus', () => {
       'tests/unit',
       'tests/integration',
       'tests',
-      'tools/evals',
       'tools/conformance',
     ]);
     for (const id of mandated) {
@@ -370,7 +369,7 @@ describe('DR-30 part 2 — the real corpus', () => {
   });
 
   /**
-   * The three named Class B instances must be separate entries, each with its
+   * The two named Class B instances must be separate entries, each with its
    * own owner and expiry date. They must not sit in the bulk backlog. Each
    * entry must name the requirement that closes it. Its files must be in the
    * corpus and match a covered shape.
@@ -380,7 +379,6 @@ describe('DR-30 part 2 — the real corpus', () => {
     const named = [
       'class-b/projection-containment',
       'class-b/contract-drift-guard',
-      'class-b/oracle-fixtures',
     ];
     const byId = new Map(ACCEPTED_GAPS.map((g) => [g.id, g]));
     const problems: string[] = [];

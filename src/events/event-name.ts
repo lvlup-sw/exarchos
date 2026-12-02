@@ -96,7 +96,10 @@ export type WordSeparator = (typeof WORD_SEPARATORS)[number];
 /** The dot. Separates the namespace from the rest of the name. */
 export const SEGMENT_SEPARATOR = '.';
 
-/** Every well-formed name has a namespace plus one or two more segments. Measured: 148 + 23. */
+/**
+ * Every well-formed name has a namespace plus one or two more segments. The built-in catalog uses
+ * two segments. A registered custom type can use three.
+ */
 export const MIN_NAME_SEGMENTS = 2;
 
 /** @see {@link MIN_NAME_SEGMENTS} */
@@ -582,20 +585,21 @@ export const MALFORMED_EVENT_NAMES: readonly [
 ];
 
 /**
- * Names that the grammar must accept, one for each shape in the catalog. The runtime tests use
- * this sample. The authority is the proof over the whole `EventType` union.
+ * Names that the grammar must accept, one for each shape that it admits. The three-segment name is
+ * not in the catalog. The runtime tests use this sample. The authority is the proof over the whole
+ * `EventType` union.
  */
 export const WELL_FORMED_EVENT_NAME_SAMPLES: readonly [
   'workflow.started',
   'execution.settled',
-  'eval.run.started',
+  'plugin.run.started',
   'admission.evidence-recorded',
   'orchestrate.intent_executed',
   'export.requested',
 ] = [
   'workflow.started',
   'execution.settled',
-  'eval.run.started',
+  'plugin.run.started',
   'admission.evidence-recorded',
   'orchestrate.intent_executed',
   'export.requested',

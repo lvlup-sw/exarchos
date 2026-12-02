@@ -14,7 +14,7 @@ import { recordedInitialPhaseOf, validateEventData, validateEventRowData } from 
 import { buildValidatedEvent } from '../../../src/events/event-factory.js';
 import { workflowStateProjection } from '../../../src/projections/views/workflow-state-projection.js';
 import { EventStore } from '../../../src/events/store.js';
-import { InitInputSchema } from '../../../src/workflow/schemas.js';
+import { WorkflowTypeSchema } from '../../../src/workflow/schemas.js';
 import { resolveWorkflowState } from '../../../src/verbs/resolve-state.js';
 import { seedLegacyStateFile } from '../../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
@@ -42,7 +42,7 @@ describe('versioned start contract', () => {
         WorkflowStateSchema.parse({featureId:'cold-user',workflowType:name,phase:'entry',createdAt:'2026-01-01T00:00:00.000Z',updatedAt:'2026-01-01T00:00:00.000Z',artifacts:{design:null,plan:null,pr:null},tasks:[],worktrees:{},reviews:{},synthesis:{integrationBranch:null,mergeOrder:[],mergedBranches:[],prUrl:null,prFeedback:[]}});
       }`;
     await expect(promisify(execFile)(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], {cwd:process.cwd()})).resolves.toBeDefined();
-    expect(InitInputSchema.safeParse(startData).success).toBe(false);
+    expect(WorkflowTypeSchema.safeParse(startData.workflowType).success).toBe(false);
   });
 
   it('Start_LegacyUnknownPhaseAnyJson_Ignored', () => {

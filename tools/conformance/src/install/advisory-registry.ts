@@ -137,9 +137,7 @@ export interface AdvisoryRatchetResult {
  * The one authored list of governed advisory controls. A softening site or an advisory marker with no
  * complete entry here fails {@link verifyAdvisoryRatchet}.
  *
- * The inventory matches the sites that {@link discoverSofteningSites} finds. The control of
- * `eval-capability-layer` is `run-evals-cli.ts`. That entry is softened twice: by `continue-on-error: true`
- * in `eval-gate.yml`, and by an exit-0 rule for the `capability` layer in `run-evals-cli.ts`.
+ * The inventory matches the sites that {@link discoverSofteningSites} finds.
  */
 export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
   {
@@ -185,33 +183,6 @@ export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
         file: '.github/workflows/benchmark-gate.yml',
         kind: 'continue-on-error',
         target: 'tools/audit/gates/check-benchmark-regression.sh',
-      },
-    ],
-  },
-  {
-    id: 'eval-capability-layer',
-    file: 'tools/evals/evals/run-evals-cli.ts',
-    control: 'eval-capability-layer',
-    owner: 'remit',
-    promotionThreshold:
-      'The capability eval suite holds a stable pass rate across ≥3 consecutive ' +
-      'green eval-gate runs with a pinned model + pinned graders (so a flake ' +
-      'budget can be set) — then drop `continue-on-error` from the eval-gate.yml ' +
-      'step AND the `layer === \'capability\' ⇒ exit 0` branch in run-evals-cli.ts, ' +
-      'so a capability regression fails the job.',
-    removalThreshold:
-      'The capability layer is folded into the regression layer (one blocking ' +
-      'suite) or the corpus is retired, making a separate advisory layer moot.',
-    issue: '#1590',
-    expires: '2027-06-30',
-    killFixture: 'eval-capability-failing-summary',
-    ciPath: '.github/workflows/eval-gate.yml',
-    ciStepMatch: 'tools/evals/evals/run-evals-cli.ts',
-    softening: [
-      {
-        file: '.github/workflows/eval-gate.yml',
-        kind: 'continue-on-error',
-        target: 'tools/evals/evals/run-evals-cli.ts',
       },
     ],
   },
@@ -1036,92 +1007,3 @@ export function assertAdvisoryRatchet(inputs: AdvisoryRatchetInputs): void {
   const result = verifyAdvisoryRatchet(inputs);
   if (!result.ok) throw new AdvisoryRatchetError(result.violations);
 }
-
-/** Options accepted by the local kill probes. */
-export interface LocalKillProbeOptions {
-  /** Absolute repo root. */
-  readonly repoRoot: string;
-}
-
-/** A kill-probe runner. */
-export type AdvisoryProbeRunner = (
-  advisory: AdvisoryEntry,
-  opts: LocalKillProbeOptions,
-) => KillProbeResult;
-
-function missingControl(advisory: AdvisoryEntry, path: string): KillProbeResult {
-  return {
-    advisoryId: advisory.id,
-    killFixture: advisory.killFixture,
-    firedOnViolation: false,
-    firedOnClean: false,
-    detail: `advisory control not found on disk: ${path}`,
-  };
-}
-
-/** The per-suite summary shape `run-evals-cli.ts` reduces over. */
-interface EvalSummaryLite {
-  readonly failed: number;
-}
-
-/**
- * A faithful port of `run-evals-cli.ts`'s exit rule:
- * `(layer === 'capability' || totalFailures === 0) ? 0 : 1`.
- */
-export function evalRunnerExitCode(
-  summaries: readonly EvalSummaryLite[],
-  layer: string | undefined,
-): number {
-  const totalFailures = summaries.reduce((sum, s) => sum + s.failed, 0);
-  return layer === 'capability' || totalFailures === 0 ? 0 : 1;
-}
-
-/**
- * Kill fixture `eval-capability-failing-summary`. The violation is a suite summary with `failed: 2`, and
- * the clean control has `failed: 0`. The probe also checks the in-code softening: the failing summary exits
- * 0 on the `capability` layer and 1 on the `regression` layer. Without that softening, the probe does not
- * fire, and the ratchet reports `kill-fixture-dead`.
- *
- * It does not run promptfoo or the graders, which need `bun`, the eval package, and an `ANTHROPIC_API_KEY`.
- */
-export function probeEvalCapabilityLayer(
-  advisory: AdvisoryEntry,
-  opts: LocalKillProbeOptions,
-): KillProbeResult {
-  const cli = join(opts.repoRoot, 'tools', 'evals', 'evals', 'run-evals-cli.ts');
-  if (!existsSync(cli)) return missingControl(advisory, cli);
-  const src = readFileSync(cli, 'utf8');
-  const structurallyIntact =
-    src.includes('isAdvisoryLayer') &&
-    src.includes("options.layer === 'capability'") &&
-    src.includes('totalFailures');
-
-  const violation: EvalSummaryLite[] = [{ failed: 2 }];
-  const clean: EvalSummaryLite[] = [{ failed: 0 }];
-
-  const detects = (s: readonly EvalSummaryLite[]): boolean =>
-    s.reduce((sum, x) => sum + x.failed, 0) > 0;
-  const softenedOnCapability =
-    evalRunnerExitCode(violation, 'capability') === 0 &&
-    evalRunnerExitCode(violation, 'regression') === 1;
-
-  return {
-    advisoryId: advisory.id,
-    killFixture: advisory.killFixture,
-    firedOnViolation: structurallyIntact && detects(violation) && softenedOnCapability,
-    firedOnClean: detects(clean),
-    detail:
-      `in-process port of run-evals-cli's exit rule; real runner's capability-layer ` +
-      `softening ${structurallyIntact ? 'present' : 'MISSING'}`,
-  };
-}
-
-/**
- * The kill probe of this module, for `eval-capability-layer`. Callers compose it with `runKillProbe` from
- * `advisory-kill-probes.ts`, which owns the other two probes. The probe runs an in-process port of the
- * decision rule of its control on a seeded violation and clean pair. It also checks that the real control
- * still holds the ported branch, so a gutted control still fails.
- */
-export const REGISTRY_LOCAL_KILL_PROBES: Readonly<Record<string, AdvisoryProbeRunner>> = {
-  'eval-capability-layer': probeEvalCapabilityLayer,
-};

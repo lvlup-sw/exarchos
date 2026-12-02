@@ -114,9 +114,6 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    env:
-      RUN_EVALS: '1'
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -154,14 +151,10 @@ jobs:
 
       # Coverage baseline: this step is the suite run and the coverage run in ONE
       # execution. A second full run doubles the wall time and the exposure to the known
-      # flaky E2E and perf tests. The step env pins RUN_EVALS off over the job-level
-      # value, so the measured lane does not depend on RUN_EVALS. The eval lane has its
-      # own conditional step below. Host class: deps, filtered on `mcp`. The scan surface
+      # flaky E2E and perf tests. Host class: deps, filtered on `mcp`. The scan surface
       # src/** is inside the mcp filter, and a grep-gates .test.sh step re-asserts the
       # ratchet script unfiltered. See docs/guides/ci-gate-hosting.md.
-      - name: Coverage-instrumented suite (DR-5, RUN_EVALS pinned off)
-        env:
-          RUN_EVALS: ''
+      - name: Coverage-instrumented suite (DR-5)
         run: npm run test:coverage
 
       # Coverage non-regression ratchet, BLOCKING. It compares the run with the floored
@@ -187,21 +180,6 @@ jobs:
           name: coverage-summary
           path: coverage/coverage-summary.json
           if-no-files-found: error
-
-      # Eval lane: it runs the RUN_EVALS-gated eval tests (evals/harness.test.ts,
-      # evals/graders/llm-rubric.test.ts) with RUN_EVALS=1, outside the coverage
-      # instrument. No other CI step runs these tests with RUN_EVALS set. The prompts
-      # paths are in the `mcp` lane, so this job is the eval host and the step runs
-      # each time the job runs. A targeted job can read only one lane, so the step has
-      # no second prompts predicate. Host class: deps, filtered on `mcp`.
-      # See docs/guides/ci-gate-hosting.md.
-      - name: Eval lane (RUN_EVALS-gated) (DR-5)
-        # `!cancelled()`: the eval lane is the evidence surface for the RUN_EVALS-gated
-        # tests, so a red coverage suite above must not skip it.
-        if: ${{ !cancelled() }}
-        env:
-          RUN_EVALS: '1'
-        run: npx vitest run tools/evals/evals/harness.test.ts tools/evals/evals/graders/llm-rubric.test.ts
 
       # cli:vocab-guard (#1317) — mechanical gate against CLI vocabulary drift
       # (R-A / Principle 6). Walks the rendered Commander surface via `buildCli`
@@ -427,8 +405,8 @@ jobs:
       # Install MCP-server *runtime* deps so `bun build --compile` can resolve
       # `pino`, `commander`, `@modelcontextprotocol/sdk`, `zod`, and `yaml`
       # when bundling `src/index.ts`. `--omit=dev` skips
-      # the heavy dev-only tree (notably `promptfoo`, an eval-only library, and
-      # `better-sqlite3`, used only by the Node test shim) — the compiled binary
+      # the heavy dev-only tree (notably `better-sqlite3`, used only by the
+      # Node test shim) — the compiled binary
       # embeds `bun:sqlite`, so none of it is needed here. Big install-time win
       # + far less exposure to the npm-ci stall (RCA 2026-05-30-state-source-integrity).
       - name: Build binary for ${{ matrix.target }}
@@ -952,7 +930,7 @@ jobs:
   # startup-budget
   # ─────────────────────────────────────────────────────────────────────
   # Times the compiled host binary against the cold-start budgets in
-  # `tools/evals/bench/cli-startup.bench.ts`. The job runs only that file, so no other test
+  # `tests/benchmarks/cli-startup.bench.ts`. The job runs only that file, so no other test
   # file competes for the CPU. It fails on a budget breach and on a skipped or missing case.
   #
   # DISPOSITION: NON-BLOCKING while the budgets soak. A wall-clock gate on a shared runner
@@ -988,7 +966,7 @@ jobs:
         env:
           BENCH_STRICT: '1'
         run: |
-          REMIT_BENCH_BIN="$PWD/dist/bin/remit-linux-x64" npx --no-install vitest run --project core tools/evals/bench/cli-startup.bench.ts --reporter=default --reporter=json --outputFile=.startup-report.json
+          REMIT_BENCH_BIN="$PWD/dist/bin/remit-linux-x64" npx --no-install vitest run --project unit tests/benchmarks/cli-startup.bench.ts --reporter=default --reporter=json --outputFile=.startup-report.json
           node -e "const r=require('./.startup-report.json');const bad=(r.numPendingTests||0)+(r.numTodoTests||0)+(r.numFailedTests||0);console.log('passed',r.numPassedTests,'not passed',bad);if(r.numPassedTests!==4||bad!==0)process.exit(1)"
 
   # ─────────────────────────────────────────────────────────────────────

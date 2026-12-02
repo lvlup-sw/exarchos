@@ -243,15 +243,27 @@ describe('action admission evaluation', () => {
       snapshot,
       evaluationContract({ requires: REQUIRES_STATIC }),
     );
+    const fromRawInput = evaluateActionAdmission(
+      'workflow.get',
+      trustedInput({ evidence: [staticEvidence] }),
+      evaluationContract({ requires: REQUIRES_STATIC }),
+    );
     expect(result.verdict).toBe('allow');
+    expect(fromRawInput.verdict).toBe('allow');
     expect(result.digest).toEqual(snapshot.digest);
+    expect(fromRawInput.digest).toEqual(result.digest);
+    expect(Object.isFrozen(result)).toBe(true);
   });
 
   it('EvaluateActionAdmission_MissingInput_IsIndeterminate', () => {
-    expect(
-      evaluateActionAdmission('workflow.get', { actionId: 'workflow.get' }, evaluationContract())
-        .verdict,
-    ).toBe('indeterminate');
+    const result = evaluateActionAdmission(
+      'workflow.get',
+      { actionId: 'workflow.get', target: 'completed' },
+      evaluationContract(),
+    );
+    expect(result.verdict).toBe('indeterminate');
+    expect(result.digest.algorithm).toBe('sha256');
+    expect(result.digest.value).toMatch(/^[a-f0-9]{64}$/);
   });
 
   it('EvaluateActionAdmission_MissingCapability_Denies', () => {
@@ -295,13 +307,24 @@ describe('action admission evaluation', () => {
         actionId: 'workflow.transition',
         evidence: [],
         target: 'completed',
+        payload: { target: 'completed' },
       }),
+      evaluationContract({
+        requires: none('phase verbs defer edge obligations to the HSM transition guard'),
+      }),
+    );
+    const withoutTarget = evaluateActionAdmission(
+      'workflow.transition',
+      trustedInput({ actionId: 'workflow.transition', evidence: [] }),
       evaluationContract({
         requires: none('phase verbs defer edge obligations to the HSM transition guard'),
       }),
     );
     expect(result).not.toHaveProperty('target');
     expect(result.verdict).toBe('allow');
+    expect(result.verdict).toBe(withoutTarget.verdict);
+    expect(result.digest).toEqual(withoutTarget.digest);
+    expect(createActionAdmissionSnapshot(trustedInput({ target: 'review' }))).not.toHaveProperty('target');
   });
 
   it('EvaluateActionAdmission_Contradiction_DoesNotAllow', () => {
@@ -316,7 +339,7 @@ describe('action admission evaluation', () => {
         }),
         evaluationContract({ requires: REQUIRES_STATIC }),
       ).verdict,
-    ).not.toBe('allow');
+    ).toBe('deny');
   });
 
   it('EvaluateActionAdmission_SnapshotStaleEvidence_DoesNotAllow', () => {
@@ -328,7 +351,7 @@ describe('action admission evaluation', () => {
         }),
         evaluationContract({ requires: REQUIRES_STATIC }),
       ).verdict,
-    ).not.toBe('allow');
+    ).toBe('deny');
   });
 
   it('EvaluateActionAdmission_UnauthorizedEvidence_DoesNotAllow', () => {
@@ -344,7 +367,7 @@ describe('action admission evaluation', () => {
         }),
         evaluationContract({ requires: REQUIRES_STATIC }),
       ).verdict,
-    ).not.toBe('allow');
+    ).toBe('deny');
   });
 
   it('EvaluateActionAdmission_WaiverMissingPhaseAttempt_IsIndeterminate', () => {

@@ -254,7 +254,6 @@ describe('vitest.config', () => {
       expect.arrayContaining([
         'src/**/*.bench.ts',
         'tests/unit/**/*.bench.ts',
-        'tools/evals/bench/**/*.bench.ts',
       ]),
     );
   });

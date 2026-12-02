@@ -1,7 +1,7 @@
 /**
  * Checks that every declared consumer exists.
  *
- * The `consumedBy` field of a capability or harness registration is an open
+ * The `consumedBy` field of a capability registration is an open
  * `string` reference. A `consumedBy` entry can name a deleted reducer. The audit accepts the
  * live set of reducer IDs from its caller.
  */
@@ -13,7 +13,7 @@ import type { EventRegistration } from '../../../src/events/event-registration.j
 export interface UnresolvedConsumerRef {
   readonly code: 'UNRESOLVED_CONSUMER_REF';
   readonly event: string;
-  readonly tier: 'capability' | 'harness';
+  readonly tier: 'capability';
   readonly consumer: string;
   readonly message: string;
 }
@@ -46,7 +46,7 @@ export function auditConsumerClosure(
   let rowsWithConsumers = 0;
 
   for (const [event, registration] of Object.entries(annotations)) {
-    if (registration.tier !== 'capability' && registration.tier !== 'harness') continue;
+    if (registration.tier !== 'capability') continue;
     rowsWithConsumers += 1;
     for (const consumer of registration.consumedBy) {
       referenced.add(consumer);

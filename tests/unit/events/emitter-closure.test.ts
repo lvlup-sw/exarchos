@@ -171,10 +171,7 @@ describe('emitter closure', () => {
   }, 120_000);
 
   it('EmitterClosure_EveryCatalogEvent_HasALiveWriter', async () => {
-    const [source, evaluations] = await Promise.all([
-      scanAppendSites(SOURCE_ROOT, scanEvidenceEmission, EVIDENCE_DISCRIMINANT_CONSTANTS),
-      scanAppendSites(join(process.cwd(), 'tools', 'evals'), scanEvidenceEmission, EVIDENCE_DISCRIMINANT_CONSTANTS),
-    ]);
+    const source = await scanAppendSites(SOURCE_ROOT, scanEvidenceEmission, EVIDENCE_DISCRIMINANT_CONSTANTS);
     const composed = await Promise.all(COMPOSED_WRITES.map(async (constructor) => {
       const { fileName } = constructor;
       const text = await readFile(join(SOURCE_ROOT, fileName), 'utf8');
@@ -182,7 +179,6 @@ describe('emitter closure', () => {
     }));
     const writers = new Set([
       ...source.modulesByEvent.keys(),
-      ...[...evaluations.modulesByEvent.keys()].filter((event) => event.startsWith('eval.')),
       ...composed.flatMap((sites) => sites.flatMap(({ discriminant }) => discriminant === undefined ? [] : [discriminant])),
     ]);
     expect(EventTypes.filter((event) => !writers.has(event))).toEqual([]);

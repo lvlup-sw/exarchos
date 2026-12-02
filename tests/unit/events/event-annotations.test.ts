@@ -188,8 +188,7 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
    * The count is computed, and no literal pins it. It must be more than zero.
    *
    * Only `judgment` and `workflow-local` derive `model`, and both must appear, so the count alone
-   * is not the whole assertion. `harness` derives `auto`, because a harness composes its payload
-   * in code.
+   * is not the whole assertion.
    */
   it('EventAnnotations_V3HasNoReportCoupledEvents', () => {
     const declaredModelEmitted = EventTypes.filter(

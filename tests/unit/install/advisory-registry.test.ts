@@ -13,7 +13,6 @@ import { dirname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   ADVISORY_REGISTRY,
-  REGISTRY_LOCAL_KILL_PROBES,
   parseAdvisoryMarkers,
   discoverAdvisories,
   discoverSofteningSites,
@@ -457,8 +456,8 @@ describe('resolveEnforcementRefs / principalTarget', () => {
 
   it('PrincipalTarget_FallsBackToTheScriptishPathToken', () => {
     expect(
-      principalTarget(`echo '{"layer": "capability"}' | bun dist/evals/run-evals-cli.js`, {}),
-    ).toBe('dist/evals/run-evals-cli.js');
+      principalTarget(`echo '{"layer": "capability"}' | bun dist/seeded/run-cli.js`, {}),
+    ).toBe('dist/seeded/run-cli.js');
   });
 
   it('PrincipalTarget_StripsWorkspacePrefixes', () => {
@@ -502,11 +501,11 @@ describe('verifyAdvisoryRatchet — softening reconciliation', () => {
       registry: [],
       softeningSites: [
         {
-          file: '.github/workflows/eval-gate.yml',
+          file: '.github/workflows/seeded-gate.yml',
           kind: 'continue-on-error',
-          target: 'dist/evals/run-evals-cli.js',
+          target: 'dist/seeded/run-cli.js',
           line: 103,
-          evidence: 'bun dist/evals/run-evals-cli.js',
+          evidence: 'bun dist/seeded/run-cli.js',
         },
       ],
     });
@@ -699,10 +698,7 @@ describe('discoverAdvisories (injectable fs)', () => {
 /** Compose the real-repo ratchet inputs from discovery and the kill probes. */
 function liveRatchetInputs() {
   const softeningSites = discoverSofteningSites({ repoRoot: REPO_ROOT });
-  const probeResults = ADVISORY_REGISTRY.map((e) => {
-    const local = REGISTRY_LOCAL_KILL_PROBES[e.id];
-    return local ? local(e, { repoRoot: REPO_ROOT }) : runKillProbe(e, { repoRoot: REPO_ROOT });
-  });
+  const probeResults = ADVISORY_REGISTRY.map((e) => runKillProbe(e, { repoRoot: REPO_ROOT }));
   return {
     registry: ADVISORY_REGISTRY,
     discovered: discoverAdvisories({ repoRoot: REPO_ROOT }),

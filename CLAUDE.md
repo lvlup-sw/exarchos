@@ -98,7 +98,7 @@ them locally.
 
 - **All tests live in `tests/`** — never beside their subject. Pick the tier by what the
   test *is*, then let the tier decide its runtime policy: `acceptance`, `architecture`,
-  `benchmarks`, `core`, `e2e`, `evals`, `helpers`, `integration`, `migration`, `outcome`,
+  `benchmarks`, `core`, `e2e`, `helpers`, `integration`, `migration`, `outcome`,
   `process`, `scripts`, `smoke`, `support`, `unit`. Vitest
   (`import { describe, it, expect, vi } from 'vitest'`); shell suites are `*.test.sh`.
   Tier → vitest project is declared in `tests/architecture/test-tree-contract.test.ts`, which

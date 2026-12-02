@@ -57,7 +57,7 @@ describe('Declaration', () => {
   it('Declaration_ExistingRegistrations_CompileUnchanged', () => {
     const eventsBefore = { ...EVENT_EMISSION_REGISTRY };
     const eventEntries = Object.entries(EVENT_EMISSION_REGISTRY);
-    expect(eventEntries.length).toBeGreaterThanOrEqual(36);
+    expect(eventEntries.length).toBeGreaterThanOrEqual(32);
 
     for (const [name, source] of eventEntries) {
       const declaration = declareEvent({

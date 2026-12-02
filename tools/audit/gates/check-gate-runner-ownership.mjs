@@ -14,8 +14,7 @@ import { fileURLToPath } from 'node:url';
 const RUNTIME_ROOT = 'src';
 /** Files outside `src/` that hold owned taxonomy or fixture literals for the census. */
 const EXTRA_CENSUS_FILES = Object.freeze([
-  'tools/evals/evals/benchmarks/seeded-defects/corpus.ts',
-  'tools/evals/benchmarks/event-factories.ts',
+  'tests/benchmarks/event-factories.ts',
 ]);
 const SOURCE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.mjs']);
 const EXEMPTION_CATEGORIES = new Set([
@@ -78,7 +77,6 @@ const DISPOSITIONS = Object.freeze([
   /** One exhaustive provider owner and the shared benchmark taxonomy it maps. */
   { file: 'src/verbs/gates/gate-provider-registry.ts', kind: 'provider-registration', count: 4, owner: 'orchestrate/gate-provider-registry', rationale: 'The exhaustive typed registry assigns exactly one action owner to every supported GateClass.', category: 'provider-registry' },
   { file: 'src/verbs/gates/gate-provider-registry.ts', kind: 'gate-class-definition', count: 3, owner: 'orchestrate/gate-provider-registry', rationale: 'Local phase classes extend the shared taxonomy only at the exhaustive provider registry. THREE definitions, not two: `MechanicalGateClass`, `PhaseGateClass`, and the union alias `SupportedGateClass = MechanicalGateClass | PhaseGateClass`. The alias is not a third AUTHORITY — it introduces no class of its own and changes meaning only when one of its two members changes — but the detector matches `type \\w*GateClass =` textually and cannot tell a union alias from a new taxonomy. Counted here rather than routed around: the alias arrived in 500cc832e (which moved the mechanical vocabulary out of the eval corpus) without this row being updated, so the census was reporting a real, unrecorded third definition. Recording it keeps the both-ways tooth intact — a genuinely new class in this file still trips the count.', category: 'provider-registry' },
-  { file: 'tools/evals/evals/benchmarks/seeded-defects/corpus.ts', kind: 'gate-class-definition', count: 1, owner: 'seeded-defect-corpus', rationale: 'This closed benchmark taxonomy is the shared mechanical GateClass source consumed by the provider registry.', category: 'gate-taxonomy' },
 
   /**
    * Typed exact-file exemptions for observations that cannot enforce. The
@@ -97,7 +95,7 @@ const DISPOSITIONS = Object.freeze([
     category: 'diagnostic-observation',
   })),
   { file: 'src/verbs/gates/gate-utils.ts', kind: 'manual-gate-event', count: 1, owner: 'orchestrate/gate-utils', rationale: 'Legacy compatibility event helper; canonical enforceable proof is owned by gate-runner.', category: 'diagnostic-observation' },
-  { file: 'tools/evals/benchmarks/event-factories.ts', kind: 'manual-gate-event', count: 1, owner: 'benchmarks/event-factories', rationale: 'Synthetic benchmark fixture construction cannot execute or enforce a workflow gate.', category: 'diagnostic-observation' },
+  { file: 'tests/benchmarks/event-factories.ts', kind: 'manual-gate-event', count: 1, owner: 'benchmarks/event-factories', rationale: 'Synthetic benchmark fixture construction cannot execute or enforce a workflow gate.', category: 'diagnostic-observation' },
   { file: 'src/verbs/review/review-verdict.ts', kind: 'manual-gate-event', count: 1, owner: 'orchestrate/review-verdict', rationale: 'Read-only query of compatibility observations; durable review evidence is produced by the merged runner seam.', category: 'diagnostic-observation' },
   { file: 'src/verbs/tasks/tools.ts', kind: 'manual-gate-event', count: 1, owner: 'tasks/tools', rationale: 'Read-only query of the static-analysis runner row that task_complete requires for each task, checked against the evidence record that the row cites; this path reads gate evidence and cannot emit it.', category: 'diagnostic-observation' },
 ]);
