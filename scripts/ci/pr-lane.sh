@@ -9,6 +9,13 @@
 # installs from the lockfile with no package scripts, then runs
 # `npm run ci:pr:<suite>` offline. tools/ci/pr-lane.mjs owns what each suite runs.
 #
+# Only the static suite builds better-sqlite3 from source. It builds in the
+# background while the compile steps run, and pr-lane.mjs waits for it before
+# any step that can load it. The static suite then uploads the module as a
+# build artifact. Its name holds the package version, the Node ABI, the
+# platform and the CPU. The tests suite downloads that artifact and loads it
+# once. When either action fails, the tests suite builds the module again.
+#
 # The credential-free lane installs only from the public npm registry.
 set -euo pipefail
 
@@ -104,8 +111,59 @@ export npm_config_registry=https://registry.npmjs.org/
 export npm_config_userconfig="$work/user.npmrc" npm_config_globalconfig="$work/global.npmrc"
 phase "Installing"
 npm ci --ignore-scripts
-phase "Rebuilding better-sqlite3"
-npm_config_build_from_source=true npm_config_nodedir="$node_prefix" npm rebuild better-sqlite3
+
+native_name="$(node -p '["better-sqlite3", require("./node_modules/better-sqlite3/package.json").version, "abi" + process.versions.modules, process.platform, process.arch].join("-") + ".node"')"
+if [[ ! "$native_name" =~ ^better-sqlite3-[0-9A-Za-z.+-]+-abi[0-9]+-[a-z0-9]+-[a-z0-9]+\.node$ ]]; then
+  fail "unexpected native module name: ${native_name}"
+fi
+native_module=node_modules/better-sqlite3/build/Release/better_sqlite3.node
+
+native_check() {
+  node -e 'new (require("better-sqlite3"))(":memory:").prepare("select 1").get()'
+}
+
+native_rebuild() {
+  npm_config_build_from_source=true npm_config_nodedir="$node_prefix" npm rebuild better-sqlite3 && native_check
+}
+
+native_build_and_share() {
+  local status=0
+  native_rebuild || status=$?
+  if ((status == 0)) && command -v buildkite-agent >/dev/null; then
+    mkdir -p "$work/native-out"
+    cp "$native_module" "$work/native-out/$native_name"
+    (cd "$work/native-out" && buildkite-agent artifact upload "$native_name") ||
+      echo "pr-lane: the upload of ${native_name} failed, so the tests suite builds it again"
+  fi
+  echo "$status" >"$work/native.status.tmp"
+  mv "$work/native.status.tmp" "$work/native.status"
+}
+
+native_restore() {
+  command -v buildkite-agent >/dev/null || return 1
+  mkdir -p "$work/native-in"
+  buildkite-agent artifact download "$native_name" "$work/native-in" --step static || return 1
+  [[ -f "$work/native-in/$native_name" && ! -L "$work/native-in/$native_name" ]] || return 1
+  mkdir -p "$(dirname "$native_module")"
+  cp "$work/native-in/$native_name" "$native_module"
+  native_check
+}
+
+native_pid=""
+if [[ "$suite" == static ]]; then
+  phase "Building ${native_name} in the background"
+  native_build_and_share >"$work/native.log" 2>&1 &
+  native_pid=$!
+  trap 'if [[ -n "$native_pid" ]]; then wait "$native_pid" || true; fi; rm -rf "$work"' EXIT
+  export REMIT_PR_NATIVE_STATUS="$work/native.status" REMIT_PR_NATIVE_LOG="$work/native.log" REMIT_PR_NATIVE_PID="$native_pid"
+else
+  phase "Restoring ${native_name} from the static step"
+  if ! native_restore; then
+    rm -f "$native_module"
+    phase "Rebuilding better-sqlite3"
+    native_rebuild
+  fi
+fi
 
 phase "Running ci:pr:${suite} --mode ${mode}"
 unset https_proxy HTTPS_PROXY http_proxy HTTP_PROXY no_proxy NO_PROXY npm_config_proxy npm_config_https_proxy

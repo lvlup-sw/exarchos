@@ -5,6 +5,7 @@
  * The protected worker in lvlup-sw/.github calls this script after the install. It passes the base commit and a mode.
  * In `selected` mode, the script runs only the self-tests and tests that the diff can reach. In `full` mode, it runs all of them.
  *
+ * In the `static` suite, a background build of the native SQLite module runs during the compile steps. The suite waits for it before the gates.
  * The coverage ratchet runs in manual diagnostics and in the tag workflow.
  * `tools/ci/pr-lane.json` holds the steps. `tests/scripts/pr-lane-parity.test.ts` maps each `ci.yml` step to a lane step.
  *
@@ -395,6 +396,27 @@ export function testsPlan(manifest, context) {
 }
 
 /**
+ * Returns the step that waits for the background build of the native SQLite module, or `undefined` when no build runs.
+ * `scripts/ci/pr-lane.sh` starts that build and names its status file, log and process in the environment.
+ * The step fails when the build fails or when its process ends with no status.
+ *
+ * @param {NodeJS.ProcessEnv} env
+ * @returns {{ id: string, run: string } | undefined}
+ */
+export function nativeWaitStep(env) {
+  if (!env.REMIT_PR_NATIVE_STATUS || !env.REMIT_PR_NATIVE_LOG || !env.REMIT_PR_NATIVE_PID) return undefined;
+  return {
+    id: 'native-module',
+    run: [
+      'while [ ! -f "$REMIT_PR_NATIVE_STATUS" ] && kill -0 "$REMIT_PR_NATIVE_PID" 2>/dev/null; do sleep 1; done',
+      'cat "$REMIT_PR_NATIVE_LOG"',
+      '[ -f "$REMIT_PR_NATIVE_STATUS" ] || { echo "the native module build ended with no status" >&2; exit 1; }',
+      'exit "$(cat "$REMIT_PR_NATIVE_STATUS")"',
+    ].join('; '),
+  };
+}
+
+/**
  * Runs one shell step. In stream mode, the output goes straight to this process. Otherwise the step collects it.
  *
  * @param {{ id: string, run: string }} step
@@ -522,6 +544,10 @@ export async function main(argv) {
         const result = await runStep(step, { env, stream: true });
         results.push(result);
         if (result.status !== 'passed') break;
+      }
+      const nativeWait = nativeWaitStep(env);
+      if (nativeWait !== undefined && results.every((result) => result.status === 'passed')) {
+        results.push(await runStep(nativeWait, { env, stream: true }));
       }
       if (results.every((result) => result.status === 'passed')) {
         results.push(...(await runPool(plan.parallel, limits.cpus, env)));
