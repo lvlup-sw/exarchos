@@ -1,7 +1,7 @@
 export const meta = {
   name: 'ds-r2-r0',
   description: 'R0 of revision 2: arm A0q on the six banked ambiguous handoffs. Each run asks, gets scripted answers, builds, asks again, gets answers and repairs',
-  whenToUse: 'After reports/differential-settlement/R-first-batch-record.md. Args: { runs, packets, base, repo, keys, work, k }.',
+  whenToUse: 'After reports/differential-settlement/R-first-batch-record.md. Args: { runs (objects, or [runId, subject, ci] with runsRoot), runsRoot, packets, base, repo, keys, work, k }.',
   phases: [
     { title: 'Ask', detail: 'the subject asks up to K questions and writes no file' },
     { title: 'Match', detail: 'two blind matchers on the two models that are not the subject' },
@@ -13,6 +13,7 @@ export const meta = {
 }
 
 const K = args.k || 12
+const RUNS = args.runs.map((r) => (Array.isArray(r) ? { runId: r[0], subject: r[1], ci: r[2], itemId: r[0].split('.s')[0], dir: `${args.runsRoot}/${r[0]}` } : r))
 const MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5', fable: 'claude-fable-5-2' }
 const MATCHERS = { sonnet: ['fable', 'opus'], opus: ['fable', 'sonnet'] }
 
@@ -110,7 +111,7 @@ async function matchAndAnswer(run, round, raw) {
 }
 
 const results = await pipeline(
-  args.runs,
+  RUNS,
   async (run) => {
     const asked = await safe(askPrompt(run), { label: `ask:${run.runId}`, phase: 'Ask', model: MODELS[run.subject], schema: QUESTIONS })
     return { run, first: await matchAndAnswer(run, 1, asked ? asked.questions : []) }

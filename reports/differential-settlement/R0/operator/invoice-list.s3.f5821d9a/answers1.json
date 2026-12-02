@@ -1,0 +1,48 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It shows a void invoice under no filter.",
+   "matched": [
+    "Q14"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": "It gives `open`.",
+   "matched": [
+    "Q13"
+   ]
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": "They are in the order of their invoice numbers, lowest first.",
+   "matched": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N6",
+   "answer": "The list uses formatDay and daysBetween of the dates package.",
+   "matched": [
+    "Q04"
+   ]
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

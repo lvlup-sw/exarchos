@@ -1,0 +1,27 @@
+.recent__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent__row {
+  display: flex;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #e1e4e8;
+  font-size: 13px;
+}
+
+.recent__glyph {
+  margin-right: 6px;
+  color: #6a737d;
+}
+
+.recent__title {
+  flex-grow: 1;
+}
+
+.recent__when {
+  color: #6a737d;
+  font-size: 11px;
+}

@@ -1,0 +1,69 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "\"Expires in 2 days\".",
+   "matched": [
+    "Q12"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N11",
+   "answer": "Each field of the dialog gets it: the address field and the Role field.",
+   "matched": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

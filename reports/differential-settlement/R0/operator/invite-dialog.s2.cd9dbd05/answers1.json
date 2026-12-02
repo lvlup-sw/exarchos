@@ -1,0 +1,73 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": "The error of the known address, such as \"kai@partner.example is already invited.\"",
+   "matched": [
+    "Q13"
+   ]
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": "\"Expires in 2 days\".",
+   "matched": [
+    "Q12"
+   ]
+  },
+  {
+   "id": "N10",
+   "answer": "Only an invitation that is not expired takes one seat, and an expired invitation takes none.",
+   "matched": [
+    "Q07"
+   ]
+  },
+  {
+   "id": "N11",
+   "answer": "The dialog has a max-width of 480px, a padding of 24px and a corner radius of 12px, as the frames draw it.",
+   "matched": [
+    "Q10"
+   ]
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

@@ -1,0 +1,6 @@
+{
+  "name": "@harbor/time-kit",
+  "version": "2.1.0",
+  "type": "module",
+  "exports": "./index.js"
+}

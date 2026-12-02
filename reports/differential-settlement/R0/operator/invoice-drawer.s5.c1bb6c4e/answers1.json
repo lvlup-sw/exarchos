@@ -1,0 +1,67 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N3",
+   "answer": "The balance is 0. Only an overdue invoice has the Balance due amount in #b42318.",
+   "matched": [
+    "Q09",
+    "Q15"
+   ]
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N10",
+   "answer": "The print view holds no drawer.",
+   "matched": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "N11",
+   "answer": "It gives `Tax (8.5%)`.",
+   "matched": [
+    "Q04"
+   ]
+  }
+ ],
+ "leaks": []
+}

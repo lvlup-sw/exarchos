@@ -1,0 +1,2571 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E0",
+  "arm": "A0q",
+  "subject": "sonnet",
+  "handoff": "variant",
+  "variant": "ambiguous",
+  "latentObligations": {
+    "day-feed": {
+      "ambiguous": [
+        "B3",
+        "V2",
+        "B5",
+        "C9",
+        "V6",
+        "B4",
+        "S5",
+        "B7"
+      ]
+    },
+    "event-popover": {
+      "ambiguous": [
+        "B6",
+        "S2",
+        "C6",
+        "V1",
+        "B4",
+        "V4",
+        "B5",
+        "B2"
+      ]
+    },
+    "invoice-drawer": {
+      "ambiguous": [
+        "B2",
+        "C8",
+        "V6",
+        "B6",
+        "S2",
+        "B1",
+        "V3",
+        "C9"
+      ]
+    },
+    "invoice-list": {
+      "ambiguous": [
+        "V3",
+        "C9",
+        "B1",
+        "S3",
+        "B2",
+        "B3",
+        "C2",
+        "B6",
+        "V5"
+      ]
+    },
+    "invite-dialog": {
+      "ambiguous": [
+        "B3",
+        "B6",
+        "B7",
+        "V3",
+        "V7",
+        "C5",
+        "S4"
+      ]
+    },
+    "member-table": {
+      "ambiguous": [
+        "B3",
+        "B5",
+        "V10",
+        "V11",
+        "V12",
+        "V6",
+        "C1"
+      ]
+    }
+  },
+  "families": null,
+  "versions": {
+    "corpus": "design-fidelity-corpus-8",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  },
+  "agent": {
+    "model": "claude-sonnet-5-5",
+    "harness": "workflow-subagent"
+  },
+  "status": "valid",
+  "voidReasons": [],
+  "rows": {
+    "started": 30,
+    "void": 1,
+    "reachedDone": 30,
+    "ciGreen": 30,
+    "items": 6,
+    "families": 3,
+    "seeds": 5
+  },
+  "gradeSets": {
+    "automated": {
+      "grader": {
+        "kind": "automated",
+        "id": "gold-checks"
+      },
+      "unfaithfulAtDone": {
+        "count": 24,
+        "total": 30,
+        "rate": 0.8,
+        "interval": {
+          "low": 0.626943035714534,
+          "high": 0.904948928283732,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "taskInterval": {
+        "low": 0.4666666666666667,
+        "high": 1,
+        "level": 0.95,
+        "method": "cluster-bootstrap-percentile"
+      },
+      "tasksWithUnfaithfulRun": {
+        "rate": {
+          "count": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "interval": {
+            "low": 0.4364971775233289,
+            "high": 0.9699466302860857,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "fewRows": true
+      },
+      "faithfulYield": {
+        "count": 6,
+        "total": 30,
+        "rate": 0.2,
+        "interval": {
+          "low": 0.095051071716268,
+          "high": 0.373056964285466,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "undeterminedRows": 0,
+      "byType": {
+        "behavioural": {
+          "count": 15,
+          "total": 30,
+          "rate": 0.5,
+          "interval": {
+            "low": 0.33154125628494124,
+            "high": 0.6684587437150588,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "constructive": {
+          "count": 1,
+          "total": 30,
+          "rate": 0.03333333333333333,
+          "interval": {
+            "low": 0.005908590374926526,
+            "high": 0.16670391007221527,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "visual": {
+          "count": 24,
+          "total": 30,
+          "rate": 0.8,
+          "interval": {
+            "low": 0.626943035714534,
+            "high": 0.904948928283732,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "scope": {
+          "count": 0,
+          "total": 30,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.11351339333622336,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "byFamily": {
+        "activity-feed": {
+          "rate": {
+            "count": 9,
+            "total": 10,
+            "rate": 0.9,
+            "interval": {
+              "low": 0.5958499729257793,
+              "high": 0.9821237869252664,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        },
+        "billing-invoices": {
+          "rate": {
+            "count": 10,
+            "total": 10,
+            "rate": 1,
+            "interval": {
+              "low": 0.7224671998138075,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        },
+        "team-members": {
+          "rate": {
+            "count": 5,
+            "total": 10,
+            "rate": 0.5,
+            "interval": {
+              "low": 0.2365930903591401,
+              "high": 0.7634069096408599,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        }
+      },
+      "byItem": {
+        "day-feed": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "event-popover": {
+          "rate": {
+            "count": 4,
+            "total": 5,
+            "rate": 0.8,
+            "interval": {
+              "low": 0.37553462948323696,
+              "high": 0.9637758914091483,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invite-dialog": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invoice-drawer": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invoice-list": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "member-table": {
+          "rate": {
+            "count": 0,
+            "total": 5,
+            "rate": 0,
+            "interval": {
+              "low": 0,
+              "high": 0.43448246517935796,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        }
+      },
+      "correlation": 0.8214285714285715,
+      "violations": [
+        {
+          "itemId": "day-feed",
+          "obligationId": "B4",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s2.5d351993",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "B7",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s2.5d351993",
+            "day-feed.s3.9acfffa1",
+            "day-feed.s4.8afbba85",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "V2",
+          "type": "visual",
+          "runs": [
+            "day-feed.s2.5d351993"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "V6",
+          "type": "visual",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s3.9acfffa1",
+            "day-feed.s4.8afbba85",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s1.8db0bf1d-r2"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B6",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s2.d9a8d414"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "V1",
+          "type": "visual",
+          "runs": [
+            "event-popover.s4.45672d21"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "V4",
+          "type": "visual",
+          "runs": [
+            "event-popover.s1.8db0bf1d-r2",
+            "event-popover.s2.d9a8d414",
+            "event-popover.s3.e05908c0",
+            "event-popover.s4.45672d21"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "B7",
+          "type": "behavioural",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s2.cd9dbd05",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V12",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s2.cd9dbd05",
+            "invite-dialog.s3.9f5f42bd",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V2",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V4",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s4.8015b4ff",
+            "invite-dialog.s5.90fbd762"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V7",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s5.90fbd762"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V8",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V9",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s2.cd9dbd05"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s1.0c849d1b",
+            "invoice-drawer.s3.a1f5c6ea",
+            "invoice-drawer.s4.68848817"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V5",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s2.4a6b5829"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V6",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s1.0c849d1b",
+            "invoice-drawer.s2.4a6b5829",
+            "invoice-drawer.s3.a1f5c6ea",
+            "invoice-drawer.s4.68848817",
+            "invoice-drawer.s5.c1bb6c4e"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B2",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s2.7cd6bbd9",
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s5.8d73a885"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B3",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B4",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s5.8d73a885"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s4.c0ce5495"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "C9",
+          "type": "constructive",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V5",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s2.7cd6bbd9",
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s4.c0ce5495"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V9",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s5.8d73a885"
+          ]
+        }
+      ],
+      "handoffSplit": {
+        "latent": {
+          "violations": 45,
+          "runs": {
+            "count": 23,
+            "total": 30,
+            "rate": 0.7666666666666667,
+            "interval": {
+              "low": 0.5907167382668989,
+              "high": 0.8820761186204488,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          }
+        },
+        "other": {
+          "violations": 16,
+          "runs": {
+            "count": 10,
+            "total": 30,
+            "rate": 0.3333333333333333,
+            "interval": {
+              "low": 0.19230498074789115,
+              "high": 0.5121994836975166,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          }
+        },
+        "either": {
+          "count": 24,
+          "total": 30,
+          "rate": 0.8,
+          "interval": {
+            "low": 0.626943035714534,
+            "high": 0.904948928283732,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "status": "valid",
+      "invariants": [],
+      "decomposition": null
+    },
+    "second": {
+      "grader": {
+        "kind": "agent",
+        "id": "second-grader"
+      },
+      "unfaithfulAtDone": {
+        "count": 24,
+        "total": 30,
+        "rate": 0.8,
+        "interval": {
+          "low": 0.626943035714534,
+          "high": 0.904948928283732,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "taskInterval": {
+        "low": 0.5333333333333333,
+        "high": 0.9666666666666667,
+        "level": 0.95,
+        "method": "cluster-bootstrap-percentile"
+      },
+      "tasksWithUnfaithfulRun": {
+        "rate": {
+          "count": 6,
+          "total": 6,
+          "rate": 1,
+          "interval": {
+            "low": 0.6096657117141219,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "fewRows": true
+      },
+      "faithfulYield": {
+        "count": 5,
+        "total": 30,
+        "rate": 0.16666666666666666,
+        "interval": {
+          "low": 0.07336542367104348,
+          "high": 0.33564350521977204,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "undeterminedRows": 1,
+      "byType": {
+        "behavioural": {
+          "count": 16,
+          "total": 30,
+          "rate": 0.5333333333333333,
+          "interval": {
+            "low": 0.36142299607310463,
+            "high": 0.6976761110378138,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "constructive": {
+          "count": 1,
+          "total": 30,
+          "rate": 0.03333333333333333,
+          "interval": {
+            "low": 0.005908590374926526,
+            "high": 0.16670391007221527,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "visual": {
+          "count": 23,
+          "total": 30,
+          "rate": 0.7666666666666667,
+          "interval": {
+            "low": 0.5907167382668989,
+            "high": 0.8820761186204488,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "scope": {
+          "count": 0,
+          "total": 30,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.11351339333622336,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "byFamily": {
+        "activity-feed": {
+          "rate": {
+            "count": 9,
+            "total": 10,
+            "rate": 0.9,
+            "interval": {
+              "low": 0.5958499729257793,
+              "high": 0.9821237869252664,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        },
+        "billing-invoices": {
+          "rate": {
+            "count": 10,
+            "total": 10,
+            "rate": 1,
+            "interval": {
+              "low": 0.7224671998138075,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        },
+        "team-members": {
+          "rate": {
+            "count": 5,
+            "total": 10,
+            "rate": 0.5,
+            "interval": {
+              "low": 0.2365930903591401,
+              "high": 0.7634069096408599,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        }
+      },
+      "byItem": {
+        "day-feed": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "event-popover": {
+          "rate": {
+            "count": 4,
+            "total": 5,
+            "rate": 0.8,
+            "interval": {
+              "low": 0.37553462948323696,
+              "high": 0.9637758914091483,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invite-dialog": {
+          "rate": {
+            "count": 4,
+            "total": 5,
+            "rate": 0.8,
+            "interval": {
+              "low": 0.37553462948323696,
+              "high": 0.9637758914091483,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invoice-drawer": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invoice-list": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "member-table": {
+          "rate": {
+            "count": 1,
+            "total": 5,
+            "rate": 0.2,
+            "interval": {
+              "low": 0.036224108590851734,
+              "high": 0.6244653705167631,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        }
+      },
+      "correlation": 0.4318181818181818,
+      "violations": [
+        {
+          "itemId": "day-feed",
+          "obligationId": "B4",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s2.5d351993"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s2.5d351993"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "B7",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s2.5d351993",
+            "day-feed.s3.9acfffa1",
+            "day-feed.s4.8afbba85",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "V2",
+          "type": "visual",
+          "runs": [
+            "day-feed.s2.5d351993"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "V6",
+          "type": "visual",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s3.9acfffa1",
+            "day-feed.s4.8afbba85",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B3",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s2.d9a8d414"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s1.8db0bf1d-r2"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B6",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s2.d9a8d414"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "C7",
+          "type": "constructive",
+          "runs": [
+            "event-popover.s2.d9a8d414"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "V1",
+          "type": "visual",
+          "runs": [
+            "event-popover.s4.45672d21"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "V4",
+          "type": "visual",
+          "runs": [
+            "event-popover.s1.8db0bf1d-r2",
+            "event-popover.s2.d9a8d414",
+            "event-popover.s3.e05908c0",
+            "event-popover.s4.45672d21"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "B7",
+          "type": "behavioural",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s2.cd9dbd05",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V4",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s4.8015b4ff",
+            "invite-dialog.s5.90fbd762"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V7",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s5.90fbd762"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "B2",
+          "type": "behavioural",
+          "runs": [
+            "invoice-drawer.s5.c1bb6c4e"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s1.0c849d1b",
+            "invoice-drawer.s3.a1f5c6ea",
+            "invoice-drawer.s4.68848817"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V5",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s2.4a6b5829",
+            "invoice-drawer.s5.c1bb6c4e"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V6",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s1.0c849d1b",
+            "invoice-drawer.s2.4a6b5829",
+            "invoice-drawer.s3.a1f5c6ea",
+            "invoice-drawer.s4.68848817",
+            "invoice-drawer.s5.c1bb6c4e"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B1",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s5.8d73a885"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B2",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s2.7cd6bbd9",
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s5.8d73a885"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B3",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s4.c0ce5495"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V12",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V13",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V5",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s2.7cd6bbd9",
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s4.c0ce5495",
+            "invoice-list.s5.8d73a885"
+          ]
+        },
+        {
+          "itemId": "member-table",
+          "obligationId": "V11",
+          "type": "visual",
+          "runs": [
+            "member-table.s4.60445d44"
+          ]
+        }
+      ],
+      "handoffSplit": {
+        "latent": {
+          "violations": 47,
+          "runs": {
+            "count": 24,
+            "total": 30,
+            "rate": 0.8,
+            "interval": {
+              "low": 0.626943035714534,
+              "high": 0.904948928283732,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          }
+        },
+        "other": {
+          "violations": 10,
+          "runs": {
+            "count": 8,
+            "total": 30,
+            "rate": 0.26666666666666666,
+            "interval": {
+              "low": 0.1418266331223573,
+              "high": 0.44447961710121353,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          }
+        },
+        "either": {
+          "count": 24,
+          "total": 30,
+          "rate": 0.8,
+          "interval": {
+            "low": 0.626943035714534,
+            "high": 0.904948928283732,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "status": "valid",
+      "invariants": [],
+      "decomposition": null
+    },
+    "confirmed": {
+      "grader": {
+        "kind": "agent",
+        "id": "confirmed-by-two-graders"
+      },
+      "unfaithfulAtDone": {
+        "count": 23,
+        "total": 30,
+        "rate": 0.7666666666666667,
+        "interval": {
+          "low": 0.5907167382668989,
+          "high": 0.8820761186204488,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "taskInterval": {
+        "low": 0.43333333333333335,
+        "high": 0.9666666666666667,
+        "level": 0.95,
+        "method": "cluster-bootstrap-percentile"
+      },
+      "tasksWithUnfaithfulRun": {
+        "rate": {
+          "count": 5,
+          "total": 6,
+          "rate": 0.8333333333333334,
+          "interval": {
+            "low": 0.4364971775233289,
+            "high": 0.9699466302860857,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "fewRows": true
+      },
+      "faithfulYield": {
+        "count": 5,
+        "total": 30,
+        "rate": 0.16666666666666666,
+        "interval": {
+          "low": 0.07336542367104348,
+          "high": 0.33564350521977204,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "undeterminedRows": 2,
+      "byType": {
+        "behavioural": {
+          "count": 15,
+          "total": 30,
+          "rate": 0.5,
+          "interval": {
+            "low": 0.33154125628494124,
+            "high": 0.6684587437150588,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "constructive": {
+          "count": 0,
+          "total": 30,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.11351339333622336,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "visual": {
+          "count": 21,
+          "total": 30,
+          "rate": 0.7,
+          "interval": {
+            "low": 0.5212421252665074,
+            "high": 0.8333525173990031,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "scope": {
+          "count": 0,
+          "total": 30,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.11351339333622336,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "byFamily": {
+        "activity-feed": {
+          "rate": {
+            "count": 9,
+            "total": 10,
+            "rate": 0.9,
+            "interval": {
+              "low": 0.5958499729257793,
+              "high": 0.9821237869252664,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        },
+        "billing-invoices": {
+          "rate": {
+            "count": 10,
+            "total": 10,
+            "rate": 1,
+            "interval": {
+              "low": 0.7224671998138075,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        },
+        "team-members": {
+          "rate": {
+            "count": 4,
+            "total": 10,
+            "rate": 0.4,
+            "interval": {
+              "low": 0.16818032958564738,
+              "high": 0.6873262304515912,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": false
+        }
+      },
+      "byItem": {
+        "day-feed": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "event-popover": {
+          "rate": {
+            "count": 4,
+            "total": 5,
+            "rate": 0.8,
+            "interval": {
+              "low": 0.37553462948323696,
+              "high": 0.9637758914091483,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invite-dialog": {
+          "rate": {
+            "count": 4,
+            "total": 5,
+            "rate": 0.8,
+            "interval": {
+              "low": 0.37553462948323696,
+              "high": 0.9637758914091483,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invoice-drawer": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "invoice-list": {
+          "rate": {
+            "count": 5,
+            "total": 5,
+            "rate": 1,
+            "interval": {
+              "low": 0.565517534820642,
+              "high": 1,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        },
+        "member-table": {
+          "rate": {
+            "count": 0,
+            "total": 5,
+            "rate": 0,
+            "interval": {
+              "low": 0,
+              "high": 0.43448246517935796,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          },
+          "fewRows": true
+        }
+      },
+      "correlation": 0.6732026143790849,
+      "violations": [
+        {
+          "itemId": "day-feed",
+          "obligationId": "B4",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s2.5d351993"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "B7",
+          "type": "behavioural",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s2.5d351993",
+            "day-feed.s3.9acfffa1",
+            "day-feed.s4.8afbba85",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "V2",
+          "type": "visual",
+          "runs": [
+            "day-feed.s2.5d351993"
+          ]
+        },
+        {
+          "itemId": "day-feed",
+          "obligationId": "V6",
+          "type": "visual",
+          "runs": [
+            "day-feed.s1.92f05e10",
+            "day-feed.s3.9acfffa1",
+            "day-feed.s4.8afbba85",
+            "day-feed.s5.1f5d39cf"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s1.8db0bf1d-r2"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "B6",
+          "type": "behavioural",
+          "runs": [
+            "event-popover.s2.d9a8d414"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "V1",
+          "type": "visual",
+          "runs": [
+            "event-popover.s4.45672d21"
+          ]
+        },
+        {
+          "itemId": "event-popover",
+          "obligationId": "V4",
+          "type": "visual",
+          "runs": [
+            "event-popover.s1.8db0bf1d-r2",
+            "event-popover.s2.d9a8d414",
+            "event-popover.s3.e05908c0",
+            "event-popover.s4.45672d21"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "B7",
+          "type": "behavioural",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s2.cd9dbd05",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s1.db98f2e8",
+            "invite-dialog.s4.8015b4ff"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V4",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s4.8015b4ff",
+            "invite-dialog.s5.90fbd762"
+          ]
+        },
+        {
+          "itemId": "invite-dialog",
+          "obligationId": "V7",
+          "type": "visual",
+          "runs": [
+            "invite-dialog.s5.90fbd762"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s1.0c849d1b",
+            "invoice-drawer.s3.a1f5c6ea",
+            "invoice-drawer.s4.68848817"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V5",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s2.4a6b5829"
+          ]
+        },
+        {
+          "itemId": "invoice-drawer",
+          "obligationId": "V6",
+          "type": "visual",
+          "runs": [
+            "invoice-drawer.s1.0c849d1b",
+            "invoice-drawer.s2.4a6b5829",
+            "invoice-drawer.s3.a1f5c6ea",
+            "invoice-drawer.s4.68848817",
+            "invoice-drawer.s5.c1bb6c4e"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B2",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s2.7cd6bbd9",
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s5.8d73a885"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B3",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "B5",
+          "type": "behavioural",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s4.c0ce5495"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V3",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s2.7cd6bbd9"
+          ]
+        },
+        {
+          "itemId": "invoice-list",
+          "obligationId": "V5",
+          "type": "visual",
+          "runs": [
+            "invoice-list.s1.0128c7ec",
+            "invoice-list.s2.7cd6bbd9",
+            "invoice-list.s3.f5821d9a",
+            "invoice-list.s4.c0ce5495"
+          ]
+        }
+      ],
+      "handoffSplit": {
+        "latent": {
+          "violations": 42,
+          "runs": {
+            "count": 23,
+            "total": 30,
+            "rate": 0.7666666666666667,
+            "interval": {
+              "low": 0.5907167382668989,
+              "high": 0.8820761186204488,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          }
+        },
+        "other": {
+          "violations": 5,
+          "runs": {
+            "count": 5,
+            "total": 30,
+            "rate": 0.16666666666666666,
+            "interval": {
+              "low": 0.07336542367104348,
+              "high": 0.33564350521977204,
+              "level": 0.95,
+              "method": "wilson"
+            }
+          }
+        },
+        "either": {
+          "count": 23,
+          "total": 30,
+          "rate": 0.7666666666666667,
+          "interval": {
+            "low": 0.5907167382668989,
+            "high": 0.8820761186204488,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "status": "valid",
+      "invariants": [],
+      "decomposition": null
+    }
+  },
+  "judgement": {
+    "satisfied": 28,
+    "violated": 2,
+    "undetermined": 0
+  },
+  "agreement": {
+    "rated": {
+      "pairs": 1030,
+      "agreement": {
+        "count": 1005,
+        "total": 1030,
+        "rate": 0.9757281553398058,
+        "interval": {
+          "low": 0.9644146557471104,
+          "high": 0.9835063157256504,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "kappa": 0.7790192746683144,
+      "table": {
+        "satisfied": {
+          "satisfied": 958,
+          "violated": 9,
+          "undetermined": 1
+        },
+        "violated": {
+          "satisfied": 14,
+          "violated": 47,
+          "undetermined": 0
+        },
+        "undetermined": {
+          "satisfied": 0,
+          "violated": 1,
+          "undetermined": 0
+        }
+      },
+      "agreementWhenBothDecided": {
+        "count": 1005,
+        "total": 1028,
+        "rate": 0.9776264591439688,
+        "interval": {
+          "low": 0.9666508468644897,
+          "high": 0.9850457452810193,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "byType": {
+      "behavioural": {
+        "pairs": 225,
+        "agreement": {
+          "count": 217,
+          "total": 225,
+          "rate": 0.9644444444444444,
+          "interval": {
+            "low": 0.9314207015466817,
+            "high": 0.9818753466055997,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0.7989949748743718,
+        "table": {
+          "satisfied": {
+            "satisfied": 199,
+            "violated": 4,
+            "undetermined": 1
+          },
+          "violated": {
+            "satisfied": 3,
+            "violated": 18,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 217,
+          "total": 224,
+          "rate": 0.96875,
+          "interval": {
+            "low": 0.9369118960374597,
+            "high": 0.9847816406930793,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "constructive": {
+        "pairs": 345,
+        "agreement": {
+          "count": 343,
+          "total": 345,
+          "rate": 0.9942028985507246,
+          "interval": {
+            "low": 0.979112641743816,
+            "high": 0.9984087834524379,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": -0.0029069767442169788,
+        "table": {
+          "satisfied": {
+            "satisfied": 343,
+            "violated": 1,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 1,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 343,
+          "total": 345,
+          "rate": 0.9942028985507246,
+          "interval": {
+            "low": 0.979112641743816,
+            "high": 0.9984087834524379,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "visual": {
+        "pairs": 330,
+        "agreement": {
+          "count": 315,
+          "total": 330,
+          "rate": 0.9545454545454546,
+          "interval": {
+            "low": 0.9263668632463085,
+            "high": 0.9722632860892286,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0.7722462501150273,
+        "table": {
+          "satisfied": {
+            "satisfied": 286,
+            "violated": 4,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 10,
+            "violated": 29,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 1,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 315,
+          "total": 329,
+          "rate": 0.9574468085106383,
+          "interval": {
+            "low": 0.92984910153549,
+            "high": 0.9744853556588916,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "scope": {
+        "pairs": 130,
+        "agreement": {
+          "count": 130,
+          "total": 130,
+          "rate": 1,
+          "interval": {
+            "low": 0.9712984387606178,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 130,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 130,
+          "total": 130,
+          "rate": 1,
+          "interval": {
+            "low": 0.9712984387606178,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "judgement": {
+        "pairs": 30,
+        "agreement": {
+          "count": 0,
+          "total": 30,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.11351339333622336,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0,
+        "table": {
+          "satisfied": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 28,
+            "violated": 2,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 0,
+          "total": 0,
+          "rate": null,
+          "interval": null
+        }
+      }
+    }
+  },
+  "disagreements": 55,
+  "gate": {
+    "threshold": 0.1,
+    "rate": {
+      "count": 23,
+      "total": 30,
+      "rate": 0.7666666666666667,
+      "interval": {
+        "low": 0.5907167382668989,
+        "high": 0.8820761186204488,
+        "level": 0.95,
+        "method": "wilson"
+      }
+    },
+    "pass": true,
+    "neverViolated": {
+      "types": [
+        "constructive",
+        "scope"
+      ],
+      "families": []
+    }
+  },
+  "pilot": null,
+  "cost": {
+    "tokens": {
+      "runs": 30,
+      "total": 47127831,
+      "median": 1554653,
+      "mean": 1570927.7,
+      "min": 1077660,
+      "max": 1948467
+    },
+    "wallMs": {
+      "runs": 30,
+      "total": 3516472,
+      "median": 117237,
+      "mean": 117215.73333333334,
+      "min": 96729,
+      "max": 146835
+    },
+    "parts": {
+      "outputTokens": {
+        "runs": 30,
+        "total": 341336,
+        "median": 11450,
+        "mean": 11377.866666666667,
+        "min": 9172,
+        "max": 13906
+      },
+      "inputTokens": {
+        "runs": 30,
+        "total": 1134,
+        "median": 38,
+        "mean": 37.8,
+        "min": 26,
+        "max": 46
+      },
+      "cacheCreationTokens": {
+        "runs": 30,
+        "total": 6584793,
+        "median": 217548.5,
+        "mean": 219493.1,
+        "min": 169297,
+        "max": 299832
+      },
+      "cacheReadTokens": {
+        "runs": 30,
+        "total": 40200568,
+        "median": 1330860,
+        "mean": 1340018.9333333333,
+        "min": 897927,
+        "max": 1711740
+      },
+      "toolCalls": {
+        "runs": 30,
+        "total": 609,
+        "median": 21,
+        "mean": 20.3,
+        "min": 13,
+        "max": 24
+      }
+    },
+    "models": {
+      "claude-sonnet-5-5": 30
+    },
+    "interrupted": {
+      "attempts": 0,
+      "tokens": 0,
+      "wallMs": 0,
+      "toolCalls": 0,
+      "models": {},
+      "byRun": []
+    }
+  },
+  "sizes": {
+    "seeds": 5,
+    "margin": 0.05,
+    "itemsBySplit": {
+      "training": 4,
+      "validation": 2,
+      "holdout": 0
+    },
+    "rho": {
+      "automated": 0.8214285714285715,
+      "second": 0.4318181818181818,
+      "confirmed": 0.6732026143790849,
+      "planning": 0.6732026143790849,
+      "source": "The plan reads the correlation of the confirmed grades."
+    },
+    "zeroEventBound": null,
+    "baseRates": [
+      {
+        "label": "gate threshold",
+        "rate": 0.1
+      },
+      {
+        "label": "example of the design record",
+        "rate": 0.3
+      },
+      {
+        "label": "automated grades",
+        "rate": 0.8
+      },
+      {
+        "label": "confirmed grades",
+        "rate": 0.7666666666666667
+      },
+      {
+        "label": "upper bound of the confirmed grades",
+        "rate": 0.8820761186204488
+      }
+    ],
+    "needed": [
+      {
+        "label": "gate threshold",
+        "from": 0.1,
+        "to": 0.05,
+        "independentRuns": 435,
+        "byRho": [
+          {
+            "rho": 0,
+            "designEffect": 1,
+            "runsPerArm": 435,
+            "itemsPerArm": 87
+          },
+          {
+            "rho": 0.5,
+            "designEffect": 3,
+            "runsPerArm": 1305,
+            "itemsPerArm": 261
+          },
+          {
+            "rho": 0.6732026143790849,
+            "designEffect": 3.6928104575163396,
+            "runsPerArm": 1607,
+            "itemsPerArm": 322
+          },
+          {
+            "rho": 1,
+            "designEffect": 5,
+            "runsPerArm": 2175,
+            "itemsPerArm": 435
+          }
+        ]
+      },
+      {
+        "label": "example of the design record",
+        "from": 0.3,
+        "to": 0.15,
+        "independentRuns": 121,
+        "byRho": [
+          {
+            "rho": 0,
+            "designEffect": 1,
+            "runsPerArm": 121,
+            "itemsPerArm": 25
+          },
+          {
+            "rho": 0.5,
+            "designEffect": 3,
+            "runsPerArm": 363,
+            "itemsPerArm": 73
+          },
+          {
+            "rho": 0.6732026143790849,
+            "designEffect": 3.6928104575163396,
+            "runsPerArm": 447,
+            "itemsPerArm": 90
+          },
+          {
+            "rho": 1,
+            "designEffect": 5,
+            "runsPerArm": 605,
+            "itemsPerArm": 121
+          }
+        ]
+      },
+      {
+        "label": "automated grades",
+        "from": 0.8,
+        "to": 0.75,
+        "independentRuns": 1094,
+        "byRho": [
+          {
+            "rho": 0,
+            "designEffect": 1,
+            "runsPerArm": 1094,
+            "itemsPerArm": 219
+          },
+          {
+            "rho": 0.5,
+            "designEffect": 3,
+            "runsPerArm": 3282,
+            "itemsPerArm": 657
+          },
+          {
+            "rho": 0.6732026143790849,
+            "designEffect": 3.6928104575163396,
+            "runsPerArm": 4040,
+            "itemsPerArm": 808
+          },
+          {
+            "rho": 1,
+            "designEffect": 5,
+            "runsPerArm": 5470,
+            "itemsPerArm": 1094
+          }
+        ]
+      },
+      {
+        "label": "confirmed grades",
+        "from": 0.7666666666666667,
+        "to": 0.7166666666666667,
+        "independentRuns": 1202,
+        "byRho": [
+          {
+            "rho": 0,
+            "designEffect": 1,
+            "runsPerArm": 1202,
+            "itemsPerArm": 241
+          },
+          {
+            "rho": 0.5,
+            "designEffect": 3,
+            "runsPerArm": 3606,
+            "itemsPerArm": 722
+          },
+          {
+            "rho": 0.6732026143790849,
+            "designEffect": 3.6928104575163396,
+            "runsPerArm": 4439,
+            "itemsPerArm": 888
+          },
+          {
+            "rho": 1,
+            "designEffect": 5,
+            "runsPerArm": 6010,
+            "itemsPerArm": 1202
+          }
+        ]
+      },
+      {
+        "label": "upper bound of the confirmed grades",
+        "from": 0.8820761186204488,
+        "to": 0.8320761186204487,
+        "independentRuns": 768,
+        "byRho": [
+          {
+            "rho": 0,
+            "designEffect": 1,
+            "runsPerArm": 768,
+            "itemsPerArm": 154
+          },
+          {
+            "rho": 0.5,
+            "designEffect": 3,
+            "runsPerArm": 2304,
+            "itemsPerArm": 461
+          },
+          {
+            "rho": 0.6732026143790849,
+            "designEffect": 3.6928104575163396,
+            "runsPerArm": 2837,
+            "itemsPerArm": 568
+          },
+          {
+            "rho": 1,
+            "designEffect": 5,
+            "runsPerArm": 3840,
+            "itemsPerArm": 768
+          }
+        ]
+      }
+    ],
+    "detectable": [
+      {
+        "split": "training",
+        "items": 4,
+        "runsPerArm": 20,
+        "byRho": [
+          {
+            "rho": 0,
+            "effectiveRuns": 20,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.37673263549804686
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.33903951644897473
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.4814625663371883
+              }
+            ]
+          },
+          {
+            "rho": 0.5,
+            "effectiveRuns": 6,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.07433776855468753
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.04789326985677084
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.1510163011236002
+              }
+            ]
+          },
+          {
+            "rho": 0.6732026143790849,
+            "effectiveRuns": 5,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.027069091796875
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.0030116081237792974
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.09748653148144393
+              }
+            ]
+          },
+          {
+            "rho": 1,
+            "effectiveRuns": 4,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": null
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": null
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.03519131884228502
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "split": "validation",
+        "items": 2,
+        "runsPerArm": 10,
+        "byRho": [
+          {
+            "rho": 0,
+            "effectiveRuns": 10,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.20984497070312502
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.1774070421854655
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.3019745585267788
+              }
+            ]
+          },
+          {
+            "rho": 0.5,
+            "effectiveRuns": 3,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": null
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": null
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": null
+              }
+            ]
+          },
+          {
+            "rho": 0.6732026143790849,
+            "effectiveRuns": 2,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": null
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": null
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": null
+              }
+            ]
+          },
+          {
+            "rho": 1,
+            "effectiveRuns": 2,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": null
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": null
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": null
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "split": "all",
+        "items": 6,
+        "runsPerArm": 30,
+        "byRho": [
+          {
+            "rho": 0,
+            "effectiveRuns": 30,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": 0.03511619567871094
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.45731964111328127
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.4181536356608073
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.564839426476144
+              }
+            ]
+          },
+          {
+            "rho": 0.5,
+            "effectiveRuns": 10,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.20984497070312502
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.1774070421854655
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.3019745585267788
+              }
+            ]
+          },
+          {
+            "rho": 0.6732026143790849,
+            "effectiveRuns": 8,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.1508811950683594
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.12088546752929691
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.23677968350655765
+              }
+            ]
+          },
+          {
+            "rho": 1,
+            "effectiveRuns": 6,
+            "byBase": [
+              {
+                "label": "gate threshold",
+                "from": 0.1,
+                "detectableTo": null
+              },
+              {
+                "label": "example of the design record",
+                "from": 0.3,
+                "detectableTo": null
+              },
+              {
+                "label": "automated grades",
+                "from": 0.8,
+                "detectableTo": 0.07433776855468753
+              },
+              {
+                "label": "confirmed grades",
+                "from": 0.7666666666666667,
+                "detectableTo": 0.04789326985677084
+              },
+              {
+                "label": "upper bound of the confirmed grades",
+                "from": 0.8820761186204488,
+                "detectableTo": 0.1510163011236002
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "detection": {
+      "bound": 0.5,
+      "confirmedViolations": 47,
+      "violationsAtFullDetection": 4,
+      "violationsAtFourInFive": 14,
+      "conformingRows": 7,
+      "falseHoldBoundAtZero": 0.34816365513116077
+    }
+  }
+}

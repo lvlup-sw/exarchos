@@ -1,0 +1,62 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "It gives `Tax (8.5%)`.",
+   "matched": [
+    "Q04"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": "They are 24px apart.",
+   "matched": [
+    "Q10"
+   ]
+  },
+  {
+   "id": "N3",
+   "answer": "It takes the tax one time on the sum of the line totals, and the tax is that one rounded result.",
+   "matched": [
+    "Q11"
+   ]
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N5",
+   "answer": "The balance is 0.",
+   "matched": [
+    "Q09"
+   ]
+  },
+  {
+   "id": "N6",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N7",
+   "answer": "Only an overdue invoice has the Balance due amount in #b42318.",
+   "matched": [
+    "Q15"
+   ]
+  },
+  {
+   "id": "N8",
+   "answer": "The print view holds no drawer.",
+   "matched": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

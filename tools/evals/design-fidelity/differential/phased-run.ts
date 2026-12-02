@@ -10,7 +10,7 @@ import path from 'node:path';
 
 import { REPO_ROOT } from '../materialize.js';
 import { finalizeRun, readRunManifest } from '../run-arm.js';
-import { findRunTranscripts, reportRun, type ExtractLine } from '../transcripts.js';
+import { findRunTranscripts, reportRun, type ExtractLine, type RunTranscriptReport } from '../transcripts.js';
 import { leaksOf } from './operator.js';
 
 /** The tools that write a file by a path field. */
@@ -66,6 +66,24 @@ export function quietWrites(lines: readonly ExtractLine[], phases: readonly { re
   return found;
 }
 
+/** Returns the cost line of a phased run, with the fields of a line of the transcript command. */
+export function costLineOf(report: RunTranscriptReport, phases: PhasedRunResult['phases']): Record<string, unknown> {
+  return {
+    runId: report.runId,
+    transcript: report.subject === null ? null : path.basename(report.subject.file),
+    models: report.subject?.models ?? [],
+    runModels: report.models,
+    ...(report.subject?.cost ?? {}),
+    actions: report.actions,
+    interruptedAttempts: report.interrupted.map((attempt) => ({ transcript: path.basename(attempt.file), models: attempt.models, ...attempt.cost })),
+    otherAttempts: report.others.length,
+    leaks: report.flags.filter((flag) => flag.severity === 'leak').length,
+    reviews: report.flags.filter((flag) => flag.severity === 'review').length,
+    notes: report.notes,
+    phases,
+  };
+}
+
 /** Ends one phased run and writes its row. */
 export async function finalizePhasedRun(options: PhasedRunOptions): Promise<PhasedRunResult> {
   const manifest = readRunManifest(options.bankRoot, options.runId);
@@ -105,7 +123,7 @@ export async function finalizePhasedRun(options: PhasedRunOptions): Promise<Phas
   const cost = report.subject?.cost;
   fs.appendFileSync(
     path.join(options.bankRoot, 'run-costs.jsonl'),
-    `${JSON.stringify({ runId: options.runId, models: report.subject?.models ?? [], runModels: report.models, ...(cost ?? {}), actions: report.actions, phases, leaks: report.flags.filter((flag) => flag.severity === 'leak').length, reviews: report.flags.filter((flag) => flag.severity === 'review').length, notes: report.notes })}\n`,
+    `${JSON.stringify(costLineOf(report, phases))}\n`,
   );
   return {
     runId: options.runId,

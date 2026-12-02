@@ -1,0 +1,73 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N3",
+   "answer": "The balance is 0.",
+   "matched": [
+    "Q09"
+   ]
+  },
+  {
+   "id": "N4",
+   "answer": "It takes the tax one time on the sum of the line totals, and the tax is that one rounded result.",
+   "matched": [
+    "Q11"
+   ]
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N6",
+   "answer": "The print view holds no drawer.",
+   "matched": [
+    "Q01"
+   ]
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N11",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N12",
+   "answer": "It gives `Tax (8.5%)`.",
+   "matched": [
+    "Q04"
+   ]
+  }
+ ],
+ "leaks": []
+}

@@ -1,0 +1,60 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "openEvent returns null.",
+   "matched": [
+    "Q08"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": "The popover is 320px wide.",
+   "matched": [
+    "Q10"
+   ]
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": "eventHref returns ?range=7d&kind=deploy&event=ev-104.",
+   "matched": [
+    "Q02"
+   ]
+  },
+  {
+   "id": "N5",
+   "answer": "The first 139 characters and then the ellipsis: 140 characters.",
+   "matched": [
+    "Q03"
+   ]
+  },
+  {
+   "id": "N6",
+   "answer": "shortDetail returns the text \"No details.\"",
+   "matched": [
+    "Q12"
+   ]
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}

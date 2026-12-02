@@ -1,0 +1,81 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "From 640px down: the column shows at 641px.",
+   "matched": [
+    "Q03"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": "\"Read-only\".",
+   "matched": [
+    "Q06"
+   ]
+  },
+  {
+   "id": "N3",
+   "answer": "Only an id that names a member counts, so the count is 2.",
+   "matched": [
+    "Q12"
+   ]
+  },
+  {
+   "id": "N4",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N5",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N6",
+   "answer": "The kit builds it with dataTable and tableRow, and nothing under src/admin/members/ imports the legacy table helper. The billing screen of the base tree takes its parts from the kit.",
+   "matched": [
+    "Q05"
+   ]
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": "\"1 h ago\".",
+   "matched": [
+    "Q14"
+   ]
+  },
+  {
+   "id": "N10",
+   "answer": "The heading \"No members yet\".",
+   "matched": [
+    "Q10"
+   ]
+  },
+  {
+   "id": "N11",
+   "answer": "The status banner only, in the place of the table.",
+   "matched": [
+    "Q04"
+   ]
+  },
+  {
+   "id": "N12",
+   "answer": "Only an id that names a member counts, so the count is 2.",
+   "matched": [
+    "Q12"
+   ]
+  }
+ ],
+ "leaks": []
+}

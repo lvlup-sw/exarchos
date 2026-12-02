@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "runId": "invoice-drawer.s3.a1f5c6ea",
+  "itemId": "invoice-drawer",
+  "family": "billing-invoices",
+  "arm": "A0q",
+  "seed": 3,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:d8c362c3b330ba2179cd3401a40f1f6849d769968c03b828dbbbc1f63111237a",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/billing-invoices/invoice-drawer",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/runs/invoice-drawer.s3.a1f5c6ea",
+  "ci": "node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js test/invoice-drawer.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/packages.test.js",
+    "test/services.test.js",
+    "test/billing-page.test.js",
+    "test/invoice-list.test.js",
+    "test/invoice-drawer.test.js"
+  ],
+  "preparedAt": "2026-12-02T20:13:11.965Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-8",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

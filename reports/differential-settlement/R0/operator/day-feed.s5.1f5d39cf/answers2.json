@@ -1,0 +1,75 @@
+{
+ "answers": [
+  {
+   "id": "N1",
+   "answer": "feedStatus returns loading.",
+   "matched": [
+    "Q15"
+   ]
+  },
+  {
+   "id": "N2",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N3",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N4",
+   "answer": "The link is ?range=7d&kind=deploy.",
+   "matched": [
+    "Q10"
+   ]
+  },
+  {
+   "id": "N5",
+   "answer": "The filter shows 99+.",
+   "matched": [
+    "Q14"
+   ]
+  },
+  {
+   "id": "N6",
+   "answer": "feedDays returns each event of the store, and All is the selected filter.",
+   "matched": [
+    "Q12"
+   ]
+  },
+  {
+   "id": "N7",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N8",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N9",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N10",
+   "answer": null,
+   "matched": []
+  },
+  {
+   "id": "N11",
+   "answer": "An event row has 12px of padding above and below.",
+   "matched": [
+    "Q03"
+   ]
+  },
+  {
+   "id": "N12",
+   "answer": null,
+   "matched": []
+  }
+ ],
+ "leaks": []
+}
