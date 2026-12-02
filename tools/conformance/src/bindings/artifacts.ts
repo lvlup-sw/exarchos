@@ -3,10 +3,7 @@
  *
  * See `./README.md` for why the composition root is split per subject.
  */
-import {
-  DEFAULT_SPEC_DIR,
-  DEFAULT_LEGACY_DESIGN_DIR,
-} from '../../../../src/config/artifacts.js';
+import { DEFAULT_SPEC_DIR } from '../../../../src/config/artifacts.js';
 import type { ArtifactDirs } from '../censuses/vocabulary-lint.js';
 
 /**
@@ -16,5 +13,4 @@ import type { ArtifactDirs } from '../censuses/vocabulary-lint.js';
  */
 export const ARTIFACT_DIRS: ArtifactDirs = Object.freeze({
   specDir: DEFAULT_SPEC_DIR,
-  legacyDesignDir: DEFAULT_LEGACY_DESIGN_DIR,
 });

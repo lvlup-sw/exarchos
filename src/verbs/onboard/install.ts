@@ -140,8 +140,8 @@ async function defaultRunSkillsInstall(opts: SkillsInstallOpts): Promise<void> {
 }
 
 /**
- * The retired names of nine renamed skills. A directory with one of these names is residue from an older release.
- * No current skill name is in the list, so the cleanup can only delete a retired directory.
+ * The former names of nine renamed skills. A directory with one of these names is residue from an older release.
+ * No current skill name is in the list, so the cleanup can only delete a directory with a former name.
  */
 export const RENAMED_AWAY_SKILL_DIRS: readonly string[] = [
   /** The new name is `ideate`. */

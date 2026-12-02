@@ -106,6 +106,6 @@ export interface DesignRecordSnapshot {
 }
 
 export type DesignRecordReadResult =
-  | { readonly kind: 'legacy'; readonly reference: string }
+  | { readonly kind: 'untyped'; readonly reference: string }
   | { readonly kind: 'invalid'; readonly reference: string; readonly message: string }
   | { readonly kind: 'typed'; readonly snapshot: DesignRecordSnapshot };

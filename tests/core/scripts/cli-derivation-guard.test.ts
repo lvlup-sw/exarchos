@@ -85,8 +85,6 @@ function messageOf(fn: () => unknown): string {
 const EXPECTED_HAND_WRITTEN_LITERALS: readonly string[] = [
   'emissions',
   'feedback',
-  'init',
-  'install-skills',
   'schema',
   'version',
 ];

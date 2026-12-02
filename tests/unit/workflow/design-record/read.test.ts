@@ -56,7 +56,7 @@ describe('design record reader', () => {
   it('Read_NestedFenceExample_IsNotPlan', () => {
     for (const outer of ['````', '~~~~']) {
       const example = Buffer.from(`${outer}markdown\n${record(JSON.stringify(plan))}${outer}\n`);
-      expect(readDesignRecord(example, reference).kind).toBe('legacy');
+      expect(readDesignRecord(example, reference).kind).toBe('untyped');
       expect(snapshot(Buffer.concat([example, record(JSON.stringify(plan))])).tasks).toHaveLength(1);
     }
   });
@@ -65,7 +65,7 @@ describe('design record reader', () => {
     const source = record(JSON.stringify(plan)).toString();
     for (const example of [source.replace(/^/gm, '    '), source.replace(/^/gm, '> '),
       '- Example:\n\n' + source.replace(/^/gm, '  '), '- ```remit-plan-v1\n  {}\n  ```\n']) {
-      expect(readDesignRecord(Buffer.from(example), reference).kind).toBe('legacy');
+      expect(readDesignRecord(Buffer.from(example), reference).kind).toBe('untyped');
       expect(snapshot(Buffer.from(example + '\n' + source)).tasks).toHaveLength(1);
     }
   });
@@ -82,7 +82,7 @@ describe('design record reader', () => {
       ['<!DECLARATION', '>'], ['<![CDATA[', ']]>'], ['<div class=', '\n'], ['<custom data-x="a">', '\n']];
     for (const [open, close] of wrappers) {
       const fenced = '```remit-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
-      expect(readDesignRecord(Buffer.from(open + '\n' + fenced + close + '\n'), reference).kind).toBe('legacy');
+      expect(readDesignRecord(Buffer.from(open + '\n' + fenced + close + '\n'), reference).kind).toBe('untyped');
       const source = '## Design & Rationale\n### DR-1: Real\n\n' + open + '\n### DR-99: Hidden\n## Appendix\n' + close
         + '\n### DR-2: Real\n\n' + fenced;
       expect(snapshot(Buffer.from(source)).definitions.map(({ id }) => id)).toEqual(['DR-1', 'DR-2']);
@@ -97,9 +97,9 @@ describe('design record reader', () => {
     }
     expect(snapshot(Buffer.from('Paragraph\n<custom>\n' + fenced)).tasks[0]!.id).toBe('T-01');
     expect(snapshot(Buffer.from('````text\n<!--\n````\n' + fenced)).tasks[0]!.id).toBe('T-01');
-    expect(readDesignRecord(Buffer.from('<!--\n\n' + fenced), reference).kind).toBe('legacy');
+    expect(readDesignRecord(Buffer.from('<!--\n\n' + fenced), reference).kind).toBe('untyped');
     for (const prefix of ['<div>\n', '<pre/>\n', '<SCRIPT/>\n']) {
-      expect(readDesignRecord(Buffer.from(prefix + fenced), reference).kind).toBe('legacy');
+      expect(readDesignRecord(Buffer.from(prefix + fenced), reference).kind).toBe('untyped');
     }
   });
 
@@ -118,7 +118,7 @@ describe('design record reader', () => {
   it('keeps type-seven HTML after a thematic break outside authority', () => {
     for (const body of ['{', JSON.stringify(plan)]) {
       const source = '***\n<custom>\n```remit-plan-v1\n' + body + '\n```\n\n';
-      expect(readDesignRecord(Buffer.from(source), reference).kind).toBe('legacy');
+      expect(readDesignRecord(Buffer.from(source), reference).kind).toBe('untyped');
     }
     const source = '## Design & Rationale\n### DR-1: Real\n***\n<custom>\n### DR-99: Hidden\n## Appendix\n\n### DR-2: Real\n\n'
       + '```remit-plan-v1\n' + JSON.stringify(plan) + '\n```\n';
@@ -134,7 +134,7 @@ describe('design record reader', () => {
     }
     expect(snapshot(Buffer.from('\uFEFF  ~~~~remit-plan-v1\r\n' + JSON.stringify(plan) + '\r\n  ~~~~')).tasks[0]!.id).toBe('T-01');
     const indented = record(JSON.stringify(plan)).toString().replace(/^/gm, '    ');
-    expect(readDesignRecord(Buffer.from(indented), reference).kind).toBe('legacy');
+    expect(readDesignRecord(Buffer.from(indented), reference).kind).toBe('untyped');
   });
 
   it('Read_InvalidUtf8_Refuses', () => {
@@ -225,7 +225,7 @@ describe('design record reader', () => {
     expect(readDesignRecord(fixture, reference, { maxDepth: 4 }).kind).toBe('typed');
     expect(readDesignRecord(fixture, reference, { maxDepth: 3 }).kind).toBe('invalid');
     expect(readDesignRecord(Buffer.alloc(1024 * 1024 + 1, 32), reference).kind).toBe('invalid');
-    expect(readDesignRecord(Buffer.alloc(1024 * 1024 + 1, 32), reference, { maxBytes: 1024 * 1024 + 1 }).kind).toBe('legacy');
+    expect(readDesignRecord(Buffer.alloc(1024 * 1024 + 1, 32), reference, { maxBytes: 1024 * 1024 + 1 }).kind).toBe('untyped');
     expect(readDesignRecord(record('['.repeat(129) + '0' + ']'.repeat(129)), reference)).toMatchObject({ kind: 'invalid', message: 'Plan exceeds the JSON depth limit' });
   });
 

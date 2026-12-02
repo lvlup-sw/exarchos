@@ -163,7 +163,7 @@ export function readDesignRecord(bytes: Uint8Array, reference: string, limits: D
     const span = spanFactory(text);
     const planFence = namespace + '-plan';
     const { blocks, definitions } = scanMarkdown(text, span, planFence);
-    if (blocks.length === 0) return { kind: 'legacy', reference };
+    if (blocks.length === 0) return { kind: 'untyped', reference };
     if (blocks.length !== 1) throw new Error('Expected exactly one typed plan block');
     const block = required(blocks[0]);
     if (block.info !== planFence + '-v1') throw new Error('Unsupported typed plan fence');

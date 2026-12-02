@@ -104,7 +104,6 @@ const VerificationTraceSchema = z
  * `ref` is the full integration ref, `tip` the commit that settle captured and `observedAt` the time of its final observation.
  * `attemptBinding` is the `settle-integration:` operation that binds the stored request.
  * `suiteEvidenceDigest` names the stored local observation of the suite run. The run bundle store keeps that observation under this digest.
- * A bundle of the retired verifier holds the digest of its signed suite evidence, and it reads unchanged.
  *
  * Both are present only for a resolved suite that settle ran. An unresolved suite or an unmerged head leaves both out.
  */

@@ -6,7 +6,7 @@
  *
  * {@link RETURN_CLASS_APPLICABILITY} declares which dispatch return classes carry a contract. A
  * conditional edge is not required, and its absence is not a pass, so a conditional-only action
- * resolves `not-applicable`. An event that lands while its registration is `planned` or `retired`
+ * resolves `not-applicable`. An event that lands while its registration is `planned`
  * is also a violation. That check covers only events that the action declares, because other
  * writers share the operation id.
  *
@@ -200,7 +200,7 @@ export interface EmissionVerdict {
   /** The unconditionally declared events that did not land. Empty unless violated. */
   readonly missingEvents: readonly string[];
   /**
-   * Events that landed although their registration is `planned` or `retired`.
+   * Events that landed although their registration is `planned`.
    * Empty unless violated, and independent of {@link missingEvents} — either
    * alone is enough to make the verdict `violated`.
    */

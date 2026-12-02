@@ -201,10 +201,9 @@ export function isBuiltInEventType(name: string): boolean {
 }
 
 /**
- * Where an event comes from. `planned` has a schema and no emitter yet. `retired` keeps its schema
- * and type-map entry for replay, and nothing emits it. A `retired` event never appears in `autoEmits`.
+ * Where an event comes from. `planned` has a schema and no emitter yet, and it never appears in `autoEmits`.
  */
-export type EventEmissionSource = 'auto' | 'model' | 'hook' | 'planned' | 'retired';
+export type EventEmissionSource = 'auto' | 'model' | 'hook' | 'planned';
 
 /**
  * The emission source of every registered event type.
@@ -674,7 +673,7 @@ export const ExportExecutedData = z.object({
  * it. It mirrors `NonEmittingLifecycle` in `emission-verifier.ts`: the lifecycle axis without
  * `active`. A new member must go in both places.
  */
-export const NonEmittingLifecycle = z.enum(['planned', 'retired']);
+export const NonEmittingLifecycle = z.enum(['planned']);
 export type NonEmittingLifecycle = z.infer<typeof NonEmittingLifecycle>;
 
 /** One event that landed while its own registration says nothing emits it. */
@@ -1352,8 +1351,6 @@ export interface EventCatalog {
     model: string[];
     hook: string[];
     planned: string[];
-    /** Retired types: the schema stays for replay, and nothing emits them. */
-    retired: string[];
   };
   totalCount: number;
 }
@@ -1373,7 +1370,6 @@ export function serializeEventCatalog(): EventCatalog {
     model: [],
     hook: [],
     planned: [],
-    retired: [],
   };
 
   for (const eventType of allTypes) {

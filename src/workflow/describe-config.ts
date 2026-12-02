@@ -129,10 +129,6 @@ export function buildConfigDescription(config: ResolvedProjectConfig) {
     },
     artifacts: {
       specDir: annotate(config.artifacts.specDir, DEFAULTS.artifacts.specDir),
-      legacyDesignDir: annotate(
-        config.artifacts.legacyDesignDir,
-        DEFAULTS.artifacts.legacyDesignDir,
-      ),
     },
   };
 }

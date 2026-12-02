@@ -150,19 +150,17 @@ function walkDirectory(
 export interface ArtifactDirs {
   /** The unified spec directory. Owner: `config/artifacts` `DEFAULT_SPEC_DIR`. */
   readonly specDir: string;
-  /** The superseded design directory. Owner: `DEFAULT_LEGACY_DESIGN_DIR`. */
-  readonly legacyDesignDir: string;
 }
 
 /**
  * Dated record trees: point-in-time artifacts that the vocabulary lint does not walk.
  * A token that was valid when a record was written must not fail the lint later.
- * The two artifact directories come from their owner as a parameter, because this
- * conformance module must not import the tree that it inspects.
+ * The spec directory comes from its owner as a parameter, because this conformance module
+ * must not import the tree that it inspects. The design records of this repository are a fixed entry.
  */
 export function datedRecordTrees(dirs: ArtifactDirs): readonly string[] {
   return Object.freeze([
-    dirs.legacyDesignDir,
+    'docs/designs/',
     'docs/plans/',
     dirs.specDir,
     'docs/research/',

@@ -284,7 +284,8 @@ export function resolveStateDir(inputs?: StorePathResolutionInputs): string {
   return resolveDir(STORE_LOCATION_ENV_KEYS.state, 'workflow-state', 'state', { ...inputs, pluginMode: false });
 }
 
-export function resolveLegacyStateDir(inputs?: StorePathResolutionInputs): string {
+/** The state directory of an older Remit plugin release. v3 refuses a store there with the removal message. */
+export function resolveOlderStateDir(inputs?: StorePathResolutionInputs): string {
   return toPosix(path.join(inputs?.homedir ?? os.homedir(), '.claude', 'workflow-state'));
 }
 
@@ -325,7 +326,7 @@ export function resolveStorePath(inputs?: StorePathResolutionInputs): string {
   return toPosix(path.join(resolveStateDir(inputs), STORE_DB_FILENAME));
 }
 
-/** The canonical and legacy candidates for the store diagnostic. */
+/** The canonical and older-release candidates for the store diagnostic. */
 export interface StorePathDivergence {
   /** Canonical database path for this invocation. */
   readonly cliPath: string;
@@ -335,7 +336,7 @@ export interface StorePathDivergence {
   readonly diverges: boolean;
 }
 
-/** An explicit WORKFLOW_STATE_DIR selects one store and excludes the legacy candidate. */
+/** An explicit WORKFLOW_STATE_DIR selects one store and excludes the older-release candidate. */
 export function computeStorePathDivergence(
   inputs?: Omit<StorePathResolutionInputs, 'pluginMode'>,
 ): StorePathDivergence {
@@ -343,7 +344,7 @@ export function computeStorePathDivergence(
   const cliPath = resolveStorePath(inputs);
   const pluginPath = env[STORE_LOCATION_ENV_KEYS.state]
     ? cliPath
-    : toPosix(path.join(resolveLegacyStateDir(inputs), STORE_DB_FILENAME));
+    : toPosix(path.join(resolveOlderStateDir(inputs), STORE_DB_FILENAME));
   return { cliPath, pluginPath, diverges: cliPath !== pluginPath };
 }
 

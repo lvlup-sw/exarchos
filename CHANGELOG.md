@@ -4,6 +4,12 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Removed
+
+- The `remit init` and `remit install-skills` rename stubs. Use `remit onboard`.
+- The `artifacts.legacy-design-dir` key of `.remit.yml`. Remove it from the file.
+- The startup finding `executable-configuration-retired` is now `executable-configuration-ignored`.
+
 ### Capsule revision diff
 
 - A continuation prepare refuses with `CAPSULE_DIFF_REFUSED` when the revised capsule drops a check, weakens a policy, or changes a task that no accepted deviation covers. Otherwise its receipt carries the diff.

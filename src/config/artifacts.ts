@@ -6,21 +6,13 @@
 export interface ArtifactDirs {
   /** Directory under which the flow writes its one unified spec. */
   readonly specDir: string;
-  /**
-   * Configured directory for design documents from the separate design and plan layout.
-   */
-  readonly legacyDesignDir: string;
 }
 
 /** The default unified-spec directory. */
 export const DEFAULT_SPEC_DIR = 'docs/specs/';
 
-/** The default directory for separate design documents. */
-export const DEFAULT_LEGACY_DESIGN_DIR = 'docs/designs/';
-
 export const DEFAULT_ARTIFACT_DIRS: ArtifactDirs = Object.freeze({
   specDir: DEFAULT_SPEC_DIR,
-  legacyDesignDir: DEFAULT_LEGACY_DESIGN_DIR,
 });
 
 /**
@@ -42,7 +34,6 @@ export function normalizeArtifactDir(raw: string): string {
 /** The `.remit.yml` `artifacts:` block, as the schema hands it over. */
 export interface ArtifactsConfigInput {
   readonly 'spec-dir'?: string | undefined;
-  readonly 'legacy-design-dir'?: string | undefined;
 }
 
 /**
@@ -50,9 +41,7 @@ export interface ArtifactsConfigInput {
  */
 export function resolveArtifactDirs(config?: ArtifactsConfigInput): ArtifactDirs {
   const specDir = normalizeArtifactDir(config?.['spec-dir'] ?? '');
-  const legacyDesignDir = normalizeArtifactDir(config?.['legacy-design-dir'] ?? '');
   return Object.freeze({
     specDir: specDir === '' ? DEFAULT_SPEC_DIR : specDir,
-    legacyDesignDir: legacyDesignDir === '' ? DEFAULT_LEGACY_DESIGN_DIR : legacyDesignDir,
   });
 }

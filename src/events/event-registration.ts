@@ -45,17 +45,14 @@ export type EventTier = (typeof EVENT_TIERS)[number];
 
 /**
  * The lifecycle axis, independent of {@link EventTier}. A `planned` event has a schema but no
- * emitter yet. A `retired` event keeps its schema so that old logs replay, but nothing emits it.
- * A `retired` entry keeps the tier of its live period, and {@link findTierSourceDisagreement}
- * does not report it.
+ * emitter yet. The catalog holds no type that nothing emits any more.
  */
-export const EVENT_LIFECYCLES: readonly ['active', 'planned', 'retired'] = [
+export const EVENT_LIFECYCLES: readonly ['active', 'planned'] = [
   'active',
   'planned',
-  'retired',
 ];
 
-/** `'active' | 'planned' | 'retired'`. */
+/** `'active' | 'planned'`. */
 export type EventLifecycle = (typeof EVENT_LIFECYCLES)[number];
 
 /**
@@ -273,7 +270,7 @@ export type EventTierVariant =
 
 /**
  * One registered event: the weld of its emission ({@link EventTierVariant}) and whether it is
- * emitted ({@link EventLifecycle}). The axes are independent, so a `retired` capability event is
+ * emitted ({@link EventLifecycle}). The axes are independent, so a `planned` capability event is
  * valid. It is usable as the `subject` of `Declaration<'event', EventRegistration>`.
  */
 export type EventRegistration = {
@@ -326,7 +323,7 @@ export interface EmissionAxes {
   readonly tier: EventTier;
 }
 /**
- * Returns the `EventEmissionSource` of a registration, lifecycle first. A `planned` or `retired`
+ * Returns the `EventEmissionSource` of a registration, lifecycle first. A `planned`
  * lifecycle is the source. Only an `active` registration reads {@link EMISSION_SOURCE_BY_TIER}.
  * `_EventRegistration_TwoAxes_ReproduceEventEmissionSource` proves that the results are exactly
  * the shipped union.
@@ -396,7 +393,7 @@ export interface TierSourceDisagreement {
 
 /**
  * Compares a declared emission source with the source that the two axes derive. `undefined`
- * means that they agree. A `retired` registration that declares `'retired'` agrees, even when
+ * means that they agree. A `planned` registration that declares `'planned'` agrees, even when
  * its tier derives `'auto'` for an active event.
  */
 export function findTierSourceDisagreement(

@@ -328,16 +328,13 @@ const VerificationConfig = z
 export type VerificationPolicyOverlay = z.infer<typeof VerificationPolicyConfig>;
 
 /**
- * Where authored workflow artifacts live. Both directories are relative to the project root. The
+ * Where authored workflow artifacts live. The directory is relative to the project root. The
  * schema rejects an absolute path, because it cannot match a repo-relative path in an artifact
  * map. `config/artifacts.ts` normalizes the separators and the trailing slash.
  */
 const ArtifactsConfig = z.object({
   'spec-dir': z.string().min(1).refine((v) => !/^([a-zA-Z]:)?[\\/]/.test(v), {
     message: 'spec-dir must be relative to the project root, not absolute',
-  }).optional(),
-  'legacy-design-dir': z.string().min(1).refine((v) => !/^([a-zA-Z]:)?[\\/]/.test(v), {
-    message: 'legacy-design-dir must be relative to the project root, not absolute',
   }).optional(),
 }).strict();
 

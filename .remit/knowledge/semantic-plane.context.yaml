@@ -1343,6 +1343,12 @@ decisions:
       A continuation prepare reads capsule N from custody and compares it with the fresh compile before the commit. The diff groups changes by section (intent, authority, graph, contracts, settlementContract, knowledge, executionProfile) and keys arrays by id, so removing a middle task gives one removal. Each changed task names the deviations of the revisions that cover it. A dropped check (a verification term, a required result, an acceptance line, a rule, a boundary check, a verify or critic stage), a weakened policy (blocking to advisory, check to audit, a lower risk tier, boundary touching turned off) or a task change that no accepted deviation and no recompiled task covers refuses with CAPSULE_DIFF_REFUSED and records nothing. The source coordinates of the authored text and the tasks that are already complete raise no flag. The receipt of an allowed continuation carries the diff. inspect --capsule-diff n..m reads the same diff later from custody, appends no event and refuses with the custody codes. The clause ledger diff waits on #2356.
     status: "Built on lean-v3/h4-capsule-diff."
 
+  - date: "2026-12-02"
+    source: "#2348 vocabulary census"
+    decision: >-
+      src/ holds none of the census tokens (legacy, migrat, retired, RESERVED(, modelcontextprotocol, mcp: and the four composite tool names), and tests/architecture/lean-vocabulary-census.test.ts fails on a new one. The event lifecycle axis is active or planned. The init and install-skills rename stubs and the legacy-design-dir config key are deleted. The adequacy request, check plan and reverted leg shapes of the removed source-revert probe are deleted, because a version 9 store holds only rows that this build wrote. The startup finding for executable configuration is executable-configuration-ignored. A design record with no typed plan block reads as untyped. A phase attempt with no stamped predecessor derives its id from version:<n>.
+    status: "Built on lean-v3/h5-vocabulary."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:

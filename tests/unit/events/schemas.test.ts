@@ -552,7 +552,6 @@ describe('serializeEventCatalog', () => {
   it('SerializeEventCatalog_GroupsBySource', () => {
     const catalog = serializeEventCatalog();
     expect(catalog.bySource.auto).toContain('workflow.started');
-    expect(catalog.bySource.retired).toEqual([]);
   });
 
   it('SerializeEventCatalog_IncludesBuiltInFlag', () => {

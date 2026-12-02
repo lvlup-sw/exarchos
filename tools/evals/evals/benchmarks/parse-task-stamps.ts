@@ -224,7 +224,7 @@ type StampReadResult =
 export function readTaskStamps(bytes: Buffer, reference: string): StampReadResult {
   const record = readDesignRecord(bytes, reference);
   if (record.kind === 'invalid') return record;
-  if (record.kind === 'legacy') {
+  if (record.kind === 'untyped') {
     return { kind: 'legacy', stamps: parseLegacyTaskStamps(bytes.toString('utf8')) };
   }
   const { findings } = validateDesignRecord(record.snapshot);

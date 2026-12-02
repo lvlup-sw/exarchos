@@ -94,13 +94,9 @@ const COMMIT_PLACEHOLDERS: readonly string[] = ['@baseCommit@', '@headCommit@'];
 /** The checks that run in this executor. */
 export type CheckOperation = 'static-analysis' | 'contract-drift' | 'integration-suite' | 'spec-coverage' | 'lifecycle';
 
-/**
- * The closed end of one leg. A refused leg started no process. An unavailable leg did not start.
- * A stored leg of the retired source-revert probe names the reverted image. The field stays, so those stored observations still parse.
- */
+/** The closed end of one leg. A refused leg started no process. An unavailable leg did not start. */
 export const LegObservation = z.object({
   argv: z.array(z.string()).min(1),
-  image: z.literal('reverted').optional(),
   end: z.enum(['exited', 'timeout', 'output-limit', 'unavailable', 'signal', 'refused']),
   exitCode: z.number().int().nullable(),
   signal: z.string().optional(),
@@ -522,7 +518,7 @@ function replaySession(plan: CheckPlan, stored: CheckObservation): CheckSession 
       const argv = legArgv(plan, request);
       const leg = stored.legs[index];
       index++;
-      if (leg === undefined || verificationJson(leg.argv) !== verificationJson(argv) || leg.image !== undefined) {
+      if (leg === undefined || verificationJson(leg.argv) !== verificationJson(argv)) {
         throw new HostedAdequacyPending('The stored check observation does not match the replayed check.');
       }
       return leg;

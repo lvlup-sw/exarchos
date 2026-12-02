@@ -158,7 +158,7 @@ export type StaleCoverEligibility =
   | {
       readonly eligible: false;
       /** Which half of the not-emitted axis this is: nothing emits it yet, or nothing emits it now. */
-      readonly unemitted: 'not-yet' | 'not-any-more';
+      readonly unemitted: 'not-yet';
       readonly note: string;
     };
 
@@ -166,7 +166,7 @@ export type StaleCoverEligibility =
  * Which lifecycle states the stale-cover check ranges over. The table is total over the lifecycle
  * axis, so a new state is a `tsc` error here until someone decides about it.
  *
- * No emission edge can name a `planned` or a `retired` event, so the check excludes them. The
+ * No emission edge can name a `planned` event, so the check excludes it. The
  * exclusion reads the lifecycle field, not a list of event names. A list goes stale as events are
  * planned, but the field cannot.
  */
@@ -185,14 +185,6 @@ export const STALE_COVER_LIFECYCLE_POLICY: Readonly<Record<EventLifecycle, Stale
       note:
         'The data schema and the type-map entry exist and nothing emits the event yet. There is no ' +
         'edge to find, so the absence is the expected reading of a conforming tree, not a fault.',
-    },
-    retired: {
-      eligible: false,
-      unemitted: 'not-any-more',
-      note:
-        'The registration is KEPT so historical logs stay replayable, and nothing emits the event ' +
-        'any more. Its weld still records what it was welded to while it was live; the missing ' +
-        'emission edge is what retirement MEANS, so reporting it would be reporting the intent.',
     },
   });
 
@@ -279,7 +271,7 @@ export type WeldResolutionDiagnostic =
       readonly provider: null;
       /**
        * Boot-resolvable welds the lifecycle axis excluded — the population that swallowed the
-       * subject set, so a reader can tell "everything was retired" from "there were no welds".
+       * subject set, so a reader can tell "everything was excluded" from "there were no welds".
        */
       readonly excludedByLifecycle: number;
       readonly message: string;
@@ -672,7 +664,7 @@ export function validateRegistrationWelds(
       message:
         `no boot-resolvable weld is stale-cover eligible, over ${welds.length} such weld(s) — the ` +
         `lifecycle axis excluded every one of them. A capability arm holding nothing that anything ` +
-        'is supposed to emit is either a catalog that has been retired wholesale or a lifecycle ' +
+        'is supposed to emit is either a catalog whose every type is planned or a lifecycle ' +
         'field that has stopped being read, and in both cases the stale-cover check ranged over an ' +
         'empty set and cannot have found anything. An absence measured over nothing must not read ' +
         'as clean.',
