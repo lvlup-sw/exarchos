@@ -96,7 +96,8 @@ The maintainer chose two checks after the stop. Neither started a subject run. T
 - The choice of a fallback for #2356 stays with the maintainer. No agent closed or reopened an issue.
 - On the request of the maintainer, an agent wrote revision 2 of the proposal (`reports/differential-settlement/index.html`,
   revision 6 of the Charter document). It replaces the pool sensor with a list of cells from the spec and readings. The operator
-  answers before the one build, and again after it for each point that is still open. It is proposed and not approved. No experiment tested it, and it starts no work in `src/`.
+  answers before the one build, and again after it for each point that is still open. The maintainer approved it on 2026-12-02, with the first batch of its experiments: R0, R1 and D3r.
+  No experiment tested it yet, and it starts no work in `src/`. Section 8 of the proposal has the order and the stop rule.
 
 ## Where each record is
 

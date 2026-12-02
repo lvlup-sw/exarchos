@@ -180,20 +180,20 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 <main>
 
 <header>
-  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; revision 2 &middot; proposed, not approved, not validated</p>
+  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; revision 2 &middot; approved 2026-12-02, not validated</p>
   <h1>Differential settlement</h1>
   <p class="dek">A policy engine that finds the open points of a design before the work starts. It lists each place where the handoff can be read two ways, asks the operator before the agent builds, asks again after the build about each point that is still open, and holds work only on a value the operator already rejected.</p>
-  <p class="note">Revision 1 took the difference between blind attempts. The maintainer approved it on 2026-12-02, and its experiments D1 and D2 refuted it the same day, so <a href="https://github.com/lvlup-sw/remit/issues/2356">#2356</a> is stopped by its own rule. This revision takes the difference between readings of the handoff. It keeps the ledger, the rows and the proofs. Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
+  <p class="note">Revision 1 took the difference between blind attempts. The maintainer approved it on 2026-12-02, and its experiments D1 and D2 refuted it the same day, so <a href="https://github.com/lvlup-sw/remit/issues/2356">#2356</a> is stopped by its own rule. This revision takes the difference between readings of the handoff. It keeps the ledger, the rows and the proofs. The maintainer approved revision 2 on 2026-12-02, with the experiments of section 8 before each change in <code>src/</code>. Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
 </header>
 
 <section id="decision">
   <div class="decision">
     <div>
-      <h3>Decision asked</h3>
+      <h3>Decision, approved 2026-12-02</h3>
       <ol>
-        <li>By the stop rule of revision 1, that proposal ended. Decide if this revision is a new proposal for workstream P of #2348, or if the workstream returns to #2349 as written.</li>
-        <li>If it is a new proposal: approve R0 (the control arm A0q on the banked handoffs), and R1 and D3r (two replays with no subject run). Approve no work in <code>src/</code> yet.</li>
-        <li>Accept the stop rule of section 8: R0, R2 and R4 each can end this proposal.</li>
+        <li>By the stop rule of revision 1, that proposal ended. Revision 2 is the new proposal for workstream P of #2348.</li>
+        <li>The first batch is approved: R0 (the control arm A0q on the banked handoffs), and R1 and D3r (two replays with no subject run). No work in <code>src/</code> is approved.</li>
+        <li>The stop rule of section 8 is accepted: R0, R2 and R4 each can end this proposal.</li>
       </ol>
     </div>
     <div>
@@ -615,7 +615,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </table>
   </div>
   <h3 id="relation-2348">Relation to the plan of #2348</h3>
-  <p>If the maintainer approves it, the proposal supersedes workstream P, follows up on F and reworks H. Workstreams A to G merged on 2026-12-02 in #2351, #2352 and #2353, so this design starts from that tree. It cannot supersede that removal work, because the work deleted machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
+  <p>The proposal supersedes workstream P, follows up on F and reworks H. Workstreams A to G merged on 2026-12-02 in #2351, #2352 and #2353, so this design starts from that tree. It cannot supersede that removal work, because the work deleted machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
   <div class="wide">
   <table>
     <thead><tr><th>Workstream</th><th>Plan in #2348</th><th>Relation</th><th>What changes</th></tr></thead>
@@ -646,7 +646,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </table>
   </div>
   <ul>
-    <li><strong>Order of work.</strong> A to G are merged. #2356 is stopped by its rule, and this revision does not restart it. If the maintainer approves the revision, the experiments of section 8 come before each change in <code>src/</code>, and H follows the workstream.</li>
+    <li><strong>Order of work.</strong> A to G are merged. #2356 is stopped by its rule, and this revision does not restart it. The maintainer approved the revision. The experiments of section 8 come before each change in <code>src/</code>, and H follows the workstream.</li>
     <li><strong>Size.</strong> The policy directory on main is about 1,700 lines, and the pattern evaluator is about 460 of them. The probe kinds exist in the benchmark tool as about 3,900 lines, which nothing ships. So this workstream adds more code than it deletes unless the probe library stays small, and #2349 asked for the opposite. The first probe set must be chosen with that limit.</li>
     <li><strong>Issues.</strong> #2356 holds revision 1 and its results. #2348, #2341, #2343, #2345 and #2350 name it, and #2349 is closed. No agent closes or reopens an issue.</li>
   </ul>
