@@ -135,11 +135,12 @@
 
   <header>
     <div class="kicker">remit · <b>system design</b></div>
-    <h1>Event-sourced by design,<br>cooperative by <span class="o">default</span></h1>
-    <p class="sub">Remit is local agent governance: a single-machine, event-sourced process manager that lets several coding agents work the same repository at once without stepping on each other. This page reads from the outside in. First <b>what it is built to optimize for</b>, then how a workflow actually moves through the runtime, where state lives, how it stays correct when agents run in parallel, why governance scales with risk instead of applying to everything equally, how one runtime serves many agent harnesses without hand-rendering each, and where the roadmap is heading. Each section names the <b>decision</b> behind it: the force, the choice, and what was given up. A reference tail at the end is there to look things up in.</p>
+    <h1>Freeze the plan,<br>judge the <span class="o">result</span></h1>
+    <p class="sub">Remit is a local design verifier for coding agents, shipped as one CLI binary. <span class="mono">prepare</span> compiles an approved typed plan and its checks into an immutable capsule. The harness does the work with no Remit call. <span class="mono">settle</span> judges the result against the capsule and records a receipt that can be checked off the machine. This page reads from the outside in: what the system optimizes for, how one workflow moves, where state lives, how it stays correct when agents run in parallel, how stages and checks are judged, and what the receipt proves. Each section names the <b>decision</b> behind it.</p>
     <div class="note" style="margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 24px">
       <span>canonical architecture reference · living document</span>
-      <span>source of truth · <a href="https://github.com/lvlup-sw/remit/issues/1599" style="color:var(--violet);text-decoration:none">issue #1599</a> (roadmap master tracker)</span>
+      <span>decisions · <span class="mono">.remit/knowledge/semantic-plane.context.yaml</span></span>
+      <span>epic · <a href="https://github.com/lvlup-sw/remit/issues/2348" style="color:var(--violet);text-decoration:none">issue #2348</a> (lean v3)</span>
     </div>
   </header>
 
@@ -147,186 +148,97 @@
   <section id="forces">
     <div class="eyebrow">00 · the forces</div>
     <h2>What this system is built to optimize for</h2>
-    <p class="lede">Agents made code generation cheap. The cost did not vanish, it dispersed across the value chain to the two ends a person still bounds: <b>planning and context</b> upstream, where the work gets aimed, and <b>review and verification</b> downstream, where nothing ships until it is checked. Remit is a <b>workflow engine that complements the coding agent</b>, not another harness. It earns its keep at those two ends. It makes planning and verification depth <b>proportional to the risk of the change</b> rather than charging every task the same ceremony, and it keeps several agents correct on one repository by routing every mutation through <b>one append-only log</b>. The aim is governed throughput sized to risk: as much planning and verification as the change warrants, and no more.</p>
-
-    <figure class="panel">
-      <div class="legend">
-        <span><i class="sw-v"></i>the log · single source of truth</span>
-        <span><i class="sw-t"></i>cooperative agents · concurrent, serialized</span>
-        <span><i class="sw-g"></i>governance · depth scales with risk</span>
-      </div>
-      <svg viewBox="0 0 960 210" font-size="13" role="img" aria-label="A change flows from a cooperative agent through risk-proportional governance into the append-only event log, which is the single source of truth that other agents read from.">
-        <defs>
-          <marker id="f-v" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--violet)"/></marker>
-          <marker id="f-n" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--ink-faint)"/></marker>
-        </defs>
-        <rect x="24" y="58" width="206" height="92" rx="12" fill="oklch(0.80 0.11 196 / .07)" stroke="oklch(0.80 0.11 196 / .55)"/>
-        <text x="127" y="98" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--teal)">cooperative agents</text>
-        <text x="127" y="122" text-anchor="middle" font-size="12.5" font-family="var(--mono)" fill="var(--ink-dim)">cheap · parallel</text>
-        <line x1="230" y1="104" x2="266" y2="104" class="flow" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#f-n)"/>
-        <rect x="270" y="58" width="232" height="92" rx="12" fill="oklch(0.81 0.15 150 / .07)" stroke="oklch(0.81 0.15 150 / .55)"/>
-        <text x="386" y="92" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--green)">risk-proportional gates</text>
-        <text x="386" y="116" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--ink-dim)">low: typecheck · high: full suite</text>
-        <text x="386" y="134" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">depth = blast radius</text>
-        <line x1="502" y1="104" x2="538" y2="104" class="flow" stroke="var(--violet)" stroke-width="2" marker-end="url(#f-v)"/>
-        <rect x="542" y="58" width="232" height="92" rx="12" fill="oklch(0.74 0.15 292 / .09)" stroke="var(--violet)" stroke-width="1.7"/>
-        <text x="658" y="92" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--violet)">the event log</text>
-        <text x="658" y="116" text-anchor="middle" font-size="12.5" font-family="var(--mono)" fill="var(--ink-dim)">append-only · totally ordered</text>
-        <text x="658" y="134" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">the single source of truth</text>
-        <path d="M658,150 C658,184 360,184 200,160 L150,150" fill="none" class="flow" stroke="var(--violet)" stroke-width="1.4" marker-end="url(#f-v)"/>
-        <text x="430" y="200" text-anchor="middle" font-size="12.5" font-family="var(--mono)" fill="var(--violet)">every other agent reads its truth back from the log · projections are a cache</text>
-        <rect x="800" y="58" width="136" height="92" rx="12" fill="none" stroke="var(--line)"/>
-        <text x="868" y="92" text-anchor="middle" font-size="13" font-family="var(--mono)" fill="var(--ink-faint)">no daemon</text>
-        <text x="868" y="112" text-anchor="middle" font-size="13" font-family="var(--mono)" fill="var(--ink-faint)">no distributed</text>
-        <text x="868" y="128" text-anchor="middle" font-size="13" font-family="var(--mono)" fill="var(--ink-faint)">locks</text>
-      </svg>
-      <figcaption>
-        <ul>
-          <li><b>Generation is the cheap part.</b> The cost moved to the two ends a person bounds: planning and context upstream, review and verification downstream.</li>
-          <li><b>Governance scales with risk.</b> A low-tier change clears a typecheck and a lint; a boundary-touching change earns the full ladder. Depth tracks blast radius, never a flat rule.</li>
-          <li><b>The log is the only authority.</b> State is a fold over events, not a record anyone edits in place. Replay reconstructs exactly what happened.</li>
-          <li><a href="https://github.com/lvlup-sw/remit/issues/1599" style="color:var(--violet);text-decoration:none">Issue #1599</a> is the program tracker; this page is its narrative.</li>
-        </ul>
-      </figcaption>
-    </figure>
-
-    <div class="gng">
-      <div class="col go">
-        <h4>Goals</h4>
-        <ul>
-          <li><b>Governed throughput without a ceremony tax</b>: verification and planning depth proportional to the risk of the change.</li>
-          <li><b>Durable, replayable</b> workflow state: reconstruct what happened and why, from the log alone.</li>
-          <li><b>Cooperative concurrency</b>: many agents on one repository, serialized by the substrate, not by manual coordination.</li>
-          <li><b>One contract, one core</b>: the MCP contract is the single invocation surface, and the CLI is a presentation client over it, equal by construction.</li>
-          <li><b>Recovery that never loses work</b>: native undo first, refuse-to-discard second, destructive overwrite never.</li>
-        </ul>
-      </div>
-      <div class="col no">
-        <h4>Non-goals</h4>
-        <ul>
-          <li><b>Not</b> a distributed system. One machine, cooperative agents. No saga, no two-phase commit, no leader election.</li>
-          <li><b>Not</b> a daemon or a background supervisor. Liveness is observed from events, queried on demand.</li>
-          <li><b>Not</b> a model harness. Remit governs the workflow; the coding agent stays whatever the operator runs.</li>
-          <li><b>Not</b> uniform process. Mandatory red-green-refactor on every task is the thing being replaced.</li>
-          <li><b>Not</b> a render-everything-per-harness shim. Where an open standard converged we conform to it; bespoke rendering is reserved for what no standard covers.</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===== 01 · HOW A WORKFLOW MOVES ===== -->
-  <section id="movement">
-    <div class="eyebrow">01 · the pieces</div>
-    <h2>How a workflow moves</h2>
-    <p class="lede">A request enters once and travels down a fixed stack. An agent or the CLI calls a verb. The <b>dispatch core</b> resolves it the same way for both surfaces. Anything that changes state appends an <b>event</b>; nothing is written in place. <b>Projections</b> fold those events into the read models that answer the next question, and the <b>state machine</b> for the workflow type decides which transitions are legal. The response carries <span class="mono">next_actions</span>: the moves now available, which the agent reads and dispatches. It never polls.</p>
-
-    <figure class="panel">
-      <div class="legend">
-        <span><i class="sw-t"></i>read path · query / fold</span>
-        <span><i class="sw-v"></i>write path · append event</span>
-        <span class="mono" style="color:var(--ink-dim)">the CLI presents the MCP contract</span>
-      </div>
-      <svg viewBox="0 0 960 300" font-size="13" role="img" aria-label="The MCP contract is the invocation surface: agents call it directly, and the CLI presents that same contract for humans and scripts, calling its handler in-process. The contract resolves through one dispatch core; writes append to the event store; projections fold events into read models; the state machine guards transitions; next_actions returns to the agent.">
-        <defs>
-          <marker id="m-v" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--violet)"/></marker>
-          <marker id="m-t" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--teal)"/></marker>
-        </defs>
-        <!-- CLI presentation layer sits over the MCP contract -->
-        <rect x="130" y="14" width="240" height="36" rx="10" fill="none" stroke="var(--line)"/>
-        <text x="250" y="31" text-anchor="middle" font-size="13" font-family="var(--disp)" fill="var(--ink-dim)">CLI · presentation layer</text>
-        <text x="250" y="44" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--ink-faint)">humans · scripts · CI</text>
-        <line x1="250" y1="50" x2="250" y2="62" class="flow" stroke="var(--ink-faint)" stroke-width="1.5" marker-end="url(#m-t)"/>
-        <rect x="130" y="62" width="240" height="46" rx="11" fill="oklch(0.80 0.11 196 / .08)" stroke="oklch(0.80 0.11 196 / .6)"/>
-        <text x="250" y="84" text-anchor="middle" font-size="14.5" font-family="var(--disp)" fill="var(--teal)">MCP contract</text>
-        <text x="250" y="100" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-dim)">the invocation surface</text>
-        <!-- agents call the contract directly -->
-        <rect x="420" y="64" width="120" height="42" rx="10" fill="oklch(0.80 0.11 196 / .07)" stroke="oklch(0.80 0.11 196 / .5)"/>
-        <text x="480" y="82" text-anchor="middle" font-size="13" font-family="var(--disp)" fill="var(--teal)">agents</text>
-        <text x="480" y="98" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--ink-dim)">tool calls</text>
-        <line x1="420" y1="85" x2="372" y2="85" class="flow" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#m-t)"/>
-        <!-- contract resolves through the dispatch core -->
-        <line x1="250" y1="108" x2="250" y2="120" class="flow" stroke="var(--violet)" stroke-width="1.7" marker-end="url(#m-v)"/>
-        <rect x="150" y="120" width="200" height="48" rx="11" fill="oklch(0.74 0.15 292 / .08)" stroke="var(--violet)"/>
-        <text x="250" y="142" text-anchor="middle" font-size="15" font-family="var(--disp)" fill="var(--violet)">dispatch core</text>
-        <text x="250" y="159" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-dim)">dispatch(verb, args, ctx)</text>
-        <!-- write down to event store -->
-        <line x1="250" y1="168" x2="250" y2="206" class="flow" stroke="var(--violet)" stroke-width="1.8" marker-end="url(#m-v)"/>
-        <text x="262" y="192" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">append event</text>
-        <rect x="120" y="208" width="260" height="54" rx="11" fill="oklch(0.74 0.15 292 / .1)" stroke="var(--violet)" stroke-width="1.6"/>
-        <text x="250" y="231" text-anchor="middle" font-size="14.5" font-family="var(--disp)" fill="var(--violet)">SQLite event store</text>
-        <text x="250" y="249" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--ink-dim)">append-only · WAL · per-stream order</text>
-        <!-- fold to projections -->
-        <line x1="380" y1="235" x2="470" y2="235" class="flow" stroke="var(--teal)" stroke-width="1.6" marker-end="url(#m-t)"/>
-        <text x="425" y="225" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">fold</text>
-        <rect x="472" y="208" width="210" height="54" rx="11" fill="oklch(0.80 0.11 196 / .07)" stroke="oklch(0.80 0.11 196 / .5)"/>
-        <text x="577" y="231" text-anchor="middle" font-size="14" font-family="var(--disp)" fill="var(--teal)">projections</text>
-        <text x="577" y="249" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--ink-dim)">pure folds · snapshot-cached</text>
-        <!-- HSM -->
-        <rect x="704" y="208" width="216" height="54" rx="11" fill="none" stroke="var(--line)"/>
-        <text x="812" y="231" text-anchor="middle" font-size="14" font-family="var(--disp)" fill="var(--ink-dim)">state machine</text>
-        <text x="812" y="249" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--ink-faint)">guards transitions per type</text>
-        <line x1="682" y1="235" x2="704" y2="235" stroke="var(--line)" stroke-width="1.4"/>
-        <!-- next_actions back up to the agent -->
-        <path d="M812,208 C812,140 640,108 544,93" fill="none" class="flow" stroke="var(--teal)" stroke-width="1.5" marker-end="url(#m-t)"/>
-        <text x="664" y="150" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--teal)">next_actions → the agent reads and dispatches</text>
-      </svg>
-      <figcaption>
-        <ul>
-          <li><b>The contract is the surface.</b> Agents call the MCP contract directly; the CLI presents that same contract for humans and scripts, calling its handler in-process. One invocation surface, one core beneath it.</li>
-          <li><b>Writes are events.</b> A mutation is an appended fact, committed in a single transaction. Read models are folds over those facts, so a cold start replays rather than trusts a cache.</li>
-          <li><b>Affordance, not command.</b> <span class="mono">next_actions</span> publishes the legal moves derived from the state machine. Pull a verb from that list and you remove the path to it, not the underlying transition.</li>
-        </ul>
-      </figcaption>
-    </figure>
-
-    <p class="lede" style="margin-top:26px">The same nine layers, named, from storage up to the agents that consume the surface:</p>
-    <div class="layers">
-      <div class="lay"><span class="num">L1</span><span class="what"><b>Storage</b><span>SQLite in WAL mode: the events, the projected state, the streams, the idempotency claims.</span></span><span class="scope">sqlite-backend.ts</span></div>
-      <div class="lay spine"><span class="num">L2</span><span class="what"><b>Event store</b><span>Append with optional expected-sequence and idempotency key. A composite primary key makes a duplicate sequence impossible.</span></span><span class="scope">atomic-appender.ts</span></div>
-      <div class="lay"><span class="num">L3</span><span class="what"><b>Projections</b><span>Pure reducers, registry-bound, snapshot-cached. Reconcile rebuilds any read model from the first event.</span></span><span class="scope">projections/</span></div>
-      <div class="lay"><span class="num">L4</span><span class="what"><b>Workflow primitives</b><span>The per-type state machine, the capability resolver, the phase contracts, the pruner. Only one action mutates a phase.</span></span><span class="scope">topology/ · workflow/</span></div>
-      <div class="lay spine"><span class="num">L5</span><span class="what"><b>Dispatch core</b><span>A single function over a context that carries storage, the event store, the resolver, and telemetry.</span></span><span class="scope">core/dispatch.ts</span></div>
-      <div class="lay"><span class="num">L6</span><span class="what"><b>Composite tools</b><span>Four visible tools, each with an action discriminator, a registered output schema, and per-action annotations.</span></span><span class="scope">orchestrate/ · views/</span></div>
-      <div class="lay fut"><span class="num">L7</span><span class="what"><b>Lifecycle verbs</b><span>ps, describe, wait, export: generic windows over the log, shipping with v2.12. No per-feature lifecycle code.</span></span><span class="scope">cli-commands/</span></div>
-      <div class="lay"><span class="num">L8</span><span class="what"><b>Adapters</b><span>CLI and MCP over one dispatch core. The MCP contract is the invocation surface and the CLI a client over it, equal by construction — the shipped hand-written dispatch path is one owned, self-retiring deviation; parity harnesses witness the equivalence, generation from the compiled contract retires the deviation next (§05).</span></span><span class="scope">adapters/</span></div>
-      <div class="lay"><span class="num">L9</span><span class="what"><b>Cooperative agents</b><span>Claude Code, Codex, Cursor, OpenCode and others. Each declares a posture and reads next_actions instead of polling; the runtime meets them through converged standards plus thin on-ramps, not a bespoke render per harness (§05).</span></span><span class="scope">runtime</span></div>
-    </div>
-    <p class="note">Two rows are highlighted (L2 event store, L5 dispatch core): the load-bearing spine the rest of the stack leans on. One row is dashed (L7 lifecycle verbs): in flight for v2.12, not yet landed.</p>
-
+    <p class="lede">Agents made code cheap. The cost moved to the two ends that a person still bounds: the approved design upstream and the review downstream. Remit has one narrow job between them. It <b>freezes</b> the approved plan and its checks, it <b>judges</b> the result against them, and it <b>keeps a receipt</b>. Everything else, from scheduling to prompts to Git writes, belongs to the harness.</p>
     <div class="decision">
-      <div class="dh">Decision: the log is the authority, read models are a cache <span class="enf">enforces INV-1</span></div>
+      <div class="dh">Decision: two verbs, one binary, no server <span class="enf">#2348</span></div>
       <dl>
-        <dt>Forces</dt><dd>Workflow state is touched from many places: a phase transition, a task completing, a merge recovering. If each writer edits a shared record, two writers race and the record drifts from what actually happened.</dd>
-        <dt>Choice</dt><dd>Every mutation is an <b>appended event</b>. State is a deterministic fold over the event stream. A snapshot accelerates a cold start, and <span class="mono">reconcile</span> rebuilds from event zero when a snapshot is stale or absent.</dd>
-        <dt>Rejected</dt><dd class="rej">A mutable system of record with the event log as an audit sidecar. Familiar, but it makes the cache the truth and the log a story nobody trusts.</dd>
-        <dt>Cost</dt><dd>Read models must be pure and replay-safe, and a projection that throws has to degrade to a rebuild rather than serve a wrong answer.</dd>
+        <dt>Forces</dt><dd>The code had grown an MCP server, four composite tools, five workflow graphs and a migration chain for every older store. Each served a consumer that did not exist.</dd>
+        <dt>Choice</dt><dd>One CLI with plain verbs over one dispatch core in the same process. One store version, one compiler, one stage table. Code that does not serve prepare, settle, the receipt or a read of them is deleted.</dd>
+        <dt>Rejected</dt><dd class="rej">Keeping MCP as internal plumbing, which costs a server and a client on every call. Keeping older stores readable, which keeps a second version of every shape alive.</dd>
+        <dt>Cost</dt><dd>A state directory of an older Remit is refused with one message: remove it and start again.</dd>
       </dl>
     </div>
   </section>
 
-  <!-- ===== 02 · TWO STATE SURFACES ===== -->
+  <!-- ===== 01 · MOVEMENT ===== -->
+  <section id="movement">
+    <div class="eyebrow">01 · the pieces in motion</div>
+    <h2>How a workflow moves</h2>
+    <p class="lede">An operator approves a typed plan. <span class="mono">prepare</span> checks the plan, pins the stage path, the verification profile and the policy rules, and writes the capsule to content-addressed custody before the ledger row that pins it. The harness runs the tasks from the capsule. <span class="mono">settle</span> reads the claims, runs the pinned checks in each task worktree, judges the critic and boundary stages, and appends one <span class="mono">execution.settled</span> row. A held deviation needs a decision round. An accepted material deviation revises the design, and the next <span class="mono">prepare</span> is a continuation that refuses a revision which drops a check.</p>
+    <figure>
+      <svg viewBox="0 0 960 170" font-size="13" role="img" aria-label="An approved typed plan goes to prepare, which writes a capsule. The harness runs the capsule with no Remit call. Settle judges the claims and writes the settled row. Receipt signs the chain, and verify-receipt checks it with no store.">
+        <g font-family="var(--mono)">
+          <rect x="10" y="50" width="150" height="60" rx="8" fill="none" stroke="var(--line)"/>
+          <text x="85" y="78" text-anchor="middle" fill="var(--ink)">approved plan</text>
+          <text x="85" y="96" text-anchor="middle" fill="var(--ink-faint)" font-size="11">typed, digest pinned</text>
+          <rect x="200" y="50" width="150" height="60" rx="8" fill="none" stroke="var(--teal)"/>
+          <text x="275" y="78" text-anchor="middle" fill="var(--teal)">prepare</text>
+          <text x="275" y="96" text-anchor="middle" fill="var(--ink-faint)" font-size="11">capsule + workflow.prepared</text>
+          <rect x="390" y="50" width="150" height="60" rx="8" fill="none" stroke="var(--line)" stroke-dasharray="4 4"/>
+          <text x="465" y="78" text-anchor="middle" fill="var(--ink)">harness</text>
+          <text x="465" y="96" text-anchor="middle" fill="var(--ink-faint)" font-size="11">no Remit call</text>
+          <rect x="580" y="50" width="150" height="60" rx="8" fill="none" stroke="var(--teal)"/>
+          <text x="655" y="78" text-anchor="middle" fill="var(--teal)">settle</text>
+          <text x="655" y="96" text-anchor="middle" fill="var(--ink-faint)" font-size="11">execution.settled</text>
+          <rect x="770" y="50" width="180" height="60" rx="8" fill="none" stroke="var(--violet)"/>
+          <text x="860" y="78" text-anchor="middle" fill="var(--violet)">receipt</text>
+          <text x="860" y="96" text-anchor="middle" fill="var(--ink-faint)" font-size="11">signed chain, verify anywhere</text>
+          <path d="M160 80 H200 M350 80 H390 M540 80 H580 M730 80 H770" stroke="var(--ink-dim)" fill="none"/>
+          <text x="655" y="145" text-anchor="middle" fill="var(--ink-faint)" font-size="11">corrective-capsule or held deviation → prepare again</text>
+        </g>
+      </svg>
+      <figcaption>One workflow: the plan is frozen once, the work happens outside Remit, and the verdict is recorded with the evidence that produced it.</figcaption>
+    </figure>
+
+    <p class="lede" style="margin-top:26px">The nine layers, from storage up to the agents that call the CLI. <span class="mono">tools/audit/layer-map.json</span> asserts them against the live tree:</p>
+    <div class="layers">
+      <div class="lay"><span class="num">L1</span><span class="what"><b>Storage</b><span>SQLite in WAL mode from one DDL, version 9: events with a row-hash chain, projected state, streams and idempotency claims.</span></span><span class="scope">storage/</span></div>
+      <div class="lay spine"><span class="num">L2</span><span class="what"><b>Event store</b><span>Append with an expected sequence and an idempotency key. Thirty-six event types, each with a live writer.</span></span><span class="scope">events/</span></div>
+      <div class="lay"><span class="num">L3</span><span class="what"><b>Projections</b><span>Pure folds: the workflow state, the attribution fold, the inspect time travel and the capsule search.</span></span><span class="scope">projections/</span></div>
+      <div class="lay"><span class="num">L4</span><span class="what"><b>Workflow primitives</b><span>The stage table, the typed design record, the capsule custody reads and the capsule diff.</span></span><span class="scope">workflow/</span></div>
+      <div class="lay spine"><span class="num">L5</span><span class="what"><b>Contract and dispatch</b><span>The verb registry and one dispatch function. The CLI flags, <span class="mono">describe</span> and the release contract digest derive from the registry.</span></span><span class="scope">registry/ · contract/ · dispatch/</span></div>
+      <div class="lay"><span class="num">L6</span><span class="what"><b>Verbs</b><span>prepare, settle and receipt, and the gates that settle runs in each task worktree.</span></span><span class="scope">verbs/</span></div>
+      <div class="lay"><span class="num">L7</span><span class="what"><b>Lifecycle bodies</b><span>Store-free commands: <span class="mono">verify-receipt</span>, <span class="mono">run-tests</span> and <span class="mono">version</span>.</span></span><span class="scope">lifecycle/</span></div>
+      <div class="lay"><span class="num">L8</span><span class="what"><b>Adapters</b><span>The CLI. It calls the dispatch core in the same process.</span></span><span class="scope">adapters/cli/</span></div>
+      <div class="lay"><span class="num">L9</span><span class="what"><b>Cooperative agents</b><span>Claude Code, Codex, Cursor, OpenCode and Copilot read the shared skills and call the CLI.</span></span><span class="scope">runtime/</span></div>
+    </div>
+
+    <div class="decision">
+      <div class="dh">Decision: the log is the authority, read models are a cache <span class="enf">INV-1</span></div>
+      <dl>
+        <dt>Forces</dt><dd>Several agents and several verbs touch one workflow. A shared mutable record drifts from what happened.</dd>
+        <dt>Choice</dt><dd>Every mutation is an appended event, and state is a deterministic fold over the stream. A read never writes, and a read of an unknown workflow returns <span class="mono">workflowExists: false</span>.</dd>
+        <dt>Rejected</dt><dd class="rej">A mutable record with the log as an audit sidecar, which makes the cache the truth.</dd>
+        <dt>Cost</dt><dd>Folds must be pure and replay-safe.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ===== 02 · STATE ===== -->
   <section id="state">
     <div class="eyebrow">02 · state</div>
-    <h2>Where state lives, and the file we retired</h2>
-    <p class="lede">State lives in one place: the event log, projected into a SQLite <span class="mono">workflow_state</span> table the runtime folds from events. Whether a workflow exists is an event-store question, answered by <span class="mono">_meta.workflowExists</span>, never by a file on disk. An earlier <span class="mono">&lt;featureId&gt;.state.json</span> planner file was <b>retired in #1504</b>: production no longer reads or writes it, and the path string survives only as a legacy identifier. The rule that outlived the file is the one worth keeping: filesystem presence is never an existence signal.</p>
+    <h2>Where state lives</h2>
+    <p class="lede">One SQLite store per state directory, created from one DDL. Any other schema stamp is refused with the removal message. Capsules and bundles live in the content-addressed run-bundle store beside it. Prepare and settle write the bytes first and then the ledger row that names their digest, so a row never pins bytes that are not in custody.</p>
     <table>
-      <caption>One authoritative surface, and the file we retired</caption>
-      <thead><tr><th>surface</th><th>status</th><th>holds</th><th>existence check</th></tr></thead>
+      <caption>Three hashes, never folded into one</caption>
+      <thead><tr><th>hash</th><th>over</th><th>used by</th></tr></thead>
       <tbody>
-        <tr><td class="v"><b>SQLite event store + workflow_state projection</b></td><td>authoritative</td><td>the events, folded into current workflow state and the streams index</td><td><span class="mono">rehydrate</span> / <span class="mono">get</span> then read <span class="mono">_meta.workflowExists</span></td></tr>
-        <tr><td><b>&lt;featureId&gt;.state.json</b></td><td>retired (#1504)</td><td>nothing in production; the path string survives as a legacy identifier only</td><td class="mono">never use file presence</td></tr>
+        <tr><td class="v"><b>capsuleDigest</b></td><td>canonical JSON of the capsule</td><td>settle refuses a submitted capsule that does not match the pin</td></tr>
+        <tr><td class="v"><b>bundle digest</b></td><td>the bytes of one prepared or settlement bundle</td><td>custody reads, export and the receipt</td></tr>
+        <tr><td class="v"><b>row_hash</b></td><td>the previous row hash and the canonical payload record</td><td>the receipt chain, checked by <span class="mono">verify-receipt</span></td></tr>
       </tbody>
     </table>
     <div class="decision">
-      <div class="dh">Decision: retire the state file, keep one surface <span class="enf">#1504 · INV-1</span></div>
+      <div class="dh">Decision: a read never compiles again <span class="enf">#2350</span></div>
       <dl>
-        <dt>Forces</dt><dd>A second on-disk surface, the planner's stamp, could drift from the log and tempt callers to read it as truth or to stat its presence as an existence check. That presence check was the source of a real integrity incident.</dd>
-        <dt>Choice</dt><dd>Retire the <span class="mono">.state.json</span> write path (#1504). State is the SQLite <span class="mono">workflow_state</span> projection folded from events; existence is the <span class="mono">_meta.workflowExists</span> field from <span class="mono">rehydrate</span> or <span class="mono">get</span>.</dd>
-        <dt>Rejected</dt><dd class="rej">Keeping the file as a convenience cache. A second source of truth is a second thing to corrupt, and its presence invites the exact filesystem-existence check that broke.</dd>
-        <dt>Cost</dt><dd>A vestigial <span class="mono">stateFile</span> path string lingers as a legacy identifier. Callers route through the projection, never stat a path.</dd>
+        <dt>Forces</dt><dd>A missing capsule could be rebuilt from the checkout, but the checkout has moved since prepare, so the rebuilt capsule would be a different contract.</dd>
+        <dt>Choice</dt><dd>Prepare is the only compiler. A read refuses with <span class="mono">PREPARED_DETAIL_UNAVAILABLE</span> when no row names the pin, <span class="mono">CUSTODY_CORRUPT</span> when the bytes are missing or changed, and <span class="mono">OUT_OF_SCOPE</span> when the bytes name another workflow.</dd>
+        <dt>Rejected</dt><dd class="rej">Git refs or a branch for capsules. Remit observes Git and never writes to it.</dd>
+        <dt>Cost</dt><dd>A lost bundle cannot be recovered by Remit. Back up the state directory.</dd>
       </dl>
     </div>
   </section>
+
 
   <!-- ===== 03 · CONCURRENCY ===== -->
   <section id="concurrency">
@@ -379,223 +291,85 @@
     </div>
   </section>
 
-  <!-- ===== 04 · ADAPTIVE DEPTH ===== -->
-  <section id="depth">
-    <div class="eyebrow">04 · the first thesis</div>
-    <h2>Why depth scales with risk</h2>
-    <p class="lede">This is the idea the rest of the roadmap turns on. Two kinds of effort used to apply uniformly to every task: how hard you <b>verify</b>, and how much you <b>plan</b>. Remit makes both proportional to the change. A <span class="mono">riskTier</span> stamped on a task picks its verification ladder, from a bare typecheck at the low end to a full suite with a mutation-adequacy backstop at a boundary. A <span class="mono">designDepth</span> does the same for planning, scaling a single artifact from a terse plan to a full design-and-decompose. Both resolve once, when the phase is entered, and then freeze for the life of the task. They are the same move on one resolver, one applied to verification and one to planning.</p>
+  <!-- ===== 04 · STAGES AND CHECKS ===== -->
+  <section id="stages">
+    <div class="eyebrow">04 · stages and checks</div>
+    <h2>How settle judges a batch</h2>
+    <p class="lede">A fixed table keyed by workflow type, track and synthesis policy gives nine stage paths over six stage kinds: task-batch, single-agent, verify, critic, document and boundary. Prepare pins the selected path in the capsule. Settle walks it by index, or back by a declared rework with a maximum count. A blocked stage or an exhausted rework records <span class="mono">decisionRequired</span> and waits for an operator.</p>
     <table>
-      <caption>The verification ladder, by tier</caption>
-      <thead><tr><th>tier</th><th>what it earns</th><th>cost</th></tr></thead>
+      <caption>What settle checks, and where the terms come from</caption>
+      <thead><tr><th>check</th><th>terms pinned at prepare</th><th>result</th></tr></thead>
       <tbody>
-        <tr><td class="g"><b>low</b></td><td>typecheck plus lint; structural checks only</td><td>seconds, no tokens</td></tr>
-        <tr><td class="a"><b>medium</b></td><td>scoped tests plus an outcome-based adequacy probe</td><td>a focused run</td></tr>
-        <tr><td class="v"><b>high / boundary</b></td><td>full suite, integration checks, mutation-adequacy backstop</td><td>wall-clock, run offline</td></tr>
+        <tr><td class="v"><b>task verification</b></td><td>risk tier, base commit and the verification profile</td><td>the gates run in the task worktree; a failure gives <span class="mono">corrective-capsule</span></td></tr>
+        <tr><td class="v"><b>policy rules</b></td><td>the approved invariant policy</td><td>one row per rule: passed, failed, unresolved or not_applicable</td></tr>
+        <tr><td class="v"><b>critic and boundary</b></td><td>the review context and the integration ref</td><td>the verdict at the reviewed integration tip</td></tr>
+        <tr><td class="v"><b>deviations</b></td><td>the deviation envelope</td><td>a held batch and a decision round; an accepted material change revises the design</td></tr>
       </tbody>
     </table>
-    <figure class="panel">
-      <svg viewBox="0 0 1120 300" font-size="13" role="img" aria-label="A riskTier stamped per task at the plan phase flows through an adversarial plan-review, whose revise loop is bounded by a configurable cap (default one) before it blocks for a human. At delegate the tier is classified and frozen and the workflow tier is the max of the task tiers. At review a high workflow tier requires a recorded mutation-adequacy backstop; its score is advisory by default and blocks only when configured. On pass, review transitions forward to synthesize (open PR, merge); on failure it loops back to delegate for a bounded fix cycle.">
-        <defs>
-          <marker id="dv-g" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--green)"/></marker>
-          <marker id="dv-v" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--violet)"/></marker>
-          <marker id="dv-n" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--ink-faint)"/></marker>
-        </defs>
-
-        <!-- revise back-arc: plan-review → plan, bounded (DR-1) -->
-        <path d="M300,86 C300,44 176,44 176,86" fill="none" class="flow" stroke="var(--ink-faint)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#dv-n)"/>
-        <text x="238" y="34" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--ink-faint)">revise ≤ maxPlanRevisions (1) · else → blocked</text>
-
-        <!-- plan -->
-        <rect x="24" y="86" width="196" height="96" rx="12" fill="oklch(0.81 0.15 150 / .07)" stroke="oklch(0.81 0.15 150 / .55)"/>
-        <text x="122" y="120" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--green)">plan</text>
-        <text x="122" y="144" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-dim)">riskTier stamped per task</text>
-        <text x="122" y="162" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">+ designDepth (planning)</text>
-
-        <line x1="220" y1="134" x2="256" y2="134" class="flow" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#dv-n)"/>
-
-        <!-- plan-review -->
-        <rect x="256" y="86" width="196" height="96" rx="12" fill="none" stroke="var(--line)"/>
-        <text x="354" y="120" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--ink)">plan-review</text>
-        <text x="354" y="144" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-dim)">adversarial refute</text>
-        <text x="354" y="162" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">counted revise edge</text>
-
-        <line x1="452" y1="134" x2="488" y2="134" class="flow" stroke="var(--ink-faint)" stroke-width="1.6" marker-end="url(#dv-n)"/>
-
-        <!-- delegate -->
-        <rect x="488" y="86" width="196" height="96" rx="12" fill="none" stroke="var(--line)"/>
-        <text x="586" y="120" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--ink)">delegate</text>
-        <text x="586" y="144" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-dim)">classify · freeze tier</text>
-        <text x="586" y="162" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">riskTier = max-of-tiers</text>
-
-        <line x1="684" y1="134" x2="720" y2="134" class="flow" stroke="var(--violet)" stroke-width="2" marker-end="url(#dv-v)"/>
-
-        <!-- review -->
-        <rect x="720" y="86" width="196" height="96" rx="12" fill="oklch(0.74 0.15 292 / .09)" stroke="var(--violet)" stroke-width="1.7"/>
-        <text x="818" y="120" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--violet)">review</text>
-        <text x="818" y="144" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-dim)">mutation backstop (high tier)</text>
-        <text x="818" y="162" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">recorded dimension · advisory</text>
-
-        <!-- review → synthesize terminal (on pass, DR-8) -->
-        <line x1="916" y1="134" x2="952" y2="134" class="flow" stroke="var(--green)" stroke-width="2" marker-end="url(#dv-g)"/>
-        <text x="934" y="126" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--green)">pass</text>
-        <rect x="952" y="86" width="144" height="96" rx="12" fill="oklch(0.81 0.15 150 / .07)" stroke="oklch(0.81 0.15 150 / .55)"/>
-        <text x="1024" y="126" text-anchor="middle" font-size="16" font-family="var(--disp)" fill="var(--green)">synthesize</text>
-        <text x="1024" y="150" text-anchor="middle" font-size="12" font-family="var(--mono)" fill="var(--ink-faint)">open PR → merge</text>
-
-        <!-- review → delegate fix-cycle back-arc (on fail, bounded — DR-8) -->
-        <path d="M744,182 C704,256 632,256 586,184" fill="none" class="flow" stroke="var(--violet)" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#dv-v)"/>
-        <text x="664" y="274" text-anchor="middle" font-size="11.5" font-family="var(--mono)" fill="var(--violet)">on fail → delegate · --fixes (bounded fix cycle)</text>
-
-        <text x="470" y="228" text-anchor="middle" font-size="12.5" font-family="var(--mono)" fill="var(--ink-dim)">one resolver, two axes: <tspan fill="var(--green)">riskTier</tspan> (verification depth) · <tspan fill="var(--green)">designDepth</tspan> (planning depth) — resolved once on phase entry, then frozen</text>
-      </svg>
-      <figcaption>The risk-verification data-flow and its phase transitions: a <span class="mono">riskTier</span> is stamped per task at <b>plan</b>, classified and frozen at <b>delegate</b> where the workflow tier is the <b>max of the task tiers</b>, and — at a high workflow tier — earns a <b>recorded</b> mutation-adequacy backstop at <b>review</b> whose score is advisory unless a project opts into blocking (and which fails closed under blocking when the runner degrades). Two loops are bounded: the <b>plan-review</b> revise edge is counted and capped before it blocks for a human, and a failing <b>review</b> loops back to <b>delegate</b> for a bounded fix cycle. On pass, <b>review</b> transitions forward to <b>synthesize</b> — open the PR, then merge.</figcaption>
-    </figure>
     <div class="decision">
-      <div class="dh">Decision: replace mandatory red-green-refactor with a risk-proportional ladder <span class="enf">issue #1515</span></div>
+      <div class="dh">Decision: a revision cannot quietly drop a check <span class="enf">#2341</span></div>
       <dl>
-        <dt>Forces</dt><dd>The most expensive part of strict test-first, the failing-test-first ordering and the history gate that enforces it, has the least evidence behind it. The benefit lives in the cheap part: an executable check and real feedback. Charging full ceremony per task taxes the work that needs it least.</dd>
-        <dt>Choice</dt><dd>Stamp a <span class="mono">riskTier</span> and a boundary flag per task; resolve the gate set from them. Keep the outcome-based adequacy check, drop the ordering mandate. Relaxing test-first is only safe with a backstop, so mutation testing guards the boundary, where its wall-clock cost belongs.</dd>
-        <dt>Rejected</dt><dd class="rej">Uniform red-green-refactor on every task. Defensible as a slogan, costly as a default, and weakly supported by the research it claims.</dd>
-        <dt>Cost</dt><dd>Tiering has to be wired through dispatch so the resolved tier actually reaches the prompt, and the resolver context now carries more than one depth field, which has to evolve as one schema.</dd>
+        <dt>Forces</dt><dd>The operator approves deviation ids before capsule N+1 exists, so nothing compared the compiled result with what was approved.</dd>
+        <dt>Choice</dt><dd>The continuation prepare diffs capsule N against the fresh compile, keyed by id and grouped by section. A dropped check, a weakened policy or a task change that no accepted deviation covers refuses with <span class="mono">CAPSULE_DIFF_REFUSED</span>. <span class="mono">inspect --capsule-diff n..m</span> reads the same diff later.</dd>
+        <dt>Rejected</dt><dd class="rej">A <span class="mono">git diff</span> of the plan file. It shows the edit, not what the compiler pinned.</dd>
+        <dt>Cost</dt><dd>A plan edit outside the accepted deviations needs its own approved revision.</dd>
       </dl>
     </div>
   </section>
 
-  <!-- ===== 05 · HARNESS AGNOSTICISM ===== -->
-  <section id="agnosticism">
-    <div class="eyebrow">05 · the second thesis</div>
-    <h2>How one runtime serves many harnesses</h2>
-    <p class="lede">A second thesis runs alongside the first. Remit serves several agent harnesses at once, and the naive way to do that, rendering every concern once per harness and then guarding the renders against drift, taxes the system with every new runtime while still proving the wrong thing: a guard proves the artifacts match, never that the guarantee holds. The move is to split by whether an open standard exists. Where one converged, <b>conform</b> to it and ship a single artifact. Where none did, stop rendering and <b>enforce</b> the invariant at a chokepoint every harness must cross.</p>
-
-    <figure class="panel">
-      <div class="legend">
-        <span><i class="sw-g"></i>conform · converged standards</span>
-        <span><i class="sw-v"></i>enforce · dispatch + launcher chokepoints</span>
-        <span class="mono" style="color:var(--ink-dim)">generator → thin on-ramps</span>
-      </div>
-      <svg viewBox="0 0 960 300" font-size="13" role="img" aria-label="N agent harnesses are served two ways. Concerns covered by a converged standard (Agent Skills, AGENTS.md, MCP) are emitted once as a single artifact. State is enforced in dispatch and the MCP handler; lifecycle and top-level placement are enforced by the launcher; filesystem write confinement remains a per-harness capability until a hook standard or kernel sandbox owns the write path.">
-        <defs>
-          <marker id="a-g" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--green)"/></marker>
-          <marker id="a-v" markerWidth="9" markerHeight="9" refX="6.5" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="var(--violet)"/></marker>
-        </defs>
-        <rect x="250" y="16" width="460" height="44" rx="11" fill="none" stroke="var(--line)"/>
-        <text x="480" y="37" text-anchor="middle" font-size="14" font-family="var(--disp)" fill="var(--ink-dim)">N agent harnesses</text>
-        <text x="480" y="53" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">Claude · Codex · Cursor · OpenCode · generic</text>
-        <path d="M360,60 C322,96 292,112 256,150" fill="none" class="flow" stroke="var(--green)" stroke-width="1.6" marker-end="url(#a-g)"/>
-        <text x="250" y="108" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--green)">covered by a standard</text>
-        <path d="M600,60 C638,96 668,112 704,150" fill="none" class="flow" stroke="var(--violet)" stroke-width="1.6" marker-end="url(#a-v)"/>
-        <text x="712" y="108" text-anchor="start" font-size="10.5" font-family="var(--mono)" fill="var(--violet)">no standard · via thin on-ramps</text>
-        <!-- conform -->
-        <rect x="40" y="152" width="420" height="130" rx="13" fill="oklch(0.81 0.15 150 / .06)" stroke="oklch(0.81 0.15 150 / .5)"/>
-        <text x="250" y="178" text-anchor="middle" font-size="15" font-family="var(--disp)" fill="var(--green)">conform</text>
-        <text x="250" y="196" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-dim)">emit one standard artifact the harness already reads</text>
-        <rect x="58" y="210" width="124" height="28" rx="14" fill="none" stroke="oklch(0.81 0.15 150 / .45)"/>
-        <text x="120" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink)">Agent Skills</text>
-        <rect x="188" y="210" width="124" height="28" rx="14" fill="none" stroke="oklch(0.81 0.15 150 / .45)"/>
-        <text x="250" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink)">AGENTS.md</text>
-        <rect x="318" y="210" width="124" height="28" rx="14" fill="none" stroke="oklch(0.81 0.15 150 / .45)"/>
-        <text x="380" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink)">MCP</text>
-        <text x="250" y="263" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">one artifact, distributed — not rendered per harness</text>
-        <!-- enforce -->
-        <rect x="500" y="152" width="420" height="130" rx="13" fill="oklch(0.74 0.15 292 / .08)" stroke="var(--violet)" stroke-width="1.4"/>
-        <text x="710" y="178" text-anchor="middle" font-size="15" font-family="var(--disp)" fill="var(--violet)">enforce at a chokepoint</text>
-        <text x="710" y="196" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-dim)">one seam every harness must pass through</text>
-        <rect x="516" y="210" width="190" height="28" rx="9" fill="oklch(0.74 0.15 292 / .12)" stroke="oklch(0.74 0.15 292 / .5)"/>
-        <text x="611" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink)">dispatch · MCP → state</text>
-        <rect x="714" y="210" width="190" height="28" rx="9" fill="oklch(0.74 0.15 292 / .12)" stroke="oklch(0.74 0.15 292 / .5)"/>
-        <text x="809" y="228" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink)">launcher → lifecycle</text>
-        <text x="710" y="263" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--ink-faint)">lifecycle holds; space is capability-bound</text>
-      </svg>
-      <figcaption>
-        <ul>
-          <li><b>Render-parity is not enforcement-parity.</b> A skill can render byte-perfect for every harness and still not confine the agent: worktree isolation is native on one runtime and advisory on the rest. Conformance closes the first gap; a chokepoint closes the second.</li>
-          <li><b>Conform where a standard converged.</b> Agent Skills (<span class="mono">SKILL.md</span>), AGENTS.md and MCP are read natively across runtimes, so one artifact replaces the per-harness render. The only residual is the tool prefix, carried by a bare logical name the agent resolves from its own tool list.</li>
-          <li><b>Enforce only at real chokepoints.</b> State belongs in the dispatch and MCP handler. Process lifecycle and top-level worktree placement belong in the spawn-bounded launcher. Filesystem write confinement is not launcher-owned: it remains a per-harness capability until a Bash-covering hook standard or kernel sandbox owns the write path. The generator keeps only the thin on-ramps that route each harness in.</li>
-        </ul>
-      </figcaption>
-    </figure>
-
+  <!-- ===== 05 · EVIDENCE ===== -->
+  <section id="evidence">
+    <div class="eyebrow">05 · evidence</div>
+    <h2>What the receipt proves, and what it does not</h2>
+    <p class="lede"><span class="mono">remit receipt</span> writes the design, capsule and settlement bundle digests, the Git revision, the settled row, the claimed executor, the detected harness and every row of the stream with its hash. An Ed25519 key in the state directory signs the body. <span class="mono">remit verify-receipt</span> recomputes the chain and checks the body and the signature with no store. With <span class="mono">--trusted-key</span> it also pins the signer.</p>
+    <table>
+      <caption>The reads of a workflow</caption>
+      <thead><tr><th>verb</th><th>answers</th><th>writes</th></tr></thead>
+      <tbody>
+        <tr><td class="v"><b>inspect</b></td><td>the state now, at a sequence or time, a diff of two bounds, the first match, the capsule diff and the attribution rows</td><td>nothing</td></tr>
+        <tr><td class="v"><b>find</b></td><td>which capsule pins match a query over envelope fields</td><td>nothing</td></tr>
+        <tr><td class="v"><b>capsule</b></td><td>a bounded page of the pinned task contexts</td><td>nothing</td></tr>
+        <tr><td class="v"><b>receipt</b></td><td>a signed, self-checking record of the latest settlement</td><td>one file outside the store</td></tr>
+        <tr><td class="v"><b>export</b></td><td>a replayable zip with the events, the bundles and the attribution fold</td><td>one zip and two events</td></tr>
+      </tbody>
+    </table>
     <div class="decision">
-      <div class="dh">Decision: conform where a standard converged, enforce where none did <span class="enf">governs INV-2 · INV-4 · INV-11 · #1601</span></div>
+      <div class="dh">Decision: offline signing, honest limits <span class="enf">#2343</span></div>
       <dl>
-        <dt>Forces</dt><dd>Six runtimes, several concerns apiece: skills, instructions, hooks, subagents, worktree isolation. Rendering each concern per harness and then guarding the renders against drift is a tax that grows with every new runtime, and the guards see only the bytes. They prove the artifacts match, not that the guarantee holds: worktree isolation is enforced <b>by construction</b> on one runtime and merely advised on the others.</dd>
-        <dt>Choice</dt><dd>Split by whether a standard exists. Where one converged — Agent Skills, AGENTS.md, MCP — emit one standard artifact and let the harness read it; a bare logical tool name carries the only per-harness variance. Where none did, enforce only at a resource-owning chokepoint: <b>state</b> in the dispatch and MCP handler; <b>lifecycle and placement</b> in the spawn-bounded launcher. <b>Spatial write confinement</b> stays an explicit per-harness capability and moves to the space-moat fork (upstream blocking hook standard or kernel sandbox).</dd>
-        <dt>Rejected</dt><dd class="rej">A bespoke render per harness per concern, kept honest by ever more structural guards. It scales the tax with every runtime and never closes the enforcement gap the guards cannot see.</dd>
-        <dt>Cost</dt><dd>The launcher owns process spawn, top-level worktree placement, chdir, teardown, and <span class="mono">launch.*</span> lifecycle events within the single-machine frame. It does not own the kernel write path or harness-created nested worktrees, so it cannot make spatial confinement true everywhere. The CLI is a client of the MCP contract by construction, not a peer facade — the shipped hand-written dispatch path is carried as one owned, expiring deviation (<span class="mono">cli-direct-dispatch</span>, DR-25) rather than a permanent exception; spatial prevention remains capability-declared until the space-moat fork provides a real write-path chokepoint.</dd>
+        <dt>Forces</dt><dd>A reviewer outside the machine cannot trust a local SQLite file.</dd>
+        <dt>Choice</dt><dd>A row-hash chain in the store and an offline Ed25519 signature on the receipt. The chain costs about eight microseconds an append.</dd>
+        <dt>Rejected</dt><dd class="rej">A transparency log or keyless signing as the default. Both need a network. They can come later as an option.</dd>
+        <dt>Cost</dt><dd>The trust root is the operator who holds the key. A local actor with the key can write a new history and sign it again. The executor is a claim and is not verified.</dd>
       </dl>
     </div>
   </section>
 
-  <!-- ===== 06 · WHERE IT'S GOING ===== -->
-  <section id="roadmap">
-    <div class="eyebrow">06 · where it's going</div>
-    <h2>Three zones, converging on one IR</h2>
-    <p class="lede">The open roadmap is not a list of features. It is three zones layered on the same primitives, each a step toward folding the runtime into a single authored intermediate representation. Read top to bottom, they are: make depth adaptive, make the running system observable, then consolidate both into a builder that emits the IR. The discipline that keeps it honest is simple. Every interim change names how it lowers into that IR, or it is churn the consolidation will undo.</p>
-    <div class="zones">
-      <div class="zone z1"><span class="z">Z1</span><span class="body"><span class="ms">v2.11 · adaptive depth</span><br><b>One resolver, two depths.</b> Verification depth (riskTier, #1515) and planning depth (designDepth, #1581) plus the ship-gate obligations (#1592) all extend a single phase-kind resolver. They evolve as one schema, reviewed together.</span></div>
-      <div class="zone z2"><span class="z">Z2</span><span class="body"><span class="ms">v2.12 · runtime supervision</span><br><b>One liveness convention.</b> The lifecycle verbs (#1090) own the subscription and liveness convention; the worktree lifecycle manager (#1574) and the Marten consumers (#1342) emit and read events that conform to it. No parallel liveness model.</span></div>
-      <div class="zone z3"><span class="z">Z3</span><span class="body"><span class="ms">v3.0 · consolidation</span><br><b>One way to define a workflow.</b> The Workflow Builder SDK (#1258) compiles a fluent definition to a typed IR and deletes the closed-form registries. Every Z1 and Z2 edit must lower into a combinator or defer until the migration consumes it.</span></div>
-    </div>
-    <div class="waves">
-      <div class="wave now"><span class="vv">v2.11.0</span><span class="h">now</span><span class="d"><b>Verification &amp; Reliability</b>: the adaptive-depth zone: the verification ladder, the design-and-plan collapse, the ship-gate obligations, the onboarding reconciler.</span></div>
-      <div class="wave now"><span class="vv">v2.12.0</span><span class="h">now</span><span class="d"><b>Process Lifecycle Verbs</b>: ps, describe, wait, export over the log, plus the worktree lifecycle manager and the remaining event-store consumers.</span></div>
-      <div class="wave"><span class="vv">v3.0.0</span><span class="h">next</span><span class="d"><b>Workflow Builder SDK</b>: the consolidation endpoint: a fluent definition compiles to the IR; the hand-written state-machine registries are retired.</span></div>
-      <div class="wave"><span class="vv">v3.1.0</span><span class="h">later</span><span class="d"><b>Eval &amp; Benchmark Suite</b>: the two-tier eval redesign and the benchmark runs — measuring whether the shipped ladder earns its keep.</span></div>
-      <div class="wave"><span class="vv">v3.2.0</span><span class="h">later</span><span class="d"><b>Design Knowledge Graph</b>: rationale as typed claims — asserted through events, folded into a queryable corpus, served as composed content over MCP. Documents become queries; coordination stays remote — basileus claims work, Remit workflows run independently.</span></div>
-    </div>
-    <p class="note">The harness-agnosticism program (#1601) threads both live zones — the launcher and the hooks-into-dispatch move in Z2, the CLI-as-contract-client codegen in Z3 atop the 2026-07-28 MCP migration (#1604). The design-knowledge-graph program (#1745, v3.2.0) extends the log's authority to design rationale itself: what the system <b>believes</b> becomes as replayable as what it <b>did</b> — claims asserted through the operations that produce them, a corpus that is a projection with no authority, and specs that are compositions rather than files. Milestones are themed to the convergence zones, not feature buckets. The full index, the coordination rules, and the open questions live in <a href="https://github.com/lvlup-sw/remit/issues/1599" style="color:var(--violet);text-decoration:none">issue #1599</a>.</p>
+  <!-- ===== 06 · HARNESSES ===== -->
+  <section id="harnesses">
+    <div class="eyebrow">06 · harnesses</div>
+    <h2>How one binary serves many harnesses</h2>
+    <p class="lede">Shared Agent Skills under <span class="mono">content/</span> render once into <span class="mono">rendered/</span>, and the plugin manifests carry them with no MCP server. Each harness calls the same CLI. Prepare records the harness that its environment names, and a settle batch can claim the harness, its version and the model of each task. The attribution fold counts outcomes, corrective rounds and required decisions for each executor, workflow type and track.</p>
   </section>
 
-  <!-- ===== REFERENCE TAIL ===== -->
+  <!-- ===== REFERENCE ===== -->
   <section id="invariants" class="refhead">
-    <div class="eyebrow">reference · look it up</div>
-    <h2>The invariants</h2>
-    <p class="lede">Everything above is the narrative. What follows is the reference, built to be scanned while you work. These are the architectural invariants the runtime holds, audited at review and enforced where they can be machine-checked. Full prose lives in <span class="mono">.remit/invariants.md</span>.</p>
-    <div class="invs">
-      <div class="inv"><b>INV-1</b><span>The append-only log is the source of truth; every read model is a pure fold over events.</span></div>
-      <div class="inv"><b>INV-2</b><span>The MCP contract is the invocation surface; the CLI is a client of it, equal by construction — its shipped hand-written dispatch path is one owned, self-retiring deviation.</span></div>
-      <div class="inv"><b>INV-3</b><span>No decision presumes the transport is local; capability resolution stays handshake-authoritative.</span></div>
-      <div class="inv"><b>INV-4</b><span>Emit standard-conformant SKILL.md, AGENTS.md and MCP artifacts once; per-runtime shims are owned technical debt, retained only where no standard exists.</span></div>
-      <div class="inv"><b>INV-5a</b><span>Tool inputs are constrained at the schema level; every tool says when not to use it.</span></div>
-      <div class="inv"><b>INV-5b</b><span>Every result carries a fixed shape; errors carry the fields an agent needs to self-correct.</span></div>
-      <div class="inv"><b>INV-5c</b><span>Verbs are queryable and dry-run-capable, borrowed from Aspire: agents query, they don't drive scripts.</span></div>
-      <div class="inv"><b>INV-5d</b><span>Four visible composite tools, each with an action discriminator and per-action annotations.</span></div>
-      <div class="inv"><b>INV-6</b><span>The runtime makes no assumption about which workflow type is running; specifics live in topology.</span></div>
-      <div class="inv"><b>INV-7</b><span>Closed, not a target: concurrency serializes through an in-process chain plus a WAL/atomic version gate; cross-process linearization and startup repair are proven by a three-process fixture (EFF-001, closed).</span></div>
-      <div class="inv"><b>INV-8</b><span>Every append carries an idempotency key; a unique index collapses duplicates at storage.</span></div>
-      <div class="inv"><b>INV-9</b><span>Every workflow type ships a state machine; only one action mutates a phase.</span></div>
-      <div class="inv"><b>INV-10</b><span>Long-running work emits a start event and a terminal event; lifecycle verbs query them generically.</span></div>
-      <div class="inv"><b>INV-11</b><span>The launcher enforces process lifecycle and top-level placement; spatial write confinement is EXCLUDED from that by-construction claim and declared per harness (prevention | detection | advisory | unavailable) until a hook standard or kernel sandbox owns the write path.</span></div>
-      <div class="inv"><b>INV-12</b><span>next_actions publishes the affordances an agent perceives; agents dispatch them, they don't poll.</span></div>
-      <div class="inv"><b>INV-13</b><span>A non-idempotent effect emits intent before and result after, so a crash is recoverable.</span></div>
-      <div class="inv"><b>INV-14</b><span>Recovery prefers a native undo, then a refuse-to-discard reset, and never a destructive overwrite.</span></div>
-      <div class="inv"><b>INV-15</b><span>One machine, cooperative agents. No saga, no distributed locks, no leader election.</span></div>
-    </div>
-
-    <p class="note">INV-2, INV-4, INV-7 and INV-11 carry the harness-agnosticism reframe (#1601) in their governing form, re-approved and frozen in <span class="mono">.remit/invariants.md</span> (#1608, DR-26): the CLI is a client of the MCP contract, equal by construction, with its one hand-written dispatch path carried as an owned, self-retiring deviation (DR-25); runtimes are served by standards-conformance plus an owned thin shim — technical debt, not an unqualified platform-agnosticity claim; cross-process serialization is closed (EFF-001); and spatial write confinement is excluded from INV-11's by-construction claim, declared per harness until the #1601 space-moat fork lands. The decision is §05.</p>
-
-    <table style="margin-top:34px">
-      <caption>What's real today, and what's planned</caption>
-      <thead><tr><th>capability</th><th>status</th><th>note</th></tr></thead>
+    <div class="eyebrow">reference</div>
+    <h2>Where the rules are written down</h2>
+    <p class="lede">The narrative above names decisions. The checked rules live beside the code that they constrain:</p>
+    <table>
+      <thead><tr><th>rule</th><th>source</th></tr></thead>
       <tbody>
-        <tr><td><b>SQLite event store + WAL serialization</b></td><td><span class="chip built">built</span></td><td>the JSONL substrate flip and the PID-lock removal have shipped</td></tr>
-        <tr><td><b>Projections, snapshots, reconcile</b></td><td><span class="chip built">built</span></td><td>pure folds with degrade-to-rebuild fallbacks</td></tr>
-        <tr><td><b>Two-event handler pattern + idempotency</b></td><td><span class="chip built">built</span></td><td>merge-orchestrate, create-pr, branch and worktree cleanup</td></tr>
-        <tr><td><b>CLI ≡ MCP contract-client parity, 4 composite tools</b></td><td><span class="chip built">built</span></td><td>byte-equal + schema-checked; the hand-written dispatch path is one owned, expiring deviation (<span class="mono">cli-direct-dispatch</span>, DR-25)</td></tr>
-        <tr><td><b>Evidence-backed admission · route + policy + waiver evaluation</b></td><td><span class="chip built">built</span></td><td>runs on every live phase transition via the shadow observer, but is not yet authoritative — route selection, policy and waiver evaluation are activated on the live path (DR-34, DR-35) and durable disagreement evidence accumulates in production; the legacy HSM guard still decides</td></tr>
-        <tr><td><b>Admission cutover gate · flips enforcement to the evidence-backed engine</b></td><td><span class="chip unreached">built · unreached</span></td><td>deliberately RESERVED with zero production callers: the legacy HSM guard stays authoritative until ≥20 comparable live attempts cover every phase kind with both allow and deny outcomes (module-intent gate, #1713)</td></tr>
-        <tr><td><b>Risk-proportional verification ladder</b></td><td><span class="chip built">built</span></td><td>ladder + bounded plan-review loop + high-tier mutation backstop wired; test-first excision shipped (#1515)</td></tr>
-        <tr><td><b>Lifecycle verbs · worktree manager</b></td><td><span class="chip des">in flight</span></td><td>the v2.12 zone (#1090, #1574)</td></tr>
-        <tr><td><b>Workflow Builder SDK + authored IR</b></td><td><span class="chip plan">planned</span></td><td>the v3.0 consolidation endpoint (#1258)</td></tr>
-        <tr><td><b>Standards conformance · one SKILL.md, AGENTS.md, MCP</b></td><td><span class="chip built">built</span></td><td>procedural skills render once to <span class="mono">skills/standard/</span> with bare logical tool names + one canonical verb vocabulary; <span class="mono">.agents/skills/</span> install layout (copy-mode on win32) + provenance manifest; AGENTS.md managed block + <span class="mono">CLAUDE.md</span> <span class="mono">@AGENTS.md</span> shim (v2.12.0-preview.1, #1601, #1602, #1605)</td></tr>
-        <tr><td><b>Launcher · lifecycle/placement chokepoint</b></td><td><span class="chip built">built</span></td><td>owns process spawn, top-level worktree placement, chdir/teardown, orientation injection, and <span class="mono">launch.*</span> liveness; spatial write confinement remains per-harness capability / space-moat work (v2.12.0-preview.1, #1601, #1603, #1607)</td></tr>
-        <tr><td><b>CLI surface generated from the compiled contract</b></td><td><span class="chip plan">planned</span></td><td><span class="mono">deriveCliSurface</span> becomes generative, not descriptive; retires the <span class="mono">cli-direct-dispatch</span> deviation (rides #1601, #1604, #1606)</td></tr>
-        <tr><td><b>Design knowledge graph · claims corpus over MCP</b></td><td><span class="chip plan">planned</span></td><td>rationale as typed claims; corpus is a projection with no authority; Dolt withdrawn (#1745, v3.2.0, spec <span class="mono">2026-08-05-design-knowledge-graph.md</span>)</td></tr>
-        <tr><td><b>Remote coordination · work claiming</b></td><td><span class="chip plan">planned</span></td><td>basileus-owned by decision — claiming and leases are remote-tier only; Remit exports the plan graph and folds lease events back; workflows run independently (spec <span class="mono">2026-08-05-remote-work-claiming.md</span>, basileus#482; supersedes the retired #1081/#1137 framing)</td></tr>
+        <tr><td>architectural invariants</td><td class="mono">.remit/invariants.md</td></tr>
+        <tr><td>dated decisions and design drift</td><td class="mono">.remit/knowledge/semantic-plane.context.yaml</td></tr>
+        <tr><td>layer imports</td><td class="mono">tools/audit/layer-map.json · tools/conformance/src/censuses/layer-boundaries-seam.ts</td></tr>
+        <tr><td>store DDL and version</td><td class="mono">src/storage/sqlite/schema.ts</td></tr>
+        <tr><td>stage paths</td><td class="mono">src/workflow/stages/template.ts</td></tr>
+        <tr><td>no Git mutation, envelope-only search</td><td class="mono">tests/architecture/git-mutation-census.test.ts</td></tr>
+        <tr><td>no legacy vocabulary in src</td><td class="mono">tests/architecture/lean-vocabulary-census.test.ts</td></tr>
       </tbody>
     </table>
-    <p class="note">A <span class="chip built">built</span> chip is load-bearing on a live path today. A <span class="chip unreached">built · unreached</span> chip means the code shipped but no production caller invokes it yet — deliberately, and tracked with an owner and an expiry rather than left as unverified prose (the module-intent gate, #1713): it is either wired or deleted by that date, never silently forgotten.</p>
   </section>
+
 
   <!-- ===== COLOPHON ===== -->
   <section id="colophon" class="refhead">
@@ -611,12 +385,12 @@
         <dt>Cost</dt><dd>A new section has to earn a decision and a diagram, or it belongs in the reference tail as a table. That rule is what keeps the page canonical.</dd>
       </dl>
     </div>
-    <p class="note">Companion to the basileus system-design page; same family language, remit hue. If you add a section, give it a decision: the force it answers, the choice, and what that choice gave up.</p>
+    <p class="note">Same family language as the basileus system-design page, in the remit hue. If you add a section, give it a decision: the force it answers, the choice, and what that choice gave up.</p>
   </section>
 
   <footer>
     <span>remit · system design · canonical reference</span>
-    <span>forces · pieces · state · concurrency · thesis · agnosticism · roadmap · reference</span>
+    <span>forces · pieces · state · concurrency · stages · evidence · harnesses · reference</span>
   </footer>
 </div>
 </body>
