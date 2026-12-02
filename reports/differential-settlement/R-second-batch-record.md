@@ -141,6 +141,30 @@ A failed row is real when its tree has a confirmed violation of a latent obligat
 question to. Below 90%, a probe is too coarse, and the probe library is repaired. The rows of A4d and the rows
 of the settle before a repair are reported with no margin.
 
+## Change before the runs: no subagent on Fable (2026-12-02)
+
+The maintainer said on 2026-12-02 that no subagent runs on `claude-fable-5-2`. This change is fixed before
+any run of this batch. A first `reconcile` round of the new handoffs had started with authors and readers on
+`claude-fable-5-2`. It was stopped, and each file that it wrote was removed, so no handoff of it exists.
+
+| Role | Before | Now |
+|---|---|---|
+| Authors, audit readers and the freeze of the new handoffs | `claude-fable-5-2` | `claude-opus-5-5` |
+| Second grader of a `sonnet` run | `claude-fable-5-2` | `claude-opus-5-5` |
+| Second grader of an `opus` run | `claude-fable-5-2` | `claude-sonnet-5-5` |
+| Matchers of the sensor (R2a, R2c) | `fable` and `opus` | `opus` and `claude-haiku-5-5` |
+| Matchers of the operator of A0q and A4, `sonnet` runs | `fable` and `opus` | `opus` and `haiku` |
+| Matchers of the operator of A0q and A4, `opus` runs | `fable` and `sonnet` | `sonnet` and `haiku` |
+| Operators that run a command | `claude-fable-5-2` | `claude-haiku-5-5` |
+
+- The rule "no grader and no matcher on the model of its subject" holds in each row.
+- A0 runs with `ds-r2-design.js` and the task text of the baseline, so no workflow agent runs with no model.
+- R0 and C2 used `claude-fable-5-2` for the second grader and a matcher. The bars of R4 come from runs of
+  this batch, so no margin of this batch reads a grade of Fable.
+- `haiku` is a weaker model than `fable`. A question is named, or answered, only when the two matchers
+  agree, so a weaker matcher can lower R2a and the answers of the operator. The report states the agreement
+  of the two matchers.
+
 ## What follows
 
 - After each result: a report in this directory that says what no person validated, an update of

@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-fidelity-2b-ambiguous-r2',
   description: 'Copy of design-fidelity-2b-ambiguous for R2 of revision 2: new ambiguous handoffs on explicit families, with authors and readers kept away from the differential settlement reports',
-  whenToUse: 'After reports/design-fidelity/corpus-revision-2.md and after the tool can hand out a seeded variant. Args: { families: [name], variant, mode: "reconcile" | "confirm", label, model }. Each agent runs on model (default claude-fable-5-2, the author model of the rule). Run mode reconcile, commit, then mode confirm.',
+  whenToUse: 'After reports/design-fidelity/corpus-revision-2.md and after the tool can hand out a seeded variant. Args: { families: [name], variant, mode: "reconcile" | "confirm", label, model }. Each agent runs on model (default claude-opus-5-5; no agent runs on claude-fable-5-2). Run mode reconcile, commit, then mode confirm.',
   phases: [
     { title: 'Schema', detail: 'one agent gives the seeded variant its question, kind and answer fields' },
     { title: 'Author', detail: 'one agent per family writes the ambiguous handoff of its items' },
@@ -17,7 +17,7 @@ const TOOLS = 'tools/evals/design-fidelity'
 const TESTS = 'tests/evals/design-fidelity'
 const OUT = 'reports/design-fidelity'
 
-const cfg = Object.assign({ families: ['settings-sync', 'ui-panel', 'form-flow', 'card-list'], variant: 'ambiguous', mode: 'reconcile', label: null, skipSchema: false, model: 'claude-fable-5-2' }, args || {})
+const cfg = Object.assign({ families: ['settings-sync', 'ui-panel', 'form-flow', 'card-list'], variant: 'ambiguous', mode: 'reconcile', label: null, skipSchema: false, model: 'claude-opus-5-5' }, args || {})
 const confirm = cfg.mode === 'confirm'
 const roundLabel = cfg.label || `ambiguous-${cfg.mode}`
 

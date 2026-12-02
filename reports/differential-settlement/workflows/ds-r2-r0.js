@@ -14,8 +14,9 @@ export const meta = {
 
 const K = args.k || 12
 const RUNS = args.runs.map((r) => (Array.isArray(r) ? { runId: r[0], subject: r[1], ci: r[2], itemId: r[0].split('.s')[0], dir: `${args.runsRoot}/${r[0]}` } : r))
-const MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5', fable: 'claude-fable-5-2' }
-const MATCHERS = { sonnet: ['fable', 'opus'], opus: ['fable', 'sonnet'] }
+const MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5', haiku: 'claude-haiku-5-5' }
+const OPERATOR_MODEL = MODELS.haiku
+const MATCHERS = { sonnet: ['opus', 'haiku'], opus: ['sonnet', 'haiku'] }
 
 async function safe(prompt, opts) {
   try { return await agent(prompt, opts) } catch (e) { log(`${opts.label} failed: ${String(e).slice(0, 200)}`); return null }
@@ -96,7 +97,7 @@ async function answer(run, round, questions, maps) {
 3. Write this JSON, exactly as given, to ${dir}/b${round}.json : ${JSON.stringify({ map: maps[1] })}
 4. From the directory ${args.repo} run:
 npm run -s eval:design-fidelity -- diverge operator-answer --key ${args.keys}/${run.itemId}.key.json --questions ${dir}/q${round}.json --first ${dir}/a${round}.json --second ${dir}/b${round}.json --out ${dir}/answers${round}.json --text ${run.dir}/${file} --public ${run.dir}/design --public ${args.base[run.itemId]}
-Return the status that the command printed ("answered" or "refused"), the count of answered questions, and the printed line as the summary. Do not report the answers.`, { label: `answer${round}:${run.runId}`, phase: 'Answer', model: MODELS.fable, schema: ANSWERED })
+Return the status that the command printed ("answered" or "refused"), the count of answered questions, and the printed line as the summary. Do not report the answers.`, { label: `answer${round}:${run.runId}`, phase: 'Answer', model: OPERATOR_MODEL, schema: ANSWERED })
 }
 
 async function matchAndAnswer(run, round, raw) {

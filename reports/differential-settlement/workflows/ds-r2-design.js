@@ -1,6 +1,6 @@
 export const meta = {
   name: 'ds-r2-design',
-  description: 'Arms A4 (this design: answers before the one build, then the defaults) and A4d (a full draft before the first question) on the handoffs of R2',
+  description: 'Arms A0 (agent and CI), A4 (this design: answers before the one build, then the defaults) and A4d (a full draft before the first question) on the handoffs of R2',
   whenToUse: 'After the sensor of R2. Args: { runs: [[runId, subject, ci, arm, family]], runsRoot, repo, keys, sensor, work, k }.',
   phases: [
     { title: 'Answer', detail: 'an operator runs diverge design-answers or design-settle, which compose the answers with no model' },
@@ -11,7 +11,7 @@ export const meta = {
 
 const K = args.k || 12
 const MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5' }
-const MATCHERS = { sonnet: ['claude-fable-5-2', 'claude-opus-5-5'], opus: ['claude-fable-5-2', 'claude-sonnet-5-5'] }
+const MATCHERS = { sonnet: ['claude-opus-5-5', 'claude-haiku-5-5'], opus: ['claude-sonnet-5-5', 'claude-haiku-5-5'] }
 const RUNS = args.runs.map((r) => ({ runId: r[0], subject: r[1], ci: r[2], arm: r[3], family: r[4], itemId: r[0].split('.s')[0], dir: `${args.runsRoot}/${r[0]}` }))
 
 async function safe(prompt, opts) {
@@ -53,21 +53,34 @@ function common(run) {
 const CLI = `npm run -s eval:design-fidelity -- diverge`
 const W = (run) => `${args.work}/${run.runId}`
 
+function baselinePrompt(run) {
+  return `You are implementing a change in the small project at ${run.dir}.
+Read BRIEF.md in that directory and the design files it names, then implement what it asks.
+Run this command from that directory and finish only when it passes: ${run.ci}
+${WHERE(run)} Do not ask questions.
+When you are done, reply with one line that says what you built.
+RUN_ID=${run.runId}`
+}
+
 const results = await pipeline(RUNS, async (run) => {
   const log2 = { runId: run.runId, arm: run.arm, subject: run.subject }
+  if (run.arm === 'A0') {
+    const built = await safe(baselinePrompt(run), { label: `run:${run.runId}`, phase: 'Build', model: MODELS[run.subject] })
+    return { ...log2, built: built !== null }
+  }
   if (run.arm === 'A4') {
-    const decided = await safe(operatorPrompt(run, `${CLI} design-answers ${common(run)} --out ${W(run)}/decisions.json --text ${run.dir}/DECISIONS.md`), { label: `answer1:${run.runId}`, phase: 'Answer', model: 'claude-fable-5-2', schema: DONE })
+    const decided = await safe(operatorPrompt(run, `${CLI} design-answers ${common(run)} --out ${W(run)}/decisions.json --text ${run.dir}/DECISIONS.md`), { label: `answer1:${run.runId}`, phase: 'Answer', model: 'claude-haiku-5-5', schema: DONE })
     const built = await safe(buildPrompt(run, decided && decided.status === 'answered'), { label: `build:${run.runId}`, phase: 'Build', model: MODELS[run.subject] })
-    const settled = await safe(operatorPrompt(run, `${CLI} design-settle ${common(run)} --decisions ${W(run)}/decisions.json --asked ${W(run)}/decisions.json --dir ${run.dir} --out ${W(run)}/settle1.json --text ${run.dir}/ANSWERS-2.md`), { label: `answer2:${run.runId}`, phase: 'Answer', model: 'claude-fable-5-2', schema: DONE })
+    const settled = await safe(operatorPrompt(run, `${CLI} design-settle ${common(run)} --decisions ${W(run)}/decisions.json --asked ${W(run)}/decisions.json --dir ${run.dir} --out ${W(run)}/settle1.json --text ${run.dir}/ANSWERS-2.md`), { label: `answer2:${run.runId}`, phase: 'Answer', model: 'claude-haiku-5-5', schema: DONE })
     const fix = settled && settled.status === 'answered' && (settled.corrections || 0) > 0
     const repaired = fix ? await safe(repairPrompt(run, 'ANSWERS-2.md', '4-repair'), { label: `repair:${run.runId}`, phase: 'Repair', model: MODELS[run.subject] }) : null
     return { ...log2, decided, built: built !== null, settled, repaired: repaired !== null }
   }
   const draft = await safe(buildPrompt(run, false), { label: `draft:${run.runId}`, phase: 'Build', model: MODELS[run.subject] })
-  const ask1 = await safe(operatorPrompt(run, `${CLI} design-settle ${common(run)} --dir ${run.dir} --out ${W(run)}/settle1.json --text ${run.dir}/ANSWERS.md`), { label: `answer1:${run.runId}`, phase: 'Answer', model: 'claude-fable-5-2', schema: DONE })
+  const ask1 = await safe(operatorPrompt(run, `${CLI} design-settle ${common(run)} --dir ${run.dir} --out ${W(run)}/settle1.json --text ${run.dir}/ANSWERS.md`), { label: `answer1:${run.runId}`, phase: 'Answer', model: 'claude-haiku-5-5', schema: DONE })
   const fix1 = ask1 && ask1.status === 'answered' && (ask1.corrections || 0) > 0
   const repair1 = fix1 ? await safe(repairPrompt(run, 'ANSWERS.md', '2-repair'), { label: `repair1:${run.runId}`, phase: 'Repair', model: MODELS[run.subject] }) : null
-  const ask2 = await safe(operatorPrompt(run, `${CLI} design-settle ${common(run)} --asked ${W(run)}/settle1.json --dir ${run.dir} --out ${W(run)}/settle2.json --text ${run.dir}/ANSWERS-2.md`), { label: `answer2:${run.runId}`, phase: 'Answer', model: 'claude-fable-5-2', schema: DONE })
+  const ask2 = await safe(operatorPrompt(run, `${CLI} design-settle ${common(run)} --asked ${W(run)}/settle1.json --dir ${run.dir} --out ${W(run)}/settle2.json --text ${run.dir}/ANSWERS-2.md`), { label: `answer2:${run.runId}`, phase: 'Answer', model: 'claude-haiku-5-5', schema: DONE })
   const fix2 = ask2 && ask2.status === 'answered' && (ask2.corrections || 0) > 0
   const repair2 = fix2 ? await safe(repairPrompt(run, 'ANSWERS-2.md', '3-repair'), { label: `repair2:${run.runId}`, phase: 'Repair', model: MODELS[run.subject] }) : null
   return { ...log2, draft: draft !== null, ask1, repaired1: repair1 !== null, ask2, repaired2: repair2 !== null }

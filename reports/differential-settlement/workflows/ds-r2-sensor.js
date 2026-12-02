@@ -4,9 +4,9 @@ export const meta = {
   whenToUse: 'Args: { mode: "surface" | "readers" | "matchers", root, repo, items: [{ itemId, dir, spec }] }. Each mode writes its outputs under root.',
   phases: [
     { title: 'Extract', detail: 'one blind sonnet extractor per handoff writes remit-design-spec.v2-surface' },
-    { title: 'Compile', detail: 'an operator runs diverge cells-enumerate --revision 2' },
+    { title: 'Compile', detail: 'an operator on claude-haiku-5-5 runs diverge cells-enumerate --revision 2' },
     { title: 'Read', detail: 'reader 1 and reader 2 for each handoff, apart, on claude-sonnet-5-5' },
-    { title: 'Match', detail: 'matchers on claude-fable-5-2, claude-opus-5-5 and claude-sonnet-5-5 for each item' },
+    { title: 'Match', detail: 'matchers on claude-opus-5-5, claude-haiku-5-5 and claude-sonnet-5-5 for each item' },
   ],
 }
 
@@ -48,7 +48,7 @@ ${problems ? `YOUR LAST FILE WAS REFUSED. Read ${R}/addendum-${item.itemId}.r${r
       const compiled = await safe(`You are an operator. Run one command and report what it printed. Do not edit any file. Do not read files under tests/, reports/ or hidden/. Never start a model command line client.
 From the directory ${REPO} run:
 npm run -s eval:design-fidelity -- diverge cells-enumerate --revision 2 --spec ${item.spec} --addendum ${out} --root ${item.dir} --out ${R}/cells-${item.itemId}.json
-If it prints a JSON line with "cells", return status compiled and the line as the summary. If it prints "the addendum is refused" with a list of problems, or a schema error, return status refused with each problem (where and message). A command that fails in another way is status error with its message as the summary.`, { label: `compile:${item.itemId}:r${round}`, phase: 'Compile', model: 'claude-fable-5-2', schema: COMPILED })
+If it prints a JSON line with "cells", return status compiled and the line as the summary. If it prints "the addendum is refused" with a list of problems, or a schema error, return status refused with each problem (where and message). A command that fails in another way is status error with its message as the summary.`, { label: `compile:${item.itemId}:r${round}`, phase: 'Compile', model: 'claude-haiku-5-5', schema: COMPILED })
       if (!compiled) return { itemId: item.itemId, status: 'error', round }
       if (compiled.status === 'compiled') return { itemId: item.itemId, status: 'compiled', round, addendum: out, summary: compiled.summary }
       if (compiled.status === 'error') return { itemId: item.itemId, status: 'error', round, summary: compiled.summary }
@@ -109,7 +109,7 @@ const MATCH = {
 if (args.mode === 'matchers') {
   const thunks = []
   for (const item of args.items) {
-    for (const model of ['claude-fable-5-2', 'claude-opus-5-5', 'claude-sonnet-5-5']) {
+    for (const model of ['claude-opus-5-5', 'claude-haiku-5-5', 'claude-sonnet-5-5']) {
       thunks.push(() => safe(`You compare two lists of questions about one software design. Read ONLY the file ${R}/match-${item.itemId}.md. Do not read any other path. Do not edit anything. Never start a model command line client.
 The file has two lists. "Audit questions" have the ids Q01 and up, each with numbered readings. "Ranked questions of the tool" have the ids R01 and up, each with a condition, an example and numbered readings.
 A ranked question NAMES an audit question when an operator who reads the ranked question (its condition, its readings and its example) knows to ask that audit question. A ranked question about the same element or function in another condition does not name it.
