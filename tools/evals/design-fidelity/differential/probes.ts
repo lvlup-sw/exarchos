@@ -3,8 +3,9 @@
  *
  * The probe set has three parts. Part `a` is the observer of each gold check. Part `b` reads
  * style properties on each visual surface entry of the gold record. Part `c` reads the
- * declarations of each module that a gold check names. Each probe is deterministic and calls
- * no model. The replay record `reports/differential-settlement/D0-record.md` fixes this set.
+ * declarations of each module that a gold check names.
+ *
+ * Each probe is deterministic and calls no model. The replay record `reports/differential-settlement/D0-record.md` fixes this set.
  * A style probe is built with no schema parse, so it reads a property outside the checked list of the graders.
  */
 import fs from 'node:fs';

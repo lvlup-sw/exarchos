@@ -3,6 +3,7 @@
  *
  * A fact table maps a fact to one scalar value. A fact has a probe target and a name. A fact
  * that a table does not hold has the value `⊥`, and this file writes `⊥` as `null`.
+ *
  * A fact is live when one candidate differs from the base tree. A live fact is a split when
  * the pool gives two values or more. A question is the set of split facts of one probe target
  * that give one partition of the pool. This file calls no model and reads no file.

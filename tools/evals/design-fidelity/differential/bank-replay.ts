@@ -2,9 +2,9 @@
  * The replay of the diverge step on a bank of runs. It starts no agent run.
  *
  * `observeBank` runs the probe set of each item on the base tree and on each agent tree of
- * the clear handoff, and writes the facts of each item to a file. `analyseBank` reads those
- * files, forms one pool for each item and subject, and gives the questions of each pool, the
- * result at each named site and the median count of questions. The record
+ * the clear handoff. It writes the facts of each item to a file. `analyseBank` reads those
+ * files and forms one pool for each item and subject. It gives the questions of each pool,
+ * the result at each named site and the median count of questions. The record
  * `reports/differential-settlement/D0-record.md` fixes the rules that this file applies.
  */
 import fs from 'node:fs';
