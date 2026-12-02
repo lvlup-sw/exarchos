@@ -404,16 +404,16 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th>ID</th><th>Property</th><th>Statement</th><th>Rests on</th></tr></thead>
     <tbody>
-      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each blocking clause has an accepted witness and a rejected witness in the pool. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
+      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each accepted value and each rejected value of a clause has a witness in the pool. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
       <tr><td class="k">G2</td><td>No novel hold</td><td>Each failed row cites a value that the operator rejected. Uncertainty goes to unresolved and never to failed.</td><td>A1, A2</td></tr>
       <tr><td class="k">G3</td><td>Sound settle</td><td>If a batch settles, the final tree is inside <span class="mono">A<sub>f</sub></span> for each decided fact. Settle claims nothing about an undecided fact.</td><td>Construction</td></tr>
-      <tr><td class="k">G4</td><td>Monotone refinement</td><td>Each unresolved row labels one new value. <span class="mono">A<sub>f</sub></span> and <span class="mono">R<sub>f</sub></span> only grow, so two ledgers compare by set inclusion and the weakening order of #2349 is exact.</td><td>Construction</td></tr>
+      <tr><td class="k">G4</td><td>Monotone refinement</td><td>Each unresolved row labels one new value. <span class="mono">A<sub>f</sub></span> and <span class="mono">R<sub>f</sub></span> only grow, so two ledgers compare by set inclusion. A revision keeps each decided row exactly when it keeps each label.</td><td>Construction</td></tr>
       <tr><td class="k">G5</td><td>Sensitivity</td><td>With reading shares <span class="mono">&rho;<sub>j</sub></span>, a pool splits with probability <span class="mono">1 &minus; &Sigma; &rho;<sub>j</sub><sup>k</sup></span>. For shares 50/50: 75% at k=3 and 94% at k=5. For 80/20: 48% and 67%.</td><td>A3</td></tr>
       <tr><td class="k">G6</td><td>Stated residual</td><td>A pool that agrees on a wrong reading raises no question. Its probability is at most <span class="mono">(1 &minus; &rho;*)<sup>k</sup></span>, where <span class="mono">&rho;*</span> is the share of the intended reading. A fact that no probe reads does not exist for settle.</td><td>A3</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Why failed is this narrow: zero false holds on <em>n</em> accepted exemplars bounds the false-hold rate on a new tree only at <span class="mono">1 &minus; 0.05<sup>1/n</sup></span>, which is 63% at n=3. A small pool cannot certify a general rule, so a novel value is a question and not a hold. G1 to G4 extend <code>divergence_dichotomy</code>, <code>disagreement_certifies</code> and <code>refinement_step</code> in <code>tools/formal/Settlement.lean</code>. They are not mechanized yet.</p>
+  <p class="note">Why failed is this narrow: zero false holds on <em>n</em> accepted exemplars bounds the false-hold rate on a new tree only at <span class="mono">1 &minus; 0.05<sup>1/n</sup></span>, which is 63% at n=3. A small pool cannot certify a general rule, so a novel value is a question and not a hold. G1 to G4 are proved in <code>tools/formal/Differential.lean</code> (39 theorems, no <code>sorry</code>), given A1 and A2. The proof adds one rule: prepare refuses answers that accept and reject one value. G5 and G6 are not mechanized.</p>
 </section>
 
 <section id="engine">
@@ -495,7 +495,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 </section>
 
 <footer>
-  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/design-fidelity/E0-subjects.md &middot; reports/contrast-calibrated-settlement.md &middot; research_notes/Remit design contract policy engine/ &middot; research_notes/design-intent-prior-art.md &middot; tools/formal/Settlement.lean. An agent wrote this proposal.
+  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/design-fidelity/E0-subjects.md &middot; reports/contrast-calibrated-settlement.md &middot; research_notes/Remit design contract policy engine/ &middot; research_notes/design-intent-prior-art.md &middot; tools/formal/Differential.lean. An agent wrote this proposal.
 </footer>
 
 </main>

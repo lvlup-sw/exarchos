@@ -1,6 +1,9 @@
 name = "settlement"
 version = "0.1.0"
-defaultTargets = ["Settlement"]
+defaultTargets = ["Settlement", "Differential"]
 
 [[lean_lib]]
 name = "Settlement"
+
+[[lean_lib]]
+name = "Differential"
