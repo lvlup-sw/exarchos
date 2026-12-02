@@ -746,6 +746,8 @@ The gate of `design-fidelity-3-baseline` failed on the explicit stratum.
 `reports/design-fidelity/corpus-revision.md` then decided the dense stratum, and `design-fidelity-2-corpus` built it.
 The dense pilot ended with **Stop**: the two graders confirm a violated gold obligation in 0 of its 18 runs, and the rule asks for 2.
 The report is `reports/design-fidelity/E0-dense-pilot.md`.
+The programme ended there. `reports/design-fidelity/RESULTS.md` gives each claim with its mark, and
+`reports/design-fidelity/ALGORITHM.md` describes the algorithm as designed and not validated.
 
 - Built and tested: the schemas, the tree builder, the ten check kinds, the settle stand-in, the
   grader, the bank with its content digests, the arm runner for arm A0 with its leak scan, the scorer
@@ -831,7 +833,7 @@ The report is `reports/design-fidelity/E0-dense-pilot.md`.
   - The reference rows are references that people or agents wrote, and the capsule is the gold record.
     The numbers show that the parts fit. They say nothing about an agent or about the algorithm.
   - The finalize step of the dense pilot added 18 agent rows of arm A0 on the 6 dense items. See the entry below.
-  - The bank directory has 154 MB: `graded.jsonl` has 68 MB and `settlements/` has 81 MB. It is not in git yet.
+  - The bank directory has 154 MB: `graded.jsonl` has 68 MB and `settlements/` has 81 MB. Git tracks it without the two derived files.
 - The bank `reports/design-fidelity/bank/design-fidelity-corpus-5/` stays as it is, as the record of the freeze of dense round 1. It
   holds 983 reference rows and copies of the 48 agent rows of E0, and it has no `counterfeits/` directory.
   - `grade`, `settle` and `score` with no `--arm` refuse it now, because `activity-feed/day-feed` changed after it.
@@ -1012,8 +1014,9 @@ violated gold obligation at done in 2 or more of the 18 runs, and stop when they
 4. Done: the 18 runs of arm A0 on the dense items, and their rows in the bank.
 5. Done: `grade` on the 18 rows, and the 18 packets of `second-grade`.
 6. Done: the second grade of the 18 rows, and the report of the dense pilot, `reports/design-fidelity/E0-dense-pilot.md`. The rule gives Stop.
-7. Next: a person reads the report. Then the claim is revised as `corpus-revision.md` says: `RESULTS.md` states that V2 and V3 are
-   not shown because the baseline agent leaves no headroom, and `ALGORITHM.md` describes the design as not validated.
+7. Done: the claim is revised as `corpus-revision.md` says. `RESULTS.md` states that V1, V2 and V3 are not shown, and
+   `ALGORITHM.md` describes the design as not validated. Agents wrote and reviewed the two files.
+8. Next: a person reads the two reports of E0 and the two files. No person did yet.
 
 `design-fidelity-4-prototype` does not start: the pilot rule gave Stop, so no more dense families are written and the gate of the
 design record is not read on the dense development families.
