@@ -211,19 +211,30 @@ export interface LexedSource extends LexedModule {
 export type SourceLexer = (source: string, fileName?: string) => LexedSource;
 
 /**
+ * The answers of earlier parses, by file name and source. A census scans the same tree in several
+ * tests of one file, and the parse is the slow part. A parse that throws is not kept.
+ */
+const LEXED = new Map<string, LexedSource>();
+
+/**
  * The lexer-port implementation: one parse, three answers. All three come from the same
  * `ts.SourceFile`, so the imports, the masked source and the comment-masked source cannot disagree
- * about a file.
+ * about a file. The answer is read-only, so a repeat of the same input returns the kept answer.
  */
 export const lexModule: SourceLexer = (
   source: string,
   fileName = 'module.ts',
 ): LexedSource => {
+  const key = `${fileName}\0${source}`;
+  const kept = LEXED.get(key);
+  if (kept !== undefined) return kept;
   const sourceFile = parseOrThrow(source, fileName);
   const spans = collectLiteralSpans(sourceFile);
-  return {
-    imports: collectImports(sourceFile),
+  const lexed: LexedSource = Object.freeze({
+    imports: Object.freeze(collectImports(sourceFile)),
     maskedSource: blankNonCode(source, spans, 'blank'),
     commentMaskedSource: blankNonCode(source, spans, 'keep'),
-  };
+  });
+  LEXED.set(key, lexed);
+  return lexed;
 };

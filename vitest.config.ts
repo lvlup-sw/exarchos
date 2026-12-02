@@ -255,11 +255,6 @@ export default defineConfig({
           setupFiles: [FILE_BOUNDARY_RESET, HERMETIC_INSTALL_IDENTITY, CLOSE_SQLITE, YIELD_BETWEEN_TESTS],
           exclude: EXCLUDE,
           testTimeout: tierTimeout(120000),
-          /**
-           * `singleFork` runs the files one at a time, so the scratch HOME installs and the git
-           * archive steps do not overlap.
-           */
-          poolOptions: { forks: { singleFork: true } },
         },
       },
       {
