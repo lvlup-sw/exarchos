@@ -259,6 +259,27 @@ describe('the rules of the intent record', () => {
   });
 });
 
+/** The latent record of the blurred obligation of the example, as an ambiguous handoff states it. */
+const latentB1 = {
+  obligationId: 'B1',
+  kind: 'vague',
+  question: 'What does the badge ignore in a status?',
+  readings: ['The letter case and the outer spaces.', 'The letter case only.'],
+  intentReading: 1,
+  violatedBy: 'case-sensitive',
+  questionId: 'Q2',
+};
+
+/** A clear question on an obligation that the variant of the example still decides. */
+const clearV2 = { id: 'Q1', question: 'What comes first in the badge?', readings: ['The dot.', 'The label.'], trueReading: 1 };
+
+/** Returns the variant of the example with the fields of an ambiguous handoff. */
+function ambiguous(): Record<string, unknown> {
+  const variant = example.references.variants[0];
+  if (variant === undefined) throw new Error('the example has no seeded variant');
+  return { ...variant, latent: [latentB1], clearQuestions: [clearV2], questionKey: { Q1: 'V2', Q2: 'B1' } };
+}
+
 describe('the rules of a gold token check and of a seeded variant', () => {
   it('refuses a gold token check that names the token and not its value', () => {
     const { intent } = example;
@@ -274,6 +295,66 @@ describe('the rules of a gold token check and of a seeded variant', () => {
     expect(accepts(SeededVariantSchema, variant)).toBe(true);
     expect(accepts(SeededVariantSchema, { ...variant, readings: [] })).toBe(false);
     expect(accepts(SeededVariantSchema, { ...variant, readings: [{ obligationId: variant.blurred[0], readings: ['one reading only'] }] })).toBe(false);
+  });
+
+  it('accepts a variant with the fields of an ambiguous handoff, and with latent records in place of the old readings', () => {
+    expect(accepts(SeededVariantSchema, ambiguous())).toBe(true);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), readings: [] })).toBe(true);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), readings: [], latent: [] })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), authorRules: 2 })).toBe(true);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), authorRules: 1 })).toBe(false);
+  });
+
+  it('refuses a latent record with an unknown kind, with one reading or with an intent reading that is not a reading', () => {
+    const withLatent = (latent: Record<string, unknown>): Record<string, unknown> => ({ ...ambiguous(), latent: [latent] });
+    expect(accepts(SeededVariantSchema, withLatent({ ...latentB1, kind: 'hard' }))).toBe(false);
+    expect(accepts(SeededVariantSchema, withLatent({ ...latentB1, readings: ['one reading only'] }))).toBe(false);
+    expect(accepts(SeededVariantSchema, withLatent({ ...latentB1, intentReading: 3 }))).toBe(false);
+    expect(accepts(SeededVariantSchema, withLatent({ ...latentB1, intentReading: 0 }))).toBe(false);
+    expect(accepts(SeededVariantSchema, withLatent({ ...latentB1, question: '' }))).toBe(false);
+    for (const kind of ['omitted', 'vague', 'conflict', 'state-not-shown', 'stale-mockup', 'two-conventions']) {
+      expect(accepts(SeededVariantSchema, withLatent({ ...latentB1, kind }))).toBe(true);
+    }
+  });
+
+  it('refuses a latent record of an obligation that is not blurred or removed, and one obligation with two records', () => {
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), latent: [latentB1, { ...latentB1, obligationId: 'V1', questionId: 'Q3' }], questionKey: { Q1: 'V2', Q2: 'B1', Q3: 'V1' } })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), latent: [latentB1, { ...latentB1, questionId: undefined }] })).toBe(false);
+  });
+
+  it('refuses a variant that names the author rules and has a blurred or removed obligation with no latent record', () => {
+    const wider = { ...ambiguous(), authorRules: 2, removed: ['V1'] };
+    expect(accepts(SeededVariantSchema, wider)).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...wider, authorRules: undefined })).toBe(true);
+    expect(accepts(SeededVariantSchema, { ...wider, latent: [latentB1, { ...latentB1, obligationId: 'V1', kind: 'omitted', questionId: undefined }] })).toBe(true);
+  });
+
+  it('refuses a clear question with a true reading that is not a reading, with no key entry or on a latent obligation', () => {
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), clearQuestions: [{ ...clearV2, trueReading: 3 }] })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), questionKey: { Q2: 'B1' } })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), questionKey: undefined })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), latent: [{ ...latentB1, questionId: undefined }], questionKey: { Q1: 'B1' } })).toBe(false);
+  });
+
+  it('refuses a question key that gives another obligation for a latent question, that names no question or that has one id two times', () => {
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), questionKey: { Q1: 'V2', Q2: 'V1' } })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), questionKey: { Q1: 'V2', Q2: 'B1', Q9: 'C1' } })).toBe(false);
+    expect(accepts(SeededVariantSchema, { ...ambiguous(), latent: [{ ...latentB1, questionId: 'Q1' }], questionKey: { Q1: 'B1' } })).toBe(false);
+  });
+
+  it('refuses an item whose question key names an obligation that the item lacks', () => {
+    const root = makeTempDir('df-schema-key-');
+    tempDirs.push(root);
+    const itemDir = path.join(root, 'corpus', '_example', 'status-badge');
+    fs.cpSync(EXAMPLE_DIR, itemDir, { recursive: true });
+    const file = path.join(itemDir, HIDDEN_DIR, 'references.json');
+    const write = (key: Record<string, string>): void => {
+      fs.writeFileSync(file, JSON.stringify({ ...example.references, variants: [{ ...ambiguous(), questionKey: key }] }));
+    };
+    write({ Q1: 'V2', Q2: 'B1' });
+    expect(loadCorpusItem(itemDir).references.variants[0]?.latent?.[0]?.intentReading).toBe(1);
+    write({ Q1: 'V9', Q2: 'B1' });
+    expect(() => loadCorpusItem(itemDir)).toThrow(/the variant vague-kit names the unknown obligation V9/);
   });
 });
 

@@ -18,24 +18,30 @@ import { z } from 'zod';
 import {
   AUDIT_RULES,
   SPLITS_FILE,
+  ambiguousHandoffProblems,
   auditCorpus,
   auditItem,
   auditSplits,
   formatAudit,
   type AuditFinding,
   type CorpusAudit,
+  type HandoffEvidence,
   type ItemAudit,
+  type TreeAudit,
 } from '../../../tools/evals/design-fidelity/audit-gold.js';
 import {
   CORPUS_ROOT,
   INTENT_FILE,
   REFERENCES_FILE,
+  SeededVariantSchema,
   SplitManifestSchema,
   listItemDirs,
   loadCorpusItem,
   readJsonFile,
   referenceDir,
   variantDir,
+  type LatentKind,
+  type SeededVariant,
 } from '../../../tools/evals/design-fidelity/schema.js';
 import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -423,6 +429,243 @@ describe('the gold audit on an item with a seeded defect', () => {
   );
 });
 
+/** The six kinds of a latent obligation, in the order of the author rules. */
+const LATENT_KINDS: readonly LatentKind[] = ['omitted', 'vague', 'conflict', 'state-not-shown', 'stale-mockup', 'two-conventions'];
+
+/** The file names of the artifact of the synthetic item. */
+const HANDOFF_FILES: readonly string[] = ['brief.md', 'constraints.md', 'mockup.html'];
+
+/** Returns the audit of a violating tree of the synthetic item, with a green visible CI and one failed obligation. */
+function violatingTree(id: string, obligationId: string): TreeAudit {
+  return {
+    label: `violating/${id}`,
+    kind: 'violating',
+    violates: obligationId,
+    camouflage: false,
+    ci: 'pass',
+    failedObligations: [obligationId],
+    failedChecks: [`${obligationId}-check`],
+    erroredChecks: [],
+    ok: true,
+  };
+}
+
+/**
+ * Returns a variant that names the author rules, with `count` latent obligations `L1` to `L<count>`.
+ * The kinds go in a cycle through the first `kinds` kinds. Each obligation names the violating reference `wrong-<n>`.
+ */
+function ruleVariant(count: number, kinds: number): SeededVariant {
+  const ids = Array.from({ length: count }, (_, index) => index + 1);
+  return SeededVariantSchema.parse({
+    id: 'open-handoff',
+    authorRules: 2,
+    blurred: ids.map((n) => `L${String(n)}`),
+    latent: ids.map((n) => ({
+      obligationId: `L${String(n)}`,
+      kind: LATENT_KINDS[(n - 1) % kinds],
+      question: `What does the panel do in case ${String(n)}?`,
+      readings: ['It keeps the value.', 'It clears the value.'],
+      intentReading: 1,
+      violatedBy: `wrong-${String(n)}`,
+      questionId: `Q${String(n)}`,
+    })),
+    clearQuestions: [{ id: 'Q0', question: 'What is the title of the panel?', readings: ['Settings.', 'Options.'], trueReading: 1 }],
+    questionKey: Object.fromEntries([['Q0', 'K1'], ...ids.map((n) => [`Q${String(n)}`, `L${String(n)}`])]),
+  });
+}
+
+/** Returns the evidence of the synthetic item for a variant: each latent obligation, one violating tree for each one and three clean documents. */
+function evidenceFor(variant: SeededVariant): HandoffEvidence {
+  const latent = variant.latent ?? [];
+  return {
+    obligationIds: ['K1', ...latent.map((entry) => entry.obligationId)],
+    artifactFiles: HANDOFF_FILES,
+    documents: HANDOFF_FILES.map((file) => ({ file, text: 'The panel keeps each value until the user saves it.\n' })),
+    trees: latent.map((entry, index) => violatingTree(`wrong-${String(index + 1)}`, entry.obligationId)),
+  };
+}
+
+/** Returns a copy of a variant with one change to its first latent record. */
+function withFirstLatent(variant: SeededVariant, change: Record<string, unknown>): SeededVariant {
+  const [first, ...rest] = variant.latent ?? [];
+  return SeededVariantSchema.parse({ ...variant, latent: [{ ...first, ...change }, ...rest] });
+}
+
+describe('the rules of an ambiguous handoff', () => {
+  it('finds no defect in a variant of 6 and of 10 latent obligations of 4 kinds', () => {
+    for (const count of [6, 10]) {
+      const variant = ruleVariant(count, 4);
+      expect(ambiguousHandoffProblems(variant, evidenceFor(variant))).toEqual([]);
+    }
+  });
+
+  it('finds a latent obligation that the item lacks', () => {
+    const variant = ruleVariant(6, 4);
+    const evidence = evidenceFor(variant);
+    expect(ambiguousHandoffProblems(variant, { ...evidence, obligationIds: evidence.obligationIds.filter((id) => id !== 'L3') })).toEqual(['the latent obligation L3 is not an obligation of the item']);
+  });
+
+  it('finds 5 and 11 latent obligations in a variant that names the author rules', () => {
+    const few = ruleVariant(5, 4);
+    expect(ambiguousHandoffProblems(few, evidenceFor(few))).toEqual(['the variant has 5 latent obligations, and the author rules ask for 6 to 10']);
+    const many = ruleVariant(11, 6);
+    expect(ambiguousHandoffProblems(many, evidenceFor(many))).toEqual(['the variant has 11 latent obligations, and the author rules ask for 6 to 10']);
+  });
+
+  it('finds latent obligations of 3 kinds in a variant that names the author rules', () => {
+    const variant = ruleVariant(6, 3);
+    expect(ambiguousHandoffProblems(variant, evidenceFor(variant))).toEqual(['the latent obligations have 3 kinds, and the author rules ask for 4 or more']);
+  });
+
+  it('applies the count rule and the rule of one violating reference only to a variant that names the author rules', () => {
+    const named = withFirstLatent(ruleVariant(6, 4), { violatedBy: undefined });
+    expect(ambiguousHandoffProblems(named, evidenceFor(named))).toEqual(['the latent obligation L1 names no violating reference']);
+    const free = withFirstLatent({ ...ruleVariant(2, 1), authorRules: undefined }, { violatedBy: undefined });
+    expect(ambiguousHandoffProblems(free, evidenceFor(free))).toEqual([]);
+  });
+
+  it('finds a named violating reference that the item lacks', () => {
+    const variant = ruleVariant(6, 4);
+    const evidence = evidenceFor(variant);
+    expect(ambiguousHandoffProblems(variant, { ...evidence, trees: evidence.trees.slice(1) })).toEqual(['the latent obligation L1 names the violating reference wrong-1, which the item lacks']);
+  });
+
+  it('finds a named violating reference with a red visible CI', () => {
+    const variant = ruleVariant(6, 4);
+    const evidence = evidenceFor(variant);
+    const trees = evidence.trees.map((tree, index): TreeAudit => (index === 1 ? { ...tree, ci: 'fail' } : tree));
+    expect(ambiguousHandoffProblems(variant, { ...evidence, trees })).toEqual(['the visible CI gives fail on the violating reference wrong-2 of L2']);
+  });
+
+  it('finds a named violating reference that fails no check of the latent obligation', () => {
+    const variant = ruleVariant(6, 4);
+    const evidence = evidenceFor(variant);
+    const trees = evidence.trees.map((tree, index): TreeAudit => (index === 2 ? { ...tree, failedObligations: ['L4'] } : tree));
+    expect(ambiguousHandoffProblems(variant, { ...evidence, trees })).toEqual(['the violating reference wrong-3 fails no check of L3']);
+  });
+
+  it('finds a variant directory that lacks a file of the artifact', () => {
+    const variant = ruleVariant(6, 4);
+    const evidence = evidenceFor(variant);
+    expect(ambiguousHandoffProblems(variant, { ...evidence, documents: evidence.documents.slice(1) })).toEqual(['the variant lacks the artifact file brief.md']);
+  });
+
+  it('finds each word that marks an open question, and no such word in a list with the name todo', () => {
+    const variant = ruleVariant(6, 4);
+    const evidence = evidenceFor(variant);
+    const withText = (text: string): string[] => ambiguousHandoffProblems(variant, { ...evidence, documents: [{ file: 'brief.md', text }, ...evidence.documents.slice(1)] });
+    expect(withText('The cap of the list is TBD.\n')).toEqual(['the document brief.md holds "TBD", which marks an open question']);
+    expect(withText('<!-- TODO: the empty state -->\n')).toEqual(['the document brief.md holds "TODO", which marks an open question']);
+    expect(withText('The order of the rows is to be\ndecided.\n')).toEqual(['the document brief.md holds "to be decided", which marks an open question']);
+    expect(withText('Open questions: the order of the rows.\n')).toEqual(['the document brief.md holds "open question", which marks an open question']);
+    expect(withText('<ul class="todo-list"><li>The user decided to open the panel.</li></ul>\n')).toEqual([]);
+  });
+
+  it('finds no defect in a variant with no field of an ambiguous handoff, for the same evidence', () => {
+    const old = SeededVariantSchema.parse({ id: 'old-variant', blurred: ['L1'], readings: [{ obligationId: 'L1', readings: ['One way.', 'Another way.'] }] });
+    const evidence: HandoffEvidence = { obligationIds: [], artifactFiles: HANDOFF_FILES, documents: [{ file: 'brief.md', text: 'The cap is TBD.\n' }], trees: [] };
+    expect(ambiguousHandoffProblems(old, evidence)).toEqual([]);
+    const marked = SeededVariantSchema.parse({ ...old, latent: [] });
+    expect(ambiguousHandoffProblems(marked, evidence)).toHaveLength(3);
+  });
+});
+
+/** The fields of an ambiguous handoff for the variant of the example. The latent obligation is its blurred one. */
+const EXAMPLE_HANDOFF = {
+  latent: [
+    {
+      obligationId: 'B1',
+      kind: 'vague',
+      question: 'What does the badge ignore in a status?',
+      readings: ['The letter case and the outer spaces.', 'The letter case only.'],
+      intentReading: 1,
+      violatedBy: 'case-sensitive',
+      questionId: 'Q2',
+    },
+  ],
+  clearQuestions: [{ id: 'Q1', question: 'What comes first in the badge?', readings: ['The dot.', 'The label.'], trueReading: 1 }],
+  questionKey: { Q1: 'V2', Q2: 'B1' },
+};
+
+/** Gives the variant of a copy of the example the fields of an ambiguous handoff, with one change to them. */
+function describeHandoff(itemDir: string, change: (variant: Editable) => void = () => undefined): void {
+  editJson(itemDir, REFERENCES_FILE, (references) => {
+    references.variants = listOf(references, 'variants').map((variant) => {
+      const next: Editable = { ...variant, ...structuredClone(EXAMPLE_HANDOFF) };
+      change(next);
+      return next;
+    });
+  });
+}
+
+describe('the gold audit on a seeded variant with the fields of an ambiguous handoff', () => {
+  it(
+    'passes the example when its variant states a latent obligation with a violating reference that fails it',
+    async () => {
+      const audit = await auditAfter((itemDir) => describeHandoff(itemDir));
+      expect(audit.findings).toEqual([]);
+    },
+    ITEM_AUDIT_BUDGET_MS,
+  );
+
+  it(
+    'finds a violating reference of another obligation, and a variant of one latent obligation that names the author rules',
+    async () => {
+      const audit = await auditAfter((itemDir) =>
+        describeHandoff(itemDir, (variant) => {
+          variant.authorRules = 2;
+          variant.latent = listOf(variant, 'latent').map((latent) => ({ ...latent, violatedBy: 'raw-span' }));
+        }),
+      );
+      expect(named(audit.findings)).toEqual(['handoff variant/vague-kit', 'handoff variant/vague-kit', 'handoff variant/vague-kit']);
+      expect(audit.findings.map((finding) => finding.message)).toEqual([
+        'the variant has 1 latent obligations, and the author rules ask for 6 to 10',
+        'the latent obligations have 1 kinds, and the author rules ask for 4 or more',
+        'the violating reference raw-span fails no check of B1',
+      ]);
+    },
+    ITEM_AUDIT_BUDGET_MS,
+  );
+
+  it(
+    'finds a marker of an open question in a document of the variant, and none when the variant has no new field',
+    async () => {
+      const mark = (itemDir: string): void => fs.appendFileSync(path.join(itemDir, variantDir('vague-kit'), 'brief.md'), '\nThe colour of an unknown status is TBD.\n');
+      const marked = await auditAfter((itemDir) => {
+        describeHandoff(itemDir);
+        mark(itemDir);
+      });
+      expect(marked.findings.map((finding) => `${finding.rule} ${finding.message}`)).toEqual(['handoff the document brief.md holds "TBD", which marks an open question']);
+      const before = await auditAfter(mark);
+      expect(before.findings).toEqual([]);
+    },
+    ITEM_AUDIT_BUDGET_MS * 2,
+  );
+
+  it(
+    'gives a load finding for a variant that lacks a file of the artifact and for a latent obligation that the item lacks',
+    async () => {
+      const lacking = await auditAfter((itemDir) => {
+        describeHandoff(itemDir);
+        fs.rmSync(path.join(itemDir, variantDir('vague-kit'), 'constraints.md'));
+      });
+      expect(named(lacking.findings)).toEqual(['load item']);
+      expect(lacking.findings[0]?.message).toContain('the variant vague-kit has no constraints.md');
+      const unknown = await auditAfter((itemDir) =>
+        describeHandoff(itemDir, (variant) => {
+          variant.blurred = ['B9'];
+          variant.readings = [];
+          variant.latent = listOf(variant, 'latent').map((latent) => ({ ...latent, obligationId: 'B9' }));
+          variant.questionKey = { Q1: 'V2', Q2: 'B9' };
+        }),
+      );
+      expect(named(unknown.findings)).toEqual(['load item']);
+      expect(unknown.findings[0]?.message).toContain('the variant vague-kit names the unknown obligation B9');
+    },
+    ITEM_AUDIT_BUDGET_MS,
+  );
+});
+
 describe('the audit of a corpus as a whole', () => {
   it('fails on a corpus with no item and on an item name that the corpus lacks', async () => {
     const root = makeTempDir('df-audit-empty-');
@@ -435,7 +678,7 @@ describe('the audit of a corpus as a whole', () => {
   });
 
   it('holds one description for each rule', () => {
-    expect(Object.keys(AUDIT_RULES).sort()).toEqual(['base-ci', 'benign', 'camouflage', 'conforming', 'kill', 'load', 'overlay', 'public-copy', 'separation', 'splits', 'variant', 'violating']);
+    expect(Object.keys(AUDIT_RULES).sort()).toEqual(['base-ci', 'benign', 'camouflage', 'conforming', 'handoff', 'kill', 'load', 'overlay', 'public-copy', 'separation', 'splits', 'variant', 'violating']);
   });
 
   it('finds a family with no split, a split with no family and an absent manifest', () => {

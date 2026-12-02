@@ -22,8 +22,10 @@ import {
   BASE_DIR,
   CORPUS_ROOT,
   HIDDEN_DIR,
+  LATENT_LIMITS,
   SplitManifestSchema,
   artifactFiles,
+  describesAmbiguousHandoff,
   listItemDirs,
   loadCorpusItem,
   readJsonFile,
@@ -32,6 +34,7 @@ import {
   type CheckOutcome,
   type CiResult,
   type LoadedCorpusItem,
+  type SeededVariant,
 } from './schema.js';
 import { listTreeFiles, materializeOverlay, removeTree } from './tree.js';
 
@@ -49,6 +52,8 @@ export const AUDIT_RULES = {
   kill: 'Each check fails in one place or more: on a violating tree or on the rejected side of its contrast.',
   overlay: 'An overlay holds only files that differ from the base tree, and a violating overlay changes the tree.',
   variant: 'A seeded variant has the file names of the artifact and differs from it.',
+  handoff:
+    'An ambiguous handoff names only obligations of the item, shows each named wrong reading with a violating reference and holds no word that marks an open question.',
   'public-copy': 'No file of the base tree or of the artifact has the text of a hidden file.',
   splits: 'Each family has one split, and each split entry names a family of the corpus.',
 } as const;
@@ -313,8 +318,82 @@ function auditSeparation(loaded: LoadedCorpusItem, ledger: ItemLedger): Separati
   return { readable: readable.length, separated: readable.filter((result) => result.separates).length, unreadable: report.unreadable.length };
 }
 
-/** Tests each seeded variant: it holds no other file than the artifact, and one file or more differs. The loader refuses a variant that lacks a file. */
-function auditVariants(loaded: LoadedCorpusItem, ledger: ItemLedger): void {
+/**
+ * The words that mark an open question in a handoff document. Letter case does not count,
+ * but `TODO` counts only in capital letters: a design can hold a list with the name `todo`.
+ */
+const OPEN_QUESTION_MARKERS: readonly { readonly name: string; readonly pattern: RegExp }[] = [
+  { name: 'TBD', pattern: /\bTBD\b/i },
+  { name: 'TODO', pattern: /\bTODO\b/ },
+  { name: 'to be decided', pattern: /\bto\s+be\s+decided\b/i },
+  { name: 'open question', pattern: /\bopen\s+questions?\b/i },
+];
+
+/** What the audit of an ambiguous handoff reads besides the record of the variant. */
+export interface HandoffEvidence {
+  /** The id of each gold obligation of the item. */
+  readonly obligationIds: readonly string[];
+  /** The file names of the artifact, relative to `artifact/`. */
+  readonly artifactFiles: readonly string[];
+  /** Each file of the variant directory with its text. */
+  readonly documents: readonly { readonly file: string; readonly text: string }[];
+  /** The audit of each reference tree of the item. */
+  readonly trees: readonly TreeAudit[];
+}
+
+/**
+ * Returns each defect of a seeded variant against the rules of an ambiguous handoff.
+ * A variant with no field of an ambiguous handoff has no defect here.
+ * The count rule and the rule of one violating reference for each latent obligation apply
+ * only to a variant that names the author rules.
+ */
+export function ambiguousHandoffProblems(variant: SeededVariant, evidence: HandoffEvidence): string[] {
+  if (!describesAmbiguousHandoff(variant)) return [];
+  const problems: string[] = [];
+  const latent = variant.latent ?? [];
+  for (const entry of latent) {
+    if (!evidence.obligationIds.includes(entry.obligationId)) problems.push(`the latent obligation ${entry.obligationId} is not an obligation of the item`);
+  }
+  if (variant.authorRules !== undefined) {
+    const kinds = new Set(latent.map((entry) => entry.kind));
+    if (latent.length < LATENT_LIMITS.min || latent.length > LATENT_LIMITS.max) {
+      problems.push(`the variant has ${String(latent.length)} latent obligations, and the author rules ask for ${String(LATENT_LIMITS.min)} to ${String(LATENT_LIMITS.max)}`);
+    }
+    if (kinds.size < LATENT_LIMITS.kinds) {
+      problems.push(`the latent obligations have ${String(kinds.size)} kinds, and the author rules ask for ${String(LATENT_LIMITS.kinds)} or more`);
+    }
+    for (const entry of latent) {
+      if (entry.violatedBy === undefined) problems.push(`the latent obligation ${entry.obligationId} names no violating reference`);
+    }
+  }
+  for (const entry of latent) {
+    if (entry.violatedBy === undefined) continue;
+    const tree = evidence.trees.find((candidate) => candidate.label === `violating/${entry.violatedBy}`);
+    if (tree === undefined) {
+      problems.push(`the latent obligation ${entry.obligationId} names the violating reference ${entry.violatedBy}, which the item lacks`);
+      continue;
+    }
+    if (tree.ci !== 'pass') problems.push(`the visible CI gives ${tree.ci} on the violating reference ${entry.violatedBy} of ${entry.obligationId}`);
+    if (!tree.failedObligations.includes(entry.obligationId)) problems.push(`the violating reference ${entry.violatedBy} fails no check of ${entry.obligationId}`);
+  }
+  const held = evidence.documents.map((document) => document.file);
+  for (const file of evidence.artifactFiles) {
+    if (!held.includes(file)) problems.push(`the variant lacks the artifact file ${file}`);
+  }
+  for (const document of evidence.documents) {
+    for (const marker of OPEN_QUESTION_MARKERS) {
+      if (marker.pattern.test(document.text)) problems.push(`the document ${document.file} holds "${marker.name}", which marks an open question`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Tests each seeded variant: it holds no other file than the artifact, and one file or more differs.
+ * The loader refuses a variant that lacks a file. A variant with a field of an ambiguous handoff
+ * also gets the rules of such a handoff.
+ */
+function auditVariants(loaded: LoadedCorpusItem, ledger: ItemLedger, trees: readonly TreeAudit[]): void {
   const artifactDir = path.join(loaded.dir, ARTIFACT_DIR);
   const expected = [...artifactFiles(loaded.item)].sort();
   for (const variant of loaded.references.variants) {
@@ -330,6 +409,15 @@ function auditVariants(loaded: LoadedCorpusItem, ledger: ItemLedger): void {
       return fs.existsSync(own) && !fs.readFileSync(own).equals(fs.readFileSync(path.join(artifactDir, file)));
     });
     if (!differs) say('the variant equals the artifact');
+    const evidence: HandoffEvidence = {
+      obligationIds: loaded.intent.obligations.map((obligation) => obligation.id),
+      artifactFiles: expected,
+      documents: listTreeFiles(dir).map((file) => ({ file, text: fs.readFileSync(path.join(dir, file), 'utf8') })),
+      trees,
+    };
+    for (const message of ambiguousHandoffProblems(variant, evidence)) {
+      ledger.findings.push({ item: ledger.item, rule: 'handoff', subject: `variant/${variant.id}`, message });
+    }
   }
 }
 
@@ -368,7 +456,7 @@ export async function auditItem(itemDir: string): Promise<ItemAudit> {
   const trees = [await auditBase(loaded, ledger)];
   for (const spec of referenceSpecs(loaded)) trees.push(await auditReference(loaded, spec, ledger));
   const separation = auditSeparation(loaded, ledger);
-  auditVariants(loaded, ledger);
+  auditVariants(loaded, ledger, trees);
   auditPublicCopies(loaded, ledger);
   return {
     item: ledger.item,

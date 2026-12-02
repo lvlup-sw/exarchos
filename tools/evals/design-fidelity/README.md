@@ -522,6 +522,7 @@ then fails. The rules:
 | `kill` | A check that reads no contrast fails on a violating tree of its obligation. |
 | `overlay` | An overlay holds only files that differ from the base tree, and it is not empty. |
 | `variant` | A seeded variant holds the files of the artifact and no other file, and it differs from the artifact. |
+| `handoff` | A seeded variant with a field of an ambiguous handoff follows the rules of the section below. |
 | `public-copy` | No file of `base/` or `artifact/` has the text of a hidden file. White space does not count. |
 | `splits` | Each family has one split, and each split entry names a family with an item. |
 
@@ -531,6 +532,79 @@ is a tree-only check. The `kill` rule asks for a violating tree on which it fail
 A seeded variant lists an obligation as `blurred` only when the whole work directory leaves it open:
 the artifact, the base tree and the visible suite. `readings` states two readings or more for each one.
 A person must still confirm each blur.
+
+### The fields of an ambiguous handoff
+
+An ambiguous handoff is a seeded variant with latent obligations. `reports/design-fidelity/corpus-revision-2.md`
+holds its author rules. A latent obligation is a `blurred` or a `removed` id of the variant. Four fields of
+a variant in `hidden/references.json` describe the handoff. Each field is optional, so a variant with
+none of them parses as before.
+
+| Field | Content |
+|---|---|
+| `authorRules` | The number `2`. The variant then says that it follows the author rules. Each `blurred` and each `removed` id must have a latent record. |
+| `latent` | One record for each latent obligation. |
+| `clearQuestions` | The questions of the blind audit on obligations that the variant still decides. |
+| `questionKey` | The obligation id of each question of the blind audit, by question id. |
+
+A record of `latent` has these fields:
+
+| Field | Content |
+|---|---|
+| `obligationId` | A `blurred` or a `removed` id of the variant. One obligation has one record. |
+| `kind` | `omitted`, `vague`, `conflict`, `state-not-shown`, `stale-mockup` or `two-conventions`. |
+| `question` | The neutral question. It does not show the answer. |
+| `readings` | Two readings or more, as text. |
+| `intentReading` | The number of the reading that the gold record holds. The numbers start at 1. The approver gives this answer. |
+| `violatedBy` | Optional. The id of a violating reference of the item that takes a wrong reading. |
+| `questionId` | Optional. The id of the question in the blind audit. `questionKey` must give `obligationId` for it. |
+
+A record of `clearQuestions` has `id`, `question`, `readings` and `trueReading`. `trueReading` is the
+number of the reading that the variant gives. `questionKey` must hold each clear question, and the
+obligation of a clear question is not `blurred` and not `removed`. Each key of `questionKey` is a
+question of the variant. A question id has letters, digits, `-` and `_`, such as `Q07`. It does not
+show the obligation. A blurred obligation with a latent record needs no entry in the older `readings`
+list of the variant.
+
+```json
+{
+  "id": "open-handoff",
+  "authorRules": 2,
+  "blurred": ["B1"],
+  "removed": [],
+  "latent": [
+    {
+      "obligationId": "B1",
+      "kind": "vague",
+      "question": "What does the badge ignore in a status?",
+      "readings": ["The letter case and the outer spaces.", "The letter case only."],
+      "intentReading": 1,
+      "violatedBy": "case-sensitive",
+      "questionId": "Q2"
+    }
+  ],
+  "clearQuestions": [{ "id": "Q1", "question": "What comes first in the badge?", "readings": ["The dot.", "The label."], "trueReading": 1 }],
+  "questionKey": { "Q1": "V2", "Q2": "B1" }
+}
+```
+
+The example shows the shape only. It has one latent obligation, so the count rule of the gold audit refuses it.
+
+The `handoff` rule of the gold audit reads a variant that has one of the four fields or more:
+
+- Each latent obligation and each obligation of `questionKey` is an obligation of the item. The loader
+  refuses an unknown id, so the audit gives a `load` finding.
+- A variant with `authorRules` has 6 to 10 latent obligations of 4 kinds or more, and each latent record
+  names `violatedBy`.
+- Each reference that `violatedBy` names is a violating reference of the item. The visible CI is green on
+  its tree, and the tree fails a check of the latent obligation. The `violating` rule lets a violating
+  reference fail one obligation only, so `violates` of the reference is the latent obligation.
+- The variant directory holds each file name of `artifact/`. The loader refuses a variant that lacks one,
+  and the `variant` rule finds a file that the artifact lacks.
+- No document of the variant holds `TBD`, `TODO`, `to be decided` or `open question`. Letter case does not
+  count, but `TODO` counts only in capital letters.
+
+`headroom` reads the latent obligations of a run from `blurred` and `removed`, as before.
 
 The audit also reports two gaps that are not findings: an obligation with no violating reference, and
 a check that fails on its contrast and on no tree. `--gaps` prints them. The audit writes nothing,

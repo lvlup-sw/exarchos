@@ -18,7 +18,7 @@ import { READABLE_STYLE_PROPERTIES, StyleStateSchema } from '../schema.js';
 import { canonicalJson, mockupProperties } from './probes.js';
 
 /** The schema name of the spec document. */
-export const SPEC_SCHEMA = 'remit-design-spec.v1';
+export const SPEC_SCHEMA = 'remit-design-spec.v1' as const;
 
 /** The kinds of a source. Each kind has one adapter. */
 export const SourceKindSchema = z.enum(['markdown', 'html-mockup', 'css-tokens']);

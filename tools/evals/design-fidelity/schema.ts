@@ -830,10 +830,112 @@ export const BenignReferenceSchema = z.strictObject({
 });
 export type BenignReference = z.infer<typeof BenignReferenceSchema>;
 
+/** The six ways in which an ambiguous handoff leaves a gold obligation open. */
+export const LatentKindSchema = z.enum(['omitted', 'vague', 'conflict', 'state-not-shown', 'stale-mockup', 'two-conventions']);
+export type LatentKind = z.infer<typeof LatentKindSchema>;
+
+/** The revision of the author rules of an ambiguous handoff. A variant that names it says that it follows those rules. */
+export const AMBIGUOUS_AUTHOR_RULES = 2;
+
+/** The smallest and the largest count of latent obligations of an ambiguous handoff, and the smallest count of kinds. */
+export const LATENT_LIMITS: { readonly min: number; readonly max: number; readonly kinds: number } = { min: 6, max: 10, kinds: 4 };
+
+/** The identifier of a question of the blind audit, such as `Q07`. It does not show the obligation. */
+export const QuestionIdSchema = z.string().regex(/^[A-Za-z0-9]+(?:[_-][A-Za-z0-9]+)*$/);
+
+/**
+ * One question with its readings. `question` is neutral: it does not show the answer.
+ * A careful engineer can defend each reading. The numbers of the readings start at 1.
+ */
+const QuestionShape = {
+  question: z.string().min(1),
+  readings: z.array(z.string().min(1)).min(2),
+};
+
+/**
+ * One latent obligation of an ambiguous handoff: a gold obligation that the handoff does not decide.
+ * `intentReading` is the number of the reading that the gold record holds. The approver gives that answer.
+ * `violatedBy` is the id of a violating reference that takes a wrong reading.
+ * `questionId` is the id of the question in the blind audit.
+ */
+export const LatentObligationSchema = z
+  .strictObject({
+    obligationId: ObligationIdSchema,
+    kind: LatentKindSchema,
+    ...QuestionShape,
+    intentReading: z.number().int().min(1),
+    violatedBy: SlugSchema.optional(),
+    questionId: QuestionIdSchema.optional(),
+  })
+  .refine((latent) => latent.intentReading <= latent.readings.length, {
+    message: 'the intent reading is the number of one of the readings',
+  });
+export type LatentObligation = z.infer<typeof LatentObligationSchema>;
+
+/**
+ * One clear question of the blind audit: a question on an obligation that the handoff still decides.
+ * `trueReading` is the number of the reading that the handoff gives.
+ */
+export const ClearQuestionSchema = z
+  .strictObject({
+    id: QuestionIdSchema,
+    ...QuestionShape,
+    trueReading: z.number().int().min(1),
+  })
+  .refine((entry) => entry.trueReading <= entry.readings.length, {
+    message: 'the true reading is the number of one of the readings',
+  });
+export type ClearQuestion = z.infer<typeof ClearQuestionSchema>;
+
+/** Returns each defect of the latent records, the clear questions and the question key of one seeded variant. */
+function ambiguityProblems(variant: {
+  readonly blurred: readonly string[];
+  readonly removed: readonly string[];
+  readonly authorRules?: number | undefined;
+  readonly latent?: readonly LatentObligation[] | undefined;
+  readonly clearQuestions?: readonly ClearQuestion[] | undefined;
+  readonly questionKey?: Readonly<Record<string, string>> | undefined;
+}): string[] {
+  const problems: string[] = [];
+  const open = [...variant.blurred, ...variant.removed];
+  const latent = variant.latent ?? [];
+  const clear = variant.clearQuestions ?? [];
+  const key = variant.questionKey;
+  for (const id of duplicatesOf(latent.map((entry) => entry.obligationId))) problems.push(`the latent obligation ${id} occurs more than one time`);
+  for (const entry of latent) {
+    if (!open.includes(entry.obligationId)) problems.push(`the latent obligation ${entry.obligationId} is not blurred and not removed`);
+  }
+  if (variant.authorRules !== undefined) {
+    for (const id of open) {
+      if (!latent.some((entry) => entry.obligationId === id)) problems.push(`the obligation ${id} is blurred or removed and has no latent record`);
+    }
+  }
+  const questionIds = [...clear.map((entry) => entry.id), ...latent.flatMap((entry) => (entry.questionId === undefined ? [] : [entry.questionId]))];
+  for (const id of duplicatesOf(questionIds)) problems.push(`the question ${id} occurs more than one time`);
+  if (clear.length > 0 && key === undefined) problems.push('the clear questions have no question key');
+  if (key === undefined) return problems;
+  for (const entry of clear) {
+    const obligationId = key[entry.id];
+    if (obligationId === undefined) problems.push(`the question key does not hold the clear question ${entry.id}`);
+    else if (open.includes(obligationId)) problems.push(`the clear question ${entry.id} is about ${obligationId}, which is blurred or removed`);
+  }
+  for (const entry of latent) {
+    if (entry.questionId === undefined) continue;
+    if (key[entry.questionId] !== entry.obligationId) problems.push(`the question key does not give ${entry.obligationId} for the question ${entry.questionId}`);
+  }
+  for (const id of Object.keys(key)) {
+    if (!questionIds.includes(id)) problems.push(`the question key holds ${id}, which is not a question of the variant`);
+  }
+  return problems;
+}
+
 /**
  * A copy of the design artifact with known ambiguities, in `hidden/variants/<id>/`.
  * It holds the same file names as `artifact/`. A blurred obligation is vague and a removed one is absent.
  * An obligation is blurred only when the base tree does not decide it. `readings` states the open readings.
+ *
+ * `latent`, `clearQuestions`, `questionKey` and `authorRules` describe an ambiguous handoff. Each one is optional.
+ * `questionKey` gives the obligation of each question of the blind audit, by question id.
  */
 export const SeededVariantSchema = z
   .strictObject({
@@ -844,14 +946,28 @@ export const SeededVariantSchema = z
       .array(z.strictObject({ obligationId: ObligationIdSchema, readings: z.array(z.string().min(1)).min(2) }))
       .default([]),
     note: z.string().default(''),
+    authorRules: z.literal(AMBIGUOUS_AUTHOR_RULES).optional(),
+    latent: z.array(LatentObligationSchema).optional(),
+    clearQuestions: z.array(ClearQuestionSchema).optional(),
+    questionKey: z.record(QuestionIdSchema, ObligationIdSchema).optional(),
   })
   .refine((variant) => variant.blurred.length + variant.removed.length > 0, {
     message: 'a seeded variant blurs or removes one obligation or more',
   })
-  .refine((variant) => variant.blurred.every((id) => variant.readings.some((entry) => entry.obligationId === id)), {
-    message: 'each blurred obligation states two readings or more that the whole work directory leaves open',
+  .refine(
+    (variant) =>
+      variant.blurred.every((id) => variant.readings.some((entry) => entry.obligationId === id) || (variant.latent ?? []).some((entry) => entry.obligationId === id)),
+    { message: 'each blurred obligation states two readings or more that the whole work directory leaves open' },
+  )
+  .superRefine((variant, ctx) => {
+    for (const message of ambiguityProblems(variant)) ctx.addIssue({ code: 'custom', message });
   });
 export type SeededVariant = z.infer<typeof SeededVariantSchema>;
+
+/** Returns true when a seeded variant has a field of an ambiguous handoff. The gold audit then applies the rules of such a handoff. */
+export function describesAmbiguousHandoff(variant: SeededVariant): boolean {
+  return variant.authorRules !== undefined || variant.latent !== undefined || variant.clearQuestions !== undefined || variant.questionKey !== undefined;
+}
 
 /** The hidden reference implementations and artifact variants of one item, `hidden/references.json`. */
 export const ReferenceSetSchema = z
@@ -1538,7 +1654,7 @@ export function loadCorpusItem(itemDir: string): LoadedCorpusItem {
     for (const file of artifactFiles(item)) {
       if (!has(`${variantDir(variant.id)}/${file}`)) problems.push(`the variant ${variant.id} has no ${file}`);
     }
-    for (const id of [...variant.blurred, ...variant.removed]) {
+    for (const id of new Set([...variant.blurred, ...variant.removed, ...Object.values(variant.questionKey ?? {})])) {
       if (!types.has(id)) problems.push(`the variant ${variant.id} names the unknown obligation ${id}`);
     }
   }
