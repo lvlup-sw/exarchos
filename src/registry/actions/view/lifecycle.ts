@@ -1,5 +1,6 @@
 import { withCappedShape } from '../../../output-schema-declaration.js';
 import { ExportOutputSchema } from '../../../projections/views/lifecycle/export.js';
+import { ReceiptOutputSchema } from '../../../verbs/receipt/handler.js';
 import { InspectOutputSchema, InspectQuerySchema } from '../../../projections/views/lifecycle/inspect.js';
 import { limitField as lifecycleLimitField, outputField as lifecycleOutputField } from '../../../projections/views/lifecycle/schema-fields.js';
 import { z } from 'zod';
@@ -51,6 +52,22 @@ const EXPORT_VIEW_CONTRACT = {
       role: 'primary',
     },
   ),
+} satisfies ActionContract;
+
+const RECEIPT_CONTRACT = {
+  requires: none('receipt does not require admission gates or corroboration'),
+  ensures: none('receipt writes a file outside the event store and appends no event'),
+  needs: declared('fs:read', 'fs:write'),
+  touches: {
+    frame: 'single-machine',
+    resources: declared(
+      { kind: 'stream', selector: 'workflow' },
+      { kind: 'path', selector: 'receipt-file' },
+    ),
+  },
+  executionAuthority: { kind: 'local' },
+  replay: { kind: 'safe-repeat' },
+  emissions: none('receipt appends no event, so its head is the stream head that it read'),
 } satisfies ActionContract;
 
 const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
@@ -117,12 +134,44 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     /** Open world, because it writes a file outside the managed store. */
     annotations: LOCAL_MUTATION_OPEN_WORLD,
   },
+  /**
+   * The signed receipt of the latest settlement. It holds the hash chain of the stream, so
+   * `remit verify-receipt` checks it with no store access.
+   */
+  {
+    name: 'receipt',
+    description:
+      'Write the signed receipt of the latest settlement of one workflow. It holds the design, capsule and ' +
+      'settlement bundle digests, the Git revision, the settled row and every row of the stream with its ' +
+      'hash. An Ed25519 key in the state directory signs it. The default path is ./<featureId>-receipt.json. ' +
+      'Check it anywhere with remit verify-receipt <file>. A workflow with no settlement refuses with NOT_SETTLED. ' +
+      'The file holds authored design text, so keep it private unless you reviewed it.',
+    schema: z.object({
+      featureId: featureIdSchema,
+      /** The destination file path. */
+      file: z.string().min(1).describe('The receipt file to write. The default is ./<featureId>-receipt.json.').optional(),
+    }),
+    phases: ALL_PHASES,
+    roles: ROLE_ANY,
+    posture: 'task-isolated',
+    cli: {
+      topLevel: 'receipt',
+      flags: { featureId: { alias: 'f' } },
+      examples: [
+        'remit receipt -f my-feature',
+        'remit receipt -f my-feature --file ./my-feature-receipt.json',
+      ],
+    },
+    outputSchema: withCappedShape(ReceiptOutputSchema),
+    /** Ed25519 signatures are deterministic, so a repeat over the same head writes the same bytes. */
+    annotations: { ...LOCAL_MUTATION_OPEN_WORLD, idempotent: true },
+  },
 ];
 
 export const lifecycleViewActions: readonly BuiltinToolAction[] = LIFECYCLE_VIEW_DECLARATIONS.map((action) =>
   withActionContract(
     action,
-    action.name === 'export' ? EXPORT_VIEW_CONTRACT : READ_ONLY_VIEW_CONTRACT,
+    action.name === 'export' ? EXPORT_VIEW_CONTRACT : action.name === 'receipt' ? RECEIPT_CONTRACT : READ_ONLY_VIEW_CONTRACT,
     { annotations: action.annotations },
   ),
 );

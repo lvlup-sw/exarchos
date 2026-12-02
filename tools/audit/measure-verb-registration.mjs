@@ -25,7 +25,7 @@ const TSX_CLI = createRequire(import.meta.url).resolve('tsx/cli');
 const script = `
 import { TOOL_REGISTRY } from './src/registry.js';
 const ids = [];
-for (const tool of TOOL_REGISTRY) for (const a of tool.actions) ids.push(tool.name + '.' + a.name);
+for (const tool of TOOL_REGISTRY) for (const a of tool.actions) ids.push(a.name);
 process.stdout.write(JSON.stringify(ids.sort()));
 `;
 const tmp = path.join(ROOT, '.tmp-verb-snapshot.mts');

@@ -5,7 +5,7 @@
  */
 
 /** The only schema stamp this binary writes and accepts. */
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 
 /** The one refusal for a state directory this binary will not open. */
 export const STORE_REMOVAL_MESSAGE =
@@ -15,6 +15,8 @@ export const STORE_REMOVAL_MESSAGE =
  * The DDL of a fresh store.
  * `writer_epoch`, the writer and history triggers, `streams`, and the correlation indexes are part of this text.
  * The writer epoch is 7. A fresh insert that omits it fails the trigger.
+ * Each row stores `row_hash`, the hash chain over the payload records of its stream.
+ * A trigger refuses an update, and the chain shows an update made with the trigger dropped.
  */
 export const SCHEMA_DDL = `
 CREATE TABLE IF NOT EXISTS events (
@@ -28,6 +30,7 @@ CREATE TABLE IF NOT EXISTS events (
   correlation_id TEXT,
   causation_id   TEXT,
   writer_epoch   INTEGER,
+  row_hash       TEXT NOT NULL CHECK (length(row_hash) = 64),
   PRIMARY KEY (streamId, sequence)
 );
 CREATE INDEX IF NOT EXISTS idx_events_type ON events(streamId, type);
@@ -46,6 +49,11 @@ CREATE TRIGGER IF NOT EXISTS preserve_event_history
   BEFORE DELETE ON events
   BEGIN
     SELECT RAISE(ABORT, 'Remit v3 preserves event history. Close older clients.');
+  END;
+CREATE TRIGGER IF NOT EXISTS refuse_event_update
+  BEFORE UPDATE ON events
+  BEGIN
+    SELECT RAISE(ABORT, 'Remit v3 event rows are immutable.');
   END;
 
 CREATE TABLE IF NOT EXISTS workflow_state (

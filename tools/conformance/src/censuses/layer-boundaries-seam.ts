@@ -365,8 +365,8 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'lifecycle',
-    ['config', 'runtime'],
-    'Runtime version and verification command entry points.',
+    ['config', 'runtime', 'utils'],
+    'Runtime version, verification command and receipt verifier entry points. The verifier uses the canonical JSON and row hash leaves.',
   ),
   allowance(
     ROOT_LAYER,

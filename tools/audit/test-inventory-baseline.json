@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) \u2014 path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here \u2014 a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1096,
-    "parsedFiles": 1052,
+    "testFiles": 1098,
+    "parsedFiles": 1054,
     "shellFiles": 44,
-    "cases": 10753,
+    "cases": 10758,
     "dynamicTitles": 241,
     "unparseableFiles": 0
   },
@@ -2491,7 +2491,7 @@
     },
     {
       "from": "src/runtime/extensions/canonical.test.ts",
-      "to": "tests/unit/runtime/extensions/canonical.test.ts"
+      "to": "tests/unit/utils/canonical-json.test.ts"
     },
     {
       "from": "src/runtime/extensions/isolation.test.ts",
@@ -12993,6 +12993,22 @@
         {
           "suite": "prepare outcome",
           "name": "Prepare_DesignWithoutTypedPlan_RefusesPreparation",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/outcome/receipt.test.ts": {
+      "file": "tests/outcome/receipt.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "receipt outcome",
+          "name": "Receipt_OfASettledWorkflow_VerifiesWithNoStore",
+          "dynamic": false
+        },
+        {
+          "suite": "receipt outcome",
+          "name": "Receipt_ChangedRowOrBodyOrKey_FailsVerification",
           "dynamic": false
         }
       ]
@@ -42544,27 +42560,27 @@
         }
       ]
     },
-    "tests/unit/runtime/extensions/canonical.test.ts": {
-      "file": "tests/unit/runtime/extensions/canonical.test.ts",
+    "tests/unit/utils/canonical-json.test.ts": {
+      "file": "tests/unit/utils/canonical-json.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "canonicalJson (P03-08 signature payloads)",
+          "suite": "canonicalJson (signature payloads and row hashes)",
           "name": "Canonical_KeyOrderIndependent_SameBytes",
           "dynamic": false
         },
         {
-          "suite": "canonicalJson (P03-08 signature payloads)",
+          "suite": "canonicalJson (signature payloads and row hashes)",
           "name": "Canonical_PreservesArrayOrder",
           "dynamic": false
         },
         {
-          "suite": "canonicalJson (P03-08 signature payloads)",
+          "suite": "canonicalJson (signature payloads and row hashes)",
           "name": "Canonical_RejectsNonFiniteNumbers",
           "dynamic": false
         },
         {
-          "suite": "canonicalJson (P03-08 signature payloads)",
+          "suite": "canonicalJson (signature payloads and row hashes)",
           "name": "Canonical_BytesAreUtf8OfText",
           "dynamic": false
         }
@@ -43427,6 +43443,27 @@
         {
           "suite": "InMemoryBackend Event Operations",
           "name": "InMemoryBackend_getSequence_ReturnsZeroForUnknownStream",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/storage/event-chain.test.ts": {
+      "file": "tests/unit/storage/event-chain.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "event ledger hash chain",
+          "name": "EveryAppendPath_ExtendsOneChainPerStream",
+          "dynamic": false
+        },
+        {
+          "suite": "event ledger hash chain",
+          "name": "RowHash_IgnoresPayloadKeyOrder",
+          "dynamic": false
+        },
+        {
+          "suite": "event ledger hash chain",
+          "name": "UpdatedRow_IsRefused_AndAForcedUpdateBreaksTheChain",
           "dynamic": false
         }
       ]

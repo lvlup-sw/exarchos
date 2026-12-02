@@ -995,7 +995,7 @@
   ],
   "pins": {
     "contractAuthority": {
-      "actionIdRegistryDigest": "sha256:4427516e71a79d361bec5ae0c0ed2ccd36c1eba55c57fe97deb1f4a0f67941ef",
+      "actionIdRegistryDigest": "sha256:ad73ab9b6642def295f90e8f73bd278228cbfd10649010b2cb4a6fe5e980fddf",
       "file": "src/registry/tools.ts"
     },
     "inputs": [
@@ -1037,8 +1037,8 @@
       }
     ],
     "registry": {
-      "actionIdsSha256": "4427516e71a79d361bec5ae0c0ed2ccd36c1eba55c57fe97deb1f4a0f67941ef",
-      "actions": 9,
+      "actionIdsSha256": "ad73ab9b6642def295f90e8f73bd278228cbfd10649010b2cb4a6fe5e980fddf",
+      "actions": 10,
       "file": "tools/audit/registered-actions-snapshot.json",
       "tools": 1,
       "visibleTools": 1

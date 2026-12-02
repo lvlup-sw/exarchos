@@ -109,6 +109,8 @@ async function emitStoreResult(storeResult: import('./format.js').ToolResult, ar
  *
  * `--version`, `-V` and a plain `version` print the version with no backend, because concurrent backend opens can race on WAL recovery and fail with SQLITE_BUSY_RECOVERY.
  *
+ * `verify-receipt` checks a receipt file with no store.
+ *
  * `run-tests` runs the consumer test command.
  * It runs the command in the local approved-check executor with no store.
  *
@@ -130,6 +132,12 @@ async function main() {
   if (firstArg === 'skills' || firstArg === 'testgen' || firstArg === 'plugin') {
     const { runComponentCommand } = await import('./adapters/cli/component-commands.js');
     process.exitCode = await runComponentCommand(firstArg, process.argv.slice(3));
+    return;
+  }
+
+  if (firstArg === 'verify-receipt') {
+    const { runVerifyReceipt } = await import('./lifecycle/receipt.js');
+    process.exitCode = runVerifyReceipt(process.argv.slice(3));
     return;
   }
 

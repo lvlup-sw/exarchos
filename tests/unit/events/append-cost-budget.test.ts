@@ -76,12 +76,16 @@ function events(count: number): Array<{ type: string; data: { i: number } }> {
   return Array.from({ length: count }, (_, i) => event(i));
 }
 
-/** The write transaction of an unkeyed append of `n` events. */
+/**
+ * The write transaction of an unkeyed append of `n` events.
+ * One indexed read of the previous row hash starts the chain of the batch.
+ */
 function unkeyedWrite(n: number): string[] {
   return [
     'BEGIN IMMEDIATE',
     'SELECT sequences',
     'INSERT sequences',
+    'SELECT events',
     ...Array.from({ length: n }, () => 'INSERT events'),
     'COMMIT',
   ];
@@ -95,6 +99,7 @@ function keyedWrite(n: number): string[] {
     'SELECT sequences',
     'INSERT sequences',
     'INSERT idempotency_claims',
+    'SELECT events',
     ...Array.from({ length: n }, () => 'INSERT events'),
     'COMMIT',
   ];

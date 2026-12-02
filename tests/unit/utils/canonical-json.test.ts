@@ -4,9 +4,9 @@ import {
   canonicalJson,
   CanonicalJsonError,
   type CanonicalJsonValue,
-} from '../../../../src/runtime/extensions/canonical.js';
+} from '../../../src/utils/canonical-json.js';
 
-describe('canonicalJson (P03-08 signature payloads)', () => {
+describe('canonicalJson (signature payloads and row hashes)', () => {
   /** Two equal objects with a different key insertion order must serialize to the same signed bytes. */
   it('Canonical_KeyOrderIndependent_SameBytes', () => {
     const a: CanonicalJsonValue = { b: 1, a: 2, c: { y: 1, x: 2 } };
