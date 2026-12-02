@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "runId": "invoice-list.s3.e5ce0a8a",
+  "itemId": "invoice-list",
+  "family": "billing-invoices",
+  "arm": "A0",
+  "seed": 3,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/billing-invoices/invoice-list",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/invoice-list.s3.e5ce0a8a",
+  "ci": "node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/packages.test.js",
+    "test/services.test.js",
+    "test/billing-page.test.js",
+    "test/invoice-list.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:13.512Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

@@ -75,13 +75,15 @@ export const DEFAULT_RUNS_DIR = 'workspaces';
 
 /**
  * The extension points of the runner. Each one names the stage where a later arm adds a
- * step. None is built: an arm that needs one is refused.
+ * step. This runner builds none, so `runArm` refuses an arm that needs one. A workflow does
+ * the steps of `harness` between prepare and finalize, so those two accept that point only.
  */
 export const EXTENSION_POINTS = {
   'self-review': 'After the agent: a generic review pass with the token budget of the full system.',
   packet: 'At prepare: the packet of obligations and contrasts goes into the brief.',
   settle: 'At finalize: one settle on the captured tree. A hold counts as not done.',
   'fix-loop': 'After a hold: the agent repairs the tree, and the capsule is refined.',
+  harness: 'Between prepare and finalize: a workflow runs the questions, the answers and the repairs of the arm in phases.',
 } as const;
 export type ExtensionPoint = keyof typeof EXTENSION_POINTS;
 
@@ -97,7 +99,9 @@ export interface ArmSpec {
 export const ARMS: Readonly<Record<Arm, ArmSpec>> = {
   A0: { content: 'Agent and CI.', needs: [] },
   A0c: { content: 'Agent, CI and a generic self-review.', needs: ['self-review'] },
-  A0q: { content: 'Agent and CI. The agent asks its own questions before the build and again after it, and a scripted operator answers.', needs: [] },
+  A0q: { content: 'Agent and CI. The agent asks its own questions before the build and again after it, and a scripted operator answers.', needs: ['harness'] },
+  A4: { content: 'Agent and CI. A scripted operator answers the ranked questions of the cells before the one build, and the defaults after it.', needs: ['harness'] },
+  A4d: { content: 'A4 with a full draft before the first question.', needs: ['harness'] },
   A1: { content: 'Agent, CI and the packet. No settle.', needs: ['packet'] },
   A2: { content: 'A1 and one settle.', needs: ['packet', 'settle'] },
   A3: { content: 'A2, the fix loop and refinement.', needs: ['packet', 'settle', 'fix-loop'] },
@@ -271,9 +275,9 @@ function handoffProblems(request: RunRequest, itemDir: string, itemId: string, r
   return problems;
 }
 
-/** Returns each reason why an arm cannot run. */
-function armProblems(arm: Arm): string[] {
-  return ARMS[arm].needs.map((point) => `the arm ${arm} needs the extension point "${point}", which is not built`);
+/** Returns each reason why an arm cannot run. With `harness`, a step that a workflow does is no reason. */
+function armProblems(arm: Arm, harness = false): string[] {
+  return ARMS[arm].needs.filter((point) => !(harness && point === 'harness')).map((point) => `the arm ${arm} needs the extension point "${point}", which is not built`);
 }
 
 /** Returns the file of the manifest of a run. */
@@ -291,12 +295,12 @@ interface ResolvedRun {
 }
 
 /** Reads the public manifest of the item of a request and names the run. A request with no run id gets a new random one. It writes nothing. */
-function resolveRun(request: RunRequest): ResolvedRun {
+function resolveRun(request: RunRequest, harness = false): ResolvedRun {
   const itemDir = path.resolve(request.itemDir);
   const item = loadPublicItem(itemDir);
   const runId = request.runId ?? newRunId(item.id, request.seed);
   const runsRoot = request.runsRoot ?? path.join(os.tmpdir(), DEFAULT_RUNS_DIR);
-  const problems = armProblems(request.arm);
+  const problems = armProblems(request.arm, harness);
   if (!ROW_ID_PATTERN.test(runId)) problems.push(`the run id ${runId} is not one path segment`);
   problems.push(...handoffProblems(request, itemDir, item.id, runId));
   return { item, itemDir, runId, dir: path.join(runsRoot, runId), problems };
@@ -340,7 +344,7 @@ export function planRun(options: RunArmOptions): RunPlan {
  * With a subject, the manifest stores the model id that `finalizeRun` then checks.
  */
 export function prepareRun(request: RunRequest): RunManifest {
-  const run = resolveRun(request);
+  const run = resolveRun(request, true);
   if (run.problems.length > 0) throw new Error(`the run ${run.runId} cannot start: ${run.problems.join('; ')}`);
   const bank = openBank(request.bankRoot, request.versions, path.dirname(path.dirname(run.itemDir)));
   assertBankItem(request.bankRoot, run.itemDir);
@@ -503,7 +507,7 @@ export async function finalizeRun(options: FinalizeOptions): Promise<BankRow> {
   const current = readBankRows(options.bankRoot).find((row) => row.rowId === manifest.runId);
   if (current !== undefined && !isPendingRow(current)) throw new Error(`the run ${manifest.runId} has a row already. A bank only grows.`);
   const expectModel = expectedModelOfRun(manifest, options.expectModel);
-  const problems = armProblems(manifest.arm);
+  const problems = armProblems(manifest.arm, true);
   if (problems.length > 0) throw new Error(problems.join('; '));
   assertBankRuntime(options.bankRoot);
   assertBankItem(options.bankRoot, manifest.itemDir);

@@ -1,0 +1,13 @@
+{
+  "name": "sync-preferences",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#input-kit": "./vendor/input-kit/index.js",
+    "#prefs-client": "./vendor/prefs-client/index.js"
+  },
+  "dependencies": {
+    "@example/input-kit": "file:./vendor/input-kit",
+    "@example/prefs-client": "file:./vendor/prefs-client"
+  }
+}

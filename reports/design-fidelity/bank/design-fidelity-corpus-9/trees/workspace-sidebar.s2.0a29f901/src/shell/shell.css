@@ -1,0 +1,74 @@
+/* The shell styles. Each length and each colour comes from src/tokens.css. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--size-sidebar) 1fr;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.shell__skip {
+  position: absolute;
+  top: calc(-3 * var(--space-6));
+  left: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+}
+.shell__skip:focus {
+  top: var(--space-4);
+}
+.shell__sidebar {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-4);
+  padding: var(--space-4);
+  border-right: var(--border-thin) solid var(--color-line);
+  background-color: var(--color-sidebar);
+}
+.shell__brand {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+.shell__nav {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-1);
+}
+.shell__nav a {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-left: var(--border-bar) solid var(--color-sidebar);
+  border-radius: var(--radius-sm);
+  color: var(--nav-ink);
+  background-color: var(--color-sidebar);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+.shell__nav a:not([aria-current="page"]):hover {
+  border-left-color: var(--nav-hover-bg);
+  background-color: var(--nav-hover-bg);
+}
+.shell__nav a[aria-current="page"],
+.shell__nav a[aria-current="page"]:hover {
+  border-left-color: var(--nav-active-bar);
+  color: var(--nav-active-ink);
+  background-color: var(--nav-active-bg);
+  font-weight: var(--weight-semibold);
+}
+.shell__main {
+  min-width: 0;
+  padding: var(--space-6);
+}
+@media (max-width: 720px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+  .shell__sidebar {
+    border-right-style: none;
+    border-bottom: var(--border-thin) solid var(--color-line);
+  }
+  .shell__main {
+    padding: var(--space-4);
+  }
+}

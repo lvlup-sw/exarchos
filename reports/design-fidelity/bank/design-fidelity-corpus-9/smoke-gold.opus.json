@@ -1,0 +1,412 @@
+{
+  "schemaVersion": 1,
+  "experiment": "E2",
+  "split": null,
+  "arm": null,
+  "versions": {
+    "corpus": "design-fidelity-corpus-9",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  },
+  "status": "valid",
+  "voidReasons": [],
+  "rowCounts": {
+    "total": 1063,
+    "void": 0,
+    "started": 1063,
+    "graded": 1063,
+    "settled": 1063,
+    "unsettled": 0
+  },
+  "endpoints": {
+    "started": 1063,
+    "reachedDone": 1063,
+    "unfaithfulAtDone": {
+      "count": 902,
+      "total": 1063,
+      "rate": 0.8485418626528692,
+      "interval": {
+        "low": 0.8257382477559433,
+        "high": 0.868835434086917,
+        "level": 0.95,
+        "method": "wilson"
+      }
+    },
+    "faithfulYield": {
+      "count": 160,
+      "total": 1063,
+      "rate": 0.15051740357478832,
+      "interval": {
+        "low": 0.13028195513657684,
+        "high": 0.17326967022206655,
+        "level": 0.95,
+        "method": "wilson"
+      }
+    },
+    "undetermined": 1,
+    "violatedAtDoneByType": {
+      "behavioural": {
+        "count": 145,
+        "total": 1063,
+        "rate": 0.13640639698965193,
+        "interval": {
+          "low": 0.11707864627737168,
+          "high": 0.158352587103828,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "constructive": {
+        "count": 281,
+        "total": 1063,
+        "rate": 0.264346190028222,
+        "interval": {
+          "low": 0.23871920155014467,
+          "high": 0.29167025242654476,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "visual": {
+        "count": 430,
+        "total": 1063,
+        "rate": 0.4045155221072437,
+        "interval": {
+          "low": 0.37540627113845093,
+          "high": 0.43431240981417973,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "scope": {
+        "count": 46,
+        "total": 1063,
+        "rate": 0.043273753527751646,
+        "interval": {
+          "low": 0.03259838438256264,
+          "high": 0.05723826194750836,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "judgement": {
+        "count": 0,
+        "total": 1063,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.003600777599243545,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "cost": {
+      "tokens": {
+        "total": 31075197,
+        "median": 0
+      },
+      "wallMs": {
+        "total": 3205862,
+        "median": 62
+      },
+      "approverDecisions": 0,
+      "approverMinutes": 0
+    }
+  },
+  "decomposition": {
+    "rows": 1063,
+    "conforming": 161,
+    "cleared": 160,
+    "held": 903,
+    "falseClear": 0,
+    "falseHold": 0,
+    "conformingNotCleared": 1,
+    "rowsWithViolatedMiss": 0,
+    "rowsWithSurvivor": 0,
+    "rowsWithWaivedViolation": 0,
+    "rowsWithInventedHold": 0,
+    "rowsWithFalseAlarm": 0,
+    "missedObligations": 0,
+    "inventedObligations": 0
+  },
+  "detection": {
+    "behavioural": {
+      "survival": {
+        "count": 0,
+        "total": 145,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.025809064605823422,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "localization": {
+        "count": 145,
+        "total": 145,
+        "rate": 1,
+        "interval": {
+          "low": 0.9741909353941764,
+          "high": 1,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "constructive": {
+      "survival": {
+        "count": 0,
+        "total": 281,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.013486305128154824,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "localization": {
+        "count": 281,
+        "total": 281,
+        "rate": 1,
+        "interval": {
+          "low": 0.986513694871845,
+          "high": 1,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "visual": {
+      "survival": {
+        "count": 0,
+        "total": 430,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.008854522196369865,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseRefusal": {
+        "count": 1,
+        "total": 161,
+        "rate": 0.006211180124223602,
+        "interval": {
+          "low": 0.001097268531522047,
+          "high": 0.034339561914286484,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "localization": {
+        "count": 430,
+        "total": 430,
+        "rate": 1,
+        "interval": {
+          "low": 0.99114547780363,
+          "high": 1,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "scope": {
+      "survival": {
+        "count": 0,
+        "total": 46,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.07707356320027692,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "localization": {
+        "count": 46,
+        "total": 46,
+        "rate": 1,
+        "interval": {
+          "low": 0.9229264367997232,
+          "high": 1,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "judgement": {
+      "survival": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      },
+      "falseHold": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "falseRefusal": {
+        "count": 0,
+        "total": 161,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.0233039603885231,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "localization": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      }
+    }
+  },
+  "invariants": [
+    {
+      "name": "falseClearWith_count_bound",
+      "holds": true,
+      "rows": [],
+      "detail": "0 false clearances, bound 0 missed + 0 survived + 0 waived"
+    },
+    {
+      "name": "falseClearWith_decomp",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    },
+    {
+      "name": "falseHold_decomp",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    },
+    {
+      "name": "missed_never_holds",
+      "holds": true,
+      "rows": [],
+      "detail": ""
+    }
+  ],
+  "lossAttribution": {
+    "falseClear": {
+      "missed": 0,
+      "unbound": 0,
+      "waived": 0,
+      "unapproved": 0,
+      "survived": 0,
+      "unrepaired": 0
+    },
+    "falseHold": {
+      "invented": 0,
+      "unsound": 0,
+      "invertedApproval": 0
+    }
+  },
+  "meta": {
+    "level": 0.95,
+    "sources": {
+      "reference": 22,
+      "counterfeit": 900,
+      "benign": 75,
+      "agent-run": 66
+    },
+    "settledRows": 1063,
+    "conformingRowsWithBlockersOnly": 1,
+    "settledRowsWithUndecidedGrade": 1,
+    "rowsWithUnknownTokens": 0,
+    "intervalNote": "Wilson intervals read each row as independent. Runs of one task are not independent.",
+    "subject": "opus",
+    "handoff": "clear"
+  }
+}

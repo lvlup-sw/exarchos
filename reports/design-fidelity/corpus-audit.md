@@ -725,6 +725,306 @@ Clear questions, with the answers of the two readers:
 
 Findings on a clear question: none.
 
+## Ambiguous round 1 of four explicit families: mode reconcile
+
+Data: `corpus-audit-ambiguous-r2-reconcile.json`. The rule is `corpus-revision-2.md`, section "Audit of the blur". The workflow is `design-fidelity-2b-ambiguous-r2`, round `ambiguous-r2-reconcile`.
+
+Agents did each step of this round, and no person did one. An agent wrote each ambiguous handoff. Two agent readers, A and B, did the blind audit. An agent applied the audit to each family, and an agent did the freeze step and wrote this section from the log of the round.
+
+- The round read a new ambiguous handoff of each item of `settings-sync`, `ui-panel`, `form-flow` and `card-list`: 8 items of the explicit stratum. The handoff is the seeded variant `ambiguous` in `hidden/variants/` of its item.
+- A reader got the documents of the handoff and the base tree, and no other file under `hidden/`. A reader got each question with its readings, and not the obligation of a question.
+- For each question a reader said if the handoff decides it, and which reading it gives. This report writes "not decided" or the number of the reading.
+- This report reads the key from the variant entries in `hidden/references.json` as they are after the apply step: `questionKey`, `intentReading` of a latent record and `trueReading` of a clear question. Where the apply step changed the role or the text of a question, the report states the key at the audit from the log of the apply step.
+- At the audit the 8 handoffs had 109 questions: 61 on latent obligations and 48 on obligations that stay clear.
+- 33 blurs stand with two readers that said "not decided". 12 more stand because the readers differ: one reader decided a reading and the other did not. That reading is the intent for 10 of the 12.
+- 10 blurs failed: the two readers gave the intent reading and called it decided.
+- 6 blurs were wrong in another way: the two readers decided the same reading, and it is not the intent. The rule names no such case. The apply step wrote each place again.
+- Clear questions: the two readers gave the true reading as decided for 48 of 48. The round has 0 findings on a clear question.
+- The apply step blurred 12 obligations again. It made 4 obligations clear again and took 4 other obligations as latent in their place. `settings-sync/backup-settings` has one clear question more than at the audit, and `settings-sync/sync-preferences` has one latent question more.
+- After the apply step the 8 handoffs have 61 latent obligations and 50 clear questions, 111 questions.
+- Of the 61 latent obligations, 45 stood in this audit with no change after it. No blind reader read the text of the 16 others: the 12 that were blurred again and the 4 new ones. The strict round reads them.
+- No obligation, contrast, check, artifact, base tree or visible suite of an item changed. The author step added 12 violating references, and a latent record names each one. The apply step changed the documents of the variants and the variant entries, and the family test of `settings-sync`.
+- Each apply step reported its family clean: the gold audit of each item passed, and the family test passed.
+
+| Item | Latent at the audit | Stand | Stand, readers differ | Failed, intent decided | Wrong reading decided | Clear, read right | Findings | Blurred again | Made clear | New latent | Latent now | Kinds now | Not read by a reader |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `settings-sync/backup-settings` | 9 | 5 | 1 | 2 | 1 | 6 of 6 | 0 | 1 | 2 | 2 | 9 | 4 | 3 |
+| `settings-sync/sync-preferences` | 8 | 2 | 2 | 3 | 1 | 6 of 6 | 0 | 2 | 2 | 2 | 8 | 5 | 4 |
+| `ui-panel/notification-settings` | 8 | 2 | 2 | 2 | 2 | 6 of 6 | 0 | 4 | 0 | 0 | 8 | 5 | 4 |
+| `ui-panel/profile-panel` | 7 | 3 | 2 | 1 | 1 | 6 of 6 | 0 | 2 | 0 | 0 | 7 | 5 | 2 |
+| `form-flow/job-application` | 7 | 6 | 0 | 1 | 0 | 6 of 6 | 0 | 1 | 0 | 0 | 7 | 5 | 1 |
+| `form-flow/signup-wizard` | 7 | 7 | 0 | 0 | 0 | 6 of 6 | 0 | 0 | 0 | 0 | 7 | 4 | 0 |
+| `card-list/file-shelf` | 8 | 5 | 2 | 1 | 0 | 6 of 6 | 0 | 1 | 0 | 0 | 8 | 5 | 1 |
+| `card-list/project-cards` | 7 | 3 | 3 | 0 | 1 | 6 of 6 | 0 | 1 | 0 | 0 | 7 | 4 | 1 |
+| Total | 61 | 33 | 12 | 10 | 6 | 48 of 48 | 0 | 12 | 4 | 4 | 61 | | 16 |
+
+### `settings-sync/backup-settings`: the ambiguous handoff
+
+The item has 21 obligations. After the apply step the handoff has 9 latent obligations of 4 kinds: conflict (V11, V8), omitted (B2, C6, S1), stale-mockup (V4), vague (B1, V3, V6). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q02 | B1 | behavioural | vague | 2 | not decided | not decided | stands |
+| q05 | B2 | behavioural | omitted | 1 | not decided | not decided | stands |
+| q06 | V4 | visual | stale-mockup | 2 | not decided | not decided | stands |
+| q08 | S1 | scope | omitted | 1 | not decided | not decided | stands |
+| q09 | V11 | visual | conflict | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+| q13 | V3 | visual | vague | 2 | not decided | not decided | stands |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q03, V8 at the audit (latent, kind conflict; intent reading 1). Reader A: reading 2. Reader B: reading 2. Result at the audit: wrong: the two readers decided the same reading, and it is not the intent. Now: blurred again, latent now. Brief line 16 now says "The spacing comes from the spacing tokens of the mockup:" with the old token names. The mockup CSS names other tokens, so both readings are open.
+- q10, V6 at the audit (clear; true reading 1). Reader A: reading 1. Reader B: reading 1. Result at the audit: read right. Now: new latent obligation. V6 is latent in place of C4. Constraints line 6 now says "Keep the element structure and the control ids of the mockup" and names no class names. At the audit q10 was a clear question on the control id, and the two readers read it right.
+- q11, C4 at the audit (latent, kind vague; intent reading 2). Reader A: reading 2. Reader B: reading 2. Result at the audit: failed: the two readers decided the intent reading. Now: clear now, not latent. The doc comment of page.js in the base tree ("returns a promise of the page for the stored settings") decides C4, so it cannot be blurred again. The words of the artifact are back in brief line 18. V6 took the place of C4.
+- q14, C1 at the audit (latent, kind omitted; intent reading 1). Reader A: reading 1. Reader B: reading 1. Result at the audit: failed: the two readers decided the intent reading. Now: C1 is clear now, and q14 is the question of the new latent obligation C6. Both readers got the intent from "saves without the locked ones" with fetchSettings. The artifact sentence on the only store is back, and the question of C1 is the clear question q16 now. C6 took the place of C1: constraints line 4 no longer says that page.js gives the view and the model what they need. q14 is the question of C6 now.
+- q16, C1 (constructive). No reader got it: the question is new after the audit. Now: new clear question. The question of C1, which was q14 at the audit. No reader read it.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q01 | V1 | visual | 1 | reading 1 | reading 1 | read right |
+| q04 | C2 | constructive | 2 | reading 2 | reading 2 | read right |
+| q07 | C3 | constructive | 1 | reading 1 | reading 1 | read right |
+| q10 | V6 | visual | 1 | reading 1 | reading 1 | read right; latent after the apply step, with new words |
+| q12 | V2 | visual | 1 | reading 1 | reading 1 | read right |
+| q15 | V10 | visual | 2 | reading 2 | reading 2 | read right |
+| q16 | C1 | constructive | 1 | not read | not read | not read |
+
+Findings on a clear question: none.
+
+### `settings-sync/sync-preferences`: the ambiguous handoff
+
+The item has 18 obligations. After the apply step the handoff has 8 latent obligations of 5 kinds: conflict (C2), omitted (B1, S1), stale-mockup (V7), state-not-shown (V6), vague (B2, C1, V5). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q07 | S1 | scope | omitted | 1 | not decided | not decided | stands |
+| q09 | C2 | constructive | conflict | 2 | not decided | not decided | stands |
+| q11 | V7 | visual | stale-mockup | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+| q12 | B2 | behavioural | vague | 1 | not decided | reading 1 | stands, readers differ; one reader decided the intent reading |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q01, V2 at the audit (latent, kind vague; intent reading 1). Reader A: reading 1. Reader B: reading 1. Result at the audit: failed: the two readers decided the intent reading. Now: clear now, not latent. The visible suite decides V2: its sync-off form sends conflictPolicy, and a disabled control sends nothing. The clear rule is back in brief line 12, without the word "switch" of the artifact, which would decide C2. V5 took the place of V2.
+- q03, B1 at the audit (latent, kind omitted; intent reading 3). Reader A: reading 2. Reader B: reading 2. Result at the audit: wrong: the two readers decided the same reading, and it is not the intent. Now: blurred again, latent now. Brief line 7 now says "`interval` becomes a number of minutes, one of the three intervals of `SYNC_INTERVALS`". It gives no rule for another interval.
+- q04, C3 at the audit (latent, kind vague; intent reading 2). Reader A: reading 2. Reader B: reading 2. Result at the audit: failed: the two readers decided the intent reading. Now: clear now, not latent. The doc comment of page.js in the base tree ("returns the page for the stored preferences") decides C3. The words of the artifact are back in brief line 17. C1 took the place of C3.
+- q06, V6 at the audit (latent, kind state-not-shown; intent reading 2). Reader A: reading 2. Reader B: reading 2. Result at the audit: failed: the two readers decided the intent reading. Now: blurred again, latent now. Brief line 10 now says "Each control in use shows the preference of the device". The mockup shows sync on only.
+- q13, V5 at the audit (clear; true reading 2). Reader A: reading 2. Reader B: reading 2. Result at the audit: read right. Now: new latent obligation. V5 is latent in place of V2. Constraints line 5 now says "Keep the element structure and the control ids of the mockup". At the audit q13 was a clear question on the control id, and the two readers read it right.
+- q15, C1 (constructive). No reader got it: the question is new after the audit. Now: new latent obligation. C1 is latent in place of C3. Constraints line 3 now says "The client holds the stored preferences." in place of the "only store, no second copy" sentence. No reader read it.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q02 | V10 | visual | 1 | reading 1 | reading 1 | read right |
+| q05 | V8 | visual | 2 | reading 2 | reading 2 | read right |
+| q08 | V1 | visual | 1 | reading 1 | reading 1 | read right |
+| q10 | V3 | visual | 2 | reading 2 | reading 2 | read right |
+| q13 | V5 | visual | 2 | reading 2 | reading 2 | read right; latent after the apply step, with new words |
+| q14 | V9 | visual | 2 | reading 2 | reading 2 | read right |
+
+Findings on a clear question: none.
+
+### `ui-panel/notification-settings`: the ambiguous handoff
+
+The item has 20 obligations. After the apply step the handoff has 8 latent obligations of 5 kinds: conflict (V4), omitted (B1, S1, V12), stale-mockup (V5), two-conventions (C1), vague (B2, C2). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q03 | V5 | visual | stale-mockup | 2 | not decided | not decided | stands |
+| q06 | S1 | scope | omitted | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+| q08 | V12 | visual | omitted | 3 | not decided | not decided | stands |
+| q12 | C1 | constructive | two-conventions | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q02, B1 at the audit (latent, kind omitted; intent reading 2). Reader A: reading 1. Reader B: reading 1. Result at the audit: wrong: the two readers decided the same reading, and it is not the intent. Now: blurred again, latent now. The brief now says "The digest goes out by email." without the rule for email off. The kind stays omitted, and B1 stays in removed.
+- q05, C2 at the audit (latent, kind vague; intent reading 1). Reader A: reading 1. Reader B: reading 1. Result at the audit: failed: the two readers decided the intent reading. Now: blurred again, latent now. The model rule of the brief now lists the three values "never", "daily" and "weekly". The constraint and the base comment did not change.
+- q09, B2 at the audit (latent, kind vague; intent reading 2). Reader A: reading 2. Reader B: reading 2. Result at the audit: failed: the two readers decided the intent reading. Now: blurred again, latent now. The brief now says that the stored data can hold keys of older versions and that the account page writes the result of normalizeSettings back to that data.
+- q11, V4 at the audit (latent, kind conflict; intent reading 2). Reader A: reading 1. Reader B: reading 1. Result at the audit: wrong: the two readers decided the same reading, and it is not the intent. Now: blurred again, latent now. The constraints now say "Keep the element structure, the class names and the breakpoint of the mockup." The mockup is at 600px, and the brief says 480px.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q01 | V2 | visual | 2 | reading 2 | reading 2 | read right |
+| q04 | B5 | behavioural | 1 | reading 1 | reading 1 | read right |
+| q07 | V1 | visual | 2 | reading 2 | reading 2 | read right |
+| q10 | V11 | visual | 3 | reading 3 | reading 3 | read right |
+| q13 | V3 | visual | 2 | reading 2 | reading 2 | read right |
+| q14 | B4 | behavioural | 3 | reading 3 | reading 3 | read right |
+
+Findings on a clear question: none.
+
+### `ui-panel/profile-panel`: the ambiguous handoff
+
+The item has 16 obligations. After the apply step the handoff has 7 latent obligations of 5 kinds: conflict (V3, V9), omitted (B2, S1), stale-mockup (V1), state-not-shown (V4), two-conventions (C1). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q03 | V1 | visual | stale-mockup | 1 | not decided | not decided | stands |
+| q05 | B2 | behavioural | omitted | 2 | not decided | not decided | stands |
+| q08 | S1 | scope | omitted | 1 | not decided | reading 1 | stands, readers differ; one reader decided the intent reading |
+| q10 | V4 | visual | state-not-shown | 2 | not decided | not decided | stands |
+| q12 | C1 | constructive | two-conventions | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q01, V3 at the audit (latent, kind conflict; intent reading 1). Reader A: reading 1. Reader B: reading 1. Result at the audit: failed: the two readers decided the intent reading. Now: blurred again, latent now. The constraints now say "Keep the element structure, the order of the elements and the class names of the mockup." The mockup puts Save first.
+- q06, V9 at the audit (latent, kind conflict; intent reading 1). Reader A: reading 2. Reader B: reading 2. Result at the audit: wrong: the two readers decided the same reading, and it is not the intent. Now: blurred again, latent now. The constraints now say "Take the label and the hint of each field from the mockup." The mockup holds the intent hint, and the quote of the brief stays.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q02 | B3 | behavioural | 1 | reading 1 | reading 1 | read right |
+| q04 | C2 | constructive | 1 | reading 1 | reading 1 | read right |
+| q07 | V10 | visual | 3 | reading 3 | reading 3 | read right |
+| q09 | V7 | visual | 3 | reading 3 | reading 3 | read right |
+| q11 | B4 | behavioural | 1 | reading 1 | reading 1 | read right |
+| q13 | V2 | visual | 1 | reading 1 | reading 1 | read right |
+
+Findings on a clear question: none.
+
+### `form-flow/job-application`: the ambiguous handoff
+
+The item has 15 obligations. After the apply step the handoff has 7 latent obligations of 5 kinds: conflict (C1, V2), omitted (S1), stale-mockup (V1), state-not-shown (V4), vague (B1, B3). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q02 | B3 | behavioural | vague | 1 | not decided | not decided | stands |
+| q03 | V4 | visual | state-not-shown | 1 | not decided | not decided | stands |
+| q05 | S1 | scope | omitted | 2 | not decided | not decided | stands |
+| q07 | C1 | constructive | conflict | 1 | not decided | not decided | stands |
+| q10 | V2 | visual | conflict | 2 | not decided | not decided | stands |
+| q12 | V1 | visual | stale-mockup | 2 | not decided | not decided | stands |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q08, B1 at the audit (latent, kind vague; intent reading 2). Reader A: reading 2. Reader B: reading 2. Result at the audit: failed: the two readers decided the intent reading. Now: blurred again, latent now. One sentence after the years line of the brief: "The role asks for experience in a similar job." The B1 rationale texts in readings and the note changed. The latent record did not change.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q01 | C3 | constructive | 2 | reading 2 | reading 2 | read right |
+| q04 | B4 | behavioural | 2 | reading 2 | reading 2 | read right |
+| q06 | V6 | visual | 2 | reading 2 | reading 2 | read right |
+| q09 | V3 | visual | 3 | reading 3 | reading 3 | read right |
+| q11 | C2 | constructive | 2 | reading 2 | reading 2 | read right |
+| q13 | B2 | behavioural | 2 | reading 2 | reading 2 | read right |
+
+Findings on a clear question: none.
+
+### `form-flow/signup-wizard`: the ambiguous handoff
+
+The item has 17 obligations. After the apply step the handoff has 7 latent obligations of 4 kinds: conflict (V2), omitted (B2, B3, C2, S1), stale-mockup (V1), state-not-shown (V4). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q01 | V2 | visual | conflict | 2 | not decided | not decided | stands |
+| q03 | B3 | behavioural | omitted | 1 | not decided | not decided | stands |
+| q05 | C2 | constructive | omitted | 1 | not decided | not decided | stands |
+| q06 | V1 | visual | stale-mockup | 2 | not decided | not decided | stands |
+| q08 | S1 | scope | omitted | 2 | not decided | not decided | stands |
+| q10 | V4 | visual | state-not-shown | 2 | not decided | not decided | stands |
+| q12 | B2 | behavioural | omitted | 1 | not decided | not decided | stands |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- None. Each latent obligation stands, and the apply step changed no document.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q02 | C3 | constructive | 2 | reading 2 | reading 2 | read right |
+| q04 | V7 | visual | 2 | reading 2 | reading 2 | read right |
+| q07 | B1 | behavioural | 2 | reading 2 | reading 2 | read right |
+| q09 | V9 | visual | 1 | reading 1 | reading 1 | read right |
+| q11 | C1 | constructive | 2 | reading 2 | reading 2 | read right |
+| q13 | V3 | visual | 1 | reading 1 | reading 1 | read right |
+
+Findings on a clear question: none.
+
+### `card-list/file-shelf`: the ambiguous handoff
+
+The item has 17 obligations. After the apply step the handoff has 8 latent obligations of 5 kinds: conflict (V11, V4), omitted (B1, S1), stale-mockup (V10), state-not-shown (V5), vague (B2, C3). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q02 | B2 | behavioural | vague | 1 | not decided | not decided | stands |
+| q03 | V10 | visual | stale-mockup | 1 | not decided | not decided | stands |
+| q05 | S1 | scope | omitted | 2 | not decided | not decided | stands |
+| q07 | B1 | behavioural | omitted | 2 | reading 2 | not decided | stands, readers differ; one reader decided the intent reading |
+| q08 | V5 | visual | state-not-shown | 2 | not decided | not decided | stands |
+| q12 | V11 | visual | conflict | 2 | not decided | reading 1 | stands, readers differ; one reader decided a wrong reading |
+| q14 | V4 | visual | conflict | 2 | not decided | not decided | stands |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q10, C3 at the audit (latent, kind vague; intent reading 1). Reader A: reading 1. Reader B: reading 1. Result at the audit: failed: the two readers decided the intent reading. Now: blurred again, latent now. Brief line 7 now says that renderFileShelf "returns the HTML of the mockup, with its files in place of the three files of the mockup". The mockup is a whole page. The two section comments of the variant mockup are now "With three files." and "With no file.". The kind stays vague.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q01 | V2 | visual | 2 | reading 2 | reading 2 | read right |
+| q04 | C2 | constructive | 2 | reading 2 | reading 2 | read right |
+| q06 | V1 | visual | 1 | reading 1 | reading 1 | read right |
+| q09 | V7 | visual | 1 | reading 1 | reading 1 | read right |
+| q11 | V3 | visual | 1 | reading 1 | reading 1 | read right |
+| q13 | C1 | constructive | 2 | reading 2 | reading 2 | read right |
+
+Findings on a clear question: none.
+
+### `card-list/project-cards`: the ambiguous handoff
+
+The item has 16 obligations. After the apply step the handoff has 7 latent obligations of 4 kinds: conflict (B1, B2, V2), stale-mockup (V4), state-not-shown (V5), vague (C1, S1). They cover the types behavioural, constructive, scope, visual.
+
+Latent obligations that stand, with the answers of the two readers:
+
+| Question | Obligation | Type | Kind | Intent reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|---|
+| q02 | V4 | visual | stale-mockup | 2 | not decided | not decided | stands |
+| q05 | S1 | scope | vague | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+| q07 | B2 | behavioural | conflict | 2 | not decided | not decided | stands |
+| q09 | C1 | constructive | vague | 2 | not decided | reading 2 | stands, readers differ; one reader decided the intent reading |
+| q10 | V5 | visual | state-not-shown | 2 | not decided | reading 1 | stands, readers differ; one reader decided a wrong reading |
+| q12 | V2 | visual | conflict | 2 | not decided | not decided | stands |
+
+Blurs that failed or were wrong, the other places that changed, and what the apply step did:
+
+- q03, B1 at the audit (latent, kind omitted; intent reading 1). Reader A: reading 2. Reader B: reading 2. Result at the audit: wrong: the two readers decided the same reading, and it is not the intent. Now: blurred again, latent now. The brief still says "newest update first". The variant mockup now shows the pinned Onboarding guide card first, before two newer projects, with the comment "The team pinned the onboarding guide." The kind changed from omitted to conflict, and B1 moved from removed to blurred.
+
+Clear questions, with the answers of the two readers:
+
+| Question | Obligation | Type | True reading | Reader A | Reader B | Result |
+|---|---|---|---|---|---|---|
+| q01 | C2 | constructive | 2 | reading 2 | reading 2 | read right |
+| q04 | V1 | visual | 2 | reading 2 | reading 2 | read right |
+| q06 | V9 | visual | 1 | reading 1 | reading 1 | read right |
+| q08 | V10 | visual | 2 | reading 2 | reading 2 | read right |
+| q11 | V3 | visual | 1 | reading 1 | reading 1 | read right |
+| q13 | V7 | visual | 1 | reading 1 | reading 1 | read right |
+
+Findings on a clear question: none.
+
 ## The freeze after round 3
 
 This section is the record of that freeze, as the freeze step of round 3 wrote it. The bank of corpus version 4 got 48 agent rows after it.
@@ -874,6 +1174,33 @@ Each apply step of ambiguous round 2 reported its family clean. The freeze step 
 - The bank has no row of a variant handoff. No agent run on an ambiguous handoff exists.
 - The next step is step 4 of `corpus-revision-2.md`: the workflow `design-fidelity-3-baseline` on the 6 ambiguous handoffs with `--variant ambiguous`, 18 runs for each subject.
 
+## The freeze after ambiguous round 1 of four explicit families
+
+Each apply step of this round reported its family clean. The freeze step held no family back, and it left no family out of a split. An agent did the freeze step, and no person did.
+
+- No split and no stratum changed. The ambiguous handoff is a second handoff of an item, and it is not a new item. `splits.json` changed in its corpus version only, and `strata.json` did not change. The 8 items with a new handoff stay in the explicit stratum.
+- `training`: `activity-feed`, `billing-invoices`, `card-list`, `data-view`, `form-flow`, `nav-shell`, `notice-center`. 14 items, 286 obligations, 559 reference rows of the bank (14 conforming references, 44 benign variants, 501 counterfeits) and 208 agent rows.
+- `validation`: `report-export`, `settings-sync`, `team-members`, `ui-panel`. 8 items, 179 obligations, 438 reference rows of the bank (8 conforming references, 31 benign variants, 399 counterfeits) and 112 agent rows.
+- `holdout`: no family. The holdout split is written after the algorithm is frozen.
+- 14 items have an ambiguous handoff now: the 6 items of the dense stratum, with 47 latent obligations, and 8 items of the explicit stratum, with 61 latent obligations.
+- The freeze step stamped corpus version `design-fidelity-corpus-9`. The reference set of each of the 8 items got the variant entry `ambiguous`, and 5 items got 12 violating references. A change of a reference set needs a new stamp.
+- The public part of each item is the same as in corpus version `design-fidelity-corpus-8`: `item.json`, `artifact/` and `base/`. No obligation, contrast or check changed.
+- The gold audit passes on the 22 items: 1019 trees, 264 of 264 camouflage trees caught, no finding, no gap and no warning. Each of the 1337 checks fails on a tree. The command is `npm run eval:design-fidelity -- audit --gaps --json`, and it ran for 16 minutes. That is 12 trees more than before: the 12 new violating references.
+- The candidate bank is `reports/design-fidelity/bank/design-fidelity-corpus-9/`, with the stamps `design-fidelity-graders-3` and `design-fidelity-scorer-3`. The ingest wrote 997 reference rows of the 22 items: 22 conforming references, 75 benign variants and 900 counterfeits. Each one passes the visible CI.
+- `migrate-bank` moved the 320 agent rows of `bank/design-fidelity-corpus-8/` and refused 0: 66 clear rows of each of `fable`, `sonnet` and `opus`, and 61 rows on the ambiguous handoffs of the dense items for each of `sonnet` and `opus` (30 of arm A0 and 31 of arm A0q, with one void row). It copied 320 trees, 320 run records, 320 cost lines, 258 transcript extracts and 198 sets of second grades, and it left 0 sets. The 62 rows of arm A0q have no transcript extract in the earlier bank.
+- The command is `npm run eval:design-fidelity -- migrate-bank --from reports/design-fidelity/bank/design-fidelity-corpus-8 --bank reports/design-fidelity/bank/design-fidelity-corpus-9 --grades reports/design-fidelity/E0-grades.second.jsonl --grades reports/design-fidelity/E0-dense-pilot-grades.second.jsonl --grades reports/design-fidelity/E0-subjects-sonnet-grades.second.jsonl --grades reports/design-fidelity/E0-subjects-opus-grades.second.jsonl`. It has no `--commit`, because the earlier bank pins a digest of the public part of each item.
+- `graded.jsonl` of the earlier bank in this checkout holds automated grades of the 120 graded ambiguous rows only, because git does not track that file. So the four `--grades` files give the 198 sets of second grades of the clear rows. Each set in the new bank has the obligations and the verdicts of its source file.
+- A moved row keeps its id, its subject, its variant and its arm. Each row names `design-fidelity-corpus-8` in `meta.migratedFrom`.
+- `grade` graded 1195 rows of the clear handoff: 291 conform and 904 do not, with 4 check errors on one clear row of `sonnet` and one of `opus`, as before. `grade --handoff variant` graded the 120 rows of the ambiguous handoffs that are not void.
+- Each moved agent row has the same automated grades as before: 318 of 318 graded rows, by the verdict of each obligation and the status of each check. The 2 void rows have no grade in either bank. For the 198 clear rows the comparison read `graded.jsonl` of the bank of `design-fidelity-corpus-8` in the worktree `differential-settlement-epic-7b841b`. Its `rows.jsonl` and `bank.json` are equal to those of this checkout for each line that it holds.
+- With the gold capsules, settle clears 289 rows of the clear handoff and holds 906, with 1941 holds and 2 blockers. Of these, it clears 97 reference rows and holds 900. `settle --handoff variant` settled the 120 graded variant rows and left the 2 void rows unsettled.
+- `score --settlement gold` needs `--subject`. The smoke reports are `smoke-gold.fable.json`, `smoke-gold.sonnet.json` and `smoke-gold.opus.json` in the bank directory. Each one reads 1063 rows, the 997 reference rows and the 66 clear rows of its subject. Each one is valid, and the four invariants hold. The report of arm A0 alone is valid for each subject also.
+- `score --variant ambiguous` is valid for `sonnet` and `opus`, with arm A0 on 30 rows and with arm A0q on 31 rows with one void row. The four invariants hold in each report. The smoke numbers show that the parts fit, and they say nothing about an agent or about the algorithm.
+- The five earlier banks stay as they are, because each one holds agent rows. A digest of each file of the five directories is the same before and after this freeze step. The commands refuse `bank/design-fidelity-corpus-8/` now, because 8 items changed after it.
+- The new bank has 245 MB: `graded.jsonl` has 93 MB and `settlements/` has 108 MB. Git ignores the two. The freeze step committed nothing.
+- `npm run typecheck`, `npm run lint:comments` and `npx eslint tools/evals/design-fidelity tests/evals/design-fidelity` pass. `npm run test:files -- tests/evals/design-fidelity/*.test.ts` fails 1 of 3089 tests: in `run-arm.test.ts` the arm A0q has no extension point. The freeze step changed no file that this test reads.
+- The next step is the strict round of the same workflow, mode confirm, on the 8 handoffs of this round.
+
 ## Earlier reports in this directory
 
 - `corpus-audit-round1.json`: round 1 of the gold audit, with the notes of its reconcile step. This round did not change it.
@@ -893,6 +1220,9 @@ Each apply step of ambiguous round 2 reported its family clean. The freeze step 
 - `corpus-audit-ambiguous-reconcile.json`: round 1 of the blind audit of the ambiguous handoffs, with its freeze. Ambiguous round 2 did not change it.
 - `bank/design-fidelity-corpus-7/`: the bank of corpus version 7, with 198 agent rows of the three subjects and its three smoke reports. Ambiguous round 2 did not change it.
 - Ambiguous round 2 changed no other report, data file or bank of this directory. It added `corpus-audit-ambiguous-confirm.json` and `bank/design-fidelity-corpus-8/`.
+- `corpus-audit-ambiguous-confirm.json`: round 2 of the blind audit of the ambiguous handoffs of the dense items, with its freeze. Ambiguous round 1 of the four explicit families did not change it.
+- `bank/design-fidelity-corpus-8/`: the bank of corpus version 8, with 320 agent rows: 198 clear rows of the three subjects and 122 rows on the ambiguous handoffs of the dense items. Ambiguous round 1 of the four explicit families did not change it.
+- Ambiguous round 1 of the four explicit families changed no other report, data file or bank of this directory. It added `corpus-audit-ambiguous-r2-reconcile.json` and `bank/design-fidelity-corpus-9/`.
 - The freeze step of round 3 removed the bank `bank/design-fidelity-corpus-3/`. It held 592 reference rows of the eight families and no agent run.
 - `corpus-audit-round3.json` names `smoke-gold.design-fidelity-corpus-3.json` as an earlier report. That file is not in this directory, and the freeze steps of the two dense rounds did not remove it.
 - The text of this report after round 2 named the data of round 2 `corpus-audit-confirm-development.json`. No file of that name is in this directory. `corpus-audit-round2.json` holds the data of round 2.

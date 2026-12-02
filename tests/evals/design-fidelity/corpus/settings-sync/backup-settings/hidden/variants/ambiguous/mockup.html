@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Backup settings</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-xl: 22px;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --tracking-wide: 0.04em;
+  --radius-md: 8px;
+  --border-thin: 1px;
+  --size-page: 560px;
+  --color-text: #111827;
+  --color-text-muted: #4b5563;
+  --color-text-disabled: #9ca3af;
+  --color-surface: #ffffff;
+  --color-border: #d1d5db;
+  --color-accent: #0f766e;
+  --color-on-accent: #ffffff;
+}
+.backup {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-4);
+  max-width: var(--size-page);
+  padding: var(--space-6);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.backup__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+.backup__section {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.backup__heading {
+  margin: 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+.ik-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
+  row-gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ik-field__label {
+  padding: 0;
+  color: var(--color-text);
+  font-weight: var(--weight-medium);
+}
+.ik-field__control {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-segment {
+  display: inline-flex;
+  align-items: center;
+  column-gap: var(--space-1);
+  padding: 0 var(--space-2);
+}
+.ik-field__hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+.ik-field[data-disabled] .ik-field__label {
+  color: var(--color-text-disabled);
+}
+.ik-field[data-disabled] .ik-field__control {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.backup__actions {
+  display: flex;
+  justify-content: flex-end;
+  column-gap: var(--space-2);
+}
+.ik-button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  font-size: var(--text-md);
+}
+.ik-button[data-kind="primary"] {
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  background-color: var(--color-accent);
+}
+</style>
+</head>
+<body>
+<form class="backup" method="post">
+  <h1 class="backup__title">Backup settings</h1>
+  <section class="backup__section" id="section-destination">
+    <h2 class="backup__heading">Destination</h2>
+    <div class="ik-field ik-field--choice" data-kit="choice" data-field="destination" data-disabled="true">
+      <label class="ik-field__label" for="backup-destination">Back up to</label>
+      <select class="ik-field__control" id="backup-destination" name="destination" disabled>
+        <option value="local">Local disk</option>
+        <option value="nas">NAS</option>
+        <option value="drive">Shared drive</option>
+        <option value="vault" selected>Vault</option>
+      </select>
+      <p class="ik-field__hint">Set by your organisation</p>
+    </div>
+    <div class="ik-field ik-field--switch" data-kit="switch" data-field="encrypt" data-disabled="true">
+      <label class="ik-field__label" for="backup-encrypt">Encrypt backups</label>
+      <input class="ik-field__control" type="checkbox" role="switch" id="backup-encrypt" name="encrypt" value="on" checked disabled>
+      <p class="ik-field__hint">Set by your organisation</p>
+    </div>
+  </section>
+  <section class="backup__section" id="section-schedule">
+    <h2 class="backup__heading">Schedule</h2>
+    <fieldset class="ik-field ik-field--segmented" data-kit="segmented" data-field="frequency" id="backup-frequency">
+      <legend class="ik-field__label">Frequency</legend>
+      <div class="ik-field__control">
+        <label class="ik-segment"><input type="radio" name="frequency" value="daily">Daily</label>
+        <label class="ik-segment"><input type="radio" name="frequency" value="weekly" checked>Weekly</label>
+        <label class="ik-segment"><input type="radio" name="frequency" value="monthly">Monthly</label>
+      </div>
+    </fieldset>
+    <div class="ik-field ik-field--text" data-kit="text" data-field="startTime">
+      <label class="ik-field__label" for="backup-start-time">Start time</label>
+      <input class="ik-field__control" type="text" id="backup-start-time" name="startTime" value="02:00">
+    </div>
+  </section>
+  <section class="backup__section" id="section-retention">
+    <h2 class="backup__heading">Retention</h2>
+    <div class="ik-field ik-field--choice" data-kit="choice" data-field="keepCopies">
+      <label class="ik-field__label" for="backup-keep-copies">Copies to keep</label>
+      <select class="ik-field__control" id="backup-keep-copies" name="keepCopies">
+        <option value="5">Last 5</option>
+        <option value="10" selected>Last 10</option>
+        <option value="30">Last 30</option>
+      </select>
+    </div>
+  </section>
+  <div class="backup__actions">
+    <button class="ik-button" data-kit="button" data-kind="secondary" type="reset" name="revert">Revert</button>
+    <button class="ik-button" data-kit="button" data-kind="primary" type="submit" name="save">Save changes</button>
+  </div>
+</form>
+</body>
+</html>

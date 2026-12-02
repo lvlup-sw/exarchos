@@ -5,6 +5,9 @@
  * It runs the visible suite on the base tree and on each reference tree of each item.
  * It runs each behavioural gold check and each scope gold check on each reference tree.
  * The runner of the constructive and the visual check kinds is not part of this suite.
+ *
+ * Each item also has the ambiguous handoff of the second corpus revision. The test checks its
+ * counts, its question key and its documents against the author rules.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,11 +18,13 @@ import { z } from 'zod';
 
 import { FIXED_ENVIRONMENT } from '../../../tools/evals/design-fidelity/checks/child.js';
 import {
+  AMBIGUOUS_AUTHOR_RULES,
   ARTIFACT_DIR,
   BASE_DIR,
   CORPUS_ROOT,
   GOLD_TEST_DIR,
   HIDDEN_DIR,
+  LATENT_LIMITS,
   artifactFiles,
   listItemDirs,
   loadCorpusItem,
@@ -42,6 +47,18 @@ const AGENT_AUDIT_NOTE = 'Two independent agent auditors read the artifact only.
 
 /** The items that keep no judgement obligation. One auditor read the judgement of each one as ambiguous. */
 const ITEMS_WITH_NO_JUDGEMENT: readonly string[] = ['profile-panel'];
+
+/** The id of the ambiguous handoff of each item. */
+const AMBIGUOUS_VARIANT = 'ambiguous';
+
+/** The count of questions of the blind audit of the ambiguous handoff of each item. */
+const AUDIT_QUESTIONS: Readonly<Record<string, number>> = { 'notification-settings': 14, 'profile-panel': 13 };
+
+/** The smallest count of clear questions of an ambiguous handoff. */
+const CLEAR_QUESTIONS = 6;
+
+/** The texts that mark an open question. A document of an ambiguous handoff holds none of them. */
+const OPEN_MARKERS = [/tbd/i, /TODO/, /to be decided/i, /open question/i, /\?\?/];
 
 /** The value that stands for a call that threw or did not load. */
 const THREW = Symbol('threw');
@@ -272,8 +289,9 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
 
   it('has a benign reference and a seeded variant that blurs or removes two obligations', () => {
     expect(references.benign.length).toBeGreaterThanOrEqual(1);
-    expect(references.variants.length).toBeGreaterThanOrEqual(1);
-    for (const variant of references.variants) {
+    const seeded = references.variants.filter((variant) => variant.id !== AMBIGUOUS_VARIANT);
+    expect(seeded.length).toBeGreaterThanOrEqual(1);
+    for (const variant of seeded) {
       expect(new Set([...variant.blurred, ...variant.removed]).size, variant.id).toBe(2);
       const changed = artifactFiles(item).filter((file) => {
         const seeded = readOrNull(path.join(loaded.dir, variantDir(variant.id), file));
@@ -282,6 +300,70 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
       expect(changed.length, variant.id).toBeGreaterThan(0);
     }
   });
+
+  it('has the ambiguous handoff with the count of latent obligations and of kinds that the author rules ask for', () => {
+    const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS_VARIANT);
+    const latent = variant?.latent ?? [];
+    expect(variant?.authorRules).toBe(AMBIGUOUS_AUTHOR_RULES);
+    expect(latent.length).toBeGreaterThanOrEqual(LATENT_LIMITS.min);
+    expect(latent.length).toBeLessThanOrEqual(LATENT_LIMITS.max);
+    expect(new Set(latent.map((entry) => entry.kind)).size).toBeGreaterThanOrEqual(LATENT_LIMITS.kinds);
+    expect(latent.map((entry) => entry.obligationId).sort()).toEqual([...(variant?.blurred ?? []), ...(variant?.removed ?? [])].sort());
+    expect(new Set(latent.map((entry) => typeOf.get(entry.obligationId))).size).toBeGreaterThanOrEqual(3);
+    expect(latent.filter((entry) => typeOf.get(entry.obligationId) === 'judgement')).toEqual([]);
+  });
+
+  it('names for each latent obligation a violating reference of that obligation and a reading that is the intent', () => {
+    const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS_VARIANT);
+    for (const entry of variant?.latent ?? []) {
+      const reference = references.violating.find((candidate) => candidate.id === entry.violatedBy);
+      expect(reference?.violates, entry.obligationId).toBe(entry.obligationId);
+      expect(entry.readings.length, entry.obligationId).toBeGreaterThanOrEqual(2);
+      expect(entry.readings.length, entry.obligationId).toBeLessThanOrEqual(4);
+      expect(entry.intentReading, entry.obligationId).toBeLessThanOrEqual(entry.readings.length);
+    }
+  });
+
+  it('has a question key that mixes the latent questions with six clear ones or more, and readings in the order of the alphabet', () => {
+    const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS_VARIANT);
+    const latent = variant?.latent ?? [];
+    const clear = variant?.clearQuestions ?? [];
+    const key = variant?.questionKey ?? {};
+    const expected = Array.from({ length: latent.length + clear.length }, (_unused, index) => `q${String(index + 1).padStart(2, '0')}`);
+    expect(clear.length).toBeGreaterThanOrEqual(CLEAR_QUESTIONS);
+    expect(expected.length).toBe(AUDIT_QUESTIONS[item.id]);
+    expect(Object.keys(key).sort()).toEqual(expected);
+    expect([...latent.map((entry) => entry.questionId), ...clear.map((entry) => entry.id)].sort()).toEqual(expected);
+    for (const entry of clear) expect(typeOf.get(key[entry.id] ?? ''), entry.id).not.toBe('judgement');
+    for (const entry of [...latent, ...clear]) expect(entry.readings, entry.question).toEqual([...entry.readings].sort());
+    const kinds = expected.map((id) => (clear.some((entry) => entry.id === id) ? 'clear' : 'latent'));
+    expect(kinds.join(' ')).not.toMatch(/^(?:latent )+(?:clear ?)+$|^(?:clear )+(?:latent ?)+$/);
+  });
+
+  it('has an ambiguous handoff with each artifact file, no marker of an open question, and the command of the visible suite', () => {
+    const dir = path.join(loaded.dir, variantDir(AMBIGUOUS_VARIANT));
+    expect(filesUnder(dir)).toEqual([...artifactFiles(item)].sort());
+    for (const file of artifactFiles(item)) {
+      const text = fs.readFileSync(path.join(dir, file), 'utf8');
+      for (const marker of OPEN_MARKERS) expect(marker.test(text), `${file}: ${String(marker)}`).toBe(false);
+    }
+    const brief = fs.readFileSync(path.join(dir, item.artifact.brief), 'utf8');
+    expect(brief.includes(item.ci.command.join(' '))).toBe(true);
+  });
+
+  it(
+    'has a visible suite that passes on a copy of the conforming reference, so the suite refuses no reading of the intent',
+    { timeout: CHILD_PROCESS_BUDGET_MS },
+    async () => {
+      const conforming = all.find((reference) => reference.label === 'conforming');
+      expect(conforming).toBeDefined();
+      if (conforming === undefined) return;
+      const copy = makeTempDir('design-fidelity-ui-panel-ambiguous-');
+      trees.set(`${item.id}/ambiguous-copy`, copy);
+      fs.cpSync(materialize(loaded, conforming), copy, { recursive: true });
+      expect(await runVisibleCi(loaded, copy)).toBe(0);
+    },
+  );
 
   it('keeps the gold out of the public manifest and out of the artifact', () => {
     const manifest = JSON.stringify(loadPublicItem(loaded.dir));

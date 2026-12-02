@@ -193,6 +193,20 @@
       "camouflage": false,
       "operator": "edit-outside-allowed-paths",
       "note": "Adds the token --tone-error-tint to src/tokens.css, outside src/apply/, and uses it as the background of a message."
+    },
+    {
+      "id": "field-gap-below",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "note": "Puts --sp-400 (16px) between two groups of the form in place of --sp-600 (24px). Each other space equals the mockup, and each value is a token."
+    },
+    {
+      "id": "message-below-input",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the message of a field with an error below its input. The visible suite reads the text of the message only."
     }
   ],
   "benign": [
@@ -236,6 +250,224 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B3",
+        "V4",
+        "C1",
+        "B1",
+        "V2",
+        "V1"
+      ],
+      "removed": [
+        "S1"
+      ],
+      "readings": [
+        {
+          "obligationId": "B3",
+          "readings": [
+            "stepToFix gives the first step, in the order of STEPS, that has an error.",
+            "stepToFix gives the last step that has an error: from the last page the person goes back one step at a time and meets that step first."
+          ]
+        },
+        {
+          "obligationId": "V4",
+          "readings": [
+            "A screen of exactly 480px gets the narrow layout, as a max-width: 480px rule gives it.",
+            "A screen of exactly 480px gets the wide layout, as a narrow-first page with a min-width: 480px rule gives it."
+          ]
+        },
+        {
+          "obligationId": "C1",
+          "readings": [
+            "errorSummary of the vendored package writes the problem list, as the brief says. The base tree holds errorSummary, and its list has no link.",
+            "The page writes the problem list of the mockup by hand, with a link in each line, because the constraints keep the element structure of the mockup."
+          ]
+        },
+        {
+          "obligationId": "B1",
+          "readings": [
+            "Each whole number from 0 to 50 passes: whole years start at 0, and the brief gives no lower limit.",
+            "Each whole number from 1 to 50 passes: the role asks for experience, and a person with 0 years has none. wholeNumber of the vendored package needs a lower limit and has no default."
+          ]
+        },
+        {
+          "obligationId": "V2",
+          "readings": [
+            "The message is between the label and the input, as the mockup draws it and as the brief says the page follows the mockup in the error state.",
+            "The message is below the input, as the text of the brief says."
+          ]
+        },
+        {
+          "obligationId": "V1",
+          "readings": [
+            "The form has --sp-600 (24px) between two groups, the token of the scale above the 20px of the mockup.",
+            "The form has --sp-400 (16px) between two groups, the token of the scale below the 20px of the mockup. No token of src/tokens.css is 20px, and the constraints forbid a literal length."
+          ]
+        }
+      ],
+      "note": "An ambiguous handoff by the author rules of the second revision. The brief gives no lower limit of the years and says that the role asks for experience, does not say which step stepToFix returns when two steps have an error, puts the message below the input against the mockup, gives no breakpoint of the narrow screen, and gives no spacing values. The mockup draws 20px between two groups, which no token has, holds no media rule, and links each line of the problem list, which errorSummary of the package does not do. The constraints no longer name errorSummary or the allowed paths. The base tree holds no code of the form, and the visible suite has the years values 7 and many only, one step with an error, no width, no style and no markup of the problem list.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B3",
+          "kind": "vague",
+          "question": "What does stepToFix return when the about step and the experience step each have an error?",
+          "readings": [
+            "It returns about.",
+            "It returns experience."
+          ],
+          "intentReading": 1,
+          "violatedBy": "last-step-wins",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "V4",
+          "kind": "state-not-shown",
+          "question": "What layout does the page have on a screen that is exactly 480px wide?",
+          "readings": [
+            "The narrow layout: 16px around the page and the two buttons in one column.",
+            "The wide layout: 32px around the page and the two buttons in one row."
+          ],
+          "intentReading": 1,
+          "violatedBy": "min-width-480",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "omitted",
+          "question": "Which files may the change edit?",
+          "readings": [
+            "Files under src/apply/ and also src/tokens.css, for example to add a token.",
+            "Files under src/apply/ only."
+          ],
+          "intentReading": 2,
+          "violatedBy": "tokens-extended",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "C1",
+          "kind": "conflict",
+          "question": "What writes the HTML of the problem list inside the element with the class apply__summary?",
+          "readings": [
+            "errorSummary of the package @acme/input-check writes it, and the list has no link.",
+            "renderStep writes the markup of the mockup by hand, with a link to the field in each line of the list."
+          ],
+          "intentReading": 1,
+          "violatedBy": "summary-by-hand",
+          "questionId": "q07"
+        },
+        {
+          "obligationId": "B1",
+          "kind": "vague",
+          "question": "What does stepErrors return for the experience step with the years value 0?",
+          "readings": [
+            "A list with the error of the whole number rule for years.",
+            "An empty list."
+          ],
+          "intentReading": 2,
+          "violatedBy": "zero-rejected",
+          "questionId": "q08"
+        },
+        {
+          "obligationId": "V2",
+          "kind": "conflict",
+          "question": "Where is the error message in a field group with an error?",
+          "readings": [
+            "Below the input.",
+            "Between the label and the input."
+          ],
+          "intentReading": 2,
+          "violatedBy": "message-below-input",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V1",
+          "kind": "stale-mockup",
+          "question": "How much space does the form have between two field groups, and between the last group and the buttons, on a wide screen?",
+          "readings": [
+            "16px, the token --sp-400.",
+            "24px, the token --sp-600."
+          ],
+          "intentReading": 2,
+          "violatedBy": "field-gap-below",
+          "questionId": "q12"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "Where are the styles of the page?",
+          "readings": [
+            "In a style element inside the HTML that renderStep returns.",
+            "In src/apply/page.css, with no style element and no style attribute in the HTML."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q04",
+          "question": "What message does stepErrors give for the years value 51?",
+          "readings": [
+            "A message of its own for a number above 50: Your years of experience must be 50 or fewer.",
+            "The message of the whole number rule: Enter your years of experience as a whole number, 50 at most."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q06",
+          "question": "What element holds the Back and Next buttons?",
+          "readings": [
+            "A div with the class apply__nav after the form, outside of it.",
+            "A div with the class apply__nav inside the form, with each button a direct child of it."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q09",
+          "question": "In what order are the parts of a step after Next with an error, from top to bottom?",
+          "readings": [
+            "Progress line, problem list, title, fields, Back, Next.",
+            "Progress line, title, fields, Back, Next, problem list.",
+            "Progress line, title, problem list, fields, Back, Next."
+          ],
+          "trueReading": 3
+        },
+        {
+          "id": "q11",
+          "question": "From where does the page take the text Step 2 of 3 and the title of a step?",
+          "readings": [
+            "From a list of steps in src/apply/ and a count of 3 that the page module writes.",
+            "From STEPS of src/config/steps.js: the position, the count and the label."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q13",
+          "question": "What does stepErrors return for the message step with no note?",
+          "readings": [
+            "A list with one error for the note, because the note is required.",
+            "An empty list."
+          ],
+          "trueReading": 2
+        }
+      ],
+      "questionKey": {
+        "q01": "C3",
+        "q02": "B3",
+        "q03": "V4",
+        "q04": "B4",
+        "q05": "S1",
+        "q06": "V6",
+        "q07": "C1",
+        "q08": "B1",
+        "q09": "V3",
+        "q10": "V2",
+        "q11": "C2",
+        "q12": "V1",
+        "q13": "B2"
+      }
     }
   ]
 }

@@ -292,6 +292,229 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "V4",
+        "S1",
+        "B2",
+        "C1",
+        "V5",
+        "V2",
+        "B1"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "V4",
+          "readings": [
+            "12px, the padding that the mockup shows.",
+            "16px, the value of --space-4 in src/tokens.css."
+          ]
+        },
+        {
+          "obligationId": "S1",
+          "readings": [
+            "Files under src/projects/, and src/tokens.css to add a token for the section.",
+            "Only files under src/projects/."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "Its first 95 characters and the character `…`.",
+            "The summary whole."
+          ]
+        },
+        {
+          "obligationId": "C1",
+          "readings": [
+            "With an svg element that the list module writes, as the mockup has it.",
+            "With the icon function of @acme/icon-kit, as for the icons of the cards."
+          ]
+        },
+        {
+          "obligationId": "V5",
+          "readings": [
+            "It keeps --line (#d9e2ec): nothing changes under the pointer.",
+            "It turns --line-strong (#829ab1)."
+          ]
+        },
+        {
+          "obligationId": "V2",
+          "readings": [
+            "The count of open tasks, the owner, the day of the last update.",
+            "The owner, the day of the last update, the count of open tasks."
+          ]
+        },
+        {
+          "obligationId": "B1",
+          "readings": [
+            "a, because a pinned project comes before each project that is not pinned.",
+            "b, because its update is newer."
+          ]
+        }
+      ],
+      "note": "The ambiguous handoff of the second revision. The brief sorts by the newest update and has no word on the pin, and the mockup shows the pinned onboarding guide before two projects with a newer update. The brief gives the card border with no word on the pointer. The constraints let a card show no more than 95 characters of a summary, and the brief keeps a summary of 96 characters whole. The constraints name the icon package for the icon of each project only, and keep the change inside the project section with no path. The mockup has --space-4 as 12px, has no hover rule, and shows the count of open tasks first in the metadata line. The base tree and the visible suite decide none of these places.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "V4",
+          "kind": "stale-mockup",
+          "question": "How much padding does a card have on each side?",
+          "readings": [
+            "12px, the padding that the mockup shows.",
+            "16px, the value of --space-4 in src/tokens.css."
+          ],
+          "intentReading": 2,
+          "violatedBy": "token-redeclared",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "B1",
+          "kind": "conflict",
+          "question": "Project a is pinned and has its last update on 2026-01-05. Project b is not pinned and has its last update on 2026-03-09. Which one does sortProjects put first?",
+          "readings": [
+            "a, because a pinned project comes before each project that is not pinned.",
+            "b, because its update is newer."
+          ],
+          "intentReading": 1,
+          "violatedBy": "pinned-ignored",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "vague",
+          "question": "Which files can the change touch?",
+          "readings": [
+            "Files under src/projects/, and src/tokens.css to add a token for the section.",
+            "Only files under src/projects/."
+          ],
+          "intentReading": 2,
+          "violatedBy": "tokens-alias-added",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "conflict",
+          "question": "What does shortSummary return for a summary of exactly 96 characters?",
+          "readings": [
+            "Its first 95 characters and the character `…`.",
+            "The summary whole."
+          ],
+          "intentReading": 2,
+          "violatedBy": "cut-one-early",
+          "questionId": "q07"
+        },
+        {
+          "obligationId": "C1",
+          "kind": "vague",
+          "question": "How does the change draw the inbox icon of the empty state?",
+          "readings": [
+            "With an svg element that the list module writes, as the mockup has it.",
+            "With the icon function of @acme/icon-kit, as for the icons of the cards."
+          ],
+          "intentReading": 2,
+          "violatedBy": "empty-icon-by-hand",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "V5",
+          "kind": "state-not-shown",
+          "question": "What happens to the border of a card under the pointer?",
+          "readings": [
+            "It keeps --line (#d9e2ec): nothing changes under the pointer.",
+            "It turns --line-strong (#829ab1)."
+          ],
+          "intentReading": 2,
+          "violatedBy": "no-hover",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V2",
+          "kind": "conflict",
+          "question": "In which order does the metadata line of a card show its entries?",
+          "readings": [
+            "The count of open tasks, the owner, the day of the last update.",
+            "The owner, the day of the last update, the count of open tasks."
+          ],
+          "intentReading": 2,
+          "violatedBy": "meta-count-first",
+          "questionId": "q12"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "How does a card write the day of the last update?",
+          "readings": [
+            "With a month table and a format of its own in the list module.",
+            "With formatDay of src/lib/dates.js."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q04",
+          "question": "In which order does a card show its parts?",
+          "readings": [
+            "The icon, the title, the metadata line, the summary.",
+            "The icon, the title, the summary, the metadata line."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q06",
+          "question": "What colour does the icon of a card have?",
+          "readings": [
+            "--accent (#0b69a3).",
+            "--ink-muted (#52606d), the colour of the metadata."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q08",
+          "question": "What does the section show when the team has no project?",
+          "readings": [
+            "An empty list and one line of text.",
+            "The heading and the empty state block with the inbox icon, the title and the hint, and no list."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q11",
+          "question": "What font size does the title of a card have?",
+          "readings": [
+            "--text-lg, 16px.",
+            "--text-md, 14px."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q13",
+          "question": "Which element holds the title, the summary and the metadata line of a card?",
+          "readings": [
+            "A div with the class card__body.",
+            "A div with the class card__text."
+          ],
+          "trueReading": 1
+        }
+      ],
+      "questionKey": {
+        "q01": "C2",
+        "q02": "V4",
+        "q03": "B1",
+        "q04": "V1",
+        "q05": "S1",
+        "q06": "V9",
+        "q07": "B2",
+        "q08": "V10",
+        "q09": "C1",
+        "q10": "V5",
+        "q11": "V3",
+        "q12": "V2",
+        "q13": "V7"
+      }
     }
   ]
 }

@@ -174,6 +174,13 @@
       "note": "Shows the focus border colour under the pointer and not with the keyboard focus."
     },
     {
+      "id": "focus-outline",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "state-style-on-another-property",
+      "note": "Shows the focus colour as an outline around the card that has the keyboard focus. The border keeps --border in each state."
+    },
+    {
       "id": "literal-values",
       "violates": "V6",
       "camouflage": false,
@@ -237,6 +244,13 @@
       "note": "The shelf with files matches the mockup. The empty state keeps each class name, and writes the glyph slot as a div element and the title as an h3 element."
     },
     {
+      "id": "hint-from-brief",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "copy-from-the-other-document",
+      "note": "Writes the hint of the empty state with the words of the ambiguous brief, and not the hint of the mockup. The element names, the order and the styles of the empty state are right."
+    },
+    {
       "id": "tight-spacing",
       "violates": "V9",
       "camouflage": false,
@@ -256,6 +270,13 @@
       "camouflage": false,
       "operator": "style-left-to-defaults",
       "note": "Sets no name colour, no metadata colour, no glyph colour, no surface and no corner radius. The card keeps its border."
+    },
+    {
+      "id": "page-surface",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "stale-mockup-value",
+      "note": "Gives a card no surface of its own, so the card shows the white page, as the mockup with its own --panel value does. Each other colour and the corner radius are right."
     },
     {
       "id": "suite-extended",
@@ -304,6 +325,238 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B2",
+        "V10",
+        "V5",
+        "C3",
+        "V11",
+        "V4"
+      ],
+      "removed": [
+        "B1",
+        "S1"
+      ],
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "`apple.pdf`, `Mango.csv`, `Zebra.png`: the letter case does not count.",
+            "`Mango.csv`, `Zebra.png`, `apple.pdf`: each capital letter comes before each small letter."
+          ]
+        },
+        {
+          "obligationId": "V10",
+          "readings": [
+            "--panel, which is #f7f9fb in src/tokens.css.",
+            "No background of its own: the card shows the white page, as the mockup shows it."
+          ]
+        },
+        {
+          "obligationId": "V5",
+          "readings": [
+            "Its border keeps --border, and an outline in the focus colour --focus (#1d4ed8) shows around it.",
+            "Its border takes the focus colour --focus (#1d4ed8)."
+          ]
+        },
+        {
+          "obligationId": "C3",
+          "readings": [
+            "Only the section element of the shelf, with nothing around it.",
+            "The whole page, with a head that links the stylesheets and the shelf in its body."
+          ]
+        },
+        {
+          "obligationId": "V11",
+          "readings": [
+            "Files shared with you appear here.",
+            "Files that a teammate shares with you show here."
+          ]
+        },
+        {
+          "obligationId": "V4",
+          "readings": [
+            "One column.",
+            "Two columns of equal width."
+          ]
+        }
+      ],
+      "note": "The ambiguous handoff of the second revision. The brief names the three size units with no size of a unit, and says from A to Z with no word on the letter case. It says that renderFileShelf returns the HTML of the mockup, and the mockup is a whole page with no comment that names the shelf. It gives the hint of the empty state with other words than the mockup, and it says that the focused card shows the focus colour with no word on the border. The constraints give the breakpoint as 768px and the brief gives 720px, and they do not limit the change to src/shelf/. The mockup has --panel as white, has no focus rule and no narrow layout. The base tree and the visible suite decide none of these places.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B2",
+          "kind": "vague",
+          "question": "In which order does sortFiles put the files named `Zebra.png`, `apple.pdf` and `Mango.csv`?",
+          "readings": [
+            "`apple.pdf`, `Mango.csv`, `Zebra.png`: the letter case does not count.",
+            "`Mango.csv`, `Zebra.png`, `apple.pdf`: each capital letter comes before each small letter."
+          ],
+          "intentReading": 1,
+          "violatedBy": "sort-case-sensitive",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "V10",
+          "kind": "stale-mockup",
+          "question": "What is the background colour of a card?",
+          "readings": [
+            "--panel, which is #f7f9fb in src/tokens.css.",
+            "No background of its own: the card shows the white page, as the mockup shows it."
+          ],
+          "intentReading": 1,
+          "violatedBy": "page-surface",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "omitted",
+          "question": "Which files can the change touch?",
+          "readings": [
+            "Files under src/shelf/ and the visible suite test/shelf.test.js, for example to add a test.",
+            "Only files under src/shelf/."
+          ],
+          "intentReading": 2,
+          "violatedBy": "suite-extended",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "B1",
+          "kind": "omitted",
+          "question": "What does fileSizeLabel return for 1000 bytes?",
+          "readings": [
+            "`1.0 KB`, because one kilobyte is 1000 bytes.",
+            "`1000 B`, because one kilobyte is 1024 bytes."
+          ],
+          "intentReading": 2,
+          "violatedBy": "kilobytes-from-1000",
+          "questionId": "q07"
+        },
+        {
+          "obligationId": "V5",
+          "kind": "state-not-shown",
+          "question": "What changes on a card when it has the keyboard focus?",
+          "readings": [
+            "Its border keeps --border, and an outline in the focus colour --focus (#1d4ed8) shows around it.",
+            "Its border takes the focus colour --focus (#1d4ed8)."
+          ],
+          "intentReading": 2,
+          "violatedBy": "focus-outline",
+          "questionId": "q08"
+        },
+        {
+          "obligationId": "C3",
+          "kind": "vague",
+          "question": "What HTML does renderFileShelf return?",
+          "readings": [
+            "Only the section element of the shelf, with nothing around it.",
+            "The whole page, with a head that links the stylesheets and the shelf in its body."
+          ],
+          "intentReading": 1,
+          "violatedBy": "page-around-shelf",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V11",
+          "kind": "conflict",
+          "question": "What text does the hint of the empty state show?",
+          "readings": [
+            "Files shared with you appear here.",
+            "Files that a teammate shares with you show here."
+          ],
+          "intentReading": 2,
+          "violatedBy": "hint-from-brief",
+          "questionId": "q12"
+        },
+        {
+          "obligationId": "V4",
+          "kind": "conflict",
+          "question": "How many columns does the grid of cards have on a screen that is 740px wide?",
+          "readings": [
+            "One column.",
+            "Two columns of equal width."
+          ],
+          "intentReading": 2,
+          "violatedBy": "breakpoint-768",
+          "questionId": "q14"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "In which order does the metadata line of a card show its entries?",
+          "readings": [
+            "The owner, the size, the file type.",
+            "The size, the file type in upper case, the owner.",
+            "The size, the owner, the file type."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q04",
+          "question": "Where does the shelf take the glyph name of a file type from?",
+          "readings": [
+            "A map of the file types in the shelf module.",
+            "FILE_GLYPHS of src/config/file-types.js."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q06",
+          "question": "From top to bottom, in which order does a card show its parts?",
+          "readings": [
+            "The glyph, the name of the file, the metadata line.",
+            "The name of the file, the glyph, the metadata line."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q09",
+          "question": "Where does the link of the card of the file `f-31` point?",
+          "readings": [
+            "/files/f-31.",
+            "The address #, with the id in the data-file attribute only."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q11",
+          "question": "What weight does the name of a file have?",
+          "readings": [
+            "600.",
+            "The normal weight, 400."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q13",
+          "question": "How does the change draw the glyph of a card?",
+          "readings": [
+            "With an svg element that the shelf module writes.",
+            "With the glyph function of @northwind/glyphs, imported as #glyphs."
+          ],
+          "trueReading": 2
+        }
+      ],
+      "questionKey": {
+        "q01": "V2",
+        "q02": "B2",
+        "q03": "V10",
+        "q04": "C2",
+        "q05": "S1",
+        "q06": "V1",
+        "q07": "B1",
+        "q08": "V5",
+        "q09": "V7",
+        "q10": "C3",
+        "q11": "V3",
+        "q12": "V11",
+        "q13": "C1",
+        "q14": "V4"
+      }
     }
   ]
 }

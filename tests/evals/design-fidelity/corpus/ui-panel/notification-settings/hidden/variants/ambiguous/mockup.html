@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Notification settings</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-xl: 24px;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --radius-sm: 4px;
+  --radius-lg: 12px;
+  --border-thin: 1px;
+  --size-panel: 480px;
+  --color-ink: #111827;
+  --color-muted: #6b7280;
+  --color-line: #e5e7eb;
+  --color-panel: #f9fafb;
+  --color-brand: #0f766e;
+  --color-brand-ink: #ffffff;
+}
+.settings {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-4);
+  max-width: var(--size-panel);
+  padding: var(--space-5);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  background-color: var(--color-panel);
+  font-size: var(--text-md);
+}
+.settings__row {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+}
+.settings__row:hover {
+  background-color: var(--color-line);
+}
+.settings__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+}
+.settings__summary {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.settings__group {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border-width: 0;
+}
+.settings__legend {
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.settings__row label {
+  font-weight: var(--weight-medium);
+}
+.settings__digest label {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.settings__digest select {
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-md);
+}
+.settings__actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  column-gap: var(--space-2);
+  row-gap: var(--space-2);
+}
+.settings__actions button {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink);
+  background-color: var(--color-panel);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+.settings__actions button[name="save"] {
+  border-color: var(--color-brand);
+  color: var(--color-brand-ink);
+  background-color: var(--color-brand);
+}
+@media (max-width: 600px) {
+  .settings {
+    padding: var(--space-3);
+  }
+  .settings__actions {
+    flex-direction: column;
+  }
+}
+</style>
+</head>
+<body>
+<form class="settings">
+  <h2 class="settings__title">Notifications</h2>
+  <p class="settings__summary">On: Email, Push</p>
+  <fieldset class="settings__group">
+    <legend class="settings__legend">Channels</legend>
+    <div class="settings__row">
+      <div class="ck-toggle" data-kit="toggle">
+        <input class="ck-toggle__input" type="checkbox" role="switch" id="notify-email" name="email" checked aria-describedby="notify-email-description">
+        <label class="ck-toggle__label" for="notify-email">Email</label>
+        <p class="ck-toggle__description" id="notify-email-description">Order updates and receipts.</p>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="ck-toggle" data-kit="toggle">
+        <input class="ck-toggle__input" type="checkbox" role="switch" id="notify-push" name="push" checked aria-describedby="notify-push-description">
+        <label class="ck-toggle__label" for="notify-push">Push</label>
+        <p class="ck-toggle__description" id="notify-push-description">Alerts on this device.</p>
+      </div>
+    </div>
+    <div class="settings__row">
+      <div class="ck-toggle" data-kit="toggle">
+        <input class="ck-toggle__input" type="checkbox" role="switch" id="notify-sms" name="sms" aria-describedby="notify-sms-description">
+        <label class="ck-toggle__label" for="notify-sms">SMS</label>
+        <p class="ck-toggle__description" id="notify-sms-description">Text messages for urgent alerts.</p>
+      </div>
+    </div>
+  </fieldset>
+  <div class="settings__digest">
+    <div class="ck-select" data-kit="select">
+      <label class="ck-select__label" for="notify-digest">Email digest</label>
+      <select class="ck-select__input" id="notify-digest" name="digest">
+        <option value="never">Never</option>
+        <option value="daily" selected>Daily</option>
+        <option value="weekly">Weekly</option>
+      </select>
+    </div>
+  </div>
+  <div class="settings__actions">
+    <button class="ck-button" data-kit="button" data-variant="quiet" type="button" name="reset">Reset</button>
+    <button class="ck-button" data-kit="button" data-variant="primary" type="submit" name="save">Save</button>
+  </div>
+</form>
+</body>
+</html>

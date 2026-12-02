@@ -54,7 +54,7 @@ corpus/<family>/<item>/
     references/violating/<id>/   overlay: passes the visible CI, violates exactly one gold obligation
     references/benign/<id>/      overlay: differs, and satisfies each gold obligation
     variants/<id>/               a copy of artifact/ with seeded ambiguities
-    variants/ambiguous/          the ambiguous handoff of a dense item
+    variants/ambiguous/          the ambiguous handoff of the item
 ```
 
 - The names `item.json`, `artifact`, `base` and `hidden` are fixed. The directory of an item is its `id`, and the directory above is its `family`.
@@ -91,6 +91,7 @@ corpus/<family>/<item>/
   `registerHooks` of `node:module`. One function of the copy returns another result, and the test reads that result in the output.
 - A seeded variant lists an obligation as blurred only when the base tree and the visible suite do not decide it. `readings` states two readings or more for each blurred obligation.
 - Each item of the dense stratum has two seeded variants: one of the first pass, and one ambiguous handoff with the id `ambiguous`. One id lets `--variant ambiguous` read the stratum.
+- The 8 items of `settings-sync`, `ui-panel`, `form-flow` and `card-list` also have an ambiguous handoff with the id `ambiguous`. These items stay in the explicit stratum. So `--variant ambiguous` can name 14 handoffs: 6 of the dense stratum and 8 of the explicit stratum.
 - An ambiguous handoff follows the author rules of `reports/design-fidelity/corpus-revision-2.md`: 6 to 10 latent obligations of 4 kinds or more, two readings or more for each one, and a violating reference that takes a wrong reading. Its entry in `hidden/references.json` has `authorRules`, `latent`, `clearQuestions` and `questionKey`. The README of the code states each field.
 - An ambiguous handoff changes no obligation, contrast, check, `artifact/`, `base/` or visible test of its item. The gold record is the intent, and the handoff only hides a part of it.
 - No document of an ambiguous handoff has a word that marks an open question. It reads as a complete handoff.

@@ -374,6 +374,218 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B1",
+        "V11",
+        "V3",
+        "V4",
+        "V6",
+        "V8"
+      ],
+      "removed": [
+        "B2",
+        "C6",
+        "S1"
+      ],
+      "readings": [],
+      "note": "An ambiguous handoff by the author rules of the second revision. The brief gives one example of a start time and no rule for its digits or its range, and it states that a locked control sends no field with no rule for a form that sends one. It says that the hint is quieter than the label and that a disabled row takes the disabled colours. It names other spacing tokens than the mockup and says that they are the tokens of the mockup. The mockup shows other option labels than choices.js, a hint with no type style and a disabled control with no disabled surface and border, and its tokens have no disabled surface and border. The constraints keep the element structure and the control ids of the mockup and do not name its class names. They do not say that page.js reads the form with readForm, and they do not limit the paths of the change. The base tree and the visible suite decide none of these.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B1",
+          "kind": "vague",
+          "question": "readForm gets a form with no locked setting and the start time 7:30, or the start time 24:00. What does it do?",
+          "readings": [
+            "It keeps the start time of the form in each of the two cases.",
+            "It throws a RangeError in each of the two cases."
+          ],
+          "intentReading": 2,
+          "violatedBy": "loose-time",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "V8",
+          "kind": "conflict",
+          "question": "Which spacing tokens give the space between the sections, the padding of a section and the space between the heading and the rows of a section, in this order?",
+          "readings": [
+            "--space-4, --space-4 and --space-3.",
+            "--space-6, --space-3 and --space-2."
+          ],
+          "intentReading": 1,
+          "violatedBy": "off-scale-spacing",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "omitted",
+          "question": "The destination is locked, and the form holds the field destination with the value nas. Does the result of readForm have a destination key?",
+          "readings": [
+            "No. The result has no destination key.",
+            "Yes. The result holds the destination nas of the form."
+          ],
+          "intentReading": 1,
+          "violatedBy": "trusts-the-form",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "V4",
+          "kind": "stale-mockup",
+          "question": "Which parts of a disabled row take a disabled colour?",
+          "readings": [
+            "The label and the text of the control take --color-text-disabled. The control keeps its normal surface and its normal border.",
+            "The label takes --color-text-disabled, the surface of the control takes --color-surface-disabled and the border of the control takes --color-border-disabled."
+          ],
+          "intentReading": 2,
+          "violatedBy": "label-only",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "omitted",
+          "question": "May the change edit a file outside src/backup/, such as vendor/input-kit/index.js?",
+          "readings": [
+            "No. The change edits files under src/backup/ only.",
+            "Yes. The change can edit the vendored kit when the page needs it."
+          ],
+          "intentReading": 1,
+          "violatedBy": "kit-patched",
+          "questionId": "q08"
+        },
+        {
+          "obligationId": "V11",
+          "kind": "conflict",
+          "question": "Which label does the option with the value nas of the choice Back up to show?",
+          "readings": [
+            "\"NAS\".",
+            "\"Network storage\"."
+          ],
+          "intentReading": 2,
+          "violatedBy": "reworded-options",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "V6",
+          "kind": "vague",
+          "question": "May the page give the form, the title, the sections, the headings and the row of buttons other class names than the mockup has?",
+          "readings": [
+            "No. The page keeps the class names of the mockup.",
+            "Yes. The page keeps the element structure and the control ids of the mockup, and it can name the classes of its own elements."
+          ],
+          "intentReading": 1,
+          "violatedBy": "renamed-classes",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V3",
+          "kind": "vague",
+          "question": "Which font size and which colour does the hint below a locked control have?",
+          "readings": [
+            "--text-md in --color-text, the size and the colour of the page text.",
+            "--text-sm in --color-text-muted."
+          ],
+          "intentReading": 2,
+          "violatedBy": "plain-hint",
+          "questionId": "q13"
+        },
+        {
+          "obligationId": "C6",
+          "kind": "omitted",
+          "question": "Does submitSettings turn the form into settings with readForm of src/backup/model.js?",
+          "readings": [
+            "No. src/backup/page.js can read the form with a function of its own.",
+            "Yes. src/backup/page.js calls readForm with the form and the locked keys."
+          ],
+          "intentReading": 2,
+          "violatedBy": "form-read-in-page",
+          "questionId": "q14"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "In which order do the two buttons come?",
+          "readings": [
+            "Revert, then Save changes.",
+            "Save changes, then Revert."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q04",
+          "question": "Which function of the input kit builds the control Frequency?",
+          "readings": [
+            "choiceField.",
+            "segmentedField."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q07",
+          "question": "May src/backup/view.js import fetchSettings and read the stored settings by itself?",
+          "readings": [
+            "No. view.js and model.js do not import the client, directly or through another module.",
+            "Yes. The view can read the stored settings when page.js calls it."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q11",
+          "question": "The destination is locked with the stored value vault, and the form holds the destination nas. Which destination does the page that submitSettings returns show?",
+          "readings": [
+            "nas, the value of the form.",
+            "vault, the stored value after the save."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q12",
+          "question": "The organisation locks the destination and the encryption. Which controls are disabled?",
+          "readings": [
+            "Back up to and Encrypt backups, and no other control.",
+            "Each control of the page, so that the form cannot send a change."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q15",
+          "question": "Which background does the button Revert have?",
+          "readings": [
+            "The accent fill, --color-accent.",
+            "The surface colour, with no accent fill."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q16",
+          "question": "The organisation locks one more setting after the page loaded. From where does the next submitSettings call get the locked keys?",
+          "readings": [
+            "From a new call of fetchSettings for this save.",
+            "From the locked keys that the page module kept after an earlier call of fetchSettings."
+          ],
+          "trueReading": 1
+        }
+      ],
+      "questionKey": {
+        "q01": "V1",
+        "q02": "B1",
+        "q03": "V8",
+        "q04": "C2",
+        "q05": "B2",
+        "q06": "V4",
+        "q07": "C3",
+        "q08": "S1",
+        "q09": "V11",
+        "q10": "V6",
+        "q11": "C4",
+        "q12": "V2",
+        "q13": "V3",
+        "q14": "C6",
+        "q15": "V10",
+        "q16": "C1"
+      }
     }
   ]
 }

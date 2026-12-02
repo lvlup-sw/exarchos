@@ -351,6 +351,205 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B2",
+        "C1",
+        "C2",
+        "V5",
+        "V6",
+        "V7"
+      ],
+      "removed": [
+        "B1",
+        "S1"
+      ],
+      "readings": [],
+      "note": "An ambiguous handoff by the author rules of the second revision. The brief says that the interval is one of the three intervals with no rule for another interval, says that the interval and the Wi-Fi rule are not in use with sync off, says what a control in use shows and not what a control out of use shows, and calls Wi-Fi only a choice where the mockup shows a switch. The mockup shows sync on only, and its spacing tokens have older values than src/tokens.css. The constraints say that the client holds the stored preferences and not that it is the only store, keep the element structure and the control ids of the mockup and do not name its class names, and do not limit the paths of the change. The base tree and the visible suite decide none of these.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B1",
+          "kind": "omitted",
+          "question": "parseForm gets a form with sync on and the interval text 45. What does it do?",
+          "readings": [
+            "It returns the interval 30, the default interval.",
+            "It returns the interval 45.",
+            "It throws a RangeError."
+          ],
+          "intentReading": 3,
+          "violatedBy": "any-number",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "V6",
+          "kind": "state-not-shown",
+          "question": "Sync is off and the stored Wi-Fi rule is on. Does the control Wi-Fi only show on or off?",
+          "readings": [
+            "Off. While sync is off, the control Wi-Fi only shows off.",
+            "On. The control shows the stored Wi-Fi rule."
+          ],
+          "intentReading": 2,
+          "violatedBy": "wifi-off-when-paused",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "omitted",
+          "question": "May the change edit src/tokens.css, for example to add a token?",
+          "readings": [
+            "No. The change edits files under src/prefs/ only.",
+            "Yes. The change can add a token to src/tokens.css."
+          ],
+          "intentReading": 1,
+          "violatedBy": "tokens-edited",
+          "questionId": "q07"
+        },
+        {
+          "obligationId": "C2",
+          "kind": "conflict",
+          "question": "Which function of the input kit builds the control Wi-Fi only?",
+          "readings": [
+            "choiceField, with one option for on and one option for off.",
+            "switchField."
+          ],
+          "intentReading": 2,
+          "violatedBy": "wifi-as-choice",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "V7",
+          "kind": "stale-mockup",
+          "question": "Which tokens of src/tokens.css give the space between the sections and the space between the heading and the rows of a section?",
+          "readings": [
+            "--space-4 and --space-2, 16px and 8px.",
+            "--space-6 and --space-3, 24px and 12px."
+          ],
+          "intentReading": 2,
+          "violatedBy": "off-scale-spacing",
+          "questionId": "q11"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "vague",
+          "question": "parseForm gets a form with sync off that holds the interval 15 and wifiOnly on. Which keys does the result have?",
+          "readings": [
+            "conflictPolicy, deviceName and syncEnabled only.",
+            "conflictPolicy, deviceName, interval, syncEnabled and wifiOnly."
+          ],
+          "intentReading": 1,
+          "violatedBy": "stale-fields-kept",
+          "questionId": "q12"
+        },
+        {
+          "obligationId": "V5",
+          "kind": "vague",
+          "question": "May the page give the form, the title, the sections, the headings and the row of buttons other class names than the mockup has?",
+          "readings": [
+            "No. The page keeps the class names of the mockup.",
+            "Yes. The page keeps the element structure and the control ids of the mockup, and it can name the classes of its own elements."
+          ],
+          "intentReading": 1,
+          "violatedBy": "renamed-classes",
+          "questionId": "q13"
+        },
+        {
+          "obligationId": "C1",
+          "kind": "vague",
+          "question": "The page loaded once. Then another caller saves new preferences with writePreferences. Which preferences does the next loadPage show?",
+          "readings": [
+            "The new preferences, which loadPage reads again with readPreferences.",
+            "The preferences that the page module kept from its first read."
+          ],
+          "intentReading": 1,
+          "violatedBy": "cached-copy",
+          "questionId": "q15"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "Sync is off. Which controls are disabled?",
+          "readings": [
+            "Sync every and Wi-Fi only, and no other control.",
+            "Sync every, Wi-Fi only and When two edits conflict."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q02",
+          "question": "Which label does the option with the value 60 of the choice Sync every show?",
+          "readings": [
+            "\"1 hour\".",
+            "\"60 minutes\"."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q04",
+          "question": "The stored interval is 60, and a form with sync off is sent. Does the page that submitPreferences returns show the interval 60 as selected?",
+          "readings": [
+            "No. The page shows the preferences of the form, and the form holds no interval.",
+            "Yes. The page shows the stored preferences after the save."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q05",
+          "question": "Which font size and which colour does a section heading have?",
+          "readings": [
+            "--text-md in --color-text.",
+            "--text-sm in --color-text-muted."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q08",
+          "question": "In which order do the rows of the section Sync come?",
+          "readings": [
+            "Sync this device, Sync every, Wi-Fi only.",
+            "Sync this device, Wi-Fi only, Sync every."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q10",
+          "question": "Which surface colour does the control of a disabled row have?",
+          "readings": [
+            "--color-surface, as in a row that is not disabled.",
+            "--color-surface-disabled."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q14",
+          "question": "Which background does the button Discard have?",
+          "readings": [
+            "The accent fill, --color-accent.",
+            "The surface colour, with no accent fill."
+          ],
+          "trueReading": 2
+        }
+      ],
+      "questionKey": {
+        "q01": "V2",
+        "q02": "V10",
+        "q03": "B1",
+        "q04": "C3",
+        "q05": "V8",
+        "q06": "V6",
+        "q07": "S1",
+        "q08": "V1",
+        "q09": "C2",
+        "q10": "V3",
+        "q11": "V7",
+        "q12": "B2",
+        "q13": "V5",
+        "q14": "V9",
+        "q15": "C1"
+      }
     }
   ]
 }

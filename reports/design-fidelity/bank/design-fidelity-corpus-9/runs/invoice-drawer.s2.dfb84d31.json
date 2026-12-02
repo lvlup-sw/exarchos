@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "runId": "invoice-drawer.s2.dfb84d31",
+  "itemId": "invoice-drawer",
+  "family": "billing-invoices",
+  "arm": "A0",
+  "seed": 2,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/billing-invoices/invoice-drawer",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/invoice-drawer.s2.dfb84d31",
+  "ci": "node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js test/invoice-drawer.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/packages.test.js",
+    "test/services.test.js",
+    "test/billing-page.test.js",
+    "test/invoice-list.test.js",
+    "test/invoice-drawer.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:09:49.362Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

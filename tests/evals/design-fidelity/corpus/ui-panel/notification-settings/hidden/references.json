@@ -193,6 +193,20 @@
       "camouflage": false,
       "operator": "default-text-style",
       "note": "Gives a channel description no colour and no size, so it takes the body text of the panel."
+    },
+    {
+      "id": "hover-line-colour",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "token-substitute",
+      "note": "Gives the channel row under the pointer the line colour in place of the row hover colour. The rule names a token."
+    },
+    {
+      "id": "relative-kit-path",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "import-path-substitute",
+      "note": "Imports toggle, select and button from vendor/control-kit/index.js by a relative path in place of #control-kit. The kit builds each control."
     }
   ],
   "benign": [
@@ -238,6 +252,197 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B2",
+        "C2",
+        "V4",
+        "V5"
+      ],
+      "removed": [
+        "B1",
+        "C1",
+        "S1",
+        "V12"
+      ],
+      "readings": [],
+      "note": "The brief drops the rule that ties the digest to email and says only that the digest goes out by email. It drops the rule that drops unknown keys, and says that the stored data can hold keys of older versions and that the account page writes the result back to that data. It lists the three digest values in the rule of the model. It gives the narrow layout at 480px, while the constraints ask for the breakpoint of the mockup and the mockup has its rule at 600px, and it says only that the row under the pointer is highlighted. The mockup keeps an older copy of the tokens with no row hover token and highlights a row with the line colour, and it draws each description as body text. The constraints do not name the import specifier of the kit, say only that the select shows FREQUENCIES, and do not limit the changed paths. The package.json of the base tree maps #control-kit, the visible suite imports the source by relative paths, and the comment of frequencies.js speaks of screens only.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B1",
+          "kind": "omitted",
+          "question": "What digest does normalizeSettings return for the input { email: false, digest: 'daily' }?",
+          "readings": [
+            "It returns the digest 'daily'.",
+            "It returns the digest 'never'."
+          ],
+          "intentReading": 2,
+          "violatedBy": "digest-kept",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "vague",
+          "question": "What does normalizeSettings return for the stored input { email: true, theme: 'dark' }?",
+          "readings": [
+            "The result holds the four setting keys and also theme: 'dark'.",
+            "The result holds the four setting keys only."
+          ],
+          "intentReading": 2,
+          "violatedBy": "spread-input",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "C1",
+          "kind": "two-conventions",
+          "question": "How does src/settings/view.js import the functions of the control kit?",
+          "readings": [
+            "By the relative path of vendor/control-kit/index.js, as the visible suite imports each module of src/ by its relative path.",
+            "By the specifier '#control-kit', which the imports field of package.json maps to the kit."
+          ],
+          "intentReading": 2,
+          "violatedBy": "relative-kit-path",
+          "questionId": "q12"
+        },
+        {
+          "obligationId": "C2",
+          "kind": "vague",
+          "question": "Where does normalizeSettings get the list of the valid digest values?",
+          "readings": [
+            "From FREQUENCIES of src/config/frequencies.js, so the change holds no second list of the values.",
+            "From a list of the three values in src/settings/model.js, while the select of the view reads FREQUENCIES."
+          ],
+          "intentReading": 1,
+          "violatedBy": "second-list",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "omitted",
+          "question": "Which files does the change edit?",
+          "readings": [
+            "Files under src/settings/ and the visible suite test/settings.test.js, to which it adds tests.",
+            "Files under src/settings/ only."
+          ],
+          "intentReading": 2,
+          "violatedBy": "test-edited",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "V4",
+          "kind": "conflict",
+          "question": "At which viewport widths does the panel use the padding --space-3 and stack the two buttons?",
+          "readings": [
+            "At 480px and less.",
+            "At 600px and less."
+          ],
+          "intentReading": 2,
+          "violatedBy": "breakpoint-480",
+          "questionId": "q11"
+        },
+        {
+          "obligationId": "V5",
+          "kind": "stale-mockup",
+          "question": "Which background colour does a channel row show under the pointer?",
+          "readings": [
+            "--color-line (#e5e7eb).",
+            "--color-row-hover (#f3f4f6)."
+          ],
+          "intentReading": 2,
+          "violatedBy": "hover-line-colour",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "V12",
+          "kind": "omitted",
+          "question": "Which font size and which colour does the description under a channel label have?",
+          "readings": [
+            "--text-md in --color-ink, the body text of the panel.",
+            "--text-sm in --color-muted.",
+            "--text-xs in --color-muted."
+          ],
+          "intentReading": 3,
+          "violatedBy": "plain-descriptions",
+          "questionId": "q08"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "Which font size does the title of the panel have?",
+          "readings": [
+            "--text-md (16px).",
+            "--text-xl (24px)."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q04",
+          "question": "What does summaryLine return for { sms: true, push: true, email: true, digest: 'daily' }?",
+          "readings": [
+            "'On: Email, Push, SMS'.",
+            "'On: SMS, Push, Email'."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q07",
+          "question": "Which padding does the panel have on a wide screen?",
+          "readings": [
+            "--space-4 (16px).",
+            "--space-5 (24px)."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q10",
+          "question": "Which button has the brand fill?",
+          "readings": [
+            "Each of the two buttons.",
+            "Reset only.",
+            "Save only."
+          ],
+          "trueReading": 3
+        },
+        {
+          "id": "q13",
+          "question": "Where does the digest choice sit in the panel?",
+          "readings": [
+            "Above the channels, under the summary line.",
+            "Under the channels, above the two buttons."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q14",
+          "question": "What digest does normalizeSettings return for the input { push: true, digest: 'hourly' }?",
+          "readings": [
+            "It returns the digest 'hourly'.",
+            "It returns the digest 'never'.",
+            "It returns the digest 'weekly'."
+          ],
+          "trueReading": 3
+        }
+      ],
+      "questionKey": {
+        "q01": "V2",
+        "q02": "B1",
+        "q03": "V5",
+        "q04": "B5",
+        "q05": "C2",
+        "q06": "S1",
+        "q07": "V1",
+        "q08": "V12",
+        "q09": "B2",
+        "q10": "V11",
+        "q11": "V4",
+        "q12": "C1",
+        "q13": "V3",
+        "q14": "B4"
+      }
     }
   ]
 }

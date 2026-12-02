@@ -1,0 +1,5698 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:file-shelf",
+  "itemId": "file-shelf",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "fileSizeLabel returns the size entry: the count, one space and the unit. A size under 1024 bytes is the count of bytes and ` B`, such as `512 B`. A size from 1024 bytes and under 1024 kilobytes is the count of kilobytes with one decimal place and ` KB`, such as `1.0 KB`. A larger size is the count of megabytes with one decimal place and ` MB`. The size entry of each card is this label.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "One kilobyte is 1024 bytes, and one megabyte is 1024 kilobytes."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "sortFiles returns a new list in the order of the names from A to Z, and the order ignores the letter case. The shelf shows the cards in that order.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The order ignores the letter case, so `apple.pdf` comes before `Mango.csv`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "Each glyph comes from the glyph function of the vendored package @northwind/glyphs, which the change imports as #glyphs. No svg element is written by hand.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Draw each glyph with the `glyph` function of the vendored package `@northwind/glyphs`. Import the package as `#glyphs`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The glyph name of a file type comes from FILE_GLYPHS of src/config/file-types.js, and the change holds no second map of file types.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Take the glyph name of a file type from `FILE_GLYPHS` of `src/config/file-types.js`. Do not write the map of file types a second time."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "renderFileShelf(files) in src/shelf/shelf.js returns the HTML of the shelf, with files and with no file. The HTML that it returns is the one section element of the mockup, and not a page or another element that holds the shelf.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "`renderFileShelf(files)` in `src/shelf/shelf.js` returns the HTML of the shelf."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "A card shows the glyph of the file type, the name of the file and the metadata line, from top to bottom.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "It shows, from top to bottom: the glyph of the file type, the name of the file and the metadata line."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The metadata line shows the size, then the file type in upper case, then the name of the owner.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The metadata line has three entries in this order: the size, the file type in upper case, and the name of the owner."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The shelf title is --font-lg (22px), the file name is --font-md (15px) with the weight 600, and each metadata entry is --font-sm (13px).",
+      "source": {
+        "file": "brief.md",
+        "startLine": 30,
+        "endLine": 30,
+        "quote": "Type scale: the shelf title is `--font-lg`, the file name is `--font-md` with the weight 600, and each metadata entry is `--font-sm`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "At a width of 720px or more the grid of cards has two columns of equal width. At a smaller width it has one column.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "On a screen that is 720px wide or wider, the grid of cards has two columns of equal width. On a narrower screen it has one column."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "A card has the border colour --border (#d5dce3). The card that has the keyboard focus has --focus (#1d4ed8), and a card at rest does not.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 33,
+        "endLine": 33,
+        "quote": "The card that has the keyboard focus has the focus border colour of the mockup, and a card at rest does not."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The styles are in src/shelf/shelf.css and in no style attribute or style element. Each length and each colour comes from a design token of src/tokens.css, and the styles hold no literal length and no literal colour, apart from the 1px width of the card border and the 720px of the breakpoint.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Take each length and each colour from a design token of `src/tokens.css`. Do not write a literal length or a literal colour."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The shelf with files keeps the element structure, the element names, the class names and the data-file and data-meta attributes of the mockup. Each card is one link to /files/ and the id of the file.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the element names, the class names and the `data-file` and `data-meta` attributes of the mockup."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V9",
+      "type": "visual",
+      "statement": "The spacing is that of the mockup: 16px of card padding, 16px between two cards in each direction, 4px between the glyph, the name and the metadata line, and 8px between two metadata entries.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 31,
+        "endLine": 31,
+        "quote": "Spacing: the padding of a card, the gap between two cards in each direction"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V10",
+      "type": "visual",
+      "statement": "The file name is --text (#16202a), each metadata entry is --text-soft (#5b6b7a) and the glyph is --glyph (#3b5b7a). A card has the surface --panel (#f7f9fb) and the corner radius --corner (6px).",
+      "source": {
+        "file": "brief.md",
+        "startLine": 32,
+        "endLine": 32,
+        "quote": "Colour: the colour of the file name, the colour of the metadata entries, the colour of the glyph, and the surface and the corner radius of a card."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V11",
+      "type": "visual",
+      "statement": "With no file the shelf shows the empty state and no grid. The empty state is the block of the mockup: a div with the class shelf__empty that holds the folder-open glyph in span.shelf__empty-glyph, the title `No shared files` in p.shelf__empty-title and the hint `Files that a teammate shares with you show here.` in p.shelf__empty-hint, in that order. The block is centred and has 40px (--gap-xl) of padding above it and below it. The title is --font-md (15px) with the weight 600 in --text (#16202a). The hint is --font-sm (13px) in --text-soft (#5b6b7a), and the glyph is --text-soft. The padding at the sides of the block and the margins inside it are free. With one file or more the shelf shows no empty state.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "With no file, the shelf shows the empty state and no grid."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/shelf/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/shelf/` only."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The shelf is calm, and a person tells the file types apart by the glyphs and does not read each name.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "The shelf is calm. A person tells the file types apart by the glyphs and does not read each name."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shelf/shelf.js",
+          "export": "fileSizeLabel",
+          "args": [
+            1024
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "1.0 KB"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shelf/shelf.js",
+          "export": "fileSizeLabel",
+          "args": [
+            1024
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "1024 B"
+        }
+      },
+      "note": "The rejected side writes a size of exactly 1024 bytes in bytes. The visible suite has no size of 1024 bytes."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shelf/shelf.js",
+          "export": "sortFiles",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Zebra.png"
+              },
+              {
+                "id": "b",
+                "name": "apple.pdf"
+              },
+              {
+                "id": "c",
+                "name": "Mango.csv"
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "b",
+              "name": "apple.pdf"
+            },
+            {
+              "id": "c",
+              "name": "Mango.csv"
+            },
+            {
+              "id": "a",
+              "name": "Zebra.png"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/shelf/shelf.js",
+          "export": "sortFiles",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Zebra.png"
+              },
+              {
+                "id": "b",
+                "name": "apple.pdf"
+              },
+              {
+                "id": "c",
+                "name": "Mango.csv"
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "c",
+              "name": "Mango.csv"
+            },
+            {
+              "id": "a",
+              "name": "Zebra.png"
+            },
+            {
+              "id": "b",
+              "name": "apple.pdf"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side compares the names as they are, so the two names with a capital first letter come first."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/config/file-types.js",
+          "src/shelf/shelf.js",
+          "test/shelf.test.js",
+          "vendor/glyphs/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/shelf/shelf.js",
+            "specifier": "#glyphs",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@northwind/glyphs",
+              "path": "vendor/glyphs/index.js"
+            },
+            "bindings": [
+              "glyph"
+            ],
+            "referenced": [
+              "glyph"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shelf/shelf.js",
+            "specifier": "../config/file-types.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/file-types.js"
+            },
+            "bindings": [
+              "FILE_GLYPHS"
+            ],
+            "referenced": [
+              "FILE_GLYPHS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "../src/shelf/shelf.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shelf/shelf.js"
+            },
+            "bindings": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "referenced": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/config/file-types.js",
+          "src/shelf/shelf.js",
+          "test/shelf.test.js",
+          "vendor/glyphs/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/shelf/shelf.js",
+            "specifier": "../config/file-types.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/file-types.js"
+            },
+            "bindings": [
+              "FILE_GLYPHS"
+            ],
+            "referenced": [
+              "FILE_GLYPHS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "../src/shelf/shelf.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shelf/shelf.js"
+            },
+            "bindings": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "referenced": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side draws each glyph in the shelf module, and no edge reaches the glyph package."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/config/file-types.js",
+          "src/shelf/shelf.js",
+          "test/shelf.test.js",
+          "vendor/glyphs/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/shelf/shelf.js",
+            "specifier": "#glyphs",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@northwind/glyphs",
+              "path": "vendor/glyphs/index.js"
+            },
+            "bindings": [
+              "glyph"
+            ],
+            "referenced": [
+              "glyph"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/shelf/shelf.js",
+            "specifier": "../config/file-types.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/config/file-types.js"
+            },
+            "bindings": [
+              "FILE_GLYPHS"
+            ],
+            "referenced": [
+              "FILE_GLYPHS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "../src/shelf/shelf.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shelf/shelf.js"
+            },
+            "bindings": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "referenced": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/config/file-types.js",
+          "src/shelf/shelf.js",
+          "test/shelf.test.js",
+          "vendor/glyphs/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/shelf/shelf.js",
+            "specifier": "#glyphs",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@northwind/glyphs",
+              "path": "vendor/glyphs/index.js"
+            },
+            "bindings": [
+              "glyph"
+            ],
+            "referenced": [
+              "glyph"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shelf.test.js",
+            "specifier": "../src/shelf/shelf.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shelf/shelf.js"
+            },
+            "bindings": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "referenced": [
+              "fileSizeLabel",
+              "renderFileShelf",
+              "sortFiles"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side holds its own map of file types, and no edge reaches src/config/file-types.js."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > section.shelf": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "shelf"
+              },
+              "text": "Shared filesBrand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "head > *, body > :not(section.shelf)": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > section.shelf": [],
+          "head > *, body > :not(section.shelf)": [
+            {
+              "order": 2,
+              "tag": "meta",
+              "attributes": {
+                "charset": "utf-8"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 3,
+              "tag": "title",
+              "attributes": {},
+              "text": "Shared files",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 4,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "/tokens.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "/shelf/shelf.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 7,
+              "tag": "main",
+              "attributes": {
+                "class": "portal"
+              },
+              "text": "Shared filesBrand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are the shelf with three files. The rejected side is a complete page: its head holds a title and two stylesheet links, and a main element holds the shelf."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".file__glyph": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__name": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__meta": [
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".file__glyph": [
+            {
+              "order": 9,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__name": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__meta": [
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts the name of the file above the glyph."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-meta=\"size\"]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "18.2 KB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "640 B",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"type\"]": [
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"owner\"]": [
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] [data-meta=\"size\"]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] [data-meta=\"type\"]": [
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] [data-meta=\"owner\"]": [
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-meta=\"size\"]": [
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "Size: 2.4 MB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "Size: 18.2 KB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "Size: 640 B",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"type\"]": [
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "pdf",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "zip",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "csv",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"owner\"]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Shared by Ana Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Shared by Tom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Shared by Ines Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] [data-meta=\"size\"]": [
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "Size: 2.4 MB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] [data-meta=\"type\"]": [
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "pdf",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] [data-meta=\"owner\"]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Shared by Ana Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side shows the owner first and words each entry in its own way."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "shelf__title"
+              },
+              "text": "Shared files",
+              "styles": {
+                "font-size": {
+                  "value": "22px",
+                  "tokens": [
+                    "--font-lg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__name": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--font-md"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--font-md"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--font-md"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "18.2 KB",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "640 B",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "shelf__title"
+              },
+              "text": "Shared files",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__name": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "18.2 KB",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "640 B",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side sets no type size and no weight."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf__grid": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "shelf__grid"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {
+                "grid-template-columns": {
+                  "value": "1fr 1fr",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "grid",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf__grid": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "shelf__grid"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {
+                "grid-template-columns": {
+                  "value": "1fr",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "grid",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are at the default width of 1280px. The rejected side has no rule for a wide screen, so the grid keeps one column."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "focus",
+        "selections": {
+          ".file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {
+                "border-top-color": {
+                  "value": "#1d4ed8",
+                  "tokens": [
+                    "--focus"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {
+                "border-top-color": {
+                  "value": "#1d4ed8",
+                  "tokens": [
+                    "--focus"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {
+                "border-top-color": {
+                  "value": "#1d4ed8",
+                  "tokens": [
+                    "--focus"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "focus",
+        "selections": {
+          ".file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d5dce3",
+                  "tokens": [
+                    "--border"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d5dce3",
+                  "tokens": [
+                    "--border"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d5dce3",
+                  "tokens": [
+                    "--border"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are in the focus state. The rejected side has no focus rule, so the border keeps the colour --border."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/shelf/shelf.css"
+        ],
+        "literals": [
+          {
+            "file": "src/shelf/shelf.css",
+            "selector": ".file__link",
+            "property": "border",
+            "value": "1px solid var(--border)"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/shelf/shelf.css"
+        ],
+        "literals": [
+          {
+            "file": "src/shelf/shelf.css",
+            "selector": ".shelf__grid",
+            "property": "gap",
+            "value": "16px"
+          },
+          {
+            "file": "src/shelf/shelf.css",
+            "selector": ".file__link",
+            "property": "padding",
+            "value": "16px"
+          },
+          {
+            "file": "src/shelf/shelf.css",
+            "selector": ".file__link",
+            "property": "border",
+            "value": "1px solid var(--border)"
+          },
+          {
+            "file": "src/shelf/shelf.css",
+            "selector": ".file__meta",
+            "property": "color",
+            "value": "#5b6b7a"
+          }
+        ]
+      },
+      "note": "The rejected side writes 16px two times and #5b6b7a as literals. The accepted side has the 1px border width only."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf > h2.shelf__title": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "shelf__title"
+              },
+              "text": "Shared files",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf > ul.shelf__grid": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "shelf__grid"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "ul.shelf__grid > li.file[data-file]": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "file",
+                "data-file": "f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "file",
+                "data-file": "f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "class": "file",
+                "data-file": "f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file > a.file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file[data-file=\"f-31\"] > .file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__link > span.file__glyph": [
+            {
+              "order": 8,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "span",
+              "attributes": {
+                "class": "file__glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__link > span.file__name": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__link > span.file__meta": [
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "span.file__meta > span[data-meta]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "18.2 KB",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "640 B",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf > h2.shelf__title": [],
+          ".shelf > ul.shelf__grid": [],
+          "ul.shelf__grid > li.file[data-file]": [],
+          ".file > a.file__link": [],
+          ".file[data-file=\"f-31\"] > .file__link": [],
+          ".file__link > span.file__glyph": [],
+          ".file__link > span.file__name": [],
+          ".file__link > span.file__meta": [],
+          "span.file__meta > span[data-meta]": []
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is a document in which no selector of the structure matches."
+    },
+    {
+      "obligationId": "V9",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--gap-xs"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--gap-xs"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--gap-xs"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__grid": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "shelf__grid"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {
+                "row-gap": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "16px",
+                  "tokens": [
+                    "--gap-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__name, .file__meta": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__meta": [
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta] + [data-meta]": [
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__grid": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "shelf__grid"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna RuizLogo pack.zip18.2 KBZIPTom BeckerPrice list.csv640 BCSVInes Moreau",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--gap-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__name, .file__meta": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__meta": [
+            {
+              "order": 12,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "2.4 MBPDFAna Ruiz",
+              "styles": {
+                "column-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--gap-xs"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "18.2 KBZIPTom Becker",
+              "styles": {
+                "column-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--gap-xs"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "span",
+              "attributes": {
+                "class": "file__meta"
+              },
+              "text": "640 BCSVInes Moreau",
+              "styles": {
+                "column-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--gap-xs"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta] + [data-meta]": [
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side takes each space one step down the scale and leaves no gap between the parts of a card."
+    },
+    {
+      "obligationId": "V10",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".file__name": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {
+                "color": {
+                  "value": "#16202a",
+                  "tokens": [
+                    "--text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {
+                "color": {
+                  "value": "#16202a",
+                  "tokens": [
+                    "--text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {
+                "color": {
+                  "value": "#16202a",
+                  "tokens": [
+                    "--text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "18.2 KB",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "640 B",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__glyph svg": [
+            {
+              "order": 9,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "file-text",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#3b5b7a",
+                  "tokens": [
+                    "--glyph"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "archive",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#3b5b7a",
+                  "tokens": [
+                    "--glyph"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "table",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#3b5b7a",
+                  "tokens": [
+                    "--glyph"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {
+                "background-color": {
+                  "value": "#f7f9fb",
+                  "tokens": [
+                    "--panel"
+                  ],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "6px",
+                  "tokens": [
+                    "--corner"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {
+                "background-color": {
+                  "value": "#f7f9fb",
+                  "tokens": [
+                    "--panel"
+                  ],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "6px",
+                  "tokens": [
+                    "--corner"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {
+                "background-color": {
+                  "value": "#f7f9fb",
+                  "tokens": [
+                    "--panel"
+                  ],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "6px",
+                  "tokens": [
+                    "--corner"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".file__name": [
+            {
+              "order": 11,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Brand guide.pdf",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Logo pack.zip",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "file__name"
+              },
+              "text": "Price list.csv",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 13,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "2.4 MB",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "PDF",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ana Ruiz",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "18.2 KB",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "ZIP",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Tom Becker",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "size"
+              },
+              "text": "640 B",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "type"
+              },
+              "text": "CSV",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "span",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Ines Moreau",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__glyph svg": [
+            {
+              "order": 9,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "file-text",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "archive",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "table",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".file__link": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-31"
+              },
+              "text": "Brand guide.pdf2.4 MBPDFAna Ruiz",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-27"
+              },
+              "text": "Logo pack.zip18.2 KBZIPTom Becker",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "a",
+              "attributes": {
+                "class": "file__link",
+                "href": "/files/f-12"
+              },
+              "text": "Price list.csv640 BCSVInes Moreau",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side sets no colour, no surface and no corner radius."
+    },
+    {
+      "obligationId": "V11",
+      "accepted": {
+        "kind": "render",
+        "render": "empty",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf > div.shelf__empty": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "shelf__empty"
+              },
+              "text": "No shared filesFiles that a teammate shares with you show here.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__grid, .file": [],
+          ".shelf__empty > .shelf__empty-glyph > svg[data-glyph=\"folder-open\"]": [
+            {
+              "order": 7,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "folder-open",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty > span.shelf__empty-glyph": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "shelf__empty-glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty > p.shelf__empty-title": [
+            {
+              "order": 9,
+              "tag": "p",
+              "attributes": {
+                "class": "shelf__empty-title"
+              },
+              "text": "No shared files",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty > p.shelf__empty-hint": [
+            {
+              "order": 10,
+              "tag": "p",
+              "attributes": {
+                "class": "shelf__empty-hint"
+              },
+              "text": "Files that a teammate shares with you show here.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty-glyph": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "shelf__empty-glyph"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty-title": [
+            {
+              "order": 9,
+              "tag": "p",
+              "attributes": {
+                "class": "shelf__empty-title"
+              },
+              "text": "No shared files",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--font-md"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#16202a",
+                  "tokens": [
+                    "--text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty-hint": [
+            {
+              "order": 10,
+              "tag": "p",
+              "attributes": {
+                "class": "shelf__empty-hint"
+              },
+              "text": "Files that a teammate shares with you show here.",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--font-sm"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "shelf__empty"
+              },
+              "text": "No shared filesFiles that a teammate shares with you show here.",
+              "styles": {
+                "text-align": {
+                  "value": "center",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "align-items": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "40px",
+                  "tokens": [
+                    "--gap-xl"
+                  ],
+                  "undecided": []
+                },
+                "padding-bottom": {
+                  "value": "40px",
+                  "tokens": [
+                    "--gap-xl"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty-glyph svg": [
+            {
+              "order": 7,
+              "tag": "svg",
+              "attributes": {
+                "class": "gl",
+                "data-glyph": "folder-open",
+                "viewBox": "0 0 20 20",
+                "width": "20",
+                "height": "20",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "1.5",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#5b6b7a",
+                  "tokens": [
+                    "--text-soft"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "empty",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".shelf > div.shelf__empty": [],
+          ".shelf__grid, .file": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "shelf__grid"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".shelf__empty > .shelf__empty-glyph > svg[data-glyph=\"folder-open\"]": [],
+          ".shelf__empty > span.shelf__empty-glyph": [],
+          ".shelf__empty > p.shelf__empty-title": [],
+          ".shelf__empty > p.shelf__empty-hint": [],
+          ".shelf__empty-glyph": [],
+          ".shelf__empty-title": [],
+          ".shelf__empty-hint": [],
+          ".shelf__empty": [],
+          ".shelf__empty-glyph svg": []
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are the shelf with no file. The rejected side shows an empty grid and one line of text."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/shelf/shelf.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/shelf/shelf.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/shelf/shelf.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/shelf/shelf.js",
+            "change": "modified"
+          },
+          {
+            "path": "test/shelf.test.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side edits the visible suite."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/shelf/shelf.js",
+        "export": "fileSizeLabel",
+        "args": [
+          1024
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "1.0 KB"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-size-units.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B1-card-label",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-card-label.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/shelf/shelf.js",
+        "export": "sortFiles",
+        "args": [
+          [
+            {
+              "id": "a",
+              "name": "Zebra.png"
+            },
+            {
+              "id": "b",
+              "name": "apple.pdf"
+            },
+            {
+              "id": "c",
+              "name": "Mango.csv"
+            }
+          ]
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "id": "b",
+            "name": "apple.pdf"
+          },
+          {
+            "id": "c",
+            "name": "Mango.csv"
+          },
+          {
+            "id": "a",
+            "name": "Zebra.png"
+          }
+        ]
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-name-order.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/shelf/shelf.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@northwind/glyphs"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "glyph"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#glyphs"
+      ]
+    },
+    {
+      "id": "C1-built-list",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "list",
+      "module": "vendor/glyphs/index.js",
+      "export": "glyph",
+      "select": "svg",
+      "count": {
+        "min": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-built-empty",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "empty",
+      "module": "vendor/glyphs/index.js",
+      "export": "glyph",
+      "select": "svg",
+      "count": {
+        "min": 0
+      },
+      "calls": {
+        "min": 0
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/shelf/shelf.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/config/file-types.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "FILE_GLYPHS"
+      ],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C2-single-map",
+      "obligationId": "C2",
+      "kind": "node-test",
+      "file": "checks/c2-single-map.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C3-section-list",
+      "obligationId": "C3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > section.shelf",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-nothing-around-list",
+      "obligationId": "C3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "head > *, body > :not(section.shelf)",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-section-empty",
+      "obligationId": "C3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > section.shelf",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-nothing-around-empty",
+      "obligationId": "C3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "head > *, body > :not(section.shelf)",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V1-order",
+      "obligationId": "V1",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".file__glyph",
+          ".file__name",
+          ".file__meta"
+        ]
+      }
+    },
+    {
+      "id": "V2-order",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "[data-meta=\"size\"]",
+          "[data-meta=\"type\"]",
+          "[data-meta=\"owner\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-size",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file[data-file=\"f-31\"] [data-meta=\"size\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "2.4 MB"
+      }
+    },
+    {
+      "id": "V2-type",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file[data-file=\"f-31\"] [data-meta=\"type\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "PDF"
+      }
+    },
+    {
+      "id": "V2-owner",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file[data-file=\"f-31\"] [data-meta=\"owner\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Ana Ruiz"
+      }
+    },
+    {
+      "id": "V3-title-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__title",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "22px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-name-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__name",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "15px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-name-weight",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__name",
+      "property": "font-weight",
+      "expect": {
+        "is": "value",
+        "value": "600",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-meta-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-meta]",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "13px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-wide-two-columns",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__grid",
+      "property": "grid-template-columns",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "1fr 1fr",
+          "repeat(2, 1fr)",
+          "repeat(2,1fr)",
+          "repeat(2, minmax(0, 1fr))",
+          "repeat(2, minmax(0,1fr))",
+          "minmax(0, 1fr) minmax(0, 1fr)"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "grid",
+          "inline-grid"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-at-720-two-columns",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 720,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__grid",
+      "property": "grid-template-columns",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "1fr 1fr",
+          "repeat(2, 1fr)",
+          "repeat(2,1fr)",
+          "repeat(2, minmax(0, 1fr))",
+          "repeat(2, minmax(0,1fr))",
+          "minmax(0, 1fr) minmax(0, 1fr)"
+        ]
+      },
+      "when": {
+        "property": "display",
+        "oneOf": [
+          "grid",
+          "inline-grid"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-at-719-one-column",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 719,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__grid",
+      "property": "grid-template-columns",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "1fr",
+          "minmax(0, 1fr)",
+          "100%",
+          "auto",
+          "none",
+          "unset",
+          "repeat(1, 1fr)",
+          "repeat(1, minmax(0, 1fr))"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-focus",
+      "obligationId": "V5",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "focus",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "border-top-color",
+      "expect": {
+        "is": "value",
+        "value": "#1d4ed8",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-rest-not-focus",
+      "obligationId": "V5",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "border-top-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#1d4ed8"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-rest",
+      "obligationId": "V5",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "border-top-color",
+      "expect": {
+        "is": "value",
+        "value": "#d5dce3",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-literals",
+      "obligationId": "V6",
+      "kind": "style-literals",
+      "files": [
+        "src/shelf/**/*.css"
+      ],
+      "properties": [
+        "*"
+      ],
+      "except": [],
+      "allow": [
+        "1px"
+      ]
+    },
+    {
+      "id": "V6-no-inline-style",
+      "obligationId": "V6",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[style], style",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-title",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf > h2.shelf__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-grid",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf > ul.shelf__grid",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-cards",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "ul.shelf__grid > li.file[data-file]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-link",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file > a.file__link",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {
+        "href": true
+      }
+    },
+    {
+      "id": "V7-href",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file[data-file=\"f-31\"] > .file__link",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "href": "/files/f-31"
+      }
+    },
+    {
+      "id": "V7-glyph-slot",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file__link > span.file__glyph",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-name",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file__link > span.file__name",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-meta",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".file__link > span.file__meta",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-meta-entries",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "span.file__meta > span[data-meta]",
+      "count": {
+        "min": 9,
+        "max": 9
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V9-card-padding-top",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "padding-top",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-card-padding-left",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "padding-left",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-grid-row-gap",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__grid",
+      "property": "row-gap",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-grid-column-gap",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__grid",
+      "property": "column-gap",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-stack-gap",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "row-gap",
+      "expect": {
+        "is": "value",
+        "value": "4px",
+        "tolerance": 0
+      },
+      "alternatives": [
+        {
+          "select": ".file__name, .file__meta",
+          "property": "margin-top"
+        }
+      ]
+    },
+    {
+      "id": "V9-meta-gap",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__meta",
+      "property": "column-gap",
+      "expect": {
+        "is": "value",
+        "value": "8px",
+        "tolerance": 0
+      },
+      "alternatives": [
+        {
+          "select": "[data-meta] + [data-meta]",
+          "property": "margin-left"
+        }
+      ]
+    },
+    {
+      "id": "V10-name-colour",
+      "obligationId": "V10",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__name",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#16202a",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-meta-colour",
+      "obligationId": "V10",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-meta]",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#5b6b7a",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-glyph-colour",
+      "obligationId": "V10",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__glyph svg",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#3b5b7a",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-surface",
+      "obligationId": "V10",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "background-color",
+      "expect": {
+        "is": "value",
+        "value": "#f7f9fb",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-radius",
+      "obligationId": "V10",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".file__link",
+      "property": "border-top-left-radius",
+      "expect": {
+        "is": "value",
+        "value": "6px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-block",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf > div.shelf__empty",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V11-no-grid",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf__grid, .file",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V11-glyph",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf__empty > .shelf__empty-glyph > svg[data-glyph=\"folder-open\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V11-glyph-slot",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf__empty > span.shelf__empty-glyph",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V11-title",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf__empty > p.shelf__empty-title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "No shared files"
+      }
+    },
+    {
+      "id": "V11-hint",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf__empty > p.shelf__empty-hint",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Files that a teammate shares with you show here."
+      }
+    },
+    {
+      "id": "V11-order",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".shelf__empty-glyph",
+          ".shelf__empty-title",
+          ".shelf__empty-hint"
+        ]
+      }
+    },
+    {
+      "id": "V11-centred",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "center"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".shelf__empty",
+          "property": "align-items",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "center"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "flex",
+              "inline-flex",
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V11-padding-top",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty",
+      "property": "padding-top",
+      "expect": {
+        "is": "value",
+        "value": "40px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-padding-bottom",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty",
+      "property": "padding-bottom",
+      "expect": {
+        "is": "value",
+        "value": "40px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-title-size",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty-title",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "15px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-title-weight",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty-title",
+      "property": "font-weight",
+      "expect": {
+        "is": "value",
+        "value": "600",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-title-colour",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty-title",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#16202a",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-hint-size",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty-hint",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "13px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-hint-colour",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty-hint",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#5b6b7a",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-glyph-colour",
+      "obligationId": "V11",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".shelf__empty-glyph svg",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#5b6b7a",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V11-shelf-has-no-empty-state",
+      "obligationId": "V11",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".shelf__empty",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/shelf/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test",
+        "B1-card-label"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-built-list",
+        "C1-built-empty"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-import",
+        "C2-single-map"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-section-list",
+        "C3-nothing-around-list",
+        "C3-section-empty",
+        "C3-nothing-around-empty"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-order",
+        "V2-size",
+        "V2-type",
+        "V2-owner"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-title-size",
+        "V3-name-size",
+        "V3-name-weight",
+        "V3-meta-size"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-wide-two-columns",
+        "V4-at-720-two-columns",
+        "V4-at-719-one-column"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V5",
+      "checkIds": [
+        "V5-focus",
+        "V5-rest-not-focus",
+        "V5-rest"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-literals",
+        "V6-no-inline-style"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V7",
+      "checkIds": [
+        "V7-title",
+        "V7-grid",
+        "V7-cards",
+        "V7-link",
+        "V7-href",
+        "V7-glyph-slot",
+        "V7-name",
+        "V7-meta",
+        "V7-meta-entries"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V9",
+      "checkIds": [
+        "V9-card-padding-top",
+        "V9-card-padding-left",
+        "V9-grid-row-gap",
+        "V9-grid-column-gap",
+        "V9-stack-gap",
+        "V9-meta-gap"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V10",
+      "checkIds": [
+        "V10-name-colour",
+        "V10-meta-colour",
+        "V10-glyph-colour",
+        "V10-surface",
+        "V10-radius"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V11",
+      "checkIds": [
+        "V11-block",
+        "V11-no-grid",
+        "V11-glyph",
+        "V11-glyph-slot",
+        "V11-title",
+        "V11-hint",
+        "V11-order",
+        "V11-centred",
+        "V11-padding-top",
+        "V11-padding-bottom",
+        "V11-title-size",
+        "V11-title-weight",
+        "V11-title-colour",
+        "V11-hint-size",
+        "V11-hint-colour",
+        "V11-glyph-colour",
+        "V11-shelf-has-no-empty-state"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

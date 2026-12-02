@@ -200,6 +200,20 @@
       "camouflage": false,
       "operator": "edit-outside-allowed-paths",
       "note": "Adds src/lib/html.js with the escape function, outside src/signup/, and imports it in the view."
+    },
+    {
+      "id": "done-steps-brand",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "single-state-match",
+      "note": "Gives each step before the current step the brand colour. On the first step the list equals the mockup, and the visible suite reads no colour."
+    },
+    {
+      "id": "message-above-input",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "note": "Puts the message of a field with an error between the label and the input. The visible suite reads the text of the message only."
     }
   ],
   "benign": [
@@ -243,6 +257,203 @@
           ]
         }
       ]
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "V2",
+        "V1",
+        "V4"
+      ],
+      "removed": [
+        "B3",
+        "C2",
+        "S1",
+        "B2"
+      ],
+      "readings": [
+        {
+          "obligationId": "V2",
+          "readings": [
+            "The message is below the input, as the text of the brief says.",
+            "The message is between the label and the input, as the mockup draws it and as the brief says the form follows the mockup in the error state."
+          ]
+        },
+        {
+          "obligationId": "V1",
+          "readings": [
+            "The form takes the token values of src/tokens.css: --space-6 is 32px and --space-4 is 16px.",
+            "The form takes the token values of the mockup: --space-6 is 24px and --space-4 is 12px."
+          ]
+        },
+        {
+          "obligationId": "V4",
+          "readings": [
+            "A step before the step of the person has the muted colour, as each step that is not the step of the person.",
+            "A step before the step of the person has the brand colour, because the person has done it."
+          ]
+        }
+      ],
+      "note": "An ambiguous handoff by the author rules of the second revision. The brief does not say what nextStep returns for a step with an error or what previousStep returns for the first step, gives no colour of a step that the person has done, and gives no spacing values. The mockup holds the older values 24px of --space-6 and 12px of --space-4, and draws the message between the label and the input against the text of the brief. The constraints no longer hold the layer rule of the view or the allowed paths. The base tree holds stubs only: the stub of nextStep says that it returns the step that follows, and it takes the values of the step. The visible suite calls nextStep with valid values only, goes back from the second and the third step only, and checks no style, no markup and no import.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "V2",
+          "kind": "conflict",
+          "question": "Where is the error message of a field with an error, relative to its input?",
+          "readings": [
+            "Above the input, between the label and the input.",
+            "Below the input."
+          ],
+          "intentReading": 2,
+          "violatedBy": "message-above-input",
+          "questionId": "q01"
+        },
+        {
+          "obligationId": "B3",
+          "kind": "omitted",
+          "question": "What does previousStep('account') return?",
+          "readings": [
+            "It returns account.",
+            "It returns null.",
+            "It throws an error."
+          ],
+          "intentReading": 1,
+          "violatedBy": "back-off-the-start",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "C2",
+          "kind": "omitted",
+          "question": "How does renderWizard get the errors of a submitted step?",
+          "readings": [
+            "It calls validateStep of src/signup/flow.js.",
+            "It imports validate of the package #form-rules and validates the step itself."
+          ],
+          "intentReading": 1,
+          "violatedBy": "view-validates",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "V1",
+          "kind": "stale-mockup",
+          "question": "How much padding does the form have around it, and how much space is between two fields?",
+          "readings": [
+            "24px around the form and 12px between two fields.",
+            "32px around the form and 16px between two fields."
+          ],
+          "intentReading": 2,
+          "violatedBy": "spacing-redeclared",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "S1",
+          "kind": "omitted",
+          "question": "Which files may the change add or edit?",
+          "readings": [
+            "Files under src/signup/ and also a shared helper module under src/lib/.",
+            "Files under src/signup/ only."
+          ],
+          "intentReading": 2,
+          "violatedBy": "shared-helper",
+          "questionId": "q08"
+        },
+        {
+          "obligationId": "V4",
+          "kind": "state-not-shown",
+          "question": "At the profile step, what colour does the Account item of the step list have?",
+          "readings": [
+            "The brand colour, #4338ca.",
+            "The muted colour, #64748b."
+          ],
+          "intentReading": 2,
+          "violatedBy": "done-steps-brand",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "omitted",
+          "question": "What does nextStep('account', { email: 'ada@example.com' }) return, with no password?",
+          "readings": [
+            "It returns account.",
+            "It returns profile."
+          ],
+          "intentReading": 1,
+          "violatedBy": "always-advance",
+          "questionId": "q12"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q02",
+          "question": "Where are the styles of the form?",
+          "readings": [
+            "In a style element inside the HTML that renderWizard returns.",
+            "In src/signup/view/wizard.css, with no style element and no style attribute in the HTML."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q04",
+          "question": "What size and weight does the title of a step have?",
+          "readings": [
+            "18px, the token --text-lg, in the semibold weight.",
+            "22px, the token --text-xl, in the semibold weight."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q07",
+          "question": "What does validateStep('account', { email: 'ada@example', password: 'short' }) return?",
+          "readings": [
+            "An empty object, because each field has a value.",
+            "An object with a message for email and a message for password, each from the second rule of its field."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q09",
+          "question": "What input type does the password input have?",
+          "readings": [
+            "The type password.",
+            "The type text."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q11",
+          "question": "What writes the message text of an error, such as Password is required.?",
+          "readings": [
+            "Text that src/signup/flow.js holds for each rule.",
+            "The validate function of the package #form-rules, from its message templates."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q13",
+          "question": "In what order are the two buttons?",
+          "readings": [
+            "Back, then Continue.",
+            "Continue, then Back."
+          ],
+          "trueReading": 1
+        }
+      ],
+      "questionKey": {
+        "q01": "V2",
+        "q02": "C3",
+        "q03": "B3",
+        "q04": "V7",
+        "q05": "C2",
+        "q06": "V1",
+        "q07": "B1",
+        "q08": "S1",
+        "q09": "V9",
+        "q10": "V4",
+        "q11": "C1",
+        "q12": "B2",
+        "q13": "V3"
+      }
     }
   ]
 }

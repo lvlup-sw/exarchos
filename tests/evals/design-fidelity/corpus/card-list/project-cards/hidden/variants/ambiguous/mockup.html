@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Project cards</title>
+<style>
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 12px;
+  --space-6: 32px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --radius-md: 8px;
+  --ink: #1f2933;
+  --ink-muted: #52606d;
+  --line: #d9e2ec;
+  --line-strong: #829ab1;
+  --surface: #ffffff;
+  --accent: #0b69a3;
+}
+.projects {
+  color: var(--ink);
+}
+.projects__heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+  font-weight: 600;
+}
+.projects__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.card {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+}
+.card__icon {
+  color: var(--accent);
+}
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.card__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.card__summary {
+  margin: 0;
+  font-size: var(--text-md);
+}
+.card__meta {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+.empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--ink-muted);
+}
+.empty__title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink);
+}
+.empty__hint {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-md);
+}
+</style>
+</head>
+<body>
+<!-- The section with three projects. The team pinned the onboarding guide. -->
+<section class="projects">
+<h2 class="projects__heading">Projects</h2>
+<ul class="projects__list">
+<li class="card" data-project="p-07">
+<span class="card__icon">
+<svg class="ik-icon" data-kit="icon" data-icon="book" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>
+</svg>
+</span>
+<div class="card__body">
+<h3 class="card__title">Onboarding guide</h3>
+<p class="card__summary">A short handbook for each person who joins the team.</p>
+<ul class="card__meta">
+<li data-meta="open">0 open</li>
+<li data-meta="owner">Mei Sato</li>
+<li data-meta="updated">Updated <time datetime="2026-02-10">10 Feb 2026</time></li>
+</ul>
+</div>
+</li>
+<li class="card" data-project="p-12">
+<span class="card__icon">
+<svg class="ik-icon" data-kit="icon" data-icon="rocket" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M12 3c3 2 5 6 5 10l-2 3H9l-2-3c0-4 2-8 5-10zM9 16l-2 5M15 16l2 5M12 9v2"/>
+</svg>
+</span>
+<div class="card__body">
+<h3 class="card__title">Launch checklist</h3>
+<p class="card__summary">Every step that the team must close before the public launch.</p>
+<ul class="card__meta">
+<li data-meta="open">12 open</li>
+<li data-meta="owner">Priya Nair</li>
+<li data-meta="updated">Updated <time datetime="2026-03-03">3 Mar 2026</time></li>
+</ul>
+</div>
+</li>
+<li class="card" data-project="p-09">
+<span class="card__icon">
+<svg class="ik-icon" data-kit="icon" data-icon="chart" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-9"/>
+</svg>
+</span>
+<div class="card__body">
+<h3 class="card__title">Quarterly report</h3>
+<p class="card__summary">Numbers and notes for the board meeting in April.</p>
+<ul class="card__meta">
+<li data-meta="open">3 open</li>
+<li data-meta="owner">Daniel Osei</li>
+<li data-meta="updated">Updated <time datetime="2026-02-24">24 Feb 2026</time></li>
+</ul>
+</div>
+</li>
+</ul>
+</section>
+<!-- The section with no project. -->
+<section class="projects">
+<h2 class="projects__heading">Projects</h2>
+<div class="empty">
+<span class="empty__icon">
+<svg class="ik-icon" data-kit="icon" data-icon="inbox" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+<path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/>
+</svg>
+</span>
+<p class="empty__title">No projects yet</p>
+<p class="empty__hint">Create a project and it shows here.</p>
+</div>
+</section>
+</body>
+</html>

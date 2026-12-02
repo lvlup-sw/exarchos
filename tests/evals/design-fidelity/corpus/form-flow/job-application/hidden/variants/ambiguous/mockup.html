@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Job application form</title>
+<style>
+:root {
+  --sp-100: 4px;
+  --sp-200: 8px;
+  --sp-300: 12px;
+  --sp-400: 16px;
+  --sp-600: 24px;
+  --sp-800: 32px;
+  --font-small: 14px;
+  --font-body: 16px;
+  --font-heading: 24px;
+  --weight-normal: 400;
+  --weight-bold: 700;
+  --line-thin: 1px;
+  --line-heavy: 4px;
+  --corner: 6px;
+  --page-width: 520px;
+  --tone-text: #111111;
+  --tone-secondary: #505a5f;
+  --tone-border: #b1b4b6;
+  --tone-page: #ffffff;
+  --tone-action: #00703c;
+  --tone-on-action: #ffffff;
+  --tone-error: #d4351c;
+}
+.apply {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--sp-400);
+  max-width: var(--page-width);
+  padding: var(--sp-800);
+  color: var(--tone-text);
+  background-color: var(--tone-page);
+  font-size: var(--font-body);
+}
+.apply__progress {
+  margin: 0;
+  color: var(--tone-secondary);
+  font-size: var(--font-small);
+}
+.apply__title {
+  margin: 0;
+  font-size: var(--font-heading);
+  font-weight: var(--weight-bold);
+}
+.apply__form {
+  display: flex;
+  flex-direction: column;
+  row-gap: 20px;
+}
+.apply__group {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--sp-200);
+}
+.apply__group[data-state="error"] {
+  padding-left: var(--sp-300);
+  border-left: var(--line-heavy) solid var(--tone-error);
+}
+.apply__label {
+  font-weight: var(--weight-bold);
+}
+.apply__message {
+  margin: 0;
+  color: var(--tone-error);
+  font-weight: var(--weight-bold);
+}
+.apply__input {
+  padding: var(--sp-200) var(--sp-300);
+  border: var(--line-thin) solid var(--tone-border);
+  border-radius: var(--corner);
+  font-size: var(--font-body);
+}
+.apply__input[aria-invalid="true"] {
+  border-color: var(--tone-error);
+}
+.apply__nav {
+  display: flex;
+  flex-direction: row;
+  column-gap: var(--sp-300);
+  row-gap: var(--sp-300);
+}
+.apply__nav button {
+  padding: var(--sp-200) var(--sp-400);
+  border: var(--line-thin) solid var(--tone-border);
+  border-radius: var(--corner);
+  color: var(--tone-text);
+  background-color: var(--tone-page);
+  font-size: var(--font-body);
+}
+.apply__nav button[name="next"] {
+  border-color: var(--tone-action);
+  color: var(--tone-on-action);
+  background-color: var(--tone-action);
+}
+</style>
+</head>
+<body>
+<section class="apply">
+  <p class="apply__progress">Step 1 of 3</p>
+  <h2 class="apply__title">About you</h2>
+  <div class="apply__summary">
+    <div class="ic-summary" data-kit="summary" role="alert" tabindex="-1">
+      <h3 class="ic-summary__title">There is a problem</h3>
+      <ul class="ic-summary__list">
+        <li><a href="#apply-fullName">Enter your full name</a></li>
+      </ul>
+    </div>
+  </div>
+  <form class="apply__form" novalidate>
+    <div class="apply__group" data-field="fullName" data-state="error">
+      <label class="apply__label" for="apply-fullName">Full name</label>
+      <p class="apply__message" id="apply-fullName-error">Enter your full name</p>
+      <input class="apply__input" id="apply-fullName" name="fullName" type="text" value="" aria-invalid="true" aria-describedby="apply-fullName-error">
+    </div>
+    <div class="apply__group" data-field="email">
+      <label class="apply__label" for="apply-email">Email address</label>
+      <input class="apply__input" id="apply-email" name="email" type="email" value="ada@example.com">
+    </div>
+    <div class="apply__nav">
+      <button type="button" name="back">Back</button>
+      <button type="submit" name="next">Next</button>
+    </div>
+  </form>
+</section>
+</body>
+</html>

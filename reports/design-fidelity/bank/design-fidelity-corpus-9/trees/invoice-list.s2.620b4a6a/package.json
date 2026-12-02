@@ -1,0 +1,15 @@
+{
+  "name": "tallybook-console",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#dates": "./packages/dates/index.js",
+    "#kit": "./packages/kit/index.js",
+    "#money": "./packages/money/index.js"
+  },
+  "dependencies": {
+    "@tallybook/dates": "file:./packages/dates",
+    "@tallybook/kit": "file:./packages/kit",
+    "@tallybook/money": "file:./packages/money"
+  }
+}

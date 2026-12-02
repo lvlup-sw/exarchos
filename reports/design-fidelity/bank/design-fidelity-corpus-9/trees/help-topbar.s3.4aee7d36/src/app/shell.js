@@ -1,0 +1,48 @@
+/** The shell view: the top bar, the breadcrumb trail, the main region and the footer. */
+import { crumb, tab } from '#wayfinder';
+import { SITEMAP } from './sitemap.js';
+import { NOT_FOUND_LABEL, resolveTrail } from './trail.js';
+import * as home from '../screens/home.js';
+import * as guides from '../screens/guides.js';
+import * as install from '../screens/install.js';
+import * as billing from '../screens/billing.js';
+import * as status from '../screens/status.js';
+import * as contact from '../screens/contact.js';
+import * as notFound from '../screens/not-found.js';
+
+/** The screen module of each sitemap node, by the id of the node. */
+const SCREENS = { home, guides, install, billing, status, contact };
+
+/** Returns the HTML of the tabs. The tab of the open section is selected. */
+function renderTabs(section) {
+  return SITEMAP.children
+    .map((node) => tab({ href: node.path, label: node.label, selected: node === section }))
+    .join('');
+}
+
+/** Returns the HTML of the crumbs. The last crumb is the open page. */
+function renderCrumbs(nodes, found) {
+  const items = nodes.map((node) => ({ href: node.path, label: node.label }));
+  if (!found) items.push({ href: '', label: NOT_FOUND_LABEL });
+  return items.map((item, index) => crumb({ ...item, last: index === items.length - 1 })).join('');
+}
+
+/** Returns the HTML of the shell for a path. */
+export function renderShell(path) {
+  const { nodes, found } = resolveTrail(path);
+  const page = nodes[nodes.length - 1];
+  const screen = found ? SCREENS[page.id] : undefined;
+  const shown = screen ?? notFound;
+  const section = nodes[1];
+  return [
+    '<div class="app">',
+    '<header class="topbar">',
+    '<a class="topbar__brand" href="/">Beacon Help</a>',
+    `<nav class="topbar__tabs" aria-label="Sections">${renderTabs(section)}</nav>`,
+    '</header>',
+    `<nav class="trail" aria-label="Breadcrumb"><ol class="trail__list">${renderCrumbs(nodes, screen !== undefined)}</ol></nav>`,
+    `<main class="app__main" id="content">${shown.render()}</main>`,
+    '<footer class="app__footer">Beacon Help</footer>',
+    '</div>',
+  ].join('');
+}

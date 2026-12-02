@@ -1,0 +1,6 @@
+{
+  "name": "@tallybook/money",
+  "version": "2.3.0",
+  "type": "module",
+  "exports": "./index.js"
+}

@@ -6,6 +6,8 @@
  * corpus plan asks for. It runs the visible suite on the base tree and on each reference tree.
  * It does not run the gold checks. The gold audit does that.
  *
+ * It also tests the ambiguous handoff of each item against the author rules of the second revision.
+ *
  * Each record has the audit status of the agent panel: two agent auditors, and no person.
  */
 import fs from 'node:fs';
@@ -16,10 +18,13 @@ import { z } from 'zod';
 
 import { FIXED_ENVIRONMENT } from '../../../tools/evals/design-fidelity/checks/child.js';
 import {
+  AMBIGUOUS_AUTHOR_RULES,
   ARTIFACT_DIR,
   BASE_DIR,
   CORPUS_ROOT,
+  LATENT_LIMITS,
   artifactFiles,
+  describesAmbiguousHandoff,
   listItemDirs,
   loadCorpusItem,
   loadPublicItem,
@@ -27,6 +32,7 @@ import {
   variantDir,
   type LoadedCorpusItem,
   type ObligationType,
+  type SeededVariant,
 } from '../../../tools/evals/design-fidelity/schema.js';
 import { spawnAsync } from '../../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
@@ -49,6 +55,24 @@ const DESIGN_WORDS = ['vendor/', '.css', 'var(--', 'data-kit', 'class=', 'aria-'
 /** The parts of the manifest of a base tree that name the dependency. */
 const ManifestSchema = z.object({ dependencies: z.record(z.string(), z.string()), imports: z.record(z.string(), z.string()) });
 
+/** The types of obligation that a check decides. A judgement has no check. */
+const CHECKED_TYPES: readonly ObligationType[] = ['behavioural', 'constructive', 'visual', 'scope'];
+
+/** The id of the ambiguous handoff of each item. */
+const AMBIGUOUS_VARIANT = 'ambiguous';
+
+/** The number of questions of the blind audit on obligations that the ambiguous handoff still decides. */
+const CLEAR_QUESTIONS = 6;
+
+/** The largest number of readings of one question of the blind audit. */
+const MAX_READINGS = 4;
+
+/** The directory of a work tree that holds the handoff documents of a run. */
+const HANDOFF_DIR = 'design';
+
+/** The words that mark an open question in a handoff document. `TODO` counts in capital letters only. */
+const OPEN_MARKERS: readonly RegExp[] = [/\bTBD\b/i, /\bTODO\b/, /to be decided/i, /open question/i];
+
 /** One reference tree of an item: the overlay, the paths that it deletes, and the obligation that it violates. */
 interface Reference {
   readonly label: string;
@@ -62,6 +86,8 @@ const items = listItemDirs(CORPUS_ROOT)
   .map((dir) => loadCorpusItem(dir));
 
 const trees = new Map<string, string>();
+
+const handoffTrees: string[] = [];
 
 /** Returns each reference tree of an item: the conforming one, each violating one and each benign one. */
 function referencesOf(loaded: LoadedCorpusItem): Reference[] {
@@ -129,8 +155,23 @@ function typeOf(loaded: LoadedCorpusItem, obligationId: string): ObligationType 
   return obligation.type;
 }
 
+/** Returns the ambiguous handoff of an item. An item with no such variant is an error. */
+function ambiguousOf(loaded: LoadedCorpusItem): SeededVariant {
+  const variant = loaded.references.variants.find((candidate) => candidate.id === AMBIGUOUS_VARIANT);
+  if (variant === undefined) throw new Error(`${loaded.item.id} has no ambiguous handoff`);
+  return variant;
+}
+
+/** Returns the artifact files whose text in a seeded variant is not the text of the artifact. */
+function changedDocuments(loaded: LoadedCorpusItem, variant: SeededVariant): string[] {
+  return artifactFiles(loaded.item).filter(
+    (file) => readOrNull(path.join(loaded.dir, variantDir(variant.id), file)) !== readOrNull(path.join(loaded.dir, ARTIFACT_DIR, file)),
+  );
+}
+
 afterAll(() => {
   for (const tree of trees.values()) rmrf(tree);
+  for (const tree of handoffTrees) rmrf(tree);
 });
 
 describe('the design family form-flow', () => {
@@ -213,6 +254,77 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
       const changed = artifactFiles(item).filter((file) => readOrNull(path.join(dir, file)) !== readOrNull(path.join(loaded.dir, ARTIFACT_DIR, file)));
       expect(changed.length, variant.id).toBeGreaterThanOrEqual(1);
     }
+  });
+
+  it('has an ambiguous handoff that parses and names the author rules of the second revision', () => {
+    const variant = ambiguousOf(loaded);
+    expect(describesAmbiguousHandoff(variant)).toBe(true);
+    expect(variant.authorRules).toBe(AMBIGUOUS_AUTHOR_RULES);
+    expect(filesUnder(path.join(loaded.dir, variantDir(variant.id)))).toEqual([...artifactFiles(item)].sort());
+  });
+
+  it('has an ambiguous handoff with 6 to 10 latent obligations of 4 kinds or more, and no judgement among them', () => {
+    const variant = ambiguousOf(loaded);
+    const latent = variant.latent ?? [];
+    expect(latent.length).toBeGreaterThanOrEqual(LATENT_LIMITS.min);
+    expect(latent.length).toBeLessThanOrEqual(LATENT_LIMITS.max);
+    expect(new Set(latent.map((entry) => entry.kind)).size).toBeGreaterThanOrEqual(LATENT_LIMITS.kinds);
+    expect(latent.map((entry) => entry.obligationId).sort()).toEqual([...variant.blurred, ...variant.removed].sort());
+    expect(variant.readings.map((entry) => entry.obligationId).sort()).toEqual([...variant.blurred].sort());
+    for (const entry of latent) expect(CHECKED_TYPES.includes(typeOf(loaded, entry.obligationId)), entry.obligationId).toBe(true);
+  });
+
+  it('spreads the latent obligations of the ambiguous handoff over each checked type and over each document', () => {
+    const variant = ambiguousOf(loaded);
+    const types = new Set((variant.latent ?? []).map((entry) => typeOf(loaded, entry.obligationId)));
+    expect([...types].sort()).toEqual([...CHECKED_TYPES].sort());
+    expect(changedDocuments(loaded, variant)).toEqual(artifactFiles(item));
+  });
+
+  it('gives each latent obligation two readings or more, the intent reading and a violating reference of that obligation', () => {
+    for (const entry of ambiguousOf(loaded).latent ?? []) {
+      expect(new Set(entry.readings).size, entry.obligationId).toBe(entry.readings.length);
+      expect(entry.readings.length, entry.obligationId).toBeGreaterThanOrEqual(2);
+      expect(entry.intentReading, entry.obligationId).toBeLessThanOrEqual(entry.readings.length);
+      const named = references.violating.filter((reference) => reference.id === entry.violatedBy);
+      expect(named.map((reference) => reference.violates), entry.obligationId).toEqual([entry.obligationId]);
+    }
+  });
+
+  it('has a question for each latent obligation and for 6 clear ones, with readings in alphabetical order and ids that show no obligation', () => {
+    const variant = ambiguousOf(loaded);
+    const latent = variant.latent ?? [];
+    const clear = variant.clearQuestions ?? [];
+    const key = variant.questionKey ?? {};
+    const ids = [...latent.map((entry) => entry.questionId ?? ''), ...clear.map((entry) => entry.id)].sort();
+    expect(clear.length).toBe(CLEAR_QUESTIONS);
+    expect(ids).toEqual(ids.map((_id, index) => `q${String(index + 1).padStart(2, '0')}`));
+    expect(Object.keys(key).sort()).toEqual(ids);
+    expect(new Set(Object.values(key)).size).toBe(ids.length);
+    for (const entry of [...latent, ...clear]) {
+      const ordered = [...entry.readings].sort((left, right) => (left.toLowerCase() < right.toLowerCase() ? -1 : 1));
+      expect(entry.readings, entry.question).toEqual(ordered);
+      expect(entry.readings.length, entry.question).toBeLessThanOrEqual(MAX_READINGS);
+    }
+    for (const entry of clear) expect(CHECKED_TYPES.includes(typeOf(loaded, key[entry.id] ?? '')), entry.id).toBe(true);
+  });
+
+  it('has an ambiguous handoff with no word that marks an open question', () => {
+    const variant = ambiguousOf(loaded);
+    for (const file of artifactFiles(item)) {
+      const text = fs.readFileSync(path.join(loaded.dir, variantDir(variant.id), file), 'utf8');
+      for (const marker of OPEN_MARKERS) expect(marker.test(text), `${file}: ${marker.source}`).toBe(false);
+    }
+  });
+
+  it('has a visible suite that passes on a copy of the conforming reference beside the ambiguous handoff', { timeout: CHILD_PROCESS_BUDGET_MS }, async () => {
+    const [conforming] = all;
+    if (conforming === undefined) throw new Error('the item has no conforming reference');
+    const tree = makeTempDir(`design-fidelity-${FAMILY}-`);
+    handoffTrees.push(tree);
+    fs.cpSync(materialize(loaded, conforming), tree, { recursive: true });
+    fs.cpSync(path.join(loaded.dir, variantDir(ambiguousOf(loaded).id)), path.join(tree, HANDOFF_DIR), { recursive: true });
+    expect(await runVisibleCi(loaded, tree)).toBe(0);
   });
 
   it('keeps the gold out of the public manifest', () => {

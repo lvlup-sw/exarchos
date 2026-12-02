@@ -1,0 +1,18 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-5: 20px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-lg: 20px;
+  --font-body: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+  --ink: #1c1917;
+  --ink-soft: #78716c;
+  --line: #e7e5e4;
+  --surface-head: #fafaf9;
+  --brand: #1d4ed8;
+  --warn: #b45309;
+  --opacity-disabled: 0.45;
+}
