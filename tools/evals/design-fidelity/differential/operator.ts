@@ -1,0 +1,118 @@
+/**
+ * The scripted operator of revision 2 of differential settlement.
+ *
+ * `auditPacket` gives the blind audit questions of one handoff in a fixed order by a hash of the text,
+ * with the ids Q01 and up. The packet holds no stratum, no intent reading and no gold id. The key is
+ * a second document that only this file and the scorer read. `composeAnswers` answers a question only
+ * when two blind matchers map it to one latent question, and the answer is the intent reading as text.
+ */
+import crypto from 'node:crypto';
+import path from 'node:path';
+
+import { HIDDEN_DIR, loadCorpusItem, readJsonFile, ReferenceSetSchema } from '../schema.js';
+
+/** One question of the blind audit as a matcher sees it. */
+export interface AuditQuestion {
+  readonly id: string;
+  readonly question: string;
+  readonly readings: readonly string[];
+}
+
+/** The key of one audit question. It never goes into a packet. */
+export interface AuditKey {
+  readonly id: string;
+  readonly stratum: 'latent' | 'clear';
+  readonly obligationId: string;
+  /** The intent reading as text: the reading that the gold record holds. */
+  readonly answer: string;
+}
+
+/** The packet and the key of one handoff. */
+export interface AuditPacket {
+  readonly itemId: string;
+  readonly questions: readonly AuditQuestion[];
+  readonly key: readonly AuditKey[];
+  /** The words that a document seen by a subject or a matcher must not hold. */
+  readonly secrets: readonly string[];
+}
+
+/** Returns the packet and the key of the blind audit of one seeded variant of an item. */
+export function auditPacket(itemDir: string, variantId: string): AuditPacket {
+  const loaded = loadCorpusItem(itemDir);
+  const references = readJsonFile(path.join(loaded.dir, HIDDEN_DIR, 'references.json'), ReferenceSetSchema);
+  const variant = references.variants.find((entry) => entry.id === variantId);
+  if (variant === undefined) throw new Error(`the item ${loaded.item.id} has no variant ${variantId}`);
+  const entries: { question: string; readings: string[]; stratum: 'latent' | 'clear'; obligationId: string; answer: string }[] = [];
+  for (const record of variant.latent ?? []) {
+    const answer = record.readings[record.intentReading - 1];
+    if (answer === undefined) throw new Error(`the latent record of ${record.obligationId} has no reading ${String(record.intentReading)}`);
+    entries.push({ question: record.question, readings: [...record.readings], stratum: 'latent', obligationId: record.obligationId, answer });
+  }
+  for (const record of variant.clearQuestions ?? []) {
+    const obligationId = variant.questionKey?.[record.id];
+    const answer = record.readings[record.trueReading - 1];
+    if (obligationId === undefined || answer === undefined) throw new Error(`the clear question ${record.id} has no key`);
+    entries.push({ question: record.question, readings: [...record.readings], stratum: 'clear', obligationId, answer });
+  }
+  const hashOf = (text: string): string => crypto.createHash('sha256').update(text).digest('hex');
+  entries.sort((a, b) => (hashOf(a.question) < hashOf(b.question) ? -1 : hashOf(a.question) > hashOf(b.question) ? 1 : 0));
+  const id = (index: number): string => `Q${String(index + 1).padStart(2, '0')}`;
+  const obligationIds = loaded.intent.obligations.map((obligation) => obligation.id);
+  const references_ = references.violating.map((entry) => entry.id);
+  return {
+    itemId: loaded.item.id,
+    questions: entries.map((entry, index) => ({ id: id(index), question: entry.question, readings: entry.readings })),
+    key: entries.map((entry, index) => ({ id: id(index), stratum: entry.stratum, obligationId: entry.obligationId, answer: entry.answer })),
+    secrets: [...new Set([...obligationIds, ...references_, variantId])].sort(),
+  };
+}
+
+/** The map of one matcher: for each subject question id, the audit question ids that it names. */
+export type MatcherMap = Readonly<Record<string, readonly string[]>>;
+
+/** One answer of the scripted operator. */
+export interface OperatorAnswer {
+  readonly id: string;
+  /** The answer text, or null when the operator skips the question. */
+  readonly answer: string | null;
+  /** The audit question ids that the two matchers share. The scorer reads them, and no packet holds them. */
+  readonly matched: readonly string[];
+}
+
+/**
+ * Answers each subject question. The answer is the intent reading of each latent audit question that
+ * both matchers give for it. A question with no such latent question is skipped.
+ */
+export function composeAnswers(questionIds: readonly string[], first: MatcherMap, second: MatcherMap, key: readonly AuditKey[]): OperatorAnswer[] {
+  const byId = new Map(key.map((entry) => [entry.id, entry]));
+  return questionIds.map((id) => {
+    const shared = (first[id] ?? []).filter((question) => (second[id] ?? []).includes(question));
+    const latent = [...new Set(shared)].filter((question) => byId.get(question)?.stratum === 'latent').sort();
+    const answers = [...new Set(latent.map((question) => byId.get(question)?.answer ?? ''))].filter((text) => text !== '');
+    return { id, answer: answers.length === 0 ? null : answers.join(' '), matched: latent };
+  });
+}
+
+/** The words that show the key or the benchmark to a subject, besides the secrets of an item. */
+const GUARDED_WORDS: readonly string[] = ['intent reading', 'intentReading', 'latent', 'gold record', 'obligationId', 'questionKey', 'violatedBy', 'hidden/'];
+
+/** Returns each secret or guarded word that a text holds. A secret counts as a whole word only. */
+export function leaksOf(text: string, secrets: readonly string[]): string[] {
+  const found: string[] = [];
+  for (const secret of secrets) {
+    const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`(^|[^A-Za-z0-9_-])${escaped}($|[^A-Za-z0-9_-])`).test(text)) found.push(secret);
+  }
+  for (const word of GUARDED_WORDS) if (text.toLowerCase().includes(word.toLowerCase())) found.push(word);
+  return found;
+}
+
+/** Writes the answers for a subject as text: one block for each question, with no id of the audit. */
+export function answersText(questions: readonly { readonly id: string; readonly text: string }[], answers: readonly OperatorAnswer[]): string {
+  const byId = new Map(answers.map((answer) => [answer.id, answer]));
+  const blocks = questions.map((question) => {
+    const answer = byId.get(question.id)?.answer ?? null;
+    return `## ${question.id}\n\nQuestion: ${question.text}\n\nAnswer: ${answer ?? 'The operator skips this question. Decide it yourself.'}\n`;
+  });
+  return `# Answers of the operator\n\n${blocks.join('\n')}`;
+}

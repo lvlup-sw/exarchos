@@ -207,6 +207,8 @@ export interface RunTranscriptReport {
   readonly actions: number;
   readonly flags: readonly LeakFlag[];
   readonly notes: readonly string[];
+  /** The phases of a phased run, in order. A run with no phase line has none. */
+  readonly phases?: readonly RunPhase[];
 }
 
 /** One harness context and the runs whose subject agent saw it. */
@@ -773,8 +775,9 @@ export interface RunReading {
  */
 export function reportRun(options: ReportRunOptions): RunReading {
   const read = options.files.map((file) => ({ lines: readTranscript(file), file }));
-  const attempts = read.map((entry) => ({ ...entry, attempt: attemptOf(entry.file, entry.lines) }));
+  const attempts = read.map((entry) => ({ ...entry, attempt: attemptOf(entry.file, entry.lines), phase: phaseMarkerOf(entry.lines) }));
   attempts.sort((a, b) => (a.attempt.startedAt ?? '').localeCompare(b.attempt.startedAt ?? ''));
+  if (attempts.some((entry) => entry.phase !== null)) return reportPhasedRun(options, attempts);
   const subject = attempts.filter((entry) => entry.attempt.ending === 'final-reply').at(-1);
   const others = attempts.filter((entry) => entry !== subject).map((entry) => entry.attempt);
   const models = [...new Set(attempts.flatMap((entry) => entry.attempt.models))].sort();
@@ -811,6 +814,111 @@ export function reportRun(options: ReportRunOptions): RunReading {
       notes: inspection.notes,
     },
     harnessContext: harnessContextOf(subject.lines),
+  };
+}
+
+/** The text that starts the phase line of a phased run. The line comes before the run marker. */
+export const PHASE_MARKER = 'RUN_PHASE=';
+
+/** Returns the phase of a subject transcript, or null. The phase line is a line of the task before the first reply. */
+export function phaseMarkerOf(lines: readonly TranscriptLine[]): string | null {
+  let found: string | null = null;
+  for (const line of openingOf(lines)) {
+    if (line.type !== 'user' || line.message === null) continue;
+    for (const text of textOf(line.message).split('\n')) {
+      const trimmed = text.trim();
+      if (trimmed.startsWith(PHASE_MARKER) && /^[A-Za-z0-9_-]+$/.test(trimmed.slice(PHASE_MARKER.length))) found = trimmed.slice(PHASE_MARKER.length);
+    }
+  }
+  return found;
+}
+
+/** One phase of a phased run: its name, its transcript and the numbers of its first and last action in the extract. */
+export interface RunPhase {
+  readonly phase: string;
+  readonly attempt: Attempt;
+  readonly firstAction: number;
+  readonly lastAction: number;
+}
+
+/** Adds the costs of a list of attempts. The wall time is the sum of the wall times. */
+function sumCosts(attempts: readonly Attempt[]): TranscriptCost {
+  const sum = (read: (cost: TranscriptCost) => number): number => attempts.reduce((total, attempt) => total + read(attempt.cost), 0);
+  return {
+    outputTokens: sum((cost) => cost.outputTokens),
+    inputTokens: sum((cost) => cost.inputTokens),
+    cacheCreationTokens: sum((cost) => cost.cacheCreationTokens),
+    cacheReadTokens: sum((cost) => cost.cacheReadTokens),
+    tokens: sum((cost) => cost.tokens),
+    toolCalls: sum((cost) => cost.toolCalls),
+    wallMs: sum((cost) => cost.wallMs),
+  };
+}
+
+/**
+ * Reads a run whose agents worked in phases in one work directory. Each phase has its own subject
+ * transcript: the last one of the phase that ends with a reply. The subject of the run joins them. Its
+ * cost is the sum. Its extract holds the actions of each phase in the order of the phases.
+ *
+ * The leak rules read each phase. A run with a phase with no reply ends open.
+ */
+function reportPhasedRun(options: ReportRunOptions, attempts: readonly { lines: TranscriptLine[]; file: string; attempt: Attempt; phase: string | null }[]): RunReading {
+  const names = [...new Set(attempts.map((entry) => entry.phase ?? ''))].sort();
+  const models = [...new Set(attempts.flatMap((entry) => entry.attempt.models))].sort();
+  const chosen = names.map((name) => attempts.filter((entry) => (entry.phase ?? '') === name && entry.attempt.ending === 'final-reply').at(-1));
+  const subjects = chosen.filter((entry): entry is NonNullable<typeof entry> => entry !== undefined);
+  const others = attempts.filter((entry) => !subjects.includes(entry)).map((entry) => entry.attempt);
+  const extract = path.join(options.outDir, `${options.runId}.extract.jsonl`);
+  const repoRoot = options.repoRoot ?? REPO_ROOT;
+  const lines: ExtractLine[] = [];
+  const flags: LeakFlag[] = [];
+  const notes: string[] = [];
+  const phases: RunPhase[] = [];
+  let offset = 0;
+  let context: readonly string[] | null = null;
+  for (const entry of subjects) {
+    const startDir = entry.lines.find((line) => line.cwd !== null)?.cwd ?? repoRoot;
+    const checkouts = [...new Set([...checkoutRoots(repoRoot), ...(options.checkouts ?? []).map((root) => path.resolve(root)), ...(within(options.runDir, startDir) ? [] : [startDir])])];
+    const inspection = inspectActions(actionsOf(entry.lines), { runDir: path.resolve(options.runDir), startDir, checkouts, repoRoot });
+    const shifted = inspection.lines.map((line) => (line.kind === MODELS_LINE_KIND ? line : { ...line, n: line.n + offset }));
+    const calls = inspection.lines.filter((line) => line.kind === 'call').length;
+    phases.push({ phase: entry.phase ?? '', attempt: entry.attempt, firstAction: offset + 1, lastAction: offset + calls });
+    lines.push(...shifted);
+    flags.push(...inspection.flags.map((flag) => ({ ...flag, action: flag.action + offset })));
+    notes.push(...inspection.notes.map((note) => `${entry.phase ?? ''}: ${note}`));
+    offset += calls;
+    context ??= harnessContextOf(entry.lines);
+  }
+  const missing = names.filter((_name, index) => chosen[index] === undefined);
+  if (missing.length > 0) notes.push(`The phases ${missing.join(', ')} have no transcript that ends with a reply.`);
+  fs.mkdirSync(options.outDir, { recursive: true });
+  fs.writeFileSync(extract, [{ n: 0, kind: MODELS_LINE_KIND, models }, ...lines].map((line) => `${JSON.stringify(line)}\n`).join(''));
+  const first = subjects[0];
+  const joined: Attempt | null =
+    first === undefined
+      ? null
+      : {
+          file: first.file,
+          startedAt: first.attempt.startedAt,
+          endedAt: subjects.at(-1)?.attempt.endedAt ?? null,
+          ending: missing.length === 0 ? 'final-reply' : 'open',
+          models: [...new Set(subjects.flatMap((entry) => entry.attempt.models))].sort(),
+          cost: sumCosts(subjects.map((entry) => entry.attempt)),
+        };
+  return {
+    report: {
+      runId: options.runId,
+      models,
+      interrupted: others.filter((attempt) => attempt.ending === 'error'),
+      others: others.filter((attempt) => attempt.ending !== 'error'),
+      subject: joined,
+      extract,
+      actions: lines.filter((line) => line.kind === 'call').length,
+      flags,
+      notes,
+      phases,
+    },
+    harnessContext: context,
   };
 }
 
@@ -886,6 +994,7 @@ function summaryOf(run: RunTranscriptReport): Record<string, unknown> {
     leaks: run.flags.filter((flag) => flag.severity === 'leak').length,
     reviews: run.flags.filter((flag) => flag.severity === 'review').length,
     notes: run.notes,
+    ...(run.phases === undefined ? {} : { phases: run.phases.map((entry) => ({ phase: entry.phase, firstAction: entry.firstAction, lastAction: entry.lastAction, tokens: entry.attempt.cost.tokens })) }),
   };
 }
 

@@ -19,6 +19,7 @@ import { compileSpec } from './spec.js';
 import { anchorListText, buildSpecPacket } from './spec-packet.js';
 import { CORPUS_ROOT } from '../schema.js';
 import { observeSpecBank, splitRates, type SpecItemFacts } from './spec-replay.js';
+import { r2Cli, R2_COMMANDS } from './r2-cli.js';
 
 /** The margins of the record: the count of sites, the median of the primary subject and the limit for one narrowing. */
 export const RECORD_MARGINS = { sites: 3, median: 8, narrowLimit: 15, primary: 'sonnet' } as const;
@@ -92,6 +93,7 @@ function viewReport(analysis: ViewAnalysis): unknown {
 /** Runs the replay command line. It returns the exit code: 0 for a clean run, 1 for a fail of the record and 2 for a wrong call. */
 export async function divergeCli(argv: readonly string[], streams: CliStreams): Promise<number> {
   const [sub, ...rest] = argv;
+  if (sub !== undefined && R2_COMMANDS.has(sub)) return r2Cli(sub, rest, streams);
   let flags: { bank?: string; facts?: string; out?: string; proposal?: string; root?: string; specs?: string; variant?: string; item?: string; dir?: string };
   try {
     flags = parseArgs({
