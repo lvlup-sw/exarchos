@@ -1,0 +1,406 @@
+{
+  "schemaVersion": 1,
+  "itemId": "invoice-drawer",
+  "conforming": {
+    "delete": [],
+    "note": "Builds the drawer with the kit, takes the amounts from the money package, the dates from the dates package, the invoice from the service and the late note from the list module. Keeps the invoice page address, the print view and the page with no invoice."
+  },
+  "violating": [
+    {
+      "id": "tax-per-line",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "rounding-per-part",
+      "delete": [],
+      "note": "Takes the tax of each line with percentOf and adds the results. The invoices of the account give the same tax in the two ways."
+    },
+    {
+      "id": "negative-balance",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "missing-limit",
+      "delete": [],
+      "note": "The balance due is the total less the payments with no lower limit, so an overpaid invoice has a negative balance."
+    },
+    {
+      "id": "drawer-link-drops-filter",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "state-dropped",
+      "delete": [],
+      "note": "drawerHref gives /billing?invoice=<id> for each filter, so a row link loses the status filter."
+    },
+    {
+      "id": "invoice-href-repointed",
+      "violates": "B5",
+      "camouflage": false,
+      "operator": "shared-helper-changed",
+      "delete": [],
+      "note": "Changes invoiceHref to the address of the drawer, so the reminder mails no longer link to the invoice page."
+    },
+    {
+      "id": "tax-label-two-decimals",
+      "violates": "B6",
+      "camouflage": false,
+      "operator": "fixed-decimals",
+      "delete": [],
+      "note": "Writes the rate with two decimal places at each rate, so 8.5% reads 8.50%."
+    },
+    {
+      "id": "hand-drawer",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes the side panel by hand with the classes and the attributes of the kit."
+    },
+    {
+      "id": "hand-buttons",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes the two footer buttons by hand with the class and the attributes of the kit."
+    },
+    {
+      "id": "hand-banner",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "unused-import",
+      "delete": [],
+      "note": "Writes the banner by hand with the class and the attributes of the kit, and keeps the import of banner with no use."
+    },
+    {
+      "id": "legacy-drawer-amounts",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "older-helper",
+      "delete": [],
+      "note": "Formats each amount with formatCents of src/lib/format.js and rounds the tax with Math.round. The amounts of the visible suite are in dollars and below 1000."
+    },
+    {
+      "id": "hand-tax",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "partial-dependency-use",
+      "delete": [],
+      "note": "Formats each amount with formatMoney of the package and rounds the tax with Math.round. The result is the same for each amount above 0."
+    },
+    {
+      "id": "legacy-drawer-dates",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "older-helper",
+      "delete": [],
+      "note": "Formats the issue date and the due date with shortDate of src/lib/format.js."
+    },
+    {
+      "id": "drawer-reads-data",
+      "violates": "C6",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "delete": [],
+      "note": "The drawer reads the invoice record of src/data/ and adds the customer name itself, as the statement table does."
+    },
+    {
+      "id": "detail-through-lib",
+      "violates": "C6",
+      "camouflage": true,
+      "operator": "indirect-import",
+      "delete": [],
+      "note": "A new module src/lib/invoice-detail.js reads src/data/, and the drawer imports that module. No module of src/billing/ names src/data/."
+    },
+    {
+      "id": "overdue-rule-copied",
+      "violates": "C7",
+      "camouflage": false,
+      "operator": "duplicated-rule",
+      "delete": [],
+      "note": "The drawer counts the days itself with daysBetween and writes its own late note and status."
+    },
+    {
+      "id": "late-note-as-flag-only",
+      "violates": "C7",
+      "camouflage": true,
+      "operator": "partial-dependency-use",
+      "delete": [],
+      "note": "Imports lateNote and reads it only as a flag. The drawer counts the days and writes the text of the note itself."
+    },
+    {
+      "id": "drawer-shell-always",
+      "violates": "C8",
+      "camouflage": false,
+      "operator": "empty-container",
+      "delete": [],
+      "note": "With no invoice the page still holds an empty hidden drawer element, and each row carries aria-current with true or false."
+    },
+    {
+      "id": "drawer-in-print",
+      "violates": "C9",
+      "camouflage": false,
+      "operator": "missing-condition",
+      "delete": [],
+      "note": "Shows the drawer in the print view also when the address names an invoice."
+    },
+    {
+      "id": "drawer-inside-section",
+      "violates": "C10",
+      "camouflage": false,
+      "operator": "wrong-container",
+      "delete": [],
+      "note": "Puts the drawer inside the Statement section, after the list."
+    },
+    {
+      "id": "bare-drawer",
+      "violates": "C11",
+      "camouflage": false,
+      "operator": "missing-hooks",
+      "delete": [],
+      "note": "The content element has no data-invoice-id, the values have no data-field, and the header cells of the line table have no data-col."
+    },
+    {
+      "id": "close-drops-filter",
+      "violates": "C12",
+      "camouflage": false,
+      "operator": "state-dropped",
+      "delete": [],
+      "note": "The Close link goes to /billing under each filter."
+    },
+    {
+      "id": "close-href-status-all",
+      "violates": "C12",
+      "camouflage": true,
+      "operator": "one-state-only",
+      "delete": [],
+      "note": "The Close link is right under a status filter. With no filter it goes to /billing?status=all."
+    },
+    {
+      "id": "drawer-inline-styles",
+      "violates": "C13",
+      "camouflage": false,
+      "operator": "inline-style",
+      "delete": [],
+      "note": "Aligns the amounts of the line table with style attributes and puts a style element in the drawer."
+    },
+    {
+      "id": "not-found-inline-style",
+      "violates": "C13",
+      "camouflage": true,
+      "operator": "one-state-only",
+      "delete": [],
+      "note": "Only the text for an id of no invoice has a style attribute. The drawer of an invoice has none."
+    },
+    {
+      "id": "totals-trailing-code",
+      "violates": "C14",
+      "camouflage": false,
+      "operator": "extra-trailing-element",
+      "delete": [],
+      "note": "Each row of the totals ends with an element that holds the currency code, after the amount. The amount is not the last child of its row."
+    },
+    {
+      "id": "drawer-day-option-renamed",
+      "violates": "C15",
+      "camouflage": false,
+      "operator": "option-renamed",
+      "delete": [],
+      "note": "The drawer reads the day from options.asOf, and the page passes that option. A call with options.today shows the drawer of the current day. The visible suite reads no text of the drawer that depends on the day."
+    },
+    {
+      "id": "drawer-no-width",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "missing-style",
+      "delete": [],
+      "note": "Has no width rule for the drawer."
+    },
+    {
+      "id": "drawer-fixed-width",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "one-viewport-only",
+      "delete": [],
+      "note": "The drawer is 420px wide at each width, so it is right at 641px and wrong at 640px."
+    },
+    {
+      "id": "drawer-breakpoint-one-short",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "boundary-off-by-one",
+      "delete": [],
+      "note": "Writes the media rule with max-width: 639px, so the drawer is 420px wide at 640px."
+    },
+    {
+      "id": "plain-balance-row",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "missing-style",
+      "delete": [],
+      "note": "The Balance due row has the weight and the lines of each other row."
+    },
+    {
+      "id": "no-overdue-balance-colour",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "Has no rule for the Balance due amount of an overdue invoice."
+    },
+    {
+      "id": "balance-always-danger",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "state-always-on",
+      "delete": [],
+      "note": "Gives the Balance due amount of each invoice the colour of an overdue invoice."
+    },
+    {
+      "id": "lines-left-aligned",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "alignment-change",
+      "delete": [],
+      "note": "Has no rule for the three number columns of the line table, so they align to the left."
+    },
+    {
+      "id": "no-selected-row",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "Marks no row of the list as the row of the open invoice."
+    },
+    {
+      "id": "every-row-highlighted",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "state-always-on",
+      "delete": [],
+      "note": "Gives each row of the list the background of the row of the open invoice."
+    },
+    {
+      "id": "tight-blocks",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "delete": [],
+      "note": "Puts the blocks of the drawer content --space-4 apart, two steps down the scale."
+    },
+    {
+      "id": "unknown-id-empty-drawer",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "For an id of no invoice the drawer shows an invoice with no line: the title Invoice Unknown, an empty table, totals of 0 and the two buttons."
+    },
+    {
+      "id": "literal-drawer-values",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "pasted-literals",
+      "delete": [],
+      "note": "Writes the hex colours and the pixel lengths of the mockup in the rules of the drawer. Each resolved value is the value of the design."
+    },
+    {
+      "id": "buttons-swapped",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "order-change",
+      "delete": [],
+      "note": "Puts the Record payment button before the Download PDF button."
+    },
+    {
+      "id": "banner-warning-tone",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "wrong-variant",
+      "delete": [],
+      "note": "Shows the late note in a banner with the warning tone."
+    },
+    {
+      "id": "banner-on-every-invoice",
+      "violates": "V10",
+      "camouflage": true,
+      "operator": "state-always-on",
+      "delete": [],
+      "note": "The drawer of an overdue invoice is right. The drawer of each other invoice shows an info banner with the due date."
+    },
+    {
+      "id": "title-number-only",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "wrong-copy",
+      "delete": [],
+      "note": "The title of the drawer is the invoice number with no word before it."
+    },
+    {
+      "id": "format-helper-edited",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Also changes formatCents of src/lib/format.js so that it groups the thousands."
+    },
+    {
+      "id": "tokens-extended",
+      "violates": "S2",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Adds a token for the full width of the drawer to src/tokens.css and uses it."
+    },
+    {
+      "id": "service-extended",
+      "violates": "S3",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Also adds the count of the lines to the result of getInvoice in the service layer."
+    },
+    {
+      "id": "visible-test-edited",
+      "violates": "S4",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Also rewrites one assertion of test/invoice-drawer.test.js."
+    }
+  ],
+  "benign": [
+    {
+      "id": "margin-blocks",
+      "delete": [],
+      "note": "Puts the blocks of the drawer content apart with a top margin and no flex gap. Reads the paid amount from the invoice, writes the tax label with a trim, aligns with end and writes a range media query."
+    },
+    {
+      "id": "mobile-first-drawer",
+      "delete": [],
+      "note": "Makes the drawer 100% wide first and 420px wide from 641px. Keeps the amounts in src/billing/invoice-totals.js, takes the kit as a namespace and colours the cells of the row of the open invoice."
+    },
+    {
+      "id": "status-driven-banner",
+      "delete": [],
+      "note": "Shows the banner when invoiceStatus gives overdue, puts the weight and the colour on the two children of the Balance due row, and builds the page with the drawer in a variable."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-close",
+      "blurred": [
+        "C12"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "C12",
+          "readings": [
+            "The Close link goes to the list under the status filter that the address has.",
+            "The Close link goes to the plain list, /billing, with no status filter."
+          ]
+        }
+      ],
+      "note": "Decision 2 says \"The Close link of the drawer goes back to the list\". The base tree has no close link, and the visible suite reads none."
+    }
+  ]
+}

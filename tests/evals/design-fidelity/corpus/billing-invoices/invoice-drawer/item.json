@@ -1,0 +1,182 @@
+{
+  "schemaVersion": 1,
+  "id": "invoice-drawer",
+  "family": "billing-invoices",
+  "title": "Invoice detail drawer for the billing area",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": [
+      "decisions.md"
+    ]
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/packages.test.js",
+      "test/services.test.js",
+      "test/billing-page.test.js",
+      "test/invoice-list.test.js",
+      "test/invoice-drawer.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "all": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "overdue": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10",
+          "invoice": "inv_1038"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "filtered": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10",
+          "filter": "overdue",
+          "invoice": "inv_1041"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "open": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10",
+          "invoice": "inv_1042"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "paid": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10",
+          "invoice": "inv_1035"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "missing": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10",
+          "invoice": "inv_0000"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "print": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [
+        {
+          "today": "2026-03-10",
+          "print": true,
+          "invoice": "inv_1038"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    },
+    "entry": {
+      "kind": "module-export",
+      "module": "src/billing/invoice-drawer.js",
+      "export": "renderInvoiceDrawer",
+      "args": [
+        "inv_1042",
+        {
+          "today": "2026-03-10",
+          "filter": "paid"
+        }
+      ],
+      "root": "src",
+      "stylesheets": [
+        "src/tokens.css",
+        "packages/kit/kit.css",
+        "src/app.css",
+        "src/legacy/statement.css",
+        "src/billing/billing.css"
+      ]
+    }
+  }
+}

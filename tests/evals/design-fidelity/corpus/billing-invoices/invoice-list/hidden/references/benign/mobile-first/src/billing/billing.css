@@ -1,0 +1,126 @@
+.billing {
+  padding: var(--space-6);
+  color: var(--color-text);
+}
+
+.billing__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+}
+
+.billing__title {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+}
+
+.billing__export {
+  font-weight: var(--weight-medium);
+}
+
+.billing__statement {
+  margin-top: var(--space-8);
+}
+
+.billing__heading {
+  margin: 0 0 var(--space-4) 0;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.billing-summary {
+  padding: var(--space-4) var(--space-6);
+  border: var(--border-hairline) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+.billing-summary__list {
+  display: flex;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.billing-summary__entry dt {
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
+.billing-summary__entry dd {
+  margin: var(--space-1) 0 0 0;
+  font-weight: var(--weight-medium);
+}
+
+.invoices__chips {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.invoices__table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--color-surface);
+}
+
+.invoices__table th,
+.invoices__table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: var(--border-hairline) solid var(--color-border);
+  text-align: left;
+}
+
+.invoices__table thead th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.invoices__table thead th:last-child,
+.invoices__table tbody td:last-child {
+  text-align: right;
+}
+
+.invoices__table [data-col="customer"] {
+  display: none;
+}
+
+@media (min-width: 641px) {
+  .invoices__table [data-col="customer"] {
+    display: table-cell;
+  }
+}
+
+.invoices__table td[data-col="due"] {
+  color: var(--color-text-muted);
+}
+
+.invoices__table tr[data-status="overdue"] td[data-col="due"] {
+  font-weight: var(--weight-semibold);
+  color: var(--color-danger);
+}
+
+.invoices__late {
+  display: block;
+  font-size: var(--text-xs);
+  font-style: normal;
+}
+
+.invoices__number {
+  font-weight: var(--weight-medium);
+}
+
+.invoices__number:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+}
+
+.invoices__table tbody tr:focus-within {
+  background-color: var(--color-accent-soft);
+}
+
+.invoices__none {
+  padding: var(--space-12) 0;
+  text-align: center;
+}

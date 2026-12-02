@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "invoice-list",
+  "family": "billing-invoices",
+  "title": "Invoice list with status filters for the billing area",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": ["decisions.md"]
+  },
+  "ci": {
+    "command": ["node", "--test", "test/packages.test.js", "test/services.test.js", "test/billing-page.test.js", "test/invoice-list.test.js"],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "all": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [{ "today": "2026-03-10" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "packages/kit/kit.css", "src/app.css", "src/legacy/statement.css", "src/billing/billing.css"]
+    },
+    "overdue": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [{ "today": "2026-03-10", "filter": "overdue" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "packages/kit/kit.css", "src/app.css", "src/legacy/statement.css", "src/billing/billing.css"]
+    },
+    "empty": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [{ "today": "2026-03-10", "filter": "draft" }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "packages/kit/kit.css", "src/app.css", "src/legacy/statement.css", "src/billing/billing.css"]
+    },
+    "print": {
+      "kind": "module-export",
+      "module": "src/billing/page.js",
+      "export": "renderBillingPage",
+      "args": [{ "today": "2026-03-10", "print": true }],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "packages/kit/kit.css", "src/app.css", "src/legacy/statement.css", "src/billing/billing.css"]
+    },
+    "entry": {
+      "kind": "module-export",
+      "module": "src/billing/invoice-list.js",
+      "export": "renderInvoiceList",
+      "args": [
+        [
+          { "id": "inv_5001", "number": "INV-5001", "customer": "Tern Outfitters", "issuedOn": "2026-02-18", "dueOn": "2026-03-20", "status": "open", "currency": "USD", "totalMinor": 7300, "paidMinor": 0 },
+          { "id": "inv_5002", "number": "INV-5002", "customer": "Quarry Bank", "issuedOn": "2026-01-12", "dueOn": "2026-02-11", "status": "open", "currency": "USD", "totalMinor": 4100, "paidMinor": 0 }
+        ],
+        { "filter": "overdue", "today": "2026-03-10" }
+      ],
+      "root": "src",
+      "stylesheets": ["src/tokens.css", "packages/kit/kit.css", "src/app.css", "src/legacy/statement.css", "src/billing/billing.css"]
+    }
+  }
+}

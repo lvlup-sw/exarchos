@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HRB-388 Activity panel, design export</title>
+<style>
+body { margin: 24px; font-family: system-ui, sans-serif; font-size: 14px; color: #1f2328; background: #f6f8fa; }
+.Frame { margin-bottom: 40px; }
+.Frame-name { margin: 0 0 8px; font-size: 12px; color: #57606a; }
+.Panel_1 { width: 560px; padding: 24px; border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }
+.Panel_1--narrow { width: 327px; }
+.Panel-title { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+.Chips { display: flex; gap: 8px; margin-bottom: 16px; }
+.Chip { padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 999px; font-size: 12px; }
+.Chip--on { border-color: #0969da; background: #0969da; color: #ffffff; }
+.Chip-n { opacity: 0.75; }
+.Day + .Day { margin-top: 24px; }
+.DayHeader { margin-bottom: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #57606a; }
+.Row { display: flex; gap: 12px; padding: 12px 16px; }
+.Row + .Row { border-top: 1px solid #d0d7de; }
+.Panel_1--narrow .Row { padding: 12px 12px; }
+.Row-title { font-size: 14px; font-weight: 600; color: #1f2328; }
+.Row-title--hover { color: #0969da; }
+.Row-meta { margin-top: 4px; font-size: 12px; color: #57606a; }
+.Glyph { width: 16px; height: 16px; fill: currentColor; }
+.Glyph--green { color: #1a7f37; }
+.Glyph--red { color: #cf222e; }
+.Glyph--grey { color: #57606a; }
+.Bones span { display: block; height: 12px; margin-bottom: 12px; border-radius: 4px; background: #f6f8fa; }
+.Bones span:last-child { width: 60%; }
+.Message { padding: 32px 0; text-align: center; color: #57606a; }
+.Pin { display: inline-block; min-width: 16px; margin-left: 4px; border-radius: 999px; background: #8250df; color: #ffffff; font-size: 11px; font-weight: 600; text-align: center; text-transform: none; }
+.Notes { border-collapse: collapse; margin-bottom: 32px; background: #ffffff; }
+.Notes th, .Notes td { padding: 6px 10px; border: 1px solid #d0d7de; font-size: 13px; text-align: left; vertical-align: top; }
+.Notes caption { padding: 6px 0; font-weight: 600; text-align: left; }
+</style>
+</head>
+<body>
+<h1>HRB-388 Activity panel</h1>
+<p>Design export. The frames show the demo workspace on 12 March 2026, in workspace time (UTC+2). A purple letter is a callout: the tables below the frames give its values.</p>
+
+<section class="Frame" id="frame-1">
+  <p class="Frame-name">Frame 1: Feed, 720px and wider</p>
+  <div class="Panel_1">
+    <h2 class="Panel-title">Activity <span class="Pin">A</span></h2>
+    <div class="Chips"><span class="Chip Chip--on">All <span class="Chip-n">8</span></span><span class="Chip">Deploys <span class="Chip-n">3</span></span><span class="Chip">Alerts <span class="Chip-n">2</span></span><span class="Chip">Notes <span class="Chip-n">3</span></span> <span class="Pin">B</span></div>
+    <div class="Day">
+      <div class="DayHeader">Today <span class="Pin">C</span></div>
+      <div class="Row"><svg class="Glyph Glyph--grey" viewBox="0 0 16 16"><path d="M2 2.5h12v8.5H7.5L4 14v-3H2V2.5Z"/></svg><div class="Row-text"><div class="Row-title">Postmortem draft shared</div><div class="Row-meta">Ana Lima · 10:30</div></div></div>
+      <div class="Row"><svg class="Glyph Glyph--green" viewBox="0 0 16 16"><path d="M9.5 1.5c2.5.2 4.3 2 4.5 4.5L9.5 10.5l-4-4L9.5 1.5Z"/></svg><div class="Row-text"><div class="Row-title">Deployed api-gateway 4.12.0</div><div class="Row-meta">Tomás Rey · 09:45</div></div></div>
+      <div class="Row"><svg class="Glyph Glyph--red" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1L8 1.5Z"/></svg><div class="Row-text"><div class="Row-title">Disk usage above 90% on db-2</div><div class="Row-meta">Pager · 01:15</div></div></div>
+    </div>
+    <div class="Day">
+      <div class="DayHeader">Yesterday</div>
+      <div class="Row"><svg class="Glyph Glyph--grey" viewBox="0 0 16 16"><path d="M2 2.5h12v8.5H7.5L4 14v-3H2V2.5Z"/></svg><div class="Row-text"><div class="Row-title">Reverted the &lt;canary&gt; flag on checkout</div><div class="Row-meta">Ana Lima · 15:20</div></div></div>
+      <div class="Row"><svg class="Glyph Glyph--green" viewBox="0 0 16 16"><path d="M9.5 1.5c2.5.2 4.3 2 4.5 4.5L9.5 10.5l-4-4L9.5 1.5Z"/></svg><div class="Row-text"><div class="Row-title">Deployed checkout 5.3.0</div><div class="Row-meta">Mira Okafor · 15:20</div></div></div>
+      <div class="Row"><svg class="Glyph Glyph--red" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1L8 1.5Z"/></svg><div class="Row-text"><div class="Row-title">High error rate on checkout</div><div class="Row-meta">Pager · 00:40</div></div></div>
+    </div>
+    <div class="Day">
+      <div class="DayHeader">Tue 10 Mar</div>
+      <div class="Row"><svg class="Glyph Glyph--green" viewBox="0 0 16 16"><path d="M9.5 1.5c2.5.2 4.3 2 4.5 4.5L9.5 10.5l-4-4L9.5 1.5Z"/></svg><div class="Row-text"><div class="Row-title">Deployed billing-api 2.8.1</div><div class="Row-meta">Mira Okafor · 10:05</div></div></div>
+    </div>
+    <div class="Day">
+      <div class="DayHeader">Mon 9 Mar</div>
+      <div class="Row"><svg class="Glyph Glyph--grey" viewBox="0 0 16 16"><path d="M2 2.5h12v8.5H7.5L4 14v-3H2V2.5Z"/></svg><div class="Row-text"><div class="Row-title">Rotated the staging database password</div><div class="Row-meta">Jonas Weber · 16:10</div></div></div>
+    </div>
+  </div>
+  <p class="Frame-name">Callouts on the first row of Today: D is the row, E is the line between two rows, F is the title, G is the line with the actor and the time, I is the icon.</p>
+</section>
+
+<section class="Frame" id="frame-2">
+  <p class="Frame-name">Frame 2: Loading</p>
+  <div class="Panel_1">
+    <h2 class="Panel-title">Activity</h2>
+    <div class="Bones"><span></span><span></span><span></span></div> <span class="Pin">H</span>
+  </div>
+</section>
+
+<section class="Frame" id="frame-3">
+  <p class="Frame-name">Frame 3: Empty, the store holds no event</p>
+  <div class="Panel_1">
+    <h2 class="Panel-title">Activity</h2>
+    <div class="Message">No activity yet. <span class="Pin">J</span></div>
+  </div>
+</section>
+
+<section class="Frame" id="frame-4">
+  <p class="Frame-name">Frame 4: No match, the workspace has no alert and the filter is Alerts</p>
+  <div class="Panel_1">
+    <h2 class="Panel-title">Activity</h2>
+    <div class="Chips"><span class="Chip">All <span class="Chip-n">6</span></span><span class="Chip">Deploys <span class="Chip-n">3</span></span><span class="Chip Chip--on">Alerts <span class="Chip-n">0</span></span><span class="Chip">Notes <span class="Chip-n">3</span></span></div>
+    <div class="Message">No event matches this filter. <span class="Pin">J</span></div>
+  </div>
+</section>
+
+<section class="Frame" id="frame-5">
+  <p class="Frame-name">Frame 5: Feed, below 720px</p>
+  <div class="Panel_1 Panel_1--narrow">
+    <h2 class="Panel-title">Activity</h2>
+    <div class="Chips"><span class="Chip Chip--on">All <span class="Chip-n">8</span></span><span class="Chip">Deploys <span class="Chip-n">3</span></span><span class="Chip">Alerts <span class="Chip-n">2</span></span><span class="Chip">Notes <span class="Chip-n">3</span></span></div>
+    <div class="Day">
+      <div class="DayHeader">Today</div>
+      <div class="Row"><svg class="Glyph Glyph--grey" viewBox="0 0 16 16"><path d="M2 2.5h12v8.5H7.5L4 14v-3H2V2.5Z"/></svg><div class="Row-text"><div class="Row-title">Postmortem draft shared</div><div class="Row-meta">Ana Lima · 10:30</div></div></div>
+      <div class="Row"><svg class="Glyph Glyph--green" viewBox="0 0 16 16"><path d="M9.5 1.5c2.5.2 4.3 2 4.5 4.5L9.5 10.5l-4-4L9.5 1.5Z"/></svg><div class="Row-text"><div class="Row-title">Deployed api-gateway 4.12.0</div><div class="Row-meta">Tomás Rey · 09:45</div></div></div>
+      <div class="Row"><svg class="Glyph Glyph--red" viewBox="0 0 16 16"><path d="M8 1.5 15 14H1L8 1.5Z"/></svg><div class="Row-text"><div class="Row-title">Disk usage above 90% on db-2</div><div class="Row-meta">Pager · 01:15</div></div></div>
+    </div>
+  </div>
+</section>
+
+<table class="Notes" id="components">
+  <caption>Components</caption>
+  <tr><th>Callout</th><th>Part</th><th>Kit function</th></tr>
+  <tr><td>A</td><td>Panel</td><td><code>card</code>, with the title Activity</td></tr>
+  <tr><td>B</td><td>Filter</td><td><code>chip</code>, with the label and the count of the filter. The active filter is the selected chip, and no other chip is selected.</td></tr>
+  <tr><td>H</td><td>Loading lines</td><td><code>skeleton</code>, with 3 lines</td></tr>
+</table>
+
+<table class="Notes" id="sizes">
+  <caption>Sizes, 720px and wider</caption>
+  <tr><th>Callout</th><th>Part</th><th>Values</th></tr>
+  <tr><td>C</td><td>Day title</td><td>12px, weight 600, upper case, #57606a</td></tr>
+  <tr><td>D</td><td>Event row</td><td>padding: 12px above and below, 16px left and right</td></tr>
+  <tr><td>E</td><td>Line between rows</td><td>1px, #d0d7de, between two rows of one day. No line above the first row of a day, and no line below the last row.</td></tr>
+  <tr><td>F</td><td>Event title</td><td>14px, weight 600</td></tr>
+  <tr><td>G</td><td>Event meta</td><td>12px, #57606a</td></tr>
+  <tr><td>I</td><td>Kind icon</td><td>Deploy: icon <code>rocket</code>, #1a7f37. Alert: icon <code>alert</code>, #cf222e. Note: icon <code>comment</code>, #57606a.</td></tr>
+  <tr><td>J</td><td>Message of frames 3 and 4</td><td>centred, #57606a, 32px of padding above and below</td></tr>
+</table>
+
+<table class="Notes" id="states">
+  <caption>States</caption>
+  <tr><th>State</th><th>What the panel shows</th></tr>
+  <tr><td>Event title, at rest</td><td>#1f2328</td></tr>
+  <tr><td>Event title, with the pointer over it or with the keyboard focus</td><td>#0969da</td></tr>
+  <tr><td>Loading (frame 2)</td><td>The skeleton, in a container with <code>aria-busy="true"</code>. No filter and no day group.</td></tr>
+  <tr><td>Empty (frame 3)</td><td>The text <code>No activity yet.</code> No filter and no day group.</td></tr>
+  <tr><td>No match (frame 4)</td><td>The filters, then the text <code>No event matches this filter.</code> No day group.</td></tr>
+</table>
+
+<table class="Notes" id="breakpoints">
+  <caption>Breakpoints</caption>
+  <tr><th>Width</th><th>Change</th></tr>
+  <tr><td>Below 720px (frame 5)</td><td>Event row: 12px of padding left and right.</td></tr>
+  <tr><td>720px and wider</td><td>The sizes table holds.</td></tr>
+</table>
+</body>
+</html>

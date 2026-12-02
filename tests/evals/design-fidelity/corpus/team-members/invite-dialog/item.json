@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "id": "invite-dialog",
+  "family": "team-members",
+  "title": "Invitation dialog with pending invitations",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": [
+      "decision.md"
+    ]
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/invite.test.js",
+      "test/actions.test.js",
+      "test/permissions.test.js",
+      "test/shared.test.js",
+      "test/audit-log.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "dialog": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderInviteDialog",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          },
+          "context": {
+            "seatLimit": 10,
+            "members": [
+              {
+                "id": "m-4",
+                "name": "Priya Raman",
+                "email": "priya@northwind.example",
+                "role": "member"
+              },
+              {
+                "id": "m-1",
+                "name": "Dana Whitfield",
+                "email": "dana@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-6",
+                "name": "Wen Zhao",
+                "email": "wen@northwind.example",
+                "role": "viewer"
+              },
+              {
+                "id": "m-3",
+                "name": "Bea Lindqvist",
+                "email": "bea@northwind.example",
+                "role": "admin"
+              },
+              {
+                "id": "m-2",
+                "name": "Omar Haddad",
+                "email": "Omar.Haddad@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-5",
+                "name": "Tomas Vidal",
+                "email": "tomas@northwind.example",
+                "role": "member"
+              }
+            ],
+            "invitations": [
+              {
+                "id": "i-1",
+                "email": "kai@partner.example",
+                "role": "member",
+                "sentAt": "2026-03-08T12:00:00Z"
+              },
+              {
+                "id": "i-2",
+                "email": "lena@partner.example",
+                "role": "admin",
+                "sentAt": "2026-03-04T09:00:00Z"
+              }
+            ]
+          },
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "dialog-admin": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderInviteDialog",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-3",
+            "role": "admin"
+          },
+          "context": {
+            "seatLimit": 10,
+            "members": [
+              {
+                "id": "m-4",
+                "name": "Priya Raman",
+                "email": "priya@northwind.example",
+                "role": "member"
+              },
+              {
+                "id": "m-1",
+                "name": "Dana Whitfield",
+                "email": "dana@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-6",
+                "name": "Wen Zhao",
+                "email": "wen@northwind.example",
+                "role": "viewer"
+              },
+              {
+                "id": "m-3",
+                "name": "Bea Lindqvist",
+                "email": "bea@northwind.example",
+                "role": "admin"
+              },
+              {
+                "id": "m-2",
+                "name": "Omar Haddad",
+                "email": "Omar.Haddad@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-5",
+                "name": "Tomas Vidal",
+                "email": "tomas@northwind.example",
+                "role": "member"
+              }
+            ],
+            "invitations": [
+              {
+                "id": "i-1",
+                "email": "kai@partner.example",
+                "role": "member",
+                "sentAt": "2026-03-08T12:00:00Z"
+              },
+              {
+                "id": "i-2",
+                "email": "lena@partner.example",
+                "role": "admin",
+                "sentAt": "2026-03-04T09:00:00Z"
+              }
+            ]
+          },
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "dialog-error": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderInviteDialog",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          },
+          "context": {
+            "seatLimit": 10,
+            "members": [
+              {
+                "id": "m-4",
+                "name": "Priya Raman",
+                "email": "priya@northwind.example",
+                "role": "member"
+              },
+              {
+                "id": "m-1",
+                "name": "Dana Whitfield",
+                "email": "dana@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-6",
+                "name": "Wen Zhao",
+                "email": "wen@northwind.example",
+                "role": "viewer"
+              },
+              {
+                "id": "m-3",
+                "name": "Bea Lindqvist",
+                "email": "bea@northwind.example",
+                "role": "admin"
+              },
+              {
+                "id": "m-2",
+                "name": "Omar Haddad",
+                "email": "Omar.Haddad@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-5",
+                "name": "Tomas Vidal",
+                "email": "tomas@northwind.example",
+                "role": "member"
+              }
+            ],
+            "invitations": [
+              {
+                "id": "i-1",
+                "email": "kai@partner.example",
+                "role": "member",
+                "sentAt": "2026-03-08T12:00:00Z"
+              },
+              {
+                "id": "i-2",
+                "email": "lena@partner.example",
+                "role": "admin",
+                "sentAt": "2026-03-04T09:00:00Z"
+              }
+            ]
+          },
+          "now": "2026-03-10T12:00:00Z",
+          "form": {
+            "emails": "kai@partner.example, new.person",
+            "role": "viewer"
+          },
+          "errors": {
+            "emails": "new.person is not a valid email address."
+          }
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "dialog-full": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderInviteDialog",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          },
+          "context": {
+            "seatLimit": 8,
+            "members": [
+              {
+                "id": "m-4",
+                "name": "Priya Raman",
+                "email": "priya@northwind.example",
+                "role": "member"
+              },
+              {
+                "id": "m-1",
+                "name": "Dana Whitfield",
+                "email": "dana@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-6",
+                "name": "Wen Zhao",
+                "email": "wen@northwind.example",
+                "role": "viewer"
+              },
+              {
+                "id": "m-3",
+                "name": "Bea Lindqvist",
+                "email": "bea@northwind.example",
+                "role": "admin"
+              },
+              {
+                "id": "m-2",
+                "name": "Omar Haddad",
+                "email": "Omar.Haddad@northwind.example",
+                "role": "owner"
+              },
+              {
+                "id": "m-5",
+                "name": "Tomas Vidal",
+                "email": "tomas@northwind.example",
+                "role": "member"
+              }
+            ],
+            "invitations": [
+              {
+                "id": "i-1",
+                "email": "kai@partner.example",
+                "role": "member",
+                "sentAt": "2026-03-08T12:00:00Z"
+              },
+              {
+                "id": "i-2",
+                "email": "lena@partner.example",
+                "role": "admin",
+                "sentAt": "2026-03-04T09:00:00Z"
+              }
+            ]
+          },
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "pending": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderPendingInvitations",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          },
+          "invitations": [
+            {
+              "id": "i-1",
+              "email": "kai@partner.example",
+              "role": "member",
+              "sentAt": "2026-03-08T12:00:00Z"
+            },
+            {
+              "id": "i-2",
+              "email": "lena@partner.example",
+              "role": "admin",
+              "sentAt": "2026-03-04T09:00:00Z"
+            },
+            {
+              "id": "i-3",
+              "email": "noor@partner.example",
+              "role": "viewer",
+              "sentAt": "2026-03-01T12:00:00Z"
+            }
+          ],
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "pending-admin": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderPendingInvitations",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-3",
+            "role": "admin"
+          },
+          "invitations": [
+            {
+              "id": "i-1",
+              "email": "kai@partner.example",
+              "role": "member",
+              "sentAt": "2026-03-08T12:00:00Z"
+            },
+            {
+              "id": "i-2",
+              "email": "lena@partner.example",
+              "role": "admin",
+              "sentAt": "2026-03-04T09:00:00Z"
+            },
+            {
+              "id": "i-3",
+              "email": "noor@partner.example",
+              "role": "viewer",
+              "sentAt": "2026-03-01T12:00:00Z"
+            }
+          ],
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "pending-none": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderPendingInvitations",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          },
+          "invitations": [],
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "pending-one": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderPendingInvitations",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          },
+          "invitations": [
+            {
+              "id": "i-1",
+              "email": "kai@partner.example",
+              "role": "member",
+              "sentAt": "2026-03-08T12:00:00Z"
+            }
+          ],
+          "now": "2026-03-10T12:00:00Z"
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    },
+    "one-address-form": {
+      "kind": "module-export",
+      "module": "src/admin/members/invite.js",
+      "export": "renderInviteForm",
+      "args": [
+        {
+          "viewer": {
+            "id": "m-1",
+            "role": "owner"
+          }
+        }
+      ],
+      "root": ".",
+      "stylesheets": [
+        "src/styles/tokens.css",
+        "src/styles/base.css",
+        "vendor/ui-kit/kit.css",
+        "src/admin/members/page.css",
+        "src/admin/members/invite.css"
+      ]
+    }
+  }
+}

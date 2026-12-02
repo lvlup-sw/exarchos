@@ -48,11 +48,20 @@ const LIVE_SPLITS = path.join(path.dirname(CORPUS_ROOT), SPLITS_FILE);
 const SPLIT_FAMILIES: readonly string[] = Object.keys(readJsonFile(LIVE_SPLITS, SplitManifestSchema).families).sort();
 
 /**
- * The families that the audit round did not reconcile clean. No split holds one of them,
- * so the split rule names each one. The third round reconciled each of its families clean, and the list is empty.
+ * The families that an audit round did not reconcile clean. No split holds one of them,
+ * so the split rule names each one. Each round reconciled each of its families clean, and the list is empty.
  * Add a family here when a later round holds it back.
  */
 const HELD_BACK_FAMILIES: readonly string[] = [];
+
+/** The stratum file of this repository. The freeze step of an audit round writes it. */
+const LIVE_STRATA = path.join(path.dirname(CORPUS_ROOT), 'strata.json');
+
+/** The stratum file: one stratum for each family of the split manifest. */
+const StrataSchema = z.strictObject({
+  schemaVersion: z.literal(1),
+  families: z.record(z.string(), z.enum(['explicit', 'dense'])),
+});
 
 /** The family of an item directory. */
 function familyOf(itemDir: string): string {
@@ -452,5 +461,16 @@ describe('the audit of a corpus as a whole', () => {
 
   it('holds no family in the holdout split before the algorithm is frozen', () => {
     expect(Object.values(readJsonFile(LIVE_SPLITS, SplitManifestSchema).families)).not.toContain('holdout');
+  });
+
+  it('gives each family of the split manifest one stratum, with about 60% of each stratum in training', () => {
+    const strata = readJsonFile(LIVE_STRATA, StrataSchema).families;
+    const splits = readJsonFile(LIVE_SPLITS, SplitManifestSchema).families;
+    expect(Object.keys(strata).sort()).toEqual(SPLIT_FAMILIES);
+    for (const stratum of new Set(Object.values(strata))) {
+      const members = SPLIT_FAMILIES.filter((family) => strata[family] === stratum);
+      const training = members.filter((family) => splits[family] === 'training');
+      expect(Math.abs(training.length - 0.6 * members.length), stratum).toBeLessThan(1);
+    }
   });
 });

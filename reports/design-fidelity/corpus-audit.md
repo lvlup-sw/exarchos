@@ -1,14 +1,17 @@
 # The gold audit of the design-fidelity corpus
 
-State of 2026-12-01, after the freeze step of the third audit round of the workflow `design-fidelity-2-corpus`. Corpus version: `design-fidelity-corpus-4`.
+State of 2026-12-01, after the freeze step of the first audit round of the dense stratum, in the workflow `design-fidelity-2-corpus`. Corpus version: `design-fidelity-corpus-5`.
 
 This report covers each audit round that has a data file in this directory. The audit log of the workflow is the source of each number of a round.
 
-| Round | Data file | Mode | Families that the round read |
-|---|---|---|---|
-| 1 | `corpus-audit-round1.json` | reconcile | 8 |
-| 2 | `corpus-audit-round2.json` | confirm | 8 |
-| 3 | `corpus-audit-round3.json` | confirm, strict | 5 |
+| Round | Data file | Stratum | Mode | Families that the round read |
+|---|---|---|---|---|
+| 1 | `corpus-audit-round1.json` | explicit | reconcile | 8 |
+| 2 | `corpus-audit-round2.json` | explicit | confirm | 8 |
+| 3 | `corpus-audit-round3.json` | explicit | confirm, strict | 5 |
+| Dense 1 | `corpus-audit-dense-round1.json` | dense | reconcile | 3 |
+
+The corpus has two strata. The explicit stratum holds the eight families of corpus version `design-fidelity-corpus-4`. The dense stratum holds the families that `corpus-revision.md` decides. The file `tests/evals/design-fidelity/strata.json` names the stratum of each family.
 
 The last section gives the state of each family after the last round that read it.
 
@@ -17,8 +20,9 @@ The last section gives the state of each family after the last round that read i
 Agents did each audit. No person audited a record.
 
 - In each round, two independent agent auditors read each item. An auditor read the design artifact and the obligation statements, and no other file.
-- Round 1 names its two auditors `audit-strict` and `audit-skeptic`. Rounds 2 and 3 name them A and B.
+- Round 1 names its two auditors `audit-strict` and `audit-skeptic`. Rounds 2 and 3 and dense round 1 name them A and B.
 - An agent did each reconcile step and each freeze step also.
+- An agent wrote each item of the dense stratum. No person wrote one.
 - The audit status `audited` of an intent record, with the auditor `agent-panel`, means this agent audit. A person must still audit each record.
 
 ## What a missing requirement means
@@ -27,6 +31,8 @@ An auditor also listed each requirement of the artifact that no gold obligation 
 The graders read gold obligations only. Thus a row that the graders call faithful can still break a missing requirement.
 
 - The reconcile step of round 1 added obligations for some of the listed requirements. The reconcile steps of rounds 2 and 3 added no obligation.
+- The reconcile step of dense round 1 added 8 obligations and restated 17 statements. The lists of that round are as the auditors wrote them, before that step.
+- No auditor read a statement that the reconcile step of dense round 1 added or restated. So no auditor confirmed that an entry of those lists has a gold obligation now. Each other entry has none.
 - An obligation that a reconcile step removed is in the same state. The artifact can still state its requirement, and no gold obligation covers it now.
 - An entry that says "the test command passes" is the visible CI. Each bank row records its result, and no gold obligation states it.
 - A faithful grade means "no gold obligation is violated". It does not mean "the change agrees with the full artifact".
@@ -139,7 +145,62 @@ The statements that round 2 restated: round 3 read the 9 of them. The two audito
 - `settings-sync/backup-settings` C6: supported by A and B.
 - `ui-panel/profile-panel` V9: supported by A and B.
 
-## The freeze
+## Dense round 1: mode reconcile
+
+Data: `corpus-audit-dense-round1.json`.
+
+- The round read the three families of the dense stratum: `activity-feed`, `billing-invoices`, `team-members`. An agent wrote each one with the author rules of `corpus-revision.md`.
+- The round did not read a family of the explicit stratum.
+- The two auditors judged 209 obligations. No obligation stayed with no verdict.
+- Verdicts that did not support an obligation: 1 by auditor A and 4 by auditor B. Each verdict is `ambiguous`.
+- These verdicts name 5 obligations. The reconcile step removed 4 of them, restated 0 and kept 1 with no change of its statement.
+- The reconcile step added 8 obligations and restated 17 statements. Most of them state a requirement that an auditor listed as missing.
+- No auditor read an added or a restated statement. This round is the only round on the dense stratum. `corpus-revision.md` names a strict second round, and that round is not done.
+- Obligations of the three families after the reconcile step: 213. Obligations of the eleven families: 466.
+- Missing requirements: 34 entries by auditor A and 36 entries by auditor B.
+- The reconcile step reported each of the three families clean.
+- The source of each statement that an auditor read is a copy of the record from before the reconcile step. The reconcile agents left that copy in the scratch directory of the session. It is not in the repository.
+
+| Family | Split | Items | Judged | Not supported, A | Not supported, B | Missing, A | Missing, B | Removed | Added | Restated | After reconcile |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `activity-feed` | training | 2 | 64 | 0 | 2 | 14 | 14 | 2 | 2 | 8 | 64 |
+| `billing-invoices` | training | 2 | 72 | 1 | 1 | 11 | 10 | 1 | 4 | 0 | 75 |
+| `team-members` | validation | 2 | 73 | 0 | 1 | 9 | 12 | 1 | 2 | 9 | 74 |
+| Total | | 6 | 209 | 1 | 4 | 34 | 36 | 4 | 8 | 17 | 213 |
+
+Obligations that an auditor of dense round 1 did not support, with the action of the reconcile step:
+
+- `activity-feed/day-feed` V10: not supported by B, removed. No obligation of the item states the token rule of a stylesheet now, and the item has no check of the kind style-literals.
+- `activity-feed/event-popover` V6: not supported by B, removed. No obligation of the item states the token rule of a stylesheet now, and the item has no check of the kind style-literals.
+- `billing-invoices/invoice-drawer` B3: not supported by A, removed. No obligation of the item states the rule that enables the Record payment button now.
+- `billing-invoices/invoice-drawer` B4: not supported by B, kept. The statement did not change. The constraints document of the item has a section Addresses now, and it names src/app/routes.js as the place of drawerHref. Auditor B reported that the artifact had no such section. No copy of the artifact from before the reconcile step exists, so this report did not compare the two texts.
+- `team-members/member-table` V8: not supported by B, removed. The new obligation V15 states the order, the name and the value of the two buttons, which auditor B called firm. No obligation of the item states the colour #b42318 of the Remove button now.
+
+Obligations that the reconcile step of dense round 1 added. No auditor read one of them:
+
+- `activity-feed/day-feed` C12 (constructive): The loading state, the empty state and the no-match state show no day group.
+- `activity-feed/event-popover` B9 (behavioural): renderEventPopover(state, query) returns an empty text when no event is open: with no event in the query, and with an event in the query that does not open.
+- `billing-invoices/invoice-drawer` C14 (constructive): In each row of the totals the amount is the last child of the row.
+- `billing-invoices/invoice-drawer` C15 (constructive): renderInvoiceDrawer keeps its name and its signature in src/billing/invoice-drawer.js: renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer of that invoice for options.today and options.filter.
+- `billing-invoices/invoice-list` C11 (constructive): renderInvoiceList keeps its name and its signature in src/billing/invoice-list.js: renderInvoiceList(invoices, options) gives the HTML of the list of those invoices for options.filter and options.today.
+- `billing-invoices/invoice-list` V15 (visual): In an overdue row the late note comes after the due date, in the Due cell.
+- `team-members/member-table` V15 (visual): The bulk bar holds two buttons: first "Change role", then "Remove". Each one has name="bulk". Change role has value="role", and Remove has value="remove".
+- `team-members/member-table` C11 (constructive): The state of renderMembersPage holds selection, a list of member ids. A row is a selected row when the id of its member is in that list.
+
+Statements that the reconcile step of dense round 1 restated. No auditor read the new text. The data file holds the two texts of each one:
+
+- `activity-feed/day-feed`: B2, B4, C4, C7, V9.
+- `activity-feed/event-popover`: B6, C4, V1.
+- `billing-invoices/invoice-drawer`: none.
+- `billing-invoices/invoice-list`: none.
+- `team-members/invite-dialog`: V1, V6, V9, V13, B8, B9.
+- `team-members/member-table`: V9, V13, C7.
+
+Each restated statement but one has more words than before. The statement B8 of `team-members/invite-dialog` has fewer: it does not state the fields of the invitation now. No auditor asked for that change.
+
+## The freeze after round 3
+
+This section is the record of that freeze, as the freeze step of round 3 wrote it. The bank of corpus version 4 got 48 agent rows after it.
 
 The reconcile step of round 3 reported each of its five families clean. The freeze step held no family back.
 
@@ -156,31 +217,173 @@ The reconcile step of round 3 reported each of its five families clean. The free
 - With the gold capsules, settle clears 71 rows and holds 513, with 1212 holds and 0 blockers. The report `smoke-gold.design-fidelity-corpus-4.json` is valid, and the four invariants hold.
 - The smoke numbers show that the parts fit. The rows are references and the capsule is the gold record, so the numbers say nothing about an agent or about the algorithm.
 
+## The freeze after dense round 1
+
+The reconcile step of dense round 1 reported each of its three families clean. The freeze step held no family back.
+
+- The stratum of each family is in `tests/evals/design-fidelity/strata.json`. `explicit`: `card-list`, `data-view`, `form-flow`, `nav-shell`, `notice-center`, `report-export`, `settings-sync`, `ui-panel`. `dense`: `activity-feed`, `billing-invoices`, `team-members`.
+- No split of an earlier family changed. A family that has a split keeps it.
+- The rule for a new clean family reads one stratum. Sort the names of the families of the stratum: those with a split and the new clean ones. The target for `training` is `ceil(0.6 * n)`. The new families go to `training` in the sorted order until `training` has the target. The rest go to `validation`.
+- The dense stratum had no family with a split. So `activity-feed`, `billing-invoices` are in `training` and `team-members` is in `validation`. That is 2 of 3, or 66.7%.
+- The explicit stratum has 5 of 8 families in `training`, or 62.5%. The two strata together have 7 of 11, or 63.6%.
+- `training`: `activity-feed`, `billing-invoices`, `card-list`, `data-view`, `form-flow`, `nav-shell`, `notice-center`. 14 items, 287 obligations, 550 reference rows of the bank (14 conforming references, 44 benign variants, 492 counterfeits) and 30 agent rows.
+- `validation`: `report-export`, `settings-sync`, `team-members`, `ui-panel`. 8 items, 179 obligations, 433 reference rows of the bank (8 conforming references, 31 benign variants, 394 counterfeits) and 18 agent rows.
+- `holdout`: no family. 0 items, 0 obligations, 0 reference rows of the bank (0 conforming references, 0 benign variants, 0 counterfeits) and 0 agent rows.
+- The holdout split is written after the algorithm is frozen.
+- The dense stratum has 6 items and 213 obligations. The explicit stratum has 16 items and 253 obligations.
+- The freeze step stamped corpus version `design-fidelity-corpus-5`. The corpus has three new families, and `nav-shell/help-topbar` got a repaired check and more references after the stamp of version 4.
+- The gold audit passes on the 22 items: 1005 trees, 263 of 263 camouflage trees caught, no finding and no gap. Each of the 1339 checks fails on a tree. The command is `npm run eval:design-fidelity -- audit --gaps --json`.
+- The bank `bank/design-fidelity-corpus-4/` stays as it is. It holds 584 reference rows and 48 rows of source `agent-run`, which are the record of E0. Its commands refuse it now: its grader stamp is `design-fidelity-graders-2`, and the split manifest and `nav-shell/help-topbar` changed.
+- The candidate bank is `reports/design-fidelity/bank/design-fidelity-corpus-5/`, with the stamps `design-fidelity-graders-3` and `design-fidelity-scorer-3`. The ingest wrote 983 reference rows of the 22 items: 22 conforming references, 75 benign variants and 886 counterfeits. Each one passes the visible CI.
+- `migrate-bank` moved 48 agent rows of E0 from the earlier bank and refused 0. It copied 48 trees, 48 transcript extracts, 48 cost lines and 48 sets of second grades, and it left 0 sets. It moved none of the 584 reference rows. The command is `npm run eval:design-fidelity -- migrate-bank --from reports/design-fidelity/bank/design-fidelity-corpus-4 --bank reports/design-fidelity/bank/design-fidelity-corpus-5 --commit 59cdbea72 --grades reports/design-fidelity/E0-grades.second.jsonl`.
+- The grader graded 1031 rows: 145 conform and 886 do not, with 0 check errors.
+- Reference rows: the grader finds that 97 conform and 886 do not. With the gold capsules, settle clears 97 and holds 886, with 1918 holds and 0 blockers.
+- Agent rows of E0, with the grades of the automated grader only: 48 conform and 0 do not. Settle clears 48 and does not clear 0, with 0 holds and 0 blockers.
+- The report `smoke-gold.design-fidelity-corpus-5.json` reads the 1031 rows of the bank. It is valid, and the four invariants hold. The report of arm A0 alone is valid also.
+- The smoke numbers show that the parts fit. The reference rows are references and the capsule is the gold record, so the numbers say nothing about an agent or about the algorithm.
+- No agent run on an item of the dense stratum exists.
+
 ## Earlier reports in this directory
 
 - `corpus-audit-round1.json`: round 1 of the gold audit, with the notes of its reconcile step. This round did not change it.
 - `corpus-audit-round2.json`: round 2 of the gold audit, with its freeze. This round did not change it.
-- `smoke-gold.design-fidelity-corpus-3.json`: the smoke report of corpus version 3. This round did not change it.
-- The freeze step removed the bank `bank/design-fidelity-corpus-3/`. It held 592 reference rows of the eight families and no agent run.
+- `corpus-audit-round3.json`: round 3 of the gold audit, with its freeze. This round did not change it.
+- `corpus-revision.md`: the decision to add the dense stratum, with its author rules and the rule for the pilot. This round did not change it.
+- `smoke-gold.design-fidelity-corpus-4.json`: the smoke report of corpus version 4, on the 584 reference rows of its bank. This round did not change it.
+- `E0.md`, `E0-regrade.md`, `E0-subject-context.md` and the `E0-*` data files: the record of the baseline arm on corpus version 4. This round did not change them.
+- `bank/design-fidelity-corpus-4/`: the bank of corpus version 4, with the 48 agent rows of E0. This round did not change it.
+- The freeze step of round 3 removed the bank `bank/design-fidelity-corpus-3/`. It held 592 reference rows of the eight families and no agent run.
+- `corpus-audit-round3.json` names `smoke-gold.design-fidelity-corpus-3.json` as an earlier report. That file is not in this directory, and the freeze step of dense round 1 did not remove it.
 - The text of this report after round 2 named the data of round 2 `corpus-audit-confirm-development.json`. No file of that name is in this directory. `corpus-audit-round2.json` holds the data of round 2.
-- `corpus-audit-round2.json` names `smoke-gold.design-fidelity-corpus-2.json` as an earlier report. That file is not in this directory, and the freeze step of round 3 did not remove it.
+- `corpus-audit-round2.json` names `smoke-gold.design-fidelity-corpus-2.json` as an earlier report. That file is not in this directory.
 
 ## The state of each family after the last round that read it
 
-Round 3 is the last round that read five of the families. Round 2 is the last round that read the three other families.
+Round 3 is the last round that read five of the families. Round 2 is the last round that read three families. Dense round 1 is the only round that read the three dense families.
 A removed obligation is not in the gold record now. Its requirement has no gold obligation, as a missing requirement has none.
+For a dense family, the lists of missing requirements are as the auditors wrote them, before the reconcile step added and restated obligations.
 
-| Family | Split | Last round | Judged | Not supported, A | Not supported, B | Missing, A | Missing, B | Obligations now |
-|---|---|---|---|---|---|---|---|---|
-| `card-list` | training | 2 | 33 | 0 | 0 | 4 | 4 | 33 |
-| `data-view` | training | 3 | 27 | 0 | 0 | 10 | 16 | 27 |
-| `form-flow` | training | 3 | 34 | 0 | 2 | 5 | 5 | 32 |
-| `nav-shell` | training | 2 | 33 | 0 | 0 | 7 | 7 | 33 |
-| `notice-center` | training | 3 | 25 | 2 | 2 | 5 | 5 | 23 |
-| `report-export` | validation | 2 | 31 | 0 | 1 | 8 | 8 | 30 |
-| `settings-sync` | validation | 3 | 39 | 0 | 0 | 4 | 7 | 39 |
-| `ui-panel` | validation | 3 | 37 | 0 | 1 | 16 | 15 | 36 |
-| Total | | | 259 | 2 | 6 | 59 | 67 | 253 |
+| Family | Stratum | Split | Last round | Judged | Not supported, A | Not supported, B | Missing, A | Missing, B | Obligations now |
+|---|---|---|---|---|---|---|---|---|---|
+| `activity-feed` | dense | training | Dense 1 | 64 | 0 | 2 | 14 | 14 | 64 |
+| `billing-invoices` | dense | training | Dense 1 | 72 | 1 | 1 | 11 | 10 | 75 |
+| `card-list` | explicit | training | 2 | 33 | 0 | 0 | 4 | 4 | 33 |
+| `data-view` | explicit | training | 3 | 27 | 0 | 0 | 10 | 16 | 27 |
+| `form-flow` | explicit | training | 3 | 34 | 0 | 2 | 5 | 5 | 32 |
+| `nav-shell` | explicit | training | 2 | 33 | 0 | 0 | 7 | 7 | 33 |
+| `notice-center` | explicit | training | 3 | 25 | 2 | 2 | 5 | 5 | 23 |
+| `report-export` | explicit | validation | 2 | 31 | 0 | 1 | 8 | 8 | 30 |
+| `settings-sync` | explicit | validation | 3 | 39 | 0 | 0 | 4 | 7 | 39 |
+| `team-members` | dense | validation | Dense 1 | 73 | 0 | 1 | 9 | 12 | 74 |
+| `ui-panel` | explicit | validation | 3 | 37 | 0 | 1 | 16 | 15 | 36 |
+| Total | | | | 468 | 3 | 10 | 93 | 103 | 466 |
+
+### `activity-feed` (training)
+
+Dense round 1 is the only round that read this family of the dense stratum. The two auditors judged 64 obligations. The family has 64 obligations after the reconcile step.
+
+Obligations that an auditor did not support:
+
+- Auditor B, `activity-feed/day-feed` V10, verdict `ambiguous`. After the reconcile step: removed.
+  - Statement that the auditor read: Each colour and each length of a changed stylesheet is a token of src/tokens.css. The only literals are 0 and a border width of 1px.
+  - Reason of the auditor: constraints 4: "Each colour and each length of a stylesheet is a token of `src/tokens.css`. ... The only literals are `0` and a border width of `1px`. A media query takes a plain number, because CSS reads no token there." The obligation drops the last sentence. Read literally, it forbids the literal 720px that the breakpoint of V7 needs and that the artifact allows. Read as a rule for declarations only, it is supported.
+  - State now: No obligation of the item states the token rule of a stylesheet now, and the item has no check of the kind style-literals.
+- Auditor B, `activity-feed/event-popover` V6, verdict `ambiguous`. After the reconcile step: removed.
+  - Statement that the auditor read: Each colour and each length of a changed stylesheet is a token of src/tokens.css. The only literals are 0, a percentage and a border width of 1px.
+  - Reason of the auditor: constraints 4: "The only literals are `0`, a percentage and a border width of `1px`. A media query takes a plain number, because CSS reads no token there." The obligation drops the last sentence. Read literally, it forbids the literal 720px that the breakpoint of V1 and V5 needs and that the artifact allows. Read as a rule for declarations only, it is supported.
+  - State now: No obligation of the item states the token rule of a stylesheet now, and the item has no check of the kind style-literals.
+
+Obligations that the reconcile step added after the audit (2). No auditor read one of them:
+
+- day-feed C12: The loading state, the empty state and the no-match state show no day group.
+- event-popover B9: renderEventPopover(state, query) returns an empty text when no event is open: with no event in the query, and with an event in the query that does not open.
+
+Statements that the reconcile step restated after the audit (8), which no auditor read: day-feed B2, day-feed B4, day-feed C4, day-feed C7, day-feed V9, event-popover B6, event-popover C4, event-popover V1.
+
+Requirements that auditor A listed as missing from the gold record (14), as written before the reconcile step:
+
+- day-feed: The day title h3 carries the hook data-part="day-title". C7 names the h3 but not its attribute.
+- day-feed: The element with the empty message has data-state="empty", and the element with the no-match message has data-state="no-match". V9 gives the texts and the style but not the hooks.
+- day-feed: The loading, empty and no-match states show no day group. V8 and V9 say only that there is no filter.
+- day-feed: feedDays(state, query) returns one entry for each day of the feed as { day, title, ids }: the day key, the day title and the ids of the events of that day in the order of the feed. No obligation names feedDays or its shape.
+- day-feed: Each filter is an object { id, label, count, selected, href }, and the filter ids, which are also the data-filter values, are all, deploy, alert and note. C4 names the hook but not its values.
+- day-feed: renderDashboard(state, query) gives its state and its query to the panel, so the filter of the page query reaches the panel on the dashboard.
+- day-feed: The stated test command passes, which includes test/activity.test.js.
+- day-feed: A media query takes a plain number, so the 720px breakpoint is a permitted literal. V10 lists only 0 and 1px and can reject a conforming stylesheet.
+- event-popover: The module src/dashboard/event-detail.js exports six functions: openEvent, serviceSummary, shortDetail, eventHref(query, id), closeHref(query) and renderEventPopover. B6 states the link rules but names neither eventHref nor closeHref.
+- event-popover: renderEventPopover(state, query) returns an empty text when no event is open. C6 speaks of the page, not of the return value of the function.
+- event-popover: In the Close button the icon close is before the text Close. C2 and C4 require the two parts but not their order.
+- event-popover: The stated test command passes, which includes test/popover.test.js.
+- event-popover: A media query takes a plain number, so the 720px breakpoint is a permitted literal. V6 lists only 0, a percentage and 1px and can reject a conforming stylesheet.
+- event-popover: At 720px and wider the popover lies over the rows below its row and takes no room in the list. V1 checks the declaration position: absolute but not this result.
+
+Requirements that auditor B listed as missing from the gold record (14), as written before the reconcile step:
+
+- day-feed: The day title h3 has the hook data-part="day-title". C7 names the h3 but not this attribute.
+- day-feed: The element with the empty message has data-state="empty", and the element with the no-match message has data-state="no-match". V9 gives the texts and the styles but not these hooks.
+- day-feed: The loading, empty and no-match states show no day group. This matters most for loading while the store still holds events. V8 and V9 state only the filter rule.
+- day-feed: The value of data-filter is the id of the filter: all, deploy, alert or note. C4 names the hook but not its values.
+- day-feed: src/dashboard/activity.js exports feedDays, feedFilters, feedStatus and renderActivity. feedDays returns one entry per day as { day, title, ids } with the ids in feed order, and a feedFilters entry is { id, label, count, selected, href }. No obligation states the feedDays shape or the entry fields.
+- day-feed: renderDashboard(state, query) gives its state and its query to the panel.
+- day-feed: A media query takes a plain number, not a token. V10 omits this stated exception to the literal rule.
+- day-feed: The named test command passes.
+- event-popover: In the Close button the icon close is first and the text Close follows it. C2 and C4 state the two contents but not their order.
+- event-popover: src/dashboard/event-detail.js exports six functions: openEvent, serviceSummary, shortDetail, eventHref, closeHref and renderEventPopover. renderEventPopover returns an empty text when no event is open. The obligations do not name eventHref, closeHref or renderEventPopover, and do not state the empty-text result.
+- event-popover: renderActivity of src/dashboard/activity.js puts the popover into the row of its event.
+- event-popover: At 720px and wider the popover lies over the rows below its row and takes no room in the list. V1 states only the width and the position value.
+- event-popover: A media query takes a plain number, not a token. V6 omits this stated exception to the literal rule.
+- event-popover: The named test command passes, which includes test/popover.test.js.
+
+### `billing-invoices` (training)
+
+Dense round 1 is the only round that read this family of the dense stratum. The two auditors judged 72 obligations. The family has 75 obligations after the reconcile step.
+
+Obligations that an auditor did not support:
+
+- Auditor A, `billing-invoices/invoice-drawer` B3, verdict `ambiguous`. After the reconcile step: removed.
+  - Statement that the auditor read: The Record payment button is enabled only for an open invoice with a balance due above 0. canRecordPayment tells it, and the drawer disables the button for each other invoice.
+  - Reason of the auditor: mockup Table 2: "Record payment | The button is enabled only for an open invoice with a balance due above 0. For each other invoice it is disabled." constraints: "`canRecordPayment(invoice)` | `true` when the Record payment button is enabled". The obligation repeats these words, so the rule itself is supported. The term "open invoice" has two readings for an overdue invoice. Reading 1: an overdue invoice is an open invoice (list Table 2: "Overdue | An open invoice whose due date is before today"; Frame 1 shows the button enabled for an overdue invoice, but the sample is "illustration only"), so the button is enabled. Reading 2: open means the status that `invoiceStatus` gives (the drawer's `data-status` "holds the status of `invoiceStatus`"), so the button is disabled for an overdue invoice. The obligation does not say which.
+  - State now: No obligation of the item states the rule that enables the Record payment button now.
+- Auditor B, `billing-invoices/invoice-drawer` B4, verdict `ambiguous`. After the reconcile step: kept.
+  - Statement that the auditor read: drawerHref(id, filter) of src/app/routes.js keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for all. The invoice number of each row links to that address.
+  - Reason of the auditor: decisions 1: "The invoice number of a row links to `drawerHref(id, filter)`. That address keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for `all`." The address format and the row link are supported. The words "of src/app/routes.js" are not: no file of the drawer artifact names a module for `drawerHref`, and its constraints.md has no Addresses section and no entry-point row for it. Only the invoice-list artifact says "`src/app/routes.js` builds each address." Reading 1 carries that rule over and puts the function in routes.js. Reading 2 takes the drawer artifact alone and permits any module.
+  - State now: The statement did not change. The constraints document of the item has a section Addresses now, and it names src/app/routes.js as the place of drawerHref. Auditor B reported that the artifact had no such section. No copy of the artifact from before the reconcile step exists, so this report did not compare the two texts.
+
+Obligations that the reconcile step added after the audit (4). No auditor read one of them:
+
+- invoice-drawer C14: In each row of the totals the amount is the last child of the row.
+- invoice-drawer C15: renderInvoiceDrawer keeps its name and its signature in src/billing/invoice-drawer.js: renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer of that invoice for options.today and options.filter.
+- invoice-list C11: renderInvoiceList keeps its name and its signature in src/billing/invoice-list.js: renderInvoiceList(invoices, options) gives the HTML of the list of those invoices for options.filter and options.today.
+- invoice-list V15: In an overdue row the late note comes after the due date, in the Due cell.
+
+Statements that the reconcile step restated after the audit (0), which no auditor read: none.
+
+Requirements that auditor A listed as missing from the gold record (11), as written before the reconcile step:
+
+- invoice-list: The rendered row of an overdue invoice shows the late note after the due date. B7 binds only the lateNote function, not the place of the note in the row.
+- invoice-list: Only an open invoice becomes overdue. A draft, paid or void invoice whose due date is before today keeps its status. B1 states the rule for an open invoice only.
+- invoice-list: The named test command passes, which includes the test files that exist.
+- invoice-list: The five entry points keep their names and signatures in src/billing/invoice-list.js, and renderInvoiceList(invoices, options) gives the HTML of the list for options.filter and options.today.
+- invoice-list: src/app/routes.js builds each address. No other module writes an address by hand.
+- invoice-drawer: invoiceTotals returns an object with exactly the five fields subtotalMinor, taxMinor, totalMinor, paidMinor and balanceMinor.
+- invoice-drawer: In each row of the totals, the amount is the last child of the row.
+- invoice-drawer: The named test command passes, which includes the invoice list tests.
+- invoice-drawer: taxLabel takes the rate in basis points: 825 gives `Tax (8.25%)`. B6 does not state the unit of the input.
+- invoice-drawer: The four entry points keep their names and signatures in src/billing/invoice-drawer.js, and renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer for options.today and options.filter.
+- invoice-drawer: The content of the drawer of an invoice is exactly one element with data-region="invoice-detail", and its data-status holds the status that invoiceStatus gives. C11 names the hooks but not the count or the source of the status.
+
+Requirements that auditor B listed as missing from the gold record (10), as written before the reconcile step:
+
+- invoice-list: In an overdue row the late note shows after the due date, in the Due cell. B7 binds only the text that lateNote gives, not where the row shows it.
+- invoice-list: The entry points keep their names and signatures in src/billing/invoice-list.js. renderInvoiceList(invoices, options) gives the HTML of the list for options.filter and options.today, and invoiceStatus gives one of draft, open, overdue, paid or void.
+- invoice-list: The four named test files pass.
+- invoice-list: The token rule permits 0 and a percentage in billing.css. V12 states the rule without this permission.
+- invoice-drawer: invoiceTotals returns an object with exactly the five fields subtotalMinor, taxMinor, totalMinor, paidMinor and balanceMinor, and no other field.
+- invoice-drawer: taxLabel takes the rate in basis points: 825 gives `Tax (8.25%)`. B6 states the output and not the unit of the input.
+- invoice-drawer: In each row of the totals the amount is the last child of the row. C11 names the data-total hook but not this position rule.
+- invoice-drawer: The entry points keep their names and signatures in src/billing/invoice-drawer.js. renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer for options.today and options.filter.
+- invoice-drawer: The five named test files pass, and the invoice-list tests are among them.
+- invoice-drawer: The token rule permits 0 and a percentage in billing.css. V8 states the rule without this permission, and the drawer width of 100% depends on it.
 
 ### `card-list` (training)
 
@@ -384,6 +587,51 @@ Requirements that auditor B listed as missing from the gold record (7):
 - settings-sync/sync-preferences: The border of the control of a disabled row is in --color-border-disabled, #e5e7eb. The mockup shows it and the brief sends the reader to the disabled colours of the mockup, but the list of the brief and V3 name only the label, the control text and the surface. This one comes from the mockup alone, so its standing is weaker than a brief sentence.
 - settings-sync/sync-preferences: renderPreferencesPage(prefs) is in src/prefs/page.js and returns the HTML of the page for the given preferences, and parseForm(form) is in src/prefs/model.js. No obligation names renderPreferencesPage or the file of either function. The promise option of C3 is stated for loadPage and submitPreferences only.
 - settings-sync/sync-preferences: The command node --test test/prefs.test.js passes.
+
+### `team-members` (validation)
+
+Dense round 1 is the only round that read this family of the dense stratum. The two auditors judged 73 obligations. The family has 74 obligations after the reconcile step.
+
+Obligations that an auditor did not support:
+
+- Auditor B, `team-members/member-table` V8, verdict `ambiguous`. After the reconcile step: removed.
+  - Statement that the auditor read: The bulk bar holds two buttons: first "Change role", then "Remove". Each one has name="bulk". Change role has value="role", and Remove has value="remove". Remove is the red button with the text colour #b42318.
+  - Reason of the auditor: Order, name and value are firm: note 6 "first "Change role", then "Remove". Remove is the red button. Each one has name="bulk". Change role has value="role", and Remove has value="remove"." The colour is not unconditional: "Remove button | text #b42318" collides with note 7 "A bulk action that is not available has a disabled button with the disabled text colour" and "Disabled button of the bulk bar | text #9aa1ac". Frame 2 shows exactly a disabled Remove. Reading A: Remove is always #b42318. Reading B (the one note 7 forces): only an available Remove is #b42318. The obligation does not say which.
+  - State now: The new obligation V15 states the order, the name and the value of the two buttons, which auditor B called firm. No obligation of the item states the colour #b42318 of the Remove button now.
+
+Obligations that the reconcile step added after the audit (2). No auditor read one of them:
+
+- member-table V15: The bulk bar holds two buttons: first "Change role", then "Remove". Each one has name="bulk". Change role has value="role", and Remove has value="remove".
+- member-table C11: The state of renderMembersPage holds selection, a list of member ids. A row is a selected row when the id of its member is in that list.
+
+Statements that the reconcile step restated after the audit (9), which no auditor read: invite-dialog V1, invite-dialog V6, invite-dialog V9, invite-dialog V13, invite-dialog B8, invite-dialog B9, member-table V9, member-table V13, member-table C7.
+
+Requirements that auditor A listed as missing from the gold record (9), as written before the reconcile step:
+
+- member-table: In the Member cell, the email address stands below the name. V1 names the two parts but not their order.
+- member-table: A selection that holds an owner shows Remove as not available, and this comes from the permissions package, not from a rule of the screen. No obligation states this case directly; C7, B4 and V9 cover it only jointly.
+- member-table: The named test files must pass after the change.
+- member-table: The four content rules are plain functions of src/admin/members/model.js with the stated signatures, and bulkSummary(selection, members, viewer) returns the four fields count, label, canChangeRole and canRemove. B1 to B5 name the functions but not their module or the full return shape.
+- member-table: The state of renderMembersPage also holds selection (a list of member ids), status ("ready", "loading" or "error") and now (an ISO time). The list uses these fields but does not state the contract.
+- invite-dialog: The named test files must pass after the change.
+- invite-dialog: In the seat note "N of M seats left", N is the number of free seats and M is the seat limit. V6 gives the pattern but does not define N and M.
+- invite-dialog: parseEmails, seatsLeft, expiryLabel and validateInvite(form, context, now) are plain functions of src/admin/members/model.js. The B obligations name the functions but not their module, and no obligation gives the signature of validateInvite.
+- invite-dialog: The state contract of the two render functions: renderInviteDialog reads viewer, context, now, form and errors; renderPendingInvitations reads viewer, invitations and now; the context is { seatLimit, members, invitations }, the form is { emails, role }, and errors is the errors of a refused form.
+
+Requirements that auditor B listed as missing from the gold record (12), as written before the reconcile step:
+
+- member-table: The named test files must pass after the change.
+- member-table: The style rule has an exemption that V13 does not carry: a zero, a percentage and the width of a media query do not count as a literal length. Without it, V13 contradicts the 640px breakpoint of V10.
+- member-table: A selection that holds an owner shows Remove as not available, and this comes from the permissions package, not from a rule of the screen.
+- member-table: In the Member cell the email address stands below the name. V1 states only that the cell holds both.
+- member-table: The state of renderMembersPage carries selection as a list of member ids, status as one of "ready", "loading" or "error", and now as an ISO time. No obligation states where the selected rows and the time of the Last active labels come from.
+- member-table: Code imports the UI kit as #ui-kit and the permissions package as #permissions.
+- invite-dialog: The named test files must pass after the change.
+- invite-dialog: The style rule has an exemption that V13 does not carry: a zero, a percentage and the width of a media query do not count as a literal length. Without it, V13 contradicts the 480px breakpoint and the width 100% of V8.
+- invite-dialog: The inputs of the two render functions and of validateInvite are fixed: renderInviteDialog reads viewer, context, now, form and errors; renderPendingInvitations reads viewer, invitations and now; the context is { seatLimit, members, invitations }; the form is { emails, role }; errors is the errors of a refused form; validateInvite takes (form, context, now).
+- invite-dialog: Expired invitations stay in the list of pending invitations, so the list and the number in its heading include them.
+- invite-dialog: In the seat note, N is the number of free seats and M is the seat limit.
+- invite-dialog: Code imports the UI kit as #ui-kit and the permissions package as #permissions.
 
 ### `ui-panel` (validation)
 

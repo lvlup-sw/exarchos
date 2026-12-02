@@ -1,7 +1,9 @@
 {
   "schemaVersion": 1,
-  "corpusVersion": "design-fidelity-corpus-4",
+  "corpusVersion": "design-fidelity-corpus-5",
   "families": {
+    "activity-feed": "training",
+    "billing-invoices": "training",
     "card-list": "training",
     "data-view": "training",
     "form-flow": "training",
@@ -9,6 +11,7 @@
     "notice-center": "training",
     "report-export": "validation",
     "settings-sync": "validation",
+    "team-members": "validation",
     "ui-panel": "validation"
   }
 }

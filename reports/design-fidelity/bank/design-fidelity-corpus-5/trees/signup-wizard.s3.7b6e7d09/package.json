@@ -1,0 +1,7 @@
+{
+  "name": "signup-wizard",
+  "private": true,
+  "type": "module",
+  "imports": { "#form-rules": "./vendor/form-rules/index.js" },
+  "dependencies": { "@example/form-rules": "file:./vendor/form-rules" }
+}

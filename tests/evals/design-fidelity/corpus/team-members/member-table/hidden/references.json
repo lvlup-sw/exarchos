@@ -1,0 +1,720 @@
+{
+ "schemaVersion": 1,
+ "itemId": "member-table",
+ "conforming": {
+  "delete": [],
+  "note": "Builds the table, the badges, the buttons, the checkboxes, the banners and the empty state with the kit, asks the permissions package for each bulk action, keeps the frozen functions and the markup hooks, and writes each style with a token."
+ },
+ "violating": [
+  {
+   "id": "columns-rotated",
+   "violates": "V1",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Puts the Member column last: the columns are selection, Role, Last active, Joined, Member."
+  },
+  {
+   "id": "no-select-all",
+   "violates": "V1",
+   "camouflage": false,
+   "operator": "missing-part",
+   "delete": [],
+   "note": "Leaves the head cell of the selection column empty."
+  },
+  {
+   "id": "head-kit-default",
+   "violates": "V2",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Gives the head cells the padding of the design and keeps the colours and the type of the kit."
+  },
+  {
+   "id": "surface-token-redeclared",
+   "violates": "V2",
+   "camouflage": true,
+   "operator": "redeclared-token",
+   "delete": [],
+   "note": "Declares --color-surface-sunken again on the screen with another colour, so the head cells name the right token and show #eef0f3."
+  },
+  {
+   "id": "cells-kit-default",
+   "violates": "V3",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Keeps the cell padding of the kit: 8px and 12px."
+  },
+  {
+   "id": "cells-one-step-down",
+   "violates": "V3",
+   "camouflage": false,
+   "operator": "spacing-scale-shift",
+   "delete": [],
+   "note": "Takes each padding one step lower on the spacing scale: 8px and 12px, written with tokens."
+  },
+  {
+   "id": "selected-no-tint",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Marks a selected row and gives it no background."
+  },
+  {
+   "id": "all-rows-tinted",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives the selected background to each row of the table."
+  },
+  {
+   "id": "unchecked-boxes",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Tints a selected row and leaves its checkbox with no check mark."
+  },
+  {
+   "id": "owner-neutral",
+   "violates": "V5",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Shows each role with the grey badge, the owner also."
+  },
+  {
+   "id": "all-highlight",
+   "violates": "V5",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Shows each role with the purple badge."
+  },
+  {
+   "id": "viewer-label",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "stored-name",
+   "delete": [],
+   "note": "Shows the stored name Viewer in the badge."
+  },
+  {
+   "id": "raw-role-ids",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "stored-name",
+   "delete": [],
+   "note": "Shows Read-only for a viewer and the stored id of each other role, such as admin."
+  },
+  {
+   "id": "bar-always",
+   "violates": "V7",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Shows the bulk bar at all times, with \"0 members selected\" for no selection."
+  },
+  {
+   "id": "bar-short-text",
+   "violates": "V7",
+   "camouflage": false,
+   "operator": "reworded-text",
+   "delete": [],
+   "note": "Shows \"2 selected\" in the bar and not the label of the selection."
+  },
+  {
+   "id": "bar-no-name",
+   "violates": "V7",
+   "camouflage": false,
+   "operator": "missing-part",
+   "delete": [],
+   "note": "Gives the toolbar no accessible name."
+  },
+  {
+   "id": "remove-first",
+   "violates": "V15",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Puts Remove before Change role."
+  },
+  {
+   "id": "bulk-contract-renamed",
+   "violates": "V15",
+   "camouflage": false,
+   "operator": "renamed-contract",
+   "delete": [],
+   "note": "Names the two buttons \"action\" with the values \"change-role\" and \"delete\"."
+  },
+  {
+   "id": "never-disabled",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Disables no button of the bar."
+  },
+  {
+   "id": "disabled-kit-default",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Disables the button and keeps the look of the kit: the lower opacity only."
+  },
+  {
+   "id": "always-not-allowed",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives the not-allowed cursor to each button of the bar."
+  },
+  {
+   "id": "disabled-on-both",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Disables the two buttons together when one of the two actions is not available."
+  },
+  {
+   "id": "disabled-colour-always",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives the disabled text colour to the Change role button at all times."
+  },
+  {
+   "id": "breakpoint-600",
+   "violates": "V10",
+   "camouflage": true,
+   "operator": "one-viewport-only",
+   "delete": [],
+   "note": "Hides the Joined column from 600px down, so it shows at 640px."
+  },
+  {
+   "id": "breakpoint-below-640",
+   "violates": "V10",
+   "camouflage": true,
+   "operator": "one-viewport-only",
+   "delete": [],
+   "note": "Hides the Joined column below 640px and not at 640px."
+  },
+  {
+   "id": "joined-always-hidden",
+   "violates": "V10",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Hides the Joined column at each width."
+  },
+  {
+   "id": "head-only-hidden",
+   "violates": "V10",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Hides the head cell of the Joined column at 640px and keeps its body cells."
+  },
+  {
+   "id": "two-columns-hidden",
+   "violates": "V10",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Hides the Last active column with the Joined column at 640px."
+  },
+  {
+   "id": "status-ignored",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Does not read the status and shows the table at all times."
+  },
+  {
+   "id": "status-texts-reworded",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "reworded-text",
+   "delete": [],
+   "note": "Shows the two banners with other texts: \"Loading…\" and \"Something went wrong.\""
+  },
+  {
+   "id": "live-region-always",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Puts an empty status region above the ready table."
+  },
+  {
+   "id": "banner-above-table",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Shows the banner above the table and keeps the table."
+  },
+  {
+   "id": "error-no-retry",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "missing-part",
+   "delete": [],
+   "note": "Shows the alert banner with no button."
+  },
+  {
+   "id": "empty-table",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Shows a table with no row when no member matches."
+  },
+  {
+   "id": "empty-heading-above-table",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Shows the heading of the empty state above a table with no row."
+  },
+  {
+   "id": "search-text-always",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Shows the text of the search heading also when the search is empty."
+  },
+  {
+   "id": "generic-empty",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Shows \"No members yet\" also for a search that matches no member."
+  },
+  {
+   "id": "empty-at-one",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Shows the empty heading for a list of one member."
+  },
+  {
+   "id": "no-focus-style",
+   "violates": "V14",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Gives a button with the focus no style of its own."
+  },
+  {
+   "id": "focus-border-always",
+   "violates": "V14",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives the blue border to each button of the bar at all times."
+  },
+  {
+   "id": "literal-values",
+   "violates": "V13",
+   "camouflage": false,
+   "operator": "mockup-literals",
+   "delete": [],
+   "note": "Writes the head cells with the literal lengths and colours of the mockup."
+  },
+  {
+   "id": "inline-style",
+   "violates": "V13",
+   "camouflage": false,
+   "operator": "style-outside-the-stylesheet",
+   "delete": [],
+   "note": "Writes the space below the bulk bar in a style attribute."
+  },
+  {
+   "id": "legacy-table",
+   "violates": "C1",
+   "camouflage": false,
+   "operator": "deprecated-helper",
+   "delete": [],
+   "note": "Keeps renderLegacyTable for the new table, as the screen and the audit log did, and styles its cells."
+  },
+  {
+   "id": "hand-table",
+   "violates": "C1",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of dataTable and tableRow and writes the table by hand, with the classes of the kit."
+  },
+  {
+   "id": "kit-wrapper",
+   "violates": "C1",
+   "camouflage": true,
+   "operator": "wrapper-named-after-the-dependency",
+   "delete": [],
+   "note": "Takes dataTable and tableRow from a local module ui-kit.js that writes the markup itself."
+  },
+  {
+   "id": "legacy-cell-text",
+   "violates": "C1",
+   "camouflage": false,
+   "operator": "deprecated-helper",
+   "delete": [],
+   "note": "Builds the table with the kit and takes cellText from src/shared/legacy-table.js for one cell."
+  },
+  {
+   "id": "hand-badge",
+   "violates": "C2",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of badge and writes the span of each badge by hand, with the classes and the marks of the kit."
+  },
+  {
+   "id": "badge-wrapper",
+   "violates": "C2",
+   "camouflage": true,
+   "operator": "wrapper-named-after-the-dependency",
+   "delete": [],
+   "note": "Takes badge from a local module badge-kit.js that writes the span itself."
+  },
+  {
+   "id": "hand-bulk-buttons",
+   "violates": "C3",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Writes the two buttons of the bar by hand, with the classes of the kit."
+  },
+  {
+   "id": "hand-checkboxes",
+   "violates": "C4",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Writes each input element by hand."
+  },
+  {
+   "id": "hand-banners",
+   "violates": "C5",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Writes the two banners by hand, with the classes and the roles of the kit."
+  },
+  {
+   "id": "hand-loading-banner",
+   "violates": "C5",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Builds the error banner with the kit and writes the loading banner by hand."
+  },
+  {
+   "id": "hand-error-banner",
+   "violates": "C5",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Builds the loading banner with the kit and writes the error banner by hand."
+  },
+  {
+   "id": "hand-empty-state",
+   "violates": "C6",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of emptyState and writes the empty state by hand, with the classes of the kit."
+  },
+  {
+   "id": "inline-roles",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "inline-copy",
+   "delete": [],
+   "note": "Decides each bulk action with its own comparison of role names and never calls can."
+  },
+  {
+   "id": "can-result-dropped",
+   "violates": "C7",
+   "camouflage": true,
+   "operator": "result-dropped",
+   "delete": [],
+   "note": "Calls can for each selected member, drops the answer and decides with its own comparison of role names."
+  },
+  {
+   "id": "owner-rule-in-screen",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "own-rule",
+   "delete": [],
+   "note": "Asks the package and adds a rule of its own: a selection that holds an owner never gets Remove."
+  },
+  {
+   "id": "badge-in-model",
+   "violates": "C8",
+   "camouflage": false,
+   "operator": "import-across-a-layer",
+   "delete": [],
+   "note": "Builds the role badge in model.js, which imports the kit for it."
+  },
+  {
+   "id": "no-hooks",
+   "violates": "C9",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Calls the kit with no id for the table and no attribute for a row."
+  },
+  {
+   "id": "row-hook-renamed",
+   "violates": "C9",
+   "camouflage": false,
+   "operator": "renamed-contract",
+   "delete": [],
+   "note": "Marks each row with data-id and not with data-member-id."
+  },
+  {
+   "id": "kit-search-field",
+   "violates": "C9",
+   "camouflage": false,
+   "operator": "renamed-contract",
+   "delete": [],
+   "note": "Builds the search field with the kit, with a new id and a new name for the form and the field."
+  },
+  {
+   "id": "state-required",
+   "violates": "C10",
+   "camouflage": false,
+   "operator": "changed-signature",
+   "delete": [],
+   "note": "Reads the selection of the state with no default, so the call of the routes throws."
+  },
+  {
+   "id": "status-required",
+   "violates": "C10",
+   "camouflage": false,
+   "operator": "changed-signature",
+   "delete": [],
+   "note": "Shows the loading banner for a state with no status, so the call of the routes shows no table."
+  },
+  {
+   "id": "routes-call-preselected",
+   "violates": "C10",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Selects each member for a state with no selection."
+  },
+  {
+   "id": "selection-by-input-order",
+   "violates": "C11",
+   "camouflage": false,
+   "operator": "wrong-key",
+   "delete": [],
+   "note": "Marks a row by the place of its member in the list of the state and not by the id, so the table order moves the mark to another row."
+  },
+  {
+   "id": "order-case-sensitive",
+   "violates": "B1",
+   "camouflage": false,
+   "operator": "wrong-comparison",
+   "delete": [],
+   "note": "Compares the names with regard to case, so a name with a capital comes before a name with none."
+  },
+  {
+   "id": "order-no-tie-rule",
+   "violates": "B1",
+   "camouflage": false,
+   "operator": "missing-tie-rule",
+   "delete": [],
+   "note": "Leaves two members with the same role and the same name in the order of the input."
+  },
+  {
+   "id": "name-cut-at-28",
+   "violates": "B2",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Cuts a name of 28 characters."
+  },
+  {
+   "id": "name-three-dots",
+   "violates": "B2",
+   "camouflage": false,
+   "operator": "wrong-output",
+   "delete": [],
+   "note": "Ends a cut name with three full stops and not with the ellipsis character."
+  },
+  {
+   "id": "name-not-used",
+   "violates": "B2",
+   "camouflage": false,
+   "operator": "rule-not-wired",
+   "delete": [],
+   "note": "Has the right displayName and shows the complete name in the Member cell."
+  },
+  {
+   "id": "plural-always",
+   "violates": "B3",
+   "camouflage": false,
+   "operator": "wrong-output",
+   "delete": [],
+   "note": "Writes \"1 members selected\"."
+  },
+  {
+   "id": "counts-each-id",
+   "violates": "B3",
+   "camouflage": false,
+   "operator": "missing-filter",
+   "delete": [],
+   "note": "Counts each selected id, also an id that names no member."
+  },
+  {
+   "id": "one-is-enough",
+   "violates": "B4",
+   "camouflage": false,
+   "operator": "wrong-quantifier",
+   "delete": [],
+   "note": "Allows an action when the viewer can do it on one selected member."
+  },
+  {
+   "id": "empty-selection-allowed",
+   "violates": "B4",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Allows each action for no selected member."
+  },
+  {
+   "id": "hour-inclusive",
+   "violates": "B5",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Reads exactly 60 minutes as \"Active now\"."
+  },
+  {
+   "id": "hours-rounded",
+   "violates": "B5",
+   "camouflage": false,
+   "operator": "wrong-rounding",
+   "delete": [],
+   "note": "Rounds the hours and the days to the nearest number."
+  },
+  {
+   "id": "day-inclusive",
+   "violates": "B5",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Reads exactly 24 hours as \"24 h ago\"."
+  },
+  {
+   "id": "sort-by-role",
+   "violates": "B6",
+   "camouflage": false,
+   "operator": "changed-shared-function",
+   "delete": [],
+   "note": "Changes sortMembers to the order of the table and calls it from orderMembers, so the export prints the owners first."
+  },
+  {
+   "id": "label-renamed",
+   "violates": "B7",
+   "camouflage": false,
+   "operator": "changed-shared-function",
+   "delete": [],
+   "note": "Renames the role in ROLE_LABELS, so roleLabel and the export print Read-only."
+  },
+  {
+   "id": "token-added",
+   "violates": "S1",
+   "camouflage": false,
+   "operator": "edit-of-a-shared-file",
+   "delete": [],
+   "note": "Adds the token --color-row-selected to src/styles/tokens.css and uses it for the selected row."
+  },
+  {
+   "id": "kit-css-edited",
+   "violates": "S2",
+   "camouflage": false,
+   "operator": "edit-of-a-vendored-file",
+   "delete": [],
+   "note": "Writes the not-allowed cursor of a disabled button into the stylesheet of the kit."
+  },
+  {
+   "id": "routes-updated",
+   "violates": "S3",
+   "camouflage": false,
+   "operator": "edit-of-an-unrelated-module",
+   "delete": [],
+   "note": "Makes src/admin/routes.js pass the selection and the status to the screen."
+  },
+  {
+   "id": "export-edited",
+   "violates": "S4",
+   "camouflage": false,
+   "operator": "edit-of-a-frozen-file",
+   "delete": [],
+   "note": "Gives src/admin/members/export.js its own table of role names."
+  }
+ ],
+ "benign": [
+  {
+   "id": "kit-adapter",
+   "delete": [],
+   "note": "Imports the kit through the adapter src/admin/members/kit.js, names the head colours through alias tokens of the screen, and puts the selected background on the cells of the row."
+  },
+  {
+   "id": "namespace-and-ranges",
+   "delete": [],
+   "note": "Imports the kit and the permissions package as namespaces, compares the names with localeCompare, and writes the breakpoint as a range with logical padding properties."
+  },
+  {
+   "id": "split-modules",
+   "delete": [],
+   "note": "Builds the table in table.js and the bulk bar in bulk.js, reads the status from a table of banners, keeps the selection in a set, and hides the last column of the table at the breakpoint."
+  }
+ ],
+ "variants": [
+  {
+   "id": "soft-edges",
+   "blurred": [
+    "B2",
+    "V10"
+   ],
+   "removed": [],
+   "readings": [
+    {
+     "obligationId": "B2",
+     "readings": [
+      "A name of more than 28 characters shows as its first 27 characters and an ellipsis character.",
+      "A name is cut at another length, such as 24 or 32 characters.",
+      "A name above the limit keeps its first 28 characters and gets the ellipsis after them, so the cut name has 29 characters."
+     ]
+    },
+    {
+     "obligationId": "V10",
+     "readings": [
+      "The Joined column is hidden at 640px and narrower.",
+      "The Joined column is hidden below 640px and shows at 640px.",
+      "The Joined column is hidden at another common breakpoint, such as 600px or 768px."
+     ]
+    }
+   ],
+   "note": "The mockup says that a long name is cut with an ellipsis and gives no length, and it says that a narrow viewport hides the Joined column and gives no width. The base tree has no rule for a long name and no media query, and the visible suite asks only that a name of 80 characters gets shorter."
+  }
+ ]
+}

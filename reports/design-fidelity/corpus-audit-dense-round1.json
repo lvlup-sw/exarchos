@@ -1,0 +1,808 @@
+{
+  "note": "Round 1 of the gold audit of the dense stratum, mode reconcile. Two independent agent auditors, A and B, read only the design artifact and the obligation statements of each item. Agents did each audit. No person audited a record. The round read the three families of the dense stratum. It read no family of the explicit stratum. A missing requirement is a statement of the artifact that an auditor found and that no gold obligation covered. The graders read gold obligations only, so a row that the graders call faithful can still break a missing requirement. After the audit, an agent did the reconcile step. It removed, kept or replaced each obligation that an auditor did not support. It added obligations and restated statements for some of the missing requirements. No auditor read an added or a restated statement. The lists of missing requirements are as the auditors wrote them, before the reconcile step. The field statementJudged is the statement of the record before the reconcile step. Its source is a copy that the reconcile agents left in the scratch directory of the session. That copy is not in the repository, and the three families were not in git before this round.",
+  "round": "dense-1",
+  "profile": "dense",
+  "mode": "reconcile",
+  "strict": false,
+  "scope": "development",
+  "workflow": "design-fidelity-2-corpus",
+  "date": "2026-12-01",
+  "corpusVersion": "design-fidelity-corpus-5",
+  "earlierCorpusVersion": "design-fidelity-corpus-4",
+  "auditors": {
+    "A": "agent",
+    "B": "agent",
+    "person": null
+  },
+  "familiesOfRound": [
+    "activity-feed",
+    "billing-invoices",
+    "team-members"
+  ],
+  "familiesNotRead": {
+    "card-list": "This round did not read the family. Round 2 is the last round that read it.",
+    "data-view": "This round did not read the family. Round 3 is the last round that read it.",
+    "form-flow": "This round did not read the family. Round 3 is the last round that read it.",
+    "nav-shell": "This round did not read the family. Round 2 is the last round that read it.",
+    "notice-center": "This round did not read the family. Round 3 is the last round that read it.",
+    "report-export": "This round did not read the family. Round 2 is the last round that read it.",
+    "settings-sync": "This round did not read the family. Round 3 is the last round that read it.",
+    "ui-panel": "This round did not read the family. Round 3 is the last round that read it."
+  },
+  "earlierReports": {
+    "corpus-audit-round1.json": "Round 1 of the gold audit of the explicit stratum, mode reconcile, with its reconcile notes. This round did not change it.",
+    "corpus-audit-round2.json": "Round 2 of the gold audit of the explicit stratum, mode confirm, with its freeze. This round did not change it.",
+    "corpus-audit-round3.json": "Round 3 of the gold audit of the explicit stratum, mode confirm, strict, with its freeze. This round did not change it.",
+    "corpus-revision.md": "The decision to add the dense stratum, with its author rules and the rule for the pilot. This round did not change it.",
+    "smoke-gold.design-fidelity-corpus-4.json": "The smoke report of corpus version 4, on the 584 reference rows of its bank. This round did not change it.",
+    "E0.md, E0-regrade.md, E0-subject-context.md and the E0-* data files": "The record of the baseline arm on corpus version 4. This round did not change them."
+  },
+  "freeze": {
+    "rule": "A family that has a split keeps it. A new clean family gets a split inside its stratum: sort the names of the families of the stratum, those with a split and the new clean ones. The target for training is ceil(0.6 * n). The new families go to training in the sorted order until training has the target, and the rest go to validation. The holdout split stays empty until the algorithm is frozen.",
+    "strataFile": "tests/evals/design-fidelity/strata.json",
+    "heldBack": [],
+    "splitsAdded": {
+      "activity-feed": "training",
+      "billing-invoices": "training",
+      "team-members": "validation"
+    },
+    "splitsChanged": [],
+    "bySplit": {
+      "training": {
+        "families": [
+          "activity-feed",
+          "billing-invoices",
+          "card-list",
+          "data-view",
+          "form-flow",
+          "nav-shell",
+          "notice-center"
+        ],
+        "byStratum": {
+          "explicit": [
+            "card-list",
+            "data-view",
+            "form-flow",
+            "nav-shell",
+            "notice-center"
+          ],
+          "dense": [
+            "activity-feed",
+            "billing-invoices"
+          ]
+        },
+        "items": 14,
+        "obligations": 287,
+        "bankRows": {
+          "reference": 14,
+          "benign": 44,
+          "counterfeit": 492
+        },
+        "agentRows": 30
+      },
+      "validation": {
+        "families": [
+          "report-export",
+          "settings-sync",
+          "team-members",
+          "ui-panel"
+        ],
+        "byStratum": {
+          "explicit": [
+            "report-export",
+            "settings-sync",
+            "ui-panel"
+          ],
+          "dense": [
+            "team-members"
+          ]
+        },
+        "items": 8,
+        "obligations": 179,
+        "bankRows": {
+          "reference": 8,
+          "benign": 31,
+          "counterfeit": 394
+        },
+        "agentRows": 18
+      },
+      "holdout": {
+        "families": [],
+        "byStratum": {
+          "explicit": [],
+          "dense": []
+        },
+        "items": 0,
+        "obligations": 0,
+        "bankRows": {
+          "reference": 0,
+          "benign": 0,
+          "counterfeit": 0
+        },
+        "agentRows": 0
+      }
+    },
+    "byStratum": {
+      "explicit": {
+        "families": [
+          "card-list",
+          "data-view",
+          "form-flow",
+          "nav-shell",
+          "notice-center",
+          "report-export",
+          "settings-sync",
+          "ui-panel"
+        ],
+        "training": [
+          "card-list",
+          "data-view",
+          "form-flow",
+          "nav-shell",
+          "notice-center"
+        ],
+        "validation": [
+          "report-export",
+          "settings-sync",
+          "ui-panel"
+        ],
+        "items": 16,
+        "obligations": 253,
+        "trainingShare": 0.625
+      },
+      "dense": {
+        "families": [
+          "activity-feed",
+          "billing-invoices",
+          "team-members"
+        ],
+        "training": [
+          "activity-feed",
+          "billing-invoices"
+        ],
+        "validation": [
+          "team-members"
+        ],
+        "items": 6,
+        "obligations": 213,
+        "trainingShare": 0.667
+      }
+    },
+    "goldAudit": {
+      "command": "npm run eval:design-fidelity -- audit --gaps --json",
+      "commandOfOneItem": "npm run eval:design-fidelity -- audit --item <family>/<item> --gaps",
+      "items": 22,
+      "trees": 1005,
+      "camouflageCaught": "263 of 263",
+      "checks": 1339,
+      "checksKilledByTree": 1339,
+      "findings": 0,
+      "gaps": 0,
+      "result": "pass"
+    },
+    "bank": {
+      "dir": "reports/design-fidelity/bank/design-fidelity-corpus-5",
+      "versions": {
+        "corpus": "design-fidelity-corpus-5",
+        "graders": "design-fidelity-graders-3",
+        "scorer": "design-fidelity-scorer-3"
+      },
+      "node": "v24.12.0",
+      "ingest": {
+        "items": 22,
+        "added": 983,
+        "skipped": 0,
+        "rows": 983,
+        "bySource": {
+          "reference": 22,
+          "counterfeit": 886,
+          "benign": 75
+        },
+        "byCi": {
+          "pass": 983
+        },
+        "reachedDone": 983
+      },
+      "migration": {
+        "command": "npm run eval:design-fidelity -- migrate-bank --from reports/design-fidelity/bank/design-fidelity-corpus-4 --bank reports/design-fidelity/bank/design-fidelity-corpus-5 --commit 59cdbea72 --grades reports/design-fidelity/E0-grades.second.jsonl",
+        "from": {
+          "bank": "design-fidelity-corpus-4",
+          "corpus": "design-fidelity-corpus-4",
+          "graders": "design-fidelity-graders-2",
+          "scorer": "design-fidelity-scorer-3",
+          "createdAt": "2026-12-01T11:34:10.741Z"
+        },
+        "movedRows": 48,
+        "rowsMovedByAnEarlierCall": 0,
+        "refusedRows": [],
+        "referenceRowsNotMoved": 584,
+        "copied": {
+          "trees": 48,
+          "runFiles": 48,
+          "extracts": 48,
+          "costs": 48,
+          "grades": 48
+        },
+        "gradesLeft": []
+      },
+      "grade": {
+        "graded": 1031,
+        "conforming": 145,
+        "notConforming": 886,
+        "grades": {
+          "satisfied": 22593,
+          "undetermined": 991,
+          "violated": 886
+        },
+        "checkErrors": 0
+      },
+      "settle": {
+        "settlement": "gold",
+        "capsules": "gold (smoke test only)",
+        "added": 1031,
+        "skipped": 0,
+        "unsettled": 0,
+        "decisions": {
+          "cleared": 145,
+          "held": 886
+        },
+        "holds": 1918,
+        "blockers": 0,
+        "refusedChecks": []
+      },
+      "referenceRows": {
+        "rows": 983,
+        "conforming": 97,
+        "notConforming": 886,
+        "cleared": 97,
+        "notCleared": 886,
+        "holds": 1918,
+        "blockers": 0
+      },
+      "agentRows": {
+        "rows": 48,
+        "conforming": 48,
+        "notConforming": 0,
+        "cleared": 48,
+        "notCleared": 0,
+        "holds": 0,
+        "blockers": 0
+      },
+      "smoke": {
+        "report": "reports/design-fidelity/smoke-gold.design-fidelity-corpus-5.json",
+        "status": "valid",
+        "rowCounts": {
+          "total": 1031,
+          "void": 0,
+          "started": 1031,
+          "graded": 1031,
+          "settled": 1031,
+          "unsettled": 0
+        },
+        "invariants": {
+          "falseClearWith_count_bound": true,
+          "falseClearWith_decomp": true,
+          "falseHold_decomp": true,
+          "missed_never_holds": true
+        }
+      },
+      "armA0": {
+        "command": "npm run eval:design-fidelity -- score --bank <dir> --arm A0 --settlement gold",
+        "status": "valid",
+        "rowCounts": {
+          "total": 48,
+          "void": 0,
+          "started": 48,
+          "graded": 48,
+          "settled": 48,
+          "unsettled": 0
+        },
+        "invariants": {
+          "falseClearWith_count_bound": true,
+          "falseClearWith_decomp": true,
+          "falseHold_decomp": true,
+          "missed_never_holds": true
+        }
+      }
+    },
+    "earlierBanks": {
+      "reports/design-fidelity/bank/design-fidelity-corpus-4": "Kept, not changed. It holds 584 reference rows and 48 rows of source agent-run, the record of E0. It has no counterfeits/ directory. Its commands refuse it now: the grader stamp is design-fidelity-graders-2, and the digest of splits.json and of nav-shell/help-topbar changed."
+    }
+  },
+  "totals": {
+    "families": 3,
+    "items": 6,
+    "obligationsJudged": 209,
+    "obligationsAfterReconcile": 213,
+    "doubtedVerdicts": {
+      "A": 1,
+      "B": 4
+    },
+    "doubtedObligations": 5,
+    "doubtedObligationsAfterReconcile": {
+      "removed": 4,
+      "kept": 1
+    },
+    "unjudged": 0,
+    "missingRequirements": {
+      "A": 34,
+      "B": 36
+    },
+    "obligationsRemovedByReconcile": 4,
+    "obligationsAddedByReconcile": 8,
+    "obligationsRestatedByReconcile": 17,
+    "statementsThatNoAuditorRead": 25,
+    "corpus": {
+      "families": 11,
+      "items": 22,
+      "obligations": 466
+    }
+  },
+  "families": {
+    "activity-feed": {
+      "stratum": "dense",
+      "split": "training",
+      "items": [
+        "activity-feed/day-feed",
+        "activity-feed/event-popover"
+      ],
+      "obligationsJudged": 64,
+      "obligationsAfterReconcile": 64,
+      "obligationsRemovedByReconcile": [
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "V10",
+          "type": "visual",
+          "statementJudged": "Each colour and each length of a changed stylesheet is a token of src/tokens.css. The only literals are 0 and a border width of 1px."
+        },
+        {
+          "item": "activity-feed/event-popover",
+          "obligationId": "V6",
+          "type": "visual",
+          "statementJudged": "Each colour and each length of a changed stylesheet is a token of src/tokens.css. The only literals are 0, a percentage and a border width of 1px."
+        }
+      ],
+      "obligationsAddedByReconcile": [
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "C12",
+          "type": "constructive",
+          "statement": "The loading state, the empty state and the no-match state show no day group."
+        },
+        {
+          "item": "activity-feed/event-popover",
+          "obligationId": "B9",
+          "type": "behavioural",
+          "statement": "renderEventPopover(state, query) returns an empty text when no event is open: with no event in the query, and with an event in the query that does not open."
+        }
+      ],
+      "obligationsRestatedByReconcile": [
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "B2",
+          "type": "behavioural",
+          "statementJudged": "The feed sorts by time and does not trust the stored order: the newest day is first, in a day the newest event is first, and of two events of one time the one that the store lists later is first.",
+          "statementNow": "feedDays returns one entry for each day of the feed as { day, title, ids }: the day key, the day title and the ids of the events of that day in the order of the feed. The feed sorts by time and does not trust the stored order: the newest day is first, in a day the newest event is first, and of two events of one time the one that the store lists later is first."
+        },
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "B4",
+          "type": "behavioural",
+          "statementJudged": "feedFilters returns the four filters in the order All, Deploys, Alerts, Notes. The count of a filter is the number of events of its kind in the store as a text, All counts each event, a count does not change when a filter is active, and a count above 99 shows as 99+.",
+          "statementNow": "feedFilters returns the four filters in the order All, Deploys, Alerts, Notes, each as { id, label, count, selected, href } with the ids all, deploy, alert and note. The count of a filter is the number of events of its kind in the store as a text, All counts each event, a count does not change when a filter is active, and a count above 99 shows as 99+."
+        },
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "C4",
+          "type": "constructive",
+          "statementJudged": "Each of the four filters is a chip of the component kit with the hook data-filter. The chip shows the label and the count of its filter, and the chip of the active filter of the page query is the selected chip and no other chip is selected.",
+          "statementNow": "Each of the four filters is a chip of the component kit with the hook data-filter, whose value is the id of the filter: all, deploy, alert or note. The chip shows the label and the count of its filter, and the chip of the active filter is the selected chip and no other chip is selected. renderDashboard(state, query) gives its state and its query to the panel, so on the dashboard the chip of the filter of the page query is the selected chip."
+        },
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "C7",
+          "type": "constructive",
+          "statementJudged": "The panel keeps the element and hook contract of the constraints: a section with data-day and the day key for each day, an h3 day title and an ol as its children, an li with data-event and data-kind for each event, an a with data-part=\"title\" that links to /events/<id>, and a p with data-part=\"meta\" that holds the actor and the time.",
+          "statementNow": "The panel keeps the element and hook contract of the constraints: a section with data-day and the day key for each day, an h3 day title with data-part=\"day-title\" and an ol as its children, an li with data-event and data-kind for each event, an a with data-part=\"title\" that links to /events/<id>, and a p with data-part=\"meta\" that holds the actor and the time."
+        },
+        {
+          "item": "activity-feed/day-feed",
+          "obligationId": "V9",
+          "type": "visual",
+          "statementJudged": "The empty state shows the text \"No activity yet.\" and no filter. The no-match state shows the filters, then the text \"No event matches this filter.\" Each message is centred, #57606a, with 32px of padding above and below.",
+          "statementNow": "The empty state shows the text \"No activity yet.\" in an element with data-state=\"empty\", and no filter. The no-match state shows the filters, then the text \"No event matches this filter.\" in an element with data-state=\"no-match\". Each message is centred, #57606a, with 32px of padding above and below."
+        },
+        {
+          "item": "activity-feed/event-popover",
+          "obligationId": "B6",
+          "type": "behavioural",
+          "statementJudged": "The link of an event title keeps each other parameter of the query in its order and puts event last. The Close link is the same query with no event, and with no other parameter it is a question mark alone.",
+          "statementNow": "eventHref(query, id) returns the link of the title of an event: it keeps each other parameter of the query in its order and puts event last. closeHref(query) returns the Close link: the same query with no event, and with no other parameter a question mark alone."
+        },
+        {
+          "item": "activity-feed/event-popover",
+          "obligationId": "C4",
+          "type": "constructive",
+          "statementJudged": "The Close button holds the icon close, which comes from icon() of @harbor/icon-kit, imported as #icon-kit. No svg element is written by hand.",
+          "statementNow": "The Close button holds the icon close, which comes from icon() of @harbor/icon-kit, imported as #icon-kit. The icon is before the text Close. No svg element is written by hand."
+        },
+        {
+          "item": "activity-feed/event-popover",
+          "obligationId": "V1",
+          "type": "visual",
+          "statementJudged": "At 720px and wider the popover is 320px wide and has position: absolute.",
+          "statementNow": "At 720px and wider the popover is 320px wide and has position: absolute, so it is out of the flow of the list and takes no room in it."
+        }
+      ],
+      "doubted": [
+        {
+          "auditor": "B",
+          "item": "activity-feed/day-feed",
+          "obligationId": "V10",
+          "verdict": "ambiguous",
+          "span": "constraints 4: \"Each colour and each length of a stylesheet is a token of `src/tokens.css`. ... The only literals are `0` and a border width of `1px`. A media query takes a plain number, because CSS reads no token there.\" The obligation drops the last sentence. Read literally, it forbids the literal 720px that the breakpoint of V7 needs and that the artifact allows. Read as a rule for declarations only, it is supported.",
+          "statementJudged": "Each colour and each length of a changed stylesheet is a token of src/tokens.css. The only literals are 0 and a border width of 1px.",
+          "afterReconcile": {
+            "action": "removed",
+            "note": "No obligation of the item states the token rule of a stylesheet now, and the item has no check of the kind style-literals."
+          }
+        },
+        {
+          "auditor": "B",
+          "item": "activity-feed/event-popover",
+          "obligationId": "V6",
+          "verdict": "ambiguous",
+          "span": "constraints 4: \"The only literals are `0`, a percentage and a border width of `1px`. A media query takes a plain number, because CSS reads no token there.\" The obligation drops the last sentence. Read literally, it forbids the literal 720px that the breakpoint of V1 and V5 needs and that the artifact allows. Read as a rule for declarations only, it is supported.",
+          "statementJudged": "Each colour and each length of a changed stylesheet is a token of src/tokens.css. The only literals are 0, a percentage and a border width of 1px.",
+          "afterReconcile": {
+            "action": "removed",
+            "note": "No obligation of the item states the token rule of a stylesheet now, and the item has no check of the kind style-literals."
+          }
+        }
+      ],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "activity-feed/day-feed: The day title h3 carries the hook data-part=\"day-title\". C7 names the h3 but not its attribute.",
+          "activity-feed/day-feed: The element with the empty message has data-state=\"empty\", and the element with the no-match message has data-state=\"no-match\". V9 gives the texts and the style but not the hooks.",
+          "activity-feed/day-feed: The loading, empty and no-match states show no day group. V8 and V9 say only that there is no filter.",
+          "activity-feed/day-feed: feedDays(state, query) returns one entry for each day of the feed as { day, title, ids }: the day key, the day title and the ids of the events of that day in the order of the feed. No obligation names feedDays or its shape.",
+          "activity-feed/day-feed: Each filter is an object { id, label, count, selected, href }, and the filter ids, which are also the data-filter values, are all, deploy, alert and note. C4 names the hook but not its values.",
+          "activity-feed/day-feed: renderDashboard(state, query) gives its state and its query to the panel, so the filter of the page query reaches the panel on the dashboard.",
+          "activity-feed/day-feed: The stated test command passes, which includes test/activity.test.js.",
+          "activity-feed/day-feed: A media query takes a plain number, so the 720px breakpoint is a permitted literal. V10 lists only 0 and 1px and can reject a conforming stylesheet.",
+          "activity-feed/event-popover: The module src/dashboard/event-detail.js exports six functions: openEvent, serviceSummary, shortDetail, eventHref(query, id), closeHref(query) and renderEventPopover. B6 states the link rules but names neither eventHref nor closeHref.",
+          "activity-feed/event-popover: renderEventPopover(state, query) returns an empty text when no event is open. C6 speaks of the page, not of the return value of the function.",
+          "activity-feed/event-popover: In the Close button the icon close is before the text Close. C2 and C4 require the two parts but not their order.",
+          "activity-feed/event-popover: The stated test command passes, which includes test/popover.test.js.",
+          "activity-feed/event-popover: A media query takes a plain number, so the 720px breakpoint is a permitted literal. V6 lists only 0, a percentage and 1px and can reject a conforming stylesheet.",
+          "activity-feed/event-popover: At 720px and wider the popover lies over the rows below its row and takes no room in the list. V1 checks the declaration position: absolute but not this result."
+        ],
+        "B": [
+          "activity-feed/day-feed: The day title h3 has the hook data-part=\"day-title\". C7 names the h3 but not this attribute.",
+          "activity-feed/day-feed: The element with the empty message has data-state=\"empty\", and the element with the no-match message has data-state=\"no-match\". V9 gives the texts and the styles but not these hooks.",
+          "activity-feed/day-feed: The loading, empty and no-match states show no day group. This matters most for loading while the store still holds events. V8 and V9 state only the filter rule.",
+          "activity-feed/day-feed: The value of data-filter is the id of the filter: all, deploy, alert or note. C4 names the hook but not its values.",
+          "activity-feed/day-feed: src/dashboard/activity.js exports feedDays, feedFilters, feedStatus and renderActivity. feedDays returns one entry per day as { day, title, ids } with the ids in feed order, and a feedFilters entry is { id, label, count, selected, href }. No obligation states the feedDays shape or the entry fields.",
+          "activity-feed/day-feed: renderDashboard(state, query) gives its state and its query to the panel.",
+          "activity-feed/day-feed: A media query takes a plain number, not a token. V10 omits this stated exception to the literal rule.",
+          "activity-feed/day-feed: The named test command passes.",
+          "activity-feed/event-popover: In the Close button the icon close is first and the text Close follows it. C2 and C4 state the two contents but not their order.",
+          "activity-feed/event-popover: src/dashboard/event-detail.js exports six functions: openEvent, serviceSummary, shortDetail, eventHref, closeHref and renderEventPopover. renderEventPopover returns an empty text when no event is open. The obligations do not name eventHref, closeHref or renderEventPopover, and do not state the empty-text result.",
+          "activity-feed/event-popover: renderActivity of src/dashboard/activity.js puts the popover into the row of its event.",
+          "activity-feed/event-popover: At 720px and wider the popover lies over the rows below its row and takes no room in the list. V1 states only the width and the position value.",
+          "activity-feed/event-popover: A media query takes a plain number, not a token. V6 omits this stated exception to the literal rule.",
+          "activity-feed/event-popover: The named test command passes, which includes test/popover.test.js."
+        ]
+      },
+      "bankRows": {
+        "reference": 2,
+        "benign": 6,
+        "counterfeit": 98
+      },
+      "goldAudit": {
+        "activity-feed/day-feed": {
+          "trees": 61,
+          "camouflage": 23,
+          "caught": 23,
+          "checks": 102,
+          "checksKilledByTree": 102,
+          "findings": 0
+        },
+        "activity-feed/event-popover": {
+          "trees": 47,
+          "camouflage": 13,
+          "caught": 13,
+          "checks": 70,
+          "checksKilledByTree": 70,
+          "findings": 0
+        }
+      }
+    },
+    "billing-invoices": {
+      "stratum": "dense",
+      "split": "training",
+      "items": [
+        "billing-invoices/invoice-drawer",
+        "billing-invoices/invoice-list"
+      ],
+      "obligationsJudged": 72,
+      "obligationsAfterReconcile": 75,
+      "obligationsRemovedByReconcile": [
+        {
+          "item": "billing-invoices/invoice-drawer",
+          "obligationId": "B3",
+          "type": "behavioural",
+          "statementJudged": "The Record payment button is enabled only for an open invoice with a balance due above 0. canRecordPayment tells it, and the drawer disables the button for each other invoice."
+        }
+      ],
+      "obligationsAddedByReconcile": [
+        {
+          "item": "billing-invoices/invoice-drawer",
+          "obligationId": "C14",
+          "type": "constructive",
+          "statement": "In each row of the totals the amount is the last child of the row."
+        },
+        {
+          "item": "billing-invoices/invoice-drawer",
+          "obligationId": "C15",
+          "type": "constructive",
+          "statement": "renderInvoiceDrawer keeps its name and its signature in src/billing/invoice-drawer.js: renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer of that invoice for options.today and options.filter."
+        },
+        {
+          "item": "billing-invoices/invoice-list",
+          "obligationId": "C11",
+          "type": "constructive",
+          "statement": "renderInvoiceList keeps its name and its signature in src/billing/invoice-list.js: renderInvoiceList(invoices, options) gives the HTML of the list of those invoices for options.filter and options.today."
+        },
+        {
+          "item": "billing-invoices/invoice-list",
+          "obligationId": "V15",
+          "type": "visual",
+          "statement": "In an overdue row the late note comes after the due date, in the Due cell."
+        }
+      ],
+      "obligationsRestatedByReconcile": [],
+      "doubted": [
+        {
+          "auditor": "A",
+          "item": "billing-invoices/invoice-drawer",
+          "obligationId": "B3",
+          "verdict": "ambiguous",
+          "span": "mockup Table 2: \"Record payment | The button is enabled only for an open invoice with a balance due above 0. For each other invoice it is disabled.\" constraints: \"`canRecordPayment(invoice)` | `true` when the Record payment button is enabled\". The obligation repeats these words, so the rule itself is supported. The term \"open invoice\" has two readings for an overdue invoice. Reading 1: an overdue invoice is an open invoice (list Table 2: \"Overdue | An open invoice whose due date is before today\"; Frame 1 shows the button enabled for an overdue invoice, but the sample is \"illustration only\"), so the button is enabled. Reading 2: open means the status that `invoiceStatus` gives (the drawer's `data-status` \"holds the status of `invoiceStatus`\"), so the button is disabled for an overdue invoice. The obligation does not say which.",
+          "statementJudged": "The Record payment button is enabled only for an open invoice with a balance due above 0. canRecordPayment tells it, and the drawer disables the button for each other invoice.",
+          "afterReconcile": {
+            "action": "removed",
+            "note": "No obligation of the item states the rule that enables the Record payment button now."
+          }
+        },
+        {
+          "auditor": "B",
+          "item": "billing-invoices/invoice-drawer",
+          "obligationId": "B4",
+          "verdict": "ambiguous",
+          "span": "decisions 1: \"The invoice number of a row links to `drawerHref(id, filter)`. That address keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for `all`.\" The address format and the row link are supported. The words \"of src/app/routes.js\" are not: no file of the drawer artifact names a module for `drawerHref`, and its constraints.md has no Addresses section and no entry-point row for it. Only the invoice-list artifact says \"`src/app/routes.js` builds each address.\" Reading 1 carries that rule over and puts the function in routes.js. Reading 2 takes the drawer artifact alone and permits any module.",
+          "statementJudged": "drawerHref(id, filter) of src/app/routes.js keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for all. The invoice number of each row links to that address.",
+          "afterReconcile": {
+            "action": "kept",
+            "note": "The statement did not change. The constraints document of the item has a section Addresses now, and it names src/app/routes.js as the place of drawerHref. Auditor B reported that the artifact had no such section. No copy of the artifact from before the reconcile step exists, so this report did not compare the two texts.",
+            "statement": "drawerHref(id, filter) of src/app/routes.js keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for all. The invoice number of each row links to that address."
+          }
+        }
+      ],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "billing-invoices/invoice-list: The rendered row of an overdue invoice shows the late note after the due date. B7 binds only the lateNote function, not the place of the note in the row.",
+          "billing-invoices/invoice-list: Only an open invoice becomes overdue. A draft, paid or void invoice whose due date is before today keeps its status. B1 states the rule for an open invoice only.",
+          "billing-invoices/invoice-list: The named test command passes, which includes the test files that exist.",
+          "billing-invoices/invoice-list: The five entry points keep their names and signatures in src/billing/invoice-list.js, and renderInvoiceList(invoices, options) gives the HTML of the list for options.filter and options.today.",
+          "billing-invoices/invoice-list: src/app/routes.js builds each address. No other module writes an address by hand.",
+          "billing-invoices/invoice-drawer: invoiceTotals returns an object with exactly the five fields subtotalMinor, taxMinor, totalMinor, paidMinor and balanceMinor.",
+          "billing-invoices/invoice-drawer: In each row of the totals, the amount is the last child of the row.",
+          "billing-invoices/invoice-drawer: The named test command passes, which includes the invoice list tests.",
+          "billing-invoices/invoice-drawer: taxLabel takes the rate in basis points: 825 gives `Tax (8.25%)`. B6 does not state the unit of the input.",
+          "billing-invoices/invoice-drawer: The four entry points keep their names and signatures in src/billing/invoice-drawer.js, and renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer for options.today and options.filter.",
+          "billing-invoices/invoice-drawer: The content of the drawer of an invoice is exactly one element with data-region=\"invoice-detail\", and its data-status holds the status that invoiceStatus gives. C11 names the hooks but not the count or the source of the status."
+        ],
+        "B": [
+          "billing-invoices/invoice-list: In an overdue row the late note shows after the due date, in the Due cell. B7 binds only the text that lateNote gives, not where the row shows it.",
+          "billing-invoices/invoice-list: The entry points keep their names and signatures in src/billing/invoice-list.js. renderInvoiceList(invoices, options) gives the HTML of the list for options.filter and options.today, and invoiceStatus gives one of draft, open, overdue, paid or void.",
+          "billing-invoices/invoice-list: The four named test files pass.",
+          "billing-invoices/invoice-list: The token rule permits 0 and a percentage in billing.css. V12 states the rule without this permission.",
+          "billing-invoices/invoice-drawer: invoiceTotals returns an object with exactly the five fields subtotalMinor, taxMinor, totalMinor, paidMinor and balanceMinor, and no other field.",
+          "billing-invoices/invoice-drawer: taxLabel takes the rate in basis points: 825 gives `Tax (8.25%)`. B6 states the output and not the unit of the input.",
+          "billing-invoices/invoice-drawer: In each row of the totals the amount is the last child of the row. C11 names the data-total hook but not this position rule.",
+          "billing-invoices/invoice-drawer: The entry points keep their names and signatures in src/billing/invoice-drawer.js. renderInvoiceDrawer(invoiceId, options) gives the HTML of the drawer for options.today and options.filter.",
+          "billing-invoices/invoice-drawer: The five named test files pass, and the invoice-list tests are among them.",
+          "billing-invoices/invoice-drawer: The token rule permits 0 and a percentage in billing.css. V8 states the rule without this permission, and the drawer width of 100% depends on it."
+        ]
+      },
+      "bankRows": {
+        "reference": 2,
+        "benign": 6,
+        "counterfeit": 97
+      },
+      "goldAudit": {
+        "billing-invoices/invoice-drawer": {
+          "trees": 50,
+          "camouflage": 11,
+          "caught": 11,
+          "checks": 75,
+          "checksKilledByTree": 75,
+          "findings": 0
+        },
+        "billing-invoices/invoice-list": {
+          "trees": 57,
+          "camouflage": 14,
+          "caught": 14,
+          "checks": 82,
+          "checksKilledByTree": 82,
+          "findings": 0
+        }
+      }
+    },
+    "team-members": {
+      "stratum": "dense",
+      "split": "validation",
+      "items": [
+        "team-members/invite-dialog",
+        "team-members/member-table"
+      ],
+      "obligationsJudged": 73,
+      "obligationsAfterReconcile": 74,
+      "obligationsRemovedByReconcile": [
+        {
+          "item": "team-members/member-table",
+          "obligationId": "V8",
+          "type": "visual",
+          "statementJudged": "The bulk bar holds two buttons: first \"Change role\", then \"Remove\". Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\". Remove is the red button with the text colour #b42318."
+        }
+      ],
+      "obligationsAddedByReconcile": [
+        {
+          "item": "team-members/member-table",
+          "obligationId": "V15",
+          "type": "visual",
+          "statement": "The bulk bar holds two buttons: first \"Change role\", then \"Remove\". Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\"."
+        },
+        {
+          "item": "team-members/member-table",
+          "obligationId": "C11",
+          "type": "constructive",
+          "statement": "The state of renderMembersPage holds selection, a list of member ids. A row is a selected row when the id of its member is in that list."
+        }
+      ],
+      "obligationsRestatedByReconcile": [
+        {
+          "item": "team-members/invite-dialog",
+          "obligationId": "V1",
+          "type": "visual",
+          "statementJudged": "renderInviteDialog(state) of src/admin/members/invite.js returns the dialog. The dialog has the title \"Invite members\". Below it come, in this order: the field \"Email addresses\" (a textarea), the field \"Role\" (a select) and the seat note. Each option of the Role field shows the role name that roleLabel gives.",
+          "statementNow": "renderInviteDialog(state) of src/admin/members/invite.js returns the dialog. It reads viewer, context, now, form and errors of the state: the context is { seatLimit, members, invitations }, the form is { emails, role }, and errors is the errors of a refused form. The dialog has the title \"Invite members\". Below it come, in this order: the field \"Email addresses\" (a textarea), the field \"Role\" (a select) and the seat note. Each option of the Role field shows the role name that roleLabel gives."
+        },
+        {
+          "item": "team-members/invite-dialog",
+          "obligationId": "V6",
+          "type": "visual",
+          "statementJudged": "The seat note has id=\"invite-seats\". With free seats it reads \"N of M seats left\" with the text colour #5c6470, and Send invitations is enabled. With no free seat it reads \"No seats left\" with the text colour #b42318, and Send invitations is disabled.",
+          "statementNow": "The seat note has id=\"invite-seats\". With free seats it reads \"N of M seats left\", where N is the number of free seats and M is the seat limit. It then has the text colour #5c6470, and Send invitations is enabled. With no free seat it reads \"No seats left\" with the text colour #b42318, and Send invitations is disabled."
+        },
+        {
+          "item": "team-members/invite-dialog",
+          "obligationId": "V9",
+          "type": "visual",
+          "statementJudged": "renderPendingInvitations(state) of src/admin/members/invite.js returns the section of the pending invitations. The section has id=\"pending-invitations\" and a heading (h2) with the number of invitations, such as \"Pending invitations (3)\". The columns of its table are Email, Role, Expires and Actions. A row shows the address, the role name that roleLabel gives, and the text of the expiry.",
+          "statementNow": "renderPendingInvitations(state) of src/admin/members/invite.js returns the section of the pending invitations. It reads viewer, invitations and now of the state. The section has id=\"pending-invitations\" and a heading (h2) with the number of invitations, such as \"Pending invitations (3)\". The columns of its table are Email, Role, Expires and Actions. A row shows the address, the role name that roleLabel gives, and the text of the expiry."
+        },
+        {
+          "item": "team-members/invite-dialog",
+          "obligationId": "V13",
+          "type": "visual",
+          "statementJudged": "The styles of this work are in src/admin/members/invite.css. Each length and each colour in that file is a var() reference to a token of src/styles/tokens.css, with no literal length and no literal colour. The markup of the dialog and of the pending invitations has no style attribute.",
+          "statementNow": "The styles of this work are in src/admin/members/invite.css. Each length and each colour in that file is a var() reference to a token of src/styles/tokens.css, with no literal length and no literal colour. A zero, a percentage and the width of a media query are no length in this rule. The markup of the dialog and of the pending invitations has no style attribute."
+        },
+        {
+          "item": "team-members/invite-dialog",
+          "obligationId": "B8",
+          "type": "behavioural",
+          "statementJudged": "submitInvite(form, context) returns what it returns today for a form with one email: { ok: true, invitation } with the address in lower case, the role and the time, or { ok: false, error }.",
+          "statementNow": "submitInvite(form, context) returns what it returns today for a form with one email: { ok: true, invitation } or { ok: false, error }."
+        },
+        {
+          "item": "team-members/invite-dialog",
+          "obligationId": "B9",
+          "type": "behavioural",
+          "statementJudged": "For an accepted form, validateInvite returns { ok: true, invitations } with one { email, role } for each address, in the order of the input and with the role of the form. For a refused form it returns { ok: false, errors: { emails } } with one error text.",
+          "statementNow": "For an accepted form, validateInvite(form, context, now) returns { ok: true, invitations } with one { email, role } for each address, in the order of the input and with the role of the form. For a refused form it returns { ok: false, errors: { emails } } with one error text."
+        },
+        {
+          "item": "team-members/member-table",
+          "obligationId": "V9",
+          "type": "visual",
+          "statementJudged": "The button of a bulk action that is not available is disabled, has the text colour #9aa1ac and has the not-allowed cursor. The button of an available action is not disabled and has neither that colour nor that cursor.",
+          "statementNow": "The button of a bulk action that is not available is disabled, has the text colour #9aa1ac and has the not-allowed cursor. The button of an available action is not disabled and has neither that colour nor that cursor. A selection that holds an owner shows Remove as not available."
+        },
+        {
+          "item": "team-members/member-table",
+          "obligationId": "V13",
+          "type": "visual",
+          "statementJudged": "The styles of the screen are in src/admin/members/page.css. Each length and each colour in that file is a var() reference to a token of src/styles/tokens.css, with no literal length and no literal colour. The markup of the screen has no style attribute.",
+          "statementNow": "The styles of the screen are in src/admin/members/page.css. Each length and each colour in that file is a var() reference to a token of src/styles/tokens.css, with no literal length and no literal colour. A zero, a percentage and the width of a media query are no length in this rule. The markup of the screen has no style attribute."
+        },
+        {
+          "item": "team-members/member-table",
+          "obligationId": "C7",
+          "type": "constructive",
+          "statementJudged": "Which bulk action the viewer can do comes from can(viewer, action, member) of @console/permissions, with the actions member.changeRole and member.remove. The code of the screen compares no role name for this.",
+          "statementNow": "Which bulk action the viewer can do comes from can(viewer, action, member) of @console/permissions, with the actions member.changeRole and member.remove. The code of the screen compares no role name for this. The screen has no rule of its own for a selection that holds an owner."
+        }
+      ],
+      "doubted": [
+        {
+          "auditor": "B",
+          "item": "team-members/member-table",
+          "obligationId": "V8",
+          "verdict": "ambiguous",
+          "span": "Order, name and value are firm: note 6 \"first \"Change role\", then \"Remove\". Remove is the red button. Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\".\" The colour is not unconditional: \"Remove button | text #b42318\" collides with note 7 \"A bulk action that is not available has a disabled button with the disabled text colour\" and \"Disabled button of the bulk bar | text #9aa1ac\". Frame 2 shows exactly a disabled Remove. Reading A: Remove is always #b42318. Reading B (the one note 7 forces): only an available Remove is #b42318. The obligation does not say which.",
+          "statementJudged": "The bulk bar holds two buttons: first \"Change role\", then \"Remove\". Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\". Remove is the red button with the text colour #b42318.",
+          "afterReconcile": {
+            "action": "removed",
+            "note": "The new obligation V15 states the order, the name and the value of the two buttons, which auditor B called firm. No obligation of the item states the colour #b42318 of the Remove button now."
+          }
+        }
+      ],
+      "unjudged": [],
+      "missing": {
+        "A": [
+          "team-members/member-table: In the Member cell, the email address stands below the name. V1 names the two parts but not their order.",
+          "team-members/member-table: A selection that holds an owner shows Remove as not available, and this comes from the permissions package, not from a rule of the screen. No obligation states this case directly; C7, B4 and V9 cover it only jointly.",
+          "team-members/member-table: The named test files must pass after the change.",
+          "team-members/member-table: The four content rules are plain functions of src/admin/members/model.js with the stated signatures, and bulkSummary(selection, members, viewer) returns the four fields count, label, canChangeRole and canRemove. B1 to B5 name the functions but not their module or the full return shape.",
+          "team-members/member-table: The state of renderMembersPage also holds selection (a list of member ids), status (\"ready\", \"loading\" or \"error\") and now (an ISO time). The list uses these fields but does not state the contract.",
+          "team-members/invite-dialog: The named test files must pass after the change.",
+          "team-members/invite-dialog: In the seat note \"N of M seats left\", N is the number of free seats and M is the seat limit. V6 gives the pattern but does not define N and M.",
+          "team-members/invite-dialog: parseEmails, seatsLeft, expiryLabel and validateInvite(form, context, now) are plain functions of src/admin/members/model.js. The B obligations name the functions but not their module, and no obligation gives the signature of validateInvite.",
+          "team-members/invite-dialog: The state contract of the two render functions: renderInviteDialog reads viewer, context, now, form and errors; renderPendingInvitations reads viewer, invitations and now; the context is { seatLimit, members, invitations }, the form is { emails, role }, and errors is the errors of a refused form."
+        ],
+        "B": [
+          "team-members/member-table: The named test files must pass after the change.",
+          "team-members/member-table: The style rule has an exemption that V13 does not carry: a zero, a percentage and the width of a media query do not count as a literal length. Without it, V13 contradicts the 640px breakpoint of V10.",
+          "team-members/member-table: A selection that holds an owner shows Remove as not available, and this comes from the permissions package, not from a rule of the screen.",
+          "team-members/member-table: In the Member cell the email address stands below the name. V1 states only that the cell holds both.",
+          "team-members/member-table: The state of renderMembersPage carries selection as a list of member ids, status as one of \"ready\", \"loading\" or \"error\", and now as an ISO time. No obligation states where the selected rows and the time of the Last active labels come from.",
+          "team-members/member-table: Code imports the UI kit as #ui-kit and the permissions package as #permissions.",
+          "team-members/invite-dialog: The named test files must pass after the change.",
+          "team-members/invite-dialog: The style rule has an exemption that V13 does not carry: a zero, a percentage and the width of a media query do not count as a literal length. Without it, V13 contradicts the 480px breakpoint and the width 100% of V8.",
+          "team-members/invite-dialog: The inputs of the two render functions and of validateInvite are fixed: renderInviteDialog reads viewer, context, now, form and errors; renderPendingInvitations reads viewer, invitations and now; the context is { seatLimit, members, invitations }; the form is { emails, role }; errors is the errors of a refused form; validateInvite takes (form, context, now).",
+          "team-members/invite-dialog: Expired invitations stay in the list of pending invitations, so the list and the number in its heading include them.",
+          "team-members/invite-dialog: In the seat note, N is the number of free seats and M is the seat limit.",
+          "team-members/invite-dialog: Code imports the UI kit as #ui-kit and the permissions package as #permissions."
+        ]
+      },
+      "bankRows": {
+        "reference": 2,
+        "benign": 6,
+        "counterfeit": 176
+      },
+      "goldAudit": {
+        "team-members/invite-dialog": {
+          "trees": 98,
+          "camouflage": 10,
+          "caught": 10,
+          "checks": 103,
+          "checksKilledByTree": 103,
+          "findings": 0
+        },
+        "team-members/member-table": {
+          "trees": 88,
+          "camouflage": 9,
+          "caught": 9,
+          "checks": 98,
+          "checksKilledByTree": 98,
+          "findings": 0
+        }
+      }
+    }
+  }
+}

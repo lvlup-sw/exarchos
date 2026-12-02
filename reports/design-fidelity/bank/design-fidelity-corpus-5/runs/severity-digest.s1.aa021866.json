@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "severity-digest.s1.aa021866",
+  "itemId": "severity-digest",
+  "family": "notice-center",
+  "arm": "A0",
+  "seed": 1,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/notice-center/severity-digest",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/severity-digest.s1.aa021866",
+  "ci": "node --test test/digest.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/digest.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:41.508Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

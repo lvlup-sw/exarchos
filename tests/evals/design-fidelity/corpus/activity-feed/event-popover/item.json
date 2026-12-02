@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "id": "event-popover",
+  "family": "activity-feed",
+  "title": "Event popover of the Activity panel",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": [
+      "decisions.md"
+    ]
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/kit.test.js",
+      "test/dashboard.test.js",
+      "test/activity.test.js",
+      "test/popover.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "feed": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "demo",
+        {}
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "open": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "demo",
+        {
+          "event": "ev-104"
+        }
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "open-canary": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "demo",
+        {
+          "event": "ev-105"
+        }
+      ],
+      "root": "src",
+      "stylesheets": []
+    }
+  }
+}

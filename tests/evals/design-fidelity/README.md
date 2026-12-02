@@ -23,6 +23,7 @@ The system under test never reads an intent record. For each item, it reads `ite
 | `corpus/<family>/<item>/` | One corpus item. |
 | `corpus/_example/` | The example item and one sample of each row document. It is in no split. |
 | `splits.json` | The split of each frozen family: `training`, `validation` or `holdout`. Whole families only. |
+| `strata.json` | The stratum of each frozen family: `explicit` or `dense`. The freeze step of an audit round writes it. |
 | `*.test.ts` | The vitest suites of the benchmark code. |
 | `fixtures-*/` | Small fixtures of one suite. |
 

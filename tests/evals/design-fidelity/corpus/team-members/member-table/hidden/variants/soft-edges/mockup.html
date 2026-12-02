@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members - member table (design export)</title>
+<style>
+body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; font-size: 14px; color: #1c2026; background: #ffffff; }
+.frame { margin-bottom: 48px; }
+.frame__name { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5c6470; }
+.frame--narrow { width: 60%; }
+.note { margin: 8px 0; max-width: 760px; }
+.note b { display: inline-block; min-width: 24px; color: #b42318; }
+.spec { border-collapse: collapse; margin: 12px 0 24px; }
+.spec th, .spec td { padding: 6px 10px; border: 1px solid #c9ced6; text-align: left; vertical-align: top; }
+.mt-head { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+.mt-head h1 { flex: 1; margin: 0; font-size: 22px; }
+.mt-search input { padding: 8px 12px; border: 1px solid #c9ced6; border-radius: 4px; }
+.mt-table { width: 100%; border-collapse: collapse; }
+.mt-table th { padding: 12px 16px; background: #f4f5f7; color: #5c6470; font-size: 12px; font-weight: 600; text-transform: uppercase; text-align: left; }
+.mt-table td { padding: 12px 16px; border-top: 1px solid #e3e5e8; }
+.mt-row--on { background: #eaf1ff; }
+.mt-person b { display: block; font-weight: 500; }
+.mt-person span { display: block; font-size: 13px; color: #5c6470; }
+.mt-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #eef0f3; color: #3d4450; }
+.mt-pill--owner { background: #ede9fe; color: #5b21b6; }
+.mt-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 8px 16px; border-radius: 8px; background: #f4f5f7; }
+.mt-bar strong { flex: 1; font-weight: 500; }
+.mt-btn { padding: 8px 16px; border: 1px solid #c9ced6; border-radius: 8px; background: #ffffff; color: #1c2026; font-size: 14px; font-weight: 500; }
+.mt-btn--red { border-color: #b42318; color: #b42318; }
+.mt-btn--off { color: #9aa1ac; cursor: not-allowed; opacity: 0.6; }
+.mt-btn:focus-visible { border-color: #2f6fed; }
+.mt-banner { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 8px; background: #f4f5f7; }
+.mt-banner--error { background: #fde8e6; color: #b42318; }
+.mt-empty { padding: 32px 16px; text-align: center; }
+.mt-empty h2 { margin: 0; font-size: 18px; font-weight: 500; }
+.frame--narrow .mt-col-joined { display: none; }
+</style>
+</head>
+<body>
+
+<p class="note">Export of the design file "Admin / Members / Table v3". The numbered notes and the spec tables are the spec. Sample people, dates and each property that no note and no table names are illustration.</p>
+
+<section class="frame">
+<p class="frame__name">Frame 1 - Table, 1280 wide, nothing selected</p>
+<div class="mt-head"><h1>Members</h1><form class="mt-search"><input type="search" placeholder="Search members"></form><a href="#">Export CSV</a></div>
+<table class="mt-table">
+<thead><tr><th><input type="checkbox"></th><th>Member</th><th>Role</th><th>Last active</th><th class="mt-col-joined">Joined</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Dana Whitfield</b><span>dana@northwind.example</span></td><td><span class="mt-pill mt-pill--owner">Owner</span></td><td>Active now</td><td>15 Jan 2024</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Omar Haddad</b><span>Omar.Haddad@northwind.example</span></td><td><span class="mt-pill mt-pill--owner">Owner</span></td><td>1 d ago</td><td>1 Feb 2024</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Bea Lindqvist</b><span>bea@northwind.example</span></td><td><span class="mt-pill">Admin</span></td><td>3 h ago</td><td>12 Jun 2024</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Priya Raman</b><span>priya@northwind.example</span></td><td><span class="mt-pill">Member</span></td><td>7 d ago</td><td>20 Jan 2025</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Tomas Vidal</b><span>tomas@northwind.example</span></td><td><span class="mt-pill">Member</span></td><td>Never</td><td>8 Sep 2025</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Wen Zhao</b><span>wen@northwind.example</span></td><td><span class="mt-pill">Read-only</span></td><td>30 d ago</td><td>2 Nov 2025</td></tr>
+</tbody>
+</table>
+<p class="note"><b>1</b> The columns are, from left to right: selection, Member, Role, Last active, Joined. The head cell of the selection column holds a checkbox with the accessible name "Select all members".</p>
+<p class="note"><b>2</b> The Member cell holds the name and, below it, the email address of the member.</p>
+<p class="note"><b>3</b> The badge of an owner is the purple badge. Each other role has the grey badge.</p>
+</section>
+
+<section class="frame">
+<p class="frame__name">Frame 2 - Two members selected, one of them an owner</p>
+<div class="mt-bar"><strong>2 members selected</strong><button class="mt-btn">Change role</button><button class="mt-btn mt-btn--red mt-btn--off" disabled>Remove</button></div>
+<table class="mt-table">
+<thead><tr><th><input type="checkbox"></th><th>Member</th><th>Role</th><th>Last active</th><th class="mt-col-joined">Joined</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Dana Whitfield</b><span>dana@northwind.example</span></td><td><span class="mt-pill mt-pill--owner">Owner</span></td><td>Active now</td><td>15 Jan 2024</td></tr>
+<tr class="mt-row--on"><td><input type="checkbox" checked></td><td class="mt-person"><b>Omar Haddad</b><span>Omar.Haddad@northwind.example</span></td><td><span class="mt-pill mt-pill--owner">Owner</span></td><td>1 d ago</td><td>1 Feb 2024</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Bea Lindqvist</b><span>bea@northwind.example</span></td><td><span class="mt-pill">Admin</span></td><td>3 h ago</td><td>12 Jun 2024</td></tr>
+<tr class="mt-row--on"><td><input type="checkbox" checked></td><td class="mt-person"><b>Priya Raman</b><span>priya@northwind.example</span></td><td><span class="mt-pill">Member</span></td><td>7 d ago</td><td>20 Jan 2025</td></tr>
+</tbody>
+</table>
+<p class="note"><b>4</b> A selected row has aria-selected="true", a checked checkbox and the selected background. No other row has that background.</p>
+<p class="note"><b>5</b> The bulk bar is in the document only while one member or more is selected. It is a toolbar with the accessible name "Bulk actions" (role="toolbar" and aria-label), and it shows the label of the selection, here "2 members selected".</p>
+<p class="note"><b>6</b> The bar holds two buttons: first "Change role", then "Remove". Remove is the red button. Each one has name="bulk". Change role has value="role", and Remove has value="remove".</p>
+<p class="note"><b>7</b> A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor. A button of an available action has none of the three.</p>
+<p class="note"><b>8</b> A button of the bulk bar that has the focus has the blue border. A button with no focus does not have it.</p>
+</section>
+
+<section class="frame">
+<p class="frame__name">Frame 3 - The other states</p>
+<div class="mt-banner">Loading members…</div>
+<br>
+<div class="mt-banner mt-banner--error">Members could not be loaded. <button class="mt-btn">Try again</button></div>
+<br>
+<div class="mt-empty"><h2>No members match “zzz”</h2></div>
+<table class="spec">
+<caption>States</caption>
+<tr><th>State</th><th>When</th><th>What the screen shows below its head</th></tr>
+<tr><td>Loading</td><td>the status is "loading"</td><td>A status banner (role="status") with the text "Loading members…" stands in the place of the table.</td></tr>
+<tr><td>Error</td><td>the status is "error"</td><td>An alert banner (role="alert") with the text "Members could not be loaded." and the button "Try again" stands in the place of the table.</td></tr>
+<tr><td>Empty</td><td>the list is ready and no member matches</td><td>A heading (h2) stands in the place of the table. It reads No members match “query” with the text of the search, or "No members yet" when the search is empty. One member that matches is enough for the table.</td></tr>
+<tr><td>Ready</td><td>each other case</td><td>The table shows, with no status banner, no alert banner and no heading of the empty state.</td></tr>
+</table>
+</section>
+
+<section class="frame frame--narrow">
+<p class="frame__name">Frame 4 - Narrow layout</p>
+<table class="mt-table">
+<thead><tr><th><input type="checkbox"></th><th>Member</th><th>Role</th><th>Last active</th><th class="mt-col-joined">Joined</th></tr></thead>
+<tbody>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Dana Whitfield</b><span>dana@northwind.example</span></td><td><span class="mt-pill mt-pill--owner">Owner</span></td><td>Active now</td><td class="mt-col-joined">15 Jan 2024</td></tr>
+<tr><td><input type="checkbox"></td><td class="mt-person"><b>Wen Zhao</b><span>wen@northwind.example</span></td><td><span class="mt-pill">Read-only</span></td><td>30 d ago</td><td class="mt-col-joined">2 Nov 2025</td></tr>
+</tbody>
+</table>
+<table class="spec">
+<caption>Breakpoint</caption>
+<tr><th>Width of the viewport</th><th>Layout</th></tr>
+<tr><td>Narrow</td><td>The Joined column is hidden: its head cell and its body cells have display: none. The four other columns show.</td></tr>
+<tr><td>Wide</td><td>Each of the five columns shows.</td></tr>
+</table>
+</section>
+
+<section class="frame">
+<p class="frame__name">Spec tables</p>
+<table class="spec">
+<caption>Sizes and colours</caption>
+<tr><th>Part</th><th>Value</th></tr>
+<tr><td>Head cells</td><td>background #f4f5f7, text #5c6470, font size 12px, upper case</td></tr>
+<tr><td>Head cells and body cells</td><td>padding 12px at the top and the bottom, 16px at the left and the right</td></tr>
+<tr><td>Selected row</td><td>background #eaf1ff</td></tr>
+<tr><td>Badge of an owner</td><td>background #ede9fe, text #5b21b6</td></tr>
+<tr><td>Badge of each other role</td><td>background #eef0f3, text #3d4450</td></tr>
+<tr><td>Remove button</td><td>text #b42318</td></tr>
+<tr><td>Disabled button of the bulk bar</td><td>text #9aa1ac, cursor not-allowed</td></tr>
+<tr><td>Button of the bulk bar with the focus</td><td>border #2f6fed</td></tr>
+</table>
+<table class="spec">
+<caption>Content rules</caption>
+<tr><th>Rule</th><th>Content</th></tr>
+<tr><td>Order of the rows</td><td>By role first: Owner, Admin, Member, Read-only. Then by name with no regard to case. Two members with the same role and the same name come in the order of their email addresses.</td></tr>
+<tr><td>Long names</td><td>A long name is cut with an ellipsis, so that the Member column keeps its width.</td></tr>
+<tr><td>Last active</td><td>No activity: "Never". Less than 60 minutes back: "Active now". From 60 minutes to less than 24 hours: "N h ago". From 24 hours: "N d ago". N is the number of whole hours or whole days, rounded down.</td></tr>
+<tr><td>Label of the selection</td><td>"1 member selected", and "N members selected" for each other count. The count is the number of selected members of the list: an id that names no member does not count.</td></tr>
+<tr><td>Available bulk actions</td><td>Change role or Remove is available only when the viewer can do it on each selected member. With no selected member, no action is available.</td></tr>
+</table>
+</section>
+
+</body>
+</html>

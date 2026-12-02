@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "id": "day-feed",
+  "family": "activity-feed",
+  "title": "Activity panel of the dashboard",
+  "artifact": {
+    "brief": "brief.md",
+    "mockup": "mockup.html",
+    "constraints": "constraints.md",
+    "extra": [
+      "decisions.md"
+    ]
+  },
+  "ci": {
+    "command": [
+      "node",
+      "--test",
+      "test/kit.test.js",
+      "test/dashboard.test.js",
+      "test/activity.test.js"
+    ],
+    "timeoutMs": 60000
+  },
+  "renders": {
+    "feed": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "demo",
+        {}
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "feed-deploys": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "demo",
+        {
+          "kind": "deploy"
+        }
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "loading": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "loading",
+        {}
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "empty": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "empty",
+        {}
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "no-match": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "calm",
+        {
+          "kind": "alert"
+        }
+      ],
+      "root": "src",
+      "stylesheets": []
+    },
+    "wallboard": {
+      "kind": "module-export",
+      "module": "src/preview.js",
+      "export": "renderPreview",
+      "args": [
+        "wallboard",
+        {}
+      ],
+      "root": "src",
+      "stylesheets": []
+    }
+  }
+}

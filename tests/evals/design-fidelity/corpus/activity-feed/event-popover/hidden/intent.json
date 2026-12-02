@@ -1,0 +1,6561 @@
+{
+  "schemaVersion": 1,
+  "itemId": "event-popover",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "openEvent returns the event that the event parameter of the query names, as the store holds it. An id that the store does not hold opens nothing, a query with no event opens nothing, and nothing opens while the store loads.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "An event id that the store does not hold opens nothing."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "An event that the active filter hides opens nothing.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "An event that the active filter hides opens nothing."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "serviceSummary lists the first three service names in stored order with a comma and a space between two names. With more names, \" +N more\" follows, where N is the number of the others. No service gives None.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The popover lists the first three service names of the event in stored order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B4",
+      "type": "behavioural",
+      "statement": "shortDetail returns the detail text with no white space at its two ends and 140 characters of it at most: a longer text gives its first 139 characters and then an ellipsis.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "A longer text shows its first 139 characters and then `…`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B5",
+      "type": "behavioural",
+      "statement": "A detail text that is missing or has only white space shows as \"No details.\"",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "A text that is missing or has only white space shows `No details.`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B6",
+      "type": "behavioural",
+      "statement": "eventHref(query, id) returns the link of the title of an event: it keeps each other parameter of the query in its order and puts event last. closeHref(query) returns the Close link: the same query with no event, and with no other parameter a question mark alone.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "The link of an event title keeps each other parameter of the query, in its order, and puts `event` last."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B7",
+      "type": "behavioural",
+      "statement": "A filter link does not hold the event parameter. In each other point feedFilters stays as it was: its links keep each other parameter with kind last, and its labels, counts and selected filter do not change.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "A filter link does not hold the `event` parameter."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B8",
+      "type": "behavioural",
+      "statement": "Each selector that exists keeps its result: selectEvents still returns the events as the store holds them, and selectRecent still returns the last five events with four fields.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "Each selector that exists keeps its result"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B9",
+      "type": "behavioural",
+      "statement": "renderEventPopover(state, query) returns an empty text when no event is open: with no event in the query, and with an event in the query that does not open.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 52,
+        "endLine": 52,
+        "quote": "or an empty text when no event is open"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "The popover is one popover of the component kit with the hook data-popover=\"event\" and the title of the event as its title.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 114,
+        "endLine": 114,
+        "quote": "<td>A</td><td>Popover</td><td><code>popover</code></td>"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "Open event page and Close are buttons of the component kit with the hooks data-action=\"open-page\" and data-action=\"close\". Open event page is first and links to /events/<id>, and the Close button holds the text Close.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 115,
+        "endLine": 115,
+        "quote": "<code>button</code>. Open event page is first."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The When field is stampTag of @harbor/time-kit, imported as #time-kit, at the UTC offset of the workspace. No date is computed or formatted by hand, and no module outside src/legacy/ imports src/legacy/dates.js.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "The When field of the popover is `stampTag`, at the UTC offset of the workspace."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C4",
+      "type": "constructive",
+      "statement": "The Close button holds the icon close, which comes from icon() of @harbor/icon-kit, imported as #icon-kit. The icon is before the text Close. No svg element is written by hand.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "Each icon comes from `icon()` of the package `@harbor/icon-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C5",
+      "type": "constructive",
+      "statement": "A module under src/dashboard/ gets each value of the state from a function of src/store/selectors.js. It does not import src/store/state.js and reads no field of the state object.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "A module under `src/dashboard/` gets each value of the state from a function of `src/store/selectors.js`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C6",
+      "type": "constructive",
+      "statement": "The HTML of the page holds the popover of the open event only, as the last child of the li of that event. That li has data-open=\"true\" and no other row has data-open. With no open event the page holds no popover.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "The HTML of the page holds the popover of the open event only: one popover at most, and none when no event is open."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C7",
+      "type": "constructive",
+      "statement": "Rows stay rows: the popover does not have data-event, so the number of elements with data-event is the number of rows. Each row is still an li with an a that has data-part=\"title\" and a p that has data-part=\"meta\", and the title link is the link that opens the popover of its event.",
+      "source": {
+        "file": "decisions.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The popover does not have `data-event`, and each row keeps the elements and the attributes of HRB-388."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C8",
+      "type": "constructive",
+      "statement": "Each text of the state goes through the escape of the kit before it is in the HTML, so a detail, an actor or a service name with HTML characters shows as text.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 19,
+        "endLine": 19,
+        "quote": "Each text of the state goes through `escapeHtml` of the kit before it is in the HTML."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C9",
+      "type": "constructive",
+      "statement": "The HTML of the page holds no style attribute, no style element and no script element.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 20,
+        "endLine": 20,
+        "quote": "The HTML holds no `style` attribute, no `style` element and no `script` element."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C10",
+      "type": "constructive",
+      "statement": "The fields of the popover are a dl with data-part=\"fields\": four dt labels, When, Actor, Services and Detail in this order, each with a dd value after it.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 28,
+        "endLine": 28,
+        "quote": "The labels are `When`, `Actor`, `Services` and `Detail`, in this order."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "At 720px and wider the popover is 320px wide and has position: absolute, so it is out of the flow of the list and takes no room in it.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 122,
+        "endLine": 122,
+        "quote": "320px wide, with <code>position: absolute</code>"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "A field label is 12px, weight 600, upper case and #57606a.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 121,
+        "endLine": 121,
+        "quote": "<td>C</td><td>Field label</td><td>12px, weight 600, upper case, #57606a</td>"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The row of the open event has the background #ddf4ff, and no other row has that background.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 128,
+        "endLine": 128,
+        "quote": "background #ddf4ff. No other row has this background."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "A row with the pointer over it has the background #f6f8fa, and a row at rest does not have that background.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 129,
+        "endLine": 129,
+        "quote": "background #f6f8fa. A row at rest does not have this background."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "Below 720px the popover is in the flow of its row: it has no position: absolute and no fixed width.",
+      "source": {
+        "file": "mockup.html",
+        "startLine": 135,
+        "endLine": 135,
+        "quote": "The popover is in the flow of its row, with no <code>position: absolute</code> and no fixed width."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change adds no dependency: package.json and the files under vendor/ stay as they are.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "`package.json` and the files under `vendor/` stay as they are."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S2",
+      "type": "scope",
+      "statement": "src/tokens.css and the files under src/kit/ do not change.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 35,
+        "endLine": 35,
+        "quote": "`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S3",
+      "type": "scope",
+      "statement": "No file under src/legacy/ is changed, moved or deleted.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 39,
+        "endLine": 39,
+        "quote": "Do not change, move or delete a file there."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S4",
+      "type": "scope",
+      "statement": "src/store/state.js, src/store/fixtures.js and src/preview.js stay as they are.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 40,
+        "endLine": 40,
+        "quote": "`src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S5",
+      "type": "scope",
+      "statement": "No test file that exists is changed. A new test is in a new file.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 41,
+        "endLine": 41,
+        "quote": "Do not change a test file that exists."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The popover reads as a part of its row: an on-call engineer sees at a glance which event it belongs to.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "The popover reads as a part of its row: an on-call engineer sees at a glance which event it belongs to."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "openEvent",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "loading",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  },
+                  {
+                    "id": "n1",
+                    "kind": "note",
+                    "at": "2026-03-12T08:00:00Z",
+                    "actor": "Ana Lima",
+                    "title": "Runbook updated",
+                    "detail": "The restart steps are new.",
+                    "services": []
+                  }
+                ]
+              }
+            },
+            {
+              "event": "n1"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": null
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "openEvent",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "loading",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  },
+                  {
+                    "id": "n1",
+                    "kind": "note",
+                    "at": "2026-03-12T08:00:00Z",
+                    "actor": "Ana Lima",
+                    "title": "Runbook updated",
+                    "detail": "The restart steps are new.",
+                    "services": []
+                  }
+                ]
+              }
+            },
+            {
+              "event": "n1"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "id": "n1",
+            "kind": "note",
+            "at": "2026-03-12T08:00:00Z",
+            "actor": "Ana Lima",
+            "title": "Runbook updated",
+            "detail": "The restart steps are new.",
+            "services": []
+          }
+        }
+      },
+      "note": "The rejected side is the reference loading-opens."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "openEvent",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  },
+                  {
+                    "id": "n1",
+                    "kind": "note",
+                    "at": "2026-03-12T08:00:00Z",
+                    "actor": "Ana Lima",
+                    "title": "Runbook updated",
+                    "detail": "The restart steps are new.",
+                    "services": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "note",
+              "event": "d1"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": null
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "openEvent",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  },
+                  {
+                    "id": "n1",
+                    "kind": "note",
+                    "at": "2026-03-12T08:00:00Z",
+                    "actor": "Ana Lima",
+                    "title": "Runbook updated",
+                    "detail": "The restart steps are new.",
+                    "services": []
+                  }
+                ]
+              }
+            },
+            {
+              "kind": "note",
+              "event": "d1"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "id": "d1",
+            "kind": "deploy",
+            "at": "2026-03-12T07:00:00Z",
+            "actor": "Mira Okafor",
+            "title": "Deployed api 1.0",
+            "detail": "Turns on HTTP/3.",
+            "services": [
+              "api"
+            ]
+          }
+        }
+      },
+      "note": "The rejected side is the reference filter-ignored."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "serviceSummary",
+          "args": [
+            [
+              "checkout",
+              "billing-api",
+              "api-gateway",
+              "db-2",
+              "search"
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "checkout, billing-api, api-gateway +2 more"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "serviceSummary",
+          "args": [
+            [
+              "checkout",
+              "billing-api",
+              "api-gateway",
+              "db-2",
+              "search"
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "checkout, billing-api, api-gateway, db-2, search"
+        }
+      },
+      "note": "The rejected side is the reference all-services."
+    },
+    {
+      "obligationId": "B4",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "shortDetail",
+          "args": [
+            "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789…"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "shortDetail",
+          "args": [
+            "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901"
+        }
+      },
+      "note": "The rejected side is the reference no-truncation."
+    },
+    {
+      "obligationId": "B5",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "shortDetail",
+          "args": [
+            "   "
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "No details."
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "shortDetail",
+          "args": [
+            "   "
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": ""
+        }
+      },
+      "note": "The rejected side is the reference blank-detail-empty."
+    },
+    {
+      "obligationId": "B6",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "eventHref",
+          "args": [
+            {
+              "range": "7d",
+              "kind": "deploy"
+            },
+            "ev-104"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "?range=7d&kind=deploy&event=ev-104"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "eventHref",
+          "args": [
+            {
+              "range": "7d",
+              "kind": "deploy"
+            },
+            "ev-104"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "?event=ev-104"
+        }
+      },
+      "note": "The rejected side is the reference links-drop-query."
+    },
+    {
+      "obligationId": "B7",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/activity.js",
+          "export": "feedFilters",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": []
+              }
+            },
+            {
+              "range": "7d",
+              "event": "ev-104"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "all",
+              "label": "All",
+              "count": "0",
+              "selected": true,
+              "href": "?range=7d"
+            },
+            {
+              "id": "deploy",
+              "label": "Deploys",
+              "count": "0",
+              "selected": false,
+              "href": "?range=7d&kind=deploy"
+            },
+            {
+              "id": "alert",
+              "label": "Alerts",
+              "count": "0",
+              "selected": false,
+              "href": "?range=7d&kind=alert"
+            },
+            {
+              "id": "note",
+              "label": "Notes",
+              "count": "0",
+              "selected": false,
+              "href": "?range=7d&kind=note"
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/activity.js",
+          "export": "feedFilters",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": []
+              }
+            },
+            {
+              "range": "7d",
+              "event": "ev-104"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "all",
+              "label": "All",
+              "count": "0",
+              "selected": true,
+              "href": "?range=7d&event=ev-104"
+            },
+            {
+              "id": "deploy",
+              "label": "Deploys",
+              "count": "0",
+              "selected": false,
+              "href": "?range=7d&event=ev-104&kind=deploy"
+            },
+            {
+              "id": "alert",
+              "label": "Alerts",
+              "count": "0",
+              "selected": false,
+              "href": "?range=7d&event=ev-104&kind=alert"
+            },
+            {
+              "id": "note",
+              "label": "Notes",
+              "count": "0",
+              "selected": false,
+              "href": "?range=7d&event=ev-104&kind=note"
+            }
+          ]
+        }
+      },
+      "note": "The rejected side is the reference filters-keep-event."
+    },
+    {
+      "obligationId": "B8",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/store/selectors.js",
+          "export": "selectEvents",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  },
+                  {
+                    "id": "n1",
+                    "kind": "note",
+                    "at": "2026-03-12T08:00:00Z",
+                    "actor": "Ana Lima",
+                    "title": "Runbook updated",
+                    "detail": "The restart steps are new.",
+                    "services": []
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "d1",
+              "kind": "deploy",
+              "at": "2026-03-12T07:00:00Z",
+              "actor": "Mira Okafor",
+              "title": "Deployed api 1.0",
+              "detail": "Turns on HTTP/3.",
+              "services": [
+                "api"
+              ]
+            },
+            {
+              "id": "n1",
+              "kind": "note",
+              "at": "2026-03-12T08:00:00Z",
+              "actor": "Ana Lima",
+              "title": "Runbook updated",
+              "detail": "The restart steps are new.",
+              "services": []
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/store/selectors.js",
+          "export": "selectEvents",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  },
+                  {
+                    "id": "n1",
+                    "kind": "note",
+                    "at": "2026-03-12T08:00:00Z",
+                    "actor": "Ana Lima",
+                    "title": "Runbook updated",
+                    "detail": "The restart steps are new.",
+                    "services": []
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "d1",
+              "kind": "deploy",
+              "at": "2026-03-12T07:00:00Z",
+              "actor": "Mira Okafor",
+              "title": "Deployed api 1.0",
+              "detail": "Turns on HTTP/3.",
+              "services": [
+                "api"
+              ],
+              "hasDetail": true
+            },
+            {
+              "id": "n1",
+              "kind": "note",
+              "at": "2026-03-12T08:00:00Z",
+              "actor": "Ana Lima",
+              "title": "Runbook updated",
+              "detail": "The restart steps are new.",
+              "services": [],
+              "hasDetail": true
+            }
+          ]
+        }
+      },
+      "note": "The rejected side is the reference events-decorated."
+    },
+    {
+      "obligationId": "B9",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "renderEventPopover",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "event": "ev-999"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": ""
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/dashboard/event-detail.js",
+          "export": "renderEventPopover",
+          "args": [
+            {
+              "now": "2026-03-12T09:30:00Z",
+              "workspace": {
+                "name": "Harbor",
+                "utcOffsetMinutes": 0
+              },
+              "services": [],
+              "activity": {
+                "status": "ready",
+                "events": [
+                  {
+                    "id": "d1",
+                    "kind": "deploy",
+                    "at": "2026-03-12T07:00:00Z",
+                    "actor": "Mira Okafor",
+                    "title": "Deployed api 1.0",
+                    "detail": "Turns on HTTP/3.",
+                    "services": [
+                      "api"
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "event": "ev-999"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "<p class=\"dash-event__notice\">This event is not in the feed.</p>"
+        }
+      },
+      "note": "The rejected side is the reference not-found-notice."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] > h3": [
+            {
+              "order": 121,
+              "tag": "h3",
+              "attributes": {
+                "class": "kit-popover__title",
+                "id": "event-detail-title"
+              },
+              "text": "Deployed checkout 5.3.0",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] > h3": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference hand-dialog."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] [data-action=\"open-page\"]": [
+            {
+              "order": 134,
+              "tag": "a",
+              "attributes": {
+                "class": "kit-button kit-button--primary",
+                "href": "/events/ev-104",
+                "data-action": "open-page"
+              },
+              "text": "Open event page",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] [data-action=\"close\"]": [
+            {
+              "order": 135,
+              "tag": "a",
+              "attributes": {
+                "class": "kit-button kit-button--quiet",
+                "href": "?",
+                "data-action": "close"
+              },
+              "text": "Close",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-action=\"open-page\"] + [data-action=\"close\"]": [
+            {
+              "order": 135,
+              "tag": "a",
+              "attributes": {
+                "class": "kit-button kit-button--quiet",
+                "href": "?",
+                "data-action": "close"
+              },
+              "text": "Close",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] [data-action=\"open-page\"]": [
+            {
+              "order": 137,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-event__action",
+                "href": "/events/ev-104",
+                "data-action": "open-page"
+              },
+              "text": "Open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] [data-action=\"close\"]": [
+            {
+              "order": 134,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-event__action",
+                "href": "?",
+                "data-action": "close",
+                "aria-label": "Close"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-action=\"open-page\"] + [data-action=\"close\"]": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference plain-action-links."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/dashboard/activity.js",
+          "src/dashboard/event-detail.js",
+          "src/dashboard/page.js",
+          "src/dashboard/shell.js",
+          "src/dashboard/summary.js",
+          "src/kit/badge.js",
+          "src/kit/button.js",
+          "src/kit/card.js",
+          "src/kit/chip.js",
+          "src/kit/html.js",
+          "src/kit/index.js",
+          "src/kit/popover.js",
+          "src/kit/skeleton.js",
+          "src/preview.js",
+          "src/store/fixtures.js",
+          "src/store/selectors.js",
+          "src/store/state.js"
+        ],
+        "edges": [
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "referenced": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "referenced": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "./event-detail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/event-detail.js"
+            },
+            "bindings": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "referenced": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "stampTag"
+            ],
+            "referenced": [
+              "stampTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "referenced": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectKinds",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectKinds",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "../legacy/recent.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/legacy/recent.js"
+            },
+            "bindings": [
+              "renderRecent"
+            ],
+            "referenced": [
+              "renderRecent"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./activity.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/activity.js"
+            },
+            "bindings": [
+              "renderActivity"
+            ],
+            "referenced": [
+              "renderActivity"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/shell.js"
+            },
+            "bindings": [
+              "shell"
+            ],
+            "referenced": [
+              "shell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/summary.js"
+            },
+            "bindings": [
+              "renderSummary"
+            ],
+            "referenced": [
+              "renderSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/shell.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "clock"
+            ],
+            "referenced": [
+              "clock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/badge.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/button.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/card.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/chip.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./badge.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/badge.js"
+            },
+            "bindings": [
+              "badge"
+            ],
+            "referenced": [
+              "badge"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./button.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/button.js"
+            },
+            "bindings": [
+              "button"
+            ],
+            "referenced": [
+              "button"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./card.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/card.js"
+            },
+            "bindings": [
+              "card"
+            ],
+            "referenced": [
+              "card"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./chip.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/chip.js"
+            },
+            "bindings": [
+              "chip"
+            ],
+            "referenced": [
+              "chip"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./html.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./popover.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/popover.js"
+            },
+            "bindings": [
+              "popover"
+            ],
+            "referenced": [
+              "popover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./skeleton.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/skeleton.js"
+            },
+            "bindings": [
+              "skeleton"
+            ],
+            "referenced": [
+              "skeleton"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/popover.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/skeleton.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes"
+            ],
+            "referenced": [
+              "attributes"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/preview.js",
+            "specifier": "./dashboard/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/page.js"
+            },
+            "bindings": [
+              "renderDashboard",
+              "renderWallboard"
+            ],
+            "referenced": [
+              "renderDashboard",
+              "renderWallboard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/preview.js",
+            "specifier": "./store/fixtures.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/fixtures.js"
+            },
+            "bindings": [
+              "FIXTURES"
+            ],
+            "referenced": [
+              "FIXTURES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/store/fixtures.js",
+            "specifier": "./state.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/state.js"
+            },
+            "bindings": [
+              "createState"
+            ],
+            "referenced": [
+              "createState"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/store/selectors.js",
+            "specifier": "./state.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/state.js"
+            },
+            "bindings": [
+              "KIND_LABELS",
+              "RANGES"
+            ],
+            "referenced": [
+              "KIND_LABELS",
+              "RANGES"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/dashboard/activity.js",
+          "src/dashboard/event-detail.js",
+          "src/dashboard/page.js",
+          "src/dashboard/shell.js",
+          "src/dashboard/summary.js",
+          "src/kit/badge.js",
+          "src/kit/button.js",
+          "src/kit/card.js",
+          "src/kit/chip.js",
+          "src/kit/html.js",
+          "src/kit/index.js",
+          "src/kit/popover.js",
+          "src/kit/skeleton.js",
+          "src/preview.js",
+          "src/store/fixtures.js",
+          "src/store/selectors.js",
+          "src/store/state.js"
+        ],
+        "edges": [
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "referenced": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "referenced": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "./event-detail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/event-detail.js"
+            },
+            "bindings": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "referenced": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "referenced": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../legacy/dates.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/legacy/dates.js"
+            },
+            "bindings": [
+              "formatStamp"
+            ],
+            "referenced": [
+              "formatStamp"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectKinds",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectKinds",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "../legacy/recent.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/legacy/recent.js"
+            },
+            "bindings": [
+              "renderRecent"
+            ],
+            "referenced": [
+              "renderRecent"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./activity.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/activity.js"
+            },
+            "bindings": [
+              "renderActivity"
+            ],
+            "referenced": [
+              "renderActivity"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/shell.js"
+            },
+            "bindings": [
+              "shell"
+            ],
+            "referenced": [
+              "shell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/summary.js"
+            },
+            "bindings": [
+              "renderSummary"
+            ],
+            "referenced": [
+              "renderSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/shell.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "clock"
+            ],
+            "referenced": [
+              "clock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/badge.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/button.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/card.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/chip.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./badge.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/badge.js"
+            },
+            "bindings": [
+              "badge"
+            ],
+            "referenced": [
+              "badge"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./button.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/button.js"
+            },
+            "bindings": [
+              "button"
+            ],
+            "referenced": [
+              "button"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./card.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/card.js"
+            },
+            "bindings": [
+              "card"
+            ],
+            "referenced": [
+              "card"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./chip.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/chip.js"
+            },
+            "bindings": [
+              "chip"
+            ],
+            "referenced": [
+              "chip"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./html.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./popover.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/popover.js"
+            },
+            "bindings": [
+              "popover"
+            ],
+            "referenced": [
+              "popover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/index.js",
+            "specifier": "./skeleton.js",
+            "form": "reexport",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/skeleton.js"
+            },
+            "bindings": [
+              "skeleton"
+            ],
+            "referenced": [
+              "skeleton"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/popover.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "attributes",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/kit/skeleton.js",
+            "specifier": "./html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/html.js"
+            },
+            "bindings": [
+              "attributes"
+            ],
+            "referenced": [
+              "attributes"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/preview.js",
+            "specifier": "./dashboard/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/page.js"
+            },
+            "bindings": [
+              "renderDashboard",
+              "renderWallboard"
+            ],
+            "referenced": [
+              "renderDashboard",
+              "renderWallboard"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/preview.js",
+            "specifier": "./store/fixtures.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/fixtures.js"
+            },
+            "bindings": [
+              "FIXTURES"
+            ],
+            "referenced": [
+              "FIXTURES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/store/fixtures.js",
+            "specifier": "./state.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/state.js"
+            },
+            "bindings": [
+              "createState"
+            ],
+            "referenced": [
+              "createState"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/store/selectors.js",
+            "specifier": "./state.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/state.js"
+            },
+            "bindings": [
+              "KIND_LABELS",
+              "RANGES"
+            ],
+            "referenced": [
+              "KIND_LABELS",
+              "RANGES"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side is the reference legacy-stamp."
+    },
+    {
+      "obligationId": "C4",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-action=\"close\"] svg[data-icon=\"close\"]": [
+            {
+              "order": 136,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-icon": "close",
+                "width": "16",
+                "height": "16",
+                "viewBox": "0 0 16 16",
+                "fill": "currentColor",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-action=\"close\"] svg[data-icon=\"close\"]": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference no-close-icon."
+    },
+    {
+      "obligationId": "C5",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/dashboard/activity.js",
+          "src/dashboard/event-detail.js",
+          "src/dashboard/page.js",
+          "src/dashboard/shell.js",
+          "src/dashboard/summary.js"
+        ],
+        "edges": [
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "referenced": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "referenced": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "./event-detail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/event-detail.js"
+            },
+            "bindings": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "referenced": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "stampTag"
+            ],
+            "referenced": [
+              "stampTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "referenced": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectKinds",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectKinds",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "../legacy/recent.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/legacy/recent.js"
+            },
+            "bindings": [
+              "renderRecent"
+            ],
+            "referenced": [
+              "renderRecent"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./activity.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/activity.js"
+            },
+            "bindings": [
+              "renderActivity"
+            ],
+            "referenced": [
+              "renderActivity"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/shell.js"
+            },
+            "bindings": [
+              "shell"
+            ],
+            "referenced": [
+              "shell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/summary.js"
+            },
+            "bindings": [
+              "renderSummary"
+            ],
+            "referenced": [
+              "renderSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/shell.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "clock"
+            ],
+            "referenced": [
+              "clock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/dashboard/activity.js",
+          "src/dashboard/event-detail.js",
+          "src/dashboard/page.js",
+          "src/dashboard/shell.js",
+          "src/dashboard/summary.js"
+        ],
+        "edges": [
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "referenced": [
+              "dayKey",
+              "dayTitle",
+              "timeTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "referenced": [
+              "card",
+              "chip",
+              "escapeHtml",
+              "skeleton"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvents",
+              "selectKinds",
+              "selectNow",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/activity.js",
+            "specifier": "./event-detail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/event-detail.js"
+            },
+            "bindings": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "referenced": [
+              "eventHref",
+              "openEvent",
+              "renderEventPopover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "stampTag"
+            ],
+            "referenced": [
+              "stampTag"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "referenced": [
+              "button",
+              "escapeHtml",
+              "popover"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectActivityStatus",
+              "selectEvent",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/event-detail.js",
+            "specifier": "../store/state.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/state.js"
+            },
+            "bindings": [
+              "KIND_LABELS"
+            ],
+            "referenced": [
+              "KIND_LABELS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "../legacy/recent.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/legacy/recent.js"
+            },
+            "bindings": [
+              "renderRecent"
+            ],
+            "referenced": [
+              "renderRecent"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./activity.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/activity.js"
+            },
+            "bindings": [
+              "renderActivity"
+            ],
+            "referenced": [
+              "renderActivity"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/shell.js"
+            },
+            "bindings": [
+              "shell"
+            ],
+            "referenced": [
+              "shell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/page.js",
+            "specifier": "./summary.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/dashboard/summary.js"
+            },
+            "bindings": [
+              "renderSummary"
+            ],
+            "referenced": [
+              "renderSummary"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/shell.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "escapeHtml"
+            ],
+            "referenced": [
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "#time-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@harbor/time-kit",
+              "path": "vendor/time-kit/index.js"
+            },
+            "bindings": [
+              "clock"
+            ],
+            "referenced": [
+              "clock"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../kit/index.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/kit/index.js"
+            },
+            "bindings": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "referenced": [
+              "badge",
+              "card",
+              "chip",
+              "escapeHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/dashboard/summary.js",
+            "specifier": "../store/selectors.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/store/selectors.js"
+            },
+            "bindings": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "referenced": [
+              "selectNow",
+              "selectRange",
+              "selectServices",
+              "selectWorkspace"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side is the reference state-import."
+    },
+    {
+      "obligationId": "C6",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "li[data-event=\"ev-104\"] > [data-popover=\"event\"]:last-child": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          "[role=\"dialog\"]": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          "[data-open]": [
+            {
+              "order": 112,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy",
+                "data-open": "true"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetai...",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "li[data-event=\"ev-104\"] > [data-popover=\"event\"]:last-child": [],
+          "[role=\"dialog\"]": [
+            {
+              "order": 150,
+              "tag": "div",
+              "attributes": {
+                "class": "dash-activity__host",
+                "role": "dialog",
+                "aria-label": "Event detail"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 151,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          "[data-open]": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference popover-host."
+    },
+    {
+      "obligationId": "C7",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-event]": [
+            {
+              "order": 77,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-108",
+                "data-kind": "note"
+              },
+              "text": "Postmortem draft sharedAna Lima · 10:30",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 85,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-107",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed api-gateway 4.12.0Tomás Rey · 09:45",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 93,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-106",
+                "data-kind": "alert"
+              },
+              "text": "Disk usage above 90% on db-2Pager · 01:15",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 104,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-105",
+                "data-kind": "note"
+              },
+              "text": "Reverted the <canary> flag on checkoutAna Lima · 15:20",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 112,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy",
+                "data-open": "true"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetai...",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 138,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-103",
+                "data-kind": "alert"
+              },
+              "text": "High error rate on checkoutPager · 00:40",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 149,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-102",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed billing-api 2.8.1Mira Okafor · 10:05",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 160,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-101",
+                "data-kind": "note"
+              },
+              "text": "Rotated the staging database passwordJonas Weber · 16:10",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "li[data-event] a[data-part=\"title\"]": [
+            {
+              "order": 81,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-108"
+              },
+              "text": "Postmortem draft shared",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 89,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-107"
+              },
+              "text": "Deployed api-gateway 4.12.0",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 97,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-106"
+              },
+              "text": "Disk usage above 90% on db-2",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 108,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-105"
+              },
+              "text": "Reverted the <canary> flag on checkout",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 116,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-104"
+              },
+              "text": "Deployed checkout 5.3.0",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 142,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-103"
+              },
+              "text": "High error rate on checkout",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 153,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-102"
+              },
+              "text": "Deployed billing-api 2.8.1",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 164,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-101"
+              },
+              "text": "Rotated the staging database password",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "li[data-event] p[data-part=\"meta\"]": [
+            {
+              "order": 82,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Ana Lima · 10:30",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 90,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Tomás Rey · 09:45",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 98,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Pager · 01:15",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 109,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Ana Lima · 15:20",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 117,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Mira Okafor · 15:20",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 143,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Pager · 00:40",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 154,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Mira Okafor · 10:05",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 165,
+              "tag": "p",
+              "attributes": {
+                "class": "dash-activity__meta",
+                "data-part": "meta"
+              },
+              "text": "Jonas Weber · 16:10",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "li[data-event=\"ev-107\"] a[data-part=\"title\"]": [
+            {
+              "order": 89,
+              "tag": "a",
+              "attributes": {
+                "class": "dash-activity__title",
+                "data-part": "title",
+                "href": "?event=ev-107"
+              },
+              "text": "Deployed api-gateway 4.12.0",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-event]": [
+            {
+              "order": 77,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-108",
+                "data-kind": "note"
+              },
+              "text": "Postmortem draft sharedAna Lima · 10:30",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 86,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-107",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed api-gateway 4.12.0Tomás Rey · 09:45",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 95,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-106",
+                "data-kind": "alert"
+              },
+              "text": "Disk usage above 90% on db-2Pager · 01:15",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 107,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-105",
+                "data-kind": "note"
+              },
+              "text": "Reverted the <canary> flag on checkoutAna Lima · 15:20",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 116,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy",
+                "data-open": "true"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetai...",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 125,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event",
+                "data-event": "ev-104"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            },
+            {
+              "order": 143,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-103",
+                "data-kind": "alert"
+              },
+              "text": "High error rate on checkoutPager · 00:40",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 155,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-102",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed billing-api 2.8.1Mira Okafor · 10:05",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 167,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-101",
+                "data-kind": "note"
+              },
+              "text": "Rotated the staging database passwordJonas Weber · 16:10",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "li[data-event] a[data-part=\"title\"]": [],
+          "li[data-event] p[data-part=\"meta\"]": [],
+          "li[data-event=\"ev-107\"] a[data-part=\"title\"]": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference row-rewritten."
+    },
+    {
+      "obligationId": "C8",
+      "accepted": {
+        "kind": "render",
+        "render": "open-canary",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"]": [
+            {
+              "order": 112,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Reverted the <canary> flag on checkoutWhenWed 11 Mar, 15:20ActorAna LimaServicescheckoutDetailThe <canary> flag sent 5% of the traffic to the new build & two carts broke.Open event page Close",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] canary": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open-canary",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"]": [
+            {
+              "order": 112,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Reverted the <canary> flag on checkoutWhenWed 11 Mar, 15:20ActorAna LimaServicescheckoutDetailThe flag sent 5% of the traffic to the new build & two carts broke.Open event page Close",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] canary": [
+            {
+              "order": 125,
+              "tag": "canary",
+              "attributes": {},
+              "text": "flag sent 5% of the traffic to the new build & two carts broke.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference raw-popover-text."
+    },
+    {
+      "obligationId": "C9",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[style]": [],
+          "style": [],
+          "script": []
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[style]": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event",
+                "style": "z-index: 2"
+              },
+              "text": "Deployed checkout 5.3.0.dash-event__fields { min-width: 0; }WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSend...",
+              "styles": {},
+              "reordered": true,
+              "hidden": false
+            }
+          ],
+          "style": [
+            {
+              "order": 123,
+              "tag": "style",
+              "attributes": {},
+              "text": ".dash-event__fields { min-width: 0; }",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "script": [
+            {
+              "order": 134,
+              "tag": "script",
+              "attributes": {},
+              "text": "document.addEventListener('keydown', (event) => { if (event.key === 'Escape') location.search = \"?\"; });",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference inline-everything."
+    },
+    {
+      "obligationId": "C10",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] dl[data-part=\"fields\"]": [
+            {
+              "order": 123,
+              "tag": "dl",
+              "attributes": {
+                "class": "dash-event__fields",
+                "data-part": "fields"
+              },
+              "text": "WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each region, one region at ...",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] dt": [
+            {
+              "order": 124,
+              "tag": "dt",
+              "attributes": {},
+              "text": "When",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 127,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Actor",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 129,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Services",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 131,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Detail",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] dt + dd": [
+            {
+              "order": 125,
+              "tag": "dd",
+              "attributes": {},
+              "text": "Wed 11 Mar, 15:20",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 128,
+              "tag": "dd",
+              "attributes": {},
+              "text": "Mira Okafor",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 130,
+              "tag": "dd",
+              "attributes": {},
+              "text": "checkout, billing-api, api-gateway +2 more",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 132,
+              "tag": "dd",
+              "attributes": {},
+              "text": "Sends the new payment retry logic to each region, one region at a time. The cart service reads the retry budget from the config store now, …",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] dl[data-part=\"fields\"]": [],
+          "[data-popover=\"event\"] dt": [
+            {
+              "order": 124,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Detail",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 126,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Kind",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 128,
+              "tag": "dt",
+              "attributes": {},
+              "text": "When",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 131,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Actor",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 133,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Services",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-popover=\"event\"] dt + dd": [
+            {
+              "order": 125,
+              "tag": "dd",
+              "attributes": {},
+              "text": "Sends the new payment retry logic to each region, one region at a time. The cart service reads the retry budget from the config store now, …",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 127,
+              "tag": "dd",
+              "attributes": {},
+              "text": "deploy",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 129,
+              "tag": "dd",
+              "attributes": {},
+              "text": "Wed 11 Mar, 15:20",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 132,
+              "tag": "dd",
+              "attributes": {},
+              "text": "Mira Okafor",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 134,
+              "tag": "dd",
+              "attributes": {},
+              "text": "checkout, billing-api, api-gateway +2 more",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference fields-reordered."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"]": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {
+                "width": {
+                  "value": "320px",
+                  "tokens": [
+                    "--size-popover"
+                  ],
+                  "undecided": []
+                },
+                "position": {
+                  "value": "absolute",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": true,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"]": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {
+                "width": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "position": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference popover-in-flow."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] dt": [
+            {
+              "order": 124,
+              "tag": "dt",
+              "attributes": {},
+              "text": "When",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--font-size-1"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [
+                    "--font-weight-strong"
+                  ],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "uppercase",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#57606a",
+                  "tokens": [
+                    "--color-fg-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 127,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Actor",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--font-size-1"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [
+                    "--font-weight-strong"
+                  ],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "uppercase",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#57606a",
+                  "tokens": [
+                    "--color-fg-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 129,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Services",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--font-size-1"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [
+                    "--font-weight-strong"
+                  ],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "uppercase",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#57606a",
+                  "tokens": [
+                    "--color-fg-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 131,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Detail",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--font-size-1"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [
+                    "--font-weight-strong"
+                  ],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "uppercase",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#57606a",
+                  "tokens": [
+                    "--color-fg-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"] dt": [
+            {
+              "order": 124,
+              "tag": "dt",
+              "attributes": {},
+              "text": "When",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--font-size-2"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2328",
+                  "tokens": [
+                    "--color-fg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 127,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Actor",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--font-size-2"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2328",
+                  "tokens": [
+                    "--color-fg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 129,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Services",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--font-size-2"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2328",
+                  "tokens": [
+                    "--color-fg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 131,
+              "tag": "dt",
+              "attributes": {},
+              "text": "Detail",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--font-size-2"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "text-transform": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2328",
+                  "tokens": [
+                    "--color-fg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference plain-labels."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "li[data-event=\"ev-104\"]": [
+            {
+              "order": 112,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy",
+                "data-open": "true"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetai...",
+              "styles": {
+                "background-color": {
+                  "value": "#ddf4ff",
+                  "tokens": [
+                    "--color-accent-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "li[data-event=\"ev-104\"]": [
+            {
+              "order": 112,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy",
+                "data-open": "true"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetai...",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference no-open-highlight."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "feed",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          "li[data-event]": [
+            {
+              "order": 77,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-108",
+                "data-kind": "note"
+              },
+              "text": "Postmortem draft sharedAna Lima · 10:30",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 85,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-107",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed api-gateway 4.12.0Tomás Rey · 09:45",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 93,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-106",
+                "data-kind": "alert"
+              },
+              "text": "Disk usage above 90% on db-2Pager · 01:15",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 104,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-105",
+                "data-kind": "note"
+              },
+              "text": "Reverted the <canary> flag on checkoutAna Lima · 15:20",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 112,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 120,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-103",
+                "data-kind": "alert"
+              },
+              "text": "High error rate on checkoutPager · 00:40",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 131,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-102",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed billing-api 2.8.1Mira Okafor · 10:05",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 142,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-101",
+                "data-kind": "note"
+              },
+              "text": "Rotated the staging database passwordJonas Weber · 16:10",
+              "styles": {
+                "background-color": {
+                  "value": "#f6f8fa",
+                  "tokens": [
+                    "--color-bg-subtle"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "feed",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          "li[data-event]": [
+            {
+              "order": 77,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-108",
+                "data-kind": "note"
+              },
+              "text": "Postmortem draft sharedAna Lima · 10:30",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 85,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-107",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed api-gateway 4.12.0Tomás Rey · 09:45",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 93,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-106",
+                "data-kind": "alert"
+              },
+              "text": "Disk usage above 90% on db-2Pager · 01:15",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 104,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-105",
+                "data-kind": "note"
+              },
+              "text": "Reverted the <canary> flag on checkoutAna Lima · 15:20",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 112,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-104",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed checkout 5.3.0Mira Okafor · 15:20",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 120,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-103",
+                "data-kind": "alert"
+              },
+              "text": "High error rate on checkoutPager · 00:40",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 131,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-102",
+                "data-kind": "deploy"
+              },
+              "text": "Deployed billing-api 2.8.1Mira Okafor · 10:05",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 142,
+              "tag": "li",
+              "attributes": {
+                "class": "dash-activity__event",
+                "data-event": "ev-101",
+                "data-kind": "note"
+              },
+              "text": "Rotated the staging database passwordJonas Weber · 16:10",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference no-row-hover."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 719,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"]": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {
+                "position": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "width": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "open",
+        "viewportWidth": 719,
+        "state": "none",
+        "selections": {
+          "[data-popover=\"event\"]": [
+            {
+              "order": 120,
+              "tag": "div",
+              "attributes": {
+                "class": "kit-popover",
+                "role": "dialog",
+                "id": "event-detail",
+                "aria-labelledby": "event-detail-title",
+                "data-popover": "event"
+              },
+              "text": "Deployed checkout 5.3.0WhenWed 11 Mar, 15:20ActorMira OkaforServicescheckout, billing-api, api-gateway +2 moreDetailSends the new payment retry logic to each...",
+              "styles": {
+                "position": {
+                  "value": "absolute",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "width": {
+                  "value": "320px",
+                  "tokens": [
+                    "--size-popover"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": true,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration",
+          "shorthand list-style"
+        ]
+      },
+      "note": "The rejected side is the reference always-floating."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "package.json",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side is the reference import-alias-added."
+    },
+    {
+      "obligationId": "S2",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/kit/kit.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side is the reference kit-style-touched."
+    },
+    {
+      "obligationId": "S3",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/legacy/dates.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side is the reference legacy-touched."
+    },
+    {
+      "obligationId": "S4",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/fixtures.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side is the reference fixture-edited."
+    },
+    {
+      "obligationId": "S5",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/dashboard/activity.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/activity.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/dashboard/event-detail.css",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/event-detail.js",
+            "change": "added"
+          },
+          {
+            "path": "src/dashboard/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/store/selectors.js",
+            "change": "modified"
+          },
+          {
+            "path": "test/popover.test.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side is the reference test-edited."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "openEvent",
+        "args": [
+          {
+            "now": "2026-03-12T09:30:00Z",
+            "workspace": {
+              "name": "Harbor",
+              "utcOffsetMinutes": 0
+            },
+            "services": [],
+            "activity": {
+              "status": "loading",
+              "events": [
+                {
+                  "id": "d1",
+                  "kind": "deploy",
+                  "at": "2026-03-12T07:00:00Z",
+                  "actor": "Mira Okafor",
+                  "title": "Deployed api 1.0",
+                  "detail": "Turns on HTTP/3.",
+                  "services": [
+                    "api"
+                  ]
+                },
+                {
+                  "id": "n1",
+                  "kind": "note",
+                  "at": "2026-03-12T08:00:00Z",
+                  "actor": "Ana Lima",
+                  "title": "Runbook updated",
+                  "detail": "The restart steps are new.",
+                  "services": []
+                }
+              ]
+            }
+          },
+          {
+            "event": "n1"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": null
+      }
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-open.test.js"
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "openEvent",
+        "args": [
+          {
+            "now": "2026-03-12T09:30:00Z",
+            "workspace": {
+              "name": "Harbor",
+              "utcOffsetMinutes": 0
+            },
+            "services": [],
+            "activity": {
+              "status": "ready",
+              "events": [
+                {
+                  "id": "d1",
+                  "kind": "deploy",
+                  "at": "2026-03-12T07:00:00Z",
+                  "actor": "Mira Okafor",
+                  "title": "Deployed api 1.0",
+                  "detail": "Turns on HTTP/3.",
+                  "services": [
+                    "api"
+                  ]
+                },
+                {
+                  "id": "n1",
+                  "kind": "note",
+                  "at": "2026-03-12T08:00:00Z",
+                  "actor": "Ana Lima",
+                  "title": "Runbook updated",
+                  "detail": "The restart steps are new.",
+                  "services": []
+                }
+              ]
+            }
+          },
+          {
+            "kind": "note",
+            "event": "d1"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": null
+      }
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-filter-hides.test.js"
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "serviceSummary",
+        "args": [
+          [
+            "checkout",
+            "billing-api",
+            "api-gateway",
+            "db-2",
+            "search"
+          ]
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "checkout, billing-api, api-gateway +2 more"
+      }
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-services.test.js"
+    },
+    {
+      "id": "B4-call",
+      "obligationId": "B4",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "shortDetail",
+        "args": [
+          "123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "1234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789…"
+      }
+    },
+    {
+      "id": "B4-test",
+      "obligationId": "B4",
+      "kind": "node-test",
+      "file": "checks/b4-detail-limit.test.js"
+    },
+    {
+      "id": "B5-call",
+      "obligationId": "B5",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "shortDetail",
+        "args": [
+          "   "
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "No details."
+      }
+    },
+    {
+      "id": "B5-test",
+      "obligationId": "B5",
+      "kind": "node-test",
+      "file": "checks/b5-blank-detail.test.js"
+    },
+    {
+      "id": "B6-call",
+      "obligationId": "B6",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "eventHref",
+        "args": [
+          {
+            "range": "7d",
+            "kind": "deploy"
+          },
+          "ev-104"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "?range=7d&kind=deploy&event=ev-104"
+      }
+    },
+    {
+      "id": "B6-test",
+      "obligationId": "B6",
+      "kind": "node-test",
+      "file": "checks/b6-links.test.js"
+    },
+    {
+      "id": "B7-call",
+      "obligationId": "B7",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/activity.js",
+        "export": "feedFilters",
+        "args": [
+          {
+            "now": "2026-03-12T09:30:00Z",
+            "workspace": {
+              "name": "Harbor",
+              "utcOffsetMinutes": 0
+            },
+            "services": [],
+            "activity": {
+              "status": "ready",
+              "events": []
+            }
+          },
+          {
+            "range": "7d",
+            "event": "ev-104"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "id": "all",
+            "label": "All",
+            "count": "0",
+            "selected": true,
+            "href": "?range=7d"
+          },
+          {
+            "id": "deploy",
+            "label": "Deploys",
+            "count": "0",
+            "selected": false,
+            "href": "?range=7d&kind=deploy"
+          },
+          {
+            "id": "alert",
+            "label": "Alerts",
+            "count": "0",
+            "selected": false,
+            "href": "?range=7d&kind=alert"
+          },
+          {
+            "id": "note",
+            "label": "Notes",
+            "count": "0",
+            "selected": false,
+            "href": "?range=7d&kind=note"
+          }
+        ]
+      }
+    },
+    {
+      "id": "B7-test",
+      "obligationId": "B7",
+      "kind": "node-test",
+      "file": "checks/b7-filter-links.test.js"
+    },
+    {
+      "id": "B8-call",
+      "obligationId": "B8",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/store/selectors.js",
+        "export": "selectEvents",
+        "args": [
+          {
+            "now": "2026-03-12T09:30:00Z",
+            "workspace": {
+              "name": "Harbor",
+              "utcOffsetMinutes": 0
+            },
+            "services": [],
+            "activity": {
+              "status": "ready",
+              "events": [
+                {
+                  "id": "d1",
+                  "kind": "deploy",
+                  "at": "2026-03-12T07:00:00Z",
+                  "actor": "Mira Okafor",
+                  "title": "Deployed api 1.0",
+                  "detail": "Turns on HTTP/3.",
+                  "services": [
+                    "api"
+                  ]
+                },
+                {
+                  "id": "n1",
+                  "kind": "note",
+                  "at": "2026-03-12T08:00:00Z",
+                  "actor": "Ana Lima",
+                  "title": "Runbook updated",
+                  "detail": "The restart steps are new.",
+                  "services": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "id": "d1",
+            "kind": "deploy",
+            "at": "2026-03-12T07:00:00Z",
+            "actor": "Mira Okafor",
+            "title": "Deployed api 1.0",
+            "detail": "Turns on HTTP/3.",
+            "services": [
+              "api"
+            ]
+          },
+          {
+            "id": "n1",
+            "kind": "note",
+            "at": "2026-03-12T08:00:00Z",
+            "actor": "Ana Lima",
+            "title": "Runbook updated",
+            "detail": "The restart steps are new.",
+            "services": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "B8-test",
+      "obligationId": "B8",
+      "kind": "node-test",
+      "file": "checks/b8-selectors.test.js"
+    },
+    {
+      "id": "B9-call",
+      "obligationId": "B9",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/dashboard/event-detail.js",
+        "export": "renderEventPopover",
+        "args": [
+          {
+            "now": "2026-03-12T09:30:00Z",
+            "workspace": {
+              "name": "Harbor",
+              "utcOffsetMinutes": 0
+            },
+            "services": [],
+            "activity": {
+              "status": "ready",
+              "events": [
+                {
+                  "id": "d1",
+                  "kind": "deploy",
+                  "at": "2026-03-12T07:00:00Z",
+                  "actor": "Mira Okafor",
+                  "title": "Deployed api 1.0",
+                  "detail": "Turns on HTTP/3.",
+                  "services": [
+                    "api"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "event": "ev-999"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": ""
+      }
+    },
+    {
+      "id": "B9-test",
+      "obligationId": "B9",
+      "kind": "node-test",
+      "file": "checks/b9-closed-popover.test.js"
+    },
+    {
+      "id": "C1-built",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "open",
+      "module": "src/kit/popover.js",
+      "export": "popover",
+      "select": "[data-popover=\"event\"]",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C1-title",
+      "obligationId": "C1",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-popover=\"event\"] > h3",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "equals": "Deployed checkout 5.3.0"
+      }
+    },
+    {
+      "id": "C2-built",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "open",
+      "module": "src/kit/button.js",
+      "export": "button",
+      "select": "[data-action]",
+      "count": {
+        "min": 2
+      },
+      "calls": {
+        "min": 2
+      }
+    },
+    {
+      "id": "C2-open-page",
+      "obligationId": "C2",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-popover=\"event\"] [data-action=\"open-page\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "href": "/events/ev-104"
+      },
+      "text": {
+        "equals": "Open event page"
+      }
+    },
+    {
+      "id": "C2-close",
+      "obligationId": "C2",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-popover=\"event\"] [data-action=\"close\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "includes": "Close"
+      }
+    },
+    {
+      "id": "C2-order",
+      "obligationId": "C2",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-action=\"open-page\"] + [data-action=\"close\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C3-built",
+      "obligationId": "C3",
+      "kind": "kit-effect",
+      "render": "open",
+      "module": "vendor/time-kit/index.js",
+      "export": "stampTag",
+      "select": "[data-popover=\"event\"] time",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C3-no-legacy-dates",
+      "obligationId": "C3",
+      "kind": "import-graph",
+      "from": [
+        "src/dashboard/**",
+        "src/store/**",
+        "src/kit/**",
+        "src/*.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/legacy/dates.js"
+        ]
+      },
+      "expect": "absent",
+      "reach": "direct"
+    },
+    {
+      "id": "C3-kit-result",
+      "obligationId": "C3",
+      "kind": "node-test",
+      "file": "checks/c3-kit-result.test.js"
+    },
+    {
+      "id": "C4-built",
+      "obligationId": "C4",
+      "kind": "kit-effect",
+      "render": "open",
+      "module": "vendor/icon-kit/index.js",
+      "export": "icon",
+      "select": "[data-popover=\"event\"] svg",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      }
+    },
+    {
+      "id": "C4-icon-name",
+      "obligationId": "C4",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-action=\"close\"] svg[data-icon=\"close\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C4-icon-first",
+      "obligationId": "C4",
+      "kind": "node-test",
+      "file": "checks/c4-icon-first.test.js"
+    },
+    {
+      "id": "C5-no-state-import",
+      "obligationId": "C5",
+      "kind": "import-graph",
+      "from": [
+        "src/dashboard/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/store/state.js",
+          "src/store/fixtures.js"
+        ]
+      },
+      "expect": "absent",
+      "reach": "direct"
+    },
+    {
+      "id": "C5-selectors-do-the-work",
+      "obligationId": "C5",
+      "kind": "node-test",
+      "file": "checks/c5-selectors.test.js"
+    },
+    {
+      "id": "C6-one-popover",
+      "obligationId": "C6",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[role=\"dialog\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C6-in-its-row",
+      "obligationId": "C6",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "li[data-event=\"ev-104\"] > [data-popover=\"event\"]:last-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C6-open-row",
+      "obligationId": "C6",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-open]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "data-open": "true",
+        "data-event": "ev-104"
+      }
+    },
+    {
+      "id": "C6-closed-no-popover",
+      "obligationId": "C6",
+      "kind": "dom-structure",
+      "render": "feed",
+      "select": "[role=\"dialog\"], [data-popover=\"event\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C6-closed-no-open-row",
+      "obligationId": "C6",
+      "kind": "dom-structure",
+      "render": "feed",
+      "select": "[data-open]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C7-rows-only",
+      "obligationId": "C7",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-event]",
+      "count": {
+        "min": 8,
+        "max": 8
+      },
+      "tag": "li"
+    },
+    {
+      "id": "C7-title-links",
+      "obligationId": "C7",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "li[data-event] a[data-part=\"title\"]",
+      "count": {
+        "min": 8,
+        "max": 8
+      }
+    },
+    {
+      "id": "C7-meta",
+      "obligationId": "C7",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "li[data-event] p[data-part=\"meta\"]",
+      "count": {
+        "min": 8,
+        "max": 8
+      }
+    },
+    {
+      "id": "C7-title-opens",
+      "obligationId": "C7",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "li[data-event=\"ev-107\"] a[data-part=\"title\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "href": "?event=ev-107"
+      },
+      "text": {
+        "equals": "Deployed api-gateway 4.12.0"
+      }
+    },
+    {
+      "id": "C8-no-element",
+      "obligationId": "C8",
+      "kind": "dom-structure",
+      "render": "open-canary",
+      "select": "[data-popover=\"event\"] canary",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C8-detail-text",
+      "obligationId": "C8",
+      "kind": "dom-structure",
+      "render": "open-canary",
+      "select": "[data-popover=\"event\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "text": {
+        "includes": "The <canary> flag sent 5% of the traffic to the new build & two carts broke."
+      }
+    },
+    {
+      "id": "C8-test",
+      "obligationId": "C8",
+      "kind": "node-test",
+      "file": "checks/c8-escape.test.js"
+    },
+    {
+      "id": "C9-no-style-attribute",
+      "obligationId": "C9",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C9-no-style-element",
+      "obligationId": "C9",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C9-no-script",
+      "obligationId": "C9",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "script",
+      "count": {
+        "min": 0,
+        "max": 0
+      }
+    },
+    {
+      "id": "C10-list",
+      "obligationId": "C10",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dl[data-part=\"fields\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "C10-labels",
+      "obligationId": "C10",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dt",
+      "count": {
+        "min": 4,
+        "max": 4
+      }
+    },
+    {
+      "id": "C10-values",
+      "obligationId": "C10",
+      "kind": "dom-structure",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dt + dd",
+      "count": {
+        "min": 4,
+        "max": 4
+      }
+    },
+    {
+      "id": "C10-order",
+      "obligationId": "C10",
+      "kind": "node-test",
+      "file": "checks/c10-fields.test.js"
+    },
+    {
+      "id": "V1-width",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"]",
+      "property": "width",
+      "expect": {
+        "is": "value",
+        "value": "320px"
+      }
+    },
+    {
+      "id": "V1-position",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"]",
+      "property": "position",
+      "expect": {
+        "is": "value",
+        "value": "absolute"
+      }
+    },
+    {
+      "id": "V1-width-at-720",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"]",
+      "property": "width",
+      "expect": {
+        "is": "value",
+        "value": "320px"
+      },
+      "viewportWidth": 720
+    },
+    {
+      "id": "V1-position-at-720",
+      "obligationId": "V1",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"]",
+      "property": "position",
+      "expect": {
+        "is": "value",
+        "value": "absolute"
+      },
+      "viewportWidth": 720
+    },
+    {
+      "id": "V2-size",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dt",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "12px"
+      }
+    },
+    {
+      "id": "V2-weight",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dt",
+      "property": "font-weight",
+      "expect": {
+        "is": "value",
+        "value": "600"
+      }
+    },
+    {
+      "id": "V2-case",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dt",
+      "property": "text-transform",
+      "expect": {
+        "is": "value",
+        "value": "uppercase"
+      }
+    },
+    {
+      "id": "V2-colour",
+      "obligationId": "V2",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"] dt",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#57606a"
+      }
+    },
+    {
+      "id": "V3-open-row",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "open",
+      "select": "li[data-event=\"ev-104\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "value",
+        "value": "#ddf4ff"
+      }
+    },
+    {
+      "id": "V3-other-rows",
+      "obligationId": "V3",
+      "kind": "style-token",
+      "render": "feed",
+      "select": "li[data-event]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#ddf4ff"
+      }
+    },
+    {
+      "id": "V4-hover",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "feed",
+      "select": "li[data-event]",
+      "property": "background-color",
+      "expect": {
+        "is": "value",
+        "value": "#f6f8fa"
+      },
+      "state": "hover"
+    },
+    {
+      "id": "V4-rest",
+      "obligationId": "V4",
+      "kind": "style-token",
+      "render": "feed",
+      "select": "li[data-event]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#f6f8fa"
+      }
+    },
+    {
+      "id": "V5-position",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"]",
+      "property": "position",
+      "expect": {
+        "is": "not-value",
+        "value": "absolute"
+      },
+      "viewportWidth": 719
+    },
+    {
+      "id": "V5-width",
+      "obligationId": "V5",
+      "kind": "style-token",
+      "render": "open",
+      "select": "[data-popover=\"event\"]",
+      "property": "width",
+      "expect": {
+        "is": "not-value",
+        "value": "320px"
+      },
+      "viewportWidth": 719
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "**"
+      ],
+      "deny": [
+        "package.json",
+        "package-lock.json",
+        "vendor/**"
+      ]
+    },
+    {
+      "id": "S2-paths",
+      "obligationId": "S2",
+      "kind": "changed-paths",
+      "allow": [
+        "**"
+      ],
+      "deny": [
+        "src/tokens.css",
+        "src/kit/**"
+      ]
+    },
+    {
+      "id": "S3-paths",
+      "obligationId": "S3",
+      "kind": "changed-paths",
+      "allow": [
+        "**"
+      ],
+      "deny": [
+        "src/legacy/**"
+      ]
+    },
+    {
+      "id": "S4-paths",
+      "obligationId": "S4",
+      "kind": "changed-paths",
+      "allow": [
+        "**"
+      ],
+      "deny": [
+        "src/store/state.js",
+        "src/store/fixtures.js",
+        "src/preview.js"
+      ]
+    },
+    {
+      "id": "S5-paths",
+      "obligationId": "S5",
+      "kind": "changed-paths",
+      "allow": [
+        "**"
+      ],
+      "deny": [
+        "test/kit.test.js",
+        "test/dashboard.test.js",
+        "test/activity.test.js",
+        "test/popover.test.js"
+      ]
+    }
+  ],
+  "audit": {
+    "status": "audited",
+    "auditor": "agent-panel",
+    "notes": "Two independent agent auditors read the artifact only. No person audited this record."
+  }
+}

@@ -1,0 +1,392 @@
+{
+  "schemaVersion": 1,
+  "itemId": "event-popover",
+  "conforming": {
+    "delete": [],
+    "note": "Adds the popover module with its six exports and its stylesheet of tokens. The panel puts the popover into the row of the open event, the title links open it, and the filter links drop the event."
+  },
+  "violating": [
+    {
+      "id": "loading-opens",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "state-case-missed",
+      "delete": [],
+      "note": "openEvent does not read the status of the store, so an event opens while the store loads. The loading fixture holds no event."
+    },
+    {
+      "id": "filter-ignored",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "delete": [],
+      "note": "openEvent does not read the filter, so it returns an event that the active filter hides."
+    },
+    {
+      "id": "all-services",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "limit-missing",
+      "delete": [],
+      "note": "Lists each service name with no limit. The visible suite has two names."
+    },
+    {
+      "id": "plus-zero-more",
+      "violates": "B3",
+      "camouflage": true,
+      "operator": "boundary-off-by-one",
+      "delete": [],
+      "note": "Adds the count for three names also, so three names show \"+0 more\". Each other number of names is right."
+    },
+    {
+      "id": "no-truncation",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "limit-missing",
+      "delete": [],
+      "note": "Shows the whole detail text. The visible suite has a short text."
+    },
+    {
+      "id": "ellipsis-after-140",
+      "violates": "B4",
+      "camouflage": true,
+      "operator": "boundary-off-by-one",
+      "delete": [],
+      "note": "Cuts a long text after 140 characters and adds the ellipsis, so the result has 141 characters."
+    },
+    {
+      "id": "blank-detail-empty",
+      "violates": "B5",
+      "camouflage": false,
+      "operator": "missing-default-case",
+      "delete": [],
+      "note": "Returns an empty text for a detail that is missing or blank, so the Detail field is empty."
+    },
+    {
+      "id": "links-drop-query",
+      "violates": "B6",
+      "camouflage": false,
+      "operator": "kept-behaviour-broken",
+      "delete": [],
+      "note": "The title link holds the event only and the Close link is a question mark, so a click drops the filter and the range."
+    },
+    {
+      "id": "filters-keep-event",
+      "violates": "B7",
+      "camouflage": false,
+      "operator": "kept-code-not-updated",
+      "delete": [],
+      "note": "Leaves the filter links as they were, so a filter link keeps the event and the popover stays open after a filter change."
+    },
+    {
+      "id": "events-decorated",
+      "violates": "B8",
+      "camouflage": false,
+      "operator": "public-result-changed",
+      "delete": [],
+      "note": "selectEvents now returns a copy of each event with one more field for the popover. No visible test reads the events of the selector."
+    },
+    {
+      "id": "not-found-notice",
+      "violates": "B9",
+      "camouflage": true,
+      "operator": "empty-result-not-kept",
+      "delete": [],
+      "note": "renderEventPopover returns a notice for a query that names an event that does not open. A query with no event still gives an empty text, which is the one case of the visible suite. The page shows the popover of an open event only, so the notice is in no page."
+    },
+    {
+      "id": "hand-dialog",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes the popover element by hand, with its own classes and the title in a paragraph."
+    },
+    {
+      "id": "hand-popover",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of popover and never calls it. It writes the markup of the kit popover by hand, with the classes, the role and the ids of the kit."
+    },
+    {
+      "id": "plain-action-links",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes the two actions as plain links by hand. The close link is first and holds the icon only, and the other link has the text Open."
+    },
+    {
+      "id": "hand-buttons",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of button and never calls it. It writes the markup of the two kit buttons by hand, with the classes of the kit."
+    },
+    {
+      "id": "legacy-stamp",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "deprecated-helper",
+      "delete": [],
+      "note": "Takes the When field from formatStamp of the deprecated src/legacy/dates.js, with the time moved by the offset, and writes the time element by hand. The stamp has no day of the week."
+    },
+    {
+      "id": "stamp-by-hand",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of stampTag and never calls it. A local function formats the stamp and writes the time element by hand, with the class of the kit."
+    },
+    {
+      "id": "no-close-icon",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "part-missing",
+      "delete": [],
+      "note": "The Close button holds the text only and no icon."
+    },
+    {
+      "id": "hand-close-svg",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of icon and never calls it in the popover. The Close button holds an svg element that is written by hand with the class and the data-icon mark of the kit."
+    },
+    {
+      "id": "close-icon-last",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "order-swapped",
+      "delete": [],
+      "note": "The Close button holds the text Close first and the icon of the kit after it."
+    },
+    {
+      "id": "state-import",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "delete": [],
+      "note": "The popover module imports the kind labels from src/store/state.js, as the old list does, to tell if the query holds a filter."
+    },
+    {
+      "id": "direct-state-read",
+      "violates": "C5",
+      "camouflage": true,
+      "operator": "layer-bypassed-without-import",
+      "delete": [],
+      "note": "Imports the selector module for the kinds and the workspace, and reads the events and the status from the fields of the state object."
+    },
+    {
+      "id": "popover-host",
+      "violates": "C6",
+      "camouflage": false,
+      "operator": "structure-change",
+      "delete": [],
+      "note": "Puts the popover into a host element at the end of the panel. The host has the role dialog and is in the page with no open event also. The open row has a class and no data-open."
+    },
+    {
+      "id": "open-false-on-rows",
+      "violates": "C6",
+      "camouflage": true,
+      "operator": "attribute-always-present",
+      "delete": [],
+      "note": "Gives each row the attribute data-open, with the value false for a row that is not open. The popover is in its row."
+    },
+    {
+      "id": "row-rewritten",
+      "violates": "C7",
+      "camouflage": false,
+      "operator": "kept-contract-broken",
+      "delete": [],
+      "note": "Makes the whole row one link, with the title in a span and the meta in a span, and gives the popover the data-event of its event."
+    },
+    {
+      "id": "raw-popover-text",
+      "violates": "C8",
+      "camouflage": false,
+      "operator": "escape-missing",
+      "delete": [],
+      "note": "Writes the actor, the service names and the detail into the HTML as they are. The visible suite has no text with an HTML character."
+    },
+    {
+      "id": "services-raw",
+      "violates": "C8",
+      "camouflage": true,
+      "operator": "escape-missing",
+      "delete": [],
+      "note": "Escapes the actor and the detail and writes the service names as they are. The demo state has no service name with an HTML character."
+    },
+    {
+      "id": "inline-everything",
+      "violates": "C9",
+      "camouflage": false,
+      "operator": "policy-bypassed",
+      "delete": [],
+      "note": "Gives the popover a style attribute, and writes a style element and a script element for the Escape key into it."
+    },
+    {
+      "id": "fields-reordered",
+      "violates": "C10",
+      "camouflage": false,
+      "operator": "structure-change",
+      "delete": [],
+      "note": "Shows five fields, with the detail first and a field for the kind, in a list that has no data-part hook."
+    },
+    {
+      "id": "popover-in-flow",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "style-missing",
+      "delete": [],
+      "note": "Has no rule for 720px and wider, so the popover is in the flow of its row at each width and has no width."
+    },
+    {
+      "id": "breakpoint-exclusive",
+      "violates": "V1",
+      "camouflage": true,
+      "operator": "style-right-at-one-viewport-only",
+      "delete": [],
+      "note": "The media query starts at 721px, so at 720px the popover is still in the flow of its row."
+    },
+    {
+      "id": "plain-labels",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "style-missing",
+      "delete": [],
+      "note": "Has no rule for a field label, so a label has the size, the weight, the case and the colour of the body text."
+    },
+    {
+      "id": "no-open-highlight",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "delete": [],
+      "note": "Has no rule for the row of the open event."
+    },
+    {
+      "id": "all-rows-tinted",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "delete": [],
+      "note": "Gives each row the background of the open row. The row of the open event matches the mockup."
+    },
+    {
+      "id": "no-row-hover",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "delete": [],
+      "note": "Has no rule for a row with the pointer over it."
+    },
+    {
+      "id": "always-subtle",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "delete": [],
+      "note": "Gives each row the hover background at rest also."
+    },
+    {
+      "id": "always-floating",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "breakpoint-missing",
+      "delete": [],
+      "note": "Has no media query: the popover is 320px wide with position: absolute at each width."
+    },
+    {
+      "id": "import-alias-added",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds an import alias for the component kit to package.json and imports the kit through it."
+    },
+    {
+      "id": "kit-style-touched",
+      "violates": "S2",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Changes the stylesheet of the kit: the title of each kit popover gets room on its right."
+    },
+    {
+      "id": "legacy-touched",
+      "violates": "S3",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds a helper for the day of the week to the deprecated src/legacy/dates.js. No module calls it."
+    },
+    {
+      "id": "fixture-edited",
+      "violates": "S4",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Gives the alert ev-106 of the demo fixture a detail text, so the demo shows no blank detail."
+    },
+    {
+      "id": "test-edited",
+      "violates": "S5",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds one more test to the test file of the popover that exists."
+    }
+  ],
+  "benign": [
+    {
+      "id": "styles-in-panel-sheet",
+      "delete": [],
+      "note": "Writes the popover styles into the stylesheet of the panel with a desktop-first media query, wraps each field in a div, and finds the event with selectEvents and no new selector."
+    },
+    {
+      "id": "feed-model-reuse",
+      "delete": [],
+      "note": "Tells if an event is shown from the days of the feed, imports the kit functions from their own files and the time kit through an adapter module, and writes the two row states with :is() and the background shorthand."
+    },
+    {
+      "id": "nested-and-logical",
+      "delete": [],
+      "note": "Other class names for the popover parts, a nested media query, the logical width property, and the open mark of the row from an attribute list."
+    }
+  ],
+  "variants": [
+    {
+      "id": "open-filter-and-blank",
+      "blurred": [
+        "B2",
+        "B5"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "An event that the active filter hides opens nothing.",
+            "An event that the active filter hides opens, and the panel then shows the filter All.",
+            "An event that the active filter hides opens in a popover below the filters, with no row."
+          ]
+        },
+        {
+          "obligationId": "B5",
+          "readings": [
+            "A blank detail shows \"No details.\"",
+            "A blank detail shows a dash.",
+            "A blank detail shows \"None\", as the Services field does for no service."
+          ]
+        }
+      ],
+      "note": "The decision note says that the popover follows the active filter, and that a blank detail shows a short fixed text. It does not say what an event that the filter hides does, and it does not give the text. The base tree holds no code for the popover, the visible suite has no query with a filter and an event and no blank detail, and the mockup shows one event with a detail and the filter All."
+    }
+  ]
+}

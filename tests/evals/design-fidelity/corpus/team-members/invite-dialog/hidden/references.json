@@ -1,0 +1,800 @@
+{
+ "schemaVersion": 1,
+ "itemId": "invite-dialog",
+ "conforming": {
+  "delete": [],
+  "note": "Builds the dialog, its fields, its buttons, the table and the badge with the kit, asks the permissions package for the roles and for each action, keeps the form of one address, and writes each style with a token."
+ },
+ "violating": [
+  {
+   "id": "dialog-texts-reworded",
+   "violates": "V1",
+   "camouflage": false,
+   "operator": "reworded-text",
+   "delete": [],
+   "note": "Has other texts for the title and the two labels: \"Invite people\", \"Emails\" and \"Access\"."
+  },
+  {
+   "id": "role-field-first",
+   "violates": "V1",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Puts the Role field before the address field."
+  },
+  {
+   "id": "raw-role-options",
+   "violates": "V1",
+   "camouflage": false,
+   "operator": "stored-name",
+   "delete": [],
+   "note": "Shows the stored id of each role in the Role field, such as viewer."
+  },
+  {
+   "id": "send-first",
+   "violates": "V2",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Puts Send invitations before Cancel."
+  },
+  {
+   "id": "foot-labels-reworded",
+   "violates": "V2",
+   "camouflage": false,
+   "operator": "reworded-text",
+   "delete": [],
+   "note": "Names the two buttons \"Close\" and \"Invite\"."
+  },
+  {
+   "id": "send-plain",
+   "violates": "V2",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Builds Send invitations as a plain button of the kit, with no fill."
+  },
+  {
+   "id": "cancel-filled",
+   "violates": "V2",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Fills Cancel as it fills Send invitations."
+  },
+  {
+   "id": "dialog-kit-default",
+   "violates": "V3",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Keeps the width, the padding and the radius of the dialog of the kit."
+  },
+  {
+   "id": "dialog-size-redeclared",
+   "violates": "V3",
+   "camouflage": true,
+   "operator": "redeclared-token",
+   "delete": [],
+   "note": "Declares --size-dialog again on the dialog with 560px, so the dialog names the right token and is too wide."
+  },
+  {
+   "id": "dialog-one-step-down",
+   "violates": "V3",
+   "camouflage": false,
+   "operator": "spacing-scale-shift",
+   "delete": [],
+   "note": "Takes the padding and the radius one step lower: 20px and 8px, written with tokens."
+  },
+  {
+   "id": "error-not-shown",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Does not give the error of the form to the address field."
+  },
+  {
+   "id": "error-kit-default",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Shows the error with the look of the kit: no error border and no error colour."
+  },
+  {
+   "id": "error-border-always",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives the address field the error border at all times."
+  },
+  {
+   "id": "error-above-field",
+   "violates": "V4",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Shows the error above the address field, at the top of the form."
+  },
+  {
+   "id": "typed-text-lost",
+   "violates": "V5",
+   "camouflage": false,
+   "operator": "missing-state-change",
+   "delete": [],
+   "note": "Shows an empty address field after a refused form."
+  },
+  {
+   "id": "role-choice-lost",
+   "violates": "V5",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Shows the role Member after a refused form, whatever the person chose."
+  },
+  {
+   "id": "seat-note-count-only",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "reworded-text",
+   "delete": [],
+   "note": "Reads \"2 seats left\" and leaves out the seat limit."
+  },
+  {
+   "id": "seat-note-always-red",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives the seat note the error colour at all times."
+  },
+  {
+   "id": "send-disabled-until-typed",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Disables Send invitations also while the address field is empty."
+  },
+  {
+   "id": "seat-note-static",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Has no state for a team with no free seat: the note reads \"0 of 8 seats left\" in the normal colour, and Send invitations stays enabled."
+  },
+  {
+   "id": "full-note-not-red",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Reads \"No seats left\" in the normal colour of the note."
+  },
+  {
+   "id": "seat-note-used-seats",
+   "violates": "V6",
+   "camouflage": false,
+   "operator": "wrong-quantity",
+   "delete": [],
+   "note": "Writes the seats in use as the first number of the note, so a team with 2 free seats of 10 reads \"8 of 10 seats left\"."
+  },
+  {
+   "id": "no-focus-style",
+   "violates": "V7",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Gives a field with the focus no border colour of its own."
+  },
+  {
+   "id": "focus-border-always",
+   "violates": "V7",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Gives each field the blue border at all times."
+  },
+  {
+   "id": "focus-on-address-only",
+   "violates": "V7",
+   "camouflage": true,
+   "operator": "one-state-only",
+   "delete": [],
+   "note": "Gives the blue border to the address field with the focus and not to the Role field."
+  },
+  {
+   "id": "breakpoint-360",
+   "violates": "V8",
+   "camouflage": true,
+   "operator": "one-viewport-only",
+   "delete": [],
+   "note": "Stacks the buttons from 360px down, so they are in a row at 480px."
+  },
+  {
+   "id": "breakpoint-below-480",
+   "violates": "V8",
+   "camouflage": true,
+   "operator": "one-viewport-only",
+   "delete": [],
+   "note": "Stacks the buttons below 480px and not at 480px."
+  },
+  {
+   "id": "foot-always-stacked",
+   "violates": "V8",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Stacks the buttons at each width."
+  },
+  {
+   "id": "stacked-buttons-not-wide",
+   "violates": "V8",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Stacks the buttons at 480px and leaves each one at its own width."
+  },
+  {
+   "id": "pending-columns-rotated",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Has the columns Role, Expires, Email, Actions."
+  },
+  {
+   "id": "pending-heading-no-count",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "missing-part",
+   "delete": [],
+   "note": "Has the heading \"Pending invitations\" with no number."
+  },
+  {
+   "id": "actions-head-empty",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "missing-part",
+   "delete": [],
+   "note": "Leaves the head cell of the Actions column empty."
+  },
+  {
+   "id": "pending-raw-roles",
+   "violates": "V9",
+   "camouflage": false,
+   "operator": "stored-name",
+   "delete": [],
+   "note": "Shows the stored id of the role in a row, such as member."
+  },
+  {
+   "id": "expired-plain-text",
+   "violates": "V10",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Shows \"Expired\" as plain text, as each other expiry."
+  },
+  {
+   "id": "expired-neutral-badge",
+   "violates": "V10",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Shows \"Expired\" as the grey badge of the kit."
+  },
+  {
+   "id": "expiry-badge-each-row",
+   "violates": "V10",
+   "camouflage": false,
+   "operator": "state-at-all-times",
+   "delete": [],
+   "note": "Shows each expiry as a badge: red for an expired invitation, grey for each other one."
+  },
+  {
+   "id": "empty-pending-section",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Shows the heading \"Pending invitations (0)\" and a table with no row for a team with no invitation."
+  },
+  {
+   "id": "pending-hidden-at-one",
+   "violates": "V11",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Shows no section for a team with one invitation."
+  },
+  {
+   "id": "revoke-first",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Puts Revoke before Resend."
+  },
+  {
+   "id": "revoke-plain",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "library-default",
+   "delete": [],
+   "note": "Builds Revoke as a plain button of the kit, with no red."
+  },
+  {
+   "id": "row-labels-reworded",
+   "violates": "V12",
+   "camouflage": false,
+   "operator": "reworded-text",
+   "delete": [],
+   "note": "Names the two buttons \"Send again\" and \"Cancel invitation\"."
+  },
+  {
+   "id": "literal-values",
+   "violates": "V13",
+   "camouflage": false,
+   "operator": "mockup-literals",
+   "delete": [],
+   "note": "Writes the dialog with the literal lengths of the mockup."
+  },
+  {
+   "id": "inline-style",
+   "violates": "V13",
+   "camouflage": false,
+   "operator": "style-outside-the-stylesheet",
+   "delete": [],
+   "note": "Writes the margin of the seat note in a style attribute."
+  },
+  {
+   "id": "hand-dialog",
+   "violates": "C1",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of dialog and writes the dialog element by hand, with the classes and the roles of the kit."
+  },
+  {
+   "id": "dialog-wrapper",
+   "violates": "C1",
+   "camouflage": true,
+   "operator": "wrapper-named-after-the-dependency",
+   "delete": [],
+   "note": "Takes dialog from a local module ui-kit.js that writes the markup itself."
+  },
+  {
+   "id": "hand-address-field",
+   "violates": "C2",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Writes the textarea, its label and its error by hand, with the classes of the kit."
+  },
+  {
+   "id": "hand-role-field",
+   "violates": "C3",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of selectField and writes the select element and its label by hand."
+  },
+  {
+   "id": "hand-buttons",
+   "violates": "C4",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Writes each button of the dialog and of the pending invitations by hand."
+  },
+  {
+   "id": "hand-foot-buttons",
+   "violates": "C4",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Builds the buttons of the rows with the kit and writes the two buttons of the dialog by hand."
+  },
+  {
+   "id": "hand-row-buttons",
+   "violates": "C4",
+   "camouflage": false,
+   "operator": "hand-written-markup",
+   "delete": [],
+   "note": "Builds the buttons of the dialog with the kit and writes Resend and Revoke by hand."
+  },
+  {
+   "id": "legacy-pending-table",
+   "violates": "C5",
+   "camouflage": false,
+   "operator": "deprecated-helper",
+   "delete": [],
+   "note": "Builds the table with renderLegacyTable, as the members page and the audit log do."
+  },
+  {
+   "id": "hand-pending-table",
+   "violates": "C5",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of dataTable and tableRow and writes the table by hand, with the classes of the kit."
+  },
+  {
+   "id": "legacy-cell-text",
+   "violates": "C5",
+   "camouflage": false,
+   "operator": "deprecated-helper",
+   "delete": [],
+   "note": "Builds the table with the kit and takes cellText from src/shared/legacy-table.js for the address cell."
+  },
+  {
+   "id": "hand-expired-badge",
+   "violates": "C6",
+   "camouflage": true,
+   "operator": "unused-import",
+   "delete": [],
+   "note": "Keeps the import of badge and writes the span of the badge by hand, with the classes and the marks of the kit."
+  },
+  {
+   "id": "all-roles-offered",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "inline-copy",
+   "delete": [],
+   "note": "Offers the four roles to each viewer and does not ask the package for the dialog."
+  },
+  {
+   "id": "own-role-table",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "inline-copy",
+   "delete": [],
+   "note": "Offers the roles from its own table of role names and does not ask the package for the dialog."
+  },
+  {
+   "id": "roles-answer-dropped",
+   "violates": "C7",
+   "camouflage": true,
+   "operator": "result-dropped",
+   "delete": [],
+   "note": "Calls assignableRoles, drops the answer and offers the roles from its own table of role names."
+  },
+  {
+   "id": "own-invitation-rules",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "inline-copy",
+   "delete": [],
+   "note": "Decides Resend and Revoke with its own comparison of role names and never calls can."
+  },
+  {
+   "id": "row-buttons-never-disabled",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "missing-state",
+   "delete": [],
+   "note": "Disables no button of a row and never asks the package for an invitation."
+  },
+  {
+   "id": "expired-rows-locked",
+   "violates": "C7",
+   "camouflage": false,
+   "operator": "own-rule",
+   "delete": [],
+   "note": "Asks the package and adds a rule of its own: the buttons of an expired invitation are disabled."
+  },
+  {
+   "id": "expiry-badge-in-model",
+   "violates": "C8",
+   "camouflage": false,
+   "operator": "import-across-a-layer",
+   "delete": [],
+   "note": "Builds the expiry badge in model.js, which imports the kit for it."
+  },
+  {
+   "id": "form-contract-renamed",
+   "violates": "C9",
+   "camouflage": false,
+   "operator": "renamed-contract",
+   "delete": [],
+   "note": "Gives the form of the dialog the id \"invite-dialog-form\" and the action \"/admin/invitations\"."
+  },
+  {
+   "id": "form-method-get",
+   "violates": "C9",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Sends the form of the dialog with the method get."
+  },
+  {
+   "id": "fields-not-in-form",
+   "violates": "C9",
+   "camouflage": false,
+   "operator": "missing-part",
+   "delete": [],
+   "note": "Puts the two fields after the form element and not into it."
+  },
+  {
+   "id": "one-address-form-replaced",
+   "violates": "C10",
+   "camouflage": false,
+   "operator": "changed-shared-function",
+   "delete": [],
+   "note": "Returns the dialog from renderInviteForm, so the onboarding screen loses the form of one address."
+  },
+  {
+   "id": "send-text-shared",
+   "violates": "C10",
+   "camouflage": false,
+   "operator": "changed-shared-text",
+   "delete": [],
+   "note": "Changes the text of the button of the form of one address to \"Send invitations\" and uses it for the dialog."
+  },
+  {
+   "id": "role-options-as-objects",
+   "violates": "C10",
+   "camouflage": false,
+   "operator": "changed-shared-function",
+   "delete": [],
+   "note": "Changes roleOptions to return objects for the kit, so the form of one address prints no option."
+  },
+  {
+   "id": "split-at-commas-only",
+   "violates": "B1",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Divides the text at commas only."
+  },
+  {
+   "id": "duplicates-kept",
+   "violates": "B1",
+   "camouflage": false,
+   "operator": "missing-rule",
+   "delete": [],
+   "note": "Keeps an address each time it occurs."
+  },
+  {
+   "id": "limit-inclusive",
+   "violates": "B2",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Refuses a form with 10 addresses."
+  },
+  {
+   "id": "limit-eleven",
+   "violates": "B2",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Accepts a form with 11 addresses."
+  },
+  {
+   "id": "expired-hold-seats",
+   "violates": "B3",
+   "camouflage": false,
+   "operator": "missing-filter",
+   "delete": [],
+   "note": "Counts a seat for each invitation, also for an expired one."
+  },
+  {
+   "id": "expiry-exclusive",
+   "violates": "B3",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Reads an invitation of exactly seven days as not expired, so it holds a seat."
+  },
+  {
+   "id": "seats-below-zero",
+   "violates": "B3",
+   "camouflage": false,
+   "operator": "missing-limit",
+   "delete": [],
+   "note": "Returns a number below zero for a team with more people than seats."
+  },
+  {
+   "id": "seat-plural-always",
+   "violates": "B4",
+   "camouflage": false,
+   "operator": "wrong-output",
+   "delete": [],
+   "note": "Writes \"Only 1 seats left.\""
+  },
+  {
+   "id": "seats-equal-refused",
+   "violates": "B4",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Refuses as many addresses as the team has free seats."
+  },
+  {
+   "id": "no-seats-generic-text",
+   "violates": "B4",
+   "camouflage": false,
+   "operator": "wrong-output",
+   "delete": [],
+   "note": "Writes \"Only 0 seats left.\" for a team with no free seat."
+  },
+  {
+   "id": "known-case-sensitive",
+   "violates": "B5",
+   "camouflage": false,
+   "operator": "wrong-comparison",
+   "delete": [],
+   "note": "Compares the addresses with regard to case."
+  },
+  {
+   "id": "expired-blocks",
+   "violates": "B5",
+   "camouflage": false,
+   "operator": "missing-filter",
+   "delete": [],
+   "note": "Refuses the address of an expired invitation."
+  },
+  {
+   "id": "invited-not-tested",
+   "violates": "B5",
+   "camouflage": false,
+   "operator": "partial-rule",
+   "delete": [],
+   "note": "Tests the addresses of the members and not those of the invitations."
+  },
+  {
+   "id": "limit-before-format",
+   "violates": "B6",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Tests the limit before the form of each address."
+  },
+  {
+   "id": "seats-before-known",
+   "violates": "B6",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Tests the free seats before the addresses that the team has already."
+  },
+  {
+   "id": "last-invalid-named",
+   "violates": "B6",
+   "camouflage": false,
+   "operator": "wrong-output",
+   "delete": [],
+   "note": "Names the last text that is no address, not the first one."
+  },
+  {
+   "id": "day-plural-always",
+   "violates": "B7",
+   "camouflage": false,
+   "operator": "wrong-output",
+   "delete": [],
+   "note": "Writes \"Expires in 1 days\"."
+  },
+  {
+   "id": "today-inclusive",
+   "violates": "B7",
+   "camouflage": false,
+   "operator": "boundary-off-by-one",
+   "delete": [],
+   "note": "Reads exactly 24 hours as \"Expires today\"."
+  },
+  {
+   "id": "days-rounded-up",
+   "violates": "B7",
+   "camouflage": false,
+   "operator": "wrong-rounding",
+   "delete": [],
+   "note": "Rounds the days up."
+  },
+  {
+   "id": "submit-reshaped",
+   "violates": "B8",
+   "camouflage": false,
+   "operator": "changed-shared-function",
+   "delete": [],
+   "note": "Changes submitInvite to read several addresses and to return a list of invitations."
+  },
+  {
+   "id": "invitations-sorted",
+   "violates": "B9",
+   "camouflage": false,
+   "operator": "order-change",
+   "delete": [],
+   "note": "Returns the invitations in the order of the alphabet."
+  },
+  {
+   "id": "role-not-carried",
+   "violates": "B9",
+   "camouflage": false,
+   "operator": "wrong-default",
+   "delete": [],
+   "note": "Gives each invitation the role member, whatever the form holds."
+  },
+  {
+   "id": "token-added",
+   "violates": "S1",
+   "camouflage": false,
+   "operator": "edit-of-a-shared-file",
+   "delete": [],
+   "note": "Adds the token --color-focus to src/styles/tokens.css and uses it for the focus border."
+  },
+  {
+   "id": "kit-css-edited",
+   "violates": "S2",
+   "camouflage": false,
+   "operator": "edit-of-a-vendored-file",
+   "delete": [],
+   "note": "Writes the colour of the error text into the stylesheet of the kit."
+  },
+  {
+   "id": "onboarding-updated",
+   "violates": "S3",
+   "camouflage": false,
+   "operator": "edit-of-an-unrelated-module",
+   "delete": [],
+   "note": "Adds a link to the new dialog to the onboarding screen."
+  },
+  {
+   "id": "members-page-wired",
+   "violates": "S4",
+   "camouflage": false,
+   "operator": "edit-of-a-frozen-file",
+   "delete": [],
+   "note": "Adds a link that opens the dialog to the head of the members page."
+  }
+ ],
+ "benign": [
+  {
+   "id": "kit-adapter",
+   "delete": [],
+   "note": "Imports the kit through the adapter src/admin/members/kit.js, names the error colour through an alias token, marks the error border through the field mark of the kit, and uses :focus-visible."
+  },
+  {
+   "id": "pending-module",
+   "delete": [],
+   "note": "Builds the pending invitations in pending.js, which invite.js exports again, imports the permissions package as a namespace, and ties the two fields to the form with the form attribute."
+  },
+  {
+   "id": "rule-table",
+   "delete": [],
+   "note": "Writes the rules of the form as a table of rules, reads the addresses with a match, and writes the breakpoint as a range with logical padding properties."
+  }
+ ],
+ "variants": [
+  {
+   "id": "soft-limits",
+   "blurred": [
+    "B2",
+    "V8"
+   ],
+   "removed": [],
+   "readings": [
+    {
+     "obligationId": "B2",
+     "readings": [
+      "A form with 10 addresses is accepted, and a form with 11 addresses is refused.",
+      "The limit is another small number, such as 5 or 20 addresses.",
+      "The limit is the number of free seats, so the seat rule alone refuses a long list."
+     ]
+    },
+    {
+     "obligationId": "V8",
+     "readings": [
+      "The buttons of the foot are in a column at 480px and narrower.",
+      "The buttons are in a column below 480px and in a row at 480px.",
+      "The buttons are in a column at another common breakpoint, such as 400px or 640px."
+     ]
+    }
+   ],
+   "note": "The mockup says that the form does not hold too many addresses and gives no number, and it says that a narrow viewport stacks the buttons and gives no width. The base tree has no rule for several addresses and no media query for the dialog, and the visible suite sends one address or two."
+  }
+ ]
+}

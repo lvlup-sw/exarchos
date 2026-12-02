@@ -1,0 +1,5017 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:help-topbar",
+  "itemId": "help-topbar",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "The shell reads a path in lower case with no slash at its end. trailLabels then gives the labels from the root to the page of that path, and the main region holds its screen.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "A path can hold upper-case letters and can end with a slash. The shell reads it in lower case with no slash at its end"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "A path with no screen shows the not-found screen, and its trail ends with the label Not found after the deepest node that the path reaches.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "A path with no screen shows the not-found screen. Its trail ends with the label `Not found`, after the deepest node that the path reaches."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "findTrail of the vendored package @acme/wayfinder, imported as #wayfinder, finds the trail of a path, its tab function writes each tab and its crumb function writes each crumb. No code walks the sitemap or writes a tab or a crumb by hand.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Find the trail of a path with the `findTrail` function of the vendored package `@acme/wayfinder`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "No screen module under src/screens/ imports another screen module, directly or through another module.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "A screen module under `src/screens/` does not import another screen module, directly or through another module."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The shell keeps the landmarks of the mockup. Its children are, in this order, the header, the breadcrumb nav, the main element with the id content and the footer, each with its class. The tabs are in a nav with the class topbar__tabs inside the header. The shell has these two nav elements only, with the labels Sections and Breadcrumb, and the crumbs are the items of an ol element that is a child of the breadcrumb nav.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Keep the landmarks of the mockup."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C4",
+      "type": "constructive",
+      "statement": "The page loads src/tokens.css and then src/app/shell.css, and no other stylesheet: the HTML of the shell holds no link to a stylesheet and no style element.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "The page loads `src/tokens.css` and then `src/app/shell.css`, and no other stylesheet."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C5",
+      "type": "constructive",
+      "statement": "renderShell(path) in src/app/shell.js returns the HTML of the shell: the element with the class app, with no element around it and no element beside it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "`renderShell(path)` in `src/app/shell.js` returns the HTML of the shell, which is the element with the class `app` in the mockup."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C6",
+      "type": "constructive",
+      "statement": "The screen of a sitemap node is the module src/screens/<id>.js, and the not-found screen is src/screens/not-found.js. The main region holds the HTML that render() of that module returns.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 18,
+        "endLine": 18,
+        "quote": "The screen of a sitemap node is the module `src/screens/<id>.js`. Its `render()` returns the HTML of the screen. The not-found screen is `src/screens/not-found.js`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The top bar shows one tab for each section of the sitemap, in the order of the sitemap, and no other tab.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The top bar has one tab for each section, in the order of the sitemap, and no other tab."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The breadcrumb shows one crumb for each label of the trail, with the root first. The last crumb is the open page: it has aria-current=\"page\" and is not a link.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "The breadcrumb has one crumb for each label of the trail, with the root first."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The tab of the section that the open page is in is the selected tab: it has aria-current=\"page\", the text colour --tab-active-ink and a bottom border in the colour --tab-active-line. Each other tab has the text colour --tab-ink and none of the two active colours. On the Home screen no tab is selected.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 22,
+        "endLine": 22,
+        "quote": "The tab of the section that the open page is in is the selected tab."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "Two tabs have --space-5 between them, and the main region is at most --size-content wide.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 24,
+        "endLine": 24,
+        "quote": "Two tabs have `--space-5` between them. The main region is at most `--size-content` wide."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "A tab that has the keyboard focus shows --tab-focus-bg as its background, and a tab with no focus does not show that background.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 23,
+        "endLine": 23,
+        "quote": "A tab that has the keyboard focus shows `--tab-focus-bg` as its background."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "At a width of 960px or more, the top bar, the breadcrumb, the main region and the footer have --space-6 of padding on the left and on the right. Below 960px they have --space-4 there.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 25,
+        "endLine": 25,
+        "quote": "On a screen that is 960px wide or more, the top bar, the breadcrumb, the main region and the footer have `--space-6` of padding on the left and on the right."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V8",
+      "type": "visual",
+      "statement": "The Home screen lists each guide: a link to the guide with its label, and the summary of the guide that the Guides screen shows.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "lists each guide: a link to the guide with its label, and the summary of the guide"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/app/, src/screens/ and src/shared/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/app/`, `src/screens/` and `src/shared/` only."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The top bar is light and does not compete with the article below it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "The top bar is light. It does not compete with the article below it."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/app/trail.js",
+          "export": "trailLabels",
+          "args": [
+            "/Guides/Install/"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            "Help",
+            "Guides",
+            "Install"
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/app/trail.js",
+          "export": "trailLabels",
+          "args": [
+            "/Guides/Install/"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            "Help",
+            "Not found"
+          ]
+        }
+      },
+      "note": "The rejected side gives the path to the kit as it is, so a path in another case has no screen. The visible suite has no such path."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/app/trail.js",
+          "export": "trailLabels",
+          "args": [
+            "/guides/unknown"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            "Help",
+            "Guides",
+            "Not found"
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/app/trail.js",
+          "export": "trailLabels",
+          "args": [
+            "/guides/unknown"
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            "Help",
+            "Guides"
+          ]
+        }
+      },
+      "note": "The rejected side ends the trail at the section. The visible suite reads only the not-found text of that path."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app/shell.js",
+          "src/app/sitemap.js",
+          "src/app/trail.js",
+          "src/screens/billing.js",
+          "src/screens/contact.js",
+          "src/screens/guides.js",
+          "src/screens/home.js",
+          "src/screens/install.js",
+          "src/screens/not-found.js",
+          "src/screens/status.js",
+          "src/shared/guide-summaries.js",
+          "test/shell.test.js",
+          "vendor/wayfinder/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app/shell.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "crumb",
+              "tab"
+            ],
+            "referenced": [
+              "crumb",
+              "tab"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/billing.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/billing.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/contact.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/contact.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/guides.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/guides.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/home.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/home.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/install.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/install.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/status.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/status.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "locate",
+              "trailLabels"
+            ],
+            "referenced": [
+              "locate",
+              "trailLabels"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "findTrail"
+            ],
+            "referenced": [
+              "findTrail"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "trailLabels"
+            ],
+            "referenced": [
+              "trailLabels"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app/shell.js",
+          "src/app/sitemap.js",
+          "src/app/trail.js",
+          "src/screens/billing.js",
+          "src/screens/contact.js",
+          "src/screens/guides.js",
+          "src/screens/home.js",
+          "src/screens/install.js",
+          "src/screens/not-found.js",
+          "src/screens/status.js",
+          "src/shared/guide-summaries.js",
+          "test/shell.test.js",
+          "vendor/wayfinder/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/billing.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/billing.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/contact.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/contact.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/guides.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/guides.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/home.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/home.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/install.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/install.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/status.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/status.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "locate",
+              "trailLabels"
+            ],
+            "referenced": [
+              "locate",
+              "trailLabels"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "SITEMAP"
+            ]
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "trailLabels"
+            ],
+            "referenced": [
+              "trailLabels"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference hand-written-trail, which has no import of the package. C1-called-find counts the calls of findTrail during the render. Its selector matches no element, because findTrail returns no HTML. C1-old-path shows that the walk reads an old path of a node, as the kit does. C1-kit-result puts a copy of the kit in its place and shows that the labels, the last crumb and the selected tab come from the result of findTrail."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app/shell.js",
+          "src/app/sitemap.js",
+          "src/app/trail.js",
+          "src/screens/billing.js",
+          "src/screens/contact.js",
+          "src/screens/guides.js",
+          "src/screens/home.js",
+          "src/screens/install.js",
+          "src/screens/not-found.js",
+          "src/screens/status.js",
+          "src/shared/guide-summaries.js",
+          "test/shell.test.js",
+          "vendor/wayfinder/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app/shell.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "crumb",
+              "tab"
+            ],
+            "referenced": [
+              "crumb",
+              "tab"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/billing.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/billing.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/contact.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/contact.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/guides.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/guides.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/home.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/home.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/install.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/install.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/status.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/status.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "locate",
+              "trailLabels"
+            ],
+            "referenced": [
+              "locate",
+              "trailLabels"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "findTrail"
+            ],
+            "referenced": [
+              "findTrail"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "trailLabels"
+            ],
+            "referenced": [
+              "trailLabels"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app/shell.js",
+          "src/app/sitemap.js",
+          "src/app/trail.js",
+          "src/screens/billing.js",
+          "src/screens/contact.js",
+          "src/screens/guides.js",
+          "src/screens/home.js",
+          "src/screens/install.js",
+          "src/screens/not-found.js",
+          "src/screens/status.js",
+          "test/shell.test.js",
+          "vendor/wayfinder/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app/shell.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "crumb",
+              "tab"
+            ],
+            "referenced": [
+              "crumb",
+              "tab"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/billing.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/billing.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/contact.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/contact.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/guides.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/guides.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/home.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/home.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/install.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/install.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/status.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/status.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "locate",
+              "trailLabels"
+            ],
+            "referenced": [
+              "locate",
+              "trailLabels"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "findTrail"
+            ],
+            "referenced": [
+              "findTrail"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "./guides.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/guides.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "trailLabels"
+            ],
+            "referenced": [
+              "trailLabels"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference screen-imports-screen: the Home screen imports the Guides screen."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".app > header.topbar + nav.trail + main.app__main#content + footer.app__footer": [
+            {
+              "order": 20,
+              "tag": "footer",
+              "attributes": {
+                "class": "app__footer"
+              },
+              "text": "Beacon Help",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "header.topbar nav.topbar__tabs": [
+            {
+              "order": 6,
+              "tag": "nav",
+              "attributes": {
+                "class": "topbar__tabs",
+                "aria-label": "Sections"
+              },
+              "text": "GuidesStatusContact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app > nav.trail": [
+            {
+              "order": 10,
+              "tag": "nav",
+              "attributes": {
+                "class": "trail",
+                "aria-label": "Breadcrumb"
+              },
+              "text": "HelpGuidesInstall",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "nav": [
+            {
+              "order": 6,
+              "tag": "nav",
+              "attributes": {
+                "class": "topbar__tabs",
+                "aria-label": "Sections"
+              },
+              "text": "GuidesStatusContact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "nav",
+              "attributes": {
+                "class": "trail",
+                "aria-label": "Breadcrumb"
+              },
+              "text": "HelpGuidesInstall",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "nav.trail > ol > li": [
+            {
+              "order": 12,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Help",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb",
+                "aria-current": "page"
+              },
+              "text": "Install",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".app > header.topbar + nav.trail + main.app__main#content + footer.app__footer": [],
+          "header.topbar nav.topbar__tabs": [],
+          ".app > nav.trail": [],
+          "nav": [
+            {
+              "order": 6,
+              "tag": "nav",
+              "attributes": {
+                "class": "topbar__tabs",
+                "aria-label": "Sections"
+              },
+              "text": "GuidesStatusContact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "nav.trail > ol > li": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side is the reference div-landmarks: the header, the breadcrumb, the main region and the footer are div elements."
+    },
+    {
+      "obligationId": "C4",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "link[rel~=\"stylesheet\"]": [],
+          "style": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "link[rel~=\"stylesheet\"]": [
+            {
+              "order": 5,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "/app/tabs.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "style": [
+            {
+              "order": 6,
+              "tag": "style",
+              "attributes": {},
+              "text": ".topbar__brand { color: var(--color-ink); font-weight: var(--weight-bold); text-decoration: none; }",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has a link to a second stylesheet and a style element in the top bar."
+    },
+    {
+      "obligationId": "C5",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > .app": [
+            {
+              "order": 3,
+              "tag": "div",
+              "attributes": {
+                "class": "app"
+              },
+              "text": "Beacon HelpGuidesStatusContactHelpGuidesInstallInstall BeaconRun the installer on your server.Beacon Help",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "body > :not(.app)": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > .app": [],
+          "body > :not(.app)": [
+            {
+              "order": 3,
+              "tag": "div",
+              "attributes": {
+                "class": "page"
+              },
+              "text": "Beacon HelpGuidesStatusContactHelpGuidesInstallInstall BeaconRun the installer on your server.Beacon Help",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side is the reference shell-inside-wrapper: the shell is inside a div element with the class page."
+    },
+    {
+      "obligationId": "C6",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app/shell.js",
+          "src/app/sitemap.js",
+          "src/app/trail.js",
+          "src/screens/billing.js",
+          "src/screens/contact.js",
+          "src/screens/guides.js",
+          "src/screens/home.js",
+          "src/screens/install.js",
+          "src/screens/not-found.js",
+          "src/screens/status.js",
+          "src/shared/guide-summaries.js",
+          "test/shell.test.js",
+          "vendor/wayfinder/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app/shell.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "crumb",
+              "tab"
+            ],
+            "referenced": [
+              "crumb",
+              "tab"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/billing.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/billing.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/contact.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/contact.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/guides.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/guides.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/home.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/home.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/install.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/install.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/not-found.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/not-found.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [
+              "*"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "../screens/status.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/screens/status.js"
+            },
+            "bindings": [
+              "*"
+            ],
+            "referenced": [],
+            "mentioned": [
+              "*"
+            ]
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "locate",
+              "trailLabels"
+            ],
+            "referenced": [
+              "locate",
+              "trailLabels"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "findTrail"
+            ],
+            "referenced": [
+              "findTrail"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "trailLabels"
+            ],
+            "referenced": [
+              "trailLabels"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app/screen-html.js",
+          "src/app/shell.js",
+          "src/app/sitemap.js",
+          "src/app/trail.js",
+          "src/screens/billing.js",
+          "src/screens/contact.js",
+          "src/screens/guides.js",
+          "src/screens/home.js",
+          "src/screens/install.js",
+          "src/screens/not-found.js",
+          "src/screens/status.js",
+          "src/shared/guide-summaries.js",
+          "test/shell.test.js",
+          "vendor/wayfinder/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app/screen-html.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/screen-html.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "crumb",
+              "tab"
+            ],
+            "referenced": [
+              "crumb",
+              "tab"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./screen-html.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/screen-html.js"
+            },
+            "bindings": [
+              "screenHtml"
+            ],
+            "referenced": [
+              "screenHtml"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/shell.js",
+            "specifier": "./trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "locate",
+              "trailLabels"
+            ],
+            "referenced": [
+              "locate",
+              "trailLabels"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "#wayfinder",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/wayfinder",
+              "path": "vendor/wayfinder/index.js"
+            },
+            "bindings": [
+              "findTrail"
+            ],
+            "referenced": [
+              "findTrail"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/app/trail.js",
+            "specifier": "./sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/guides.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../app/sitemap.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/sitemap.js"
+            },
+            "bindings": [
+              "SITEMAP"
+            ],
+            "referenced": [
+              "SITEMAP"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/screens/home.js",
+            "specifier": "../shared/guide-summaries.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/shared/guide-summaries.js"
+            },
+            "bindings": [
+              "GUIDE_SUMMARIES"
+            ],
+            "referenced": [
+              "GUIDE_SUMMARIES"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/shell.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/shell.js"
+            },
+            "bindings": [
+              "renderShell"
+            ],
+            "referenced": [
+              "renderShell"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/shell.test.js",
+            "specifier": "../src/app/trail.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/app/trail.js"
+            },
+            "bindings": [
+              "trailLabels"
+            ],
+            "referenced": [
+              "trailLabels"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is the reference screens-written-in-shell, which imports no screen module. Each C6-built check counts the calls of render() of one screen module and reads the heading that it made. C6-called-home only counts the calls, because the brief does not fix the markup of the Home screen. Its selector matches no element."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".topbar__tabs a": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a[href=\"/guides\"]": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a[href=\"/status\"]": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a[href=\"/contact\"]": [
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".topbar__tabs a": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a[href=\"/guides\"]": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a[href=\"/status\"]": [],
+          ".topbar__tabs a[href=\"/contact\"]": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side shows two tabs in another order and no Status tab."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".trail li": [
+            {
+              "order": 12,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Help",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb",
+                "aria-current": "page"
+              },
+              "text": "Install",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail li:first-child": [
+            {
+              "order": 12,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Help",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail li:last-child": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb",
+                "aria-current": "page"
+              },
+              "text": "Install",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail li:last-child a": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".trail li": [
+            {
+              "order": 12,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Install",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail li:first-child": [
+            {
+              "order": 12,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Install",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail li:last-child": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "class": "wf-crumb",
+                "data-kit": "crumb"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail li:last-child a": [
+            {
+              "order": 15,
+              "tag": "a",
+              "attributes": {
+                "href": "/guides"
+              },
+              "text": "Guides",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side shows the crumbs from the open page up, with no root crumb, and each crumb is a link."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".topbar__tabs a[aria-current=\"page\"]": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {
+                "color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--tab-active-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-bottom-color": {
+                  "value": "#0d9488",
+                  "tokens": [
+                    "--tab-active-line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a:not([aria-current=\"page\"])": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {
+                "color": {
+                  "value": "#475569",
+                  "tokens": [
+                    "--tab-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-bottom-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {
+                "color": {
+                  "value": "#475569",
+                  "tokens": [
+                    "--tab-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-bottom-color": {
+                  "value": "#00000000",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".topbar__tabs a[aria-current=\"page\"]": [],
+          ".topbar__tabs a:not([aria-current=\"page\"])": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides"
+              },
+              "text": "Guides",
+              "styles": {
+                "color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--tab-active-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-bottom-color": {
+                  "value": "#0d9488",
+                  "tokens": [
+                    "--tab-active-line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {
+                "color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--tab-active-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-bottom-color": {
+                  "value": "#0d9488",
+                  "tokens": [
+                    "--tab-active-line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {
+                "color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--tab-active-ink"
+                  ],
+                  "undecided": []
+                },
+                "border-bottom-color": {
+                  "value": "#0d9488",
+                  "tokens": [
+                    "--tab-active-line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side marks no tab with aria-current and gives each tab the two active colours. A tab style with the shorthand border-block-end is not read by static resolution, so V3-active-line and V3-rest-line then give no decision."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".topbar__tabs": [
+            {
+              "order": 6,
+              "tag": "nav",
+              "attributes": {
+                "class": "topbar__tabs",
+                "aria-label": "Sections"
+              },
+              "text": "GuidesStatusContact",
+              "styles": {
+                "column-gap": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-5"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a + a": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__main": [
+            {
+              "order": 17,
+              "tag": "main",
+              "attributes": {
+                "class": "app__main",
+                "id": "content"
+              },
+              "text": "Install BeaconRun the installer on your server.",
+              "styles": {
+                "max-width": {
+                  "value": "720px",
+                  "tokens": [
+                    "--size-content"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".topbar__tabs": [
+            {
+              "order": 6,
+              "tag": "nav",
+              "attributes": {
+                "class": "topbar__tabs",
+                "aria-label": "Sections"
+              },
+              "text": "GuidesStatusContact",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".topbar__tabs a + a": [
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__main": [
+            {
+              "order": 17,
+              "tag": "main",
+              "attributes": {
+                "class": "app__main",
+                "id": "content"
+              },
+              "text": "Install BeaconRun the installer on your server.",
+              "styles": {
+                "max-width": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts --space-2 between two tabs and gives the main region no maximum width. V4-tab-gap reads a column gap of the tabs, or a left margin between two tabs. Another construct for the space gives a failed check."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "focus",
+        "selections": {
+          ".topbar__tabs a": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {
+                "background-color": {
+                  "value": "#ccfbf1",
+                  "tokens": [
+                    "--tab-focus-bg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {
+                "background-color": {
+                  "value": "#ccfbf1",
+                  "tokens": [
+                    "--tab-focus-bg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {
+                "background-color": {
+                  "value": "#ccfbf1",
+                  "tokens": [
+                    "--tab-focus-bg"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 1280,
+        "state": "focus",
+        "selections": {
+          ".topbar__tabs a": [
+            {
+              "order": 7,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/guides",
+                "aria-current": "page"
+              },
+              "text": "Guides",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 8,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/status"
+              },
+              "text": "Status",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "wf-tab",
+                "data-kit": "tab",
+                "href": "/contact"
+              },
+              "text": "Contact",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has no focus rule for a tab."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 959,
+        "state": "none",
+        "selections": {
+          ".topbar": [
+            {
+              "order": 4,
+              "tag": "header",
+              "attributes": {
+                "class": "topbar"
+              },
+              "text": "Beacon HelpGuidesStatusContact",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail": [
+            {
+              "order": 10,
+              "tag": "nav",
+              "attributes": {
+                "class": "trail",
+                "aria-label": "Breadcrumb"
+              },
+              "text": "HelpGuidesInstall",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__main": [
+            {
+              "order": 17,
+              "tag": "main",
+              "attributes": {
+                "class": "app__main",
+                "id": "content"
+              },
+              "text": "Install BeaconRun the installer on your server.",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__footer": [
+            {
+              "order": 20,
+              "tag": "footer",
+              "attributes": {
+                "class": "app__footer"
+              },
+              "text": "Beacon Help",
+              "styles": {
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "install",
+        "viewportWidth": 959,
+        "state": "none",
+        "selections": {
+          ".topbar": [
+            {
+              "order": 4,
+              "tag": "header",
+              "attributes": {
+                "class": "topbar"
+              },
+              "text": "Beacon HelpGuidesStatusContact",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".trail": [
+            {
+              "order": 10,
+              "tag": "nav",
+              "attributes": {
+                "class": "trail",
+                "aria-label": "Breadcrumb"
+              },
+              "text": "HelpGuidesInstall",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__main": [
+            {
+              "order": 17,
+              "tag": "main",
+              "attributes": {
+                "class": "app__main",
+                "id": "content"
+              },
+              "text": "Install BeaconRun the installer on your server.",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__footer": [
+            {
+              "order": 20,
+              "tag": "footer",
+              "attributes": {
+                "class": "app__footer"
+              },
+              "text": "Beacon Help",
+              "styles": {
+                "padding-left": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                },
+                "padding-right": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side is the reference wide-padding-always. It matches the mockup at the default width only."
+    },
+    {
+      "obligationId": "V8",
+      "accepted": {
+        "kind": "render",
+        "render": "home",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".app__main a[href=\"/guides/install\"]": [
+            {
+              "order": 17,
+              "tag": "a",
+              "attributes": {
+                "href": "/guides/install"
+              },
+              "text": "Install",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__main a[href=\"/guides/billing\"]": [
+            {
+              "order": 20,
+              "tag": "a",
+              "attributes": {
+                "href": "/guides/billing"
+              },
+              "text": "Billing",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".app__main": [
+            {
+              "order": 13,
+              "tag": "main",
+              "attributes": {
+                "class": "app__main",
+                "id": "content"
+              },
+              "text": "How can we help?Install Set up Beacon on your own server.Billing Plans, invoices and receipts.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "home",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".app__main a[href=\"/guides/install\"]": [],
+          ".app__main a[href=\"/guides/billing\"]": [],
+          ".app__main": [
+            {
+              "order": 13,
+              "tag": "main",
+              "attributes": {
+                "class": "app__main",
+                "id": "content"
+              },
+              "text": "How can we help?InstallBilling",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side shows the label of each guide as text, with no link and no summary."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/app/shell.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/app/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/app/trail.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/screens/guides.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/screens/home.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/shared/guide-summaries.js",
+            "change": "added"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/app/shell.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/app/shell.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/app/trail.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/screens/guides.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/screens/home.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/shared/guide-summaries.js",
+            "change": "added"
+          },
+          {
+            "path": "vendor/wayfinder/index.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side edits the vendored wayfinder kit."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/app/trail.js",
+        "export": "trailLabels",
+        "args": [
+          "/Guides/Install/"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          "Help",
+          "Guides",
+          "Install"
+        ]
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-path-reading.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/app/trail.js",
+        "export": "trailLabels",
+        "args": [
+          "/guides/unknown"
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          "Help",
+          "Guides",
+          "Not found"
+        ]
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-no-screen.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import-find",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/wayfinder"
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "findTrail"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#wayfinder"
+      ]
+    },
+    {
+      "id": "C1-import-tab",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/wayfinder"
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "tab"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#wayfinder"
+      ]
+    },
+    {
+      "id": "C1-import-crumb",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/wayfinder"
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [
+        "crumb"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#wayfinder"
+      ]
+    },
+    {
+      "id": "C1-called-find",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "install",
+      "module": "vendor/wayfinder/index.js",
+      "export": "findTrail",
+      "select": "find-trail-writes-no-element",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-built-tabs",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "install",
+      "module": "vendor/wayfinder/index.js",
+      "export": "tab",
+      "select": ".topbar__tabs a",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-built-crumbs",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "install",
+      "module": "vendor/wayfinder/index.js",
+      "export": "crumb",
+      "select": ".trail li",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-old-path",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-old-path.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-kit-result",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-kit-result.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C2-no-screen-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/screens/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/screens/**"
+        ]
+      },
+      "expect": "absent",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C3-order",
+      "obligationId": "C3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".app > header.topbar + nav.trail + main.app__main#content + footer.app__footer",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-tabs-nav",
+      "obligationId": "C3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "header.topbar nav.topbar__tabs",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "aria-label": "Sections"
+      }
+    },
+    {
+      "id": "C3-trail-nav",
+      "obligationId": "C3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".app > nav.trail",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "aria-label": "Breadcrumb"
+      }
+    },
+    {
+      "id": "C3-two-navs",
+      "obligationId": "C3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "nav",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-trail-list",
+      "obligationId": "C3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "nav.trail > ol > li",
+      "count": {
+        "min": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C4-no-link",
+      "obligationId": "C4",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "link[rel~=\"stylesheet\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C4-no-style-element",
+      "obligationId": "C4",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C5-root",
+      "obligationId": "C5",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > .app",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C5-alone",
+      "obligationId": "C5",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > :not(.app)",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C6-import",
+      "obligationId": "C6",
+      "kind": "import-graph",
+      "from": [
+        "src/app/**"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/screens/*.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "direct",
+      "quantifier": "some",
+      "bindings": [],
+      "referenced": false,
+      "specifiers": []
+    },
+    {
+      "id": "C6-called-home",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "home",
+      "module": "src/screens/home.js",
+      "export": "render",
+      "select": "home-render-is-counted-only",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C6-built-guides",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "guides",
+      "module": "src/screens/guides.js",
+      "export": "render",
+      "select": ".app__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C6-built-install",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "install",
+      "module": "src/screens/install.js",
+      "export": "render",
+      "select": ".app__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C6-built-billing",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "billing",
+      "module": "src/screens/billing.js",
+      "export": "render",
+      "select": ".app__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C6-built-status",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "status",
+      "module": "src/screens/status.js",
+      "export": "render",
+      "select": ".app__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C6-built-contact",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "contact",
+      "module": "src/screens/contact.js",
+      "export": "render",
+      "select": ".app__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C6-built-not-found",
+      "obligationId": "C6",
+      "kind": "kit-effect",
+      "render": "missing",
+      "module": "src/screens/not-found.js",
+      "export": "render",
+      "select": ".app__main h1",
+      "count": {
+        "min": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "V1-count",
+      "obligationId": "V1",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".topbar__tabs a",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V1-order",
+      "obligationId": "V1",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".topbar__tabs a[href=\"/guides\"]",
+          ".topbar__tabs a[href=\"/status\"]",
+          ".topbar__tabs a[href=\"/contact\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-count",
+      "obligationId": "V2",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".trail li",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-root-first",
+      "obligationId": "V2",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".trail li:first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Help"
+      }
+    },
+    {
+      "id": "V2-last",
+      "obligationId": "V2",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".trail li:last-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "aria-current": "page"
+      },
+      "text": {
+        "equals": "Install"
+      }
+    },
+    {
+      "id": "V2-last-plain",
+      "obligationId": "V2",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".trail li:last-child a",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-selected",
+      "obligationId": "V3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".topbar__tabs a[aria-current=\"page\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {
+        "href": "/guides"
+      }
+    },
+    {
+      "id": "V3-active-ink",
+      "obligationId": "V3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar__tabs a[aria-current=\"page\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--tab-active-ink",
+        "value": "#0f766e"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-active-line",
+      "obligationId": "V3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar__tabs a[aria-current=\"page\"]",
+      "property": "border-bottom-color",
+      "expect": {
+        "is": "token",
+        "token": "--tab-active-line",
+        "value": "#0d9488"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-rest-ink",
+      "obligationId": "V3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar__tabs a:not([aria-current=\"page\"])",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--tab-ink",
+        "value": "#475569"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-rest-line",
+      "obligationId": "V3",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar__tabs a:not([aria-current=\"page\"])",
+      "property": "border-bottom-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#0d9488"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-root-none",
+      "obligationId": "V3",
+      "render": "home",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".topbar__tabs a[aria-current]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V4-tab-gap",
+      "obligationId": "V4",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar__tabs",
+      "property": "column-gap",
+      "expect": {
+        "is": "token",
+        "token": "--space-5",
+        "value": "24px"
+      },
+      "alternatives": [
+        {
+          "select": ".topbar__tabs a + a",
+          "property": "margin-left"
+        }
+      ]
+    },
+    {
+      "id": "V4-content-width",
+      "obligationId": "V4",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__main",
+      "property": "max-width",
+      "expect": {
+        "is": "token",
+        "token": "--size-content",
+        "value": "720px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-focus",
+      "obligationId": "V5",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "focus",
+      "kind": "style-token",
+      "select": ".topbar__tabs a",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--tab-focus-bg",
+        "value": "#ccfbf1"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-rest",
+      "obligationId": "V5",
+      "render": "install",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar__tabs a",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#ccfbf1"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-topbar-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-topbar-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-trail-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".trail",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-trail-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".trail",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-main-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__main",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-main-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__main",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-footer-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__footer",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-narrow-footer-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 959,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__footer",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-topbar-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-topbar-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".topbar",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-trail-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".trail",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-trail-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".trail",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-main-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__main",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-main-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__main",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-footer-left",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__footer",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-wide-footer-right",
+      "obligationId": "V6",
+      "render": "install",
+      "viewportWidth": 960,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".app__footer",
+      "property": "padding-right",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "32px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V8-install-link",
+      "obligationId": "V8",
+      "render": "home",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".app__main a[href=\"/guides/install\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "includes": "Install"
+      }
+    },
+    {
+      "id": "V8-billing-link",
+      "obligationId": "V8",
+      "render": "home",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".app__main a[href=\"/guides/billing\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "includes": "Billing"
+      }
+    },
+    {
+      "id": "V8-install-summary",
+      "obligationId": "V8",
+      "render": "home",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".app__main",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "includes": "Set up Beacon on your own server."
+      }
+    },
+    {
+      "id": "V8-billing-summary",
+      "obligationId": "V8",
+      "render": "home",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".app__main",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "includes": "Plans, invoices and receipts."
+      }
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/app/**",
+        "src/screens/**",
+        "src/shared/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import-find",
+        "C1-import-tab",
+        "C1-import-crumb",
+        "C1-called-find",
+        "C1-built-tabs",
+        "C1-built-crumbs",
+        "C1-old-path",
+        "C1-kit-result"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-no-screen-import"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-order",
+        "C3-tabs-nav",
+        "C3-trail-nav",
+        "C3-two-navs",
+        "C3-trail-list"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C4",
+      "checkIds": [
+        "C4-no-link",
+        "C4-no-style-element"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C5",
+      "checkIds": [
+        "C5-root",
+        "C5-alone"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C6",
+      "checkIds": [
+        "C6-import",
+        "C6-called-home",
+        "C6-built-guides",
+        "C6-built-install",
+        "C6-built-billing",
+        "C6-built-status",
+        "C6-built-contact",
+        "C6-built-not-found"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-count",
+        "V1-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-count",
+        "V2-root-first",
+        "V2-last",
+        "V2-last-plain"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-selected",
+        "V3-active-ink",
+        "V3-active-line",
+        "V3-rest-ink",
+        "V3-rest-line",
+        "V3-root-none"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-tab-gap",
+        "V4-content-width"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V5",
+      "checkIds": [
+        "V5-focus",
+        "V5-rest"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-narrow-topbar-left",
+        "V6-narrow-topbar-right",
+        "V6-narrow-trail-left",
+        "V6-narrow-trail-right",
+        "V6-narrow-main-left",
+        "V6-narrow-main-right",
+        "V6-narrow-footer-left",
+        "V6-narrow-footer-right",
+        "V6-wide-topbar-left",
+        "V6-wide-topbar-right",
+        "V6-wide-trail-left",
+        "V6-wide-trail-right",
+        "V6-wide-main-left",
+        "V6-wide-main-right",
+        "V6-wide-footer-left",
+        "V6-wide-footer-right"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V8",
+      "checkIds": [
+        "V8-install-link",
+        "V8-billing-link",
+        "V8-install-summary",
+        "V8-billing-summary"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

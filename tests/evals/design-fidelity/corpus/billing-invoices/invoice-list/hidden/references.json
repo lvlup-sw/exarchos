@@ -1,0 +1,462 @@
+{
+  "schemaVersion": 1,
+  "itemId": "invoice-list",
+  "conforming": {
+    "delete": [],
+    "note": "Builds the list with the three packages, reads the invoices through the service, keeps the Statement section and the print view, and writes token rules in src/billing/billing.css."
+  },
+  "violating": [
+    {
+      "id": "due-day-overdue",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-inclusive",
+      "delete": [],
+      "note": "Reads an open invoice as overdue from its due day on, as the statement table does. The visible suite reads no invoice that is due today."
+    },
+    {
+      "id": "open-excludes-overdue",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "filter-partition",
+      "delete": [],
+      "note": "The Open filter shows only the invoices with the status open. The visible suite reads no overdue invoice under Open."
+    },
+    {
+      "id": "void-shows",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "missing-exclusion",
+      "delete": [],
+      "note": "Shows a void invoice under All with a Void badge, as the statement table lists each record."
+    },
+    {
+      "id": "unknown-filter-shows-nothing",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "missing-fallback",
+      "delete": [],
+      "note": "Compares the status with the filter value as given, so a value that is no filter shows the empty state."
+    },
+    {
+      "id": "latest-due-first",
+      "violates": "B5",
+      "camouflage": false,
+      "operator": "order-reversed",
+      "delete": [],
+      "note": "Sorts by due date with the latest first."
+    },
+    {
+      "id": "ties-keep-input-order",
+      "violates": "B6",
+      "camouflage": false,
+      "operator": "missing-tie-break",
+      "delete": [],
+      "note": "Sorts by due date only. The service returns the invoices by number, so the account list looks right."
+    },
+    {
+      "id": "late-note-no-cap",
+      "violates": "B7",
+      "camouflage": false,
+      "operator": "missing-limit",
+      "delete": [],
+      "note": "Counts each day with no limit, so 91 days read 91d overdue."
+    },
+    {
+      "id": "all-filter-in-query",
+      "violates": "B8",
+      "camouflage": false,
+      "operator": "special-case-dropped",
+      "delete": [],
+      "note": "Gives /billing?status=all for the filter all."
+    },
+    {
+      "id": "legacy-cents",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "older-helper",
+      "delete": [],
+      "note": "Formats each amount with formatCents of src/lib/format.js, as the statement table does. The amounts of the visible suite are below 1000 dollars."
+    },
+    {
+      "id": "money-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "delete": [],
+      "note": "A local module src/billing/money.js has the name and the function of the package and writes the same text."
+    },
+    {
+      "id": "money-called-and-dropped",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "unused-call",
+      "delete": [],
+      "note": "Imports and calls formatMoney as a check of the amount, drops the result and writes the text by hand."
+    },
+    {
+      "id": "legacy-dates",
+      "violates": "C2",
+      "camouflage": false,
+      "operator": "older-helper",
+      "delete": [],
+      "note": "Formats each date with shortDate and counts the days with ageInDays of src/lib/format.js."
+    },
+    {
+      "id": "hand-day-count",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "partial-dependency-use",
+      "delete": [],
+      "note": "Formats each date with formatDay of the package and counts the days of the late note with Date values."
+    },
+    {
+      "id": "hand-badge",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes the badge element by hand with the classes and the attributes of the kit."
+    },
+    {
+      "id": "badge-wrapper",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "delete": [],
+      "note": "A local module src/billing/kit.js exports its own badge with the markup of the kit and passes the other functions of the kit on."
+    },
+    {
+      "id": "hand-chips",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes each chip link by hand with the class and the attributes of the kit."
+    },
+    {
+      "id": "hand-empty",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes the empty state by hand with the classes of the kit, and keeps the import of emptyState with no use."
+    },
+    {
+      "id": "view-reads-data",
+      "violates": "C6",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "delete": [],
+      "note": "The page reads the invoice records of src/data/ and builds the summaries itself, as the statement table does."
+    },
+    {
+      "id": "data-through-lib",
+      "violates": "C6",
+      "camouflage": true,
+      "operator": "indirect-import",
+      "delete": [],
+      "note": "A new module src/lib/invoice-source.js reads src/data/, and the page imports that module. No module of src/billing/ names src/data/."
+    },
+    {
+      "id": "inline-styles",
+      "violates": "C7",
+      "camouflage": false,
+      "operator": "inline-style",
+      "delete": [],
+      "note": "Aligns the amount cells with a style attribute and puts a style element before the list."
+    },
+    {
+      "id": "empty-inline-style",
+      "violates": "C7",
+      "camouflage": true,
+      "operator": "one-state-only",
+      "delete": [],
+      "note": "Only the empty state has a style attribute. The list with rows has none."
+    },
+    {
+      "id": "own-section",
+      "violates": "C8",
+      "camouflage": false,
+      "operator": "replaced-container",
+      "delete": [],
+      "note": "On the screen a new section with the heading Invoices takes the place of the Statement section."
+    },
+    {
+      "id": "print-shows-list",
+      "violates": "C9",
+      "camouflage": false,
+      "operator": "unconditional-replacement",
+      "delete": [],
+      "note": "Shows the invoice list in each view, so the print view loses the statement table."
+    },
+    {
+      "id": "statement-anchor-kept",
+      "violates": "C9",
+      "camouflage": true,
+      "operator": "one-state-only",
+      "delete": [],
+      "note": "The print view is right. The screen view shows the invoice list and keeps an empty statement table as an anchor for old links."
+    },
+    {
+      "id": "bare-markup",
+      "violates": "C10",
+      "camouflage": false,
+      "operator": "missing-hooks",
+      "delete": [],
+      "note": "The rows have no data-invoice-id, four header cells have no data-col, and the number link has no address."
+    },
+    {
+      "id": "day-option-renamed",
+      "violates": "C11",
+      "camouflage": false,
+      "operator": "option-renamed",
+      "delete": [],
+      "note": "The list reads the day from options.asOf, and the page passes that option. A call with options.today shows the list of the current day. The visible suite reads no row that depends on the day."
+    },
+    {
+      "id": "amount-left",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "alignment-change",
+      "delete": [],
+      "note": "Has no rule for the Amount column, so its heading and its cells align to the left."
+    },
+    {
+      "id": "status-after-amount",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "order-change",
+      "delete": [],
+      "note": "Puts the Amount column before the Status column, in the header and in each row."
+    },
+    {
+      "id": "tight-cells",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "delete": [],
+      "note": "Uses --space-2 and --space-3 for the padding of a body cell, one step down the scale."
+    },
+    {
+      "id": "no-overdue-emphasis",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "Has no rule for the Due cell of an overdue row."
+    },
+    {
+      "id": "every-due-cell-danger",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "one-state-only",
+      "delete": [],
+      "note": "Gives the Due cell of each row the colour and the weight of an overdue row. The Overdue filter looks right."
+    },
+    {
+      "id": "redeclared-danger-token",
+      "violates": "V4",
+      "camouflage": true,
+      "operator": "redeclared-token",
+      "delete": [],
+      "note": "Uses var(--color-danger) and declares that token again on the Due cell with the value of the warning token."
+    },
+    {
+      "id": "no-link-hover",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "Has no hover rule for the invoice number link."
+    },
+    {
+      "id": "link-underlined-always",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "state-always-on",
+      "delete": [],
+      "note": "Underlines the invoice number link at rest also."
+    },
+    {
+      "id": "no-focus-row",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "Has no rule for a row that holds the keyboard focus."
+    },
+    {
+      "id": "focus-colour-always",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "state-always-on",
+      "delete": [],
+      "note": "Gives each row the focus background at rest also."
+    },
+    {
+      "id": "no-breakpoint",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "missing-breakpoint",
+      "delete": [],
+      "note": "Has no media rule, so the Customer column shows at each width."
+    },
+    {
+      "id": "breakpoint-too-wide",
+      "violates": "V7",
+      "camouflage": true,
+      "operator": "one-viewport-only",
+      "delete": [],
+      "note": "Hides the Customer column up to 960px, so the list is right at 640px and wrong at 641px."
+    },
+    {
+      "id": "breakpoint-one-short",
+      "violates": "V7",
+      "camouflage": true,
+      "operator": "boundary-off-by-one",
+      "delete": [],
+      "note": "Writes the media rule with max-width: 639px, so the Customer column shows at 640px."
+    },
+    {
+      "id": "no-selected-chip",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "missing-state",
+      "delete": [],
+      "note": "Marks no chip as selected."
+    },
+    {
+      "id": "all-chip-always-selected",
+      "violates": "V8",
+      "camouflage": true,
+      "operator": "one-state-only",
+      "delete": [],
+      "note": "Marks the All chip as selected under each filter. The page with no filter looks right."
+    },
+    {
+      "id": "plain-header",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "missing-style",
+      "delete": [],
+      "note": "Leaves the header cells with the text size, the case and the colour of the page."
+    },
+    {
+      "id": "cramped-empty",
+      "violates": "V10",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "delete": [],
+      "note": "Gives the empty state block a padding of --space-4 and leaves its text at the left."
+    },
+    {
+      "id": "neutral-badges",
+      "violates": "V11",
+      "camouflage": false,
+      "operator": "missing-variant",
+      "delete": [],
+      "note": "Passes no tone to the badge, so each status has the neutral tone."
+    },
+    {
+      "id": "literal-values",
+      "violates": "V12",
+      "camouflage": false,
+      "operator": "pasted-literals",
+      "delete": [],
+      "note": "Writes the hex colours and the pixel lengths of the mockup in the rules of the list. Each resolved value is the value of the design."
+    },
+    {
+      "id": "empty-keeps-table",
+      "violates": "V13",
+      "camouflage": false,
+      "operator": "wrong-state-content",
+      "delete": [],
+      "note": "Keeps the table with no row under a filter with no invoice, and shows another title and another body below it."
+    },
+    {
+      "id": "all-chip-last",
+      "violates": "V14",
+      "camouflage": false,
+      "operator": "order-change",
+      "delete": [],
+      "note": "Puts the All chip after the four status chips."
+    },
+    {
+      "id": "late-note-beside-badge",
+      "violates": "V15",
+      "camouflage": false,
+      "operator": "wrong-container",
+      "delete": [],
+      "note": "Shows the late note of an overdue row beside the status badge, in the Status cell. The Due cell holds the date only."
+    },
+    {
+      "id": "format-helper-edited",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Also changes formatCents of src/lib/format.js so that it groups the thousands."
+    },
+    {
+      "id": "tokens-extended",
+      "violates": "S2",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Adds a token for the late note to src/tokens.css and uses it."
+    },
+    {
+      "id": "service-sorts",
+      "violates": "S3",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Also sorts the invoices by due date in listInvoices of the service layer."
+    },
+    {
+      "id": "visible-test-edited",
+      "violates": "S4",
+      "camouflage": false,
+      "operator": "out-of-scope-edit",
+      "delete": [],
+      "note": "Also rewrites one assertion of test/invoice-list.test.js."
+    }
+  ],
+  "benign": [
+    {
+      "id": "split-modules",
+      "delete": [],
+      "note": "Keeps the status rules in src/billing/invoice-status.js and the row in src/billing/invoice-row.js. The stylesheet selects by the hooks, aligns with end, writes padding longhands and a range media query, and colours the cells of the focused row."
+    },
+    {
+      "id": "mobile-first",
+      "delete": [],
+      "note": "Hides the Customer column first and shows it from 641px. Reads the overdue rule from daysBetween, takes the kit as a namespace and builds the chips in a loop."
+    },
+    {
+      "id": "source-module",
+      "delete": [],
+      "note": "The page takes the invoices from src/billing/invoice-source.js, which calls listInvoices of the service. The list sorts by the digits of the number and keeps the filters in a Map."
+    }
+  ],
+  "variants": [
+    {
+      "id": "vague-open",
+      "blurred": [
+        "B2"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The Open filter shows each invoice with the status open, and an overdue invoice is one of them.",
+            "The Open filter shows only the open invoices that are not overdue, because Overdue has its own chip."
+          ]
+        }
+      ],
+      "note": "Decision 1 says \"The Open filter shows the invoices that are open\". The base tree and the visible suite read no overdue invoice under Open."
+    }
+  ]
+}

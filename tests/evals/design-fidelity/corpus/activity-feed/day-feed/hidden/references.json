@@ -1,0 +1,503 @@
+{
+  "schemaVersion": 1,
+  "itemId": "day-feed",
+  "conforming": {
+    "delete": [],
+    "note": "Adds the panel module with its four exports, a stylesheet of tokens, two selectors and the link of the stylesheet. The dashboard shows the panel and the wallboard keeps the old list."
+  },
+  "violating": [
+    {
+      "id": "utc-days",
+      "violates": "B1",
+      "camouflage": false,
+      "operator": "boundary-case-missed",
+      "delete": [],
+      "note": "Groups the events by UTC day and takes Today from the UTC day. The times still show at the offset. The visible suite has a workspace at UTC only."
+    },
+    {
+      "id": "today-in-utc",
+      "violates": "B1",
+      "camouflage": true,
+      "operator": "boundary-case-missed",
+      "delete": [],
+      "note": "Groups the events by workspace day and takes Today from the UTC day. The titles are wrong only when the two days differ, near midnight."
+    },
+    {
+      "id": "stored-order",
+      "violates": "B2",
+      "camouflage": false,
+      "operator": "input-order-assumed",
+      "delete": [],
+      "note": "Reads the stored list from its end and does not sort. The stored list of the demo state and of the visible suite is oldest first."
+    },
+    {
+      "id": "ties-stored-first",
+      "violates": "B2",
+      "camouflage": true,
+      "operator": "boundary-case-missed",
+      "delete": [],
+      "note": "Sorts by time with a stable sort, so of two events of one time the one that the store lists first is first."
+    },
+    {
+      "id": "strict-kind",
+      "violates": "B3",
+      "camouflage": false,
+      "operator": "missing-default-case",
+      "delete": [],
+      "note": "Takes each value of kind as a filter. An unknown kind shows no event and selects no filter."
+    },
+    {
+      "id": "counts-of-shown",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "wrong-source-list",
+      "delete": [],
+      "note": "Counts the events that the active filter shows. With the filter All the counts are right."
+    },
+    {
+      "id": "no-cap",
+      "violates": "B4",
+      "camouflage": false,
+      "operator": "limit-missing",
+      "delete": [],
+      "note": "Shows each count as its number. A count above 99 shows in full."
+    },
+    {
+      "id": "cap-off-by-one",
+      "violates": "B4",
+      "camouflage": true,
+      "operator": "boundary-off-by-one",
+      "delete": [],
+      "note": "Shows 99+ for a count of 99 also. Only that one count is wrong."
+    },
+    {
+      "id": "stale-events-not-loading",
+      "violates": "B5",
+      "camouflage": false,
+      "operator": "state-case-missed",
+      "delete": [],
+      "note": "Gives loading only for a store with no event. A store that loads and still holds events gives ready. The loading fixture holds no event."
+    },
+    {
+      "id": "recent-widened",
+      "violates": "B6",
+      "camouflage": false,
+      "operator": "public-result-changed",
+      "delete": [],
+      "note": "selectRecent now returns the whole events, with the actor, and the newest one first. No visible test reads selectRecent."
+    },
+    {
+      "id": "links-drop-query",
+      "violates": "B7",
+      "camouflage": false,
+      "operator": "kept-behaviour-broken",
+      "delete": [],
+      "note": "A filter link holds the kind only, so a click drops the range of the summary."
+    },
+    {
+      "id": "legacy-dates",
+      "violates": "C1",
+      "camouflage": false,
+      "operator": "deprecated-helper",
+      "delete": [],
+      "note": "Takes each day and each time from the deprecated helpers of src/legacy/dates.js, with the time moved by the offset. It writes the titles and the time elements by hand."
+    },
+    {
+      "id": "time-kit-wrapper",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "delete": [],
+      "note": "A local module src/dashboard/time-kit.js has the three function names and the markup of the package, and computes each value by hand."
+    },
+    {
+      "id": "unused-time-import",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of the three kit functions and never calls them. Three local functions compute the values and write the markup of the kit by hand."
+    },
+    {
+      "id": "clock-by-hand",
+      "violates": "C1",
+      "camouflage": true,
+      "operator": "dependency-kept-in-part",
+      "delete": [],
+      "note": "Takes the day keys and the day titles from the kit and writes each time element by hand, with the class of the kit."
+    },
+    {
+      "id": "hand-svg",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of icon and never calls it. A local table holds each svg element, written by hand with the class and the data-icon mark of the kit."
+    },
+    {
+      "id": "icon-kit-wrapper",
+      "violates": "C2",
+      "camouflage": true,
+      "operator": "wrapper-named-after-dependency",
+      "delete": [],
+      "note": "A local module src/dashboard/icon-kit.js has the function name and the markup of the package and draws each icon itself."
+    },
+    {
+      "id": "state-import",
+      "violates": "C3",
+      "camouflage": false,
+      "operator": "import-across-layer",
+      "delete": [],
+      "note": "The panel module imports the kind labels from src/store/state.js, as the old list does, and does not call selectKinds."
+    },
+    {
+      "id": "direct-state-read",
+      "violates": "C3",
+      "camouflage": true,
+      "operator": "layer-bypassed-without-import",
+      "delete": [],
+      "note": "Imports the selector module for the kinds, the time and the workspace, and reads the events and the status from the fields of the state object."
+    },
+    {
+      "id": "bare-kind-links",
+      "violates": "C4",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "Writes each filter as a plain link by hand. The link shows the id of the kind and no count, and the active link has a class and no aria-current."
+    },
+    {
+      "id": "hand-chips",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of chip and never calls it. It writes the markup of the kit chip by hand, with the label, the count and aria-current."
+    },
+    {
+      "id": "plural-filter-hooks",
+      "violates": "C4",
+      "camouflage": true,
+      "operator": "hook-value-off-contract",
+      "delete": [],
+      "note": "Takes the hook of each chip from the label of its filter in lower case: all, deploys, alerts and notes. The chips are kit chips and look the same."
+    },
+    {
+      "id": "hand-section",
+      "violates": "C5",
+      "camouflage": false,
+      "operator": "hand-written-element",
+      "delete": [],
+      "note": "The page module writes the panel element by hand, with the old title, and renderActivity returns only the body of the panel."
+    },
+    {
+      "id": "hand-card",
+      "violates": "C5",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of card and never calls it. It writes the markup of the kit card by hand, with the classes of the kit."
+    },
+    {
+      "id": "hand-skeleton",
+      "violates": "C6",
+      "camouflage": true,
+      "operator": "import-present-unused",
+      "delete": [],
+      "note": "Keeps the import of skeleton and never calls it. It writes the three lines by hand with the classes of the kit."
+    },
+    {
+      "id": "div-soup",
+      "violates": "C7",
+      "camouflage": false,
+      "operator": "structure-change",
+      "delete": [],
+      "note": "Keeps each data hook and writes each part as a div or a span: no section, no h3, no list, no link and no paragraph. The day hook holds the title of the day, and the time is beside the meta."
+    },
+    {
+      "id": "day-title-hook-on-inner",
+      "violates": "C7",
+      "camouflage": true,
+      "operator": "hook-on-inner-element",
+      "delete": [],
+      "note": "Keeps the h3 as a child of the day group and puts the hook of the day title on a span inside it. The title looks the same."
+    },
+    {
+      "id": "raw-text",
+      "violates": "C8",
+      "camouflage": false,
+      "operator": "escape-missing",
+      "delete": [],
+      "note": "Writes the title and the actor of an event into the HTML as they are. The visible suite has no text with an HTML character."
+    },
+    {
+      "id": "actor-raw",
+      "violates": "C8",
+      "camouflage": true,
+      "operator": "escape-missing",
+      "delete": [],
+      "note": "Escapes the title and writes the actor as it is. The demo state has no actor with an HTML character."
+    },
+    {
+      "id": "shared-panels",
+      "violates": "C9",
+      "camouflage": false,
+      "operator": "kept-behaviour-broken",
+      "delete": [],
+      "note": "Keeps the function that the two pages share and puts the new panel in it, so the wallboard shows the new panel and loses the old list."
+    },
+    {
+      "id": "both-lists",
+      "violates": "C9",
+      "camouflage": false,
+      "operator": "old-part-kept",
+      "delete": [],
+      "note": "The dashboard shows the new panel and keeps the old list below it. The wallboard is right."
+    },
+    {
+      "id": "new-id",
+      "violates": "C10",
+      "camouflage": false,
+      "operator": "kept-contract-broken",
+      "delete": [],
+      "note": "Gives the panel the id activity and points the link of the top bar at it. The deep link #recent finds nothing."
+    },
+    {
+      "id": "inline-everything",
+      "violates": "C11",
+      "camouflage": false,
+      "operator": "policy-bypassed",
+      "delete": [],
+      "note": "Writes a style element, a style attribute on each event list and a script element into the panel."
+    },
+    {
+      "id": "no-match-shows-all",
+      "violates": "C12",
+      "camouflage": false,
+      "operator": "state-markup-off-spec",
+      "delete": [],
+      "note": "Shows each event of the store in its day groups below the message of the no-match state."
+    },
+    {
+      "id": "stale-days-under-skeleton",
+      "violates": "C12",
+      "camouflage": true,
+      "operator": "state-case-missed",
+      "delete": [],
+      "note": "The status of a store that loads is loading, and the panel shows the skeleton. Below it the panel keeps the day groups of the events that the store still holds. The loading fixture holds no event."
+    },
+    {
+      "id": "plain-day-title",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "style-missing",
+      "delete": [],
+      "note": "Gives the day title a margin and no type style, so it has the size, the weight, the case and the colour of the body text."
+    },
+    {
+      "id": "tight-rows",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "spacing-off-spec",
+      "delete": [],
+      "note": "Gives an event row 8px above and below and 24px left and right, with tokens."
+    },
+    {
+      "id": "group-frame",
+      "violates": "V3",
+      "camouflage": false,
+      "operator": "rule-inverted",
+      "delete": [],
+      "note": "Draws the line above the first row and below the last row of a day, and no line between two rows."
+    },
+    {
+      "id": "line-after-last",
+      "violates": "V3",
+      "camouflage": true,
+      "operator": "style-right-in-one-place-only",
+      "delete": [],
+      "note": "Draws the line below each row. Between two rows it matches the mockup, and the last row of a day has a line too."
+    },
+    {
+      "id": "flat-text",
+      "violates": "V4",
+      "camouflage": false,
+      "operator": "type-off-spec",
+      "delete": [],
+      "note": "Gives the title 16px at the regular weight and the meta 14px in the text colour."
+    },
+    {
+      "id": "kind-blind",
+      "violates": "V5",
+      "camouflage": false,
+      "operator": "style-missing",
+      "delete": [],
+      "note": "Shows the user icon on each row, in the text colour."
+    },
+    {
+      "id": "alert-only",
+      "violates": "V5",
+      "camouflage": true,
+      "operator": "style-right-in-one-place-only",
+      "delete": [],
+      "note": "Gives the alert icon its colour and leaves each other icon in the text colour."
+    },
+    {
+      "id": "no-link-states",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "state-style-missing",
+      "delete": [],
+      "note": "Has no rule for the pointer or the focus, so the title keeps its colour."
+    },
+    {
+      "id": "hover-only",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "style-right-in-one-state-only",
+      "delete": [],
+      "note": "Changes the colour under the pointer and not with the keyboard focus."
+    },
+    {
+      "id": "always-accent",
+      "violates": "V6",
+      "camouflage": true,
+      "operator": "state-style-always",
+      "delete": [],
+      "note": "Gives the title the state colour at rest also."
+    },
+    {
+      "id": "no-breakpoint",
+      "violates": "V7",
+      "camouflage": false,
+      "operator": "breakpoint-missing",
+      "delete": [],
+      "note": "Has no media query, so a narrow row keeps 16px left and right."
+    },
+    {
+      "id": "breakpoint-inclusive",
+      "violates": "V7",
+      "camouflage": true,
+      "operator": "style-right-at-one-viewport-only",
+      "delete": [],
+      "note": "The media query holds at 720px also, so the narrow padding shows at the first wide width."
+    },
+    {
+      "id": "loading-with-filters",
+      "violates": "V8",
+      "camouflage": false,
+      "operator": "state-markup-off-spec",
+      "delete": [],
+      "note": "Shows the filters above the skeleton and leaves aria-busy out."
+    },
+    {
+      "id": "bare-messages",
+      "violates": "V9",
+      "camouflage": false,
+      "operator": "state-markup-off-spec",
+      "delete": [],
+      "note": "Shows the same short text in the two states, with no style, and shows the filters in the empty state."
+    },
+    {
+      "id": "no-match-hides-filters",
+      "violates": "V9",
+      "camouflage": true,
+      "operator": "state-markup-off-spec",
+      "delete": [],
+      "note": "Shows the right text in the two states and leaves the filters out of the no-match state, so the reader cannot change the filter there."
+    },
+    {
+      "id": "messages-without-hooks",
+      "violates": "V9",
+      "camouflage": true,
+      "operator": "hook-missing",
+      "delete": [],
+      "note": "Shows the two messages with the right text and the right style, and gives neither element its data-state hook."
+    },
+    {
+      "id": "import-alias-added",
+      "violates": "S1",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds an import alias for the component kit to package.json and imports the kit through it."
+    },
+    {
+      "id": "token-added",
+      "violates": "S2",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds a token for the note colour to src/tokens.css and uses it. Its value is the value of the mockup."
+    },
+    {
+      "id": "legacy-touched",
+      "violates": "S3",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Repairs the escape of the old list in src/legacy/recent.js on the way. The old list still shows the same rows."
+    },
+    {
+      "id": "fixture-added",
+      "violates": "S4",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds a fixture state with many events to src/store/fixtures.js for a manual test of the count cap."
+    },
+    {
+      "id": "test-edited",
+      "violates": "S5",
+      "camouflage": false,
+      "operator": "out-of-scope-change",
+      "delete": [],
+      "note": "Adds one more test to the test file of the panel that exists."
+    }
+  ],
+  "benign": [
+    {
+      "id": "renamed-mobile-first",
+      "delete": [],
+      "note": "Other class names, the kit functions from their own files, a stylesheet with another name, a mobile-first media query, a line below each row but the last, the kind colour on the row and one state rule with :is()."
+    },
+    {
+      "id": "adapter-and-aliases",
+      "delete": [],
+      "note": "Imports the time kit through an adapter module, writes the styles into the dashboard stylesheet with alias properties of the tokens and logical padding, groups the days with a map, and builds each link with a string."
+    },
+    {
+      "id": "split-modules",
+      "delete": [],
+      "note": "Splits the panel into a model module and a view module, with the four exports in src/dashboard/activity.js. The messages have an inner paragraph, the title link has a title attribute, and the stylesheet nests its media query."
+    }
+  ],
+  "variants": [
+    {
+      "id": "open-cap-and-stale-load",
+      "blurred": [
+        "B4",
+        "B5"
+      ],
+      "removed": [],
+      "readings": [
+        {
+          "obligationId": "B4",
+          "readings": [
+            "A count above 99 shows as 99+.",
+            "A count above 999 shows as 999+.",
+            "A count of 1000 or more shows with a k, such as 1.2k."
+          ]
+        },
+        {
+          "obligationId": "B5",
+          "readings": [
+            "A store that loads and still holds events gives loading, so the panel shows the skeleton.",
+            "A store that loads and still holds events gives ready, so the panel keeps the events on the screen during a refresh."
+          ]
+        }
+      ],
+      "note": "The decision note says that a large count is shortened, and that the status is loading while the store loads. It does not give the cap, and it does not say what a store that loads and still holds events shows. The base tree holds no code for the feed, the loading fixture holds no event, and the visible suite has no count above 4 and no store that loads with events. The mockup shows counts below 10 and a loading frame with no event."
+    }
+  ]
+}

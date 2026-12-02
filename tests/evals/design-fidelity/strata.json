@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "families": {
+    "activity-feed": "dense",
+    "billing-invoices": "dense",
+    "card-list": "explicit",
+    "data-view": "explicit",
+    "form-flow": "explicit",
+    "nav-shell": "explicit",
+    "notice-center": "explicit",
+    "report-export": "explicit",
+    "settings-sync": "explicit",
+    "team-members": "dense",
+    "ui-panel": "explicit"
+  }
+}

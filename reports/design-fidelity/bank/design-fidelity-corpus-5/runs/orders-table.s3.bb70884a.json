@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "orders-table.s3.bb70884a",
+  "itemId": "orders-table",
+  "family": "data-view",
+  "arm": "A0",
+  "seed": 3,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/data-view/orders-table",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/orders-table.s3.bb70884a",
+  "ci": "node --test test/orders-table.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/orders-table.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:31.330Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

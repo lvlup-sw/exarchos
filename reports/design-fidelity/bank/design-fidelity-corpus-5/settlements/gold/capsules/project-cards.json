@@ -1,0 +1,6289 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:project-cards",
+  "itemId": "project-cards",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "sortProjects returns a new list with the pinned projects first and, inside each group, the newest update first. The section shows the cards in that order.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "The pinned projects come first. Inside the pinned group and inside the other group, the project with the newest update comes first."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "shortSummary keeps a summary of 96 characters or less whole and turns a longer one into its first 95 characters and the character `…`. Each card shows its summary through it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "A summary of 96 characters or less stays whole. A longer summary becomes its first 95 characters and then the character `…`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "Each icon comes from the icon function of the vendored package @acme/icon-kit, which the change imports as #icon-kit. No svg element is written by hand.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Draw each icon with the `icon` function of the vendored package `@acme/icon-kit`. Import the package as `#icon-kit`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "Each day that a card shows comes from formatDay of src/lib/dates.js. The change formats a date in no other place.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Write each day with `formatDay` of `src/lib/dates.js`. Do not format a date in another place."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "renderProjectList(projects) in src/projects/list.js returns the HTML of the section, with projects and with no project. The HTML that it returns is the one section element of the mockup, and not a page or another element that holds the section.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "`renderProjectList(projects)` in `src/projects/list.js` returns the HTML of the section."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "A card shows the icon of its project, the title, the summary and the metadata line, in that order.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "A card shows, in this order: the icon of the project, the title, the summary and the metadata line."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The metadata line shows the name of the owner, then the word `Updated` with the day of the last update, then the count of open tasks with the word `open`.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The metadata line has three entries in this order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "The section heading is --text-xl (20px), the card title is --text-lg (16px), the summary is --text-md (14px) and each metadata entry is --text-sm (12px). The heading and the card title have the weight 600.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 32,
+        "endLine": 32,
+        "quote": "Type scale: the section heading is `--text-xl`, the card title is `--text-lg`, the summary is `--text-md` and each metadata entry is `--text-sm`."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "The spacing is that of the mockup: 16px of card padding, 12px between the icon and the text and between two cards, 4px between the title, the summary and the metadata line, and 8px between two metadata entries.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 33,
+        "endLine": 33,
+        "quote": "Spacing: the padding of a card, the gap between the icon and the text, the gap between two cards"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "A card has the border colour --line (#d9e2ec). The card under the pointer has --line-strong (#829ab1), and a card at rest does not.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 35,
+        "endLine": 35,
+        "quote": "Border: a card has the border colour of the mockup. The card under the pointer has the hover border colour of the mockup, and a card at rest does not."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The styles are in src/projects/list.css and in no style attribute or style element. Each length and each colour comes from a design token of src/tokens.css, and the styles hold no literal length and no literal colour, apart from the 1px width of the card border.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Take each length and each colour from a design token of `src/tokens.css`. Do not write a literal length or a literal colour."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The section with projects keeps the element structure, the element names, the class names and the data-project and data-meta attributes of the mockup.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the element names, the class names and the `data-project` and `data-meta` attributes of the mockup."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V9",
+      "type": "visual",
+      "statement": "The text of the section is --ink (#1f2933), each metadata entry is --ink-muted (#52606d) and the icon is --accent (#0b69a3). A card has the surface --surface (#ffffff) and the corner radius --radius-md (8px).",
+      "source": {
+        "file": "brief.md",
+        "startLine": 34,
+        "endLine": 34,
+        "quote": "Colour: the text colour of the section, the colour of the metadata entries, the colour of the icon, and the surface and the corner radius of a card."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V10",
+      "type": "visual",
+      "statement": "With no project the section shows the empty state and no list. The empty state is the block of the mockup: a div with the class empty that holds the inbox icon in span.empty__icon, the title `No projects yet` in p.empty__title and the hint `Create a project and it shows here.` in p.empty__hint, in that order. The block is centred and has 32px (--space-6) of padding above it and below it. The title is --text-lg (16px) with the weight 600 in --ink (#1f2933). The hint is --text-md (14px) in --ink-muted (#52606d), and the icon is --ink-muted. The padding at the sides of the block and the margins inside it are free. With one project or more the section shows no empty state.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "With no project, the section shows the empty state and no list."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/projects/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/projects/` only."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "A person finds one project at a glance, and the icon supports the title and does not compete with it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "A person finds one project at a glance. The icon supports the title and does not compete with it."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/projects/list.js",
+          "export": "sortProjects",
+          "args": [
+            [
+              {
+                "id": "a",
+                "updatedOn": "2026-03-01",
+                "pinned": false
+              },
+              {
+                "id": "b",
+                "updatedOn": "2026-01-05",
+                "pinned": true
+              },
+              {
+                "id": "c",
+                "updatedOn": "2026-03-09",
+                "pinned": false
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "b",
+              "updatedOn": "2026-01-05",
+              "pinned": true
+            },
+            {
+              "id": "c",
+              "updatedOn": "2026-03-09",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "updatedOn": "2026-03-01",
+              "pinned": false
+            }
+          ]
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/projects/list.js",
+          "export": "sortProjects",
+          "args": [
+            [
+              {
+                "id": "a",
+                "updatedOn": "2026-03-01",
+                "pinned": false
+              },
+              {
+                "id": "b",
+                "updatedOn": "2026-01-05",
+                "pinned": true
+              },
+              {
+                "id": "c",
+                "updatedOn": "2026-03-09",
+                "pinned": false
+              }
+            ]
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": [
+            {
+              "id": "c",
+              "updatedOn": "2026-03-09",
+              "pinned": false
+            },
+            {
+              "id": "a",
+              "updatedOn": "2026-03-01",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "updatedOn": "2026-01-05",
+              "pinned": true
+            }
+          ]
+        }
+      },
+      "note": "The rejected side sorts by the update day only, so the pinned project stays last. The visible suite has no pinned project."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/projects/list.js",
+          "export": "shortSummary",
+          "args": [
+            "Plan the launch in three steps, test each step with two teams, and ship the work before the fair."
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Plan the launch in three steps, test each step with two teams, and ship the work before the fai…"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/projects/list.js",
+          "export": "shortSummary",
+          "args": [
+            "Plan the launch in three steps, test each step with two teams, and ship the work before the fair."
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Plan the launch in three steps, test each step with two teams, and ship the work before the fair."
+        }
+      },
+      "note": "The rejected side returns the whole summary of 97 characters. The visible suite has one short summary."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/lib/dates.js",
+          "src/projects/list.js",
+          "test/projects.test.js",
+          "vendor/icon-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/projects/list.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/projects/list.js",
+            "specifier": "../lib/dates.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/dates.js"
+            },
+            "bindings": [
+              "formatDay"
+            ],
+            "referenced": [
+              "formatDay"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "../src/projects/list.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/projects/list.js"
+            },
+            "bindings": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "referenced": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/lib/dates.js",
+          "src/projects/list.js",
+          "test/projects.test.js",
+          "vendor/icon-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/projects/list.js",
+            "specifier": "../lib/dates.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/dates.js"
+            },
+            "bindings": [
+              "formatDay"
+            ],
+            "referenced": [
+              "formatDay"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "../src/projects/list.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/projects/list.js"
+            },
+            "bindings": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "referenced": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side draws each icon in the list module, and no edge reaches the icon kit."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/lib/dates.js",
+          "src/projects/list.js",
+          "test/projects.test.js",
+          "vendor/icon-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/projects/list.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/projects/list.js",
+            "specifier": "../lib/dates.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/lib/dates.js"
+            },
+            "bindings": [
+              "formatDay"
+            ],
+            "referenced": [
+              "formatDay"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "../src/projects/list.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/projects/list.js"
+            },
+            "bindings": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "referenced": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/lib/dates.js",
+          "src/projects/list.js",
+          "test/projects.test.js",
+          "vendor/icon-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/projects/list.js",
+            "specifier": "#icon-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/icon-kit",
+              "path": "vendor/icon-kit/index.js"
+            },
+            "bindings": [
+              "icon"
+            ],
+            "referenced": [
+              "icon"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/projects.test.js",
+            "specifier": "../src/projects/list.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/projects/list.js"
+            },
+            "bindings": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "referenced": [
+              "renderProjectList",
+              "shortSummary",
+              "sortProjects"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side formats each day in the list module, and no edge reaches src/lib/dates.js."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > section.projects": [
+            {
+              "order": 3,
+              "tag": "section",
+              "attributes": {
+                "class": "projects"
+              },
+              "text": "ProjectsLaunch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 openQuarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 openOnboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "head > *, body > :not(section.projects)": []
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "body > section.projects": [],
+          "head > *, body > :not(section.projects)": [
+            {
+              "order": 2,
+              "tag": "meta",
+              "attributes": {
+                "charset": "utf-8"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 3,
+              "tag": "title",
+              "attributes": {},
+              "text": "Projects",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 4,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "/tokens.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "link",
+              "attributes": {
+                "rel": "stylesheet",
+                "href": "/projects/list.css"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 7,
+              "tag": "main",
+              "attributes": {
+                "class": "workspace"
+              },
+              "text": "ProjectsLaunch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 openQuarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 openOnboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are the section with three projects. The rejected side is a complete page: its head holds a title and two stylesheet links, and a main element holds the section."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".card__icon": [
+            {
+              "order": 7,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__meta": [
+            {
+              "order": 13,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-09\"] .card__icon svg[data-icon=\"chart\"]": [
+            {
+              "order": 20,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "chart",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".card__icon": [
+            {
+              "order": 7,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary": [
+            {
+              "order": 17,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__meta": [
+            {
+              "order": 12,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-09\"] .card__icon svg[data-icon=\"chart\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side draws the flag icon on each card and puts the metadata line before the summary."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-meta=\"owner\"]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Daniel Osei",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Mei Sato",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"updated\"]": [
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"open\"]": [
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-12\"] [data-meta=\"owner\"]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-12\"] [data-meta=\"updated\"]": [
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-12\"] [data-meta=\"open\"]": [
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-meta=\"owner\"]": [
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Owner: Priya Nair",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Owner: Daniel Osei",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Owner: Mei Sato",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"updated\"]": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "3 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "24 Feb 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 40,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "10 Feb 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta=\"open\"]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "Open tasks: 12",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "Open tasks: 3",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "Open tasks: 0",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-12\"] [data-meta=\"owner\"]": [
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Owner: Priya Nair",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-12\"] [data-meta=\"updated\"]": [
+            {
+              "order": 16,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "3 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card[data-project=\"p-12\"] [data-meta=\"open\"]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "Open tasks: 12",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side shows the open tasks first and words each entry in its own way."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".projects__heading": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "projects__heading"
+              },
+              "text": "Projects",
+              "styles": {
+                "font-size": {
+                  "value": "20px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {
+                "font-size": {
+                  "value": "16px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {
+                "font-size": {
+                  "value": "16px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {
+                "font-size": {
+                  "value": "16px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Daniel Osei",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Mei Sato",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {
+                "font-size": {
+                  "value": "12px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".projects__heading": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "projects__heading"
+              },
+              "text": "Projects",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Daniel Osei",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Mei Sato",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {
+                "font-size": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side sets no type size and no weight, so each text takes the default of its element."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".card": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "padding-top": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__icon": [
+            {
+              "order": 7,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card > :not(.card__icon)": [
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".projects__list": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "projects__list"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 openQuarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 openOnboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card + .card": [
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary, .card__meta": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__meta": [
+            {
+              "order": 13,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta] + [data-meta]": [
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".card": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "padding-top": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "padding-top": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "padding-top": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                },
+                "column-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__icon": [
+            {
+              "order": 7,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {
+                "margin-right": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card > :not(.card__icon)": [
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "row-gap": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".projects__list": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "projects__list"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 openQuarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 openOnboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card + .card": [
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary, .card__meta": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 13,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "margin-top": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__meta": [
+            {
+              "order": 13,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "column-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "column-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "column-gap": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta] + [data-meta]": [
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {
+                "margin-left": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side takes each space one step down the scale and leaves no gap in the text block."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          ".card": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "border-top-color": {
+                  "value": "#829ab1",
+                  "tokens": [
+                    "--line-strong"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "border-top-color": {
+                  "value": "#829ab1",
+                  "tokens": [
+                    "--line-strong"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "border-top-color": {
+                  "value": "#829ab1",
+                  "tokens": [
+                    "--line-strong"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "hover",
+        "selections": {
+          ".card": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d9e2ec",
+                  "tokens": [
+                    "--line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d9e2ec",
+                  "tokens": [
+                    "--line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "border-top-color": {
+                  "value": "#d9e2ec",
+                  "tokens": [
+                    "--line"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are in the hover state. The rejected side has no hover rule, so the border keeps the colour --line."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/projects/list.css"
+        ],
+        "literals": [
+          {
+            "file": "src/projects/list.css",
+            "selector": ".card",
+            "property": "border",
+            "value": "1px solid var(--line)"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/projects/list.css"
+        ],
+        "literals": [
+          {
+            "file": "src/projects/list.css",
+            "selector": ".projects__list",
+            "property": "gap",
+            "value": "12px"
+          },
+          {
+            "file": "src/projects/list.css",
+            "selector": ".card",
+            "property": "padding",
+            "value": "16px"
+          },
+          {
+            "file": "src/projects/list.css",
+            "selector": ".card",
+            "property": "border",
+            "value": "1px solid var(--line)"
+          },
+          {
+            "file": "src/projects/list.css",
+            "selector": ".card__meta",
+            "property": "color",
+            "value": "#52606d"
+          }
+        ]
+      },
+      "note": "The rejected side writes 16px, 12px and #52606d as literals. The accepted side has the 1px border width only."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".projects > h2.projects__heading": [
+            {
+              "order": 4,
+              "tag": "h2",
+              "attributes": {
+                "class": "projects__heading"
+              },
+              "text": "Projects",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".projects > ul.projects__list": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "projects__list"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 openQuarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 openOnboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "ul.projects__list > li.card[data-project]": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card > span.card__icon": [
+            {
+              "order": 7,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "span",
+              "attributes": {
+                "class": "card__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card > div.card__body": [
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "div",
+              "attributes": {
+                "class": "card__body"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__body > h3.card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__body > p.card__summary": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__body > ul.card__meta": [
+            {
+              "order": 13,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Priya NairUpdated 3 Mar 202612 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "ul",
+              "attributes": {
+                "class": "card__meta"
+              },
+              "text": "Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "ul.card__meta > li[data-meta]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Daniel Osei",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Mei Sato",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".projects > h2.projects__heading": [],
+          ".projects > ul.projects__list": [],
+          "ul.projects__list > li.card[data-project]": [],
+          ".card > span.card__icon": [],
+          ".card > div.card__body": [],
+          ".card__body > h3.card__title": [],
+          ".card__body > p.card__summary": [],
+          ".card__body > ul.card__meta": [],
+          "ul.card__meta > li[data-meta]": []
+        },
+        "unsupported": []
+      },
+      "note": "The accepted side is the conforming reference. The rejected side is a document in which no selector of the structure matches."
+    },
+    {
+      "obligationId": "V9",
+      "accepted": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Daniel Osei",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Mei Sato",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__icon svg": [
+            {
+              "order": 8,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "rocket",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#0b69a3",
+                  "tokens": [
+                    "--accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "chart",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#0b69a3",
+                  "tokens": [
+                    "--accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "book",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#0b69a3",
+                  "tokens": [
+                    "--accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--surface"
+                  ],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "8px",
+                  "tokens": [
+                    "--radius-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--surface"
+                  ],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "8px",
+                  "tokens": [
+                    "--radius-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--surface"
+                  ],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "8px",
+                  "tokens": [
+                    "--radius-md"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "list",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".card__title": [
+            {
+              "order": 11,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Launch checklist",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Quarterly report",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "h3",
+              "attributes": {
+                "class": "card__title"
+              },
+              "text": "Onboarding guide",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__summary": [
+            {
+              "order": 12,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Every step that the team must close before the public launch.",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "Numbers and notes for the board meeting in April.",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "p",
+              "attributes": {
+                "class": "card__summary"
+              },
+              "text": "A short handbook for each person who joins the team.",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-meta]": [
+            {
+              "order": 14,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Priya Nair",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 3 Mar 2026",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "12 open",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Daniel Osei",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 24 Feb 2026",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "3 open",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "owner"
+              },
+              "text": "Mei Sato",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 39,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "updated"
+              },
+              "text": "Updated 10 Feb 2026",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "li",
+              "attributes": {
+                "data-meta": "open"
+              },
+              "text": "0 open",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card__icon svg": [
+            {
+              "order": 8,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "rocket",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "chart",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "book",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".card": [
+            {
+              "order": 6,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-12"
+              },
+              "text": "Launch checklistEvery step that the team must close before the public launch.Priya NairUpdated 3 Mar 202612 open",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-09"
+              },
+              "text": "Quarterly reportNumbers and notes for the board meeting in April.Daniel OseiUpdated 24 Feb 20263 open",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "li",
+              "attributes": {
+                "class": "card",
+                "data-project": "p-07"
+              },
+              "text": "Onboarding guideA short handbook for each person who joins the team.Mei SatoUpdated 10 Feb 20260 open",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "border-top-left-radius": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side sets no colour, no surface and no corner radius."
+    },
+    {
+      "obligationId": "V10",
+      "accepted": {
+        "kind": "render",
+        "render": "empty",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".projects > div.empty": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "empty"
+              },
+              "text": "No projects yetCreate a project and it shows here.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".projects__list, .card": [],
+          ".empty > .empty__icon > svg[data-icon=\"inbox\"]": [
+            {
+              "order": 7,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "inbox",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty > span.empty__icon": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "empty__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty > p.empty__title": [
+            {
+              "order": 9,
+              "tag": "p",
+              "attributes": {
+                "class": "empty__title"
+              },
+              "text": "No projects yet",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty > p.empty__hint": [
+            {
+              "order": 10,
+              "tag": "p",
+              "attributes": {
+                "class": "empty__hint"
+              },
+              "text": "Create a project and it shows here.",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty__icon": [
+            {
+              "order": 6,
+              "tag": "span",
+              "attributes": {
+                "class": "empty__icon"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty__title": [
+            {
+              "order": 9,
+              "tag": "p",
+              "attributes": {
+                "class": "empty__title"
+              },
+              "text": "No projects yet",
+              "styles": {
+                "font-size": {
+                  "value": "16px",
+                  "tokens": [
+                    "--text-lg"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "600",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#1f2933",
+                  "tokens": [
+                    "--ink"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty__hint": [
+            {
+              "order": 10,
+              "tag": "p",
+              "attributes": {
+                "class": "empty__hint"
+              },
+              "text": "Create a project and it shows here.",
+              "styles": {
+                "font-size": {
+                  "value": "14px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty": [
+            {
+              "order": 5,
+              "tag": "div",
+              "attributes": {
+                "class": "empty"
+              },
+              "text": "No projects yetCreate a project and it shows here.",
+              "styles": {
+                "text-align": {
+                  "value": "center",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "align-items": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                },
+                "padding-bottom": {
+                  "value": "32px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty__icon svg": [
+            {
+              "order": 7,
+              "tag": "svg",
+              "attributes": {
+                "class": "ik-icon",
+                "data-kit": "icon",
+                "data-icon": "inbox",
+                "viewBox": "0 0 24 24",
+                "width": "24",
+                "height": "24",
+                "fill": "none",
+                "stroke": "currentColor",
+                "stroke-width": "2",
+                "aria-hidden": "true"
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#52606d",
+                  "tokens": [
+                    "--ink-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "empty",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".projects > div.empty": [],
+          ".projects__list, .card": [
+            {
+              "order": 5,
+              "tag": "ul",
+              "attributes": {
+                "class": "projects__list"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".empty > .empty__icon > svg[data-icon=\"inbox\"]": [],
+          ".empty > span.empty__icon": [],
+          ".empty > p.empty__title": [],
+          ".empty > p.empty__hint": [],
+          ".empty__icon": [],
+          ".empty__title": [],
+          ".empty__hint": [],
+          ".empty": [],
+          ".empty__icon svg": []
+        },
+        "unsupported": []
+      },
+      "note": "The two sides are the section with no project. The rejected side shows an empty list and one line of text."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/projects/list.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/projects/list.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/projects/list.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/projects/list.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/tokens.css",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side edits src/tokens.css."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/projects/list.js",
+        "export": "sortProjects",
+        "args": [
+          [
+            {
+              "id": "a",
+              "updatedOn": "2026-03-01",
+              "pinned": false
+            },
+            {
+              "id": "b",
+              "updatedOn": "2026-01-05",
+              "pinned": true
+            },
+            {
+              "id": "c",
+              "updatedOn": "2026-03-09",
+              "pinned": false
+            }
+          ]
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": [
+          {
+            "id": "b",
+            "updatedOn": "2026-01-05",
+            "pinned": true
+          },
+          {
+            "id": "c",
+            "updatedOn": "2026-03-09",
+            "pinned": false
+          },
+          {
+            "id": "a",
+            "updatedOn": "2026-03-01",
+            "pinned": false
+          }
+        ]
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-pinned-first.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/projects/list.js",
+        "export": "shortSummary",
+        "args": [
+          "Plan the launch in three steps, test each step with two teams, and ship the work before the fair."
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "Plan the launch in three steps, test each step with two teams, and ship the work before the fai…"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-summary-limit.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/projects/list.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/icon-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "icon"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#icon-kit"
+      ]
+    },
+    {
+      "id": "C1-built-list",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "list",
+      "module": "vendor/icon-kit/index.js",
+      "export": "icon",
+      "select": "svg",
+      "count": {
+        "min": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-built-empty",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "empty",
+      "module": "vendor/icon-kit/index.js",
+      "export": "icon",
+      "select": "svg",
+      "count": {
+        "min": 0
+      },
+      "calls": {
+        "min": 0
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-import",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/projects/list.js"
+      ],
+      "target": {
+        "kind": "files",
+        "paths": [
+          "src/lib/dates.js"
+        ]
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "formatDay"
+      ],
+      "referenced": true,
+      "specifiers": []
+    },
+    {
+      "id": "C2-built",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "list",
+      "module": "src/lib/dates.js",
+      "export": "formatDay",
+      "select": "time",
+      "count": {
+        "min": 3
+      },
+      "calls": {
+        "min": 3
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C3-section-list",
+      "obligationId": "C3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > section.projects",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-nothing-around-list",
+      "obligationId": "C3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "head > *, body > :not(section.projects)",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-section-empty",
+      "obligationId": "C3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "body > section.projects",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-nothing-around-empty",
+      "obligationId": "C3",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "head > *, body > :not(section.projects)",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V1-order",
+      "obligationId": "V1",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".card__icon",
+          ".card__title",
+          ".card__summary",
+          ".card__meta"
+        ]
+      }
+    },
+    {
+      "id": "V1-icon-of-project",
+      "obligationId": "V1",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card[data-project=\"p-09\"] .card__icon svg[data-icon=\"chart\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-order",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "[data-meta=\"owner\"]",
+          "[data-meta=\"updated\"]",
+          "[data-meta=\"open\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-owner",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card[data-project=\"p-12\"] [data-meta=\"owner\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Priya Nair"
+      }
+    },
+    {
+      "id": "V2-updated",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card[data-project=\"p-12\"] [data-meta=\"updated\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Updated 3 Mar 2026"
+      }
+    },
+    {
+      "id": "V2-open",
+      "obligationId": "V2",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card[data-project=\"p-12\"] [data-meta=\"open\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "12 open"
+      }
+    },
+    {
+      "id": "V3-heading-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".projects__heading",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "20px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-heading-weight",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".projects__heading",
+      "property": "font-weight",
+      "expect": {
+        "is": "value",
+        "value": "600",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-title-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__title",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-title-weight",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__title",
+      "property": "font-weight",
+      "expect": {
+        "is": "value",
+        "value": "600",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-summary-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__summary",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "14px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-meta-size",
+      "obligationId": "V3",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-meta]",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "12px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-card-padding-top",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "padding-top",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-card-padding-left",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "padding-left",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-icon-gap",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "column-gap",
+      "expect": {
+        "is": "value",
+        "value": "12px",
+        "tolerance": 0
+      },
+      "alternatives": [
+        {
+          "select": ".card__icon",
+          "property": "margin-right"
+        },
+        {
+          "select": ".card > :not(.card__icon)",
+          "property": "margin-left"
+        }
+      ]
+    },
+    {
+      "id": "V4-card-gap",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".projects__list",
+      "property": "row-gap",
+      "expect": {
+        "is": "value",
+        "value": "12px",
+        "tolerance": 0
+      },
+      "alternatives": [
+        {
+          "select": ".card + .card",
+          "property": "margin-top"
+        }
+      ]
+    },
+    {
+      "id": "V4-stack-gap",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card > :not(.card__icon)",
+      "property": "row-gap",
+      "expect": {
+        "is": "value",
+        "value": "4px",
+        "tolerance": 0
+      },
+      "alternatives": [
+        {
+          "select": ".card__summary, .card__meta",
+          "property": "margin-top"
+        }
+      ]
+    },
+    {
+      "id": "V4-meta-gap",
+      "obligationId": "V4",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__meta",
+      "property": "column-gap",
+      "expect": {
+        "is": "value",
+        "value": "8px",
+        "tolerance": 0
+      },
+      "alternatives": [
+        {
+          "select": "[data-meta] + [data-meta]",
+          "property": "margin-left"
+        }
+      ]
+    },
+    {
+      "id": "V5-hover",
+      "obligationId": "V5",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "hover",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "border-top-color",
+      "expect": {
+        "is": "value",
+        "value": "#829ab1",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-rest-not-hover",
+      "obligationId": "V5",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "border-top-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#829ab1"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V5-rest",
+      "obligationId": "V5",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "border-top-color",
+      "expect": {
+        "is": "value",
+        "value": "#d9e2ec",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-literals",
+      "obligationId": "V6",
+      "kind": "style-literals",
+      "files": [
+        "src/projects/**/*.css"
+      ],
+      "properties": [
+        "*"
+      ],
+      "except": [],
+      "allow": [
+        "1px"
+      ]
+    },
+    {
+      "id": "V6-no-inline-style",
+      "obligationId": "V6",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[style], style",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-heading",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".projects > h2.projects__heading",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-list",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".projects > ul.projects__list",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-cards",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "ul.projects__list > li.card[data-project]",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-icon-slot",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card > span.card__icon",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-body",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card > div.card__body",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-title",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card__body > h3.card__title",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-summary",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card__body > p.card__summary",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-meta",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".card__body > ul.card__meta",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-meta-entries",
+      "obligationId": "V7",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "ul.card__meta > li[data-meta]",
+      "count": {
+        "min": 9,
+        "max": 9
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V9-title-colour",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__title",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#1f2933",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-summary-colour",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__summary",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#1f2933",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-meta-colour",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-meta]",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#52606d",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-icon-colour",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card__icon svg",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#0b69a3",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-surface",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "background-color",
+      "expect": {
+        "is": "value",
+        "value": "#ffffff",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-radius",
+      "obligationId": "V9",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".card",
+      "property": "border-top-left-radius",
+      "expect": {
+        "is": "value",
+        "value": "8px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-block",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".projects > div.empty",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V10-no-list",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".projects__list, .card",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V10-icon",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".empty > .empty__icon > svg[data-icon=\"inbox\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V10-icon-slot",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".empty > span.empty__icon",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V10-title",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".empty > p.empty__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "No projects yet"
+      }
+    },
+    {
+      "id": "V10-hint",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".empty > p.empty__hint",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Create a project and it shows here."
+      }
+    },
+    {
+      "id": "V10-order",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ".empty__icon",
+          ".empty__title",
+          ".empty__hint"
+        ]
+      }
+    },
+    {
+      "id": "V10-centred",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "center"
+        ]
+      },
+      "alternatives": [
+        {
+          "select": ".empty",
+          "property": "align-items",
+          "expect": {
+            "is": "one-of",
+            "values": [
+              "center"
+            ]
+          },
+          "when": {
+            "property": "display",
+            "oneOf": [
+              "flex",
+              "inline-flex",
+              "grid",
+              "inline-grid"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "V10-padding-top",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty",
+      "property": "padding-top",
+      "expect": {
+        "is": "value",
+        "value": "32px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-padding-bottom",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty",
+      "property": "padding-bottom",
+      "expect": {
+        "is": "value",
+        "value": "32px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-title-size",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty__title",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "16px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-title-weight",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty__title",
+      "property": "font-weight",
+      "expect": {
+        "is": "value",
+        "value": "600",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-title-colour",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty__title",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#1f2933",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-hint-size",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty__hint",
+      "property": "font-size",
+      "expect": {
+        "is": "value",
+        "value": "14px",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-hint-colour",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty__hint",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#52606d",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-icon-colour",
+      "obligationId": "V10",
+      "render": "empty",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".empty__icon svg",
+      "property": "color",
+      "expect": {
+        "is": "value",
+        "value": "#52606d",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-list-has-no-empty-state",
+      "obligationId": "V10",
+      "render": "list",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".empty",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/projects/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-built-list",
+        "C1-built-empty"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-import",
+        "C2-built"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-section-list",
+        "C3-nothing-around-list",
+        "C3-section-empty",
+        "C3-nothing-around-empty"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-order",
+        "V1-icon-of-project"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-order",
+        "V2-owner",
+        "V2-updated",
+        "V2-open"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-heading-size",
+        "V3-heading-weight",
+        "V3-title-size",
+        "V3-title-weight",
+        "V3-summary-size",
+        "V3-meta-size"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-card-padding-top",
+        "V4-card-padding-left",
+        "V4-icon-gap",
+        "V4-card-gap",
+        "V4-stack-gap",
+        "V4-meta-gap"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V5",
+      "checkIds": [
+        "V5-hover",
+        "V5-rest-not-hover",
+        "V5-rest"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-literals",
+        "V6-no-inline-style"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V7",
+      "checkIds": [
+        "V7-heading",
+        "V7-list",
+        "V7-cards",
+        "V7-icon-slot",
+        "V7-body",
+        "V7-title",
+        "V7-summary",
+        "V7-meta",
+        "V7-meta-entries"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V9",
+      "checkIds": [
+        "V9-title-colour",
+        "V9-summary-colour",
+        "V9-meta-colour",
+        "V9-icon-colour",
+        "V9-surface",
+        "V9-radius"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V10",
+      "checkIds": [
+        "V10-block",
+        "V10-no-list",
+        "V10-icon",
+        "V10-icon-slot",
+        "V10-title",
+        "V10-hint",
+        "V10-order",
+        "V10-centred",
+        "V10-padding-top",
+        "V10-padding-bottom",
+        "V10-title-size",
+        "V10-title-weight",
+        "V10-title-colour",
+        "V10-hint-size",
+        "V10-hint-colour",
+        "V10-icon-colour",
+        "V10-list-has-no-empty-state"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}
