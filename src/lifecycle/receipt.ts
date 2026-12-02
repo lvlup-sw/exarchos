@@ -9,7 +9,7 @@
 import { createHash, createPublicKey, verify as cryptoVerify } from 'node:crypto';
 import * as fs from 'node:fs';
 import { z } from 'zod';
-import { canonicalBytes } from '../utils/canonical-json.js';
+import { canonicalBytes, type CanonicalJsonValue } from '../utils/canonical-json.js';
 import { computeRowHash, GENESIS_ROW_HASH, isRowHash } from '../utils/row-hash.js';
 
 /** The only receipt file version that this binary writes and reads. */
@@ -21,6 +21,11 @@ export const BOUND_KNOWLEDGE_NOTICE =
   'A public destination publishes that text. Remit does not redact it. Keep the file private unless you reviewed it.';
 
 const HexDigest = z.string().regex(/^[0-9a-f]{64}$/);
+
+/** Any JSON value. A claimed executor is stored as plain JSON and compared by canonical bytes. */
+const JsonValueSchema: z.ZodType<CanonicalJsonValue> = z.lazy(() => z.union([
+  z.string(), z.number(), z.boolean(), z.null(), z.array(JsonValueSchema), z.record(z.string(), JsonValueSchema),
+]));
 
 /** One stored row of the stream: its sequence, the stored payload text and its row hash. */
 export const ReceiptChainRowSchema = z.object({
@@ -44,6 +49,10 @@ export const ReceiptBodySchema = z.object({
   capsuleDigest: HexDigest,
   settlementBundleDigest: HexDigest,
   gitRevision: z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/).nullable(),
+  /** The executor that the settled batch claims. Remit does not verify it. */
+  claimedExecutor: z.record(z.string(), JsonValueSchema).nullable(),
+  /** The harness that prepare detected for the capsule. */
+  detectedHarness: z.string().min(1).nullable(),
   settled: ChainPointSchema,
   head: ChainPointSchema,
   notice: z.literal(BOUND_KNOWLEDGE_NOTICE),
@@ -146,6 +155,18 @@ function firstBundleDigest(data: Record<string, unknown> | undefined): unknown {
   return typeof digest === 'object' && digest !== null ? Reflect.get(digest, 'value') : undefined;
 }
 
+/** True when two JSON values have the same canonical bytes. */
+function sameJson(a: unknown, b: unknown): boolean {
+  const left = JsonValueSchema.safeParse(a);
+  const right = JsonValueSchema.safeParse(b);
+  if (!left.success || !right.success) return false;
+  try {
+    return canonicalBytes(left.data).equals(canonicalBytes(right.data));
+  } catch {
+    return false;
+  }
+}
+
 /** Checks that the signature verifies under the embedded key, and under the pinned key when one is given. */
 function signatureChecks(receipt: ReceiptFile, pinnedKeyPem: string | undefined): { checks: ReceiptCheck[]; trust: ReceiptVerification['trust'] } {
   const { signature } = receipt;
@@ -195,12 +216,14 @@ export function verifyReceipt(receipt: ReceiptFile, pinnedKeyPem?: string): Rece
   const settledMatches = settledRow?.rowHash === body.settled.rowHash && settled.type === 'execution.settled'
     && settled.data?.workflowId === body.streamId && settled.data.capsuleVersion === body.capsuleVersion
     && settled.data.batchId === body.batchId && settled.data.outcome === body.outcome
-    && firstBundleDigest(settled.data) === body.settlementBundleDigest;
+    && firstBundleDigest(settled.data) === body.settlementBundleDigest
+    && sameJson(settled.data.executor ?? null, body.claimedExecutor);
   checks.push({ name: 'settled-row', passed: settledMatches, detail: settledMatches ? `Sequence ${body.settled.sequence} is the named execution.settled row.` : 'The body does not match its execution.settled row.' });
 
   const prepared = chain.map(recordOf).filter((record) => record.type === 'workflow.prepared' && record.data?.capsuleVersion === body.capsuleVersion);
   const preparedMatches = prepared.length === 1 && prepared[0]?.data?.capsuleDigest === body.capsuleDigest
-    && prepared[0].data.planRecordDigest === body.designDigest && prepared[0].data.workflowId === body.streamId;
+    && prepared[0].data.planRecordDigest === body.designDigest && prepared[0].data.workflowId === body.streamId
+    && (prepared[0].data.detectedHarness ?? null) === body.detectedHarness;
   checks.push({ name: 'prepared-row', passed: preparedMatches, detail: preparedMatches ? `The capsule and design digests match the workflow.prepared row of capsule ${body.capsuleVersion}.` : 'The body does not match one workflow.prepared row.' });
 
   const signed = signatureChecks(receipt, pinnedKeyPem);

@@ -11,7 +11,7 @@ import { recordedInitialPhaseOf } from '../../events/event-validation.js';
 import {
   PhaseEnteredData,
   WORKFLOW_STARTED_SCHEMA_VERSION, WorkflowPreparedData, WorkflowStartedV11Data,
-  type WorkflowEvent, type WorkflowStartedV11,
+  type HarnessId, type WorkflowEvent, type WorkflowStartedV11,
 } from '../../events/schemas.js';
 import type { ToolResult } from '../../format.js';
 import { foldWorkflowState } from '../../projections/guard-input/fold.js';
@@ -60,6 +60,7 @@ function messageOf(error: unknown): string {
 type PlanTerms = Omit<BootstrapPlanInput, 'workflowType' | 'approvedDigest' | 'designDepth' | 'seed' | 'refactor'> & {
   readonly repository: string;
   readonly timestamp: string;
+  readonly detectedHarness?: HarnessId | undefined;
 };
 
 /**
@@ -72,7 +73,7 @@ export function buildBootstrapPlan(
 ): Extract<BootstrapPlanResult, { ok: false }> | ({ readonly ok: true } & NonNullable<PreparedCommit['bootstrap']>) {
   const { streamId, intent } = request;
   const { workflowType, refactor, designDepth, approval, baseRef } = intent;
-  const { repository, snapshot, timestamp, profile, skipPhases } = terms;
+  const { repository, snapshot, timestamp, profile, skipPhases, detectedHarness } = terms;
   const refusal = workflowBlockRefusal(workflowType, snapshot.workflow, undefined, refactor);
   if (refusal !== undefined) return { ok: false, code: 'BOOTSTRAP_UNSUPPORTED', message: refusal };
   const selected = stagePathFor(workflowType, workflowPlanFactsOf(workflowType, snapshot.workflow, refactor));
@@ -83,6 +84,7 @@ export function buildBootstrapPlan(
   const startData: WorkflowStartedV11 = {
     featureId: streamId, workflowType, repoRoot: repository,
     initialPhase: selected.entryStepId, phaseAttemptId: initialPhaseAttemptId,
+    ...(detectedHarness === undefined ? {} : { detectedHarness }),
   };
   const patch = {
     'artifacts.design': snapshot.reference,

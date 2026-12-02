@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) \u2014 path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here \u2014 a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1098,
-    "parsedFiles": 1054,
+    "testFiles": 1101,
+    "parsedFiles": 1057,
     "shellFiles": 44,
-    "cases": 10758,
+    "cases": 10764,
     "dynamicTitles": 241,
     "unparseableFiles": 0
   },
@@ -12923,6 +12923,22 @@
         {
           "suite": "withTmpHome",
           "name": "TmpHome_CreatesIsolatedHomeDir_AndCleansUpOnDispose",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/outcome/attribution.test.ts": {
+      "file": "tests/outcome/attribution.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "harness attribution outcome",
+          "name": "Settle_WithAClaimedExecutor_RecordsTheClaimBesideTheDetectedHarness",
+          "dynamic": false
+        },
+        {
+          "suite": "harness attribution outcome",
+          "name": "Settle_WithoutAnExecutor_SettlesTheSameWay",
           "dynamic": false
         }
       ]
@@ -35857,6 +35873,22 @@
         }
       ]
     },
+    "tests/unit/install/runtimes/harness-vocabulary.test.ts": {
+      "file": "tests/unit/install/runtimes/harness-vocabulary.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "harness id vocabulary",
+          "name": "HarnessIds_EqualTheEmbeddedRuntimeNames",
+          "dynamic": false
+        },
+        {
+          "suite": "harness id vocabulary",
+          "name": "DetectRunningRuntime_ReadsEnvironmentVariablesOnly",
+          "dynamic": false
+        }
+      ]
+    },
     "tests/unit/install/runtimes/hooks-descriptor.test.ts": {
       "file": "tests/unit/install/runtimes/hooks-descriptor.test.ts",
       "runner": "vitest:root",
@@ -37506,6 +37538,22 @@
         {
           "suite": "CLI/MCP parity \u2014 inspect (C9, #1109)",
           "name": "assertParity_inspect_cliAndMcpByteEqual",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/projections/attribution.test.ts": {
+      "file": "tests/unit/projections/attribution.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "attribution fold",
+          "name": "FixtureStream_FoldsToTheHandCount",
+          "dynamic": false
+        },
+        {
+          "suite": "attribution fold",
+          "name": "ShuffledRows_FoldToTheSameResult",
           "dynamic": false
         }
       ]

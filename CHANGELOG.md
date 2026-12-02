@@ -4,6 +4,11 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Harness attribution
+
+- `remit settle` accepts an optional `executor` with the harness, its version and the model of each task. Remit records the claim and does not verify it.
+- Prepare records the harness that its environment names. `remit inspect` and `remit export` show outcomes by executor, workflow type and track.
+
 ### Signed receipts
 
 - The event store is version 9. Each row stores a hash that chains it to the row before it. Remove a version 8 state directory and start again.

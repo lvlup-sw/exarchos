@@ -1,6 +1,7 @@
 /** Read one workflow and its event history without appending a row. */
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { foldAttribution } from '../../attribution.js';
 
 import type { DispatchContext } from '../../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../format.js';
@@ -256,6 +257,7 @@ function inspected(
   const correlation = latestCorrelationTuple(events);
   const prepared = PreparedVersionSchema.safeParse(events.filter((event) => event.type === 'workflow.prepared').at(-1)?.data);
   const settled = LastSettlementSchema.safeParse(events.filter((event) => event.type === 'execution.settled').at(-1)?.data);
+  const attribution = foldAttribution(events);
 
   return {
     success: true,
@@ -276,6 +278,7 @@ function inspected(
       ...(prepared.success ? { capsuleVersion: prepared.data.capsuleVersion } : {}),
       ...(settled.success ? { lastSettlement: settled.data } : {}),
       ...(correlation !== undefined ? { correlation } : {}),
+      ...(attribution.rows.length > 0 ? { attribution: { workflowType: attribution.workflowType, track: attribution.track, rows: attribution.rows } } : {}),
       eventCount: events.length,
       ...history,
     },
@@ -331,6 +334,13 @@ const InspectFirstWhenSchema = z.object({
   match: z.object({ sequence: z.number(), timestamp: z.string() }).nullable(),
 });
 
+/** The executor slices of one workflow. The settlement list stays in the export. */
+const InspectAttributionSchema = z.object({
+  workflowType: z.string(),
+  track: z.string().nullable(),
+  rows: z.array(z.record(z.string(), z.unknown())),
+});
+
 const InspectData = z
   .object({
     featureId: z.string(),
@@ -346,6 +356,7 @@ const InspectData = z
     at: AsOfSchema.optional(),
     diff: InspectDiffSchema.optional(),
     firstWhen: InspectFirstWhenSchema.optional(),
+    attribution: InspectAttributionSchema.optional(),
   })
   .passthrough();
 

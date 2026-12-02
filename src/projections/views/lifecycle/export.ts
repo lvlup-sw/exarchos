@@ -2,7 +2,8 @@
  * Lifecycle verb `export`: write a diagnostic zip bundle of one workflow to a path outside `.remit/`.
  *
  * The bundle holds `events.jsonl` (the domain events, without the `export.*` events), `state.json`
- * (the fold of those events, so a replay reproduces it), `metadata.json`, and each artifact file
+ * (the fold of those events, so a replay reproduces it), `metadata.json`, `attribution.json` (the
+ * settlement outcomes by executor), and each artifact file
  * that exists inside the base directory. It also holds the original bytes of verified prepare and settlement bundles.
  * The manifest lists missing references in `missingArtifacts`.
  *
@@ -27,6 +28,7 @@ import { extractBundleRefs, settlementCustody } from '../../../events/bundle/dig
 import type { RunBundleStore } from '../../../events/bundle/run-bundle-store.js';
 import { ContentAddressedStoreError } from '../../../storage/artifacts/content-addressed-store.js';
 import { workflowStateProjection, type WorkflowStateView } from '../workflow-state-projection.js';
+import { foldAttribution } from '../../attribution.js';
 import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
 import { atomicReplace } from '../../../utils/atomic-write.js';
 
@@ -217,6 +219,7 @@ export function buildExportBundle(
   entries.set('events.jsonl', Buffer.from(eventsJsonl, 'utf8'));
   entries.set('state.json', Buffer.from(stateJson, 'utf8'));
   entries.set('metadata.json', Buffer.from(metadataJson, 'utf8'));
+  entries.set('attribution.json', Buffer.from(JSON.stringify(foldAttribution(domainEvents), null, 2) + '\n', 'utf8'));
   for (const a of included) entries.set(a.entryName, a.bytes);
 
   if (storedBundles !== undefined) {

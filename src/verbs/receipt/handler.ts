@@ -23,6 +23,7 @@ import {
   payloadRecordOf,
   receiptKeyId,
   receiptSigningBytes,
+  ReceiptBodySchema,
   type ReceiptBody,
   type ReceiptFile,
 } from '../../lifecycle/receipt.js';
@@ -60,6 +61,12 @@ function bundleDigestOf(data: Record<string, unknown> | undefined): string | und
   const digest: unknown = typeof first === 'object' && first !== null ? Reflect.get(first, 'digest') : undefined;
   const value: unknown = typeof digest === 'object' && digest !== null ? Reflect.get(digest, 'value') : undefined;
   return isReceiptDigest(value) ? value : undefined;
+}
+
+/** The claimed executor of a settled row as plain JSON, or null when the batch claimed none. */
+function claimedExecutorOf(value: unknown): ReceiptBody['claimedExecutor'] {
+  const parsed = ReceiptBodySchema.shape.claimedExecutor.safeParse(value ?? null);
+  return parsed.success ? parsed.data : null;
 }
 
 const ReceiptArguments = z.object({
@@ -118,6 +125,8 @@ export async function handleReceipt(raw: Record<string, unknown>, ctx: DispatchC
     capsuleDigest: preparedData.capsuleDigest,
     settlementBundleDigest,
     gitRevision,
+    claimedExecutor: claimedExecutorOf(settledData.executor),
+    detectedHarness: typeof preparedData.detectedHarness === 'string' ? preparedData.detectedHarness : null,
     settled: { sequence: settled.row.sequence, rowHash: settled.row.rowHash },
     head: { sequence: head.sequence, rowHash: head.rowHash },
     notice: BOUND_KNOWLEDGE_NOTICE,

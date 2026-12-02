@@ -85,3 +85,17 @@ export function detectRuntime(
   if (pathMatches.length === 1) return pathMatches[0] ?? null;
   throw new AmbiguousRuntimeError(pathMatches.map((r) => r.name));
 }
+
+/**
+ * Returns the name of the runtime that runs this process, from its environment variables only.
+ * A binary on PATH does not show that the runtime runs now, so it does not count here.
+ */
+export function detectRunningRuntime(
+  runtimes: readonly RuntimeMap[],
+  env: Record<string, string | undefined> = process.env,
+): string | undefined {
+  for (const runtime of runtimes) {
+    if (runtime.detection.envVars.some((key) => env[key] !== undefined && env[key] !== '')) return runtime.name;
+  }
+  return undefined;
+}
