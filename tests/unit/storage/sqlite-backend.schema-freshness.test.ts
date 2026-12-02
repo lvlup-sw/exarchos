@@ -1,10 +1,10 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { Database } from 'bun:sqlite';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { SqliteBackend, OlderRemitStateError, SCHEMA_VERSION } from '../../../src/storage/sqlite-backend.js';
-import { STORE_REMOVAL_MESSAGE } from '../../../src/storage/sqlite/schema.js';
+import { SCHEMA_DDL, STORE_REMOVAL_MESSAGE } from '../../../src/storage/sqlite/schema.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 /**
@@ -37,8 +37,30 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
   it('FreshStore_OpensWithoutError', async () => {
     const dbPath = await tempDbPath('schema-fresh-');
     const backend = new SqliteBackend(dbPath);
-    expect(() => backend.initialize()).not.toThrow();
-    backend.close();
+    const interrupt = new Error('Interrupted before stamping the schema');
+    const exec = Database.prototype.exec;
+    const spy = vi.spyOn(Database.prototype, 'exec').mockImplementation(function (this: Database, sql) {
+      const result = exec.call(this, sql);
+      if (sql === SCHEMA_DDL) throw interrupt;
+      return result;
+    });
+    try {
+      expect(() => backend.initialize()).toThrow(interrupt);
+    } finally {
+      spy.mockRestore();
+    }
+
+    const observer = new Database(dbPath, { readonly: true });
+    try {
+      expect(observer.prepare("SELECT name FROM sqlite_master WHERE name IN ('events', 'schema_version')").all()).toEqual([]);
+    } finally {
+      observer.close();
+    }
+    try {
+      expect(() => backend.initialize()).not.toThrow();
+    } finally {
+      backend.close();
+    }
   });
 
   /** The first `initialize()` stamps `SCHEMA_VERSION` in the ledger. */

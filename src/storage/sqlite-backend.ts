@@ -210,6 +210,10 @@ export class SqliteBackend implements StorageBackend {
 
       this.repairSequenceHighWaterMarks();
     } catch (err) {
+      if (err instanceof OlderRemitStateError) {
+        this.close();
+        throw err;
+      }
       if (isSqliteCorrupt(err)) {
         this.close();
         throw new SqliteCorruptError(
@@ -301,33 +305,29 @@ export class SqliteBackend implements StorageBackend {
    * The DDL does not run against a refused store.
    */
   private acceptV3StoreOrRefuse(): void {
-    const table = this.db.prepare(
-      "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
-    );
-    const hasEvents = table.get('events') != null;
-    const hasLedger = table.get('schema_version') != null;
-    if (!hasEvents && !hasLedger) {
-      this.db.exec(SCHEMA_DDL);
-      this.db
-        .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
-        .run(SCHEMA_VERSION, new Date().toISOString());
-      const stamped = this.db
-        .prepare('SELECT MAX(version) AS version FROM schema_version')
-        .get() as { version: number | null };
-      if (stamped?.version !== SCHEMA_VERSION) {
-        this.close();
-        throw new OlderRemitStateError(this.dbPath);
+    const accept = this.db.transaction(() => {
+      const table = this.db.prepare(
+        "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
+      );
+      const hasEvents = table.get('events') != null;
+      const hasLedger = table.get('schema_version') != null;
+      if (!hasEvents && !hasLedger) {
+        this.db.exec(SCHEMA_DDL);
+        this.db.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)')
+          .run(SCHEMA_VERSION, new Date().toISOString());
+        const stamped = this.db.prepare('SELECT MAX(version) AS version FROM schema_version')
+          .get() as { version: number | null };
+        if (stamped?.version !== SCHEMA_VERSION) throw new OlderRemitStateError(this.dbPath);
+        return;
       }
-      return;
-    }
-    const row = hasLedger
-      ? this.db.prepare('SELECT MAX(version) AS version FROM schema_version').get() as { version: number | null }
-      : undefined;
-    if (row?.version !== SCHEMA_VERSION) {
-      this.close();
-      throw new OlderRemitStateError(this.dbPath);
-    }
-    this.db.exec(SCHEMA_DDL);
+      const row = hasLedger
+        ? this.db.prepare('SELECT MAX(version) AS version FROM schema_version').get() as { version: number | null }
+        : undefined;
+      if (row?.version !== SCHEMA_VERSION) throw new OlderRemitStateError(this.dbPath);
+      this.db.exec(SCHEMA_DDL);
+    });
+    if (!hasImmediateTransaction(accept)) throw new SqliteImmediateUnsupportedError();
+    accept.immediate();
   }
 
   /**
