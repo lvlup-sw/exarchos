@@ -360,7 +360,7 @@ describe('DR-4: outputSchema vacuity census', () => {
    * The live counts are measured, and they reconcile against the source-text authority. Every site
    * is a `vacuityWaiver` or a `withCappedShape`, and no waiver carries a named binding.
    * Three source sites name `describe`. The registry keeps the unified verb and leaves the other two factories unused.
-   * Two of the nine verbs are vacuous and seven are substantive.
+   * Two of the eleven verbs are vacuous and nine are substantive.
    *
    * A paydown moves the split, and a new action moves the denominator. The allowlist is
    * shrink-only, so a new action can only arrive capped. The paid-down ids are named, because the
@@ -378,18 +378,18 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(sites).toHaveLength(waiverSites + cappedSites);
     expect(literalVacuousSites).toBe(0);
     expect(waiverSites).toBe(3);
-    expect(cappedSites).toBe(9);
-    expect(waiverSites + cappedSites).toBe(12);
+    expect(cappedSites).toBe(11);
+    expect(waiverSites + cappedSites).toBe(14);
     expect(namedBindingSites).toBe(0);
 
-    expect(report.total).toBe(9);
+    expect(report.total).toBe(11);
     expect(report.vacuousCount).toBe(2);
-    expect(report.substantiveCount).toBe(7);
+    expect(report.substantiveCount).toBe(9);
     expect(report.vacuous).toEqual(['remit.doctor', 'remit.onboard']);
     expect(countByReason(report)).toEqual({
       'unknown-data': 2,
       'wrapped-unknown-data': 0,
-      'typed-data': 7,
+      'typed-data': 9,
       'unreadable-envelope': 0,
     });
 

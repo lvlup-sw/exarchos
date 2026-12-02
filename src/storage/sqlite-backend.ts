@@ -23,6 +23,7 @@ import { VersionConflictError } from './memory-backend.js';
 import type { SnapshotRecord } from '../projections/snapshot-schema.js';
 import { resolveMaxRecords } from './snapshot-retention.js';
 import { storeLogger } from '../logger.js';
+import { computeRowHash, GENESIS_ROW_HASH } from '../utils/row-hash.js';
 
 import type {
   AtomicAppendEvent,
@@ -32,6 +33,7 @@ import type {
 } from './sqlite/wire-types.js';
 import { SCHEMA_VERSION, SCHEMA_DDL } from './sqlite/schema.js';
 import type { Statements } from './sqlite/statements.js';
+import type { EventChainRow } from './backend.js';
 import {
   WORKFLOW_TYPE_EXPR,
   SQLITE_BUSY_RETRY_POLICY,
@@ -72,6 +74,48 @@ export {
   SqliteCorruptError,
   OlderRemitStateError,
 };
+
+/** One event row with its index columns, ready for the chained insert. */
+interface ChainedInsert {
+  readonly sequence: number;
+  readonly type: string;
+  readonly timestamp: string;
+  readonly data: string | null;
+  readonly payload: string;
+  readonly operationId?: string | undefined;
+  readonly correlationId?: string | undefined;
+  readonly causationId?: string | undefined;
+}
+
+/** The row hash of a selected row, or undefined when no row was selected. */
+function rowHashOf(row: unknown): string | undefined {
+  if (row === null || row === undefined) return undefined;
+  if (typeof row !== 'object' || !('row_hash' in row) || typeof row.row_hash !== 'string') throw new Error('A stored event row has no row hash.');
+  return row.row_hash;
+}
+
+/** One selected chain row in the backend shape. */
+function chainRowOf(row: unknown): EventChainRow {
+  if (typeof row !== 'object' || row === null || !('sequence' in row) || typeof row.sequence !== 'number'
+    || !('row_hash' in row) || typeof row.row_hash !== 'string' || !('payload' in row)) {
+    throw new Error('A stored event row does not have the chain columns.');
+  }
+  return { sequence: row.sequence, payload: typeof row.payload === 'string' ? row.payload : '', rowHash: row.row_hash };
+}
+
+/** Maps a row that the appender built to the chained insert shape. */
+function toChainRow(event: AtomicAppendEvent): ChainedInsert {
+  return {
+    sequence: event.sequence,
+    type: event.type,
+    timestamp: event.timestamp,
+    data: event.data !== undefined ? JSON.stringify(event.data) : null,
+    payload: event.payload,
+    operationId: event.operationId,
+    correlationId: event.correlationId,
+    causationId: event.causationId,
+  };
+}
 
 /**
  * Tells whether a prepared statement has a `finalize()` method. A bun:sqlite
@@ -349,7 +393,7 @@ export class SqliteBackend implements StorageBackend {
   private prepareStatements(): Statements {
     return {
       insertEvent: this.db.prepare(
-        'INSERT OR IGNORE INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id, writer_epoch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 7)',
+        'INSERT OR IGNORE INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id, writer_epoch, row_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 7, ?)',
       ),
       upsertSequence: this.db.prepare(
         'INSERT INTO sequences (streamId, sequence) VALUES (?, ?) ON CONFLICT(streamId) DO UPDATE SET sequence = excluded.sequence',
@@ -362,6 +406,12 @@ export class SqliteBackend implements StorageBackend {
       ),
       selectEvents: this.db.prepare(
         'SELECT streamId, sequence, type, timestamp, data, payload FROM events WHERE streamId = ? ORDER BY sequence',
+      ),
+      selectPreviousRowHash: this.db.prepare(
+        'SELECT row_hash FROM events WHERE streamId = ? AND sequence < ? ORDER BY sequence DESC LIMIT 1',
+      ),
+      selectChain: this.db.prepare(
+        'SELECT sequence, payload, row_hash FROM events WHERE streamId = ? ORDER BY sequence',
       ),
       getState: this.db.prepare(
         'SELECT state, version FROM workflow_state WHERE featureId = ?',
@@ -393,7 +443,7 @@ export class SqliteBackend implements StorageBackend {
         'INSERT INTO idempotency_claims (streamId, idempotencyKey, eventIds, sequences, timestamps, events_json, claimedAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
       ),
       insertEventStrict: this.db.prepare(
-        'INSERT INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id, writer_epoch) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 7)',
+        'INSERT INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id, writer_epoch, row_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 7, ?)',
       ),
     };
   }
@@ -408,21 +458,51 @@ export class SqliteBackend implements StorageBackend {
     const payload = JSON.stringify(event);
 
     const insertFn = this.db.transaction(() => {
-      this.stmts.insertEvent.run(
-        streamId,
-        event.sequence,
-        event.type,
-        event.timestamp,
+      this.insertChainedRows(this.stmts.insertEvent, streamId, [{
+        sequence: event.sequence,
+        type: event.type,
+        timestamp: event.timestamp,
         data,
         payload,
-        event.operationId ?? null,
-        event.correlationId ?? null,
-        event.causationId ?? null,
-      );
+        operationId: event.operationId,
+        correlationId: event.correlationId,
+        causationId: event.causationId,
+      }]);
       this.stmts.upsertSequence.run(streamId, event.sequence);
     });
 
     insertFn();
+  }
+
+  /**
+   * Inserts rows in sequence order and chains each row hash to the row before it.
+   * It reads the previous hash once, inside the write transaction of the caller.
+   */
+  private insertChainedRows(statement: Statement, streamId: string, rows: readonly ChainedInsert[]): void {
+    const first = rows[0];
+    if (first === undefined) return;
+    let previous = rowHashOf(this.stmts.selectPreviousRowHash.get(streamId, first.sequence)) ?? GENESIS_ROW_HASH;
+    for (const row of rows) {
+      const rowHash = computeRowHash(previous, row.payload);
+      statement.run(
+        streamId,
+        row.sequence,
+        row.type,
+        row.timestamp,
+        row.data,
+        row.payload,
+        row.operationId ?? null,
+        row.correlationId ?? null,
+        row.causationId ?? null,
+        rowHash,
+      );
+      previous = rowHash;
+    }
+  }
+
+  /** Reads the stored payload and row hash of every row of one stream, in sequence order. */
+  readEventChain(streamId: string): EventChainRow[] {
+    return this.stmts.selectChain.all(streamId).map(chainRowOf);
   }
 
   /**
@@ -880,22 +960,8 @@ export class SqliteBackend implements StorageBackend {
         );
       }
 
-      const seqs: number[] = [];
-      for (const evt of events) {
-        const data = evt.data !== undefined ? JSON.stringify(evt.data) : null;
-        this.stmts.insertEventStrict.run(
-          args.streamId,
-          evt.sequence,
-          evt.type,
-          evt.timestamp,
-          data,
-          evt.payload,
-          evt.operationId ?? null,
-          evt.correlationId ?? null,
-          evt.causationId ?? null,
-        );
-        seqs.push(evt.sequence);
-      }
+      this.insertChainedRows(this.stmts.insertEventStrict, args.streamId, events.map(toChainRow));
+      const seqs = events.map((evt) => evt.sequence);
 
       assignedBase = base;
       assignedSequences = seqs;
@@ -1012,20 +1078,7 @@ export class SqliteBackend implements StorageBackend {
         new Date().toISOString(),
       );
 
-      for (const event of finalized.events) {
-        const data = event.data !== undefined ? JSON.stringify(event.data) : null;
-        this.stmts.insertEventStrict.run(
-          decision.streamId,
-          event.sequence,
-          event.type,
-          event.timestamp,
-          data,
-          event.payload,
-          event.operationId ?? null,
-          event.correlationId ?? null,
-          event.causationId ?? null,
-        );
-      }
+      this.insertChainedRows(this.stmts.insertEventStrict, decision.streamId, finalized.events.map(toChainRow));
 
       outcome = {
         kind: 'committed',

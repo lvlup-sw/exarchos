@@ -284,6 +284,7 @@ describe('typed prepare', () => {
           } else if (mode === 'marker' || mode === 'refs') {
             const field = mode === 'marker' ? 'planRecordDigest' : 'bundleRefs[0].digest.value';
             const replacement = 'a'.repeat(64);
+            db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
             db.query("UPDATE events SET payload=json_set(payload, ?, ?), data=json_set(data, ?, ?) WHERE streamId=? AND type='workflow.prepared'")
               .run(`$.data.${field}`, replacement, `$.${field}`, replacement, STREAM);
             const row = (await s.events.query(STREAM)).at(-1);
@@ -292,6 +293,7 @@ describe('typed prepare', () => {
             db.query("UPDATE idempotency_claims SET events_json=json_set(events_json, '$.requestDigest', 'wrong') WHERE idempotencyKey=?").run(first.operationId);
             expect(s.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId)?.requestDigest).toBe('wrong');
           } else {
+            db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
             db.query("UPDATE events SET payload=json_set(payload, '$.data.requestDigest', 'wrong'), data=json_set(data, '$.requestDigest', 'wrong') WHERE streamId=? AND type='workflow.prepared'").run(STREAM);
             expect((await s.events.query(STREAM)).at(-1)?.data?.requestDigest).toBe('wrong');
           }

@@ -15,7 +15,7 @@ import {
   ReleaseManifestSchema,
   type ReleaseManifest,
 } from '../../../../src/install/release/release-manifest.js';
-import { canonicalBytes } from '../../../../src/runtime/extensions/canonical.js';
+import { canonicalBytes } from '../../../../src/utils/canonical-json.js';
 
 const COMMIT = 'b'.repeat(40);
 const CONTRACT_DIGEST = `sha256:${'c'.repeat(64)}`;

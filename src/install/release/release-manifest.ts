@@ -11,7 +11,7 @@
 
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { canonicalBytes, CanonicalJsonError, type CanonicalJsonValue } from '../../runtime/extensions/canonical.js';
+import { canonicalBytes, CanonicalJsonError, type CanonicalJsonValue } from '../../utils/canonical-json.js';
 import {
   SIGNATURE_ALGORITHM,
   signDetached,

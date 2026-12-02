@@ -171,13 +171,20 @@ export async function withOutcomeWorkspace<T>(
   }
 }
 
-/** Spawns the compiled `remit` binary with isolated environment variables and parses JSON output when present. */
+/** Harness variables of the host. The child does not inherit them, so harness detection sees only what a test sets. */
+const HOST_HARNESS_ENV = new Set(['CLAUDECODE', 'CLAUDE_CODE_ENTRYPOINT']);
+
+/**
+ * Spawns the compiled `remit` binary with isolated environment variables and parses JSON output when present.
+ * `extraEnv` adds variables, such as a harness variable for detection.
+ */
 export async function runCli(
   ws: OutcomeWorkspace,
   args: readonly string[],
+  extraEnv: Readonly<Record<string, string>> = {},
 ): Promise<CliRunResult> {
   const baseEnv = Object.fromEntries(
-    Object.entries(process.env).filter(([key]) => !key.startsWith('REMIT_')),
+    Object.entries(process.env).filter(([key]) => !key.startsWith('REMIT_') && !HOST_HARNESS_ENV.has(key)),
   );
   const env: NodeJS.ProcessEnv = {
     ...baseEnv,
@@ -192,6 +199,7 @@ export async function runCli(
     GIT_AUTHOR_EMAIL: 'test@example.com',
     GIT_COMMITTER_NAME: 'test',
     GIT_COMMITTER_EMAIL: 'test@example.com',
+    ...extraEnv,
   };
   let status = 0;
   let stdout = '';
@@ -237,6 +245,7 @@ export function writeInputJson(ws: OutcomeWorkspace, name: string, payload: unkn
 export async function prepareApprovedFeature(
   ws: OutcomeWorkspace,
   featureId: string,
+  extraEnv: Readonly<Record<string, string>> = {},
 ): Promise<{ readonly requestPath: string; readonly result: CliRunResult }> {
   const baseIntent = {
     mode: 'bootstrap',
@@ -255,7 +264,7 @@ export async function prepareApprovedFeature(
       },
     },
   });
-  const preview = await runCli(ws, ['prepare', '--input', previewPath, '--json']);
+  const preview = await runCli(ws, ['prepare', '--input', previewPath, '--json'], extraEnv);
   const errorObj = preview.json?.error as { message?: string } | undefined;
   const message = errorObj?.message ?? `${preview.stdout}\n${preview.stderr}`;
   const profileDigest = /verificationProfileDigest:\s*([a-f0-9]{64})/.exec(message)?.[1];
@@ -277,7 +286,7 @@ export async function prepareApprovedFeature(
       },
     },
   });
-  const result = await runCli(ws, ['prepare', '--input', requestPath, '--json']);
+  const result = await runCli(ws, ['prepare', '--input', requestPath, '--json'], extraEnv);
   return { requestPath, result };
 }
 
@@ -290,6 +299,7 @@ export async function implementAndSettleFeature(
   capsuleVersion: number,
   capsule: Record<string, unknown>,
   source = 'module.exports = 42;\n',
+  settleExtra: Readonly<Record<string, unknown>> = {},
 ): Promise<{ readonly settlePath: string; readonly tip: string; readonly result: CliRunResult }> {
   const worktreePath = path.join(ws.root, 'wt-alpha');
   await runGit(ws.repo, ['worktree', 'add', '-q', '-b', 'task/alpha', worktreePath, 'integration']);
@@ -333,6 +343,7 @@ export async function implementAndSettleFeature(
       low: 0,
       dimensionResults,
     },
+    ...settleExtra,
   });
   const result = await runCli(ws, ['settle', '--input', settlePath, '--json']);
   return { settlePath, tip, result };

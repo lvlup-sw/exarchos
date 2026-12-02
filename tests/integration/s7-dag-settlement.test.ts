@@ -255,6 +255,7 @@ describe('partial DAG settlement', () => {
             const row = before.find(row => row.type === 'execution.settled' && row.data?.operationId === f.held.operationId);
             if (row === undefined) throw new Error('Missing held terminal');
             const changed = { ...row, data: { ...row.data, bundleRefs: [changedRef] } };
+            db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
             expect(db.prepare('UPDATE events SET payload=?, data=? WHERE streamId=? AND sequence=?')
               .run(JSON.stringify(changed), JSON.stringify(changed.data), f.capsule.identity.workflowId, row.sequence).changes).toBe(1);
           }

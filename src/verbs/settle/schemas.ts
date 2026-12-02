@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { InvariantOutcomeSchema } from '../../contract/capsule/invariant-policy.js';
 import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
 import { FeatureIdSchema } from '../../workflow/schemas.js';
+import { HarnessIdSchema, SettlementExecutorSchema } from '../../events/schemas.js';
 import { SETTLEMENT_OUTCOME_RULES, SETTLEMENT_OUTCOMES, type SettlementOutcome } from './adjudicate.js';
 import type { SettlementReceipt, SettlementVerificationTrace } from './types.js';
 
@@ -241,6 +242,8 @@ export const SettlementReceiptData = z
     judgedStages: z
       .array(z.object({ kind: z.enum(['single-agent', 'verify', 'document']), stepId: z.string().min(1) }).passthrough())
       .optional(),
+    executor: SettlementExecutorSchema.optional(),
+    detectedHarness: HarnessIdSchema.optional(),
   })
   .passthrough();
 

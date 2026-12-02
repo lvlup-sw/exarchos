@@ -572,6 +572,8 @@ describe('TOOL_REGISTRY', () => {
       'feedback',
       'inspect',
       'export',
+      'receipt',
+      'find',
       'describe',
     ]);
   });
@@ -647,6 +649,8 @@ describe('TOOL_REGISTRY', () => {
         'feedback',
         'inspect',
         'export',
+        'receipt',
+        'find',
         'describe',
       ]);
     });
@@ -667,7 +671,7 @@ describe('TOOL_REGISTRY', () => {
 
     const { ACTION_HANDLER_KEYS } = await import('../../src/verbs/composite.js');
 
-    const SPECIAL_ACTIONS = new Set(['describe', 'doctor', 'feedback', 'inspect', 'export']);
+    const SPECIAL_ACTIONS = new Set(['describe', 'doctor', 'feedback', 'inspect', 'export', 'receipt', 'find']);
 
     const SPECIAL_BRANCH_DISPATCH = new Set([...SPECIAL_ACTIONS, 'onboard']);
 
@@ -721,6 +725,8 @@ describe('TOOL_REGISTRY', () => {
         feedback: { action: 'feedback', message: 'friction' },
         inspect: { action: 'inspect', featureId: 'feat' },
         export: { action: 'export', featureId: 'feat' },
+        receipt: { action: 'receipt', featureId: 'feat' },
+        find: { action: 'find', query: 'feat', all: true },
       };
 
       for (const name of [...SPECIAL_BRANCH_DISPATCH]) {
@@ -837,7 +843,7 @@ describe('TOOL_REGISTRY', () => {
       const actionNames = viewComposite!.actions.map((a) => a.name);
       expect(actionNames).toEqual([
         'doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle',
-        'feedback', 'inspect', 'export', 'describe',
+        'feedback', 'inspect', 'export', 'receipt', 'find', 'describe',
       ]);
     });
 
@@ -1945,6 +1951,8 @@ const EXPECTED_EFFECTIVE_BUDGETS: Readonly<Record<string, number>> = {
   'remit.feedback': 2000,
   'remit.inspect': 2000,
   'remit.export': 2000,
+  'remit.receipt': 2000,
+  'remit.find': 2000,
   'remit.describe': 16000,
 };
 
@@ -2161,6 +2169,12 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     'remit.export': {
       featureId: 'f', workflowExists: false, exported: false,
     },
+    'remit.receipt': {
+      featureId: 'f', workflowExists: false, written: false,
+    },
+    'remit.find': {
+      query: 'f', scope: 'all', total: 0, hits: [],
+    },
     'remit.check_invariant_conformance': {
       verdict: 'APPROVED', high: 0, medium: 0, low: 0, findings: [],
       auditPrompt: '', auditInvariantIds: [], auditProjection: 'no-audit-entries',
@@ -2307,7 +2321,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
       const actions = typedOutputActions();
-      expect(actions.length).toBe(7);
+      expect(actions.length).toBe(9);
       for (const { tool, action } of actions) {
         const parsed = action.outputSchema.safeParse(cappedEnvelope());
         expect(

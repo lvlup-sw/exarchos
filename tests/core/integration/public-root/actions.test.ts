@@ -64,6 +64,8 @@ function sweepInputs(workspaceDir: string): Readonly<Record<string, Record<strin
     read_prepared_capsule: { streamId, capsuleVersion: 1 },
     settle: { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
     export: { featureId: streamId },
+    receipt: { featureId: streamId },
+    find: { query: streamId, all: true },
     inspect: { featureId: streamId },
     feedback: { message: 'Public root sweep' },
   };

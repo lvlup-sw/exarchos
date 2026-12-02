@@ -130,7 +130,14 @@ describe('authenticated prepared detail', () => {
     }
   });
 
+  /**
+   * Missing or changed bytes refuse with CUSTODY_CORRUPT, bytes of another workflow with OUT_OF_SCOPE,
+   * and an ambiguous row with PREPARED_DETAIL_UNAVAILABLE. No refusal compiles the capsule again.
+   */
   it('MissingBundle_NoRegeneration', async () => {
+    const expected: Readonly<Record<string, string>> = {
+      missing: 'CUSTODY_CORRUPT', corrupt: 'CUSTODY_CORRUPT', foreign: 'OUT_OF_SCOPE', duplicate: 'PREPARED_DETAIL_UNAVAILABLE',
+    };
     for (const mode of ['missing', 'corrupt', 'foreign', 'duplicate']) {
       const f = await setup(1); const rows = await f.events.query(f.args.streamId); const before = f.snapshot();
       const recorded = WorkflowPreparedData.parse(rows[0]?.data); const ref = recorded.bundleRefs[0];
@@ -146,6 +153,7 @@ describe('authenticated prepared detail', () => {
           const stored = db.query('SELECT payload FROM events WHERE streamId=? AND sequence=?').get(f.args.streamId, rows[0]?.sequence);
           if (typeof stored !== 'object' || stored === null || !('payload' in stored) || typeof stored.payload !== 'string') throw new Error('Missing payload');
           const payload = JSON.parse(stored.payload); payload.data = { ...recorded, bundleRefs: [{ ...ref, digest }] };
+          db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
           db.query('UPDATE events SET data=?, payload=? WHERE streamId=? AND sequence=?').run(JSON.stringify(payload.data), JSON.stringify(payload), f.args.streamId, rows[0]?.sequence);
         } finally { db.close(); }
       }
@@ -153,7 +161,7 @@ describe('authenticated prepared detail', () => {
         const row = rows[0]; if (row === undefined) throw new Error('Missing row');
         await f.events.append(f.args.streamId, { type: row.type, schemaVersion: '1.0', data: row.data });
       }
-      const selected = f.snapshot(); const result = await f.call(); expect(result.error?.code).toBe('PREPARED_DETAIL_UNAVAILABLE');
+      const selected = f.snapshot(); const result = await f.call(); expect(result.error?.code, mode).toBe(expected[mode]);
       expect(f.snapshot()).toEqual(mode === 'duplicate' || mode === 'foreign' ? selected : before); vi.restoreAllMocks();
     }
   });

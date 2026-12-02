@@ -19,7 +19,7 @@ import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
 import { SETTLEMENT_FINDING_KINDS, SETTLEMENT_OUTCOMES } from './adjudicate.js';
 import { ClaimTraceSchema, CriticClaimTraceSchema, DocumentClaimTraceSchema } from './claim-codec.js';
-import { SettlementJudgedStage } from '../../events/schemas.js';
+import { SettlementExecutorSchema, SettlementJudgedStage } from '../../events/schemas.js';
 
 /** The `kind` discriminator every settlement bundle carries. */
 export const SETTLEMENT_BUNDLE_KIND = 'settlement-adjudication';
@@ -195,6 +195,8 @@ export const SettlementBundleV1Schema = z
     documentClaims: z.array(DocumentClaimTraceSchema).min(1).optional(),
     /** The single-agent, verify and document stages that the adjudication judged. */
     judgedStages: z.array(SettlementJudgedStage).min(1).optional(),
+    /** The executor that the batch claims. Remit records it and does not verify it. */
+    executor: SettlementExecutorSchema.optional(),
     settledAt: z.iso.datetime({ offset: true }),
   })
   .strict();

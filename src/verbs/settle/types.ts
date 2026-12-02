@@ -6,6 +6,7 @@
 
 import type { InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
+import type { HarnessId, SettlementExecutor } from '../../events/schemas.js';
 import type { GateAdvisorySkip } from '../gates/gate-utils.js';
 
 /** The verdict of one stage edge. An empty list means the stage did not move. */
@@ -246,4 +247,8 @@ export interface SettlementReceipt {
   readonly boundary?: SettledBoundary;
   /** The single-agent, verify and document stages that a compiler 10 commit judged, in stage order. */
   readonly judgedStages?: readonly SettledStage[];
+  /** The executor that the batch claims. Remit does not verify it. */
+  readonly executor?: SettlementExecutor;
+  /** The harness that prepare detected for the capsule. It is a separate field from the claim. */
+  readonly detectedHarness?: HarnessId;
 }

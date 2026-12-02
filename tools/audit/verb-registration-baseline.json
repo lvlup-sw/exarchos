@@ -1,16 +1,18 @@
 {
-  "capturedAt": "2026-12-01",
-  "tree": "lean-v3/2-CD",
-  "count": 9,
+  "capturedAt": "2026-12-02",
+  "tree": "fd68c6baf4bab6be1abcc6337de4c58dc312182a",
+  "count": 11,
   "actionIds": [
     "describe",
     "doctor",
     "export",
     "feedback",
+    "find",
     "inspect",
     "onboard",
     "prepare",
     "read_prepared_capsule",
+    "receipt",
     "settle"
   ]
 }

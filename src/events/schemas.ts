@@ -243,6 +243,32 @@ export const WorkflowEventBase = z.object({
   idempotencyKey: z.string().min(1).max(200).optional(),
 });
 
+/**
+ * The harness ids of Remit. A detected coordinator and a claimed executor use this one vocabulary.
+ * A test pins it to the names of the embedded runtime maps.
+ */
+export const HARNESS_IDS = ['generic', 'claude', 'codex', 'opencode', 'copilot', 'cursor'] as const;
+export const HarnessIdSchema = z.enum(HARNESS_IDS);
+export type HarnessId = z.infer<typeof HarnessIdSchema>;
+
+/**
+ * The executor that a settle batch claims: the harness, its version and the model of each task.
+ * Remit does not verify it, and it does not change the verdict.
+ */
+export const SettlementExecutorSchema = z.object({
+  harness: z.object({
+    id: HarnessIdSchema,
+    version: z.string().min(1).max(64).optional(),
+  }).strict(),
+  agentId: z.string().min(1).max(200).optional(),
+  agentRole: z.string().min(1).max(64).optional(),
+  models: z.array(z.object({
+    taskId: z.string().min(1).max(256),
+    model: z.string().min(1).max(128),
+  }).strict()).min(1).max(256).optional(),
+}).strict();
+export type SettlementExecutor = z.infer<typeof SettlementExecutorSchema>;
+
 export const WorkflowStartedData = z.object({
   featureId: z.string(),
   workflowType: DurableWorkflowTypeSchema,
@@ -262,6 +288,8 @@ export const WorkflowStartedData = z.object({
    * events do not have it, and the pipeline projection treats an absent `repoRoot` as unscoped.
    */
   repoRoot: z.string().optional(),
+  /** The harness that ran the bootstrap prepare, from its environment. It is absent when no harness is detected. */
+  detectedHarness: HarnessIdSchema.optional(),
 });
 
 /** Only this exact start epoch gives the recorded entry phase authority. */
@@ -1037,6 +1065,12 @@ export const ExecutionSettledData = z
       'The single-agent, verify and document stages that a compiler 10 batch judged; the workflow-state fold sets the fact of each',
     ),
     adjudicated: SettlementCensusData.describe('The denominator this verdict was reached over'),
+    executor: SettlementExecutorSchema.optional().describe(
+      'The executor that the batch claims. Remit does not verify it, and it does not change the verdict',
+    ),
+    decisionRequired: z.literal(true).optional().describe(
+      'Present when the settlement stayed at a blocked stage or an exhausted rework, so an operator must decide',
+    ),
     requestDigest: z
       .string()
       .min(1)
@@ -1086,6 +1120,8 @@ export const WorkflowPreparedData = z
       ),
     bootstrapRequestDigest: z.string().min(1).optional(),
     planRecordDigest: z.string().min(1).optional(),
+    track: z.string().min(1).nullable().optional().describe('The track of the pinned stage path, or null for a path with no track'),
+    detectedHarness: HarnessIdSchema.optional().describe('The harness that ran prepare, from its environment'),
     compilerVersion: z.string().min(1).describe('The compiler that produced the capsule'),
     taskCount: z.number().int().nonnegative().describe('Tasks in the compiled batch; a compiler 10 capsule whose first stage is a document stage has none'),
     requestDigest: z

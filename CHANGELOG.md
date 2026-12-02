@@ -4,6 +4,21 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Custody and discovery
+
+- `remit find -q <terms> [--all | -f <workflow>]` lists matching capsule pins from the local store. It searches envelope fields only and writes nothing.
+- Capsule reads refuse with `PREPARED_DETAIL_UNAVAILABLE`, `CUSTODY_CORRUPT` or `OUT_OF_SCOPE`. `remit export` adds `NOTICE.txt`: the archive holds authored text that Remit does not redact.
+
+### Harness attribution
+
+- `remit settle` accepts an optional `executor` with the harness, its version and the model of each task. Remit records the claim and does not verify it.
+- Prepare records the harness that its environment names. `remit inspect` and `remit export` show outcomes by executor, workflow type and track.
+
+### Signed receipts
+
+- The event store is version 9. Each row stores a hash that chains it to the row before it. Remove a version 8 state directory and start again.
+- `remit receipt -f <workflow>` writes a signed receipt of the latest settlement. `remit verify-receipt <file>` checks it with no store. The receipt holds authored design text, so keep it private unless you reviewed it.
+
 ### Remit candidate upgrade
 
 Close active writers and back up your existing workflow database and evidence directory. Set `previous_db` to the absolute path of the database you want to import.

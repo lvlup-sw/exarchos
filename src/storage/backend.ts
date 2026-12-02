@@ -123,6 +123,13 @@ export function matchesStoredStateIdentity(state: unknown, expected: StoredState
     && identity.workflowType === expected.workflowType;
 }
 
+/** One stored event row as the hash chain sees it: the payload text and its row hash. */
+export interface EventChainRow {
+  readonly sequence: number;
+  readonly payload: string;
+  readonly rowHash: string;
+}
+
 /**
  * Decouples storage consumers from the backing implementation.
  *
@@ -194,6 +201,12 @@ export interface StorageBackend {
    * `ok` as corruption and enforces the timeout. The backend must honor `signal`.
    */
   runIntegrityPragma?(signal?: AbortSignal): Promise<string>;
+
+  /**
+   * Read the payload and row hash of every row of one stream in sequence order (optional).
+   * Only a backend that stores the hash chain implements it. A receipt refuses a store without it.
+   */
+  readEventChain?(streamId: string): EventChainRow[];
 
   /**
    * Register a stream with its workflow type in the `streams` table (optional).

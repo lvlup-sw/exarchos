@@ -29,6 +29,7 @@ import {
   summarizeSettlementReceipt,
 } from '../../../verbs/settle/economy.js';
 import { SettlementDetailInvocationSchema, SettlementOutputSchema } from '../../../verbs/settle/schemas.js';
+import { SettlementExecutorSchema } from '../../../events/schemas.js';
 import {
   MAX_AFFECTED_TASKS_PER_DEVIATION,
   MAX_DEVIATIONS_PER_BATCH,
@@ -216,6 +217,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
             'The decision round of a held batch: one entry per deviation the held receipt named ' +
               'in pendingDeviations, and no claims',
           ),
+        executor: SettlementExecutorSchema.optional(),
         /**
          * An alias, because `streamId` is the bare featureId. The call needs
          * at least one of the two. When it passes both, the values must match.

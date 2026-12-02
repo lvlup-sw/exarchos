@@ -30,6 +30,7 @@ import {
   WorkflowEventBase,
   WorkflowPreparedData,
   type EventType,
+  type HarnessId,
   type WorkflowPrepared,
   type WorkflowEvent,
 } from '../../events/schemas.js';
@@ -89,6 +90,10 @@ export interface PreparedCommit {
    * reads a second announcement as a return to `assigned`.
    */
   readonly announce?: readonly { readonly taskId: string; readonly title: string }[];
+  /** The track of the pinned stage path, or null for a path with no track. */
+  readonly track?: string | null;
+  /** The harness that ran this prepare, from its environment. */
+  readonly detectedHarness?: HarnessId;
   /**
    * The recompile of a continuation: the first compilation after a design revision. The commit
    * appends one `capsule.recompiled` row for it, after the announcements and before the record.
@@ -162,6 +167,8 @@ export async function commitPreparedCapsule(
       bundleRefs: [ref],
       ...(commit.plan !== undefined ? { planRecordDigest: commit.plan.digest } : {}),
       ...(commit.bootstrap !== undefined ? { bootstrapRequestDigest: commit.bootstrap.requestDigest } : {}),
+      ...(commit.track === undefined ? {} : { track: commit.track }),
+      ...(commit.detectedHarness === undefined ? {} : { detectedHarness: commit.detectedHarness }),
     });
 
     return runWithDispatchContext(outer, async () => {

@@ -6,6 +6,8 @@ export interface Statements {
   upsertSequenceMonotonic: Statement;
   selectSequence: Statement;
   selectEvents: Statement;
+  selectPreviousRowHash: Statement;
+  selectChain: Statement;
   getState: Statement;
   upsertState: Statement;
   selectAllStates: Statement;

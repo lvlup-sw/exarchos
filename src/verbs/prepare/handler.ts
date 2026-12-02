@@ -39,7 +39,9 @@ import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { ConcurrencyError } from '../../events/concurrency-error.js';
 import { validateEventRowData } from '../../events/event-validation.js';
-import { DesignRevisedData, WorkflowStartedData, type DesignRevised, type WorkflowEvent } from '../../events/schemas.js';
+import { DesignRevisedData, HarnessIdSchema, WorkflowStartedData, type DesignRevised, type HarnessId, type WorkflowEvent } from '../../events/schemas.js';
+import { detectRunningRuntime } from '../../install/runtimes/detect.js';
+import { EMBEDDED_RUNTIMES } from '../../install/runtimes/embedded.js';
 import { foldGuardInput, foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
 import type { ToolResult } from '../../format.js';
 import { findStepOrAction } from '../../registry.js';
@@ -141,6 +143,14 @@ export interface PrepareDeps {
   readonly now?: () => string;
   /** The three git reads of the scope. Production passes none and gets the reads of git. */
   readonly scopeGit?: ScopeGit;
+  /** The environment that harness detection reads. Production passes none and gets the process environment. */
+  readonly env?: Record<string, string | undefined>;
+}
+
+/** The harness id of the running coordinator, or undefined when its environment names none. */
+function detectedHarnessOf(env: Record<string, string | undefined>): HarnessId | undefined {
+  const parsed = HarnessIdSchema.safeParse(detectRunningRuntime(EMBEDDED_RUNTIMES, env));
+  return parsed.success ? parsed.data : undefined;
 }
 
 function invalid(message: string): ToolResult {
@@ -847,7 +857,7 @@ async function prepareFromSnapshot(
     bootstrapConfig = loaded;
     bootstrapProfile = resolveVerificationProfile(scope.observed.checkout, { loadConfig: () => loaded.config.outcome });
     const prefix = buildBootstrapPlan(bootstrap, {
-      repository: scope.observed.repository, snapshot,
+      repository: scope.observed.repository, snapshot, detectedHarness: detectedHarnessOf(deps.env ?? process.env),
       profile: bootstrapProfile, skipPhases: loaded.config.projectConfig.workflow.skipPhases,
       timestamp: (deps.now ?? (() => new Date().toISOString()))(),
     });
@@ -1238,6 +1248,7 @@ async function prepareFromSnapshot(
     });
     if (!compiled.ok) return refused(compiled.refusal);
 
+    const harness = detectedHarnessOf(deps.env ?? process.env);
     try {
       const receipt = await commitPreparedCapsule(
         ctx,
@@ -1250,6 +1261,8 @@ async function prepareFromSnapshot(
           definition: lowered.definition,
           expectedSequence: tail,
           announce,
+          track: selectedPath.key.track,
+          ...(harness === undefined ? {} : { detectedHarness: harness }),
           ...(planned === undefined ? {} : { bootstrap: planned }),
           ...(snapshot !== undefined ? {
             plan: {

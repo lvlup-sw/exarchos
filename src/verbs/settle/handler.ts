@@ -45,6 +45,8 @@ import {
   DeviationDecidedData,
   DeviationProposedData,
   ExecutionSettledData,
+  SettlementExecutorSchema,
+  type SettlementExecutor,
   TaskFailedData,
   type ExecutionSettled,
   type WorkflowEvent,
@@ -1109,6 +1111,8 @@ interface SettlementCall {
   integration?: IntegrationRecord | undefined;
   /** True after the integration ref moved once in this call. A second move refuses, so the call never loops without bound. */
   integrationMoved?: boolean;
+  /** The executor that the batch claims. It is recorded and not judged. */
+  readonly executor?: SettlementExecutor;
 }
 
 /** The integration record of one settlement bundle. */
@@ -1878,6 +1882,13 @@ function settledCriticOf(critic: SettlementJudgement['verdict']['critic']): Sett
   return { stepId: critic.stepId, verdict: critic.verdict, tip: critic.tip, ...(critic.dimensions === undefined ? {} : { dimensions: { ...critic.dimensions } }) };
 }
 
+/** The envelope agent id of a claimed executor: its own agent id, or the harness id and version. */
+function executorAgentId(executor: SettlementExecutor | undefined): string | undefined {
+  if (executor === undefined) return undefined;
+  if (executor.agentId !== undefined) return executor.agentId;
+  return executor.harness.version === undefined ? executor.harness.id : `${executor.harness.id}@${executor.harness.version}`;
+}
+
 /**
  * Puts the bundle of a judgement in custody, then commits its record. The commit folds the rows of its
  * write transaction and judges the batch
@@ -1938,6 +1949,7 @@ async function commitJudgement(
     ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
     ...(inputs.documents === undefined ? {} : { documentClaims: documentTracesOf(inputs.documents) }),
     ...(judgedStages === undefined ? {} : { judgedStages }),
+    ...(call.executor === undefined ? {} : { executor: call.executor }),
     settledAt,
   });
 
@@ -1970,17 +1982,21 @@ async function commitJudgement(
       ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
       ...(judgedStages === undefined ? {} : { judgedStages }),
       adjudicated: verdict.adjudicated,
+      ...(call.executor === undefined ? {} : { executor: call.executor }),
       requestDigest,
       bundleRefs: [ref],
     });
+    const detectedHarness = call.namedAuthority.selection.record.detectedHarness;
 
     return runWithDispatchContext(outer, async (): Promise<ToolResult> => {
-      const record = stampFromAmbient({
+      const agentId = executorAgentId(call.executor);
+      const stamped = stampFromAmbient({
         type: EXECUTION_SETTLED_SETTLEMENT.type,
         data,
         timestamp: settledAt,
         schemaVersion: EXECUTION_SETTLED_SETTLEMENT.custodyFromSchemaVersion,
       });
+      const record = agentId === undefined ? stamped : { ...stamped, agentId };
       const pending = SETTLEMENT_OUTCOME_RULES[verdict.outcome].holds && !deciding
         ? pendingDeviationsOf(identity, deviations)
         : [];
@@ -2086,13 +2102,16 @@ async function commitJudgement(
                 error: (trace.message ?? 'Task verification failed.').slice(0, 500),
               }),
             }));
+            const settledRow = phase.phaseMove.kind === 'stayed' && phase.phaseMove.reason === 'decision-required'
+              ? { ...record, data: ExecutionSettledData.parse({ ...data, decisionRequired: true }) }
+              : record;
             const events = [
               ...proposals,
               ...decidedRows,
               ...failedRows,
               ...(revision !== undefined ? [revision.row] : []),
               ...phaseRows,
-              record,
+              settledRow,
             ];
             return {
               streamId,
@@ -2119,6 +2138,8 @@ async function commitJudgement(
                 ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
                 ...(judgedStages === undefined ? {} : { judgedStages }),
                 phaseMove: phase.phaseMove,
+                ...(call.executor === undefined ? {} : { executor: call.executor }),
+                ...(detectedHarness === undefined ? {} : { detectedHarness }),
               },
             };
           });
@@ -2303,6 +2324,12 @@ export async function handleSettle(
   const parsedDocuments = deciding ? undefined : documentClaimsOfRequest(raw.documents);
   if (typeof parsedDocuments === 'string') return invalid(parsedDocuments);
   const submittedDocuments: readonly DocumentClaim[] | undefined = parsedDocuments;
+
+  const parsedExecutor = raw.executor === undefined ? undefined : SettlementExecutorSchema.safeParse(raw.executor);
+  if (parsedExecutor !== undefined && !parsedExecutor.success) {
+    return invalid(`executor is malformed: ${parsedExecutor.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ')}`);
+  }
+  const executor = parsedExecutor?.data;
 
   const round = deciding ? DECISION_ROUND : 0;
   const replay = (): Promise<ToolResult | undefined> => replaySettlement({
@@ -2489,6 +2516,7 @@ export async function handleSettle(
       recoveredInputs: new Map(),
       standingProofs: new Map(),
       ...(heldOrigin === undefined ? {} : { heldOrigin }),
+      ...(executor === undefined ? {} : { executor }),
       inputs,
     };
     const replayRefusal = await replayCommittedSegments(call);

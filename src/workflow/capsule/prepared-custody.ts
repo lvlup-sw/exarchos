@@ -11,6 +11,34 @@ import { readDesignRecord } from '../design-record/read.js';
 import type { DesignRecordSnapshot } from '../design-record/schema.js';
 import { validateDesignRecord } from '../design-record/validate.js';
 
+/** The three refusals of a custody read. A read never compiles again to fill a miss. */
+export type CustodyRefusalCode = 'PREPARED_DETAIL_UNAVAILABLE' | 'CUSTODY_CORRUPT' | 'OUT_OF_SCOPE';
+
+/** The row exists, and its bytes are missing, do not match the pinned digest, or do not decode. */
+export class CustodyCorruptError extends Error {
+  readonly code = 'CUSTODY_CORRUPT' as const;
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'CustodyCorruptError';
+  }
+}
+
+/** The pinned bytes name another workflow than the stream that the caller addressed. */
+export class OutOfScopeError extends Error {
+  readonly code = 'OUT_OF_SCOPE' as const;
+  constructor(message: string) {
+    super(message);
+    this.name = 'OutOfScopeError';
+  }
+}
+
+/** The refusal code of a custody read failure. An error of another class means that the row is unusable. */
+export function custodyRefusalOf(error: unknown): CustodyRefusalCode {
+  if (error instanceof CustodyCorruptError) return 'CUSTODY_CORRUPT';
+  if (error instanceof OutOfScopeError) return 'OUT_OF_SCOPE';
+  return 'PREPARED_DETAIL_UNAVAILABLE';
+}
+
 export interface PreparedAuthorityRow {
   readonly streamId: string;
   readonly sequence: number;
@@ -82,11 +110,11 @@ export function recheckPreparedAuthority(selection: PreparedAuthoritySelection, 
 /** Validate the workflow definition whose digest the row pins. */
 function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): WorkflowDefinitionV1 {
   if (bundle.definition.name !== record.workflowType && bundle.definition.name !== `remit.${record.workflowType}`) {
-    throw new Error('Prepared workflow type does not match its definition');
+    throw new CustodyCorruptError('Prepared workflow type does not match its definition');
   }
   const parsed = WorkflowDefinitionV1Schema.safeParse(bundle.definition);
   if (!parsed.success) {
-    throw new Error('Invalid prepared definition');
+    throw new CustodyCorruptError('Invalid prepared definition');
   }
   return parsed.data;
 }
@@ -97,25 +125,28 @@ export function verifyPreparedCustody(selection: PreparedAuthoritySelection, bun
   const { capsule, definition } = bundle;
   const id = capsule.identity;
   const digest = contentDigest(definition);
+  if (id.workflowId !== selection.streamId) {
+    throw new OutOfScopeError(`The pinned capsule names workflow '${id.workflowId}', not '${selection.streamId}'.`);
+  }
   if (record.workflowId !== selection.streamId || id.workflowId !== record.workflowId
     || id.capsuleVersion !== record.capsuleVersion || id.definitionVersion !== record.definitionVersion
     || id.designVersion !== record.designVersion || capsule.provenance.compilerVersion !== record.compilerVersion
     || capsule.graph.tasks.length !== record.taskCount || capsuleDigest(capsule) !== record.capsuleDigest
-    || digest !== id.definitionVersion) throw new Error('Prepared custody identity mismatch');
+    || digest !== id.definitionVersion) throw new CustodyCorruptError('Prepared custody identity mismatch');
   const pinnedDefinition = definitionOf(bundle, record);
   const skipPhases = capsule.settlementContract.skipPhases;
-  if (skipPhases === undefined) throw new Error('Prepared capsule is missing its frozen skip policy');
+  if (skipPhases === undefined) throw new CustodyCorruptError('Prepared capsule is missing its frozen skip policy');
   if (record.compilerVersion !== PREPARE_COMPILER_VERSION || record.planRecordDigest === undefined) {
     throw new Error('Prepared authority requires the current compiler and its typed plan digest');
   }
-  if (bundle.designRecord === undefined) throw new Error('Typed custody is missing its design record');
+  if (bundle.designRecord === undefined) throw new CustodyCorruptError('Typed custody is missing its design record');
   const sources = capsule.provenance.sources.filter(source => source.sourceId === 'design-record');
-  if (sources.length !== 1 || sources[0]?.digest !== record.planRecordDigest) throw new Error('Invalid design-record source binding');
+  if (sources.length !== 1 || sources[0]?.digest !== record.planRecordDigest) throw new CustodyCorruptError('Invalid design-record source binding');
   const read = readDesignRecord(Buffer.from(bundle.designRecord.text, 'utf8'), bundle.designRecord.reference);
-  if (read.kind !== 'typed') throw new Error('Stored design record is not a valid typed plan');
-  if (read.snapshot.digest !== record.planRecordDigest) throw new Error('Stored design record digest mismatch');
+  if (read.kind !== 'typed') throw new CustodyCorruptError('Stored design record is not a valid typed plan');
+  if (read.snapshot.digest !== record.planRecordDigest) throw new CustodyCorruptError('Stored design record digest mismatch');
   const validation = validateDesignRecord(read.snapshot);
-  if (!validation.passed) throw new Error(`Invalid whole plan: ${JSON.stringify(validation.findings)}`);
+  if (!validation.passed) throw new CustodyCorruptError(`Invalid whole plan: ${JSON.stringify(validation.findings)}`);
   return { ...bundle, selection, pinnedDefinition, skipPhases, kind: 'typed', snapshot: read.snapshot };
 }
 
@@ -124,8 +155,14 @@ export async function loadPreparedCustody(
   selection: PreparedAuthoritySelection, bundleStore: Pick<RunBundleStore, 'resolve'>,
 ): Promise<PreparedAuthority> {
   const ref = selection.record.bundleRefs[0];
-  if (ref === undefined) throw new Error('Prepared authority is missing its custody reference');
-  return verifyPreparedCustody(selection, decodePreparedBundle(await bundleStore.resolve(ref.digest)));
+  if (ref === undefined) throw new CustodyCorruptError('Prepared authority is missing its custody reference');
+  let bundle: PreparedBundleV1;
+  try {
+    bundle = decodePreparedBundle(await bundleStore.resolve(ref.digest));
+  } catch (error) {
+    throw new CustodyCorruptError(`Prepared custody bytes are missing or invalid: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
+  return verifyPreparedCustody(selection, bundle);
 }
 
 /** Named lookup checks capsule and definition digests. Missing references return undefined, while missing or corrupt bytes throw. */
@@ -135,17 +172,22 @@ export async function capsuleOfRecord(
 ): Promise<PreparedBundleV1 | undefined> {
   const ref = record.bundleRefs[0];
   if (ref === undefined) return undefined;
-  const decoded = decodePreparedBundle(await bundleStore.resolve(ref.digest));
+  let decoded: PreparedBundleV1;
+  try {
+    decoded = decodePreparedBundle(await bundleStore.resolve(ref.digest));
+  } catch (error) {
+    throw new CustodyCorruptError(`Prepared custody bytes are missing or invalid: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+  }
   const actual = capsuleDigest(decoded.capsule);
   if (actual !== record.capsuleDigest) {
-    throw new Error(
+    throw new CustodyCorruptError(
       `the prepared capsule v${record.capsuleVersion} on '${record.workflowId}' is in custody under a digest its ` +
         `record did not pin (record ${record.capsuleDigest}, bytes ${actual})`,
     );
   }
   const definitionDigest = contentDigest(decoded.definition);
   if (definitionDigest !== decoded.capsule.identity.definitionVersion) {
-    throw new Error(
+    throw new CustodyCorruptError(
       `the prepared capsule v${record.capsuleVersion} on '${record.workflowId}' names definition ` +
         `${decoded.capsule.identity.definitionVersion} and its bundle carries ${definitionDigest}`,
     );

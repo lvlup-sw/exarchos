@@ -1,11 +1,12 @@
 /**
  * Reads complete task pages from authenticated historical custody without current checkout observations.
- * The public read action will register this staged handler after its contract checks pass.
+ * A missing row refuses with PREPARED_DETAIL_UNAVAILABLE, missing or changed bytes with CUSTODY_CORRUPT,
+ * and bytes of another workflow with OUT_OF_SCOPE. A read never compiles again to fill a miss.
  */
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../format.js';
-import { loadPreparedCustody, selectPreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
+import { custodyRefusalOf, loadPreparedCustody, selectPreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
 import { PreparedDetailOutputSchema, ReadPreparedCapsuleArguments } from './schemas.js';
 import { estimateOutputTokens } from '../../dispatch/core/economy.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS, preparedDetailCarrier, preparedDetailItems, type PreparedDetailMetadata } from './economy.js';
@@ -51,6 +52,6 @@ export async function handleReadPreparedCapsule(raw: Record<string, unknown>, _s
     if (!checked.success) return refusal('PREPARED_DETAIL_UNAVAILABLE', 'The stored detail metadata exceeds its declared envelope.');
     return page;
   } catch (error) {
-    return refusal('PREPARED_DETAIL_UNAVAILABLE', error instanceof Error ? error.message : String(error));
+    return refusal(custodyRefusalOf(error), error instanceof Error ? error.message : String(error));
   }
 }
