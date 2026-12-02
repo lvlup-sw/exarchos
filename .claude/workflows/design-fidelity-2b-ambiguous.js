@@ -1,7 +1,7 @@
 export const meta = {
   name: 'design-fidelity-2b-ambiguous',
   description: 'Write an ambiguous handoff for each dense item, audit each blur with two blind readers, then freeze a new corpus version',
-  whenToUse: 'After reports/design-fidelity/corpus-revision-2.md and after the tool can hand out a seeded variant. Args: { families: [name], variant, mode: "reconcile" | "confirm", label }. Run mode reconcile, commit, then mode confirm.',
+  whenToUse: 'After reports/design-fidelity/corpus-revision-2.md and after the tool can hand out a seeded variant. Args: { families: [name], variant, mode: "reconcile" | "confirm", label, model }. Each agent runs on model (default claude-fable-5-2, the author model of the rule). Run mode reconcile, commit, then mode confirm.',
   phases: [
     { title: 'Schema', detail: 'one agent gives the seeded variant its question, kind and answer fields' },
     { title: 'Author', detail: 'one agent per family writes the ambiguous handoff of its items' },
@@ -17,13 +17,13 @@ const TOOLS = 'tools/evals/design-fidelity'
 const TESTS = 'tests/evals/design-fidelity'
 const OUT = 'reports/design-fidelity'
 
-const cfg = Object.assign({ families: ['billing-invoices', 'team-members', 'activity-feed'], variant: 'ambiguous', mode: 'reconcile', label: null, skipSchema: false }, args || {})
+const cfg = Object.assign({ families: ['billing-invoices', 'team-members', 'activity-feed'], variant: 'ambiguous', mode: 'reconcile', label: null, skipSchema: false, model: 'claude-fable-5-2' }, args || {})
 const confirm = cfg.mode === 'confirm'
 const roundLabel = cfg.label || `ambiguous-${cfg.mode}`
 
 async function safe(prompt, opts) {
   try {
-    return await agent(prompt, opts)
+    return await agent(prompt, Object.assign({ model: cfg.model }, opts))
   } catch (e) {
     log(`Agent ${opts.label} failed: ${String(e).slice(0, 300)}`)
     return null
