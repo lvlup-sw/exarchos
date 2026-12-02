@@ -4,11 +4,11 @@
   "identity": "(suite path within the file, test name, runner) \u2014 path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here \u2014 a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1104,
-    "parsedFiles": 1060,
+    "testFiles": 1107,
+    "parsedFiles": 1063,
     "shellFiles": 44,
-    "cases": 10765,
-    "dynamicTitles": 241,
+    "cases": 10766,
+    "dynamicTitles": 242,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -12619,8 +12619,13 @@
         },
         {
           "suite": "settle whole-plan authority",
-          "name": "Settle_GeneratedBareCompletionTraces_NeverSupplyStanding",
+          "name": "Settle_BareCompletionTrace %j_NeverSuppliesStanding",
           "dynamic": false
+        },
+        {
+          "suite": "settle whole-plan authority",
+          "name": "<dynamic-case-4>",
+          "dynamic": true
         },
         {
           "suite": "settle actual receipt replay",
@@ -12639,7 +12644,7 @@
         },
         {
           "suite": "settle actual receipt replay",
-          "name": "<dynamic-case-4>",
+          "name": "<dynamic-case-5>",
           "dynamic": true
         },
         {
@@ -12659,7 +12664,7 @@
         },
         {
           "suite": "settle receipt integrity",
-          "name": "<dynamic-case-5>",
+          "name": "<dynamic-case-6>",
           "dynamic": true
         },
         {
@@ -53787,8 +53792,8 @@
         }
       ]
     },
-    "tests/unit/verbs/settle/handler.test.ts": {
-      "file": "tests/unit/verbs/settle/handler.test.ts",
+    "tests/unit/verbs/settle/handler-adjudication.test.ts": {
+      "file": "tests/unit/verbs/settle/handler-adjudication.test.ts",
       "runner": "vitest:root",
       "cases": [
         {
@@ -54055,7 +54060,159 @@
           "suite": "settle \u2014 the verification a settled batch runs",
           "name": "TaskCompletionLeafClasses_MatchTheGateDeclarationOfEachLeaf",
           "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/settle/handler-claims.test.ts": {
+      "file": "tests/unit/verbs/settle/handler-claims.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "settle \u2014 a required result that the stream shows complete",
+          "name": "Settle_ACorrectionThatClaimsOnlyTheUnresolvedTask_Settles",
+          "dynamic": false
         },
+        {
+          "suite": "settle \u2014 a required result that the stream shows complete",
+          "name": "Settle_ACorrectionBuiltFromTheUnresolvedListOfTheFirstReceipt_Settles",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a required result that the stream shows complete",
+          "name": "Settle_ATypedPartialBatch_DoesNotEstablishStandingForAnUnclaimedTask",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a required result that the stream shows complete",
+          "name": "Settle_ASubmittedBatchWithNoClaim_IsRefusedAsInvalidInput",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a required result that the stream shows complete",
+          "name": "Settle_ABatchWithNoClaimRecordedBeforeTheChange_StillReplays",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_AClaimWithTheStatus_%s_BesideACompletedClaim_VerifiesTheCompletedTaskAndNeedsACorrection",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_TheStatusesOfAClaimThatIsNotCompleted_AreTheThreeThatTheCasesCover",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_ACorrectionAfterABlockedClaim_ClaimsTheTaskAsCompletedAndSettles",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_AReportOfBlockedWork_DoesNotReplaceEarlierVerifierStanding",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_AClaimThatIsNotCompleted_ForATaskALaterRevisionNamed_NeedsARecompile",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_ADecisionOnAHeldBatchWithABlockedClaim_VerifiesTheCompletedClaimAndNeedsACorrection",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_AMaximalClaim_SurvivesTheRequestTheBundleAndTheDecisionRoundUnchanged",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_HistoricalClaimsWithNoStatus_DecodeWithoutRejudgment",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_ACompletedClaim_KeepsTheRequestDigestAndTheStoredBytesOfTheEarlierBuild",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_TheStatusAndTheReasonOfAClaim_ArePartOfTheRequest",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_AClaimThatBreaksAStatusRule_IsRefusedAsInvalidInputBeforeAnyEffect",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that reports the status of its task",
+          "name": "Settle_TheRegisteredSchema_AdmitsTheStatusAndBoundsTheReason",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_TheDelegatedDecisionsOfTheCapsule_AreTheTwoThatPrepareCompiles",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_ABatchWithNoFindingAndARecordedChoice_IsAcceptedWithRationale",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_ABatchWithARationaleAndTheSameBatchWithoutIt_RunTheSameGates",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_ARationaleOnATaskWhoseVerificationFails_DoesNotCompleteTheTask",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_ARationaleBesideABlockedTask_NeedsACorrectionAndTheRecordStillNamesTheChoice",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_ARationaleThatNamesADecisionTheCapsuleDoesNotDelegate_RejectsTheBatchAndVerifiesNothing",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_AHeldBatchWithARecordedChoice_IsAcceptedWithRationaleByTheDecisionThatAcceptsIt",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_TheRationaleOfAClaim_IsPartOfTheRequestOnlyWhenTheClaimCarriesOne",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_AClaimThatBreaksARationaleRule_IsRefusedAsInvalidInputBeforeAnyEffect",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a claim that records a delegated choice",
+          "name": "Settle_TheRegisteredSchema_AdmitsARationaleAndBoundsIt",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/settle/handler-decisions.test.ts": {
+      "file": "tests/unit/verbs/settle/handler-decisions.test.ts",
+      "runner": "vitest:root",
+      "cases": [
         {
           "suite": "settle \u2014 the decision round",
           "name": "Settle_AHeldBatch_ProposesWhatItWaitsOn_AheadOfTheRecordThatHoldsIt",
@@ -54232,6 +54389,67 @@
           "dynamic": false
         },
         {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_ABlockedClaimNamedByItsOwnDeviation_HoldsTheBatchAndVerifiesNothing",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_ADeviationThatNamesItsOwnTask_IsRefusedWhenTheClaimIsCompletedOrTheTaskIsFinished",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_AnAcceptedMaterialDeviationThatNamesItsOwnBlockedTask_RevisesTheDesignAndNeedsACorrection",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_AClaimAfterItsOwnTaskRevision_RequiresRecompile",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_AnAcceptedDeviationThatIsNotMaterialAndNamesItsOwnBlockedTask_IsCorrectedUnderTheSameCapsule",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_ARejectedDeviationThatNamesItsOwnBlockedTask_RejectsTheBatchAndVerifiesNothing",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 a deviation that names a task of its own batch",
+          "name": "Settle_ARetryOfEitherRoundOfAnOwnTaskDeviation_ReturnsItsReceiptAndAppendsNothing",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 the receipts that the MCP output gate admits",
+          "name": "Settle_AReceiptOfEachOutcome_CrossesTheOutputGateWholeAndCappedOnTheFirstCallAndTheReplay",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 the text of the action",
+          "name": "SettleAction_ItsDescription_SaysTheVerdictReadsTaskStandingAndLaterRevisions",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 the text of the action",
+          "name": "SettleAction_ItsOutputSchema_StatesEachOutcomeAndTheCallThatFollows",
+          "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 the text of the action",
+          "name": "SettleAction_ItsRequiresRationale_NoLongerSaysTheVerdictReadsNoCurrentState",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/verbs/settle/handler-revisions.test.ts": {
+      "file": "tests/unit/verbs/settle/handler-revisions.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
           "suite": "settle \u2014 the design revision a decision round records",
           "name": "Settle_AnAcceptedMaterialDeviation_CommitsOneRevisionBetweenTheDecisionAndTheRecord",
           "dynamic": false
@@ -54349,201 +54567,6 @@
         {
           "suite": "settle \u2014 a claim that a later revision supersedes",
           "name": "Settle_ADamagedLaterRevisionRow_FailsTheClaimRatherThanSettlingIt",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a required result that the stream shows complete",
-          "name": "Settle_ACorrectionThatClaimsOnlyTheUnresolvedTask_Settles",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a required result that the stream shows complete",
-          "name": "Settle_ACorrectionBuiltFromTheUnresolvedListOfTheFirstReceipt_Settles",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a required result that the stream shows complete",
-          "name": "Settle_ATypedPartialBatch_DoesNotEstablishStandingForAnUnclaimedTask",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a required result that the stream shows complete",
-          "name": "Settle_ASubmittedBatchWithNoClaim_IsRefusedAsInvalidInput",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a required result that the stream shows complete",
-          "name": "Settle_ABatchWithNoClaimRecordedBeforeTheChange_StillReplays",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_AClaimWithTheStatus_%s_BesideACompletedClaim_VerifiesTheCompletedTaskAndNeedsACorrection",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "<dynamic-case-3>",
-          "dynamic": true
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_TheStatusesOfAClaimThatIsNotCompleted_AreTheThreeThatTheCasesCover",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_ACorrectionAfterABlockedClaim_ClaimsTheTaskAsCompletedAndSettles",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_AReportOfBlockedWork_DoesNotReplaceEarlierVerifierStanding",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_AClaimThatIsNotCompleted_ForATaskALaterRevisionNamed_NeedsARecompile",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_ADecisionOnAHeldBatchWithABlockedClaim_VerifiesTheCompletedClaimAndNeedsACorrection",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_AMaximalClaim_SurvivesTheRequestTheBundleAndTheDecisionRoundUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_HistoricalClaimsWithNoStatus_DecodeWithoutRejudgment",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_ACompletedClaim_KeepsTheRequestDigestAndTheStoredBytesOfTheEarlierBuild",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_TheStatusAndTheReasonOfAClaim_ArePartOfTheRequest",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_AClaimThatBreaksAStatusRule_IsRefusedAsInvalidInputBeforeAnyEffect",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that reports the status of its task",
-          "name": "Settle_TheRegisteredSchema_AdmitsTheStatusAndBoundsTheReason",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_ABlockedClaimNamedByItsOwnDeviation_HoldsTheBatchAndVerifiesNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_ADeviationThatNamesItsOwnTask_IsRefusedWhenTheClaimIsCompletedOrTheTaskIsFinished",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_AnAcceptedMaterialDeviationThatNamesItsOwnBlockedTask_RevisesTheDesignAndNeedsACorrection",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_AClaimAfterItsOwnTaskRevision_RequiresRecompile",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_AnAcceptedDeviationThatIsNotMaterialAndNamesItsOwnBlockedTask_IsCorrectedUnderTheSameCapsule",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_ARejectedDeviationThatNamesItsOwnBlockedTask_RejectsTheBatchAndVerifiesNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a deviation that names a task of its own batch",
-          "name": "Settle_ARetryOfEitherRoundOfAnOwnTaskDeviation_ReturnsItsReceiptAndAppendsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_TheDelegatedDecisionsOfTheCapsule_AreTheTwoThatPrepareCompiles",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_ABatchWithNoFindingAndARecordedChoice_IsAcceptedWithRationale",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_ABatchWithARationaleAndTheSameBatchWithoutIt_RunTheSameGates",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_ARationaleOnATaskWhoseVerificationFails_DoesNotCompleteTheTask",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_ARationaleBesideABlockedTask_NeedsACorrectionAndTheRecordStillNamesTheChoice",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_ARationaleThatNamesADecisionTheCapsuleDoesNotDelegate_RejectsTheBatchAndVerifiesNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_AHeldBatchWithARecordedChoice_IsAcceptedWithRationaleByTheDecisionThatAcceptsIt",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_TheRationaleOfAClaim_IsPartOfTheRequestOnlyWhenTheClaimCarriesOne",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_AClaimThatBreaksARationaleRule_IsRefusedAsInvalidInputBeforeAnyEffect",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a claim that records a delegated choice",
-          "name": "Settle_TheRegisteredSchema_AdmitsARationaleAndBoundsIt",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 the receipts that the MCP output gate admits",
-          "name": "Settle_AReceiptOfEachOutcome_CrossesTheOutputGateWholeAndCappedOnTheFirstCallAndTheReplay",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 the text of the action",
-          "name": "SettleAction_ItsDescription_SaysTheVerdictReadsTaskStandingAndLaterRevisions",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 the text of the action",
-          "name": "SettleAction_ItsOutputSchema_StatesEachOutcomeAndTheCallThatFollows",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 the text of the action",
-          "name": "SettleAction_ItsRequiresRationale_NoLongerSaysTheVerdictReadsNoCurrentState",
           "dynamic": false
         }
       ]

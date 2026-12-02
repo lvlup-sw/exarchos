@@ -1,36 +1,41 @@
 # CLAUDE.md
 
-Remit is a local design verifier for coding agents. The plugin uses the standalone CLI to prepare a capsule and settle the work. This guide covers development of Remit itself.
+Remit is a local design verifier for coding agents. It ships as one CLI binary. `remit prepare` compiles an approved typed plan into an immutable capsule. The harness does the work with no Remit call. `remit settle` judges the result against the capsule and records a receipt. This guide covers development of Remit itself.
 
 ## Build & Test
 
 ```bash
-npm run build          # tsc + bun → dist/ (MCP server + CLI bundles)
+npm run build          # tsc + bun → dist/ (the remit binaries and the release verifier)
 npm run test:run       # the `unit` project ONLY — not the whole root suite
-npm run test:integration   # every root project but `process` (the settle integration suite)
+npm run test:integration   # every root project but `process`
 npm run test:files -- <files>   # only these test files, each in its own vitest project (refuses with no file)
-npx vitest run         # every root project (unit + process + outcome + conformance)
+npx vitest run         # every root project (unit + core + process + outcome + acceptance + conformance)
+npm run test:outcome   # the CLI outcome tests, through the compiled binary
 npm run test:conformance   # just the extracted conformance suite (tools/conformance/)
-npm run typecheck      # tsc --noEmit, root AND tools/conformance
+npm run typecheck      # tsc --noEmit, root, tools/conformance and tests
 npm run build:skills   # render content/ → rendered/
 npm run render:guard   # CI: fails if rendered/ drifts from content/
 npm run ci:pr:static -- --base origin/main --dry-run   # plan the Buildkite PR lane (also ci:pr:tests)
 ```
 
+The `process` tier runs the `remit` binary on PATH. To test the working tree, build it and put
+`dist/bin/remit-<os>-<arch>` on PATH as `remit`. The PR lane does this for you.
+
 **PR validation** runs on Buildkite when a maintainer posts `/bk`. The lane is
 `tools/ci/pr-lane.mjs` + `tools/ci/pr-lane.json`. It selects tests by diff and never collects
 coverage. The coverage ratchet and the full suite run on the push-to-main `ci.yml`. A new
 `ci.yml` step fails `tests/scripts/pr-lane-parity.test.ts` until `pr-lane.json` maps it to a
-lane step or gives a post-merge reason.
+lane step or gives a post-merge reason. A stacked PR must be in a GitHub stack (`gh stack link`)
+before `/bk` admits it. A merge to `main` needs Buildkite and one approval, which a repository
+admin gives with an `/approve` comment.
 
-## Tooling (use the plugins/MCP available in this repo)
+## Tooling
 
-Global tooling (rtk/sem/weave/serena, context7/exa research) is covered by USER-CONTEXT — not repeated here. Remit-specific note:
+Global tooling (rtk/sem/weave/serena, context7/exa research) is covered by USER-CONTEXT — not repeated here. Remit-specific notes:
 
-- **Dogfood Remit itself.** Drive non-trivial features through the workflow commands
-  (`/remit:ideate` → `/plan` → `/delegate` → `/review` → `/synthesize`); the `remit` MCP
-  server (`remit_workflow`, `remit_event`, `remit_orchestrate`, `remit_view`) is the
-  state surface. Run `/remit:dogfood` to triage tool failures into code/doc/user-error.
+- **Dogfood Remit itself.** Drive non-trivial features through `remit prepare` and `remit settle`.
+  `remit inspect`, `remit receipt`, `remit find` and `remit export` read the results.
+  `remit describe` returns the schema of each verb.
 - For serena symbol tools, call `activate_project` with project `remit` first (it errors otherwise).
 
 ## Architecture
@@ -45,15 +50,22 @@ The accumulated designs, plans, guides and RCAs now live in the `lvlup-sw/docs`
 repository; `npm run docs:mount` symlinks them back into `docs/` if you want
 them locally.
 
-- **Semantic workflow plane (the adopted target)** — `prepare` compiles one immutable capsule per
-  workflow, the harness executes it with zero Remit calls, and `settle` judges the evidence.
-  Before planning or changing prepare/settle, phases, gates, events, knowledge binding, runtime
-  adapters or the roadmap trackers, read `.remit/knowledge/semantic-plane.context.yaml`. It holds
-  the design, the dated decisions, the design-vs-built drift, re-checkable facts and the issue map.
-  Update it in the same PR as any leg or decision.
+- **Semantic workflow plane** — `prepare` compiles one immutable capsule per workflow, the
+  harness executes it with zero Remit calls, and `settle` judges the evidence. Before planning or
+  changing prepare/settle, stages, gates, events, knowledge binding, runtime adapters or the
+  roadmap trackers, read `.remit/knowledge/semantic-plane.context.yaml`. It holds the design, the
+  dated decisions, the design-vs-built drift, re-checkable facts and the issue map. Update it in
+  the same PR as any leg or decision.
+- **Verbs** — `prepare`, `settle`, `read_prepared_capsule` (alias `capsule`), `inspect`, `find`,
+  `receipt`, `export`, `doctor`, `onboard`, `feedback` and `describe`, plus the store-free
+  `verify-receipt`. Each is declared once in `src/registry/`. The CLI flags, `describe` and the
+  release contract digest are projections of those declarations. The CLI calls the dispatch core
+  in the same process. There is no MCP server.
+- **Stages** — a fixed table keyed by workflow type, track and synthesis policy gives each stage
+  path (`src/workflow/stages/`). Settle walks the pinned path by index or by rework.
 - **Installer** — `tools/release/get-remit.{sh,ps1}` download the single-file binary from GitHub
-  Releases; `.claude-plugin/` packaging registers commands/skills/rules/agents + the `remit`
-  MCP server.
+  Releases. The plugin packaging (`.claude-plugin/`, `.codex-plugin/`) carries skills and commands
+  and registers no MCP server.
 - **Content layers** — Author skills, commands and rules as structured Markdown under
   `content/<domain>/`. The build puts the shared skill catalog and host integration artifacts in
   `rendered/`.
@@ -61,24 +73,17 @@ them locally.
   `SKILL.md` and its referenced files into `rendered/skills/standard/`. The runtime declarations
   select install paths and optional command aliases. `npm run render:guard` checks generated files
   for drift.
-- **Tool surface** — four composite tools, over
-  `@modelcontextprotocol/sdk` + `zod` on stdio. Actions are DECLARED once in `src/registry/`;
-  the MCP registration, the CLI verb tree, `describe` and the compiled contract are all
-  projections of those declarations. Handlers are typed TS returning structured `ToolResult` —
-  no bash dependency.
 - **Toolchain resolution** — `src/config/toolchains.ts` is the single source of truth for toolchain
   *identity*; consumers (`test-runtime-resolver.ts`, `static-analysis.ts`) hold no
   independent marker/command lists. `resolveTestRuntime` is a synchronous, per-field **layered
   resolver**: override > `.remit.yml` direct > user `toolchains:` > task-runner > built-in
   registry > unresolved. The resolver's own header states the layer order.
-- **State surfaces (two, and the distinction is load-bearing)** —
-  (1) the **SQLite event store** (`events` + projected `workflow_state` + `streams`) is the
-  authoritative record of whether a workflow exists; (2) **`<featureId>.state.json`** is a
-  *secondary* "planner's stamp" for plan facts the projection can't derive. A `.state.json` may be
-  absent for a tracked workflow and is **not** an existence signal. **Canonical existence check:**
-  `rehydrate`/`get` → `_meta.workflowExists` — never filesystem `.state.json` presence. Cold probes
-  of unknown featureIds are side-effect-free. RCA:
-  [`docs/rca/2026-05-30-state-source-integrity.md`](docs/rca/2026-05-30-state-source-integrity.md).
+- **State** — one SQLite store per state directory (`~/.remit/state` or `WORKFLOW_STATE_DIR`).
+  Its DDL is `src/storage/sqlite/schema.ts`, version 9, with no migration: any other stamp is
+  refused with the removal message. Each event row carries a `row_hash` chain. The store is the
+  only record of whether a workflow exists; check it with `inspect` → `_meta.workflowExists`.
+  Capsules and bundles live in the content-addressed run-bundle store beside it, bytes first and
+  then the ledger row that pins them. A read never compiles a capsule again to fill a miss.
 
 ## Safety
 
@@ -96,11 +101,15 @@ them locally.
   Tier → vitest project is declared in `tests/architecture/test-tree-contract.test.ts`, which
   fails if a tier is collected by no project or by two.
 - **Strict TypeScript** — no `any`; use `unknown` + type guards. (ESM / NodeNext / Node ≥20 per `package.json` + `tsconfig.json`.)
+  New `as` casts count against the budget in `tests/unit/tsconfig-strictness.test.ts`; prefer a zod parse or a type guard.
+- **One version of everything** — no migration, import, compatibility shim or reserved stub.
+  `tests/architecture/lean-vocabulary-census.test.ts` fails if `src/` names `legacy`, `retired`,
+  `migrat`, `RESERVED(`, MCP or a composite tool name. Every `src/` module needs a production
+  importer (`tools/audit/gates/check-module-intent.mjs`).
 - **Content is source-of-truth at `content/`** — edit there, run `npm run build:skills`, commit
   both the source and the regenerated `rendered/` tree. Direct edits under `rendered/**` fail
   `render:guard`.
-- **Skill frontmatter** — `name` (kebab-case), `description` (≤1,024 chars), `metadata`. Skills that
-  invoke Remit MCP tools MUST set `metadata.mcp-server: remit`; utility/standards skills are exempt.
+- **Skill frontmatter** — `name` (kebab-case), `description` (≤1,024 chars), `metadata`.
 - **Reference files** (`content/<domain>/skills/<name>/references/*.md`) MUST NOT carry YAML
   frontmatter — frontmatter is reserved for entry points (`SKILL.md`, commands, rules).
 - **No directory holds more than 25 non-test files at its own level** — exemptions exist but each
@@ -119,14 +128,16 @@ them locally.
   `.remit/comment-policy.json`. `npm run lint:comments` enforces all three rules. Existing
   violations sit in `tools/audit/comment-quality/baseline.tsv`, which only shrinks: an edited
   comment must pass.
+- **Pinned counts are regenerated, not hand-edited** — a new verb moves the action snapshot,
+  the verb-registration baseline, the call-shape census, the packaged-proof baseline and the
+  prefix fingerprint. Regenerate each with its own script and record the prefix fingerprint in
+  its own commit.
 
 ## Workflow Dispatch
 
 - Dispatch parallel sub-agents from the correct feature/phase branch, **never from `main`** — verify
   base-branch topology before launching waves.
 - Run merge commands only from the **main worktree** (not a sub-agent worktree).
-- For pruning/archiving, don't trust the prune tool alone — verify stale counts and fall back to
-  manual shell archival when it under-reports.
 - Insert explicit checkpoints every ~10 tasks or before any phase transition.
 
 ## Design Philosophy

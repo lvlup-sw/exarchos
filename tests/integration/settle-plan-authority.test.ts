@@ -4,7 +4,6 @@
  */
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
-import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle, type PreparedBundleV1 } from '../../src/contract/capsule/prepared-bundle.js';
@@ -222,14 +221,18 @@ describe('settle whole-plan authority', () => {
     expect(result.error?.code).toBe('CAPSULE_UNRESOLVED');
     expect(await settledRows(s)).toHaveLength(0);
   });
-  it('Settle_GeneratedBareCompletionTraces_NeverSupplyStanding', async () => {
-    await fc.assert(fc.asyncProperty(fc.array(fc.boolean(), { minLength: 1, maxLength: 8 }), async trace => {
-      const s = await store(); await seed(s); await prepare(s);
-      for (const complete of trace) await s.events.append(STREAM, { type: complete ? 'task.completed' : 'task.failed', data: { taskId: B } });
-      const actual = await receipt(s, args(s, [A]));
-      expect(actual).toMatchObject({ acceptedTasks: [A], phaseMove: { kind: 'not-decided', reason: 'outcome-does-not-move' } });
-      expect(await s.events.query(STREAM, { type: 'task.completed' })).toHaveLength(1 + trace.filter(Boolean).length);
-    }), { seed: 192706, numRuns: 24 });
+  /**
+   * Bare completion and failure rows of task B never stand in for its verified completion.
+   * The table holds each shape of trace: one completion, one failure, a completion last, a failure last, a long mix and only failures.
+   */
+  it.each([
+    [[true]], [[false]], [[false, true]], [[true, false]], [[true, true, false, true, false, true, true, false]], [[false, false, false]],
+  ])('Settle_BareCompletionTrace %j_NeverSuppliesStanding', async (trace: boolean[]) => {
+    const s = await store(); await seed(s); await prepare(s);
+    for (const complete of trace) await s.events.append(STREAM, { type: complete ? 'task.completed' : 'task.failed', data: { taskId: B } });
+    const actual = await receipt(s, args(s, [A]));
+    expect(actual).toMatchObject({ acceptedTasks: [A], phaseMove: { kind: 'not-decided', reason: 'outcome-does-not-move' } });
+    expect(await s.events.query(STREAM, { type: 'task.completed' })).toHaveLength(1 + trace.filter(Boolean).length);
   });
 });
 

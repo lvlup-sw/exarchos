@@ -56,7 +56,7 @@ const DEFAULT_TIMEOUT_MS = 30_000;
  * `128 + <signal number>`, so `exitCode` is always a number.
  *
  * @example
- *   await runCli({ args: ['install-skills'] });
+ *   await runCli({ args: ['doctor', '--json'] });
  */
 export function runCli(opts: RunCliOpts): Promise<CliResult> {
   const {

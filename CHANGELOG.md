@@ -30,16 +30,9 @@ All notable changes to Remit are documented in this file. Organized by semver re
 - The event store is version 9. Each row stores a hash that chains it to the row before it. Remove a version 8 state directory and start again.
 - `remit receipt -f <workflow>` writes a signed receipt of the latest settlement. `remit verify-receipt <file>` checks it with no store. The receipt holds authored design text, so keep it private unless you reviewed it.
 
-### Remit candidate upgrade
+### Upgrade to v3
 
-Close active writers and back up your existing workflow database and evidence directory. Set `previous_db` to the absolute path of the database you want to import.
-
-```sh
-remit doctor --import-store "$previous_db" --dry-run --json
-remit doctor --import-store "$previous_db" --json
-```
-
-Verify a known workflow and export a receipt before resuming work. Keep the original store and executable together for rollback. After verification, move the former executable out of your PATH and remove its plugin registration through the coding app.
+v3 reads only v3 state directories. It refuses any other store with one message: "This state directory is from an older Remit. Remove it and start again." Export the workflows you want to keep with the older binary first. Then remove the state directory, install v3, and start each workflow again from an approved typed plan.
 
 ### v3.0.0-rc.1 upgrade
 
