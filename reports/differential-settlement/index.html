@@ -183,7 +183,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; proposed, not validated</p>
   <h1>Differential settlement</h1>
   <p class="dek">A policy engine that learns the design from the spread of blind attempts. It asks the operator only where the attempts differ, and it holds work only on a value the operator already rejected.</p>
-  <p class="note">Extends <a href="https://github.com/lvlup-sw/remit/issues/2349">#2349</a> (workstream P of <a href="https://github.com/lvlup-sw/remit/issues/2348">#2348</a>). Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
+  <p class="note">Proposed to supersede <a href="https://github.com/lvlup-sw/remit/issues/2349">#2349</a> as workstream P of <a href="https://github.com/lvlup-sw/remit/issues/2348">#2348</a>, and to rework two more workstreams (section 6). Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
 </header>
 
 <section id="decision">
@@ -191,9 +191,9 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <div>
       <h3>Decision asked</h3>
       <ol>
-        <li>Adopt differential settlement as the source of clauses and contrasts for the design contract of #2349.</li>
+        <li>Adopt differential settlement as workstream P of #2348. It keeps the clause, the row and the trust boundary of #2349, and it replaces the rest of that design.</li>
         <li>Approve experiment D0 (a replay on the 198 banked runs, with no new agent run), then D1 and D2 on the ambiguous handoffs.</li>
-        <li>Accept the stop rule: if D0 to D2 miss their margins, #2349 keeps hand-written clauses and this proposal ends.</li>
+        <li>Accept the stop rule: if D0 to D2 miss their margins, workstream P returns to #2349 as written and this proposal ends.</li>
       </ol>
     </div>
     <div>
@@ -546,7 +546,42 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     </tbody>
   </table>
   </div>
-  <p>Changes to #2349: the fact table gains <code>probe.&lt;id&gt;.&lt;key&gt;</code> facts. A clause gains the origin <code>decided</code>. A row fails only on a rejected value. The pool supplies each contrast, in place of a counterfeit patch. The receipt reports coverage as decided live facts over live facts, and it lists each live fact under no clause.</p>
+  <h3 id="relation-2348">Relation to the plan of #2348</h3>
+  <p>The proposal supersedes one workstream, reworks two and builds on three. The other three do not change. It cannot supersede the removal work of #2348, because that work deletes machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Workstream</th><th>Plan in #2348</th><th>Relation</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td class="k">P</td><td>The design contract of #2349: clauses, three check forms, contrasts, rows, calibration.</td><td><strong>Superseded</strong></td><td>Kept: the clause, the row with four outcomes, Kleene logic, the trust boundary, the binding of each requirement, the task frame, the process defaults. Replaced: the items of the next table.</td></tr>
+      <tr><td class="k">F</td><td>Move the policy engine (1.7k lines) to <code>src/workflow/policy/</code>. Ship check defaults. One row for each rule.</td><td><strong>Reworked</strong></td><td>Delete the pattern evaluator and do not move it. A text rule becomes a grep probe that gives a count fact, so the engine has one rule form. The defaults and the row rule stay.</td></tr>
+      <tr><td class="k">H</td><td>Revision diff (#2341), harness attribution (#2345), verifiable receipt (#2343).</td><td><strong>Reworked</strong></td><td>The revision diff is the extension order of the ledger, which the Lean file proves exact. Attribution also names the producer of each pool member. The receipt hash covers the rows and the spec digest.</td></tr>
+      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Prerequisite</td><td>Rows use that evaluator. The pool is a task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
+      <tr><td class="k">A</td><td>One store schema, one compiler, no legacy.</td><td>Prerequisite</td><td>The one schema gains the row table and the spec digest. The typed plan cites obligation ids of the spec.</td></tr>
+      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Prerequisite</td><td>Settle accepts the pool and returns its splits as decision requests, so the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
+      <tr><td class="k">B, G, I</td><td>Events, the importer gate, <code>inspect</code>, tests and docs.</td><td>Unchanged</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Part of #2349</th><th>In #2349</th><th>In this proposal</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Check forms</td><td>Text rule, evidence rule, bound check.</td><td>One form: an evidence rule over facts. A bound check and a text rule are probes.</td></tr>
+      <tr><td class="k">Source of a clause</td><td>A model writes each clause and its check.</td><td>An answer of the operator on a split, so no model writes a check.</td></tr>
+      <tr><td class="k">Contrast</td><td>A diff example, an enumeration, or a counterfeit patch.</td><td>Two observed exemplars of the pool. The empty-change refusal reads the facts of the base tree.</td></tr>
+      <tr><td class="k">Failed row</td><td>A check returned false.</td><td>The observed value is one that the operator rejected.</td></tr>
+      <tr><td class="k">Requirement</td><td>Prose with <code>verifiedBy</code> references.</td><td>An obligation of the design spec, with anchors and a status.</td></tr>
+      <tr><td class="k">Calibration</td><td>Counterfeit kill rates, risk-ranked questions, waivers, refinement.</td><td>Dropped: kill rates and risk ranking, because the baseline gave no violation to calibrate on. Kept in another form: questions ranked by split, <em>any</em> answers on the receipt, refinement by unresolved rows.</td></tr>
+      <tr><td class="k">Strategos additions</td><td>Nine additions in strategos#302.</td><td>Still needed: predicate semantics with an evaluator, the clause-set order, the contrast type, the row outcome, the path resource. Not needed now: witness enumeration and the two-direction reliability record.</td></tr>
+      <tr><td class="k">Acceptance</td><td>Settle detects 50% of the violations that CI clears, at 5% false holds, on the #2340 corpus.</td><td>That corpus has no confirmed violation in 198 agent runs, so the rate has no denominator there. D1 to D4 and D6 replace it.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Order of work.</strong> The baseline slice, then A, C+D, E and B as planned. Then this workstream, before F, so that F does not move an evaluator that this workstream deletes. Then G and H.</li>
+    <li><strong>Size.</strong> The pattern evaluator and its two callers are about 1,100 lines of the 2,400 lines that hold policy code today. The probe kinds exist in the benchmark tool as about 3,900 lines, which nothing ships. So this workstream adds more code than it deletes unless the probe library stays small, and #2349 asks for the opposite. The first probe set must be chosen with that limit.</li>
+    <li><strong>Not decided here.</strong> The issues are not changed. A new issue text for workstream P and the edits to #2348 need the maintainer.</li>
+  </ul>
 </section>
 
 <section id="prior-art">
