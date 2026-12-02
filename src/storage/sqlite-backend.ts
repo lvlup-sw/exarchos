@@ -300,31 +300,41 @@ export class SqliteBackend implements StorageBackend {
   }
 
   /**
-   * Opens a fresh store from the DDL, or accepts a store whose stamp is the v3 stamp.
-   * Any other stamp, or a table set with no stamp, closes the handle and throws {@link OlderRemitStateError}.
-   * The DDL does not run against a refused store.
+   * Checks the schema stamp in one snapshot. An older store can be refused while a writer holds a lock.
+   * A database without either schema table is a fresh store.
+   */
+  private hasV3Stamp(): boolean {
+    const table = this.db.prepare(
+      "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
+    );
+    const hasEvents = table.get('events') != null;
+    const hasLedger = table.get('schema_version') != null;
+    if (!hasEvents && !hasLedger) return false;
+
+    const row = hasLedger
+      ? this.db.prepare('SELECT MAX(version) AS version FROM schema_version').get() as { version: number | null }
+      : undefined;
+    if (row?.version !== SCHEMA_VERSION) throw new OlderRemitStateError(this.dbPath);
+    return true;
+  }
+
+  /**
+   * Refuses older stores before taking a write lock. The write transaction checks the
+   * stamp again because another opener can initialize the database between the two transactions.
    */
   private acceptV3StoreOrRefuse(): void {
+    this.db.transaction(() => this.hasV3Stamp())();
+
     const accept = this.db.transaction(() => {
-      const table = this.db.prepare(
-        "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
-      );
-      const hasEvents = table.get('events') != null;
-      const hasLedger = table.get('schema_version') != null;
-      if (!hasEvents && !hasLedger) {
-        this.db.exec(SCHEMA_DDL);
+      const existing = this.hasV3Stamp();
+      this.db.exec(SCHEMA_DDL);
+      if (!existing) {
         this.db.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)')
           .run(SCHEMA_VERSION, new Date().toISOString());
         const stamped = this.db.prepare('SELECT MAX(version) AS version FROM schema_version')
           .get() as { version: number | null };
         if (stamped?.version !== SCHEMA_VERSION) throw new OlderRemitStateError(this.dbPath);
-        return;
       }
-      const row = hasLedger
-        ? this.db.prepare('SELECT MAX(version) AS version FROM schema_version').get() as { version: number | null }
-        : undefined;
-      if (row?.version !== SCHEMA_VERSION) throw new OlderRemitStateError(this.dbPath);
-      this.db.exec(SCHEMA_DDL);
     });
     if (!hasImmediateTransaction(accept)) throw new SqliteImmediateUnsupportedError();
     accept.immediate();
