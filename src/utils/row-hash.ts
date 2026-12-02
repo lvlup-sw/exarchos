@@ -25,7 +25,7 @@ export function isRowHash(value: unknown): value is string {
  */
 export function computeRowHash(previousRowHash: string, payloadText: string): string {
   if (!isRowHash(previousRowHash)) throw new Error('The previous row hash is not a SHA-256 hex digest.');
-  const record = JSON.parse(payloadText) as CanonicalJsonValue;
+  const record: CanonicalJsonValue = JSON.parse(payloadText);
   return createHash('sha256')
     .update(Buffer.from(previousRowHash, 'hex'))
     .update(canonicalBytes(record))

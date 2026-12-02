@@ -112,15 +112,28 @@ export function firstChainBreak(chain: readonly ReceiptChainRow[]): number | und
   return undefined;
 }
 
-/** Parses the payload record of one row. A malformed payload gives an empty record. */
-function recordOf(row: ReceiptChainRow | undefined): { type?: unknown; data?: Record<string, unknown> } {
-  if (row === undefined) return {};
+/** The type and data of a stored payload record. Other fields pass through. */
+const PayloadRecordSchema = z.object({
+  type: z.unknown().optional(),
+  data: z.record(z.string(), z.unknown()).optional(),
+}).passthrough();
+
+/** The type and data of one stored payload record. */
+export type PayloadRecord = z.infer<typeof PayloadRecordSchema>;
+
+/** The type and data of one payload text. A malformed payload gives an empty record. */
+export function payloadRecordOf(payload: string): PayloadRecord {
   try {
-    const parsed: unknown = JSON.parse(row.payload);
-    return typeof parsed === 'object' && parsed !== null ? parsed as { type?: unknown; data?: Record<string, unknown> } : {};
+    const parsed = PayloadRecordSchema.safeParse(JSON.parse(payload));
+    return parsed.success ? parsed.data : {};
   } catch {
     return {};
   }
+}
+
+/** Parses the payload record of one row. A missing row gives an empty record. */
+function recordOf(row: ReceiptChainRow | undefined): PayloadRecord {
+  return row === undefined ? {} : payloadRecordOf(row.payload);
 }
 
 /** The bare hex value of the first bundle reference of a payload. */

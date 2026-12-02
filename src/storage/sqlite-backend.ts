@@ -87,6 +87,22 @@ interface ChainedInsert {
   readonly causationId?: string | undefined;
 }
 
+/** The row hash of a selected row, or undefined when no row was selected. */
+function rowHashOf(row: unknown): string | undefined {
+  if (row === null || row === undefined) return undefined;
+  if (typeof row !== 'object' || !('row_hash' in row) || typeof row.row_hash !== 'string') throw new Error('A stored event row has no row hash.');
+  return row.row_hash;
+}
+
+/** One selected chain row in the backend shape. */
+function chainRowOf(row: unknown): EventChainRow {
+  if (typeof row !== 'object' || row === null || !('sequence' in row) || typeof row.sequence !== 'number'
+    || !('row_hash' in row) || typeof row.row_hash !== 'string' || !('payload' in row)) {
+    throw new Error('A stored event row does not have the chain columns.');
+  }
+  return { sequence: row.sequence, payload: typeof row.payload === 'string' ? row.payload : '', rowHash: row.row_hash };
+}
+
 /** Maps a row that the appender built to the chained insert shape. */
 function toChainRow(event: AtomicAppendEvent): ChainedInsert {
   return {
@@ -465,8 +481,7 @@ export class SqliteBackend implements StorageBackend {
   private insertChainedRows(statement: Statement, streamId: string, rows: readonly ChainedInsert[]): void {
     const first = rows[0];
     if (first === undefined) return;
-    const previousRow = this.stmts.selectPreviousRowHash.get(streamId, first.sequence) as { row_hash: string } | undefined;
-    let previous = previousRow?.row_hash ?? GENESIS_ROW_HASH;
+    let previous = rowHashOf(this.stmts.selectPreviousRowHash.get(streamId, first.sequence)) ?? GENESIS_ROW_HASH;
     for (const row of rows) {
       const rowHash = computeRowHash(previous, row.payload);
       statement.run(
@@ -487,8 +502,7 @@ export class SqliteBackend implements StorageBackend {
 
   /** Reads the stored payload and row hash of every row of one stream, in sequence order. */
   readEventChain(streamId: string): EventChainRow[] {
-    const rows = this.stmts.selectChain.all(streamId) as { sequence: number; payload: string | null; row_hash: string }[];
-    return rows.map((row) => ({ sequence: row.sequence, payload: row.payload ?? '', rowHash: row.row_hash }));
+    return this.stmts.selectChain.all(streamId).map(chainRowOf);
   }
 
   /**

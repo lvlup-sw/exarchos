@@ -20,6 +20,7 @@ import {
   RECEIPT_VERSION,
   firstChainBreak,
   isReceiptDigest,
+  payloadRecordOf,
   receiptKeyId,
   receiptSigningBytes,
   type ReceiptBody,
@@ -44,18 +45,12 @@ function signingKey(stateDir: string): { privateKeyPem: string; publicKeyPem: st
     try {
       fs.writeFileSync(keyPath, pem, { mode: 0o600, flag: 'wx' });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+      if (!(error instanceof Error && 'code' in error && error.code === 'EEXIST')) throw error;
     }
   }
   const privateKeyPem = fs.readFileSync(keyPath, 'utf8');
   const publicKeyPem = createPublicKey(createPrivateKey(privateKeyPem)).export({ format: 'pem', type: 'spki' }).toString();
   return { privateKeyPem, publicKeyPem };
-}
-
-/** Parses one stored payload text. */
-function recordOf(payload: string): { type?: unknown; data?: Record<string, unknown> } {
-  const parsed: unknown = JSON.parse(payload);
-  return typeof parsed === 'object' && parsed !== null ? parsed as { type?: unknown; data?: Record<string, unknown> } : {};
 }
 
 /** The bare hex value of the first bundle reference of a payload. */
@@ -89,7 +84,7 @@ export async function handleReceipt(raw: Record<string, unknown>, ctx: DispatchC
   const brokenAt = firstChainBreak(chain);
   if (brokenAt !== undefined) return refusal('CHAIN_BROKEN', `The stored hash chain of '${featureId}' breaks at sequence ${brokenAt}.`);
 
-  const records = chain.map((row) => ({ row, record: recordOf(row.payload) }));
+  const records = chain.map((row) => ({ row, record: payloadRecordOf(row.payload) }));
   const settled = records.filter(({ record }) => record.type === 'execution.settled').at(-1);
   if (settled === undefined) return refusal('NOT_SETTLED', `The workflow '${featureId}' has no settlement to sign.`);
   const settledData = settled.record.data ?? {};
