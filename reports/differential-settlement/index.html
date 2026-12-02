@@ -180,55 +180,83 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 <main>
 
 <header>
-  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; approved, not validated</p>
+  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; revision 2 &middot; proposed, not approved, not validated</p>
   <h1>Differential settlement</h1>
-  <p class="dek">A policy engine that learns the design from the spread of blind attempts. It asks the operator only where the attempts differ, and it holds work only on a value the operator already rejected.</p>
-  <p class="note">The maintainer approved this design on 2026-12-02. <a href="https://github.com/lvlup-sw/remit/issues/2356">#2356</a> tracks it. It supersedes <a href="https://github.com/lvlup-sw/remit/issues/2349">#2349</a> as workstream P of <a href="https://github.com/lvlup-sw/remit/issues/2348">#2348</a> (section 6). Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
+  <p class="dek">A policy engine that finds the open points of a design before the work starts. It lists each place where the handoff can be read two ways, shows the operator what the agent does by default, and holds work only on a value the operator already rejected.</p>
+  <p class="note">Revision 1 took the difference between blind attempts. The maintainer approved it on 2026-12-02, and its experiments D1 and D2 refuted it the same day, so <a href="https://github.com/lvlup-sw/remit/issues/2356">#2356</a> is stopped by its own rule. This revision takes the difference between readings of the handoff. It keeps the ledger, the rows and the proofs. Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
 </header>
 
 <section id="decision">
   <div class="decision">
     <div>
-      <h3>Decision, approved 2026-12-02</h3>
+      <h3>Decision asked</h3>
       <ol>
-        <li>Adopt differential settlement as workstream P of #2348, tracked in #2356. It keeps the clause, the row and the trust boundary of #2349, and it replaces the rest of that design.</li>
-        <li>Approve experiment D0 (a replay on the 198 banked runs, with no new agent run), then D1 and D2 on the ambiguous handoffs.</li>
-        <li>Accept the stop rule: if D0 to D2 miss their margins, workstream P returns to #2349 as written and this proposal ends.</li>
+        <li>By the stop rule of revision 1, that proposal ended. Decide if this revision is a new proposal for workstream P of #2348, or if the workstream returns to #2349 as written.</li>
+        <li>If it is a new proposal: approve R0 (the control arm A0q on the banked handoffs) and R1 (a replay with no subject run). Approve no work in <code>src/</code> yet.</li>
+        <li>Accept the stop rule of section 8: R0, R2 and R4 each can end this proposal.</li>
       </ol>
     </div>
     <div>
-      <h3>Why now</h3>
-      <p>The baseline found no headroom for catching unfaithful work on clear handoffs. Each real deviation it found sat where the design was undecided, and blind attempts disagreed at each of those places.</p>
+      <h3>Why a revision and not an end</h3>
+      <p>The experiments refuted the sensor and confirmed the problem. On ambiguous handoffs each of 60 runs reached done with a confirmed unfaithful change, and 174 of the 175 confirmed violations sit on a point that the handoff leaves open. Blind attempts did not disagree there. A blind reader of the handoff found two times as many of those points, with a tenth of the noise.</p>
     </div>
   </div>
 </section>
 
 <section id="evidence">
   <h2>1. Evidence that forces the change</h2>
+  <p>Each margin below was fixed in a committed record before its run. The data is 6 ambiguous handoffs with 47 latent obligations (points that the handoff does not decide), and 60 runs on them: 5 seeds of Sonnet and 5 of Opus for each handoff.</p>
   <div class="wide">
   <table>
-    <thead><tr><th>Measured in #2340</th><th>Consequence</th></tr></thead>
+    <thead><tr><th>ID</th><th>Reading (Sonnet)</th><th>Margin</th><th>Result</th><th>Label</th></tr></thead>
     <tbody>
-      <tr><td>198 baseline runs on clear handoffs (Fable, Sonnet, Opus). The two graders confirm 0 violations.</td><td>Violation catching has no measurable headroom there, and it shrinks as models improve.</td></tr>
-      <tr><td>5 runs deviate by the reading of the report agent, at 3 sites: an avatar fill where the brief and the mockup conflict, a hand-written wrapper, a popover with no stacking rule.</td><td>The defect is in the handoff, not in the agent.</td></tr>
-      <tr><td>At each of the 3 sites, the three seeds of one model were not unanimous.</td><td>Disagreement between blind attempts locates undecided design.</td></tr>
-      <tr><td>The graders overlap on 0 of 9 violated grades. Two hand-written gold checks fail or give an error on valid code.</td><td>A hand-written check is the weakest part of the contract.</td></tr>
-      <tr><td>A median Sonnet run takes 26 s and 314,000 tokens.</td><td>Attempts are cheap, and the attention of the operator is the scarce resource.</td></tr>
+      <tr><td class="k">D0</td><td>Known deviation sites that a pool splits, on 198 banked runs</td><td>3 of 3, median of 8 questions or fewer</td><td>3 of 3, median 7.5. The agent chose the probes with the sites known.</td><td><span class="pill pass">shown, with limits</span></td></tr>
+      <tr><td class="k">D1</td><td>Latent obligations that a pool of 5 splits</td><td>70% or more</td><td>25.5% (12 of 47)</td><td><span class="pill fail">refuted</span></td></tr>
+      <tr><td class="k">D2</td><td>Clear obligations that a pool of 5 splits</td><td>10% or less</td><td>24.5% (39 of 159)</td><td><span class="pill fail">refuted</span></td></tr>
+      <tr><td class="k">C1a</td><td>Latent obligations that one blind reader of the handoff flags</td><td>70% or more</td><td>53.2% (25 of 47)</td><td><span class="pill fail">refuted</span></td></tr>
+      <tr><td class="k">C1b</td><td>Clear questions that the reader flags</td><td>10% or less</td><td>2.5% (1 of 40)</td><td><span class="pill pass">shown</span></td></tr>
+      <tr><td class="k">C2</td><td>Runs with a confirmed unfaithful change at done</td><td>10% or more</td><td>100% (30 of 30)</td><td><span class="pill pass">shown</span></td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Limits of this evidence: three sites is a small sample, the tasks are small, and no person validated the items or the grades.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Finding</th><th>Consequence for the design</th></tr></thead>
+    <tbody>
+      <tr><td>The two graders confirm 92 violations of latent obligations in the 30 Sonnet runs, and 1 violation of each other obligation. On clear handoffs, 198 runs gave 0 confirmed violations.</td><td>The aim is right. Unfaithful work comes from points that the handoff leaves open, and almost from nowhere else.</td></tr>
+      <tr><td>A Sonnet run violates 21 of the 47 latent obligations. For 15 of those 21, each of the 5 runs violates it. The verdicts of the 5 runs differ on 6 of the 47.</td><td>Blind attempts of one model share one reading. A pool measures the doubt of the model, and not the gap in the handoff. Assumption A3 (independent draws) is false, and the residual G6 is the common case.</td></tr>
+      <tr><td>No probe read 22 of the 47 latent obligations. The six specs gave 5 call surfaces in all. 117 of 135 Sonnet questions were on render targets.</td><td>A difference between trees shows details that no obligation constrains, and it cannot show behaviour that no probe calls.</td></tr>
+      <tr><td>The reader flags each of 4 direct conflicts. It flags 7 of 12 omitted cases, 3 of 6 states that the mockup does not show, 3 of 6 stale mockup values and 5 of 13 vague statements.</td><td>A reader sees a contradiction that is on the page. It often does not see what is absent. Absence needs a list to check against.</td></tr>
+      <tr><td>No Sonnet run violates 26 of the 47 latent obligations.</td><td>The default of the model is the intended reading at more than half of the open points. A question there costs operator time and changes nothing.</td></tr>
+      <tr><td>The flags name 13 of the 21 violated obligations, which hold 53 of the 92 confirmed violations. The reader or the pool names 15 of 21.</td><td>The reader is the better sensor, and it is not good enough alone.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>What changes from revision 1</h3>
+  <div class="wide">
+  <table>
+    <thead><tr><th></th><th>Revision 1</th><th>Revision 2</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Finds open points</td><td>A split between <em>k</em> blind candidate trees</td><td>A list of cells from the spec. A cell with no verified quote is open</td></tr>
+      <tr><td class="k">Question</td><td>Two groups of candidates that differ on a fact</td><td>Two readings of one cell, with one example that tells them apart</td></tr>
+      <tr><td class="k">Role of a run</td><td>A sample of the reading space</td><td>One draft. It shows the default at each open cell</td></tr>
+      <tr><td class="k">A pool that agrees</td><td>Silence</td><td>A visible default that the operator confirms or corrects</td></tr>
+      <tr><td class="k">Kept</td><td colspan="2">The design spec, the probes, the clause ledger, the row with three outcomes, Kleene logic, the trust boundary, the revision order, and each theorem of <code>tools/formal/Differential.lean</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Limits of this evidence: six handoffs, written and audited by agents. One model wrote each spec one time. Two models matched the flags to the questions. No person validated a handoff, a flag, a grade or a report.</p>
 </section>
 
 <section id="design">
   <h2>2. The design</h2>
-  <p>A handoff admits a set of readings. A pool of <em>k</em> blind candidates samples that set. Remit observes each candidate with probes that were frozen first, groups the candidates by observed value, and turns each disagreement into one question with real exemplars. The answer compiles into a clause with no model in the path. Settle is then a lookup.</p>
+  <p>A handoff admits a set of readings. Revision 1 sampled that set with builds, and the builds agreed. Revision 2 lists the places where the set has more than one member. Remit derives a list of cells from the design spec. A cell is decided only when a verbatim quote of the handoff covers it, so an open point is the default and not a discovery. A blind reader gives each open cell two readings or more and one example that tells them apart. One draft run shows which reading the agent takes. The operator confirms or corrects that default, and the answer compiles into a clause with no model in the path. Settle is then a lookup.</p>
 
   <div class="figure">
   <div class="wide">
   <svg viewBox="0 0 1256 552" role="img" aria-labelledby="ds-system-title ds-system-desc" xmlns="http://www.w3.org/2000/svg">
     <title id="ds-system-title">Differential settlement: system design</title>
-    <desc id="ds-system-desc">Blind candidate runs in the harness are observed by frozen probes inside the model-free policy engine. The differ turns each disagreement into a question for the operator. The answers freeze as a clause ledger. The evaluator applies the ledger to the final tree and writes one receipt row for each clause. An unresolved row returns to the operator as a new question.</desc>
+    <desc id="ds-system-desc">The handoff goes to a blind reader and to a draft run in the harness, and to the model-free policy engine. The engine lists the cells of the design spec, and the reader cites a quote for a cell or gives its readings. A probe observes which reading the draft takes. Each open cell goes to the operator as a question with its default. The answers freeze as a clause ledger. The evaluator applies the ledger to the final tree and writes one receipt row for each clause. An unresolved row returns to the operator as a new question.</desc>
     <defs>
       <marker id="ds-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="ah" points="0 0, 8 3, 0 6"/></marker>
     </defs>
@@ -241,10 +269,12 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <rect class="zone zone-o" x="16" y="360" width="1224" height="128" rx="8"/>
     <text class="zl" x="1224" y="380">OPERATOR</text>
 
-    <path class="ar" d="M80,400 V136 Q80,128 88,128 H240" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M80,400 V88 Q80,80 88,80 H308 Q316,80 316,88 V96" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M316,80 H516 Q524,80 524,88 V96" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M136,400 V288 Q136,280 144,280 H240" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M316,160 V248" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M392,280 H448" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M524,160 V248" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M524,312 V400" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M600,420 H620 Q628,420 628,412 V288 Q628,280 636,280 H656" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M732,248 V136 Q732,128 740,128 H864" marker-end="url(#ds-arrow)"/>
@@ -253,14 +283,16 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <path class="ar" d="M1016,280 H1072" marker-end="url(#ds-arrow)"/>
     <path class="ar ar-d" d="M940,312 V436 Q940,444 932,444 H600" marker-end="url(#ds-arrow)"/>
 
-    <rect class="mask" x="112" y="102" width="104" height="16" rx="2"/>
-    <text class="lb" x="164" y="114">K BLIND RUNS</text>
+    <rect class="mask" x="128" y="72" width="72" height="16" rx="2"/>
+    <text class="lb" x="164" y="84">SOURCES</text>
     <rect class="mask" x="172" y="254" width="40" height="16" rx="2"/>
     <text class="lb" x="192" y="266">SPEC</text>
-    <rect class="mask" x="324" y="188" width="64" height="16" rx="2"/>
-    <text class="lb" x="356" y="200">K TREES</text>
+    <rect class="mask" x="324" y="188" width="72" height="16" rx="2"/>
+    <text class="lb" x="360" y="200">QUOTES</text>
     <rect class="mask" x="396" y="254" width="48" height="16" rx="2"/>
-    <text class="lb" x="420" y="266">FACTS</text>
+    <text class="lb" x="420" y="266">CELLS</text>
+    <rect class="mask" x="532" y="188" width="56" height="16" rx="2"/>
+    <text class="lb" x="560" y="200">DRAFT</text>
     <rect class="mask" x="532" y="340" width="80" height="16" rx="2"/>
     <text class="lb" x="572" y="352">QUESTIONS</text>
     <rect class="mask" x="636" y="340" width="64" height="16" rx="2"/>
@@ -281,23 +313,28 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
     <rect class="mask" x="240" y="96" width="152" height="64" rx="6"/>
     <rect class="n-ext" x="240" y="96" width="152" height="64" rx="6"/>
-    <text class="nm" x="316" y="124">Candidate pool</text>
-    <text class="sb" x="316" y="142">blind to each other</text>
+    <text class="nm" x="316" y="124">Blind reader</text>
+    <text class="sb" x="316" y="142">quote or readings</text>
+
+    <rect class="mask" x="448" y="96" width="152" height="64" rx="6"/>
+    <rect class="n-ext" x="448" y="96" width="152" height="64" rx="6"/>
+    <text class="nm" x="524" y="124">Draft run</text>
+    <text class="sb" x="524" y="142">blind to the cells</text>
 
     <rect class="mask" x="240" y="248" width="152" height="64" rx="6"/>
-    <rect class="n" x="240" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="316" y="276">Probe</text>
-    <text class="sb" x="316" y="294">tree &#8594; fact table</text>
+    <rect class="n-focal" x="240" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="316" y="276">Enumerate</text>
+    <text class="sb" x="316" y="294">spec &#8594; cells</text>
 
     <rect class="mask" x="448" y="248" width="152" height="64" rx="6"/>
-    <rect class="n-focal" x="448" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="524" y="276">Differ</text>
-    <text class="sb" x="524" y="294">partition by value</text>
+    <rect class="n" x="448" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="524" y="276">Probe</text>
+    <text class="sb" x="524" y="294">tree &#8594; reading</text>
 
     <rect class="mask" x="448" y="400" width="152" height="64" rx="6"/>
     <rect class="n-input" x="448" y="400" width="152" height="64" rx="6"/>
     <text class="nm" x="524" y="428">Decide</text>
-    <text class="sb" x="524" y="446">accept / reject</text>
+    <text class="sb" x="524" y="446">confirm / correct</text>
 
     <rect class="mask" x="656" y="248" width="152" height="64" rx="6"/>
     <rect class="n-store" x="656" y="248" width="152" height="64" rx="6"/>
@@ -307,7 +344,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <rect class="mask" x="864" y="96" width="152" height="64" rx="6"/>
     <rect class="n-ext" x="864" y="96" width="152" height="64" rx="6"/>
     <text class="nm" x="940" y="124">Final tree</text>
-    <text class="sb" x="940" y="142">select or repair</text>
+    <text class="sb" x="940" y="142">draft, repaired</text>
 
     <rect class="mask" x="864" y="248" width="152" height="64" rx="6"/>
     <rect class="n" x="864" y="248" width="152" height="64" rx="6"/>
@@ -331,19 +368,21 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="lg" x="896" y="532">trust boundary: no model call inside</text>
   </svg>
   </div>
-  <p class="caption">Figure 1. System design. The design spec fixes the probe targets before a candidate exists. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
+  <p class="caption">Figure 1. System design. The engine lists the cells before a draft exists. The reader does not see the draft, and the draft run does not see the cells. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
   </div>
 
   <h3>Definitions</h3>
   <div class="wide">
   <table>
     <tbody>
-      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets come from the surface of the design spec (section 3), and they are frozen before a candidate exists.</td></tr>
-      <tr><td class="k">pool C</td><td><em>k</em> candidate trees from blind runs. A candidate sees no other candidate, no probe and no question.</td></tr>
-      <tr><td class="k">live fact</td><td>A fact whose value differs from the base tree in one candidate or more.</td></tr>
-      <tr><td class="k">split</td><td>A live fact with two values or more in C. Its value classes are a partition of C.</td></tr>
-      <tr><td class="k">question q</td><td>The split facts of one probe target that share one partition. Its value is <span class="mono">d = 1 &minus; &Sigma; s<sub>j</sub><sup>2</sup></span>, the chance that two candidates disagree (<span class="mono">s<sub>j</sub></span> is the share of class <em>j</em>).</td></tr>
-      <tr><td class="k">answer</td><td>The operator marks each class <em>accept</em> or <em>reject</em>, or answers <em>any</em>, or gives a value.</td></tr>
+      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets are the cells of the design spec (section 3), and they are frozen before a draft exists.</td></tr>
+      <tr><td class="k">cell</td><td>One surface entry in one condition: an element in a state and a viewport, a function on a class of input, or a property whose mockup value has no token. Remit derives the cells from the surface with a fixed table and no model.</td></tr>
+      <tr><td class="k">status</td><td><em>decided</em> when a quote covers the cell and Remit finds the quote verbatim at its anchor. <em>conflict</em> when two verified quotes give two values. <em>open</em> in each other case.</td></tr>
+      <tr><td class="k">reading</td><td>One value that the fact of a cell can take, with the text that describes it. An open or conflict cell has two readings or more.</td></tr>
+      <tr><td class="k">example</td><td>The probe call of a cell that gives a different fact value for each reading, such as one input of a function. The operator sees it in place of rule text.</td></tr>
+      <tr><td class="k">default</td><td>The value that the probe observes on the draft tree. It is what ships if no one decides the cell.</td></tr>
+      <tr><td class="k">question q</td><td>One open or conflict cell with its readings, its example and its default. Conflicts rank first, then cells where the default is not one of the readings, then the rest.</td></tr>
+      <tr><td class="k">answer</td><td>The operator confirms the default, or marks each reading <em>accept</em> or <em>reject</em>, or answers <em>any</em>, or gives a value.</td></tr>
       <tr><td class="k">ledger L</td><td>For each decided fact <em>f</em>: an accepted set <span class="mono">A<sub>f</sub></span> and a rejected set <span class="mono">R<sub>f</sub></span>. Content-addressed and frozen.</td></tr>
       <tr><td class="k">row</td><td><span class="pill pass">passed</span> when the observed value is in <span class="mono">A<sub>f</sub></span>. <span class="pill fail">failed</span> when it is in <span class="mono">R<sub>f</sub></span>. <span class="pill open">unresolved</span> in each other case, an absent fact included. A requirement is the Kleene <em>all</em> of its rows.</td></tr>
     </tbody>
@@ -353,44 +392,61 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
 <section id="spec">
   <h2>3. The design spec</h2>
-  <p>Each step reads one base artifact: the design spec. Each design source is decomposed into this one format before a candidate exists. The algorithm reads the spec to know where to look, and it writes each decision back to the spec.</p>
+  <p>Each step reads one base artifact: the design spec. Each design source is decomposed into this one format before a draft exists. Revision 2 adds one layer, the cell, and it inverts one rule. In revision 1 a model marked an obligation <code>open</code> when it noticed a gap. Now a cell is open until a quote proves that it is decided.</p>
   <div class="wide">
   <table>
-    <thead><tr><th>Layer</th><th>Holds</th><th>Written by</th><th>Remit checks</th><th>Avatar example</th></tr></thead>
+    <thead><tr><th>Layer</th><th>Holds</th><th>Written by</th><th>Remit checks</th><th>Example: <code>event-popover</code></th></tr></thead>
     <tbody>
       <tr><td class="k">1 source</td><td>Each design artifact, with its kind and digest.</td><td>Operator</td><td>Digest</td><td><code>brief.md</code>, <code>mockup.html</code>, <code>constraints.md</code></td></tr>
-      <tr><td class="k">2 anchor</td><td>An addressable, verbatim fragment of a source: a line span, a style rule, a token, a DOM node, an image region.</td><td>An adapter for each source kind, with no model</td><td>Deterministic by construction</td><td><code>brief.md#L15</code>, the <code>background-color</code> of <code>.panel__avatar</code> in the mockup</td></tr>
-      <tr><td class="k">3 surface</td><td>The things that the design names: element, token, export, state, viewport, path scope. Each cites anchors.</td><td>Model proposes</td><td>Each anchor resolves</td><td>Element <code>.panel__avatar</code></td></tr>
-      <tr><td class="k">4 obligation</td><td>One statement about surface entries, with a type, anchors and a status: <code>decided</code>, <code>open</code> (no anchor decides it) or <code>conflict</code> (two anchors disagree).</td><td>Model proposes</td><td>Each quote is verbatim. A conflict cites two anchors</td><td>Avatar fill: the mockup rule says <code>--color-accent</code>, and line 15 of the brief says that no part competes with the Save button. Status <code>conflict</code></td></tr>
-      <tr><td class="k">5 probe</td><td>One pinned observer for each surface entry and property. The obligation type selects its kind.</td><td>Derived, with no model</td><td>Command digest</td><td><code>style-token(.panel__avatar, background-color)</code></td></tr>
-      <tr><td class="k">6 clause</td><td>The accepted and rejected values of a fact, with exemplars and effect.</td><td>Compiled from an answer</td><td>No value on the two sides</td><td>Accept <code>--color-accent</code>. Reject <code>--color-surface</code>, <code>--color-border</code></td></tr>
+      <tr><td class="k">2 anchor</td><td>An addressable, verbatim fragment of a source: a line span, a style rule, a token, a DOM node, an image region.</td><td>An adapter for each source kind, with no model</td><td>Deterministic by construction</td><td>A line of the brief</td></tr>
+      <tr><td class="k">3 surface</td><td>The things that the design names: element, token, export with its parameters, state, viewport, path scope. Each cites anchors.</td><td>Model proposes</td><td>Each anchor resolves</td><td>Export <code>shortDetail</code>, with a text parameter</td></tr>
+      <tr><td class="k">4 cell</td><td>One surface entry in one condition. A fixed table gives the conditions of each kind: input classes for a parameter, states for an element, the token match for a mockup value.</td><td>Derived, with no model</td><td>Deterministic by construction</td><td><code>shortDetail</code> on a blank text</td></tr>
+      <tr><td class="k">5 obligation</td><td>One statement about cells, with a type and quotes. It gives each of its cells the status <code>decided</code> or <code>conflict</code>. A cell with no obligation is <code>open</code>.</td><td>Model proposes</td><td>Each quote is verbatim. A conflict cites two anchors</td><td>No line of the handoff names a blank text, so the cell is <code>open</code></td></tr>
+      <tr><td class="k">6 reading</td><td>For an open or conflict cell: two values or more, and the example that tells them apart.</td><td>Model proposes</td><td>The example is a call of a pinned probe kind</td><td>Empty text, <code>"No details."</code> or <code>"None"</code></td></tr>
+      <tr><td class="k">7 probe</td><td>One pinned observer for each cell. The type of the cell selects its kind.</td><td>Derived, with no model</td><td>Command digest</td><td><code>call(shortDetail, [" "])</code></td></tr>
+      <tr><td class="k">8 clause</td><td>The accepted and rejected values of a fact, with exemplars and effect.</td><td>Compiled from an answer</td><td>No value on the two sides</td><td>Accept <code>"No details."</code>. Reject the empty text</td></tr>
     </tbody>
   </table>
   </div>
+  <h3>The condition table</h3>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Surface kind</th><th>Conditions that give one cell each</th><th>Kind of gap it targets</th></tr></thead>
+    <tbody>
+      <tr><td class="k">text parameter</td><td>absent, blank, at a named limit, above a named limit</td><td>omitted</td></tr>
+      <tr><td class="k">number parameter</td><td>zero, negative, at a named boundary, above a named boundary</td><td>omitted, vague</td></tr>
+      <tr><td class="k">list or set parameter</td><td>empty, one member, a member that the store does not hold</td><td>omitted</td></tr>
+      <tr><td class="k">two named filters or modes</td><td>each pair of values that the handoff names for one view</td><td>vague</td></tr>
+      <tr><td class="k">element</td><td>each named viewport, with the states pointer, focus, disabled, loading, empty and error</td><td>state not shown</td></tr>
+      <tr><td class="k">mockup value</td><td>a literal that no token of the repository holds, or a text that differs from the label in the base tree</td><td>stale mockup, conflict</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">The table is a first draft from the six handoffs of the benchmark, and it is fitted to them. Prior art for it is in section 7. Section 8 tests it on handoffs that it did not see.</p>
   <h3>Format</h3>
   <ul>
-    <li><strong>One document.</strong> Canonical JSON with the schema name <code>remit-design-spec.v1</code>. Each node has a SHA-256 digest of its canonical form, and the capsule pins the digest of the whole spec.</li>
+    <li><strong>One document.</strong> Canonical JSON. The schema <code>remit-design-spec.v1</code> gains the cell and the reading as nodes, so it becomes <code>v2</code>. Each node has a SHA-256 digest of its canonical form, and the capsule pins the digest of the whole spec.</li>
     <li><strong>Versioned with the design.</strong> The spec lives in the repository beside its sources. A revision is a new digest, and the difference of two revisions is a set difference of node digests.</li>
     <li><strong>Adapters are the one extension point.</strong> A new kind of design artifact needs an adapter that gives anchors, and no other part changes. The first adapters are Markdown, HTML mockups and CSS tokens. An image or a Figma export needs a region anchor and a visual probe, and no validated visual check for one element exists yet.</li>
-    <li><strong>Evidence that the format can hold a design.</strong> The gold records of the benchmark hold layers 4 and 5 by hand: 465 obligations with quoted sources and 1,337 checks for 22 items.</li>
+    <li><strong>Evidence that the format can hold a design.</strong> Six specs in the v1 format hold 287 obligations, and the compiler checked each of their quotes as verbatim. They hold only 5 call surfaces, which is why the cell layer derives the conditions and does not ask a model for them.</li>
   </ul>
   <div class="example">
     <div>
       <h3>The spec informs the algorithm</h3>
       <ul>
-        <li>The surface fixes the probe targets before a candidate exists.</li>
-        <li>The type of an obligation selects the kind of its probe.</li>
-        <li>An <code>open</code> or <code>conflict</code> obligation is a question, also when the pool agrees. This lowers the residual of G6 at each place that the spec marks.</li>
-        <li>Anchors sort a split. If an anchor decides it, the candidates on the other side deviate. If no anchor decides it, the split is a question.</li>
+        <li>The cells fix the probe targets before a draft exists.</li>
+        <li>An open or conflict cell is a question, also when each run agrees on it. The pool of revision 1 was silent in that case.</li>
+        <li>A difference between two trees on a fact with no cell is not a question. This removes the noise that failed D2.</li>
+        <li>A quote decides a cell only if Remit finds it verbatim. A reader cannot mark a cell decided with its own words.</li>
       </ul>
     </div>
     <div>
       <h3>The algorithm informs the spec</h3>
       <ul>
-        <li>Each answer adds a clause and sets its obligation to <code>decided</code>. A later task on the same surface starts from those decisions.</li>
-        <li>A split on a fact with no obligation shows a gap in the spec, such as the popover with no stacking rule. It becomes a proposed obligation.</li>
-        <li>Coverage scores the spec for one task: decided live facts over live facts.</li>
-        <li>The split rate for each obligation type tells the extractor which statements to mark <code>open</code>.</li>
+        <li>Each answer adds a clause and sets its cell to <code>decided</code>. A later task on the same surface starts from those decisions.</li>
+        <li>A default that is none of the readings shows a reading that the reader did not list. It becomes a proposed reading.</li>
+        <li>Coverage scores the spec for one task: decided cells over cells that the change touches.</li>
+        <li>The share of open cells that the operator corrects, for each row of the condition table, tells which rows earn their questions.</li>
       </ul>
     </div>
   </div>
@@ -402,14 +458,15 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th>#</th><th>Step</th><th>Actor</th><th>Output</th><th>Discipline and its source</th></tr></thead>
     <tbody>
-      <tr><td class="k">1</td><td><strong>Decompose and freeze.</strong> Adapters give anchors. A model proposes the surface and the obligations. Remit checks each quote, derives the probes and pins the spec.</td><td>Harness, Remit</td><td>Design spec digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
-      <tr><td class="k">2</td><td><strong>Sample.</strong> <em>k</em> blind runs of the task. The sequential schedule starts with one run and adds blind readers before more runs.</td><td>Harness</td><td><em>k</em> trees</td><td>No correctness signal reaches a worker (NFV).</td></tr>
-      <tr><td class="k">3</td><td><strong>Observe.</strong> Run the probes on the base tree and on each candidate.</td><td>Remit</td><td>Fact tables</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
-      <tr><td class="k">4</td><td><strong>Diverge.</strong> Find live facts, partitions and questions. Rank by <span class="mono">d</span>.</td><td>Remit</td><td>Ranked questions</td><td>Ask at the points that split the pool (TiCoder). The pool finds questions and never answers them (SpecFix).</td></tr>
-      <tr><td class="k">5</td><td><strong>Decide.</strong> The operator sees the observed exemplars of each class, up to a budget K.</td><td>Operator</td><td>Answers</td><td>People catch 49% of wrong assertions from rule text. Concrete cases doubled correct evaluation (TiCoder study).</td></tr>
-      <tr><td class="k">6</td><td><strong>Compile and freeze.</strong> Each answer becomes <span class="mono">A<sub>f</sub></span>, <span class="mono">R<sub>f</sub></span> and an evidence rule <code>any[f == a]</code>. The contrast is one exemplar from each side.</td><td>Remit</td><td>Clause ledger</td><td>No model writes a check or an outcome. Remit adds no rule language (#2349).</td></tr>
-      <tr><td class="k">7</td><td><strong>Finish.</strong> Select a candidate that is inside each <span class="mono">A<sub>f</sub></span>. If none is, repair one with the decided values.</td><td>Harness</td><td>Final tree</td><td>A selected candidate has no novel value, so it gets no unresolved row.</td></tr>
-      <tr><td class="k">8</td><td><strong>Settle.</strong> Probe the final tree and write the rows. An unresolved row is a new question, and its answer extends the ledger.</td><td>Remit, operator</td><td>Receipt</td><td>The verdict is a pure function of the rows, and the default is unresolved (NFV abstain). Each answer is a membership query (Angluin).</td></tr>
+      <tr><td class="k">1</td><td><strong>Decompose and freeze.</strong> Adapters give anchors. A model proposes the surface and the obligations. Remit checks each quote and pins the spec.</td><td>Harness, Remit</td><td>Design spec digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
+      <tr><td class="k">2</td><td><strong>Enumerate.</strong> Remit derives the cells from the surface with the condition table and gives each cell its status.</td><td>Remit</td><td>Cells</td><td>Partition the input before the test exists (category-partition). A gap is the default, so the reader does not need to notice it.</td></tr>
+      <tr><td class="k">3</td><td><strong>Read.</strong> A blind reader gives each open or conflict cell its readings and one example. A second reader repeats the quotes of step 1, and a cell that only one reader decides stays open.</td><td>Harness</td><td>Readings</td><td>An input that tells two candidates apart is the cheapest question (oracle-guided synthesis). The reader sees no draft (NFV).</td></tr>
+      <tr><td class="k">4</td><td><strong>Draft.</strong> One run of the task, blind to the cells. It is the run that happens without the tool.</td><td>Harness</td><td>Draft tree</td><td>No correctness signal reaches a worker (NFV).</td></tr>
+      <tr><td class="k">5</td><td><strong>Observe.</strong> Run the probe of each cell on the base tree and on the draft. The observed value is the default of the cell.</td><td>Remit</td><td>Defaults</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
+      <tr><td class="k">6</td><td><strong>Decide.</strong> The operator sees each question with its example, its readings and its default, up to a budget K.</td><td>Operator</td><td>Answers</td><td>People catch 49% of wrong assertions from rule text. Concrete cases doubled correct evaluation (TiCoder study).</td></tr>
+      <tr><td class="k">7</td><td><strong>Compile and freeze.</strong> Each answer becomes <span class="mono">A<sub>f</sub></span>, <span class="mono">R<sub>f</sub></span> and an evidence rule <code>any[f == a]</code>. The contrast is one accepted and one rejected reading.</td><td>Remit</td><td>Clause ledger</td><td>No model writes a check or an outcome. Remit adds no rule language (#2349).</td></tr>
+      <tr><td class="k">8</td><td><strong>Finish.</strong> If the draft is inside each <span class="mono">A<sub>f</sub></span>, it is the final tree. If it is not, the harness repairs it with the decided values.</td><td>Harness</td><td>Final tree</td><td>A draft with each default confirmed needs no more run.</td></tr>
+      <tr><td class="k">9</td><td><strong>Settle.</strong> Probe the final tree and write the rows. An unresolved row is a new question, and its answer extends the ledger. An open cell with no answer has no clause and no row, and the receipt lists it with its default.</td><td>Remit, operator</td><td>Receipt</td><td>The verdict is a pure function of the rows, and the default is unresolved (NFV abstain). Each answer is a membership query (Angluin).</td></tr>
     </tbody>
   </table>
   </div>
@@ -417,106 +474,87 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <div class="example">
     <div>
       <h3>Worked example from the bank</h3>
-      <p class="note">Item <code>ui-panel/profile-panel</code>, Sonnet seeds 1 to 3. Fact: the token behind <code>background-color</code> of <code>.panel__avatar</code>.</p>
+      <p class="note">Item <code>event-popover</code>, gold obligation B5. The ambiguous handoff does not say what <code>shortDetail</code> returns for a blank detail text. The intended value is <code>"No details."</code>.</p>
       <table>
-        <thead><tr><th>Candidate</th><th>Observed</th></tr></thead>
+        <thead><tr><th>Sensor</th><th>What it gave</th></tr></thead>
         <tbody>
-          <tr><td>seed 1</td><td><code>--color-surface</code></td></tr>
-          <tr><td>seed 2</td><td><code>--color-border</code></td></tr>
-          <tr><td>seed 3</td><td><code>--color-accent</code></td></tr>
+          <tr><td>Pool of 5, revision 1</td><td>No split. Each of the 5 Sonnet runs and each of the 5 Opus runs has a confirmed violation.</td></tr>
+          <tr><td>Blind reader, check C1</td><td>No flag.</td></tr>
+          <tr><td>Cell, revision 2</td><td>The row &ldquo;text parameter, blank&rdquo; gives the cell. No quote covers it, so it is <code>open</code>.</td></tr>
         </tbody>
       </table>
-      <p class="note">Three classes give <span class="mono">d = 0.67</span> and one question. The operator accepts <code>--color-accent</code>.</p>
+      <p class="note">The first two rows are measured. The third row is the design, and no run tested it. The readings in this example are those of the audit of the benchmark.</p>
     </div>
     <div>
-      <h3>Rows at settle</h3>
+      <h3>Question and rows</h3>
+      <p class="note">Example: <code>call(shortDetail, [" "])</code>. Readings: the empty text, <code>"No details."</code>, <code>"None"</code>. The default is the value that the draft returns, <em>v</em>. The operator accepts <code>"No details."</code> and rejects <em>v</em>.</p>
       <table>
-        <thead><tr><th>Final tree has</th><th>Row</th><th>Cites</th></tr></thead>
+        <thead><tr><th>Final tree returns</th><th>Row</th><th>Cites</th></tr></thead>
         <tbody>
-          <tr><td><code>--color-accent</code></td><td><span class="pill pass">passed</span></td><td>seed 3, accepted</td></tr>
-          <tr><td><code>--color-surface</code></td><td><span class="pill fail">failed</span></td><td>seed 1, rejected</td></tr>
-          <tr><td>any other token</td><td><span class="pill open">unresolved</span></td><td>one new question</td></tr>
+          <tr><td><code>"No details."</code></td><td><span class="pill pass">passed</span></td><td>the accepted reading</td></tr>
+          <tr><td><em>v</em></td><td><span class="pill fail">failed</span></td><td>the draft, rejected</td></tr>
+          <tr><td>any other value</td><td><span class="pill open">unresolved</span></td><td>one new question</td></tr>
         </tbody>
       </table>
-      <p class="note">In the baseline this deviation reached done with a green CI in 3 of 6 Sonnet and Opus runs.</p>
+      <p class="note">If the reader had written the accepted value in a form that the probe never returns, each tree gives an unresolved row. A wrong prediction costs a question and never a hold.</p>
     </div>
   </div>
 
   <h3 id="cost">Cost in tokens</h3>
-  <p>T is the measured median of one Sonnet baseline run: 0.31 million tokens for a small task and 0.53 million for a dense task. The decomposition into the spec is assumed at 0.1 million, the mean of 70 reading agents in the grading step. Each step of Remit costs no token. Candidates run in parallel, so the wall time stays near one run.</p>
+  <p>T is the measured median of one Sonnet baseline run on a dense task: 0.53 million tokens. The runs on the ambiguous handoffs took 0.43 to 0.95 million. The spec and one reader are assumed at 0.1 million each, the mean of 70 reading agents in the grading step. Each step of Remit costs no token.</p>
   <div class="wide">
   <table>
-    <thead><tr><th>Configuration</th><th>Model runs</th><th>Small task</th><th>Dense task</th><th>Against one run</th></tr></thead>
+    <thead><tr><th>Configuration</th><th>Model runs</th><th>Overhead O</th><th>Against one run</th></tr></thead>
     <tbody>
-      <tr><td>Not running: one agent with CI</td><td>1</td><td>0.31 M</td><td>0.53 M</td><td>1.0&times;</td></tr>
-      <tr><td>k=3, a candidate is selected</td><td>3 + spec</td><td>1.04 M</td><td>1.69 M</td><td>3.2 to 3.3&times;</td></tr>
-      <tr><td>k=3, a candidate is repaired</td><td>4 + spec</td><td>1.35 M</td><td>2.22 M</td><td>4.2 to 4.3&times;</td></tr>
-      <tr><td>k=5, a candidate is selected</td><td>5 + spec</td><td>1.66 M</td><td>2.75 M</td><td>5.2 to 5.3&times;</td></tr>
-      <tr><td>k=5, a candidate is repaired</td><td>6 + spec</td><td>1.97 M</td><td>3.28 M</td><td>6.2 to 6.3&times;</td></tr>
-      <tr><td>Gated, k=3: the pool runs only when the spec has an <code>open</code> or <code>conflict</code> obligation, on a share <em>p</em> of tasks</td><td>1 + 2<em>p</em> + spec</td><td>0.41 M + 0.62 M &times; <em>p</em></td><td>0.63 M + 1.06 M &times; <em>p</em></td><td>1.2 to 1.3&times; at p=0, 3.2 to 3.3&times; at p=1</td></tr>
+      <tr><td>Not running: one agent with CI</td><td>1</td><td>0</td><td>1.0&times;</td></tr>
+      <tr><td>Revision 1, fixed pool of 5 (for comparison)</td><td>5 + spec</td><td>2.22 M</td><td>5.2&times;</td></tr>
+      <tr><td>Revision 2, each default confirmed</td><td>1 + spec + reader</td><td>0.20 M</td><td>1.4&times;</td></tr>
+      <tr><td>Revision 2, with the second reader</td><td>1 + spec + 2 readers</td><td>0.30 M</td><td>1.6&times;</td></tr>
+      <tr><td>Revision 2, a default corrected</td><td>the row above, and one repair</td><td>0.30 M + F</td><td>1.6&times; and the repair</td></tr>
+      <tr><td>Later task on a decided surface</td><td>1</td><td>about 0</td><td>1.0&times;</td></tr>
     </tbody>
   </table>
   </div>
-  <ul>
-    <li><strong>At a fixed pool size the tool does not pay for itself in tokens.</strong> A deviation that is found late costs about one more run, and a pool of three costs two to three more runs on each task. The sequential schedule below removes most of that cost.</li>
-    <li><strong>Limits of the projection.</strong> About 86% of the tokens of a measured run are cache reads, so the price of a run is lower than its token count suggests. The repair share and the share <em>p</em> are not measured. The figures come from small tasks.</li>
-  </ul>
 
-  <h3 id="sequential">The sequential schedule: when the tool pays for itself</h3>
-  <p>A fixed pool buys every sample before it knows that the sample is needed. The schedule below buys a sample only when a cheaper signal asks for it. The row rule and the ledger do not change.</p>
-  <div class="wide">
-  <table>
-    <thead><tr><th>#</th><th>Change</th><th>Effect on tokens</th><th>Prior art</th></tr></thead>
-    <tbody>
-      <tr><td class="k">S1</td><td>The first candidate is the work. It is the run that happens without the tool.</td><td>The first sample costs no extra token.</td><td>&mdash;</td></tr>
-      <tr><td class="k">S2</td><td>Cheap sensors come first. Two blind readers predict the value of each fact that the spec marks <code>open</code> or <code>conflict</code>, and of each live fact with no obligation. A reader is a pool member with a predicted fact table.</td><td>About 0.2 M for a flagged task, in place of 0.6 to 1.1 M for two more candidates.</td><td>Cascades: <a href="https://arxiv.org/abs/2305.05176">FrugalGPT</a> matched the best model at up to 98% lower cost. TiCoder splits code with predicted tests.</td></tr>
-      <tr><td class="k">S3</td><td>A second full candidate runs only for a fact that a reader cannot predict in the value space of its probe, such as a rendered layout.</td><td>One run on a share &pi;<sub>e</sub> of tasks.</td><td>Value of information (Howard 1966).</td></tr>
-      <tr><td class="k">S4</td><td>Sampling stops at the first split, because a question needs two exemplars, so the pool has no fixed size.</td><td>The schedule buys no sample after the answer is known.</td><td>Sequential tests (Wald 1945). <a href="https://arxiv.org/abs/2305.11860">Adaptive-Consistency</a> cut the sample budget up to 7.9 times with an accuracy loss below 0.1%.</td></tr>
-      <tr><td class="k">S5</td><td>The ledger persists with the spec. A later task gets each decided clause in its capsule and at its settle.</td><td>A decision costs tokens one time, and its enforcement is free.</td><td>Approved tests persist as regression tests (TiCoder).</td></tr>
-      <tr><td class="k">S6</td><td>A row that a clause decides gets no model review.</td><td>Saves one review, about 0.1 M.</td><td><a href="https://arxiv.org/html/2611.05094">Workflow audit</a>: re-reviews used 75.3% of reviewer tokens.</td></tr>
-    </tbody>
-  </table>
-  </div>
+  <h3 id="sequential">Break-even and schedule</h3>
+  <p>Revision 1 had a sequential schedule that bought a sample only when a cheaper signal asked for it. Revision 2 is the end of that schedule: the first run is the work, the readers come before a second run, and no second full run exists. The ledger persists with the spec, so a decision costs tokens one time.</p>
   <p><strong>Break-even rule.</strong> Let <span class="mono">q</span> be the rate of deviations at done, <span class="mono">s</span> the share that the tool catches, <span class="mono">L</span> the tokens to find and fix a deviation late, <span class="mono">F</span> the tokens to fix it before done, <span class="mono">O</span> the overhead of the tool on one task and <span class="mono">&rho;</span> the review tokens that it saves. The tool pays for itself in tokens exactly when</p>
-  <p class="mono">q &middot; s &middot; (L &minus; F) + &rho; &gt; O, &nbsp; with &nbsp; O = e + &pi;<sub>f</sub> &middot; 0.2 M + &pi;<sub>e</sub> &middot; T.</p>
+  <p class="mono">q &middot; s &middot; (L &minus; F) + &rho; &gt; O.</p>
   <div class="wide">
   <table>
-    <thead><tr><th>Dense task, T = 0.53 M</th><th>Overhead O</th><th>Against one run</th><th>Break-even q at L = 2T</th><th>at L = 3T</th><th>at L = 5T</th></tr></thead>
+    <thead><tr><th>Dense task, T = 0.53 M</th><th>Overhead O</th><th>Break-even q at L = 2T</th><th>at L = 3T</th><th>at L = 5T</th></tr></thead>
     <tbody>
-      <tr><td>Fixed pool, k=3 (for comparison)</td><td>1.16 M</td><td>3.2&times;</td><td>never</td><td>never</td><td>never</td></tr>
-      <tr><td>Flagged task: spec and two readers</td><td>0.30 M</td><td>1.6&times;</td><td>never</td><td>57%</td><td>28%</td></tr>
-      <tr><td>Flagged task, one model review replaced</td><td>0.20 M net</td><td>1.4&times;</td><td>75%</td><td>38%</td><td>19%</td></tr>
-      <tr><td>Task with no flag: spec only</td><td>0.10 M</td><td>1.2&times;</td><td>38%</td><td>19%</td><td>9%</td></tr>
-      <tr><td>Later task on a decided surface</td><td>about 0</td><td>1.0&times;</td><td colspan="3">pays at each rate above 0</td></tr>
+      <tr><td>Spec and one reader</td><td>0.20 M</td><td>75%</td><td>38%</td><td>19%</td></tr>
+      <tr><td>Spec and two readers</td><td>0.30 M</td><td>never</td><td>57%</td><td>28%</td></tr>
+      <tr><td>Later task on a decided surface</td><td>about 0</td><td colspan="3">pays at each rate above 0</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">The table takes <span class="mono">s = 0.5</span> and <span class="mono">F = T</span>. A small task has the same overhead in tokens, so its break-even rates are 1.7 times higher. For scale, agent-written contracts in the Google study cost 1.38 times the tokens of the baseline.</p>
+  <p class="note">The table takes <span class="mono">s = 0.5</span>, <span class="mono">F = T</span> and <span class="mono">&rho; = 0</span>.</p>
   <ul>
-    <li><strong>On one task the tool pays only when a late deviation is expensive.</strong> The measured deviation rate on clear handoffs is 3 of 66 Sonnet runs, which is below each break-even rate of a first task. The rate on ambiguous handoffs is not measured.</li>
-    <li><strong>Across tasks it pays through the persistent ledger.</strong> Deciding the facts of one task costs about 0.3 M one time. A decided clause then catches each repeat for no token. With a repeat rate <span class="mono">v</span>, the cost returns after <span class="mono">0.3 M / (v &middot; (L &minus; F))</span> later tasks. The avatar deviation recurred in 3 of 6 runs, so <span class="mono">v = 0.5</span> gives 2 tasks at L = 2T and 6 tasks if a late deviation costs only one reading agent more than an early one.</li>
-    <li><strong>What is measured and what is assumed.</strong> <span class="mono">T</span> is measured. The reader cost and the spec cost rest on one measurement of reading agents. <span class="mono">q</span> is measured on clear handoffs only. <span class="mono">s</span>, <span class="mono">L</span>, <span class="mono">&pi;<sub>f</sub></span>, <span class="mono">&pi;<sub>e</sub></span> and <span class="mono">v</span> are not measured, and <span class="mono">v = 0.5</span> comes from six runs of one item. D6 measures them.</li>
-    <li><strong>Effect on the guarantees.</strong> G2 to G4 hold as proved, because a pool member in the Lean model is anything with a fact table. For G1, the rejected exemplar of a clause can be a prediction and not a tree, and the receipt says which. Reader questions are noisier than splits of real candidates: direct detection had a precision near 50% in Orchid. A noisy question costs operator time but adds no token.</li>
+    <li><strong>What is measured.</strong> <span class="mono">T</span> is measured. <span class="mono">q</span> is 0 of 198 on clear handoffs and 60 of 60 on the ambiguous handoffs of the benchmark. Those six handoffs were written to be ambiguous, so the share of real tasks like them is not measured.</li>
+    <li><strong>What is not measured.</strong> <span class="mono">s</span>, <span class="mono">L</span> and the repeat rate across tasks. One upper reading of <span class="mono">s</span> exists: the flags of one reader name the obligations of 58% of the confirmed Sonnet violations. The reader cost and the spec cost rest on one measurement of reading agents. D6 measures the rest.</li>
+    <li><strong>The load of the operator is the other cost.</strong> The condition table can give many open cells. The budget K limits the questions, and section 8 puts a margin on the number that the operator sees.</li>
   </ul>
 </section>
 
 <section id="guarantees">
   <h2>5. Guarantees</h2>
-  <p>A1: the judgement of the operator on a question depends only on the fact values of that question. A2: the operator answers one value the same way each time. A3: candidates are independent draws. A1 and A3 are measured, not assumed, in section 8.</p>
+  <p>A1: the judgement of the operator on a question depends only on the fact values of that question. A2: the operator answers one value the same way each time. Revision 1 also assumed A3, that candidates are independent draws. D1 refuted A3, and no guarantee of this revision rests on it.</p>
   <div class="wide">
   <table>
     <thead><tr><th>ID</th><th>Property</th><th>Statement</th><th>Rests on</th></tr></thead>
     <tbody>
-      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each accepted value and each rejected value of a clause has a witness in the pool. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
+      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each accepted value and each rejected value of a clause is a reading of its cell or the observed default. The receipt says if a tree showed the value or if a reader predicted it. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
       <tr><td class="k">G2</td><td>No novel hold</td><td>Each failed row cites a value that the operator rejected. Uncertainty goes to unresolved and never to failed.</td><td>A1, A2</td></tr>
       <tr><td class="k">G3</td><td>Sound settle</td><td>If a batch settles, the final tree is inside <span class="mono">A<sub>f</sub></span> for each decided fact. Settle claims nothing about an undecided fact.</td><td>Construction</td></tr>
       <tr><td class="k">G4</td><td>Monotone refinement</td><td>Each unresolved row labels one new value. <span class="mono">A<sub>f</sub></span> and <span class="mono">R<sub>f</sub></span> only grow, so two ledgers compare by set inclusion. A revision keeps each decided row exactly when it keeps each label.</td><td>Construction</td></tr>
-      <tr><td class="k">G5</td><td>Sensitivity</td><td>With reading shares <span class="mono">&rho;<sub>j</sub></span>, a pool splits with probability <span class="mono">1 &minus; &Sigma; &rho;<sub>j</sub><sup>k</sup></span>. For shares 50/50: 75% at k=3 and 94% at k=5. For 80/20: 48% and 67%.</td><td>A3</td></tr>
-      <tr><td class="k">G6</td><td>Stated residual</td><td>A pool that agrees on a wrong reading raises no question. Its probability is at most <span class="mono">(1 &minus; &rho;*)<sup>k</sup></span>, where <span class="mono">&rho;*</span> is the share of the intended reading. A fact that no probe reads does not exist for settle.</td><td>A3</td></tr>
+      <tr><td class="k">G5</td><td>Stated coverage</td><td>The receipt lists each cell that the change touches with its status and its default. Revision 1 predicted the share of open points that a pool finds, as <span class="mono">1 &minus; &Sigma; &rho;<sub>j</sub><sup>k</sup></span>, and the measured share was 25.5% at k=5. This revision predicts no share. Section 8 measures it.</td><td>Construction</td></tr>
+      <tr><td class="k">G6</td><td>Stated residual</td><td>An open point that no row of the condition table gives does not exist for settle. A reader can also cite a verbatim quote that does not decide its cell, and Remit cannot see that. The second reader lowers this and does not remove it.</td><td>&mdash;</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Why failed is this narrow: zero false holds on <em>n</em> accepted exemplars bounds the false-hold rate on a new tree only at <span class="mono">1 &minus; 0.05<sup>1/n</sup></span>, which is 63% at n=3. A small pool cannot certify a general rule, so a novel value is a question and not a hold. G1 to G4 are proved in <code>tools/formal/Differential.lean</code> (39 theorems, no <code>sorry</code>), given A1 and A2. The proof adds one rule: prepare refuses answers that accept and reject one value. G5 and G6 are not mechanized.</p>
+  <p class="note">Why failed is this narrow: a small set of accepted examples cannot certify a general rule, so a novel value is a question and not a hold. G1 to G4 are proved in <code>tools/formal/Differential.lean</code> (39 theorems, no <code>sorry</code>), given A1 and A2. The file does not change in this revision, because a pool member in the Lean model is anything with a fact table, and a reading is one. The proof keeps its one rule: prepare refuses answers that accept and reject one value. G5 and G6 are not mechanized.</p>
 </section>
 
 <section id="engine">
@@ -525,9 +563,9 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th></th><th>On main after #2353</th><th>Proposed</th></tr></thead>
     <tbody>
-      <tr><td class="k">Reads</td><td>Unified diff text, and one record of the integration suite</td><td>Fact tables from pinned probes: base, candidates, final</td></tr>
+      <tr><td class="k">Reads</td><td>Unified diff text, and one record of the integration suite</td><td>Fact tables from pinned probes: base, draft, final</td></tr>
       <tr><td class="k">Rule</td><td>A hand-written RE2 pattern tree, or one evidence check</td><td>Set membership over facts, compiled from an answer</td></tr>
-      <tr><td class="k">Runs</td><td>With a critic claim at the reviewed tip</td><td>At prepare (diverge) and at settle (evaluate)</td></tr>
+      <tr><td class="k">Runs</td><td>With a critic claim at the reviewed tip</td><td>At prepare (enumerate, observe) and at settle (evaluate)</td></tr>
       <tr><td class="k">Outcome</td><td>One result for each pinned rule, with four outcomes</td><td>The same result, with the observed value and the cited exemplar. The default is unresolved</td></tr>
       <tr><td class="k">Default policy</td><td>Two shipped checks: suite evidence and conflict markers</td><td>Those two, and the process facts of #2349 section 12</td></tr>
       <tr><td class="k">Model calls</td><td>A critic judges each audit rule</td><td>Remit makes no model call</td></tr>
@@ -539,25 +577,25 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <tbody>
       <tr><td class="k">observe(tree, probes)</td><td>&rarr; fact table</td></tr>
-      <tr><td class="k">diverge(base, tables)</td><td>&rarr; questions, ranked by <span class="mono">d</span></td></tr>
-      <tr><td class="k">compile(question, answer)</td><td>&rarr; clauses with contrasts</td></tr>
+      <tr><td class="k">enumerate(spec, base, draft)</td><td>&rarr; cells with status and default, as ranked questions</td></tr>
+      <tr><td class="k">compile(cell, answer)</td><td>&rarr; clauses with contrasts</td></tr>
       <tr><td class="k">evaluate(table, ledger)</td><td>&rarr; rows</td></tr>
       <tr><td class="k">compare(ledger, ledger&prime;)</td><td>&rarr; equivalent, stronger, weaker or incomparable</td></tr>
     </tbody>
   </table>
   </div>
   <h3 id="relation-2348">Relation to the plan of #2348</h3>
-  <p>The proposal supersedes workstream P, follows up on F and reworks H. Workstreams A to G merged on 2026-12-02 in #2351, #2352 and #2353, so this design starts from that tree. It cannot supersede that removal work, because the work deleted machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
+  <p>If the maintainer approves it, the proposal supersedes workstream P, follows up on F and reworks H. Workstreams A to G merged on 2026-12-02 in #2351, #2352 and #2353, so this design starts from that tree. It cannot supersede that removal work, because the work deleted machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
   <div class="wide">
   <table>
     <thead><tr><th>Workstream</th><th>Plan in #2348</th><th>Relation</th><th>What changes</th></tr></thead>
     <tbody>
       <tr><td class="k">P</td><td>The design contract of #2349: clauses, three check forms, contrasts, rows, calibration.</td><td><strong>Superseded</strong></td><td>Kept: the clause, the row with four outcomes, Kleene logic, the trust boundary, the binding of each requirement, the task frame, the process defaults. Replaced: the items of the next table.</td></tr>
       <tr><td class="k">F</td><td>Move the policy engine to <code>src/workflow/policy/</code>. Ship check defaults. One result for each rule. Merged in #2353.</td><td><strong>Follow-up</strong></td><td>The moved pattern evaluator becomes a pattern-count probe, so the engine has one rule form. The defaults and the results of #2353 stay.</td></tr>
-      <tr><td class="k">H</td><td>Revision diff (#2341), harness attribution (#2345), verifiable receipt (#2343).</td><td><strong>Reworked</strong></td><td>The revision diff is the extension order of the ledger, which the Lean file proves exact. Attribution also names the producer of each pool member. The receipt hash covers the rows and the spec digest.</td></tr>
-      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Merged, built on</td><td>Rows use that evaluator. The pool is a task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
+      <tr><td class="k">H</td><td>Revision diff (#2341), harness attribution (#2345), verifiable receipt (#2343).</td><td><strong>Reworked</strong></td><td>The revision diff is the extension order of the ledger, which the Lean file proves exact. Attribution also names the producer of the draft and of each reading. The receipt hash covers the rows and the spec digest.</td></tr>
+      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Merged, built on</td><td>Rows use that evaluator. The draft is the task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
       <tr><td class="k">A</td><td>One store schema, one compiler, no legacy.</td><td>Merged, built on</td><td>The one schema gains the row table and the spec digest. The typed plan cites obligation ids of the spec.</td></tr>
-      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Merged, built on</td><td>Settle accepts the pool and returns its splits as decision requests, so the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
+      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Merged, built on</td><td>Settle accepts the draft and returns its open cells as decision requests, so the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
       <tr><td class="k">B, G, I</td><td>Events, the importer gate, <code>inspect</code>, tests and docs.</td><td>Merged, unchanged</td><td>&mdash;</td></tr>
     </tbody>
   </table>
@@ -567,20 +605,20 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <thead><tr><th>Part of #2349</th><th>In #2349</th><th>In this proposal</th></tr></thead>
     <tbody>
       <tr><td class="k">Check forms</td><td>Text rule, evidence rule, bound check.</td><td>One form: an evidence rule over facts. A bound check and a text rule are probes.</td></tr>
-      <tr><td class="k">Source of a clause</td><td>A model writes each clause and its check.</td><td>An answer of the operator on a split, so no model writes a check.</td></tr>
-      <tr><td class="k">Contrast</td><td>A diff example, an enumeration, or a counterfeit patch.</td><td>Two observed exemplars of the pool. The empty-change refusal reads the facts of the base tree.</td></tr>
+      <tr><td class="k">Source of a clause</td><td>A model writes each clause and its check.</td><td>An answer of the operator on an open cell, so no model writes a check.</td></tr>
+      <tr><td class="k">Contrast</td><td>A diff example, an enumeration, or a counterfeit patch.</td><td>Two readings of the cell, with the observed default as a tree witness when it is one of them. The empty-change refusal reads the facts of the base tree.</td></tr>
       <tr><td class="k">Failed row</td><td>A check returned false.</td><td>The observed value is one that the operator rejected.</td></tr>
       <tr><td class="k">Requirement</td><td>Prose with <code>verifiedBy</code> references.</td><td>An obligation of the design spec, with anchors and a status.</td></tr>
-      <tr><td class="k">Calibration</td><td>Counterfeit kill rates, risk-ranked questions, waivers, refinement.</td><td>Dropped: kill rates and risk ranking, because the baseline gave no violation to calibrate on. Kept in another form: questions ranked by split, <em>any</em> answers on the receipt, refinement by unresolved rows.</td></tr>
+      <tr><td class="k">Calibration</td><td>Counterfeit kill rates, risk-ranked questions, waivers, refinement.</td><td>Dropped: kill rates and risk ranking, because the baseline gave no violation to calibrate on. Kept in another form: questions ranked by status and default, <em>any</em> answers on the receipt, refinement by unresolved rows.</td></tr>
       <tr><td class="k">Strategos additions</td><td>Nine additions in strategos#302.</td><td>Still needed: predicate semantics with an evaluator, the clause-set order, the contrast type, the row outcome, the path resource. Not needed now: witness enumeration and the two-direction reliability record.</td></tr>
-      <tr><td class="k">Acceptance</td><td>Settle detects 50% of the violations that CI clears, at 5% false holds, on the #2340 corpus.</td><td>That corpus has no confirmed violation in 198 agent runs, so the rate has no denominator there. D1 to D4 and D6 replace it.</td></tr>
+      <tr><td class="k">Acceptance</td><td>Settle detects 50% of the violations that CI clears, at 5% false holds, on the #2340 corpus.</td><td>The clear corpus has no confirmed violation in 198 agent runs. The ambiguous handoffs have 174 in 60 runs, so the rate now has a denominator. R2 to R4 and D6 replace the old acceptance.</td></tr>
     </tbody>
   </table>
   </div>
   <ul>
-    <li><strong>Order of work.</strong> A to G are merged. This workstream comes next, and H follows it. #2356 gives the order inside the workstream.</li>
+    <li><strong>Order of work.</strong> A to G are merged. #2356 is stopped by its rule, and this revision does not restart it. If the maintainer approves the revision, the experiments of section 8 come before each change in <code>src/</code>, and H follows the workstream.</li>
     <li><strong>Size.</strong> The policy directory on main is about 1,700 lines, and the pattern evaluator is about 460 of them. The probe kinds exist in the benchmark tool as about 3,900 lines, which nothing ships. So this workstream adds more code than it deletes unless the probe library stays small, and #2349 asked for the opposite. The first probe set must be chosen with that limit.</li>
-    <li><strong>Issues.</strong> #2356 holds this workstream. #2348, #2341, #2343, #2345 and #2350 name it, and #2349 is closed.</li>
+    <li><strong>Issues.</strong> #2356 holds revision 1 and its results. #2348, #2341, #2343, #2345 and #2350 name it, and #2349 is closed. No agent closes or reopens an issue.</li>
   </ul>
 </section>
 
@@ -591,52 +629,63 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <thead><tr><th>Source</th><th>Taken</th><th>Changed here</th></tr></thead>
     <tbody>
       <tr><td><a href="https://arxiv.org/abs/2608.21516">Neuro-formal verification</a></td><td>A model translates and never judges. It freezes its inputs before the goal is visible, abstains by default and uses a pair test. Without the gates, the same model and verifier &ldquo;proved&rdquo; 98% of buggy programs. With them, precision was 92%.</td><td>Facts and set membership replace the formal model and its prover, and an operator decides intent.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2404.10100">TiCoder</a></td><td>Ask yes or no at inputs that split a candidate pool. Correct evaluation rose from 40% to 84% in a study of 15 people.</td><td>Splits cover constructive and visual facts, not only function output. Answers freeze as clauses with receipt rows.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2404.10100">TiCoder</a></td><td>Ask yes or no at inputs that split a candidate pool. Correct evaluation rose from 40% to 84% in a study of 15 people.</td><td>The question comes from a cell and not from a split of a pool. It covers constructive and visual facts, not only function output. Answers freeze as clauses with receipt rows.</td></tr>
       <tr><td><a href="https://arxiv.org/abs/2603.17150">Intent formalization</a>, <a href="https://arxiv.org/abs/2406.09757">FMCAD&rsquo;24</a></td><td>Score a specification before an implementation exists: sound on accepted cases, complete against mutated outputs.</td><td>Mutation is on fact values, so completeness is the coverage number on the receipt and needs no code mutant.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>A vote never accepts a class, and D2 subtracts the split rate of clear obligations.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>Revision 1 took the pool as its sensor. D1 and D2 measured it here: 25.5% of the open points and 24.5% noise. Revision 2 keeps one run, as the default and not as a sensor.</td></tr>
+      <tr><td>Knight and Leveson 1986</td><td>Programs that were written apart from one specification fail on the same inputs far more often than independence predicts.</td><td>This is the result of D1 for runs of one model. So agreement of the runs is no evidence that the handoff decides a point.</td></tr>
+      <tr><td>Ostrand and Balcer 1988 (category-partition), boundary-value analysis</td><td>Derive the test frames from the categories of each input before a test exists.</td><td>The frames are the cells. A cell is not a test: it is a question until a quote or an answer decides it.</td></tr>
+      <tr><td>Jha, Gulwani, Seshia and Tiwari 2010 (oracle-guided synthesis)</td><td>Ask the oracle only on an input that tells two candidate programs apart.</td><td>The candidates are readings of a handoff, the input is the example of a cell, and the oracle is the operator.</td></tr>
       <tr><td><a href="https://arxiv.org/html/2607.08885">Assertion study</a>, <a href="https://arxiv.org/abs/2507.13290">Astrogator</a></td><td>People catch 49% of wrong assertions. 68 of 70 false accepts came from behaviour that the query did not cover.</td><td>The operator approves exemplars, not rule text. The receipt lists the uncovered remainder.</td></tr>
-      <tr><td>Wald 1945, <a href="https://arxiv.org/abs/2305.11860">Adaptive-Consistency</a>, <a href="https://arxiv.org/abs/2305.05176">FrugalGPT</a></td><td>Buy a sample only when the samples so far do not decide. Ask a cheap model first and escalate on doubt.</td><td>The cheap sensor is a blind reader of the design, the costly one is a full candidate, and the stopping point is the first split.</td></tr>
+      <tr><td>Wald 1945, <a href="https://arxiv.org/abs/2305.11860">Adaptive-Consistency</a>, <a href="https://arxiv.org/abs/2305.05176">FrugalGPT</a></td><td>Buy a sample only when the samples so far do not decide. Ask a cheap model first and escalate on doubt.</td><td>The cheap sensor is a blind reader of the design. Revision 2 buys no second full candidate.</td></tr>
       <tr><td>Angluin 1987, Mitchell 1982</td><td>Exact learning from membership queries. Version spaces.</td><td>The accepted and rejected sets are the two boundaries. The region between them is the unresolved outcome.</td></tr>
     </tbody>
   </table>
   </div>
-  <p>We found no prior work with these four properties together: contrasts drawn from divergence among blind real attempts, holds restricted to values that the operator rejected, one mechanism for behavioural, constructive and visual obligations, and decisions frozen as content-addressed clauses with a weakening order.</p>
+  <p>We found no prior work with these four properties together: open points listed from the design and decided only by a verified quote, the default of the agent shown at each open point, holds restricted to values that the operator rejected, and decisions frozen as content-addressed clauses with a weakening order. The search for prior art of revision 2 was short, and no person checked it.</p>
 </section>
 
 <section id="experiments">
   <h2>8. Experiments and kill criteria</h2>
-  <p>The margins are proposals. A record fixes them before each run. Sonnet is the primary subject.</p>
+  <p>D0 to D2, C1 and C2 ran, and section 1 has their results. The margins below are proposals. A committed record fixes each one before its run. Sonnet is the primary subject, with Opus beside it. In each arm a script gives the answers of the operator from the intent reading of the gold record, and only to a question that two blind matchers map to a latent obligation.</p>
   <div class="wide">
   <table>
     <thead><tr><th>ID</th><th>Question</th><th>Data</th><th>Pass</th><th>If it fails</th></tr></thead>
     <tbody>
-      <tr><td class="k">D0</td><td>Do splits find the known deviation sites at a tolerable load?</td><td>198 banked trees. Pools are the 3 seeds of one model. Facts are the recorded check observations, so it needs no new run.</td><td>3 of 3 sites split. Median of 8 questions or fewer for each item.</td><td>Narrow the probe targets to quoted elements, and stop if the median is above 15.</td></tr>
-      <tr><td class="k">D1</td><td>Do latent obligations split? (G5)</td><td>6 ambiguous handoffs, k=3 and k=5.</td><td>50% or more at k=3, 70% or more at k=5, and inside the interval that G5 predicts.</td><td>Make blind readers of the handoff a required sensor, or end the proposal.</td></tr>
-      <tr><td class="k">D2</td><td>Do clear obligations stay quiet?</td><td>The runs of D1.</td><td>Split rate of 10% or less on obligations that are not latent.</td><td>Merge facts further, or raise the threshold on <span class="mono">d</span>.</td></tr>
-      <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of D4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
-      <tr><td class="k">D4</td><td>Do fewer unfaithful changes reach done?</td><td>Ambiguous stratum. Arms: agent with CI; the same agent with K questions in its own words; best of <em>k</em> by CI; differential settlement.</td><td>Lower than each control by 10 points or more, with K questions or fewer. Tokens are reported for each arm.</td><td>No gain over the asking agent means the value is the answers. Ship the questions only.</td></tr>
-      <tr><td class="k">D6</td><td>Does the sequential schedule pay for itself in tokens?</td><td>A sequence of 5 tasks or more on one design surface. Arms: agent with CI and late repair; sequential schedule. Each arm runs until its change is faithful.</td><td>Cumulative tokens of the schedule are at or below the control by the fifth task. The run reports q, s, L, &pi;<sub>f</sub>, &pi;<sub>e</sub> and v.</td><td>The claim of a return in tokens ends. The tool then rests on deviations that do not ship.</td></tr>
-      <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>D4 with a simulated answer error of 0%, 10% and 25%.</td><td>The result is a curve with no pass margin.</td><td>&mdash;</td></tr>
+      <tr><td class="k">R0</td><td>Is a prompt enough? The control arm A0q: the same agent raises its questions before it builds, and gets up to K answers.</td><td>The 6 banked ambiguous handoffs, 30 Sonnet runs. The bar is arm A0: 92 confirmed latent violations.</td><td>No pass margin. It sets the bar for R4.</td><td>If A0q removes 80% or more of the confirmed latent violations, this proposal ends. Ship the prompt.</td></tr>
+      <tr><td class="k">R1</td><td>Do the cells name the open points that the reader missed?</td><td>The 6 banked handoffs and their specs. No subject run.</td><td>No margin. The condition table was fitted to these handoffs, so this is a development reading.</td><td>Below the 53.2% of the reader alone, the cell layer adds nothing. Revise it before R2.</td></tr>
+      <tr><td class="k">R2</td><td>Do open cells name latent obligations on handoffs that the table did not see?</td><td>6 new ambiguous handoffs or more, with 40 latent obligations or more. Agents that do not see section 1 write and audit them.</td><td>70% or more of the latent obligations. 80% or more of those that a baseline run violates. 10% or less of the clear questions. A median of 12 questions or fewer for each item.</td><td>The proposal ends. The reader with a prompt (R0) is then the best sensor found.</td></tr>
+      <tr><td class="k">R3</td><td>Is the default what ships?</td><td>The handoffs of R2, 5 baseline runs for each.</td><td>The default of one draft is the value of 90% or more of the other runs, over the open cells.</td><td>Show the default as one observation and not as a forecast. Rank no question by it.</td></tr>
+      <tr><td class="k">R4</td><td>Do fewer unfaithful changes reach done?</td><td>The handoffs of R2. Arms: A0 (agent with CI), A0q, and this design. The same K in A0q and in this design.</td><td>Confirmed latent violations for each run are lower than in A0q by 25% or more. Tokens are reported for each arm.</td><td>No gain over the asking agent means the value is the answers. The proposal ends.</td></tr>
+      <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of R4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
+      <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>R4 with a simulated answer error of 0%, 10% and 25%.</td><td>The result is a curve with no pass margin.</td><td>&mdash;</td></tr>
+      <tr><td class="k">D6</td><td>Does the ledger pay for itself in tokens across tasks?</td><td>A sequence of 5 tasks or more on one design surface. Arms: agent with CI and late repair; this design. Each arm runs until its change is faithful.</td><td>Cumulative tokens of this design are at or below the control by the fifth task. The run reports q, s, L and the repeat rate.</td><td>The claim of a return in tokens ends.</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Order: D0, then D1 with D2, then D3 to D6. D0 costs no agent run. D1 at k=5 is 30 Sonnet runs, about 16 million tokens at the measured dense cost of 0.53 million for each run.</p>
+  <ul>
+    <li><strong>Order.</strong> R0 and R1 first. R0 is the cheapest test that can end the proposal: 30 Sonnet runs, about 16 million tokens at the measured dense cost. R1 costs readers only. Then R2 and R3, then R4 with D3, then D5 and D6.</li>
+    <li><strong>Stop rule.</strong> R0, R2 and R4 each can end the proposal. The report then goes to the maintainer, and no agent closes or reopens an issue.</li>
+    <li><strong>No work in <code>src/</code> before R2 passes.</strong> The cell layer and the probes of R1 to R4 live in <code>tools/evals/design-fidelity</code>, as the spec and the probes of revision 1 do.</li>
+    <li><strong>Why new handoffs.</strong> The agent that wrote this revision read each miss of the six banked handoffs. A result on them cannot confirm the revision.</li>
+  </ul>
 </section>
 
 <section id="limits">
   <h2>9. Limits</h2>
   <ul>
-    <li><strong>Consensus errors.</strong> If the intended reading has a share of 20%, all three candidates take the wrong reading 51% of the time, and no question appears.</li>
-    <li><strong>The probes are the trusted base.</strong> A probe that is too coarse merges values that the operator would separate. Judgement obligations have no probe.</li>
-    <li><strong>The operator is the only oracle.</strong> A wrong answer freezes a wrong clause. D5 measures the damage and does not remove it.</li>
-    <li><strong>The spec extractor is a model.</strong> A surface entry that it misses is a fact that no probe reads. In one study a model-derived rule list detected 47% of the bugs, and a hand-written list detected each one.</li>
-    <li><strong>The return in tokens is conditional.</strong> The break-even rule holds by arithmetic. Its inputs are mostly not measured, and D6 can refute the claim.</li>
-    <li><strong>Evidence.</strong> No experiment of section 8 ran. The motive rests on 3 sites in a benchmark that no person validated.</li>
+    <li><strong>No experiment tested this revision.</strong> D0 to D2, C1 and C2 tested revision 1 and one reader. The cell layer, the default and the example are designs with no run.</li>
+    <li><strong>The condition table is fitted.</strong> It was written after the 8 violated obligations that the reader missed were read. By the reading of the agent, the table gives a cell for about 5 of those 8. That count is a guess and not a measurement.</li>
+    <li><strong>A model is no better at finding an open point with this tool than without it.</strong> The gain, if R2 shows one, comes from the list that Remit derives, from the rule that only a verified quote decides a cell, and from the default that Remit observes.</li>
+    <li><strong>The surface is still proposed by a model.</strong> An export or an element that the extractor misses gives no cell. In one study a model-derived rule list detected 47% of the bugs, and a hand-written list detected each one.</li>
+    <li><strong>The load can be too high.</strong> A handoff that decides little gives many open cells. The budget K hides the rest, and a hidden cell is a default that ships with no decision.</li>
+    <li><strong>The probes are the trusted base.</strong> A probe that is too coarse merges values that the operator would separate. Judgement obligations have no probe, and a visual cell needs a probe that does not exist for each case.</li>
+    <li><strong>The operator is the only oracle.</strong> A wrong answer freezes a wrong clause. A confirmed default that is wrong is the same error with less effort. D5 measures the damage and does not remove it.</li>
+    <li><strong>Evidence.</strong> The motive rests on six handoffs that agents wrote to be ambiguous, in a benchmark that no person validated. No person read a flag, a match, a grade or this proposal.</li>
   </ul>
 </section>
 
 <footer>
-  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/design-fidelity/E0-subjects.md &middot; reports/contrast-calibrated-settlement.md &middot; research_notes/Remit design contract policy engine/ &middot; research_notes/design-intent-prior-art.md &middot; tools/formal/Differential.lean. An agent wrote this proposal.
+  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/differential-settlement/D0.md &middot; reports/differential-settlement/D1-D2.md &middot; reports/differential-settlement/checks.md &middot; reports/design-fidelity/E0-subjects.md &middot; reports/contrast-calibrated-settlement.md &middot; research_notes/Remit design contract policy engine/ &middot; research_notes/design-intent-prior-art.md &middot; tools/formal/Differential.lean. An agent wrote this proposal.
 </footer>
 
 </main>

@@ -94,6 +94,9 @@ The maintainer chose two checks after the stop. Neither started a subject run. T
   decides, the 60 runs have 1 confirmed violation.
 - No `sonnet` run violates 26 of the 47 latent obligations. The flags name 13 of the 21 others.
 - The choice of a fallback for #2356 stays with the maintainer. No agent closed or reopened an issue.
+- On the request of the maintainer, an agent wrote revision 2 of the proposal (`reports/differential-settlement/index.html`,
+  revision 6 of the Charter document). It replaces the pool sensor with a list of cells from the spec, readings and a
+  shown default. It is proposed and not approved. No experiment tested it, and it starts no work in `src/`.
 
 ## Where each record is
 
