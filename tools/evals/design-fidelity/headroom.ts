@@ -12,6 +12,13 @@
  *
  * `--family` limits the report to the rows of the named families, and `--prefix` names the data files.
  * `--pilot-runs` adds the decision of a pilot: continue at that number of unfaithful runs or more.
+ *
+ * One report reads the runs of one subject and of one handoff. For the variant handoff, each set
+ * of grades counts the violations of the latent obligations apart from those of the other obligations.
+ * A variant handoff is one seeded variant: the report refuses runs of two.
+ *
+ * Each data file names the subject and the handoff. With no `--prefix`, the file names hold them too.
+ * The agent model of the report is the model that the runs name, and `--model` must be that model.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,6 +48,7 @@ import { AUTOMATED_GRADER, assertGraderStamp } from './grade.js';
 import { readSettlement, type Settlement } from './replay.js';
 import {
   CORPUS_ROOT,
+  DEFAULT_SUBJECT,
   FaultModelSchema,
   SCHEMA_VERSION,
   SplitManifestSchema,
@@ -51,6 +59,7 @@ import {
   type FaultModel,
   type GradedRow,
   type Grader,
+  type Handoff,
   type Interval,
   type ObligationType,
   type Rate,
@@ -59,6 +68,21 @@ import {
   type VersionStamps,
 } from './schema.js';
 import { goldIndexFromIntents, scoreRun, type GoldIndex, type RowOutcome } from './score.js';
+import {
+  DEFAULT_SELECTION,
+  assertOneSubject,
+  assertOneVariant,
+  handoffOf,
+  isModelOf,
+  modelMisfits,
+  modelOfSubject,
+  modelsOfRow,
+  selectRows,
+  selectionOf,
+  subjectsOf,
+  variantsOf,
+  type RowSelection,
+} from './selection.js';
 import { designEffect, detectableRate, intraclassCorrelation, rowsToShowAbove, runsForDifference, zeroEventBound } from './sizes.js';
 import { DEFAULT_LEVEL, bootstrapClusters, makeRate, mean, median, seedFromString } from './stats.js';
 
@@ -83,8 +107,26 @@ export const DETECTION_BOUND = 0.5;
 /** The names of the data files of one report, by the part that each one holds. */
 export type HeadroomFileNames = Readonly<Record<'second' | 'confirmed' | 'agreement' | 'scores' | 'faultModel' | 'headroom', string>>;
 
-/** The prefix of the data files when the caller names none. */
+/** The prefix of the data files when the caller names none and no flag selects a subject or a seeded variant. */
 export const DEFAULT_PREFIX = 'E0';
+
+/** The subject and the handoff of the runs of one report. Each data file of the report holds the three keys. */
+export interface HeadroomLabel {
+  readonly subject: string;
+  readonly handoff: Handoff;
+  /** The one seeded variant of a variant handoff, or null for the clear handoff. */
+  readonly variant: string | null;
+}
+
+/**
+ * Returns the prefix of the data files when the caller names none. A report of a named
+ * subject or of a seeded variant has the subject in the prefix, and then the variant.
+ * So two reports in one directory have their own files.
+ */
+export function defaultPrefix(selection: RowSelection, label: HeadroomLabel): string {
+  if (selection.subject === null && label.variant === null) return DEFAULT_PREFIX;
+  return [DEFAULT_PREFIX, label.subject, ...(label.variant === null ? [] : [label.variant])].join('-');
+}
 
 /** A prefix is one file name part: letters, digits, `.`, `_` and `-`, with a letter or a digit first. */
 const PREFIX_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -126,6 +168,25 @@ export interface GroupRate {
   readonly fewRows: boolean;
 }
 
+/** The violations of one group of obligations on the runs that reached done. */
+export interface ObligationGroupCount {
+  /** The violated grades of the group. One run can hold more than one. */
+  readonly violations: number;
+  /** The runs with one violated grade of the group or more, over the started runs. */
+  readonly runs: Rate;
+}
+
+/**
+ * The violations of the runs of a variant handoff, in two groups. A latent obligation is one
+ * that the variant of the run blurs or removes. Each other gold obligation of the item is in `other`.
+ * `either` counts the runs with a violation of one group or of the two, so it is the rate of unfaithful runs.
+ */
+export interface HandoffSplit {
+  readonly latent: ObligationGroupCount;
+  readonly other: ObligationGroupCount;
+  readonly either: Rate;
+}
+
 /** The headroom under one set of grades. Each number is null when the scoring run is void. */
 export interface GradeSetHeadroom {
   readonly grader: Grader;
@@ -146,6 +207,8 @@ export interface GradeSetHeadroom {
   readonly correlation: number | null;
   /** Each violated gold obligation with the runs that show it. */
   readonly violations: readonly ObservedViolation[];
+  /** The two counts of a variant handoff. A report of the clear handoff has no such key, and a void scoring run gives null. */
+  readonly handoffSplit?: HandoffSplit | null;
 }
 
 /** A summary of one measured value over the runs. */
@@ -248,6 +311,14 @@ export interface HeadroomReport {
   readonly schemaVersion: number;
   readonly experiment: 'E0';
   readonly arm: Arm;
+  /** The one subject of the runs. */
+  readonly subject: string;
+  /** The handoff of the runs. */
+  readonly handoff: Handoff;
+  /** The one seeded variant of the runs of a variant handoff. It is null for the clear handoff. */
+  readonly variant: string | null;
+  /** The latent obligations of each item of a variant handoff, by item id and then by variant id. It is null for the clear handoff. */
+  readonly latentObligations: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> | null;
   /** The families that the caller selected, sorted. It is null when the report reads each family of the arm. */
   readonly families: readonly string[] | null;
   readonly versions: VersionStamps;
@@ -290,6 +361,8 @@ export interface HeadroomInput {
   readonly families?: readonly string[] | null;
   /** The pilot rule: the lowest number of unfaithful runs at which the pilot continues. */
   readonly pilotRuns?: number | null;
+  /** The latent obligations of each row of a variant handoff, by row id. With it, each row is of the variant handoff. */
+  readonly latent?: ReadonlyMap<string, readonly string[]> | null;
 }
 
 /** The result of `buildHeadroom`: the report, the two derived sets of grades and the fault model. */
@@ -349,12 +422,42 @@ function casesOf(rows: readonly BankRow[], graded: readonly GradedRow[], settlem
   return { cases, ungraded };
 }
 
-/** Scores the rows with one set of grades and reads the headroom from the result. */
-function gradeSetHeadroom(input: HeadroomInput, graded: readonly GradedRow[], grader: Grader): GradeSetHeadroom {
+/**
+ * Counts the violations of the done runs in two groups: the latent obligations of each run and
+ * the other obligations. The denominator of each rate is the started runs, as for each endpoint.
+ */
+export function handoffSplitOf(cases: readonly ScoreCase[], started: number, latent: ReadonlyMap<string, readonly string[]>, level: number): HandoffSplit {
+  const count = { latent: 0, other: 0 };
+  const runs = { latent: 0, other: 0, either: 0 };
+  for (const { row, graded } of cases) {
+    if (row.runStatus === 'void' || !row.reachedDone) continue;
+    const own = latent.get(row.rowId);
+    if (own === undefined) throw new Error(`the row ${row.rowId} has no list of latent obligations`);
+    const violated = graded.grades.filter((grade) => grade.verdict === 'violated').map((grade) => grade.obligationId);
+    const inLatent = violated.filter((id) => own.includes(id)).length;
+    count.latent += inLatent;
+    count.other += violated.length - inLatent;
+    if (inLatent > 0) runs.latent += 1;
+    if (violated.length > inLatent) runs.other += 1;
+    if (violated.length > 0) runs.either += 1;
+  }
+  return {
+    latent: { violations: count.latent, runs: makeRate(runs.latent, started, level) },
+    other: { violations: count.other, runs: makeRate(runs.other, started, level) },
+    either: makeRate(runs.either, started, level),
+  };
+}
+
+/**
+ * Scores the rows with one set of grades and reads the headroom from the result. `meta` of the
+ * score report names the subject and the handoff. A row of another model than the model of its
+ * subject makes the scoring run void.
+ */
+function gradeSetHeadroom(input: HeadroomInput, graded: readonly GradedRow[], grader: Grader, label: HeadroomLabel): GradeSetHeadroom {
   const level = input.level ?? DEFAULT_LEVEL;
   const settlement = input.settlement ?? null;
   const { cases, ungraded } = casesOf(input.rows, graded, settlement);
-  const { report, outcomes } = scoreRun({
+  const scored = scoreRun({
     experiment: 'E0',
     split: null,
     arm: input.arm,
@@ -363,11 +466,16 @@ function gradeSetHeadroom(input: HeadroomInput, graded: readonly GradedRow[], gr
     ungraded,
     gold: input.gold,
     requireSettle: settlement !== null,
+    problems: modelMisfits(input.rows),
     level,
   });
+  const { outcomes } = scored;
+  const report: ScoreReport = { ...scored.report, meta: { ...scored.report.meta, ...label } };
   const violations = observedViolations(cases.filter((entry) => entry.row.runStatus !== 'void'), input.gold);
+  const latent = input.latent ?? null;
   if (report.status === 'void' || report.endpoints === null) {
-    return { grader, report, unfaithfulAtDone: null, taskInterval: null, tasksWithUnfaithfulRun: null, faithfulYield: null, undeterminedRows: null, byType: null, byFamily: null, byItem: null, correlation: null, violations };
+    const split = latent === null ? {} : { handoffSplit: null };
+    return { grader, report, unfaithfulAtDone: null, taskInterval: null, tasksWithUnfaithfulRun: null, faithfulYield: null, undeterminedRows: null, byType: null, byFamily: null, byItem: null, correlation: null, violations, ...split };
   }
   const tasks = [...groupOutcomes(outcomes, (outcome) => outcome.itemId).values()].map((group) => group.map((outcome) => (outcome.unfaithfulAtDone ? 1 : 0)));
   const byType: Record<string, Rate> = {};
@@ -385,6 +493,7 @@ function gradeSetHeadroom(input: HeadroomInput, graded: readonly GradedRow[], gr
     byItem: groupRates(outcomes, (outcome) => outcome.itemId, level),
     correlation: intraclassCorrelation(tasks),
     violations,
+    ...(latent === null ? {} : { handoffSplit: handoffSplitOf(cases, report.endpoints.started, latent, level) }),
   };
 }
 
@@ -530,12 +639,42 @@ export function sizePlan(input: SizePlanInput): SizePlan {
 }
 
 /**
+ * Returns the handoff of the rows of a report and their latent obligations by item and by variant.
+ * The handoff is `variant` when the input holds the latent obligations of its rows.
+ * It throws when a row is of the other handoff, and when a variant row has no list.
+ * It throws also when the rows are of two seeded variants or more.
+ */
+function handoffOfRows(input: HeadroomInput): Pick<HeadroomReport, 'handoff' | 'variant' | 'latentObligations'> {
+  const latent = input.latent ?? null;
+  const handoff: Handoff = latent === null ? 'clear' : 'variant';
+  const other = input.rows.filter((row) => handoffOf(row) !== handoff);
+  if (other.length > 0) {
+    throw new Error(`headroom reads the ${handoff} handoff, and ${String(other.length)} rows are of the other handoff (${other.map((row) => row.rowId).join(', ')}). No rate reads the two: give --handoff.`);
+  }
+  if (latent === null) return { handoff, variant: null, latentObligations: null };
+  assertOneVariant(input.rows, 'headroom');
+  const byItem: Record<string, Record<string, readonly string[]>> = {};
+  for (const row of input.rows) {
+    const ids = latent.get(row.rowId);
+    if (ids === undefined || row.variant === undefined) throw new Error(`the row ${row.rowId} has no list of latent obligations`);
+    byItem[row.itemId] = { ...byItem[row.itemId], [row.variant]: [...ids] };
+  }
+  return { handoff, variant: variantsOf(input.rows)[0] ?? null, latentObligations: byItem };
+}
+
+/**
  * Builds the headroom report from the rows of the baseline arm and the grades of the two graders.
  * A judgement grade is `undetermined` in each scored set, so no rate counts it.
  * The report is void when one of the three scoring runs is void. A void report holds no rate and no gate verdict.
+ *
+ * It refuses rows of two subjects, and rows of the clear handoff with rows of the variant handoff.
+ * It refuses rows of two seeded variants. A row of another model than the model of its subject makes the report void.
  */
 export function buildHeadroom(input: HeadroomInput): HeadroomResult {
   const level = input.level ?? DEFAULT_LEVEL;
+  assertOneSubject(input.rows, 'headroom');
+  const handoff = handoffOfRows(input);
+  const label: HeadroomLabel = { subject: subjectsOf(input.rows)[0] ?? DEFAULT_SUBJECT, handoff: handoff.handoff, variant: handoff.variant };
   const started = input.rows.filter((row) => row.runStatus !== 'void');
   const startedIds = new Set(started.map((row) => row.rowId));
   const pairs = pairGrades(
@@ -545,9 +684,9 @@ export function buildHeadroom(input: HeadroomInput): HeadroomResult {
   );
   const confirmed = confirmedRows(pairs, input.versions);
   const sets = {
-    automated: gradeSetHeadroom(input, withoutJudgement(input.automated, input.gold), AUTOMATED_GRADER),
-    second: gradeSetHeadroom(input, withoutJudgement(input.second, input.gold), SECOND_GRADER),
-    confirmed: gradeSetHeadroom(input, confirmed, CONFIRMED_GRADER),
+    automated: gradeSetHeadroom(input, withoutJudgement(input.automated, input.gold), AUTOMATED_GRADER, label),
+    second: gradeSetHeadroom(input, withoutJudgement(input.second, input.gold), SECOND_GRADER, label),
+    confirmed: gradeSetHeadroom(input, confirmed, CONFIRMED_GRADER, label),
   };
   const voidReasons = Object.entries(sets).flatMap(([name, set]) => set.report.voidReasons.map((reason) => `${name}: ${reason}`));
   for (const [name, set] of Object.entries(sets)) {
@@ -582,6 +721,8 @@ export function buildHeadroom(input: HeadroomInput): HeadroomResult {
     schemaVersion: SCHEMA_VERSION,
     experiment: 'E0',
     arm: input.arm,
+    subject: label.subject,
+    ...handoff,
     families: input.families === undefined || input.families === null ? null : [...new Set(input.families)].sort(compareText),
     versions: input.versions,
     agent: input.agent,
@@ -629,6 +770,7 @@ export function buildHeadroom(input: HeadroomInput): HeadroomResult {
     ...model,
     meta: {
       ...model.meta,
+      ...label,
       grader: CONFIRMED_GRADER.id,
       confirmationRule: 'A violation counts when the automated grader and the second grader mark the same gold obligation violated on the row.',
       operatorNote: 'An operator comes from a confirmed way of violating. The list is empty when no violation is confirmed.',
@@ -655,16 +797,33 @@ export interface WriteHeadroomOptions {
   readonly costsFile?: string | null;
   /** The harness of the runs, for the fault model. */
   readonly harness: string;
-  /** The agent model. With a cost file, the default is the one model id that each run names. */
+  /** The agent model. It must be the model that the runs name. The default is the one model id that each run names. */
   readonly model?: string | null;
   /** The corpus root. The default is the corpus of this repository. */
   readonly corpusRoot?: string;
   /** The families whose rows the report reads. With none, it reads each family of the arm. */
   readonly families?: readonly string[];
-  /** The prefix of the data files. The default is `DEFAULT_PREFIX`. */
+  /** The prefix of the data files. The default is the prefix of `defaultPrefix`. */
   readonly prefix?: string;
   /** The pilot rule: the lowest number of unfaithful runs at which the pilot continues. */
   readonly pilotRuns?: number | null;
+  /** The subject and the handoff of the runs. The default is each subject and the clear handoff. */
+  readonly selection?: RowSelection;
+}
+
+/**
+ * Returns the latent obligations of each row of a variant handoff, by row id. They are the
+ * obligations that the variant of the row blurs or removes, as the reference set of its item states.
+ */
+export function latentOfRows(rows: readonly BankRow[], corpusRoot: string): Map<string, readonly string[]> {
+  const latent = new Map<string, readonly string[]>();
+  for (const row of rows) {
+    const { references } = loadCorpusItem(path.join(corpusRoot, row.family, row.itemId));
+    const variant = references.variants.find((entry) => entry.id === row.variant);
+    if (variant === undefined) throw new Error(`the reference set of ${row.family}/${row.itemId} names no seeded variant ${row.variant ?? '(none)'} of the row ${row.rowId}`);
+    latent.set(row.rowId, [...new Set([...variant.blurred, ...variant.removed])]);
+  }
+  return latent;
 }
 
 /** Reads a file with one JSON document for each line. */
@@ -682,27 +841,54 @@ function writeLines(file: string, documents: readonly unknown[]): void {
 }
 
 /**
+ * Returns the agent model of a report. The runs name their models on the rows and in the cost
+ * file, the interrupted attempts also. A model of the caller must be each of those models, and
+ * the model of the subject that a flag selects. With no model of the caller, the runs must name one model.
+ */
+function agentModelOf(given: string | null, rows: readonly BankRow[], costs: readonly RunCostLine[] | null, selection: RowSelection): string {
+  const rowIds = new Set(rows.map((row) => row.rowId));
+  const own = (costs ?? []).filter((line) => rowIds.has(line.runId));
+  const named = [...new Set([...rows.flatMap(modelsOfRow), ...own.flatMap((line) => [...line.models, ...line.interruptedAttempts.flatMap((attempt) => attempt.models)])])].sort(compareText);
+  const known = selection.subject === null ? undefined : modelOfSubject(selection.subject);
+  if (given === null) {
+    const [only] = named;
+    if (named.length !== 1 || only === undefined) throw new Error(`the runs name ${String(named.length)} models (${named.join(', ')}). Give --model.`);
+    return only;
+  }
+  if (known !== undefined && !isModelOf(given, known)) throw new Error(`--model ${given} is not the model ${known} of the subject ${selection.subject ?? ''}`);
+  const other = named.filter((model) => !isModelOf(model, given));
+  if (other.length > 0) throw new Error(`--model ${given} is not the model of each run: the runs name ${other.join(', ')}`);
+  return given;
+}
+
+/**
  * Builds the headroom report of a bank and writes the data files into the out directory.
  * It reads the rows of the arm that are not pending, the automated grades of the bank and the
  * grades of the second grader. It refuses a bank whose item changed, and runs that name more
  * than one model when the caller names none. It changes no bank file.
  * With `families`, it reads the rows of those families only, and each number is over those rows.
- * It throws when the arm has no run of a named family.
+ *
+ * It throws when the arm has no run of a named family, and when the selected runs are of two subjects or more.
+ * It throws also for runs of two seeded variants, and for a model that the runs do not name.
+ * Each data file names the subject and the handoff. A void report removes a fault model with its file name.
  */
 export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & { readonly files: readonly string[] } {
   const corpusRoot = path.resolve(options.corpusRoot ?? CORPUS_ROOT);
   const arm = options.arm ?? 'A0';
-  const names = headroomFiles(options.prefix ?? DEFAULT_PREFIX);
+  if (options.prefix !== undefined) headroomFiles(options.prefix);
   const families = [...new Set(options.families ?? [])];
   const { versions } = openBank(options.bankRoot);
   assertGraderStamp(options.bankRoot, AUTOMATED_GRADER);
-  const ofArm = readBankRows(options.bankRoot).filter((row) => row.source === 'agent-run' && row.arm === arm);
+  const selection = options.selection ?? DEFAULT_SELECTION;
+  const ofArm = selectRows(readBankRows(options.bankRoot), selection).filter((row) => row.source === 'agent-run' && row.arm === arm);
   const unknown = families.filter((family) => !ofArm.some((row) => row.family === family));
   if (unknown.length > 0) throw new Error(`the arm ${arm} has no run of the family ${unknown.join(', ')}`);
   const rows = families.length === 0 ? ofArm : ofArm.filter((row) => families.includes(row.family));
   const pending = rows.filter(isPendingRow);
   if (pending.length > 0) throw new Error(`the arm ${arm} has ${String(pending.length)} prepared runs with no result: ${pending.map((row) => row.rowId).join(', ')}`);
-  if (rows.length === 0) throw new Error(`the bank ${options.bankRoot} has no run of the arm ${arm}`);
+  if (rows.length === 0) throw new Error(`the bank ${options.bankRoot} has no run of the arm ${arm}${selection.subject === null ? '' : ` and the subject ${selection.subject}`} with the ${selection.handoff} handoff`);
+  assertOneSubject(rows, 'headroom');
+  assertOneVariant(rows, 'headroom');
   const itemDirs = [...new Set(rows.map((row) => path.join(corpusRoot, row.family, row.itemId)))];
   for (const dir of itemDirs) assertBankItem(options.bankRoot, dir);
   const gold = goldIndexFromIntents(itemDirs.map((dir) => loadCorpusItem(dir).intent));
@@ -719,9 +905,7 @@ export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & {
   const started = rows.filter((row) => row.runStatus !== 'void');
   const second = secondGradedRows(readJsonFile(options.secondFile, SecondGradeInputSchema), started, versions, gold);
   const costs = options.costsFile === undefined || options.costsFile === null ? null : readLines(options.costsFile, RunCostLineSchema);
-  const models = [...new Set((costs ?? []).filter((line) => rowIds.has(line.runId)).flatMap((line) => line.models))];
-  const model = options.model ?? (models.length === 1 ? (models[0] ?? null) : null);
-  if (model === null) throw new Error(`the runs name ${String(models.length)} models (${models.join(', ')}). Give --model.`);
+  const model = agentModelOf(options.model ?? null, rows, costs, selection);
   const settlement = options.settlement === undefined || options.settlement === null ? null : readSettlement(options.bankRoot, options.settlement);
   const result = buildHeadroom({
     versions,
@@ -736,16 +920,21 @@ export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & {
     costs,
     families: families.length === 0 ? null : families,
     pilotRuns: options.pilotRuns ?? null,
+    latent: selection.handoff === 'variant' ? latentOfRows(rows, corpusRoot) : null,
   });
 
   fs.mkdirSync(options.outDir, { recursive: true });
   const file = (name: string): string => path.join(options.outDir, name);
   const { report } = result;
-  writeLines(file(names.second), result.second);
-  writeLines(file(names.confirmed), result.confirmed);
+  const label: HeadroomLabel = { subject: report.subject, handoff: report.handoff, variant: report.variant };
+  const names = headroomFiles(options.prefix ?? defaultPrefix(selection, label));
+  const labelled = (rows: readonly GradedRow[]): GradedRow[] => rows.map((row) => ({ ...row, meta: { ...row.meta, ...label } }));
+  writeLines(file(names.second), labelled(result.second));
+  writeLines(file(names.confirmed), labelled(result.confirmed));
   const write = (name: string, document: unknown): void => fs.writeFileSync(file(name), `${JSON.stringify(document, null, 2)}\n`);
-  write(names.agreement, { versions, arm, families: report.families, graders: [AUTOMATED_GRADER, SECOND_GRADER], judgement: report.judgement, agreement: report.agreement, disagreements: report.disagreements });
+  write(names.agreement, { versions, arm, ...label, families: report.families, graders: [AUTOMATED_GRADER, SECOND_GRADER], judgement: report.judgement, agreement: report.agreement, disagreements: report.disagreements });
   write(names.scores, {
+    ...label,
     automated: report.gradeSets.automated.report,
     second: report.gradeSets.second.report,
     confirmed: report.gradeSets.confirmed.report,
@@ -760,7 +949,9 @@ export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & {
     disagreements: report.disagreements.length,
   });
   const files = [names.second, names.confirmed, names.agreement, names.scores, names.headroom];
-  if (result.faultModel !== null) {
+  if (result.faultModel === null) {
+    fs.rmSync(file(names.faultModel), { force: true });
+  } else {
     write(names.faultModel, result.faultModel);
     files.push(names.faultModel);
   }
@@ -783,6 +974,12 @@ export interface HeadroomFlags {
   readonly prefix?: string | undefined;
   /** The text of `--pilot-runs`. */
   readonly pilotRuns?: string | undefined;
+  /** The text of `--subject`. */
+  readonly subject?: string | undefined;
+  /** The text of `--handoff`. */
+  readonly handoff?: string | undefined;
+  /** The text of `--variant`. */
+  readonly variant?: string | undefined;
 }
 
 /** The harness name of the fault model when the caller names none. */
@@ -802,6 +999,7 @@ function printedSet(set: GradeSetHeadroom): Record<string, unknown> {
     byType: set.byType,
     correlation: set.correlation,
     violations: set.violations,
+    ...(set.handoffSplit === undefined ? {} : { handoffSplit: set.handoffSplit }),
   };
 }
 
@@ -824,6 +1022,7 @@ export function headroomCommand(flags: HeadroomFlags): { readonly text: string; 
     harness: flags.harness ?? DEFAULT_HARNESS,
     families,
     pilotRuns,
+    selection: selectionOf(flags),
     ...(flags.prefix === undefined ? {} : { prefix: flags.prefix }),
     ...(flags.arm === null ? {} : { arm: flags.arm }),
     ...(flags.settlement === undefined ? {} : { settlement: flags.settlement }),
@@ -837,6 +1036,10 @@ export function headroomCommand(flags: HeadroomFlags): { readonly text: string; 
   }
   const summary = {
     bank: path.resolve(flags.bank),
+    subject: report.subject,
+    handoff: report.handoff,
+    variant: report.variant,
+    latentObligations: report.latentObligations,
     families: report.families,
     status: report.status,
     voidReasons: report.voidReasons,

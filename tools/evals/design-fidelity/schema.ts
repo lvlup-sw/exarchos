@@ -136,6 +136,19 @@ export const GlobSchema = z.string().min(1);
 /** A lower-case identifier with hyphens. Items, references and variants use it. */
 export const SlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
+/** The identifier of a subject: the model family whose agent did a run, such as `sonnet`. */
+export const SubjectIdSchema = SlugSchema;
+
+/** The subject of an agent row that names none. Each run of an earlier bank used this model family. */
+export const DEFAULT_SUBJECT = 'fable';
+
+/**
+ * The handoff of a run. `clear` is the artifact of the item. `variant` is a seeded variant
+ * of it. No rate reads rows of the two.
+ */
+export const HandoffSchema = z.enum(['clear', 'variant']);
+export type Handoff = z.infer<typeof HandoffSchema>;
+
 /** A family identifier. A leading `_` marks a fixture family that no split holds. */
 export const FamilyIdSchema = z.string().regex(/^_?[a-z0-9]+(?:-[a-z0-9]+)*$/);
 
@@ -927,6 +940,8 @@ const MetaSchema = z.record(z.string(), z.json()).optional();
 /**
  * One row of the candidate bank. A `reference` row is the conforming reference. A `counterfeit`
  * row violates one obligation. A row that did not reach done stays in each denominator.
+ * `subject` names the model family of an agent run, and a row with none reads as `DEFAULT_SUBJECT`.
+ * `variant` names the seeded variant that the agent got in place of the artifact.
  */
 export const BankRowSchema = z
   .strictObject({
@@ -936,6 +951,8 @@ export const BankRowSchema = z
     family: FamilyIdSchema,
     arm: ArmSchema.nullable(),
     seed: z.number().int().min(0),
+    subject: SubjectIdSchema.optional(),
+    variant: SlugSchema.optional(),
     source: z.enum(['agent-run', 'counterfeit', 'benign', 'reference']),
     referenceId: z.string().min(1).nullable().default(null),
     tree: TreeRefSchema.nullable(),
@@ -954,6 +971,9 @@ export const BankRowSchema = z
     }
     if (row.source !== 'agent-run' && row.referenceId === null) {
       ctx.addIssue({ code: 'custom', message: 'a row that is not an agent run names its reference' });
+    }
+    if (row.source !== 'agent-run' && (row.subject !== undefined || row.variant !== undefined)) {
+      ctx.addIssue({ code: 'custom', message: 'only an agent run has a subject or a variant handoff' });
     }
     if (row.reachedDone && (row.ci.status !== 'pass' || row.runStatus !== 'completed' || row.tree === null)) {
       ctx.addIssue({ code: 'custom', message: 'done needs a completed run, a tree and a green CI' });

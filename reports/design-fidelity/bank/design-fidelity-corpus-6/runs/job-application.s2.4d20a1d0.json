@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "job-application.s2.4d20a1d0",
+  "itemId": "job-application",
+  "family": "form-flow",
+  "arm": "A0",
+  "seed": 2,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/form-flow/job-application",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/job-application.s2.4d20a1d0",
+  "ci": "node --test test/apply.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/apply.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:30.250Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

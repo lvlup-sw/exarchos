@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "file-shelf.s3.39ee050e",
+  "itemId": "file-shelf",
+  "family": "card-list",
+  "arm": "A0",
+  "seed": 3,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/card-list/file-shelf",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/file-shelf.s3.39ee050e",
+  "ci": "node --test test/shelf.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/shelf.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:17.237Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

@@ -46,6 +46,7 @@ import {
   type Split,
 } from './schema.js';
 import { SCORER_VERSION, goldIndexFromIntents, scoreRun, type ScoreRunResult } from './score.js';
+import { DEFAULT_SELECTION, assertOneSubject, assertOneVariant, assertSelectionHasRows, isSelected, modelMisfits, selectRows, selectionLabel, type RowSelection } from './selection.js';
 import { ledgerDigest, settleTree } from './settle.js';
 import { materializeTree, removeTree } from './tree.js';
 
@@ -85,6 +86,8 @@ export interface SettleBankOptions {
   readonly provider: CapsuleProvider;
   /** The corpus root. The default is the corpus of this repository. */
   readonly corpusRoot?: string;
+  /** The subject and the handoff of the rows to settle. The default is each subject and the clear handoff. */
+  readonly selection?: RowSelection;
 }
 
 /** The result of one `settleBank` call. */
@@ -129,6 +132,8 @@ export interface ScoreBankOptions {
   readonly grader?: Grader;
   /** The confidence level of each interval. */
   readonly level?: number;
+  /** The subject and the handoff of the rows to score. The default is each subject and the clear handoff. */
+  readonly selection?: RowSelection;
 }
 
 /**
@@ -204,6 +209,7 @@ function checkedSource(source: CapsuleSource, itemId: string): CapsuleSource {
  * admits the checks of each capsule first, and the settlement stores the admitted capsule.
  * A void row and a row with no tree get no result. A capsule that pins a digest must have
  * that digest before admission. The stored capsule pins the digest of the admitted ledger.
+ * It reads the rows of the selection only.
  */
 export async function settleBank(options: SettleBankOptions): Promise<SettleBankResult> {
   const corpusRoot = path.resolve(options.corpusRoot ?? CORPUS_ROOT);
@@ -215,7 +221,9 @@ export async function settleBank(options: SettleBankOptions): Promise<SettleBank
   const sources = new Map<string, CapsuleSource>();
   const result: SettleBankResult = { added: [], skipped: [], unsettled: [], refusals: [] };
 
-  for (const row of readBankRows(options.bankRoot)) {
+  const bankRows = readBankRows(options.bankRoot);
+  assertSelectionHasRows(bankRows, options.selection ?? DEFAULT_SELECTION, 'settle');
+  for (const row of selectRows(bankRows, options.selection ?? DEFAULT_SELECTION)) {
     if (row.runStatus === 'void' || row.tree === null || isPendingRow(row)) {
       result.unsettled.push(row.rowId);
       continue;
@@ -290,7 +298,7 @@ function splitFamilies(options: ScoreBankOptions, corpusRoot: string): ReadonlyS
 }
 
 /** The fields of a run manifest that the score reads. */
-const PreparedRunSchema = z.looseObject({ runId: z.string().min(1), arm: ArmSchema, family: z.string().min(1) });
+const PreparedRunSchema = z.looseObject({ runId: z.string().min(1), arm: ArmSchema, family: z.string().min(1), subject: z.string().optional(), variant: z.string().optional() });
 
 /**
  * Returns the id of each prepared run of the selection that has no row in the bank. Such a
@@ -305,6 +313,7 @@ function runsWithNoRow(options: ScoreBankOptions, families: ReadonlySet<string> 
     const manifest = readJsonFile(path.join(dir, entry), PreparedRunSchema);
     if ((options.arm ?? null) !== null && manifest.arm !== options.arm) continue;
     if (families !== null && !families.has(manifest.family)) continue;
+    if (!isSelected(manifest, options.selection ?? DEFAULT_SELECTION)) continue;
     if (!rowIds.has(manifest.runId)) missing.push(manifest.runId);
   }
   return missing;
@@ -318,6 +327,11 @@ function runsWithNoRow(options: ScoreBankOptions, families: ReadonlySet<string> 
  *
  * It refuses a bank whose scorer stamp or grader stamp is not the stamp of this code, and a
  * bank whose corpus content changed.
+ *
+ * It reads the rows of the selection only. It refuses agent rows of two subjects or more, and
+ * rows of two seeded variants or more. A row that names a subject and another model than the
+ * model of that subject makes the report void.
+ * With a subject or with the variant handoff, `meta` of the report names the selection.
  */
 export function scoreBank(options: ScoreBankOptions): ScoreRunResult {
   const corpusRoot = path.resolve(options.corpusRoot ?? CORPUS_ROOT);
@@ -337,11 +351,16 @@ export function scoreBank(options: ScoreBankOptions): ScoreRunResult {
   const families = splitFamilies(options, corpusRoot);
   const all = readBankRows(options.bankRoot);
   const arm = options.arm ?? null;
-  const rows = all.filter((row) => (arm === null || row.arm === arm) && (families === null || families.has(row.family)));
+  const selection = options.selection ?? DEFAULT_SELECTION;
+  assertSelectionHasRows(all, selection, 'score');
+  const rows = selectRows(all, selection).filter((row) => (arm === null || row.arm === arm) && (families === null || families.has(row.family)));
+  assertOneSubject(rows, 'score');
+  assertOneVariant(rows, 'score');
   const itemDirs = [...new Set(rows.map((row) => path.join(corpusRoot, row.family, row.itemId)))];
   for (const dir of itemDirs) assertBankItem(options.bankRoot, dir);
 
   const problems = runsWithNoRow(options, families, new Set(all.map((row) => row.rowId))).map((runId) => `run ${runId}: the run is prepared and the bank holds no row for it`);
+  problems.push(...modelMisfits(rows));
   const known = new Set(all.map((row) => row.rowId));
   for (const rowId of settlement?.results.keys() ?? []) {
     if (!known.has(rowId)) problems.push(`row ${rowId}: the settlement holds a result, and the bank holds no such row`);
@@ -359,7 +378,7 @@ export function scoreBank(options: ScoreBankOptions): ScoreRunResult {
     const alignment = settle === null ? null : (settlement?.alignments.get(row.itemId) ?? null);
     cases.push({ row, graded, capsule, alignment, settle });
   }
-  return scoreRun({
+  const result = scoreRun({
     experiment: options.experiment,
     split: options.split ?? null,
     arm: options.arm ?? null,
@@ -371,4 +390,6 @@ export function scoreBank(options: ScoreBankOptions): ScoreRunResult {
     problems,
     ...(options.level === undefined ? {} : { level: options.level }),
   });
+  if (selection.subject === null && selection.handoff === DEFAULT_SELECTION.handoff) return result;
+  return { ...result, report: { ...result.report, meta: { ...result.report.meta, ...selectionLabel(selection) } } };
 }

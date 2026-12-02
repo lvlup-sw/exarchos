@@ -36,6 +36,7 @@ import {
   loadCorpusItem,
   readJsonFile,
   referenceDir,
+  variantDir,
   type BankRow,
   type GradedRow,
   type LoadedCorpusItem,
@@ -199,6 +200,17 @@ export function itemDigest(itemDir: string): string {
  */
 export function publicItemDigest(itemDir: string): string {
   return digestOfEntries(itemEntries(itemDir).filter((entry) => isPublicItemPath(entry.path)), true);
+}
+
+/**
+ * Returns the digest of the documents of one seeded variant of an item: the path, the content
+ * and the execute bit of each file. A run with a variant handoff read these documents.
+ */
+export function variantDigest(itemDir: string, variant: string): string {
+  const prefix = `${variantDir(variant)}/`;
+  const entries = itemEntries(itemDir).filter((entry) => entry.path.startsWith(prefix));
+  if (entries.length === 0) throw new Error(`the item ${itemName(itemDir)} has no seeded variant ${variant}`);
+  return digestOfEntries(entries.map((entry) => ({ ...entry, path: entry.path.slice(prefix.length) })), true);
 }
 
 /**

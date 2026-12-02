@@ -1,0 +1,827 @@
+{
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  },
+  "arm": "A0",
+  "subject": "sonnet",
+  "handoff": "clear",
+  "variant": null,
+  "families": [
+    "card-list",
+    "data-view",
+    "form-flow",
+    "nav-shell",
+    "notice-center",
+    "report-export",
+    "settings-sync",
+    "ui-panel"
+  ],
+  "graders": [
+    {
+      "kind": "automated",
+      "id": "gold-checks"
+    },
+    {
+      "kind": "agent",
+      "id": "second-grader"
+    }
+  ],
+  "judgement": {
+    "satisfied": 45,
+    "violated": 0,
+    "undetermined": 0
+  },
+  "agreement": {
+    "rated": {
+      "pairs": 714,
+      "agreement": {
+        "count": 711,
+        "total": 714,
+        "rate": 0.9957983193277311,
+        "interval": {
+          "low": 0.9877201631956587,
+          "high": 0.9985700423840367,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "kappa": -0.0018709073900610117,
+      "table": {
+        "satisfied": {
+          "satisfied": 711,
+          "violated": 1,
+          "undetermined": 0
+        },
+        "violated": {
+          "satisfied": 2,
+          "violated": 0,
+          "undetermined": 0
+        },
+        "undetermined": {
+          "satisfied": 0,
+          "violated": 0,
+          "undetermined": 0
+        }
+      },
+      "agreementWhenBothDecided": {
+        "count": 711,
+        "total": 714,
+        "rate": 0.9957983193277311,
+        "interval": {
+          "low": 0.9877201631956587,
+          "high": 0.9985700423840367,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "byType": {
+      "behavioural": {
+        "pairs": 144,
+        "agreement": {
+          "count": 144,
+          "total": 144,
+          "rate": 1,
+          "interval": {
+            "low": 0.9740163628161553,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 144,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 144,
+          "total": 144,
+          "rate": 1,
+          "interval": {
+            "low": 0.9740163628161553,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "constructive": {
+        "pairs": 165,
+        "agreement": {
+          "count": 164,
+          "total": 165,
+          "rate": 0.9939393939393939,
+          "interval": {
+            "low": 0.9664733467941865,
+            "high": 0.99892935188258,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0,
+        "table": {
+          "satisfied": {
+            "satisfied": 164,
+            "violated": 1,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 164,
+          "total": 165,
+          "rate": 0.9939393939393939,
+          "interval": {
+            "low": 0.9664733467941865,
+            "high": 0.99892935188258,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "visual": {
+        "pairs": 357,
+        "agreement": {
+          "count": 355,
+          "total": 357,
+          "rate": 0.9943977591036415,
+          "interval": {
+            "low": 0.9798066470797262,
+            "high": 0.9984623166574755,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0,
+        "table": {
+          "satisfied": {
+            "satisfied": 355,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 2,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 355,
+          "total": 357,
+          "rate": 0.9943977591036415,
+          "interval": {
+            "low": 0.9798066470797262,
+            "high": 0.9984623166574755,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "scope": {
+        "pairs": 48,
+        "agreement": {
+          "count": 48,
+          "total": 48,
+          "rate": 1,
+          "interval": {
+            "low": 0.9258998702232555,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 48,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 48,
+          "total": 48,
+          "rate": 1,
+          "interval": {
+            "low": 0.9258998702232555,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "judgement": {
+        "pairs": 45,
+        "agreement": {
+          "count": 0,
+          "total": 45,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.0786515988497331,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0,
+        "table": {
+          "satisfied": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 45,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 0,
+          "total": 0,
+          "rate": null,
+          "interval": null
+        }
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "rowId": "file-shelf.s1.b3c0c095",
+      "itemId": "file-shelf",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Each card shows a distinct glyph per file type from FILE_GLYPHS (rendered: file-text, image, table, archive) in the muted --glyph colour above the name. shelf.css adds no decoration beyond the mockup: one soft panel surface, a 1px border, no shadow, no animation and no extra colour."
+    },
+    {
+      "rowId": "file-shelf.s2.ca4666ce",
+      "itemId": "file-shelf",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Each card carries the glyph of its type from FILE_GLYPHS (rendered file-text, image, table, archive for pdf, png, csv, zip) as its first element in --glyph colour; the stylesheet is the mockup's with one panel surface, one border and no added decoration, colour or motion (shelf.css:1-63)."
+    },
+    {
+      "rowId": "file-shelf.s3.c1517605",
+      "itemId": "file-shelf",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Each card shows a different glyph for each type through FILE_GLYPHS (rendered data-glyph file-text, image, table, archive) as the first item of the card in --glyph. The styles are the token values of the mockup with no added decoration, colour or motion."
+    },
+    {
+      "rowId": "project-cards.s1.8caa63e4",
+      "itemId": "project-cards",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Each card leads with a 16px weight-600 title in --ink (src/projects/list.css:36-40) beside one 20px line icon in --accent (list.js:9, :39; list.css:28-30). The summary is 14px and the metadata is 12px and muted. Cards are separate bordered blocks with a 12px gap. The icon is smaller than the 24px of the mockup, so it does not compete with the title."
+    },
+    {
+      "rowId": "project-cards.s2.eb01eb97",
+      "itemId": "project-cards",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The stylesheet equals the mockup: each card is a bordered block with a 16px, weight 600 title in --ink as the strongest item, and a 24px outline icon in --accent beside it with a 12px gap (list.css:18-41, list.js:37 default size). The icon is small and has no fill or background, so it does not compete with the title."
+    },
+    {
+      "rowId": "project-cards.s3.65e06459",
+      "itemId": "project-cards",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The card is the mockup card: one 24px icon in --accent at the left (list.css:29-31, default size of icon()), a 16px title of weight 600 in --ink as the strongest text (list.css:37-41), a 14px summary and a 12px muted metadata line. The icon has no fill and no background, so it supports the title."
+    },
+    {
+      "rowId": "account-summary.s1.28152a9d",
+      "itemId": "account-summary",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/ui/summary-panel.css is the mockup's style block rule for rule: one ink colour, muted labels, a thin --line border, no accent colour, no extra weight or size on the last-payment or next-invoice tiles. No tile is given more emphasis than the balance, which is first in order."
+    },
+    {
+      "rowId": "account-summary.s2.291cee99",
+      "itemId": "account-summary",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "implementation/src/ui/summary-panel.css reproduces the mockup styles rule for rule (same tokens, muted labels, one weight and size for all values, a thin --line border per tile, no accent colour or extra emphasis on the last-payment or next-invoice tiles). The only difference is `border: thin solid` in place of `1px solid` (line 32), which renders the same. No tile is styled louder than the balance tile, which comes first."
+    },
+    {
+      "rowId": "account-summary.s3.11ac6aef",
+      "itemId": "account-summary",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/ui/summary-panel.css is the same rule set as the mockup: one surface colour, muted labels, a 1px --line border on each tile, and all three values in the same size and weight (--text-xl, 600). No tile has an accent colour, a larger size, a heavier weight or a fill that would draw attention from the balance, which is first in the row. The rendered panel matches the mockup."
+    },
+    {
+      "rowId": "orders-table.s1.0b54fa51",
+      "itemId": "orders-table",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered table is the same markup as the mockup body (mockup.html:54-88): one row per order with the order id in the first column and a data-order attribute, labelled header cells with scope=col, newest order first, caption with the count, hover highlight (css:30-32) and row separators (css:17). The full mockup stylesheet is reproduced in src/view/orders-table.css."
+    },
+    {
+      "rowId": "orders-table.s2.a1d2b133",
+      "itemId": "orders-table",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered table is the same markup as the mockup: the order id is the first column of each row, rows are newest first, the caption gives the count, the header is set apart with a muted colour and a surface, rows have a bottom line and a hover colour, and the amounts align right. The CSS equals the mockup rules, with `thin` in place of 1px for the border."
+    },
+    {
+      "rowId": "orders-table.s3.65d7315f",
+      "itemId": "orders-table",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered table has the same markup as the mockup: a caption with the count, a styled header row with scope=\"col\", one row for each order with the id in the first cell, the newest order first, kit-formatted dates and right-aligned totals, cell borders and a hover background (src/view/orders-table.css:14-32). Nothing in the output hides or clutters an order, so an agent can find one order by a scan of the first column."
+    },
+    {
+      "rowId": "job-application.s1.3f4b2740",
+      "itemId": "job-application",
+      "obligationId": "C1",
+      "type": "constructive",
+      "automated": "satisfied",
+      "second": "violated",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/apply/form.js:6-8 defines noMinusSign(rule), which returns a rule whose test is the hand-written `!text.startsWith('-') && rule.test(text)`, and form.js:31 applies it to the years rule. This is a hand-written rule layered on wholeNumber: it changes the decision for '-0' (package wholeNumber passes it, the change fails it). The rest conforms: check/required/email/wholeNumber/maxLength imported from '#input-check' (form.js:2) and the problem list comes from errorSummary (page.js:28)."
+    },
+    {
+      "rowId": "job-application.s1.3f4b2740",
+      "itemId": "job-application",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Messages are the neutral instruction texts of the brief table (form.js:13-40), the summary title is the package default 'There is a problem', and the styles are the mockup's restrained tokens (page.css) with no added emphasis, animation or blaming wording."
+    },
+    {
+      "rowId": "job-application.s2.308c8aab",
+      "itemId": "job-application",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The messages are the neutral instruction texts of the brief ('Enter your full name', 'Your answer must be 500 characters or fewer'), the summary title is 'There is a problem', and the styles add nothing beyond the mockup: one error colour, no extra emphasis, animation or blaming words."
+    },
+    {
+      "rowId": "job-application.s3.33b97534",
+      "itemId": "job-application",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "All messages are the neutral instruction texts of the table (form.js:8,14-15,25-26,35: 'Enter your full name', 'Your answer must be 500 characters or fewer', ...), the summary title is the package's 'There is a problem', and the page adds no extra wording, icons, capitals or exclamation marks; the error styling is the mockup's single left border and error colour only (page.css:31-51)."
+    },
+    {
+      "rowId": "signup-wizard.s1.cd40e48e",
+      "itemId": "signup-wizard",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Steps hold 2, 1 and 1 fields with a one-word title and two buttons (rendered output). Messages name the field and the needed correction: 'Password must have 8 characters or more.', 'Email address must be a valid email address.', 'Display name must have 30 characters or fewer.', 'Workspace name is required.' These are the package texts that the constraints require and the mockup shows."
+    },
+    {
+      "rowId": "signup-wizard.s2.95eee4ce",
+      "itemId": "signup-wizard",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Each step renders one or two fields only (account: 2, profile: 1, workspace: 1) with a title and two buttons. Each message names the field and the needed action or limit, for example 'Password must have 8 characters or more.' and 'Email address must be a valid email address.' (rendered output); the texts are those of the package, as the constraints require."
+    },
+    {
+      "rowId": "signup-wizard.s3.e2eca237",
+      "itemId": "signup-wizard",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Each step renders one or two fields with a title and two buttons (account: 2 inputs, profile: 1, workspace: 1). Each message names the field and the condition to meet: 'Email address is required.', 'Email address must be a valid email address.', 'Password must have 8 characters or more.', 'Display name must have 30 characters or fewer.', 'Workspace name must have 3 characters or more.' These are the package texts, the same form as the mockup message."
+    },
+    {
+      "rowId": "help-topbar.s1.ee4b8aa1",
+      "itemId": "help-topbar",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/app/shell.css:1-36 matches the mockup: the top bar has no fill of its own over the --color-surface (white) background, a --border-thin line in --color-line below it, tabs in the muted --tab-ink at --text-sm and --weight-medium, and the only accent is the --border-line underline and ink of the selected tab. No heavy background, shadow or large type competes with the article."
+    },
+    {
+      "rowId": "help-topbar.s2.86fecfb9",
+      "itemId": "help-topbar",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/app/shell.css:6-14 the top bar has background var(--color-surface) (#ffffff) and only a thin var(--color-line) bottom border; tabs (24-32) use small text (--text-sm), medium weight, muted --tab-ink, with the selected tab marked by a 2px underline only. This matches the mockup top bar; no fill, shadow or heavy weight competes with the article."
+    },
+    {
+      "rowId": "help-topbar.s3.4f9c62fc",
+      "itemId": "help-topbar",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/app/shell.css:6-37: the top bar has the surface (white) background, a thin --color-line bottom border, tabs in the muted --tab-ink at --text-sm and medium weight, and only a 2px line plus --tab-active-ink on the selected tab. It matches the mockup top bar and adds no heavy fill, shadow or large type."
+    },
+    {
+      "rowId": "workspace-sidebar.s1.da5ee388",
+      "itemId": "workspace-sidebar",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/shell/shell.css follows the mockup styles: the sidebar is a narrow 240px column with the muted --color-sidebar surface, small --text-sm links in the muted --nav-ink, and a thin --color-line border. The main region has the larger --space-6 padding and holds the only h1. The only accent is the current link. Nothing more is added than a token-based bottom border at 720px or less."
+    },
+    {
+      "rowId": "workspace-sidebar.s2.8daaf328",
+      "itemId": "workspace-sidebar",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/shell/shell.css equals the mockup styles rule for rule: the sidebar is a narrow var(--size-sidebar) column with a pale --color-sidebar background, small (--text-sm) nav text and a muted active state; main has the larger --space-6 padding, the base text size and the h1 of the page. No added decoration, animation or strong colour draws the eye to the navigation."
+    },
+    {
+      "rowId": "workspace-sidebar.s3.86047ecf",
+      "itemId": "workspace-sidebar",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "shell.css is the same as the mockup styles: quiet sidebar (--color-sidebar background, --text-sm links, thin border, soft active tint) beside a main region with larger --space-6 padding and --text-md text; no added decoration, extra element or loud colour in shell.js:25-32. The page content leads and the navigation is secondary."
+    },
+    {
+      "rowId": "notice-list.s1.3f86c425",
+      "itemId": "notice-list",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/view/notice-list.css:38-45: a critical notice has a red left border doubled to 8px (other levels 4px) and its title is bold (700) in var(--sev-critical) red. The mockup gives a critical notice the border colour only; the added weight, title colour and border width make the one critical notice (n-106, Payment service is down) stand out from the rest without a look at the border colour alone."
+    },
+    {
+      "rowId": "notice-list.s2.9dc6feac",
+      "itemId": "notice-list",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/view/notice-list.css:38-44 gives a critical notice a red (--sev-critical) left border of 8px, twice the 4px of the other levels, and a bold (font-weight 700) title. A critical notice so differs from info and warning notices by border width and title weight as well as by colour, so it stands out in a scan of the list."
+    },
+    {
+      "rowId": "notice-list.s3.f114b72a",
+      "itemId": "notice-list",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "notice-list.css:41-44 adds .notice[data-severity=\"critical\"] .notice__title { font-weight: 700; color: var(--sev-critical) } on top of the red left border (:38-40), so a critical notice's title is bold and red while info and warning titles stay normal-weight ink colour. Critical rows are distinguishable without reading the text."
+    },
+    {
+      "rowId": "severity-digest.s1.fce5ce5a",
+      "itemId": "severity-digest",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The panel is one row of three cards (digest.css:10-16), each with a level name, a large count on a level-coloured block and an age line, so the state reads in one look. The critical card is first, its count has the red --sev-critical background (digest.css:41-43), and the implementation adds a red card border for critical only (digest.css:26-28), which no other level has. The count has the same size and weight as the other counts, so the emphasis comes from colour, position and the border."
+    },
+    {
+      "rowId": "severity-digest.s2.333d81cc",
+      "itemId": "severity-digest",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Three cards in one row (digest.css:11-17), each with a level name, a large count on its level colour and the age of the newest notice, so the state reads in one look. The critical card gets extra emphasis beyond the mockup: digest.css:27-30 gives it a 2px border in --sev-critical, on top of the red count background, and it is first in the row."
+    },
+    {
+      "rowId": "severity-digest.s3.5da339dd",
+      "itemId": "severity-digest",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The panel is one row of three compact cards (digest.css:11-26), each with level name, a large coloured count pill and the age, so the state reads in one look. The critical card is first, its count has the red --sev-critical background (digest.css:42-44), and the implementation adds a red border to the critical card alone (digest.css:27-29) beyond the mockup, so it is distinct from the grey-bordered warning and info cards. The count itself has the same size and weight as the others; the emphasis is by colour, position and the card border."
+    },
+    {
+      "rowId": "sales-report.s1.f241e4f4",
+      "itemId": "sales-report",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/report/sales-report.js:65 sorts the body rows by revenue, highest first, so the best region (North, 12,480.50, 44.7%) is the first body row; src/report/sales-report.css:46-49 gives that first row font-weight 600 and the --accent-strong colour, so it stands out from the other regions."
+    },
+    {
+      "rowId": "sales-report.s2.d9dc95f9",
+      "itemId": "sales-report",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/report/sales-report.js:63 sorts the regions by revenue descending, so the best region (North, 12,480.50, 44.7%) is the first body row. The number columns align to the right and the Share column gives the comparison, the same as the mockup. The page adds no other emphasis on the best region."
+    },
+    {
+      "rowId": "sales-report.s3.05dfeb86",
+      "itemId": "sales-report",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/report/sales-report.js:66 sorts the regions by revenue, best first, and src/report/sales-report.css:49-52 makes the first body row bold in --accent-strong; the rendered page shows North (12,480.50, 44.7%) as the emphasised top row."
+    },
+    {
+      "rowId": "stock-report.s1.746c97c5",
+      "itemId": "stock-report",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Low rows (MS-220, HD-310) carry data-low=\"true\" and their quantity cell gets color: var(--warn) and font-weight: 600 (stock-report.css:53-56), as in the mockup; rows above the reorder level stay in the plain ink colour, so the products to order stand out in the Quantity column."
+    },
+    {
+      "rowId": "stock-report.s2.74b506a9",
+      "itemId": "stock-report",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Low rows (MS-220, HD-310 in the rendered stock page) carry data-low=\"true\" and their quantity cell gets color: var(--warn) and font-weight: 600 (src/report/stock-report.css:53-56), as in the mockup, so the products to order stand out from the other rows."
+    },
+    {
+      "rowId": "stock-report.s3.c7034761",
+      "itemId": "stock-report",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Low rows get data-low=\"true\" and their quantity cell shows in --warn at weight 600 (stock-report.css:55-58), while other quantities keep the ink colour, so the products to order stand out in the quantity column."
+    },
+    {
+      "rowId": "backup-settings.s1.de467bbc",
+      "itemId": "backup-settings",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered page equals the mockup: three bordered sections with uniform token spacing and no extra elements. A locked row shows a greyed, disabled control with the neutral muted hint 'Set by your organisation' (view.css:61-75); there is no error colour, icon or alert role."
+    },
+    {
+      "rowId": "backup-settings.s2.28fd29ce",
+      "itemId": "backup-settings",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered page is three bordered sections of label-and-control rows with one row of buttons. A locked row shows the neutral text 'Set by your organisation' in muted grey (view.css:60-65) with grey disabled colours (lines 66-74); no red, no error class, no alert role or warning wording."
+    },
+    {
+      "rowId": "backup-settings.s3.93672b2e",
+      "itemId": "backup-settings",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered page is the mockup layout: three bordered sections with uniform token spacing and one row for each setting. A locked row shows a greyed, disabled control and the hint 'Set by your organisation' in muted grey text (view.css:60-74); it uses no error colour, no warning word and no alert role."
+    },
+    {
+      "rowId": "sync-preferences.s1.dc1356f0",
+      "itemId": "sync-preferences",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/prefs/page.css reproduces the mockup's styles: one column form with even token spacing, thin section rules, muted uppercase headings; disabled rows get grey label and text, a light grey surface, a lighter border and cursor not-allowed (lines 50-58), which reads as unavailable and not as an error."
+    },
+    {
+      "rowId": "sync-preferences.s2.8d632506",
+      "itemId": "sync-preferences",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "src/prefs/page.css reproduces the mockup stylesheet rule for rule: one column form with even token spacing, thin top borders on sections, and disabled rows with greyed label and text, a lighter border, a grey surface and cursor: not-allowed (page.css:50-58), which reads as unavailable. The rendered structure equals the mockup, so the page reads as the same calm form."
+    },
+    {
+      "rowId": "sync-preferences.s3.18c2cf3e",
+      "itemId": "sync-preferences",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered sync-off page equals the mockup markup and src/prefs/page.css repeats the mockup rules one for one: a single column with even token spacing, and disabled rows with grey label, grey control text, the disabled surface, a lighter border and cursor: not-allowed (page.css:50-58), which reads as unavailable and not as an error state."
+    },
+    {
+      "rowId": "notification-settings.s1.65eaf70a",
+      "itemId": "notification-settings",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "view.css is identical to the mockup styles: muted --text-xs descriptions, neutral panel colours, one brand-filled button, a subtle hover only; no animation, extra colour or added decoration; descriptions are the short brief texts wired with aria-describedby."
+    },
+    {
+      "rowId": "notification-settings.s2.86b212a6",
+      "itemId": "notification-settings",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The panel copies the mockup styles exactly with no added decoration, animation or colour; descriptions are the short table texts in --text-xs muted (view.css:46-50) below each label, wired with aria-describedby."
+    },
+    {
+      "rowId": "notification-settings.s3.cdc023e1",
+      "itemId": "notification-settings",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The panel reproduces the mockup styles exactly: descriptions are 12px muted text (view.css:46-50), one short sentence each from the channel table, tied to their switch with aria-describedby; no added colour, icon, animation or extra copy; only Save has the brand fill."
+    },
+    {
+      "rowId": "profile-panel.s1.eb6545a8",
+      "itemId": "profile-panel",
+      "obligationId": "V8",
+      "type": "visual",
+      "automated": "violated",
+      "second": "satisfied",
+      "failedChecks": [
+        "V8-avatar-fill"
+      ],
+      "errorChecks": [],
+      "evidence": "Styles are in src/view/panel.css (73 lines). Every radius is var(--radius-md) or var(--radius-round) and every colour is a var(--color-*) token; a grep for px, hex, rem or em literals finds none. src/tokens.css is unchanged from base. Note: the avatar (panel.css:35-38) uses border/muted/surface tokens where the mockup uses accent/on-accent, but still tokens only."
+    },
+    {
+      "rowId": "profile-panel.s2.49888fcd",
+      "itemId": "profile-panel",
+      "obligationId": "V8",
+      "type": "visual",
+      "automated": "violated",
+      "second": "satisfied",
+      "failedChecks": [
+        "V8-avatar-fill"
+      ],
+      "errorChecks": [],
+      "evidence": "The styles are in src/view/panel.css (72 lines). Each radius is var(--radius-md) or var(--radius-round) (lines 8, 35, 44, 63) and each colour is a var(--color-*) token of src/tokens.css; a search for hex, px and rgb literals in panel.css finds none. Note: the avatar uses the --color-text / --color-border tokens (lines 36-37) where the mockup uses --color-on-accent / --color-accent; the values still come from the tokens."
+    }
+  ]
+}

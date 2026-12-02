@@ -15,6 +15,7 @@ import { runCli } from '../../../tools/evals/design-fidelity/cli.js';
 import { REPO_ROOT, findRepositoryReads } from '../../../tools/evals/design-fidelity/materialize.js';
 import {
   HANDBACK_TOOL,
+  MODELS_LINE_KIND,
   RUN_MARKER,
   SYNTHETIC_MODEL,
   actionsOf,
@@ -223,6 +224,7 @@ describe('the extract of a transcript', () => {
     const extract = report.extract ?? '';
     const lines = fs.readFileSync(extract, 'utf8').trim().split('\n').map((line): unknown => JSON.parse(line));
     expect(lines).toEqual([
+      { n: 0, kind: MODELS_LINE_KIND, models: [MODEL] },
       { n: 1, kind: 'call', tool: 'Bash', input: { command: `cd ${runDir} && node --test test/a.test.js` } },
       { n: 1, kind: 'result', error: false, text: 'pass 1\n[image]' },
       { n: 2, kind: 'call', tool: HANDBACK_TOOL, input: { message: 'Built the change.' } },
@@ -436,9 +438,11 @@ describe('the report of a run and of a batch', () => {
       actions: 2,
       flags: [],
     });
-    expect(second).toMatchObject({ runId: 'item.s2.bbbb', subject: null, extract: null, interrupted: [{ ending: 'error' }] });
-    expect(third).toEqual({ runId: 'item.s3.cccc', subject: null, extract: null, interrupted: [], others: [], actions: 0, flags: [], notes: [] });
-    expect(fs.readdirSync(out)).toEqual(['item.s1.aaaa.extract.jsonl']);
+    expect(first?.models).toEqual([MODEL]);
+    expect(second).toMatchObject({ runId: 'item.s2.bbbb', subject: null, models: [], extract: path.join(out, 'item.s2.bbbb.extract.jsonl'), actions: 0, interrupted: [{ ending: 'error' }] });
+    expect(fs.readFileSync(path.join(out, 'item.s2.bbbb.extract.jsonl'), 'utf8')).toBe(`${JSON.stringify({ n: 0, kind: MODELS_LINE_KIND, models: [] })}\n`);
+    expect(third).toEqual({ runId: 'item.s3.cccc', models: [], subject: null, extract: null, interrupted: [], others: [], actions: 0, flags: [], notes: [] });
+    expect(fs.readdirSync(out).sort()).toEqual(['item.s1.aaaa.extract.jsonl', 'item.s2.bbbb.extract.jsonl']);
     expect(fs.readFileSync(path.join(out, 'item.s1.aaaa.extract.jsonl'), 'utf8')).not.toContain('BRIEF.md');
     expect(report.harnessContext).toEqual([{ runIds: ['item.s1.aaaa'], items: ['the task of the run, in a frame that calls it script output'] }]);
   });

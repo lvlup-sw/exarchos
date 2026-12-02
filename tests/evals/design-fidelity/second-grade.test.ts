@@ -11,6 +11,9 @@
  *
  * A second bank reads a corpus copy with three families. It shows that a family selects its
  * rows, and that an artifact with an entry at the place of the base tree is refused.
+ *
+ * The suite also fails when an obligation list is inside a packet, or holds more than the id
+ * and the statement of each obligation.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -40,9 +43,12 @@ import {
 import { SCORER_VERSION } from '../../../tools/evals/design-fidelity/score.js';
 import {
   DEFAULT_SECOND_GRADE_FRACTION,
+  OBLIGATION_LISTS_DIR,
+  OBLIGATION_LIST_EXTENSION,
   PACKET_ARTIFACT_DIR,
   PACKET_BASE_DIR,
   PACKET_TREE_DIR,
+  obligationListText,
   writeSecondGradePackets,
   type SecondGradePacket,
 } from '../../../tools/evals/design-fidelity/second-grade.js';
@@ -87,6 +93,23 @@ const SummarySchema = z.looseObject({
     }),
   ),
 });
+
+/** What `second-grade --obligation-files` prints for one packet: the keys of a packet and the file of its obligation list. */
+const ListedPacketsSchema = z.looseObject({
+  packets: z.array(
+    z.strictObject({
+      rowId: z.string(),
+      treeDir: z.string(),
+      artifactDir: z.string(),
+      baseDir: z.string(),
+      obligations: z.array(z.strictObject({ id: z.string(), statement: z.string() })),
+      obligationsFile: z.string(),
+    }),
+  ),
+});
+
+/** The part of a gold record that a test edits: the statement of each obligation. */
+const StatementsSchema = z.looseObject({ obligations: z.array(z.looseObject({ statement: z.string() })) });
 
 const example = loadCorpusItem(EXAMPLE_DIR);
 const tempDirs: string[] = [];
@@ -150,6 +173,45 @@ function familyScenario(): { readonly corpus: string; readonly bank: string } {
       note: 'A reference row of the test.',
     });
   }
+  return { corpus, bank };
+}
+
+/**
+ * Builds a corpus copy with the example item in one family, and a bank with its reference row.
+ * The first statement of the gold record of the copy holds a line break.
+ */
+function brokenStatementScenario(): { readonly corpus: string; readonly bank: string } {
+  const corpus = path.join(tempDir(), 'corpus');
+  const bank = path.join(tempDir(), 'bank');
+  const family = FAMILIES[0];
+  const itemDir = path.join(corpus, family, example.item.id);
+  fs.cpSync(EXAMPLE_DIR, itemDir, { recursive: true });
+  const manifest = readJsonFile(path.join(itemDir, ITEM_MANIFEST), CorpusItemSchema);
+  fs.writeFileSync(path.join(itemDir, ITEM_MANIFEST), `${JSON.stringify({ ...manifest, family }, null, 2)}\n`);
+  const intent = readJsonFile(path.join(itemDir, INTENT_FILE), StatementsSchema);
+  const [first, ...rest] = intent.obligations;
+  if (first === undefined) throw new Error('the gold record of the example has no obligation');
+  const broken = { ...intent, obligations: [{ ...first, statement: `${first.statement}\nA second line.` }, ...rest] };
+  fs.writeFileSync(path.join(itemDir, INTENT_FILE), `${JSON.stringify(broken, null, 2)}\n`);
+  openBank(bank, VERSIONS, corpus);
+  appendBankRow(bank, {
+    schemaVersion: 1,
+    rowId: familyRow(family),
+    itemId: example.item.id,
+    family,
+    arm: null,
+    seed: 0,
+    source: 'reference',
+    referenceId: 'conforming',
+    tree: { kind: 'overlay', root: 'corpus', dir: `${family}/${example.item.id}/${referenceDir('conforming')}`, delete: [] },
+    changedPaths: [],
+    runStatus: 'completed',
+    reachedDone: true,
+    ci: { status: 'pass', exitCode: 0, durationMs: 1 },
+    cost: { tokens: 0, wallMs: 1, approverDecisions: 0, approverMinutes: 0 },
+    versions: VERSIONS,
+    note: 'A reference row of the test.',
+  });
   return { corpus, bank };
 }
 
@@ -295,6 +357,66 @@ describe('the packets of the second grader', () => {
     }
   });
 
+  it('writes the obligations of each packet to a file outside the packet when the caller asks, and to no file when not', () => {
+    const outRoot = path.join(tempDir(), 'out');
+    const { packets } = writeSecondGradePackets({ bankRoot, outRoot, arm: 'A0', fraction: 1, obligationFiles: true });
+    const gold = example.intent.obligations.map(({ id, statement }) => `${id}: ${statement}\n`).join('');
+    expect(packets).toHaveLength(3);
+    expect(example.intent.obligations.length).toBeGreaterThan(1);
+    expect(example.intent.obligations.map((obligation) => obligation.type)).toContain('judgement');
+    for (const packet of packets) {
+      const packetDir = path.dirname(packet.treeDir);
+      const file = packet.obligationsFile ?? '';
+      expect(file, packet.rowId).toBe(path.join(outRoot, OBLIGATION_LISTS_DIR, `${path.basename(packetDir)}${OBLIGATION_LIST_EXTENSION}`));
+      expect(path.basename(file, OBLIGATION_LIST_EXTENSION), packet.rowId).toMatch(PACKET_NAME);
+      const text = fs.readFileSync(file, 'utf8');
+      expect(text, packet.rowId).toBe(gold);
+      expect(text, packet.rowId).not.toContain(packet.rowId);
+      expect(text.split('\n').filter((line) => line !== ''), packet.rowId).toHaveLength(packet.obligations.length);
+      expect(fs.readdirSync(packetDir).sort(), packet.rowId).toEqual([PACKET_ARTIFACT_DIR, PACKET_TREE_DIR].sort());
+      expect(Object.keys(packet).sort(), packet.rowId).toEqual(['artifactDir', 'baseDir', 'obligations', 'obligationsFile', 'rowId', 'treeDir']);
+    }
+    expect(fs.readdirSync(outRoot).filter((name) => !PACKET_NAME.test(name))).toEqual([OBLIGATION_LISTS_DIR]);
+    expect(fs.readdirSync(path.join(outRoot, OBLIGATION_LISTS_DIR)).sort()).toEqual(packets.map((packet) => `${path.basename(path.dirname(packet.treeDir))}${OBLIGATION_LIST_EXTENSION}`).sort());
+    const plain = allPackets();
+    expect(plain.packets).toHaveLength(3);
+    expect(fs.readdirSync(plain.outRoot).filter((name) => !PACKET_NAME.test(name))).toEqual([]);
+  });
+
+  it('gives one line for each obligation in the order of the record, and refuses an obligation that does not fit one line', () => {
+    expect(obligationListText([{ id: 'B1', statement: 'first' }, { id: 'J1', statement: 'second: with a colon' }])).toBe('B1: first\nJ1: second: with a colon\n');
+    expect(obligationListText([])).toBe('');
+    for (const wrong of [{ id: 'B1', statement: 'two\nlines' }, { id: 'B1', statement: 'two\rlines' }, { id: 'B 1', statement: 'text' }, { id: 'B:1', statement: 'text' }]) {
+      expect(() => obligationListText([{ id: 'A1', statement: 'text' }, wrong]), JSON.stringify(wrong)).toThrow(/does not fit one line/);
+    }
+  });
+
+  it('leaves no packet and no obligation list when a statement of the gold record holds a line break', () => {
+    const { corpus, bank } = brokenStatementScenario();
+    const outRoot = path.join(tempDir(), 'out');
+    expect(() => writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot, fraction: 1, obligationFiles: true })).toThrow(/does not fit one line/);
+    expect(fs.readdirSync(outRoot)).toEqual([]);
+    const plain = writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot, fraction: 1 });
+    expect(plain.packets).toHaveLength(1);
+    expect(plain.packets[0]?.obligations[0]?.statement).toContain('\n');
+  });
+
+  it('prints the file of each obligation list through the command line, and no file with no flag', async () => {
+    const out = path.join(tempDir(), 'out');
+    const run = await cli('second-grade', '--bank', bankRoot, '--out', out, '--arm', 'A0', '--fraction', '1', '--obligation-files');
+    expect([run.code, run.err]).toEqual([0, '']);
+    const { packets } = ListedPacketsSchema.parse(JSON.parse(run.out));
+    expect(packets.map((packet) => packet.rowId)).toEqual([...withTree].sort());
+    expect(FORBIDDEN_KEYS.test(run.out)).toBe(false);
+    for (const packet of packets) {
+      expect(path.dirname(packet.obligationsFile), packet.rowId).toBe(path.join(out, OBLIGATION_LISTS_DIR));
+      expect(fs.readFileSync(packet.obligationsFile, 'utf8'), packet.rowId).toBe(obligationListText(packet.obligations));
+    }
+    const plain = await cli('second-grade', '--bank', bankRoot, '--out', path.join(tempDir(), 'out'), '--arm', 'A0', '--fraction', '1');
+    expect(plain.code).toBe(0);
+    expect(plain.out).not.toContain('obligationsFile');
+  });
+
   it('gives a packet to a reference row when the caller names no arm, with the base tree under the overlay', () => {
     const result = writeSecondGradePackets({ bankRoot, outRoot: path.join(tempDir(), 'out'), fraction: 1 });
     const packet = result.packets.find((candidate) => candidate.rowId === REFERENCE_ROW);
@@ -358,6 +480,8 @@ describe('the packets of the second grader', () => {
     const outRoot = path.join(tempDir(), 'out');
     try {
       expect(() => writeSecondGradePackets({ bankRoot, outRoot, arm: 'A0', fraction: 1 })).toThrow(/hidden material reached the packet/);
+      expect(fs.readdirSync(outRoot)).toEqual([]);
+      expect(() => writeSecondGradePackets({ bankRoot, outRoot, arm: 'A0', fraction: 1, obligationFiles: true })).toThrow(/hidden material reached the packet/);
       expect(fs.readdirSync(outRoot)).toEqual([]);
     } finally {
       fs.rmSync(planted);

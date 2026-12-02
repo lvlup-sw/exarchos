@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "notification-settings.s3.1eb12d9e",
+  "itemId": "notification-settings",
+  "family": "ui-panel",
+  "arm": "A0",
+  "seed": 3,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/ui-panel/notification-settings",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/notification-settings.s3.1eb12d9e",
+  "ci": "node --test test/settings.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/settings.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:12:05.975Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

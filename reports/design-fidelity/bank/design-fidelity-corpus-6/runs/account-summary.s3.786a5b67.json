@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "account-summary.s3.786a5b67",
+  "itemId": "account-summary",
+  "family": "data-view",
+  "arm": "A0",
+  "seed": 3,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/data-view/account-summary",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/account-summary.s3.786a5b67",
+  "ci": "node --test test/summary-panel.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/summary-panel.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:25.388Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

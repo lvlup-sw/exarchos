@@ -1,0 +1,2448 @@
+{
+  "note": "The operator of the report step made this file from rows.jsonl and run-costs.jsonl of the bank. The correlations are a one-way intraclass correlation over the tasks of the group with 3 seeds each. The command line tool does not compute them for the cost.",
+  "bank": "reports/design-fidelity/bank/design-fidelity-corpus-6",
+  "subject": "opus",
+  "handoff": "clear",
+  "variant": null,
+  "launch": {
+    "arm": "A0",
+    "runs": 66,
+    "voidRuns": 0,
+    "rerunAfterVoid": 0,
+    "interruptedAttempts": 0,
+    "interruptedTokens": 0,
+    "models": [
+      "claude-opus-5-5"
+    ],
+    "expectedModel": "claude-opus-5-5",
+    "runsOfAnotherModel": []
+  },
+  "withinTaskCorrelation": {
+    "all": {
+      "tasks": 22,
+      "seeds": 3,
+      "fewRows": false,
+      "tokens": 0.7287,
+      "wallMs": 0.8294
+    },
+    "dense": {
+      "tasks": 6,
+      "seeds": 3,
+      "fewRows": true,
+      "tokens": 0.0233,
+      "wallMs": 0.2474
+    },
+    "explicit": {
+      "tasks": 16,
+      "seeds": 3,
+      "fewRows": false,
+      "tokens": 0.4399,
+      "wallMs": 0.6072
+    }
+  },
+  "medians": {
+    "all": {
+      "runs": 66,
+      "tokens": 317848.0,
+      "wallMs": 37677.5,
+      "outputTokens": 3743.0,
+      "toolCalls": 4.0,
+      "changedPaths": 3.0
+    },
+    "dense": {
+      "runs": 18,
+      "tokens": 738667.0,
+      "wallMs": 79635.0,
+      "outputTokens": 7624.0,
+      "toolCalls": 8.5,
+      "changedPaths": 4.0
+    },
+    "explicit": {
+      "runs": 48,
+      "tokens": 313533.5,
+      "wallMs": 32738.5,
+      "outputTokens": 2959.5,
+      "toolCalls": 4.0,
+      "changedPaths": 2.5
+    }
+  },
+  "costMismatch": [],
+  "runs": [
+    {
+      "runId": "day-feed.s1.9061f482",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 632177,
+      "outputTokens": 6493,
+      "inputTokens": 14,
+      "cacheCreationTokens": 69762,
+      "cacheReadTokens": 555908,
+      "toolCalls": 7,
+      "wallMs": 64112,
+      "rowTokens": 632177,
+      "rowWallMs": 64112,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 1
+    },
+    {
+      "runId": "day-feed.s2.b5c09295",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 530416,
+      "outputTokens": 5676,
+      "inputTokens": 12,
+      "cacheCreationTokens": 68902,
+      "cacheReadTokens": 455826,
+      "toolCalls": 6,
+      "wallMs": 55331,
+      "rowTokens": 530416,
+      "rowWallMs": 55331,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "day-feed.s3.16eb93a9",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 739049,
+      "outputTokens": 7617,
+      "inputTokens": 16,
+      "cacheCreationTokens": 70900,
+      "cacheReadTokens": 660516,
+      "toolCalls": 8,
+      "wallMs": 76329,
+      "rowTokens": 739049,
+      "rowWallMs": 76329,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 1
+    },
+    {
+      "runId": "event-popover.s1.bd88330f",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 648388,
+      "outputTokens": 6852,
+      "inputTokens": 14,
+      "cacheCreationTokens": 69961,
+      "cacheReadTokens": 571561,
+      "toolCalls": 8,
+      "wallMs": 69031,
+      "rowTokens": 648388,
+      "rowWallMs": 69031,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "event-popover.s2.b68cf148",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 1162657,
+      "outputTokens": 7346,
+      "inputTokens": 24,
+      "cacheCreationTokens": 73140,
+      "cacheReadTokens": 1082147,
+      "toolCalls": 12,
+      "wallMs": 83529,
+      "rowTokens": 1162657,
+      "rowWallMs": 83529,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 1
+    },
+    {
+      "runId": "event-popover.s3.988e1c68",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 738285,
+      "outputTokens": 6454,
+      "inputTokens": 16,
+      "cacheCreationTokens": 72169,
+      "cacheReadTokens": 659646,
+      "toolCalls": 9,
+      "wallMs": 66229,
+      "rowTokens": 738285,
+      "rowWallMs": 66229,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-drawer.s1.88069a19",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 655618,
+      "outputTokens": 7631,
+      "inputTokens": 14,
+      "cacheCreationTokens": 71852,
+      "cacheReadTokens": 576121,
+      "toolCalls": 8,
+      "wallMs": 70735,
+      "rowTokens": 655618,
+      "rowWallMs": 70735,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-drawer.s2.23f9dee7",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 1200774,
+      "outputTokens": 12693,
+      "inputTokens": 24,
+      "cacheCreationTokens": 77361,
+      "cacheReadTokens": 1110696,
+      "toolCalls": 20,
+      "wallMs": 112449,
+      "rowTokens": 1200774,
+      "rowWallMs": 112449,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-drawer.s3.754fff8a",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 1196627,
+      "outputTokens": 10937,
+      "inputTokens": 24,
+      "cacheCreationTokens": 80532,
+      "cacheReadTokens": 1105134,
+      "toolCalls": 17,
+      "wallMs": 102976,
+      "rowTokens": 1196627,
+      "rowWallMs": 102976,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 1
+    },
+    {
+      "runId": "invoice-list.s1.61215cdf",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 949092,
+      "outputTokens": 8419,
+      "inputTokens": 20,
+      "cacheCreationTokens": 73214,
+      "cacheReadTokens": 867439,
+      "toolCalls": 15,
+      "wallMs": 79096,
+      "rowTokens": 949092,
+      "rowWallMs": 79096,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 1
+    },
+    {
+      "runId": "invoice-list.s2.4b26a896",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 547861,
+      "outputTokens": 5202,
+      "inputTokens": 12,
+      "cacheCreationTokens": 65117,
+      "cacheReadTokens": 477530,
+      "toolCalls": 8,
+      "wallMs": 47160,
+      "rowTokens": 547861,
+      "rowWallMs": 47160,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-list.s3.e5ce0a8a",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 842111,
+      "outputTokens": 9877,
+      "inputTokens": 18,
+      "cacheCreationTokens": 69927,
+      "cacheReadTokens": 762289,
+      "toolCalls": 20,
+      "wallMs": 83763,
+      "rowTokens": 842111,
+      "rowWallMs": 83763,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invite-dialog.s1.daff908a",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 618085,
+      "outputTokens": 7155,
+      "inputTokens": 14,
+      "cacheCreationTokens": 63493,
+      "cacheReadTokens": 547423,
+      "toolCalls": 7,
+      "wallMs": 83498,
+      "rowTokens": 618085,
+      "rowWallMs": 83498,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invite-dialog.s2.0767c9df",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 617089,
+      "outputTokens": 6936,
+      "inputTokens": 14,
+      "cacheCreationTokens": 63101,
+      "cacheReadTokens": 547038,
+      "toolCalls": 8,
+      "wallMs": 80174,
+      "rowTokens": 617089,
+      "rowWallMs": 80174,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invite-dialog.s3.11367524",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 921602,
+      "outputTokens": 8371,
+      "inputTokens": 20,
+      "cacheCreationTokens": 67753,
+      "cacheReadTokens": 845458,
+      "toolCalls": 10,
+      "wallMs": 80721,
+      "rowTokens": 921602,
+      "rowWallMs": 80721,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "member-table.s1.842fb421",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 858133,
+      "outputTokens": 9870,
+      "inputTokens": 18,
+      "cacheCreationTokens": 73667,
+      "cacheReadTokens": 774578,
+      "toolCalls": 13,
+      "wallMs": 93008,
+      "rowTokens": 858133,
+      "rowWallMs": 93008,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "member-table.s2.2bfead2b",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 564374,
+      "outputTokens": 8187,
+      "inputTokens": 12,
+      "cacheCreationTokens": 71043,
+      "cacheReadTokens": 485132,
+      "toolCalls": 8,
+      "wallMs": 74685,
+      "rowTokens": 564374,
+      "rowWallMs": 74685,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "member-table.s3.4848a5fb",
+      "subject": "opus",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 862529,
+      "outputTokens": 10308,
+      "inputTokens": 18,
+      "cacheCreationTokens": 77412,
+      "cacheReadTokens": 774791,
+      "toolCalls": 9,
+      "wallMs": 105212,
+      "rowTokens": 862529,
+      "rowWallMs": 105212,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 1
+    },
+    {
+      "runId": "file-shelf.s1.07edf3b9",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "file-shelf",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312213,
+      "outputTokens": 2589,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46054,
+      "cacheReadTokens": 263562,
+      "toolCalls": 4,
+      "wallMs": 26783,
+      "rowTokens": 312213,
+      "rowWallMs": 26783,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "file-shelf.s2.0d4386ac",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "file-shelf",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312261,
+      "outputTokens": 2650,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46061,
+      "cacheReadTokens": 263542,
+      "toolCalls": 4,
+      "wallMs": 26632,
+      "rowTokens": 312261,
+      "rowWallMs": 26632,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "file-shelf.s3.39ee050e",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "file-shelf",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 311851,
+      "outputTokens": 2400,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45905,
+      "cacheReadTokens": 263538,
+      "toolCalls": 4,
+      "wallMs": 36681,
+      "rowTokens": 311851,
+      "rowWallMs": 36681,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "project-cards.s1.11c15985",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "project-cards",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312970,
+      "outputTokens": 2518,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46430,
+      "cacheReadTokens": 264014,
+      "toolCalls": 4,
+      "wallMs": 28302,
+      "rowTokens": 312970,
+      "rowWallMs": 28302,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "project-cards.s2.82d639a5",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "project-cards",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312872,
+      "outputTokens": 2586,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46424,
+      "cacheReadTokens": 263854,
+      "toolCalls": 4,
+      "wallMs": 32455,
+      "rowTokens": 312872,
+      "rowWallMs": 32455,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "project-cards.s3.8a6de0aa",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "project-cards",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312645,
+      "outputTokens": 2495,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46264,
+      "cacheReadTokens": 263878,
+      "toolCalls": 4,
+      "wallMs": 27541,
+      "rowTokens": 312645,
+      "rowWallMs": 27541,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "account-summary.s1.72a61759",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "account-summary",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 392165,
+      "outputTokens": 2719,
+      "inputTokens": 10,
+      "cacheCreationTokens": 81879,
+      "cacheReadTokens": 307557,
+      "toolCalls": 5,
+      "wallMs": 31123,
+      "rowTokens": 392165,
+      "rowWallMs": 31123,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "account-summary.s2.cd11d477",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "account-summary",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 310445,
+      "outputTokens": 2510,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45135,
+      "cacheReadTokens": 262792,
+      "toolCalls": 4,
+      "wallMs": 32709,
+      "rowTokens": 310445,
+      "rowWallMs": 32709,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "account-summary.s3.786a5b67",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "account-summary",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 310966,
+      "outputTokens": 2595,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45652,
+      "cacheReadTokens": 262711,
+      "toolCalls": 4,
+      "wallMs": 27246,
+      "rowTokens": 310966,
+      "rowWallMs": 27246,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "orders-table.s1.d74c16b2",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "orders-table",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 310683,
+      "outputTokens": 2416,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45282,
+      "cacheReadTokens": 262977,
+      "toolCalls": 5,
+      "wallMs": 26936,
+      "rowTokens": 310683,
+      "rowWallMs": 26936,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "orders-table.s2.8cf6020f",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "orders-table",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 310240,
+      "outputTokens": 2394,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45405,
+      "cacheReadTokens": 262433,
+      "toolCalls": 4,
+      "wallMs": 24797,
+      "rowTokens": 310240,
+      "rowWallMs": 24797,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "orders-table.s3.bbe54142",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "orders-table",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 309287,
+      "outputTokens": 2225,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44630,
+      "cacheReadTokens": 262424,
+      "toolCalls": 4,
+      "wallMs": 24387,
+      "rowTokens": 309287,
+      "rowWallMs": 24387,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "job-application.s1.a9be1347",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "job-application",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 315258,
+      "outputTokens": 3799,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47811,
+      "cacheReadTokens": 263640,
+      "toolCalls": 4,
+      "wallMs": 36134,
+      "rowTokens": 315258,
+      "rowWallMs": 36134,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "job-application.s2.4d20a1d0",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "job-application",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 314985,
+      "outputTokens": 3704,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47493,
+      "cacheReadTokens": 263780,
+      "toolCalls": 4,
+      "wallMs": 36695,
+      "rowTokens": 314985,
+      "rowWallMs": 36695,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "job-application.s3.4d70b2f1",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "job-application",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 315367,
+      "outputTokens": 3821,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47758,
+      "cacheReadTokens": 263780,
+      "toolCalls": 4,
+      "wallMs": 38512,
+      "rowTokens": 315367,
+      "rowWallMs": 38512,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "signup-wizard.s1.16e3a05b",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "signup-wizard",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 311849,
+      "outputTokens": 2776,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45843,
+      "cacheReadTokens": 263222,
+      "toolCalls": 4,
+      "wallMs": 27238,
+      "rowTokens": 311849,
+      "rowWallMs": 27238,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "signup-wizard.s2.0378b731",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "signup-wizard",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312781,
+      "outputTokens": 3042,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46542,
+      "cacheReadTokens": 263189,
+      "toolCalls": 4,
+      "wallMs": 33388,
+      "rowTokens": 312781,
+      "rowWallMs": 33388,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "signup-wizard.s3.4a61f206",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "signup-wizard",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 313382,
+      "outputTokens": 3319,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46694,
+      "cacheReadTokens": 263361,
+      "toolCalls": 4,
+      "wallMs": 32768,
+      "rowTokens": 313382,
+      "rowWallMs": 32768,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "help-topbar.s1.6c9cf438",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "help-topbar",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 316671,
+      "outputTokens": 3782,
+      "inputTokens": 8,
+      "cacheCreationTokens": 48468,
+      "cacheReadTokens": 264413,
+      "toolCalls": 5,
+      "wallMs": 36843,
+      "rowTokens": 316671,
+      "rowWallMs": 36843,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "help-topbar.s2.7a3e6d00",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "help-topbar",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 317984,
+      "outputTokens": 4490,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49032,
+      "cacheReadTokens": 264454,
+      "toolCalls": 5,
+      "wallMs": 45599,
+      "rowTokens": 317984,
+      "rowWallMs": 45599,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "help-topbar.s3.4aee7d36",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "help-topbar",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 317712,
+      "outputTokens": 4414,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49111,
+      "cacheReadTokens": 264179,
+      "toolCalls": 4,
+      "wallMs": 42723,
+      "rowTokens": 317712,
+      "rowWallMs": 42723,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "workspace-sidebar.s1.0c98332c",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "workspace-sidebar",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 313559,
+      "outputTokens": 3144,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46682,
+      "cacheReadTokens": 263725,
+      "toolCalls": 4,
+      "wallMs": 32389,
+      "rowTokens": 313559,
+      "rowWallMs": 32389,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "workspace-sidebar.s2.0a29f901",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "workspace-sidebar",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 400455,
+      "outputTokens": 4185,
+      "inputTokens": 10,
+      "cacheCreationTokens": 48061,
+      "cacheReadTokens": 348199,
+      "toolCalls": 5,
+      "wallMs": 55383,
+      "rowTokens": 400455,
+      "rowWallMs": 55383,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "workspace-sidebar.s3.91a46663",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "workspace-sidebar",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 483125,
+      "outputTokens": 3853,
+      "inputTokens": 12,
+      "cacheCreationTokens": 47736,
+      "cacheReadTokens": 431524,
+      "toolCalls": 7,
+      "wallMs": 40467,
+      "rowTokens": 483125,
+      "rowWallMs": 40467,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notice-list.s1.3fc1f069",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "notice-list",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 312651,
+      "outputTokens": 2630,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46693,
+      "cacheReadTokens": 263320,
+      "toolCalls": 4,
+      "wallMs": 29092,
+      "rowTokens": 312651,
+      "rowWallMs": 29092,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notice-list.s2.020f3122",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "notice-list",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 313508,
+      "outputTokens": 3119,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47048,
+      "cacheReadTokens": 263333,
+      "toolCalls": 4,
+      "wallMs": 29319,
+      "rowTokens": 313508,
+      "rowWallMs": 29319,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notice-list.s3.e463bffe",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "notice-list",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 313011,
+      "outputTokens": 2877,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46833,
+      "cacheReadTokens": 263293,
+      "toolCalls": 4,
+      "wallMs": 29930,
+      "rowTokens": 313011,
+      "rowWallMs": 29930,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "severity-digest.s1.0965eef8",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "severity-digest",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 311779,
+      "outputTokens": 2349,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46037,
+      "cacheReadTokens": 263385,
+      "toolCalls": 4,
+      "wallMs": 25774,
+      "rowTokens": 311779,
+      "rowWallMs": 25774,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "severity-digest.s2.325ec5e6",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "severity-digest",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 565968,
+      "outputTokens": 4891,
+      "inputTokens": 14,
+      "cacheCreationTokens": 49845,
+      "cacheReadTokens": 511218,
+      "toolCalls": 12,
+      "wallMs": 60031,
+      "rowTokens": 565968,
+      "rowWallMs": 60031,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "severity-digest.s3.7d7ee12f",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "severity-digest",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 311122,
+      "outputTokens": 2199,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45505,
+      "cacheReadTokens": 263410,
+      "toolCalls": 4,
+      "wallMs": 24519,
+      "rowTokens": 311122,
+      "rowWallMs": 24519,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sales-report.s1.eeb0bc3a",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "sales-report",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 315814,
+      "outputTokens": 4300,
+      "inputTokens": 8,
+      "cacheCreationTokens": 48344,
+      "cacheReadTokens": 263162,
+      "toolCalls": 4,
+      "wallMs": 42054,
+      "rowTokens": 315814,
+      "rowWallMs": 42054,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sales-report.s2.a36bfc05",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "sales-report",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 314343,
+      "outputTokens": 4004,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47193,
+      "cacheReadTokens": 263138,
+      "toolCalls": 4,
+      "wallMs": 43754,
+      "rowTokens": 314343,
+      "rowWallMs": 43754,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sales-report.s3.efc5655c",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "sales-report",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 314423,
+      "outputTokens": 3950,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47345,
+      "cacheReadTokens": 263120,
+      "toolCalls": 4,
+      "wallMs": 43936,
+      "rowTokens": 314423,
+      "rowWallMs": 43936,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "stock-report.s1.76e161f1",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "stock-report",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 491452,
+      "outputTokens": 5998,
+      "inputTokens": 12,
+      "cacheCreationTokens": 51745,
+      "cacheReadTokens": 433697,
+      "toolCalls": 11,
+      "wallMs": 55958,
+      "rowTokens": 491452,
+      "rowWallMs": 55958,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "stock-report.s2.102de0bc",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "stock-report",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 490318,
+      "outputTokens": 6206,
+      "inputTokens": 12,
+      "cacheCreationTokens": 51355,
+      "cacheReadTokens": 432745,
+      "toolCalls": 9,
+      "wallMs": 63377,
+      "rowTokens": 490318,
+      "rowWallMs": 63377,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "stock-report.s3.c465f269",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "stock-report",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 674657,
+      "outputTokens": 7693,
+      "inputTokens": 16,
+      "cacheCreationTokens": 53503,
+      "cacheReadTokens": 613445,
+      "toolCalls": 11,
+      "wallMs": 67202,
+      "rowTokens": 674657,
+      "rowWallMs": 67202,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "backup-settings.s1.9774145a",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "backup-settings",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 585270,
+      "outputTokens": 5756,
+      "inputTokens": 14,
+      "cacheCreationTokens": 53917,
+      "cacheReadTokens": 525583,
+      "toolCalls": 16,
+      "wallMs": 52896,
+      "rowTokens": 585270,
+      "rowWallMs": 52896,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "backup-settings.s2.067dc3b9",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "backup-settings",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 318788,
+      "outputTokens": 2610,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49374,
+      "cacheReadTokens": 266796,
+      "toolCalls": 5,
+      "wallMs": 34761,
+      "rowTokens": 318788,
+      "rowWallMs": 34761,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "backup-settings.s3.4c9418c9",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "backup-settings",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 401992,
+      "outputTokens": 2741,
+      "inputTokens": 10,
+      "cacheCreationTokens": 49273,
+      "cacheReadTokens": 349968,
+      "toolCalls": 5,
+      "wallMs": 43367,
+      "rowTokens": 401992,
+      "rowWallMs": 43367,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sync-preferences.s1.2348af53",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "sync-preferences",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 318970,
+      "outputTokens": 3447,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49469,
+      "cacheReadTokens": 266046,
+      "toolCalls": 4,
+      "wallMs": 41246,
+      "rowTokens": 318970,
+      "rowWallMs": 41246,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sync-preferences.s2.c91c9a4d",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "sync-preferences",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 319295,
+      "outputTokens": 3575,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49621,
+      "cacheReadTokens": 266091,
+      "toolCalls": 4,
+      "wallMs": 36197,
+      "rowTokens": 319295,
+      "rowWallMs": 36197,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sync-preferences.s3.0e03a2ba",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "sync-preferences",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 318778,
+      "outputTokens": 3518,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49408,
+      "cacheReadTokens": 265844,
+      "toolCalls": 4,
+      "wallMs": 35081,
+      "rowTokens": 318778,
+      "rowWallMs": 35081,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notification-settings.s1.9cd08e31",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "notification-settings",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 311424,
+      "outputTokens": 2372,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45535,
+      "cacheReadTokens": 263509,
+      "toolCalls": 4,
+      "wallMs": 25882,
+      "rowTokens": 311424,
+      "rowWallMs": 25882,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notification-settings.s2.b9ea4773",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "notification-settings",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 393869,
+      "outputTokens": 2463,
+      "inputTokens": 10,
+      "cacheCreationTokens": 45843,
+      "cacheReadTokens": 345553,
+      "toolCalls": 5,
+      "wallMs": 27645,
+      "rowTokens": 393869,
+      "rowWallMs": 27645,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notification-settings.s3.1eb12d9e",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "notification-settings",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 310978,
+      "outputTokens": 2162,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45428,
+      "cacheReadTokens": 263380,
+      "toolCalls": 4,
+      "wallMs": 22380,
+      "rowTokens": 310978,
+      "rowWallMs": 22380,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "profile-panel.s1.4a6ef811",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "profile-panel",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 309381,
+      "outputTokens": 2092,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44606,
+      "cacheReadTokens": 262675,
+      "toolCalls": 4,
+      "wallMs": 21999,
+      "rowTokens": 309381,
+      "rowWallMs": 21999,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "profile-panel.s2.742f4648",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "profile-panel",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 309479,
+      "outputTokens": 2113,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44735,
+      "cacheReadTokens": 262623,
+      "toolCalls": 4,
+      "wallMs": 24405,
+      "rowTokens": 309479,
+      "rowWallMs": 24405,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "profile-panel.s3.3bf71d9d",
+      "subject": "opus",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "profile-panel",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-opus-5-5"
+      ],
+      "runModels": [
+        "claude-opus-5-5"
+      ],
+      "rowModels": [
+        "claude-opus-5-5"
+      ],
+      "expectedModel": "claude-opus-5-5",
+      "wrongModel": false,
+      "tokens": 311334,
+      "outputTokens": 3058,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45650,
+      "cacheReadTokens": 262618,
+      "toolCalls": 4,
+      "wallMs": 31665,
+      "rowTokens": 311334,
+      "rowWallMs": 31665,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    }
+  ]
+}

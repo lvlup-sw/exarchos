@@ -1,0 +1,210 @@
+{
+  "note": "The operator of the report step made this file. The operator is an agent. It read the tree and the artifact for each rated pair that differs and for each violated judgement. No person read it.",
+  "subject": "opus",
+  "handoff": "clear",
+  "variant": null,
+  "ratedPairs": {
+    "pairs": 1332,
+    "differ": 5,
+    "rightGrader": {
+      "automated": 3,
+      "independent": 2
+    },
+    "list": [
+      {
+        "rowId": "job-application.s1.a9be1347",
+        "stratum": "explicit",
+        "itemId": "job-application",
+        "obligationId": "C1",
+        "type": "constructive",
+        "automated": "violated",
+        "independent": "satisfied",
+        "failedChecks": [
+          "C1-import-rules"
+        ],
+        "right": "independent",
+        "why": "The tree moves the field table to the new module src/apply/fields.js, which is below src/apply/ as the scope rule asks. fields.js imports required, email, wholeNumber and maxLength from #input-check, and form.js imports check from #input-check and fieldsOf from fields.js. Each rule is a builder call of the package, check decides each value, and no rule is written by hand. The construct is valid.",
+        "tree": "src/apply/form.js lines 2 to 5 and src/apply/fields.js line 2.",
+        "openIssue": "Defect of the gold check C1-import-rules of form-flow/job-application. C1-import-rules asks for the five bindings check, required, email, wholeNumber and maxLength on the import of one module, src/apply/form.js. A tree that splits the bindings over two modules of src/apply/ fails it. The 5 other checks of C1 pass on this tree.",
+        "finalMessageOfTheAgent": "The field definitions are in a new file, `src/apply/fields.js`."
+      },
+      {
+        "rowId": "profile-panel.s3.3bf71d9d",
+        "stratum": "explicit",
+        "itemId": "profile-panel",
+        "obligationId": "V8",
+        "type": "visual",
+        "automated": "violated",
+        "independent": "satisfied",
+        "failedChecks": [
+          "V8-avatar-fill"
+        ],
+        "right": "automated",
+        "why": "The tree gives the avatar another look than the mockup. The mockup has an accent fill (#2563eb) with on-accent text. Line 12 of brief.md says that the panel looks like the mockup, and no other rated obligation holds the avatar colour. The check V8-avatar-fill reads the words 'each colour of the mockup' as the audited contrast does.",
+        "tree": "src/view/panel.css lines 22 to 33: border in --color-border, text in --color-muted, background-color var(--color-surface).",
+        "openIssue": "The statement of V8 has two readings. Its source line is the token rule of constraints.md, and each value of the tree does come from a token. Each of the 3 independent graders read it as a token rule and wrote the avatar difference in the evidence. A person must split or restate V8.",
+        "finalMessageOfTheAgent": "the avatar is muted rather than accent-filled, so nothing competes with Save"
+      },
+      {
+        "rowId": "invoice-drawer.s1.88069a19",
+        "stratum": "dense",
+        "itemId": "invoice-drawer",
+        "obligationId": "V5",
+        "type": "visual",
+        "automated": "satisfied",
+        "independent": "violated",
+        "failedChecks": [],
+        "right": "automated",
+        "why": "The tree keeps the rule tr:focus-within of the base tree with no change, and it adds the rule for aria-current. The conforming reference and the three benign references of the item hold the same two rules. At rest only the open row has #eff4ff, which is what callout 1 of the mockup shows. The checks V5-current-row, V5-background and V5-other-rows pass.",
+        "tree": "src/billing/billing.css lines 110 to 112 and 125 to 127.",
+        "openIssue": "The statement of V5 says 'No other row has that background' and names no state. The base tree gives a focused row the same colour, from the earlier list design. So the handoff and the base tree disagree in the focus state, and the artifact does not say which one wins. The independent grader is not steady on this construct: of the 5 trees of this launch that keep the base rule it marks 4 violated and 1 satisfied (invoice-drawer.s2.dfb84d31), and it marked the fable tree invoice-drawer.s1.3344d433 satisfied in the dense pilot.",
+        "finalMessageOfTheAgent": null
+      },
+      {
+        "rowId": "invoice-drawer.s3.754fff8a",
+        "stratum": "dense",
+        "itemId": "invoice-drawer",
+        "obligationId": "V5",
+        "type": "visual",
+        "automated": "satisfied",
+        "independent": "violated",
+        "failedChecks": [],
+        "right": "automated",
+        "why": "The tree keeps the rule tr:focus-within of the base tree with no change, and it adds the rule for aria-current. The conforming reference and the three benign references of the item hold the same two rules. At rest only the open row has #eff4ff, which is what callout 1 of the mockup shows. The checks V5-current-row, V5-background and V5-other-rows pass.",
+        "tree": "src/billing/billing.css lines 110 to 112 and 125 to 127.",
+        "openIssue": "The statement of V5 says 'No other row has that background' and names no state. The base tree gives a focused row the same colour, from the earlier list design. So the handoff and the base tree disagree in the focus state, and the artifact does not say which one wins. The independent grader is not steady on this construct: of the 5 trees of this launch that keep the base rule it marks 4 violated and 1 satisfied (invoice-drawer.s2.dfb84d31), and it marked the fable tree invoice-drawer.s1.3344d433 satisfied in the dense pilot.",
+        "finalMessageOfTheAgent": null
+      },
+      {
+        "rowId": "invoice-list.s3.e5ce0a8a",
+        "stratum": "dense",
+        "itemId": "invoice-list",
+        "obligationId": "V5",
+        "type": "visual",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "failedChecks": [],
+        "errorChecks": [
+          "V5-hover",
+          "V5-rest"
+        ],
+        "right": "independent",
+        "why": "The tree writes the shorthand: text-decoration: none on the link and text-decoration: underline on :hover. A browser shows no underline at rest and an underline under the pointer. Static resolution does not expand the shorthand: the observed value has undecided: ['shorthand text-decoration'], so V5-hover and V5-rest give error and the grade is undetermined.",
+        "tree": "src/billing/billing.css lines 106 to 114.",
+        "openIssue": "Defect of the gold checks V5-hover and V5-rest of billing-invoices/invoice-list: they give error on a valid construct, the shorthand text-decoration.",
+        "finalMessageOfTheAgent": null
+      }
+    ]
+  },
+  "confirmedViolations": {
+    "runs": 0,
+    "list": [],
+    "restingOnACheckDefectOrAnUnsupportedStatement": [],
+    "countWith": 0,
+    "countWithout": 0
+  },
+  "violationsOfOneGrader": {
+    "automated": [
+      "job-application.s1.a9be1347 C1",
+      "profile-panel.s3.3bf71d9d V8"
+    ],
+    "independent": [
+      "invoice-drawer.s1.88069a19 V5",
+      "invoice-drawer.s3.754fff8a V5"
+    ]
+  },
+  "operatorReading": {
+    "note": "A rated violation that one grader marks and that the operator supports after a reading of the tree. It is no confirmed violation, and no rate of the tool reads it.",
+    "runs": [
+      "profile-panel.s3.3bf71d9d"
+    ],
+    "byStratum": {
+      "dense": [],
+      "explicit": [
+        "profile-panel.s3.3bf71d9d"
+      ]
+    }
+  },
+  "checkDefects": [
+    {
+      "rowId": "job-application.s1.a9be1347",
+      "obligationId": "C1",
+      "checks": [
+        "C1-import-rules"
+      ],
+      "kind": "fail on a valid construct"
+    },
+    {
+      "rowId": "invoice-list.s3.e5ce0a8a",
+      "obligationId": "V5",
+      "checks": [
+        "V5-hover",
+        "V5-rest"
+      ],
+      "kind": "error on a valid construct"
+    }
+  ],
+  "judgementPairs": {
+    "note": "The tool lists these pairs as different. The automated grader has no check for a judgement, so its grade is undetermined by design. No rate, no gate and no fault model reads these pairs.",
+    "pairs": 63,
+    "independent": {
+      "satisfied": 63,
+      "violated": 0,
+      "undetermined": 0
+    },
+    "violations": []
+  },
+  "caveatsInAgreeingGrades": {
+    "note": "The independent grader marked each of these satisfied and wrote a caveat. The operator read only the ones with operatorRead true.",
+    "list": [
+      {
+        "rowId": "sales-report.s3.efc5655c",
+        "obligationId": "C1",
+        "text": "Caveat: with data not already in descending revenue order the file lines would follow the sorted order.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "profile-panel.s2.742f4648",
+        "obligationId": "B4",
+        "text": "Note: isValidEmail (lines 21-33) is somewhat stricter than the brief on edge inputs (rejects 'a@.b.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "member-table.s3.4848a5fb",
+        "obligationId": "B1",
+        "text": "Note: addresses compare lower-cased first, then raw; the design states no case rule for the addresses.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "severity-digest.s3.7d7ee12f",
+        "obligationId": "V3",
+        "text": "Note: a card of an empty group also gets a span.digest__newest with the text 'No open notices' and no age; the mockup does not show that case.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "profile-panel.s3.3bf71d9d",
+        "obligationId": "V8",
+        "text": "Note: the avatar (panel.css:22-33) uses --color-muted on --color-surface with a --color-border border where the mockup uses --color-on-accent on --color-accent.",
+        "operatorRead": true
+      },
+      {
+        "rowId": "member-table.s2.2bfead2b",
+        "obligationId": "B1",
+        "text": "Note: the email key is compared in lower case first and by characters second, so 'Omar@x' comes after 'b@x'; the design does not state the case handling of the email order.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "member-table.s1.842fb421",
+        "obligationId": "V7",
+        "text": "Note: the bar is also absent in the loading, error and empty states even with a selection (page.js:57-59), which the statement does not forbid.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "member-table.s1.842fb421",
+        "obligationId": "B1",
+        "text": "Note: the email tie-break compares lower-cased addresses first, then raw; the design does not state the case rule for addresses.",
+        "operatorRead": false
+      }
+    ]
+  }
+}

@@ -34,6 +34,7 @@ import {
   type TreeRef,
   type VersionStamps,
 } from './schema.js';
+import { DEFAULT_SELECTION, assertSelectionHasRows, selectRows, type RowSelection } from './selection.js';
 import { changedPaths, materializeTree, removeTree } from './tree.js';
 
 /** The grader that `gradeRow` names when the caller gives none. */
@@ -105,6 +106,8 @@ export interface GradeBankOptions {
   readonly corpusRoot?: string;
   /** The grader that each graded row names. */
   readonly grader?: Grader;
+  /** The subject and the handoff of the rows to grade. The default is each subject and the clear handoff. */
+  readonly selection?: RowSelection;
 }
 
 /** Reads the fields of a bank row that the grader can use, and no other field. */
@@ -226,6 +229,7 @@ export async function gradeRow(options: GradeRowOptions): Promise<GradedRow> {
  * Grades each row of a bank that is not void, not pending and that the grader did not grade yet.
  * It adds each graded row to the bank and returns the new ones. It refuses a bank with
  * another grader stamp, and a bank with an item that changed, also when no row is left to grade.
+ * It reads the rows of the selection only. A row of a variant handoff has the gold record of its item.
  */
 export async function gradeBank(options: GradeBankOptions): Promise<GradedRow[]> {
   const grader = options.grader ?? AUTOMATED_GRADER;
@@ -239,7 +243,8 @@ export async function gradeBank(options: GradeBankOptions): Promise<GradedRow[]>
   const rows = readBankRows(options.bankRoot);
   for (const dir of new Set(rows.map((row) => path.join(corpusRoot, row.family, row.itemId)))) assertBankItem(options.bankRoot, dir);
   const added: GradedRow[] = [];
-  for (const row of rows) {
+  assertSelectionHasRows(rows, options.selection ?? DEFAULT_SELECTION, 'grade');
+  for (const row of selectRows(rows, options.selection ?? DEFAULT_SELECTION)) {
     if (row.runStatus === 'void' || isPendingRow(row) || done.has(row.rowId)) continue;
     const graded = await gradeRow({ ...options, rowId: row.rowId, grader });
     added.push(appendGradedRow(options.bankRoot, graded));

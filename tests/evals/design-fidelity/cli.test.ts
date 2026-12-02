@@ -475,7 +475,7 @@ describe('the command line as an entry', () => {
 
   it('plans a run with --dry-run and refuses run-arm with no --dry-run', async () => {
     const bank = path.join(tempDir('df-cli-dry-'), 'bank');
-    const dry = await cli('run-arm', '--dry-run', '--item', EXAMPLE, '--arm', 'A0', '--seed', '3', '--bank', bank);
+    const dry = await cli('run-arm', '--dry-run', '--item', EXAMPLE, '--arm', 'A0', '--seed', '3', '--bank', bank, '--subject', 'sonnet');
     expect(dry.code).toBe(0);
     expect(SummarySchema.parse(JSON.parse(dry.out))).toMatchObject({ dryRun: true, plan: { itemId: 'status-badge', arm: 'A0', seed: 3 } });
     expect(fs.existsSync(bank)).toBe(false);

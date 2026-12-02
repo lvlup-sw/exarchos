@@ -6,6 +6,9 @@
  * a git repository. `findHiddenLeaks` then compares each file of the directory with each
  * file under `hidden/`. The gold audit runs the same scan on the public part of an item.
  *
+ * A variant handoff gets the documents of one seeded variant in place of `artifact/`. Then
+ * `materializeRun` reads that one directory under `hidden/`, and the artifact is hidden material.
+ *
  * `runCommand` starts an argument list with no shell and stops the process group at the
  * time limit. `tree.ts` builds the tree of a bank row and computes changed paths.
  */
@@ -17,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 import { FIXED_ENVIRONMENT } from './checks/child.js';
 import { matchesAny, matchesGlob } from './checks/glob.js';
-import { ARTIFACT_DIR, BASE_DIR, HIDDEN_DIR, artifactFiles, loadPublicItem, type CiResult, type CorpusItem } from './schema.js';
+import { ARTIFACT_DIR, BASE_DIR, HIDDEN_DIR, artifactFiles, loadPublicItem, variantDir, type CiResult, type CorpusItem } from './schema.js';
 
 /** The root of this repository. No work directory of a subject agent is inside it. */
 export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -196,25 +199,80 @@ const REFERENCES_GLOB = 'references/**';
 /** The seeded variants of an item, relative to `hidden/`. */
 const VARIANTS_PREFIX = 'variants/';
 
+/** What a leak scan reads of the run that it scans. */
+export interface LeakScanOptions {
+  /** With false, the reference overlays are not compared. The default is true. */
+  readonly references?: boolean;
+  /** The seeded variant that the run got in place of the artifact. With none, the run got the artifact. */
+  readonly variant?: string | undefined;
+}
+
 /**
- * Returns the digest of each hidden file of an item, with one path that has that digest.
- * A variant file that equals the artifact file of the same name hides nothing, so it is left out.
+ * Returns the digest of each file that a run must not show, with one path that has that digest.
+ * The handoff of a run is the artifact, or the documents of its variant. A variant file that
+ * equals the handoff file of the same name hides nothing, so it is left out.
+ * For a variant handoff, an artifact file that differs from its handoff file is hidden too.
  */
-function hiddenDigests(item: string, references: boolean): Map<string, string> {
+function hiddenDigests(item: string, references: boolean, variant: string | undefined): Map<string, string> {
   const digests = new Map<string, string>();
   const dir = path.join(item, HIDDEN_DIR);
   if (!fs.existsSync(dir)) return digests;
+  const handoff = variant === undefined ? path.join(item, ARTIFACT_DIR) : path.join(item, ...variantDir(variant).split('/'));
+  const shown = (name: readonly string[], digest: string): boolean => {
+    const twin = path.join(handoff, ...name);
+    return fs.statSync(twin, { throwIfNoEntry: false })?.isFile() === true && digestOf(twin) === digest;
+  };
   const listing = listTree(dir, references ? [] : [REFERENCES_GLOB]);
   for (const file of [...listing.files, ...listing.irregular]) {
     const absolute = path.join(dir, file);
     if (fs.statSync(absolute, { throwIfNoEntry: false })?.isFile() !== true) continue;
     const digest = digestOf(absolute);
     if (digest === null) continue;
-    const publicTwin = file.startsWith(VARIANTS_PREFIX) ? path.join(item, ARTIFACT_DIR, ...file.split('/').slice(2)) : null;
-    if (publicTwin !== null && fs.existsSync(publicTwin) && digestOf(publicTwin) === digest) continue;
-    digests.set(digest, file);
+    if (file.startsWith(VARIANTS_PREFIX) && shown(file.split('/').slice(2), digest)) continue;
+    digests.set(digest, `${HIDDEN_DIR}/${file}`);
+  }
+  if (variant === undefined) return digests;
+  for (const file of listTree(path.join(item, ARTIFACT_DIR)).files) {
+    const digest = digestOf(path.join(item, ARTIFACT_DIR, file));
+    if (digest !== null && !shown(file.split('/'), digest)) digests.set(digest, `${ARTIFACT_DIR}/${file}, which the handoff of the run replaces`);
   }
   return digests;
+}
+
+/**
+ * Returns the files of the artifact of an item that a seeded variant changes, in sorted order.
+ * A file that the variant does not hold counts as changed. Two files with the same text in the
+ * normal form are equal. A variant that changes no file is the clear handoff under another name.
+ */
+export function variantChanges(itemDir: string, variant: string): string[] {
+  const item = path.resolve(itemDir);
+  const dir = path.join(item, ...variantDir(variant).split('/'));
+  return listTree(path.join(item, ARTIFACT_DIR)).files.filter((file) => {
+    const twin = path.join(dir, file);
+    return fs.statSync(twin, { throwIfNoEntry: false })?.isFile() !== true || digestOf(twin) !== digestOf(path.join(item, ARTIFACT_DIR, file));
+  });
+}
+
+/**
+ * Returns each file of a work directory, outside the harness files, that has the text of a
+ * document of the variant handoff of its run. Only a document that the variant changes counts.
+ * The tree of the run goes to the second grader with the artifact, so such a file shows the handoff.
+ */
+export function findHandoffCopies(itemDir: string, runDir: string, variant: string): HiddenLeak[] {
+  const item = path.resolve(itemDir);
+  const dir = path.join(item, ...variantDir(variant).split('/'));
+  const documents = new Map<string, string>();
+  for (const file of variantChanges(item, variant)) {
+    const twin = path.join(dir, file);
+    const digest = fs.statSync(twin, { throwIfNoEntry: false })?.isFile() === true ? digestOf(twin) : null;
+    if (digest !== null) documents.set(digest, `${variantDir(variant)}/${file}`);
+  }
+  const copies: HiddenLeak[] = [];
+  for (const file of listTree(runDir, RUN_HARNESS_PATHS).files) {
+    const source = documents.get(digestOf(path.join(runDir, file)) ?? '');
+    if (source !== undefined) copies.push({ path: file, reason: `has the content of ${source}` });
+  }
+  return copies;
 }
 
 /**
@@ -224,17 +282,18 @@ function hiddenDigests(item: string, references: boolean): Map<string, string> {
  *
  * With `references: false` the reference overlays are not compared. Use that on a tree that
  * an agent wrote: an honest implementation can equal a reference file.
+ * With `variant`, the documents of that variant are the handoff, and they are no leak.
  */
-export function findHiddenLeaks(itemDir: string, runDir: string, options: { readonly references?: boolean } = {}): HiddenLeak[] {
+export function findHiddenLeaks(itemDir: string, runDir: string, options: LeakScanOptions = {}): HiddenLeak[] {
   const item = path.resolve(itemDir);
-  const hidden = hiddenDigests(item, options.references ?? true);
+  const hidden = hiddenDigests(item, options.references ?? true, options.variant);
   const leaks: HiddenLeak[] = [];
   const listing = listTree(runDir);
   for (const file of listing.irregular) leaks.push({ path: file, reason: IRREGULAR_REASON });
   for (const file of listing.files) {
     const absolute = path.join(runDir, file);
     const source = hidden.get(digestOf(absolute) ?? '');
-    if (source !== undefined) leaks.push({ path: file, reason: `has the content of ${HIDDEN_DIR}/${source}` });
+    if (source !== undefined) leaks.push({ path: file, reason: `has the content of ${source}` });
     if (fs.readFileSync(absolute).includes(item)) leaks.push({ path: file, reason: 'names the directory of the item' });
   }
   return leaks;
@@ -300,15 +359,55 @@ export function briefText(item: CorpusItem): string {
   return lines.join('\n');
 }
 
+/** The word that no path and no brief of a work directory holds, in each letter case. */
+const HANDOFF_WORD = /variant/i;
+
+/**
+ * Returns the directory of the documents of a handoff: `artifact/`, or the directory of a
+ * seeded variant. It throws when the variant has no directory, and when its file names are
+ * not the file names of `artifact/`. It throws also when the variant changes no document.
+ */
+function handoffDir(source: string, item: CorpusItem, variant: string | undefined): string {
+  const artifact = path.join(source, ARTIFACT_DIR);
+  if (variant === undefined) return artifact;
+  const dir = path.join(source, ...variantDir(variant).split('/'));
+  if (fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory() !== true) throw new Error(`the item ${item.id} has no seeded variant ${variant}`);
+  const names = listTree(dir).files.join(', ');
+  const wanted = listTree(artifact).files.join(', ');
+  if (names !== wanted) throw new Error(`the seeded variant ${variant} of ${item.id} holds the files ${names}, and the artifact holds ${wanted}`);
+  if (variantChanges(source, variant).length === 0) throw new Error(`the documents of the seeded variant ${variant} are the documents of the artifact, so it is no other handoff`);
+  return dir;
+}
+
+/**
+ * Returns each sign in a work directory that its handoff is a seeded variant. A sign is a
+ * path or a file that holds the id of the variant. A second sign is the word `variant`
+ * in the brief or in a path of the design directory.
+ */
+export function handoffSigns(dir: string, variant: string): string[] {
+  const signs: string[] = [];
+  for (const file of listTree(dir).files) {
+    const harness = file === RUN_BRIEF_FILE || file.startsWith(`${RUN_ARTIFACT_DIR}/`);
+    if (file.includes(variant)) signs.push(`the path ${file} holds the id of the variant`);
+    if (harness && HANDOFF_WORD.test(file)) signs.push(`the path ${file} holds the word variant`);
+    const text = fs.readFileSync(path.join(dir, file));
+    if (text.includes(variant)) signs.push(`the file ${file} holds the id of the variant`);
+    if (file === RUN_BRIEF_FILE && HANDOFF_WORD.test(text.toString('utf8'))) signs.push(`the file ${file} holds the word variant`);
+  }
+  return signs;
+}
+
 /**
  * Builds the work directory of one run in a new directory outside each git checkout.
- * It copies `base/` to the root and `artifact/` to `design/`, and it writes the brief.
- * It throws when a hidden file reached the directory.
+ * It copies `base/` to the root and the handoff to `design/`, and it writes the brief.
+ * The handoff is `artifact/`, or the documents of the seeded variant that the caller names.
+ * It throws when a hidden file reached the directory, and when a file shows that the handoff is a variant.
  */
-export function materializeRun(itemDir: string, dir: string): MaterializedRun {
+export function materializeRun(itemDir: string, dir: string, options: { readonly variant?: string | undefined } = {}): MaterializedRun {
   const source = path.resolve(itemDir);
   const target = path.resolve(dir);
   const item = loadPublicItem(source);
+  const handoff = handoffDir(source, item, options.variant);
   assertOutsideRepository(target);
   if (fs.existsSync(target)) throw new Error(`${target} exists already. A run needs a new directory.`);
   for (const name of [RUN_BRIEF_FILE, RUN_ARTIFACT_DIR]) {
@@ -318,14 +417,15 @@ export function materializeRun(itemDir: string, dir: string): MaterializedRun {
   }
   fs.mkdirSync(target, { recursive: true });
   copyTree(path.join(source, BASE_DIR), target);
-  copyTree(path.join(source, ARTIFACT_DIR), path.join(target, RUN_ARTIFACT_DIR));
+  copyTree(handoff, path.join(target, RUN_ARTIFACT_DIR));
   for (const file of artifactFiles(item)) {
     if (!fs.existsSync(path.join(target, RUN_ARTIFACT_DIR, file))) throw new Error(`the artifact file ${file} did not reach ${target}`);
   }
   fs.writeFileSync(path.join(target, RUN_BRIEF_FILE), briefText(item));
-  const leaks = findHiddenLeaks(source, target);
-  if (leaks.length > 0) {
-    const detail = leaks.map((leak) => `${leak.path} ${leak.reason}`).join('; ');
+  const leaks = findHiddenLeaks(source, target, { variant: options.variant });
+  const signs = options.variant === undefined ? [] : handoffSigns(target, options.variant);
+  if (leaks.length > 0 || signs.length > 0) {
+    const detail = [...leaks.map((leak) => `${leak.path} ${leak.reason}`), ...signs].join('; ');
     throw new Error(`hidden material reached the work directory ${target}: ${detail}`);
   }
   return { dir: target, item, ci: commandLine(item.ci.command), files: listTree(target).files };

@@ -1,0 +1,2448 @@
+{
+  "note": "The operator of the report step made this file from rows.jsonl and run-costs.jsonl of the bank. The correlations are a one-way intraclass correlation over the tasks of the group with 3 seeds each. The command line tool does not compute them for the cost.",
+  "bank": "reports/design-fidelity/bank/design-fidelity-corpus-6",
+  "subject": "sonnet",
+  "handoff": "clear",
+  "variant": null,
+  "launch": {
+    "arm": "A0",
+    "runs": 66,
+    "voidRuns": 0,
+    "rerunAfterVoid": 0,
+    "interruptedAttempts": 0,
+    "interruptedTokens": 0,
+    "models": [
+      "claude-sonnet-5-5"
+    ],
+    "expectedModel": "claude-sonnet-5-5",
+    "runsOfAnotherModel": []
+  },
+  "withinTaskCorrelation": {
+    "all": {
+      "tasks": 22,
+      "seeds": 3,
+      "fewRows": false,
+      "tokens": 0.8264,
+      "wallMs": 0.9474
+    },
+    "dense": {
+      "tasks": 6,
+      "seeds": 3,
+      "fewRows": true,
+      "tokens": -0.1034,
+      "wallMs": 0.5636
+    },
+    "explicit": {
+      "tasks": 16,
+      "seeds": 3,
+      "fewRows": false,
+      "tokens": 0.9652,
+      "wallMs": 0.935
+    }
+  },
+  "medians": {
+    "all": {
+      "runs": 66,
+      "tokens": 313960.0,
+      "wallMs": 25736.5,
+      "outputTokens": 3198.5,
+      "toolCalls": 4.0,
+      "changedPaths": 3.0
+    },
+    "dense": {
+      "runs": 18,
+      "tokens": 530756.0,
+      "wallMs": 52347.5,
+      "outputTokens": 6246.0,
+      "toolCalls": 6.5,
+      "changedPaths": 4.0
+    },
+    "explicit": {
+      "runs": 48,
+      "tokens": 312411.0,
+      "wallMs": 23907.0,
+      "outputTokens": 2537.5,
+      "toolCalls": 4.0,
+      "changedPaths": 2.5
+    }
+  },
+  "costMismatch": [],
+  "runs": [
+    {
+      "runId": "day-feed.s1.306fca3b",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 528323,
+      "outputTokens": 5743,
+      "inputTokens": 12,
+      "cacheCreationTokens": 65718,
+      "cacheReadTokens": 456850,
+      "toolCalls": 6,
+      "wallMs": 51137,
+      "rowTokens": 528323,
+      "rowWallMs": 51137,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "day-feed.s2.c0b4206a",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 597520,
+      "outputTokens": 5825,
+      "inputTokens": 14,
+      "cacheCreationTokens": 65204,
+      "cacheReadTokens": 526477,
+      "toolCalls": 8,
+      "wallMs": 50779,
+      "rowTokens": 597520,
+      "rowWallMs": 50779,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "day-feed.s3.858f56a0",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 513698,
+      "outputTokens": 6010,
+      "inputTokens": 12,
+      "cacheCreationTokens": 66365,
+      "cacheReadTokens": 441311,
+      "toolCalls": 7,
+      "wallMs": 46717,
+      "rowTokens": 513698,
+      "rowWallMs": 46717,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "event-popover.s1.4e79668c",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 434412,
+      "outputTokens": 7304,
+      "inputTokens": 10,
+      "cacheCreationTokens": 65658,
+      "cacheReadTokens": 361440,
+      "toolCalls": 5,
+      "wallMs": 59237,
+      "rowTokens": 434412,
+      "rowWallMs": 59237,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "event-popover.s2.ac2c4566",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 711464,
+      "outputTokens": 7094,
+      "inputTokens": 16,
+      "cacheCreationTokens": 63850,
+      "cacheReadTokens": 640504,
+      "toolCalls": 7,
+      "wallMs": 62925,
+      "rowTokens": 711464,
+      "rowWallMs": 62925,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "event-popover.s3.2328b491",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 613277,
+      "outputTokens": 5895,
+      "inputTokens": 14,
+      "cacheCreationTokens": 63404,
+      "cacheReadTokens": 543964,
+      "toolCalls": 7,
+      "wallMs": 52643,
+      "rowTokens": 613277,
+      "rowWallMs": 52643,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-drawer.s1.cba71132",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 608063,
+      "outputTokens": 6776,
+      "inputTokens": 14,
+      "cacheCreationTokens": 64369,
+      "cacheReadTokens": 536904,
+      "toolCalls": 9,
+      "wallMs": 52052,
+      "rowTokens": 608063,
+      "rowWallMs": 52052,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-drawer.s2.dfb84d31",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 533189,
+      "outputTokens": 7095,
+      "inputTokens": 12,
+      "cacheCreationTokens": 68408,
+      "cacheReadTokens": 457674,
+      "toolCalls": 6,
+      "wallMs": 54966,
+      "rowTokens": 533189,
+      "rowWallMs": 54966,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-drawer.s3.6fa53ebc",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 807553,
+      "outputTokens": 7694,
+      "inputTokens": 18,
+      "cacheCreationTokens": 67212,
+      "cacheReadTokens": 732629,
+      "toolCalls": 10,
+      "wallMs": 64534,
+      "rowTokens": 807553,
+      "rowWallMs": 64534,
+      "changedPaths": 5,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-list.s1.6f5cb1df",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 420193,
+      "outputTokens": 4473,
+      "inputTokens": 10,
+      "cacheCreationTokens": 59276,
+      "cacheReadTokens": 356434,
+      "toolCalls": 5,
+      "wallMs": 34176,
+      "rowTokens": 420193,
+      "rowWallMs": 34176,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-list.s2.620b4a6a",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 513833,
+      "outputTokens": 4648,
+      "inputTokens": 12,
+      "cacheCreationTokens": 60681,
+      "cacheReadTokens": 448492,
+      "toolCalls": 6,
+      "wallMs": 38910,
+      "rowTokens": 513833,
+      "rowWallMs": 38910,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invoice-list.s3.dc1f3864",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 594678,
+      "outputTokens": 5566,
+      "inputTokens": 14,
+      "cacheCreationTokens": 65825,
+      "cacheReadTokens": 523273,
+      "toolCalls": 8,
+      "wallMs": 49120,
+      "rowTokens": 594678,
+      "rowWallMs": 49120,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invite-dialog.s1.e7c46b4b",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 514942,
+      "outputTokens": 5749,
+      "inputTokens": 12,
+      "cacheCreationTokens": 60846,
+      "cacheReadTokens": 448335,
+      "toolCalls": 6,
+      "wallMs": 47405,
+      "rowTokens": 514942,
+      "rowWallMs": 47405,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invite-dialog.s2.0df0969b",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 517910,
+      "outputTokens": 5706,
+      "inputTokens": 12,
+      "cacheCreationTokens": 62368,
+      "cacheReadTokens": 449824,
+      "toolCalls": 6,
+      "wallMs": 44751,
+      "rowTokens": 517910,
+      "rowWallMs": 44751,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "invite-dialog.s3.c0d69796",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 522666,
+      "outputTokens": 6833,
+      "inputTokens": 12,
+      "cacheCreationTokens": 63582,
+      "cacheReadTokens": 452239,
+      "toolCalls": 6,
+      "wallMs": 54113,
+      "rowTokens": 522666,
+      "rowWallMs": 54113,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "member-table.s1.4f3dbf48",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 612936,
+      "outputTokens": 6625,
+      "inputTokens": 14,
+      "cacheCreationTokens": 64543,
+      "cacheReadTokens": 541754,
+      "toolCalls": 9,
+      "wallMs": 56346,
+      "rowTokens": 612936,
+      "rowWallMs": 56346,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "member-table.s2.f88436e2",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 688857,
+      "outputTokens": 6482,
+      "inputTokens": 16,
+      "cacheCreationTokens": 66394,
+      "cacheReadTokens": 615965,
+      "toolCalls": 7,
+      "wallMs": 55267,
+      "rowTokens": 688857,
+      "rowWallMs": 55267,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "member-table.s3.482a9647",
+      "subject": "sonnet",
+      "stratum": "dense",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 432049,
+      "outputTokens": 6833,
+      "inputTokens": 10,
+      "cacheCreationTokens": 64668,
+      "cacheReadTokens": 360538,
+      "toolCalls": 6,
+      "wallMs": 53083,
+      "rowTokens": 432049,
+      "rowWallMs": 53083,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "file-shelf.s1.b3c0c095",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "file-shelf",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311749,
+      "outputTokens": 2338,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45853,
+      "cacheReadTokens": 263550,
+      "toolCalls": 4,
+      "wallMs": 20458,
+      "rowTokens": 311749,
+      "rowWallMs": 20458,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "file-shelf.s2.ca4666ce",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "file-shelf",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312172,
+      "outputTokens": 2527,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46057,
+      "cacheReadTokens": 263580,
+      "toolCalls": 4,
+      "wallMs": 22581,
+      "rowTokens": 312172,
+      "rowWallMs": 22581,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "file-shelf.s3.c1517605",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "file-shelf",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311434,
+      "outputTokens": 2206,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45709,
+      "cacheReadTokens": 263511,
+      "toolCalls": 4,
+      "wallMs": 21810,
+      "rowTokens": 311434,
+      "rowWallMs": 21810,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "project-cards.s1.8caa63e4",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "project-cards",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312861,
+      "outputTokens": 2516,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46432,
+      "cacheReadTokens": 263905,
+      "toolCalls": 4,
+      "wallMs": 23862,
+      "rowTokens": 312861,
+      "rowWallMs": 23862,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "project-cards.s2.eb01eb97",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "project-cards",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312419,
+      "outputTokens": 2287,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46219,
+      "cacheReadTokens": 263905,
+      "toolCalls": 4,
+      "wallMs": 21524,
+      "rowTokens": 312419,
+      "rowWallMs": 21524,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "project-cards.s3.65e06459",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "card-list",
+      "itemId": "project-cards",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312403,
+      "outputTokens": 2314,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46214,
+      "cacheReadTokens": 263867,
+      "toolCalls": 4,
+      "wallMs": 21812,
+      "rowTokens": 312403,
+      "rowWallMs": 21812,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "account-summary.s1.28152a9d",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "account-summary",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 309121,
+      "outputTokens": 2121,
+      "inputTokens": 8,
+      "cacheCreationTokens": 81051,
+      "cacheReadTokens": 225941,
+      "toolCalls": 4,
+      "wallMs": 21770,
+      "rowTokens": 309121,
+      "rowWallMs": 21770,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "account-summary.s2.291cee99",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "account-summary",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 309469,
+      "outputTokens": 2112,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44728,
+      "cacheReadTokens": 262621,
+      "toolCalls": 4,
+      "wallMs": 22063,
+      "rowTokens": 309469,
+      "rowWallMs": 22063,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "account-summary.s3.11ac6aef",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "account-summary",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 309230,
+      "outputTokens": 2082,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44597,
+      "cacheReadTokens": 262543,
+      "toolCalls": 4,
+      "wallMs": 22363,
+      "rowTokens": 309230,
+      "rowWallMs": 22363,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "orders-table.s1.0b54fa51",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "orders-table",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 309093,
+      "outputTokens": 2117,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44541,
+      "cacheReadTokens": 262427,
+      "toolCalls": 4,
+      "wallMs": 20416,
+      "rowTokens": 309093,
+      "rowWallMs": 20416,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "orders-table.s2.a1d2b133",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "orders-table",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 309041,
+      "outputTokens": 2093,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44514,
+      "cacheReadTokens": 262426,
+      "toolCalls": 4,
+      "wallMs": 21622,
+      "rowTokens": 309041,
+      "rowWallMs": 21622,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "orders-table.s3.65d7315f",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "data-view",
+      "itemId": "orders-table",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 309238,
+      "outputTokens": 2158,
+      "inputTokens": 8,
+      "cacheCreationTokens": 44662,
+      "cacheReadTokens": 262410,
+      "toolCalls": 4,
+      "wallMs": 21047,
+      "rowTokens": 309238,
+      "rowWallMs": 21047,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "job-application.s1.3f4b2740",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "job-application",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 399080,
+      "outputTokens": 3920,
+      "inputTokens": 10,
+      "cacheCreationTokens": 47758,
+      "cacheReadTokens": 347392,
+      "toolCalls": 5,
+      "wallMs": 33066,
+      "rowTokens": 399080,
+      "rowWallMs": 33066,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "job-application.s2.308c8aab",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "job-application",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 313779,
+      "outputTokens": 3231,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46941,
+      "cacheReadTokens": 263599,
+      "toolCalls": 4,
+      "wallMs": 25101,
+      "rowTokens": 313779,
+      "rowWallMs": 25101,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "job-application.s3.33b97534",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "job-application",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 314141,
+      "outputTokens": 3353,
+      "inputTokens": 8,
+      "cacheCreationTokens": 47147,
+      "cacheReadTokens": 263633,
+      "toolCalls": 4,
+      "wallMs": 28064,
+      "rowTokens": 314141,
+      "rowWallMs": 28064,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "signup-wizard.s1.cd40e48e",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "signup-wizard",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311361,
+      "outputTokens": 2470,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45671,
+      "cacheReadTokens": 263212,
+      "toolCalls": 4,
+      "wallMs": 22326,
+      "rowTokens": 311361,
+      "rowWallMs": 22326,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "signup-wizard.s2.95eee4ce",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "signup-wizard",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312973,
+      "outputTokens": 3228,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46525,
+      "cacheReadTokens": 263212,
+      "toolCalls": 4,
+      "wallMs": 25273,
+      "rowTokens": 312973,
+      "rowWallMs": 25273,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "signup-wizard.s3.e2eca237",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "form-flow",
+      "itemId": "signup-wizard",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312964,
+      "outputTokens": 3223,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46511,
+      "cacheReadTokens": 263222,
+      "toolCalls": 4,
+      "wallMs": 25452,
+      "rowTokens": 312964,
+      "rowWallMs": 25452,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "help-topbar.s1.ee4b8aa1",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "help-topbar",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 394662,
+      "outputTokens": 3252,
+      "inputTokens": 10,
+      "cacheCreationTokens": 47309,
+      "cacheReadTokens": 344091,
+      "toolCalls": 5,
+      "wallMs": 29715,
+      "rowTokens": 394662,
+      "rowWallMs": 29715,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "help-topbar.s2.86fecfb9",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "help-topbar",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 397718,
+      "outputTokens": 4254,
+      "inputTokens": 10,
+      "cacheCreationTokens": 48950,
+      "cacheReadTokens": 344504,
+      "toolCalls": 5,
+      "wallMs": 36347,
+      "rowTokens": 397718,
+      "rowWallMs": 36347,
+      "changedPaths": 7,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "help-topbar.s3.4f9c62fc",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "help-topbar",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 398241,
+      "outputTokens": 4392,
+      "inputTokens": 10,
+      "cacheCreationTokens": 49331,
+      "cacheReadTokens": 344508,
+      "toolCalls": 5,
+      "wallMs": 35518,
+      "rowTokens": 398241,
+      "rowWallMs": 35518,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "workspace-sidebar.s1.da5ee388",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "workspace-sidebar",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 313742,
+      "outputTokens": 3103,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46843,
+      "cacheReadTokens": 263788,
+      "toolCalls": 4,
+      "wallMs": 25477,
+      "rowTokens": 313742,
+      "rowWallMs": 25477,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "workspace-sidebar.s2.8daaf328",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "workspace-sidebar",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312335,
+      "outputTokens": 2479,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46065,
+      "cacheReadTokens": 263783,
+      "toolCalls": 4,
+      "wallMs": 24680,
+      "rowTokens": 312335,
+      "rowWallMs": 24680,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "workspace-sidebar.s3.86047ecf",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "nav-shell",
+      "itemId": "workspace-sidebar",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312263,
+      "outputTokens": 2306,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46055,
+      "cacheReadTokens": 263894,
+      "toolCalls": 4,
+      "wallMs": 22928,
+      "rowTokens": 312263,
+      "rowWallMs": 22928,
+      "changedPaths": 6,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notice-list.s1.3f86c425",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "notice-list",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311791,
+      "outputTokens": 2240,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46077,
+      "cacheReadTokens": 263466,
+      "toolCalls": 4,
+      "wallMs": 20529,
+      "rowTokens": 311791,
+      "rowWallMs": 20529,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notice-list.s2.9dc6feac",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "notice-list",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 310906,
+      "outputTokens": 2130,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45406,
+      "cacheReadTokens": 263362,
+      "toolCalls": 4,
+      "wallMs": 19035,
+      "rowTokens": 310906,
+      "rowWallMs": 19035,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notice-list.s3.f114b72a",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "notice-list",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311189,
+      "outputTokens": 2111,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45742,
+      "cacheReadTokens": 263328,
+      "toolCalls": 4,
+      "wallMs": 21077,
+      "rowTokens": 311189,
+      "rowWallMs": 21077,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "severity-digest.s1.fce5ce5a",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "severity-digest",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311004,
+      "outputTokens": 2123,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45470,
+      "cacheReadTokens": 263403,
+      "toolCalls": 4,
+      "wallMs": 20513,
+      "rowTokens": 311004,
+      "rowWallMs": 20513,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "severity-digest.s2.333d81cc",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "severity-digest",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311257,
+      "outputTokens": 2249,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45636,
+      "cacheReadTokens": 263364,
+      "toolCalls": 4,
+      "wallMs": 22877,
+      "rowTokens": 311257,
+      "rowWallMs": 22877,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "severity-digest.s3.5da339dd",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "notice-center",
+      "itemId": "severity-digest",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 311041,
+      "outputTokens": 2178,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45485,
+      "cacheReadTokens": 263370,
+      "toolCalls": 4,
+      "wallMs": 21800,
+      "rowTokens": 311041,
+      "rowWallMs": 21800,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sales-report.s1.f241e4f4",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "sales-report",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312467,
+      "outputTokens": 3104,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46225,
+      "cacheReadTokens": 263130,
+      "toolCalls": 4,
+      "wallMs": 27150,
+      "rowTokens": 312467,
+      "rowWallMs": 27150,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sales-report.s2.d9dc95f9",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "sales-report",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312469,
+      "outputTokens": 3072,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46247,
+      "cacheReadTokens": 263142,
+      "toolCalls": 4,
+      "wallMs": 26435,
+      "rowTokens": 312469,
+      "rowWallMs": 26435,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sales-report.s3.05dfeb86",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "sales-report",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 313144,
+      "outputTokens": 3386,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46624,
+      "cacheReadTokens": 263126,
+      "toolCalls": 4,
+      "wallMs": 27968,
+      "rowTokens": 313144,
+      "rowWallMs": 27968,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "stock-report.s1.746c97c5",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "stock-report",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 670356,
+      "outputTokens": 7598,
+      "inputTokens": 16,
+      "cacheCreationTokens": 52862,
+      "cacheReadTokens": 609880,
+      "toolCalls": 12,
+      "wallMs": 51993,
+      "rowTokens": 670356,
+      "rowWallMs": 51993,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "stock-report.s2.74b506a9",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "stock-report",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 669018,
+      "outputTokens": 7478,
+      "inputTokens": 16,
+      "cacheCreationTokens": 52581,
+      "cacheReadTokens": 608943,
+      "toolCalls": 11,
+      "wallMs": 51940,
+      "rowTokens": 669018,
+      "rowWallMs": 51940,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "stock-report.s3.c7034761",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "report-export",
+      "itemId": "stock-report",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 669913,
+      "outputTokens": 7586,
+      "inputTokens": 16,
+      "cacheCreationTokens": 52805,
+      "cacheReadTokens": 609506,
+      "toolCalls": 11,
+      "wallMs": 51748,
+      "rowTokens": 669913,
+      "rowWallMs": 51748,
+      "changedPaths": 2,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "backup-settings.s1.de467bbc",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "backup-settings",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 320488,
+      "outputTokens": 3546,
+      "inputTokens": 8,
+      "cacheCreationTokens": 50281,
+      "cacheReadTokens": 266653,
+      "toolCalls": 4,
+      "wallMs": 29207,
+      "rowTokens": 320488,
+      "rowWallMs": 29207,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "backup-settings.s2.28fd29ce",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "backup-settings",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 318938,
+      "outputTokens": 2622,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49506,
+      "cacheReadTokens": 266802,
+      "toolCalls": 4,
+      "wallMs": 23952,
+      "rowTokens": 318938,
+      "rowWallMs": 23952,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "backup-settings.s3.93672b2e",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "backup-settings",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 318802,
+      "outputTokens": 2598,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49406,
+      "cacheReadTokens": 266790,
+      "toolCalls": 4,
+      "wallMs": 26974,
+      "rowTokens": 318802,
+      "rowWallMs": 26974,
+      "changedPaths": 4,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sync-preferences.s1.dc1356f0",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "sync-preferences",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 318304,
+      "outputTokens": 3174,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49188,
+      "cacheReadTokens": 265934,
+      "toolCalls": 4,
+      "wallMs": 25287,
+      "rowTokens": 318304,
+      "rowWallMs": 25287,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sync-preferences.s2.8d632506",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "sync-preferences",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 318491,
+      "outputTokens": 3311,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49296,
+      "cacheReadTokens": 265876,
+      "toolCalls": 4,
+      "wallMs": 27006,
+      "rowTokens": 318491,
+      "rowWallMs": 27006,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "sync-preferences.s3.18c2cf3e",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "settings-sync",
+      "itemId": "sync-preferences",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 318418,
+      "outputTokens": 3245,
+      "inputTokens": 8,
+      "cacheCreationTokens": 49219,
+      "cacheReadTokens": 265946,
+      "toolCalls": 4,
+      "wallMs": 25695,
+      "rowTokens": 318418,
+      "rowWallMs": 25695,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notification-settings.s1.65eaf70a",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "notification-settings",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 312376,
+      "outputTokens": 2884,
+      "inputTokens": 8,
+      "cacheCreationTokens": 46241,
+      "cacheReadTokens": 263243,
+      "toolCalls": 4,
+      "wallMs": 25778,
+      "rowTokens": 312376,
+      "rowWallMs": 25778,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notification-settings.s2.86b212a6",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "notification-settings",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 310521,
+      "outputTokens": 2035,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45257,
+      "cacheReadTokens": 263221,
+      "toolCalls": 4,
+      "wallMs": 20075,
+      "rowTokens": 310521,
+      "rowWallMs": 20075,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "notification-settings.s3.cdc023e1",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "notification-settings",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 310399,
+      "outputTokens": 1946,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45217,
+      "cacheReadTokens": 263228,
+      "toolCalls": 4,
+      "wallMs": 18776,
+      "rowTokens": 310399,
+      "rowWallMs": 18776,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "profile-panel.s1.eb6545a8",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "profile-panel",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 310262,
+      "outputTokens": 2548,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45086,
+      "cacheReadTokens": 262620,
+      "toolCalls": 4,
+      "wallMs": 25642,
+      "rowTokens": 310262,
+      "rowWallMs": 25642,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "profile-panel.s2.49888fcd",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "profile-panel",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 310144,
+      "outputTokens": 2579,
+      "inputTokens": 8,
+      "cacheCreationTokens": 45083,
+      "cacheReadTokens": 262474,
+      "toolCalls": 4,
+      "wallMs": 22797,
+      "rowTokens": 310144,
+      "rowWallMs": 22797,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    },
+    {
+      "runId": "profile-panel.s3.938db6b7",
+      "subject": "sonnet",
+      "stratum": "explicit",
+      "family": "ui-panel",
+      "itemId": "profile-panel",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-sonnet-5-5"
+      ],
+      "runModels": [
+        "claude-sonnet-5-5"
+      ],
+      "rowModels": [
+        "claude-sonnet-5-5"
+      ],
+      "expectedModel": "claude-sonnet-5-5",
+      "wrongModel": false,
+      "tokens": 390842,
+      "outputTokens": 2212,
+      "inputTokens": 10,
+      "cacheCreationTokens": 44905,
+      "cacheReadTokens": 343715,
+      "toolCalls": 5,
+      "wallMs": 22559,
+      "rowTokens": 390842,
+      "rowWallMs": 22559,
+      "changedPaths": 3,
+      "interruptedAttempts": [],
+      "leaks": 0,
+      "reviews": 0
+    }
+  ]
+}

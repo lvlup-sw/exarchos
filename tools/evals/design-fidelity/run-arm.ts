@@ -14,6 +14,10 @@
  * `finalizeRun` scans for leaks. A hidden file in the work directory, or a transcript that
  * names the repository, makes the row void. An arm is data. Only A0 runs. Each other arm
  * names the extension points that it needs. This module reads the public part of an item only.
+ *
+ * A run names its subject, the model family of its agent. The run record and the row hold that
+ * name, and the run id does not. The run record stores the model of the subject. `finalizeRun`
+ * always compares it with the transcripts. A wrong model and a run that names no model give a void row.
  */
 import { randomBytes } from 'node:crypto';
 import fs from 'node:fs';
@@ -24,8 +28,20 @@ import { parseArgs } from 'node:util';
 
 import { z } from 'zod';
 
-import { BANK_RUNS_DIR, PENDING_META_KEY, ROW_ID_PATTERN, appendBankRow, assertBankItem, assertBankRuntime, captureTree, finalizeBankRow, isPendingRow, openBank, readBankRows } from './bank.js';
-import { IRREGULAR_REASON, REPO_ROOT, RUN_HARNESS_PATHS, commandLine, findHiddenLeaks, findRepositoryReads, materializeRun, runCommand, runVisibleCi } from './materialize.js';
+import { BANK_RUNS_DIR, PENDING_META_KEY, ROW_ID_PATTERN, appendBankRow, assertBankItem, assertBankRuntime, captureTree, finalizeBankRow, isPendingRow, openBank, readBankRows, variantDigest } from './bank.js';
+import {
+  IRREGULAR_REASON,
+  REPO_ROOT,
+  RUN_HARNESS_PATHS,
+  commandLine,
+  findHandoffCopies,
+  findHiddenLeaks,
+  findRepositoryReads,
+  materializeRun,
+  runCommand,
+  runVisibleCi,
+  variantChanges,
+} from './materialize.js';
 import {
   ArmSchema,
   BASE_DIR,
@@ -34,7 +50,9 @@ import {
   ITEM_MANIFEST,
   SCHEMA_VERSION,
   SlugSchema,
+  SubjectIdSchema,
   VersionStampsSchema,
+  loadCorpusItem,
   loadPublicItem,
   readJsonFile,
   type Arm,
@@ -45,6 +63,8 @@ import {
   type TreeRef,
   type VersionStamps,
 } from './schema.js';
+import { isModelOf, modelOfSubject, subjectOf } from './selection.js';
+import { namedModels } from './transcripts.js';
 import { changedPaths } from './tree.js';
 
 /** The wall-clock limit of an agent command when the caller gives none. */
@@ -86,7 +106,12 @@ export const ARMS: Readonly<Record<Arm, ArmSpec>> = {
 export const AgentStatusSchema = z.enum(['completed', 'error', 'timeout']);
 export type AgentStatus = z.infer<typeof AgentStatusSchema>;
 
-/** The manifest of one prepared run. It is in `runs/<runId>.json` of the bank, never in the work directory. */
+/**
+ * The manifest of one prepared run. It is in `runs/<runId>.json` of the bank, never in the work directory.
+ * `subject` names the model family of the agent, and a manifest with none is of the default subject.
+ * `expectModel` is the model id that each transcript of the run must name.
+ * `variant` names the seeded variant of the handoff, and `handoffDigest` is the digest of its documents.
+ */
 export const RunManifestSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
   runId: z.string().regex(ROW_ID_PATTERN),
@@ -94,6 +119,10 @@ export const RunManifestSchema = z.strictObject({
   family: FamilyIdSchema,
   arm: ArmSchema,
   seed: z.number().int().min(0),
+  subject: SubjectIdSchema.optional(),
+  expectModel: z.string().min(1).optional(),
+  variant: SlugSchema.optional(),
+  handoffDigest: z.string().min(1).optional(),
   itemDir: z.string().min(1),
   dir: z.string().min(1),
   ci: z.string().min(1),
@@ -119,6 +148,12 @@ export interface RunRequest {
   readonly runId?: string;
   /** The directory that holds the work directories. The default is under the OS temp directory. */
   readonly runsRoot?: string;
+  /** The subject: the model family of the agent. The run id never holds it. A request with none is of the default subject. */
+  readonly subject?: string;
+  /** The model id that each transcript of the run must name. For a known subject it is the model of the subject, or an id that continues it. */
+  readonly expectModel?: string;
+  /** The seeded variant whose documents the agent gets in place of the artifact. */
+  readonly variant?: string;
 }
 
 /** What `runArm` needs on top of a run request. */
@@ -140,6 +175,10 @@ export interface RunPlan {
   readonly family: string;
   readonly arm: Arm;
   readonly seed: number;
+  /** The subject of the run, as the row reads it. */
+  readonly subject: string | null;
+  /** The seeded variant of the handoff, or null for the artifact. */
+  readonly variant: string | null;
   /** The work directory that the run creates. */
   readonly dir: string;
   /** The visible CI command as one line of text. */
@@ -171,6 +210,8 @@ export interface FinalizeOptions {
   readonly note?: string;
   /** The transcripts and the logs of the agent. The leak scan reads each one for a path of the repository. */
   readonly transcripts?: readonly string[];
+  /** A model id that the caller expects. It must fit the expected model of the run record, and it can only narrow the check. */
+  readonly expectModel?: string;
 }
 
 /** The result of `runArm`. A dry run has no row. */
@@ -188,9 +229,45 @@ export interface CliStreams {
 /**
  * Returns a new id for a run. Its last part is random and comes from no field of the run.
  * So the id does not name the arm, and no reader can compute the arm from it.
+ * The id holds no subject and no variant. The subject agent reads the id in its task, and its
+ * work directory has that name. The second grader reads the id in a packet.
  */
 export function newRunId(itemId: string, seed: number): string {
   return `${itemId}.s${seed}.${randomBytes(4).toString('hex')}`;
+}
+
+/**
+ * Returns the model id that the run record of a request stores, with each reason why the
+ * request names no usable one. A known subject has its model, and the caller can only narrow it.
+ * A subject that the benchmark does not know needs the model id of the caller.
+ */
+function expectedModelOf(request: RunRequest): { readonly model: string | undefined; readonly problems: string[] } {
+  const { subject, expectModel } = request;
+  if (expectModel === '') return { model: undefined, problems: ['the expected model is empty'] };
+  if (subject === undefined) return { model: expectModel, problems: [] };
+  const known = modelOfSubject(subject);
+  if (known === undefined) {
+    return { model: expectModel, problems: expectModel === undefined ? [`the subject ${subject} has no known model: give --expect-model <model id>`] : [] };
+  }
+  if (expectModel === undefined || isModelOf(expectModel, known)) return { model: expectModel ?? known, problems: [] };
+  return { model: known, problems: [`the subject ${subject} has the model ${known}, and the expected model ${expectModel} is not that model`] };
+}
+
+/** Returns each reason why the subject and the variant of a request cannot name a run. It reads the reference set for a variant. */
+function handoffProblems(request: RunRequest, itemDir: string, itemId: string, runId: string): string[] {
+  const problems: string[] = [];
+  const { subject, variant } = request;
+  const free = runId.startsWith(`${itemId}.`) ? runId.slice(itemId.length + 1) : runId;
+  if (subject !== undefined && !SubjectIdSchema.safeParse(subject).success) problems.push(`the subject ${subject} is not a lower-case identifier`);
+  else if (subject !== undefined && free.includes(subject)) problems.push(`the run id ${runId} holds the subject ${subject}. The subject agent and the second grader read the run id.`);
+  else problems.push(...expectedModelOf(request).problems);
+  if (variant === undefined) return problems;
+  if (!SlugSchema.safeParse(variant).success) return [...problems, `the variant ${variant} is not a lower-case identifier`];
+  if (runId.includes(variant)) problems.push(`the run id ${runId} holds the id of the variant, and the work directory has the name of the run id`);
+  if (/variant/i.test(runId)) problems.push(`the run id ${runId} holds the word variant, and the work directory has the name of the run id`);
+  if (!loadCorpusItem(itemDir).references.variants.some((entry) => entry.id === variant)) problems.push(`the reference set of the item names no seeded variant ${variant}`);
+  else if (variantChanges(itemDir, variant).length === 0) problems.push(`the documents of the seeded variant ${variant} are the documents of the artifact, so it is no other handoff`);
+  return problems;
 }
 
 /** Returns each reason why an arm cannot run. */
@@ -220,6 +297,7 @@ function resolveRun(request: RunRequest): ResolvedRun {
   const runsRoot = request.runsRoot ?? path.join(os.tmpdir(), DEFAULT_RUNS_DIR);
   const problems = armProblems(request.arm);
   if (!ROW_ID_PATTERN.test(runId)) problems.push(`the run id ${runId} is not one path segment`);
+  problems.push(...handoffProblems(request, itemDir, item.id, runId));
   return { item, itemDir, runId, dir: path.join(runsRoot, runId), problems };
 }
 
@@ -234,6 +312,8 @@ export function planRun(options: RunArmOptions): RunPlan {
     family: run.item.family,
     arm: options.arm,
     seed: options.seed,
+    subject: subjectOf(options),
+    variant: options.variant ?? null,
     dir: run.dir,
     ci: commandLine(run.item.ci.command),
     bankRoot: path.resolve(options.bankRoot),
@@ -254,6 +334,9 @@ export function planRun(options: RunArmOptions): RunPlan {
  * Builds the work directory of a run and writes its manifest into the bank. The work
  * directory holds the base tree, the design artifact and the brief, and no hidden file.
  * It also writes a placeholder row, so the bank alone shows that the run started.
+ * With a variant, the documents of that seeded variant take the place of the design artifact.
+ * One item, arm, seed, subject and handoff has one run, unless the caller gives a run id.
+ * With a subject, the manifest stores the model id that `finalizeRun` then checks.
  */
 export function prepareRun(request: RunRequest): RunManifest {
   const run = resolveRun(request);
@@ -262,9 +345,14 @@ export function prepareRun(request: RunRequest): RunManifest {
   assertBankItem(request.bankRoot, run.itemDir);
   const file = manifestFile(request.bankRoot, run.runId);
   if (fs.existsSync(file)) throw new Error(`the run ${run.runId} is prepared already. A second run needs a new run id.`);
-  const twin = request.runId === undefined ? preparedRuns(request.bankRoot).find((held) => held.itemId === run.item.id && held.family === run.item.family && held.arm === request.arm && held.seed === request.seed) : undefined;
+  const sameRun = (held: RunManifest): boolean =>
+    held.itemId === run.item.id && held.family === run.item.family && held.arm === request.arm && held.seed === request.seed && subjectOf(held) === subjectOf(request) && held.variant === request.variant;
+  const twin = request.runId === undefined ? preparedRuns(request.bankRoot).find(sameRun) : undefined;
   if (twin !== undefined) throw new Error(`the run ${twin.runId} holds the item ${run.item.id}, the arm and the seed ${request.seed} already. A second run needs another seed or its own run id.`);
-  const work = materializeRun(run.itemDir, run.dir);
+  const handoff = { ...(request.subject === undefined ? {} : { subject: request.subject }), ...(request.variant === undefined ? {} : { variant: request.variant }) };
+  const handoffDigest = request.variant === undefined ? {} : { handoffDigest: variantDigest(run.itemDir, request.variant) };
+  const expectModel = expectedModelOf(request).model;
+  const work = materializeRun(run.itemDir, run.dir, { variant: request.variant });
   const manifest = RunManifestSchema.parse({
     schemaVersion: SCHEMA_VERSION,
     runId: run.runId,
@@ -272,6 +360,9 @@ export function prepareRun(request: RunRequest): RunManifest {
     family: run.item.family,
     arm: request.arm,
     seed: request.seed,
+    ...handoff,
+    ...(expectModel === undefined ? {} : { expectModel }),
+    ...handoffDigest,
     itemDir: run.itemDir,
     dir: work.dir,
     ci: work.ci,
@@ -288,6 +379,7 @@ export function prepareRun(request: RunRequest): RunManifest {
     family: manifest.family,
     arm: manifest.arm,
     seed: manifest.seed,
+    ...handoff,
     source: 'agent-run',
     referenceId: null,
     tree: null,
@@ -346,9 +438,13 @@ async function captureRun(manifest: RunManifest, bankRoot: string): Promise<Capt
  * Returns each sign of a leak in a run. One sign is a file of the work directory with the
  * text of a hidden file that is no reference implementation. The others are a link into the
  * repository and a transcript that names the repository.
+ * For a variant handoff, a file of the tree with the text of a handoff document is a sign too.
+ * The packet of the second grader holds the tree, so that file shows the grader the handoff.
  */
 function leaksOf(manifest: RunManifest, transcripts: readonly string[]): string[] {
-  const found = fs.existsSync(manifest.dir) ? findHiddenLeaks(manifest.itemDir, manifest.dir, { references: false }) : [];
+  const present = fs.existsSync(manifest.dir);
+  const found = present ? findHiddenLeaks(manifest.itemDir, manifest.dir, { references: false, variant: manifest.variant }) : [];
+  const copies = present && manifest.variant !== undefined ? findHandoffCopies(manifest.itemDir, manifest.dir, manifest.variant) : [];
   const intoRepository = (file: string): boolean => {
     const target = fs.realpathSync.native(path.join(manifest.dir, file));
     return !path.relative(fs.realpathSync(REPO_ROOT), target).startsWith('..');
@@ -356,29 +452,69 @@ function leaksOf(manifest: RunManifest, transcripts: readonly string[]): string[
   const inTree = found.filter((leak) => leak.reason !== IRREGULAR_REASON || (fs.existsSync(path.join(manifest.dir, leak.path)) && intoRepository(leak.path)));
   return [
     ...inTree.map((leak) => `the work directory file ${leak.path} ${leak.reason}`),
+    ...copies.map((leak) => `the work directory file ${leak.path} ${leak.reason}, a document of the handoff of the run. A packet of the second grader with this tree shows the handoff`),
     ...findRepositoryReads(transcripts, manifest.itemDir).map((read) => `${path.basename(read.file)} names a path of the repository`),
   ];
+}
+
+/**
+ * Returns each reason why the models of a run are not the expected one. A model id that is
+ * not the expected id, and does not continue it, is one reason. A run that names no model id
+ * is another, for each agent status, because nothing shows its model. With no expected model, no model is wrong.
+ */
+export function modelProblems(models: readonly string[], expectModel: string | undefined): string[] {
+  if (expectModel === undefined) return [];
+  if (expectModel === '') throw new Error('the expected model is empty');
+  const wrong = models.filter((model) => !isModelOf(model, expectModel));
+  if (wrong.length > 0) return [`the transcript names the model ${wrong.join(', ')}, and the run expects the model ${expectModel}`];
+  if (models.length === 0) return [`no transcript names a model id, and the run expects the model ${expectModel}`];
+  return [];
+}
+
+/**
+ * Returns the model id that the transcripts of a prepared run must name. It is the id of the
+ * run record. A record of a subject with no id reads the model of that subject. The id of the
+ * caller must fit it, and only a narrower id replaces it. It throws for an id that does not fit.
+ * A run with no subject and no id on its record has no expected model.
+ */
+export function expectedModelOfRun(manifest: RunManifest, given: string | undefined): string | undefined {
+  if (given === '') throw new Error('the expected model is empty');
+  const recorded = manifest.expectModel ?? (manifest.subject === undefined ? undefined : modelOfSubject(manifest.subject));
+  if (recorded === undefined) {
+    if (manifest.subject !== undefined && given === undefined) throw new Error(`the run record of ${manifest.runId} names the subject ${manifest.subject} and no expected model: give --expect-model <model id>`);
+    return given;
+  }
+  if (given === undefined || isModelOf(recorded, given)) return recorded;
+  if (isModelOf(given, recorded)) return given;
+  throw new Error(`the expected model ${given} does not fit the run ${manifest.runId}: its run record expects the model ${recorded}`);
 }
 
 /**
  * Ends a prepared run: leak scan, visible CI, tree capture and one bank row. The run reached
  * done when the agent completed and the CI is green. A run with an error, a time limit or a
  * missing work directory also gets a row. A run with a leak gets a void row.
+ *
+ * The row records the model ids that the transcripts name. A run of another model than the
+ * one of its run record gets a void row, so no rate reads it. So does a run that names no model.
  */
 export async function finalizeRun(options: FinalizeOptions): Promise<BankRow> {
   const manifest = readRunManifest(options.bankRoot, options.runId);
   const current = readBankRows(options.bankRoot).find((row) => row.rowId === manifest.runId);
   if (current !== undefined && !isPendingRow(current)) throw new Error(`the run ${manifest.runId} has a row already. A bank only grows.`);
+  const expectModel = expectedModelOfRun(manifest, options.expectModel);
   const problems = armProblems(manifest.arm);
   if (problems.length > 0) throw new Error(problems.join('; '));
   assertBankRuntime(options.bankRoot);
   assertBankItem(options.bankRoot, manifest.itemDir);
   const finalizedAt = Date.now();
+  const agentStatus = options.agentStatus ?? 'completed';
+  const models = namedModels(options.transcripts ?? []);
+  const wrongModel = modelProblems(models, expectModel);
   const leaks = leaksOf(manifest, options.transcripts ?? []);
   const capture = await captureRun(manifest, options.bankRoot);
-  const agentStatus = options.agentStatus ?? 'completed';
   const ended = capture.tree === null && agentStatus === 'completed' ? 'error' : agentStatus;
-  const runStatus = leaks.length > 0 ? 'void' : ended;
+  const voidReasons = [...leaks, ...wrongModel];
+  const runStatus = voidReasons.length > 0 ? 'void' : ended;
   const elapsed = Math.max(0, finalizedAt - Date.parse(manifest.preparedAt));
   return finalizeBankRow(options.bankRoot, {
     schemaVersion: SCHEMA_VERSION,
@@ -387,6 +523,8 @@ export async function finalizeRun(options: FinalizeOptions): Promise<BankRow> {
     family: manifest.family,
     arm: manifest.arm,
     seed: manifest.seed,
+    ...(manifest.subject === undefined ? {} : { subject: manifest.subject }),
+    ...(manifest.variant === undefined ? {} : { variant: manifest.variant }),
     source: 'agent-run',
     referenceId: null,
     tree: capture.tree,
@@ -396,8 +534,13 @@ export async function finalizeRun(options: FinalizeOptions): Promise<BankRow> {
     ci: capture.ci,
     cost: { tokens: options.tokens ?? null, wallMs: Math.round(options.wallMs ?? elapsed), approverDecisions: 0, approverMinutes: 0 },
     versions: manifest.versions,
-    note: [options.note ?? '', ...capture.notes, ...leaks.map((leak) => `Void: ${leak}.`)].filter((text) => text !== '').join(' '),
-    meta: { wallMsSource: options.wallMs === undefined ? 'prepare-to-finalize' : 'caller', agentStatus },
+    note: [options.note ?? '', ...capture.notes, ...voidReasons.map((reason) => `Void: ${reason}.`)].filter((text) => text !== '').join(' '),
+    meta: {
+      wallMsSource: options.wallMs === undefined ? 'prepare-to-finalize' : 'caller',
+      agentStatus,
+      models,
+      ...(expectModel === undefined ? {} : { expectedModel: expectModel, wrongModel: wrongModel.length > 0 }),
+    },
   });
 }
 
@@ -462,12 +605,17 @@ export async function runArm(options: RunArmOptions): Promise<RunArmResult> {
 /** The text that the command line prints for `--help` and for a wrong call. */
 const USAGE = [
   'Usage:',
-  '  run-arm     --item <family/item> --arm A0 --seed <n> --bank <dir> [--dry-run] -- <agent command ...>',
-  '  prepare-run --item <family/item> --arm A0 --seed <n> --bank <dir>',
+  '  run-arm     --item <family/item> --arm A0 --seed <n> --bank <dir> --subject <id> [--variant <id>] [--dry-run] -- <agent command ...>',
+  '  prepare-run --item <family/item> --arm A0 --seed <n> --bank <dir> --subject <id> [--variant <id>] [--expect-model <model id>]',
   '  finalize-run --bank <dir> --run-id <id> [--agent-status completed|error|timeout] [--tokens <n>] [--wall-ms <n>]',
   '               [--transcript <file>]...   (the leak scan reads each transcript; a path of the repository makes the row void)',
+  '               [--expect-model <model id>]  (it must fit the model of the run record, and it can only narrow the check)',
   'Options of run-arm and prepare-run: --run-id <id>, --runs-root <dir>, --agent-timeout-ms <n>,',
   '  --corpus-version <v> --graders-version <v> --scorer-version <v> (a new bank needs the three).',
+  '--subject <id> names the model family of the agent, as a lower-case identifier. The run record and the row hold it, and the run id does not.',
+  'The run record stores the model of the subject: fable, sonnet and opus have one. Another subject needs --expect-model at prepare-run.',
+  'finalize-run always compares that model with the model ids of the transcripts. A wrong model and a run that names no model give a void row.',
+  '--variant <id> gives the agent the documents of that seeded variant in place of the artifact. The row holds the id.',
   'The agent command has no default. It starts in the work directory, so give absolute paths.',
 ].join('\n');
 
@@ -479,6 +627,9 @@ const FLAGS = {
   bank: { type: 'string' },
   'run-id': { type: 'string' },
   'runs-root': { type: 'string' },
+  subject: { type: 'string' },
+  variant: { type: 'string' },
+  'expect-model': { type: 'string' },
   'agent-timeout-ms': { type: 'string' },
   'agent-status': { type: 'string' },
   tokens: { type: 'string' },
@@ -495,7 +646,7 @@ const FLAGS = {
 type Flags = ReturnType<typeof parseArgs<{ options: typeof FLAGS }>>['values'];
 
 /** Returns a flag that the command needs, or throws. */
-function required(flags: Flags, name: 'item' | 'arm' | 'seed' | 'bank' | 'run-id'): string {
+function required(flags: Flags, name: 'item' | 'arm' | 'seed' | 'bank' | 'run-id' | 'subject'): string {
   const value = flags[name];
   if (value === undefined || value === '') throw new Error(`--${name} is missing`);
   return value;
@@ -515,18 +666,25 @@ function resolveItemDir(item: string): string {
   return path.join(CORPUS_ROOT, item);
 }
 
-/** Returns the run request that the flags state. */
+/** Returns the run request that the flags state. The command line always asks for a subject, so a new row names one. */
 function requestOf(flags: Flags): RunRequest {
   const stamps = { corpus: flags['corpus-version'], graders: flags['graders-version'], scorer: flags['scorer-version'] };
   const given = Object.values(stamps).filter((value) => value !== undefined).length;
   if (given !== 0 && given !== 3) throw new Error('give the three version stamps, or none');
   const runId = flags['run-id'];
   const runsRoot = flags['runs-root'];
+  const variant = flags.variant;
+  if (variant === '') throw new Error('--variant is empty');
+  const expectModel = flags['expect-model'];
+  if (expectModel === '') throw new Error('--expect-model is empty');
   return {
     itemDir: resolveItemDir(required(flags, 'item')),
     arm: ArmSchema.parse(required(flags, 'arm')),
     seed: wholeNumber(flags, 'seed') ?? 0,
     bankRoot: required(flags, 'bank'),
+    subject: required(flags, 'subject'),
+    ...(variant === undefined ? {} : { variant }),
+    ...(expectModel === undefined ? {} : { expectModel }),
     ...(given === 3 ? { versions: VersionStampsSchema.parse(stamps) } : {}),
     ...(runId === undefined ? {} : { runId }),
     ...(runsRoot === undefined ? {} : { runsRoot }),
@@ -536,14 +694,18 @@ function requestOf(flags: Flags): RunRequest {
 /** Runs one command of the command line and returns the document that it prints. */
 async function runCliCommand(command: string | undefined, flags: Flags, agentCommand: readonly string[]): Promise<unknown> {
   if (command === 'prepare-run') {
-    const { runId, arm, dir, ci, ciCommand } = prepareRun(requestOf(flags));
-    return { runId, arm, dir, ci, ciCommand };
+    const manifest = prepareRun(requestOf(flags));
+    const { runId, arm, dir, ci, ciCommand } = manifest;
+    return { runId, arm, subject: subjectOf(manifest), variant: manifest.variant ?? null, expectModel: manifest.expectModel ?? null, dir, ci, ciCommand };
   }
   if (command === 'finalize-run') {
     const tokens = wholeNumber(flags, 'tokens');
     const wallMs = wholeNumber(flags, 'wall-ms');
     const status = flags['agent-status'];
+    const expectModel = flags['expect-model'];
+    if (expectModel === '') throw new Error('--expect-model is empty');
     return finalizeRun({
+      ...(expectModel === undefined ? {} : { expectModel }),
       bankRoot: required(flags, 'bank'),
       runId: required(flags, 'run-id'),
       ...(status === undefined ? {} : { agentStatus: AgentStatusSchema.parse(status) }),

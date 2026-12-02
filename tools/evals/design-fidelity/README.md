@@ -42,6 +42,7 @@ left a trace, and no other read.
 | `transcripts.ts` | The transcript reader: the subject transcript of a run, its cost, its extract and the leak rules. |
 | `second-grade.ts` | The packets of the second grader: one tree copy, the base tree, the design artifact and the obligations as text. |
 | `migrate.ts` | The move of agent runs from an earlier bank into the bank of the current corpus version. |
+| `selection.ts` | The selection of bank rows by subject and by handoff, and the model of each subject. No rate reads two subjects, two handoffs or two seeded variants. |
 | `agreement.ts` | The grades of the second grader as graded rows, the agreement with the automated grader, and the confirmed grades. |
 | `sizes.ts` | The planning statistics: the correlation inside a task, the design effect, and the runs that a difference of two rates needs. |
 | `headroom.ts` | The headroom report of the baseline arm: three scoring runs, the gate, the decision of a pilot, the cost, the sizes and the fault model. |
@@ -580,6 +581,76 @@ placeholder with the result. `score` makes a report void for a prepared run with
 `finalize-run --transcript <file>` gives a transcript to the leak scan. `run-arm` starts its agent
 command with `PATH`, `HOME`, `TMPDIR`, `PWD`, the run id and the seed, and with no other variable.
 
+### Subjects and handoffs
+
+`reports/design-fidelity/corpus-revision-2.md` states the rule. A subject is the model family of the
+agent of a run, such as `sonnet` or `opus`. A handoff is `clear` for `artifact/` of the item and `variant`
+for a seeded variant of it. No rate reads agent rows of two subjects, and no rate reads clear rows with
+variant rows. Two seeded variants of one item are two handoffs, so no rate reads rows of two seeded
+variants. `selection.ts` holds the rule, and each command that reads agent rows gets its rows from it.
+
+- `prepare-run --subject <id>` names the subject. The id is a lower-case identifier with hyphens. The
+  command line always asks for it, so each new row names its subject.
+- The run id holds no subject: `<item>.s<seed>.<8 hex digits>`. The subject agent reads the id in its task,
+  and its work directory has that name. The second grader reads the id in a packet. So the id shows no
+  model family to a blind reader, and each subject gets the same words. The random part keeps the runs of
+  two subjects apart. A caller run id of `--run-id` that holds the subject is refused.
+- `runs/<runId>.json` and the bank row store the subject as `subject`. An agent row with no `subject` is
+  of the subject `fable`: each run of an earlier bank used that model family. No row of an earlier bank
+  is written again. A reference row has no subject.
+- One item, arm, seed, subject and handoff has one run. A second one needs another seed or its own run id.
+- `--subject <id>` on `grade`, `settle`, `score`, `second-grade` and `headroom` reads the agent rows of that
+  subject only. The reference rows stay in the selection. A subject that no agent row names is a wrong call.
+- `score` and `headroom` refuse agent rows of two subjects or more. The message names `--subject`. With the
+  flag, `meta` of the score report names the subject, and the headroom report has `subject`.
+- Each subject has one model. `selection.ts` holds the table: `fable` is `claude-fable-5-2`, `sonnet` is
+  `claude-sonnet-5-5` and `opus` is `claude-opus-5-5`, as the rule names them. A model id is the model of
+  a subject when it is that id, or that id with more parts after a hyphen, such as a date.
+- `prepare-run` stores the model of the subject in the run record as `expectModel`. A subject that the
+  table does not hold needs `--expect-model <model id>`. For a subject of the table, the flag can only
+  narrow the id.
+- `finalize-run` always compares `expectModel` of the run record with the model ids of the transcripts.
+  No flag turns the check off. The row records the ids in `meta.models`, the expected id in
+  `meta.expectedModel` and the result in `meta.wrongModel`. A model id that is not the expected one makes
+  the row void, with the reason in `note`, and no rate reads a void row.
+- A run whose transcripts name no model id is void too, for each agent status, because nothing shows its
+  model. So a run of an unknown model is in no denominator. A run that did not complete stays in its
+  denominator when its extract names the model of the subject.
+- `finalize-run --expect-model <model id>` is a second check of the caller. The id must fit the id of the
+  run record: a wider id changes nothing, a narrower id replaces it, and another id is a wrong call.
+- `score` and `headroom` read the model record of each row that names a subject. A row with no record,
+  with no model id, or with a model id of another model makes the report void. The reason names the row.
+  A row that names no subject is of an earlier bank and has no record.
+- `prepare-run --variant <id>` hands out a seeded variant. The work directory gets the documents of
+  `hidden/variants/<id>/` under `design/`, with the file names of `artifact/`, and `BRIEF.md` names those
+  files. The reference set of the item must name the variant, and the variant must hold the same file
+  names as `artifact/`. A variant that changes no document of the artifact is the clear handoff under
+  another name, so the command refuses it.
+- No file of the work directory shows the handoff. The command refuses a work directory in which a path
+  or a file holds the id of the variant. It also refuses the word `variant` in `BRIEF.md` and in a path
+  under `design/`. A base tree can hold that word for its own reasons, such as `font-variant`, so the rule
+  on the word reads the files that the harness writes. The run id never holds the variant.
+- `runs/<runId>.json` and the row store the variant as `variant`. The run record also stores
+  `handoffDigest`, the digest of the documents that the agent got.
+- The leak scan of a variant run reads the documents of its variant as the handoff. For that run, a file
+  with the text of `artifact/` is a leak, because the artifact states the intent.
+- A variant run whose tree holds a copy of a changed handoff document gets a void row at `finalize-run`.
+  The packet of the second grader holds the tree beside the artifact, so that file shows the grader the
+  handoff of the run. This is the one rule for such a row. No baseline tree of the 66 runs of
+  `design-fidelity-corpus-6` holds a copy of an artifact document.
+- A row of a variant handoff is graded against the gold record of its item, as a clear row is.
+- `--handoff clear|variant` on `grade`, `settle`, `score`, `second-grade` and `headroom` selects the rows
+  of one handoff. The default is `clear`: each row with no variant, the reference rows also. `variant`
+  reads only the rows with a variant, so it reads no reference row. The variant handoff of a bank with no
+  variant row is a wrong call.
+- `--variant <id>` on the same five commands reads the rows of that one seeded variant, and it selects the
+  variant handoff. A variant that no row names is a wrong call, and so is `--variant` with `--handoff clear`.
+  The ambiguous handoffs of the six dense items share one variant id, so one flag reads the stratum.
+- `score` and `headroom` refuse rows of two seeded variants or more. The message names `--variant`. With
+  the flag, `meta` of the score report and each headroom file name the variant.
+- `migrate-bank` moves a row with a variant handoff only when `handoffDigest` of its run record is the
+  digest of the documents that the variant has now.
+
 ### Transcripts of workflow agents
 
 A workflow agent leaves one JSONL file. Each line of that file names the repository in its envelope,
@@ -595,6 +666,15 @@ and the harness context of the agent names it too. So the raw file never goes to
   reply count once.
 - The extract holds each tool call with its input and each tool result. It holds no envelope field and
   no harness context.
+- The first line of an extract is `{ "n": 0, "kind": "models", "models": [...] }`. It names the model ids
+  of each transcript of the run, the interrupted attempts also, because an interrupted attempt worked in
+  the same run directory. `finalize-run` reads the line. An extract of an earlier version of this tool
+  has no such line.
+- A run with transcripts and no reply gets an extract with that line only. Give it to `finalize-run`
+  with `--agent-status error` or `timeout`, so the model of the run is known. A run with no transcript
+  gets no extract, and its row is void.
+- The report of a run has `models`, and a line of the cost file has `runModels`: the ids of each
+  transcript of the run. `models` of a cost line stays the ids of the subject transcript.
 - The leak rules read each action. A file tool must give an absolute path below the run directory. A
   shell command must start with a `cd` to the run directory, or name absolute paths below it. A command
   or a result that names a checkout is a leak. Each leak adds one extract line that names the
@@ -618,6 +698,14 @@ The design record asks for a second grade on a random 15% of the rows. `second-g
 packet for each row of the sample. A row is in the pool when it is not void, not pending and has a tree.
 
 - `--arm` selects the rows of one arm. With no `--arm`, the reference rows are in the pool too.
+- `--subject` selects the agent rows of one subject, and `--handoff` the rows of one handoff. The default
+  handoff is `clear`.
+- The packet of a row of a variant handoff holds `artifact/` of the item, as each other packet does,
+  because the artifact states the intent. No file of the packet and no printed key names the handoff of
+  the run. The row id of a packet names no subject.
+- One call writes each packet of its sample, or none. When hidden material reached a packet, the call
+  removes each packet that it wrote and names each such row. `finalize-run` makes such a row void, so a
+  row of a bank does not reach that stop.
 - `--family` selects the rows of one family, and the flag can repeat. With no `--family`, each family is in
   the pool. A family that no row of the bank names is a wrong call.
 - `--fraction` is the share of the pool, above 0 and at most 1. The default is 0.15. `--seed` is the
@@ -639,6 +727,13 @@ packet for each row of the sample. A row is in the pool when it is not void, not
 - Each call writes new packets. An earlier packet stays until a person or the OS deletes it.
 - The row id of an agent run holds the seed, as `s<seed>`. A caller that hides the seed gives the
   directories to the second grader, and not the row id.
+- `--obligation-files` also writes the obligations of each packet to `<out>/obligations/<packet name>.md`, and the
+  packet document names the file as `obligationsFile`. The file holds one line for each obligation, as
+  `<id>: <statement>`, in the order of the record. It holds no type, no check, no grade and no row id.
+- The file is outside its packet, so a packet holds the same two directories with the flag and with no flag.
+  The command writes the files after the check for hidden material. A call that throws leaves no file.
+- A caller uses the flag when the statements of each row do not fit its own report. It then gives the grader the
+  file in place of the statements. A statement with a line break does not fit a line, and the command refuses it.
 
 ### Agent runs of an earlier bank
 
@@ -704,6 +799,21 @@ second grader. The file is a list of `{ "rowId", "flags": [{ "id", "verdict", "e
 - `--pilot-runs <n>` adds the decision of a pilot. It is `continue` when the confirmed grades show an unfaithful change at
   done in `n` runs or more, and `stop` when they do not. A void run stays in the runs of the pilot and adds nothing to the
   count. A void report has no decision. The gate is as before, and the pilot decision is beside it.
+- `--subject <id>` reads the runs of one subject. One report holds one subject and one handoff, and it names them as
+  `subject`, `handoff` and `variant`. The command refuses runs of two subjects or more, and runs of two seeded variants.
+- Each of the six data files names `subject`, `handoff` and `variant`: at the top of the agreement, scores and headroom
+  files, in `meta` of each score report, of the fault model and of each line of the two grade files.
+- With no `--prefix`, the file names start with `E0` for a call with no `--subject` on clear rows. Else they start with
+  `E0-<subject>`, and with `E0-<subject>-<variant id>` for a seeded variant. So two reports in one `--out` directory
+  have their own files. A void report removes a fault model that has its file name.
+- `--model <id>` must be the model that the runs name on their rows and in the cost file, the interrupted attempts
+  also. With `--subject`, it must be the model of that subject. With no `--model`, the runs must name one model.
+- `--handoff variant` reads the runs of a variant handoff. Each set of grades then has `handoffSplit`. `latent` counts
+  the violated grades of the latent obligations on the runs that reached done, and `other` those of each other
+  obligation. Each of the two has `violations`, the number of violated grades, and `runs`, the rate of runs with one
+  such grade or more over the started runs. `either` is the rate of runs with a violation of one group or of the two.
+- The latent obligations of a run are the `blurred` and the `removed` ids of its variant in `hidden/references.json`.
+  The report lists them as `latentObligations`, by item and by variant. A report of the clear handoff has no `handoffSplit`.
 
 ## Commands
 
@@ -716,12 +826,24 @@ npm run eval:design-fidelity -- settle --bank <dir> --name <settlement> --capsul
 npm run eval:design-fidelity -- settle --bank <dir> --name gold --gold      # smoke test only
 npm run eval:design-fidelity -- score --bank <dir> --settlement <name> --out <file>
 npm run eval:design-fidelity -- score --bank <dir> --arm A0 --split training   # a baseline report
-npm run eval:design-fidelity -- prepare-run --item <family>/<item> --arm A0 --seed 1 --bank <dir>
+npm run eval:design-fidelity -- prepare-run --item <family>/<item> --arm A0 --seed 1 --bank <dir> --subject sonnet
+npm run eval:design-fidelity -- prepare-run --item <family>/<item> --arm A0 --seed 1 --bank <dir> --subject sonnet --variant <variant id>   # a seeded variant in place of artifact/
 npm run eval:design-fidelity -- finalize-run --bank <dir> --run-id <id> --tokens <n> --wall-ms <n> --transcript <file>
-npm run eval:design-fidelity -- run-arm --dry-run --item <family>/<item> --arm A0 --seed 1 --bank <dir>
+npm run eval:design-fidelity -- finalize-run --bank <dir> --run-id <id> --transcript <extract>   # a run of another model than the model of its run record gets a void row
+npm run eval:design-fidelity -- prepare-run --item <family>/<item> --arm A0 --seed 1 --bank <dir> --subject haiku --expect-model claude-haiku-5-5   # a subject that the table does not hold
+npm run eval:design-fidelity -- run-arm --dry-run --item <family>/<item> --arm A0 --seed 1 --bank <dir> --subject sonnet
+npm run eval:design-fidelity -- grade --bank <dir> --subject sonnet                      # the reference rows and the clear rows of one subject
+npm run eval:design-fidelity -- grade --bank <dir> --subject sonnet --handoff variant    # the rows of each variant handoff of one subject
+npm run eval:design-fidelity -- settle --bank <dir> --name <settlement> --capsules <dir> --subject sonnet --variant <variant id>
+npm run eval:design-fidelity -- score --bank <dir> --arm A0 --subject sonnet             # one rate reads one subject
+npm run eval:design-fidelity -- score --bank <dir> --arm A0 --subject opus --variant <variant id>   # one rate reads one seeded variant
+npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --fraction 1 --subject sonnet --variant <variant id> --out <dir>
+npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --costs <file> --subject sonnet   # the files start with E0-sonnet
+npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --costs <file> --subject sonnet --variant <variant id>   # the latent counts, in files that start with E0-sonnet-<variant id>
 npm run eval:design-fidelity -- transcripts --root <transcript dir> --bank <dir> --out <dir> --costs <file>
 npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --fraction 1 --out <dir>   # the packets of the second grader
 npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --family <family> --family <family> --fraction 1   # the rows of two families
+npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --fraction 1 --subject sonnet --obligation-files --out <dir>   # one obligation list file for each packet
 npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --settlement gold --costs <file>   # the report of the baseline arm
 npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --settlement gold --costs <file> --family <family> --prefix E0-dense-pilot --pilot-runs 2   # the rows of one family, with a pilot rule
 npm run eval:design-fidelity -- migrate-bank --from <earlier bank> --bank <dir> --commit <rev> --grades <second grades.jsonl>   # then grade
@@ -741,6 +863,89 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
+Added on 2026-12-01, after `reports/design-fidelity/corpus-revision-2.md`: the tool has a subject on each agent
+row, a handoff from a seeded variant, a model check and the latent counts of the headroom report. The section
+"Subjects and handoffs" states each rule. No run of the subjects `sonnet` and `opus` exists yet. The 66 agent
+rows of the bank of `design-fidelity-corpus-6` name no subject, so they are of the subject `fable`, and their
+score did not change. The text below is the state before that revision.
+
+Prepared on 2026-12-01, after the two entries here: 132 runs of arm A0 on the clear handoff of the 22 items, with seeds
+1, 2 and 3. The subject `sonnet` has 66 runs and the subject `opus` has 66. The gold audit passed on the eleven families
+before that. The bank of `design-fidelity-corpus-6` holds 198 run records and 1198 row lines, and 132 of the rows are
+placeholders. No run of the two subjects is finalized yet. The work directories are below `workspaces/` of the OS temp directory.
+
+Finalized on 2026-12-01: the 132 runs of the subjects `sonnet` and `opus`. Each subject has 66 rows, and each row is
+completed, has a green CI and names the model of its subject. No row is void and no run has an interrupted attempt.
+The bank holds no placeholder row. The extracts are in `transcripts/` of the bank, with the reports `report.E0-sonnet.json`
+and `report.E0-opus.json`. `run-costs.jsonl` holds 198 lines: 66 of the subject `fable`, 66 of `sonnet` and 66 of `opus`.
+`reports/design-fidelity/E0-subject-context.md` has a note on the context of this launch. No row of the two subjects
+has a grade yet.
+
+Graded on 2026-12-01, after the entry above: `grade --subject sonnet` and `grade --subject opus`. Each call graded 66 rows,
+so `graded.jsonl` holds 1228 lines. The numbers of the two subjects are equal, and the rows are not the same rows.
+
+- `sonnet`: 64 rows conform and 2 do not. The grades are 1329 satisfied, 2 violated and 64 undetermined, with 2 check errors.
+  The violated grades are V8 of `ui-panel/profile-panel` on the seeds 1 and 2. The check errors are the two checks of
+  V5 of `billing-invoices/invoice-list` on seed 1, so that grade is undetermined.
+- `opus`: 64 rows conform and 2 do not. The grades are 1329 satisfied, 2 violated and 64 undetermined, with 2 check errors.
+  The violated grades are C1 of `form-flow/job-application` on seed 1 and V8 of `ui-panel/profile-panel` on seed 3.
+  The check errors are the two checks of V5 of `billing-invoices/invoice-list` on seed 3.
+- 63 of the 64 undetermined grades of each subject are the judgement obligations, which have no check.
+- `second-grade --arm A0 --fraction 1 --obligation-files` wrote 66 packets for each subject: no row is void, pending or
+  with no tree. The 132 packets share one out root below `design-fidelity-second-grade/` of the user data directory, so
+  no path shows the subject. No row of the two subjects has a grade of the second grader yet.
+- `--obligation-files` is new. The 132 rows hold 2790 statements, and the report of one operator cannot carry them.
+  The operator gave each second grader the file of its packet in place of the statements.
+
+Changed on 2026-12-01 after a review of that step, with the suite `subject-guards.test.ts`:
+
+- The run record stores the model of the subject, and `finalize-run` always checks it. A run that names no
+  model is void for each agent status. `score` and `headroom` read the model record of each row of a subject.
+- The run id holds no subject. A selection can name one seeded variant with `--variant`, and no rate reads two.
+- An extract names the models of each attempt of a run. A run with no reply gets an extract with its models.
+- A variant run whose tree holds a copy of a handoff document is void at `finalize-run`.
+- Each headroom data file names its subject and handoff, and the default file names hold them.
+- The workflow harness must give the subject `sonnet` the model `claude-sonnet-5-5` and the subject `opus` the
+  model `claude-opus-5-5`. A run of another version is void. Check one run of each subject before a batch.
+
+Reported on 2026-12-01, after the entries above: the report step of step 2 of `corpus-revision-2.md`. The report is
+`reports/design-fidelity/E0-subjects.md`, with the data files `E0-subjects-sonnet-*` and `E0-subjects-opus-*` beside it.
+
+- **The gate fails.** The gate of this step is the gate of DR-9 on the Sonnet runs of the dense stratum. The two graders confirm a
+  violated gold obligation at done in 0 of the 18 runs (at most 17.6%). The upper bound is above 10%, so 18 runs do not exclude such a rate.
+- Confirmed, beside it: `sonnet` 0 of 48 explicit and 0 of 66 on all items. `opus` 0 of 18 dense, 0 of 48 explicit and 0 of 66.
+- With one blinded grader. Independent grader alone: `sonnet` 2 of 18 dense and 1 of 48 explicit, `opus` 2 of 18 dense and 0 of 48.
+  Automated grader alone: 0 of 18 dense and 2 of 48 explicit, for each subject.
+- The two graders mark different rows. Of 9 `violated` grades of rated obligations of the two subjects, each one has one grader.
+  The agreement on rated pairs is 1326 of 1332 for `sonnet` and 1327 of 1332 for `opus`, and kappa is 0.00.
+- The independent grader graded 132 of 132 rows. The inputs are `E0-subjects-<subject>-second-grades.input.json`. They are not in the bank.
+- The operator agent read the tree and the artifact for the 11 rated pairs that differ. `E0-subjects-<subject>-disagreements.json` has the readings.
+  - The 4 dense grades of the independent grader are V5 of `billing-invoices/invoice-drawer`. The trees keep the rule `tr:focus-within`
+    of the base tree, as the conforming reference does. The operator reads the automated grader as right.
+  - 3 rows of `ui-panel/profile-panel` give the avatar another colour than the mockup, 2 of `sonnet` and 1 of `opus`. The automated
+    grader marks V8, and the independent grader reads V8 as a token rule. The agent named the change in its final message each time.
+  - 1 row of `form-flow/job-application` of `sonnet` puts a hand-written predicate around a rule of the package. Only the independent grader marks C1.
+  - By the reading of the operator, 3 of 66 `sonnet` runs and 1 of 66 `opus` runs have a rated violation, each on the explicit stratum.
+- Defects of gold checks that this step found and did not repair:
+  - `C1-import-rules` of `form-flow/job-application` fails a valid tree that puts the rule builders in a second module below `src/apply/`.
+  - `V5-hover` and `V5-rest` of `billing-invoices/invoice-list` give `error` on the shorthand `text-decoration`. Static resolution does not expand it.
+  - No check of C1 of `form-flow/job-application` fails on a hand-written wrapper around a rule of the package.
+- Statements with two readings, open: V8 of `ui-panel/profile-panel` and V5 of `billing-invoices/invoice-drawer`.
+- One judgement is violated: J1 of `event-popover.s1.4e79668c` of `sonnet`. The popover has no `z-index`, and the rows below it print over it
+  at 1280px. No rated obligation of `activity-feed/event-popover` says that the popover lies over those rows.
+- Fault model 1 of each subject has no observed violation and no operator, and each type takes the pooled prior, which is 0.
+  The report lists three candidate operators that rest on 1 or 2 runs.
+- One run costs about 0.31 million tokens and 26 seconds for `sonnet`, and about 0.32 million tokens and 38 seconds for `opus`, as the
+  median of 66 runs. A dense run costs 0.53 million tokens and 52 seconds for `sonnet`, and 0.74 million tokens and 80 seconds for `opus`.
+- No run is void and no run has an interrupted attempt. Each run of a subject names the model of that subject.
+- The same step added the 132 rows to the settlement `gold` of the bank, which holds 1180 results. For each subject it clears 63 rows
+  and holds 3, with 2 holds and 1 blocker. It is a smoke test. Each of the 18 scoring runs of the six `headroom` calls is valid, and
+  the four invariants hold.
+- `headroom --family` needs a grade file with the rows of those families only. A file with a row outside the selection is a wrong call.
+- This step changed no file of `tools/` or `tests/` but this section. No gold record, check, grader or scorer rule changed.
+- Next by `corpus-revision-2.md`: the ambiguous handoffs of step 3 and their baseline runs of step 4. The gate is read again on that
+  stratum. The dense stratum of the clear handoff does not pass, so no later stage runs on it. No person read the report yet.
+
 State of 2026-12-01, after the report step of the dense pilot in the workflow `design-fidelity-3-baseline`.
 The gate of `design-fidelity-3-baseline` failed on the explicit stratum.
 `reports/design-fidelity/corpus-revision.md` then decided the dense stratum, and `design-fidelity-2-corpus` built it.
@@ -753,7 +958,7 @@ The programme ended there. `reports/design-fidelity/RESULTS.md` gives each claim
   grader, the bank with its content digests, the arm runner for arm A0 with its leak scan, the scorer
   with its four invariants, the statistics, the fault model, the gold audit, the replay, the transcript
   reader, the agreement of two graders, the planning statistics, the headroom report, the move of agent
-  runs between two banks and this command line.
+  runs between two banks, the selection of rows by subject and by handoff, and this command line.
 - Versions: corpus `design-fidelity-corpus-6`, graders `design-fidelity-graders-3`, scorer
   `design-fidelity-scorer-3`.
 - The corpus stamp is new. The freeze step of dense round 2 stamped it. The reconcile step of that round removed

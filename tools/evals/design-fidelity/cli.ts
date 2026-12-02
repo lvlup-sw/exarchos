@@ -9,6 +9,9 @@
  *
  * `migrate-bank` moves the agent runs of an earlier bank into the bank of the current corpus version.
  *
+ * `grade`, `settle`, `score`, `second-grade` and `headroom` take `--subject`, `--handoff` and `--variant`.
+ * The flags select the agent rows of one subject and the rows of one handoff or of one seeded variant.
+ *
  * No command starts a model. A workflow agent does the work between `prepare-run` and
  * `finalize-run`, so this entry refuses `run-arm` with no `--dry-run`.
  *
@@ -39,6 +42,7 @@ import {
 import { headroomCommand } from './headroom.js';
 import { migrateBank } from './migrate.js';
 import { SCORER_VERSION } from './score.js';
+import { selectionLabel, selectionOf } from './selection.js';
 import { DEFAULT_SECOND_GRADE_FRACTION, writeSecondGradePackets } from './second-grade.js';
 import { transcriptsCli } from './transcripts.js';
 
@@ -51,25 +55,40 @@ const USAGE = [
   '  audit    [--item <family/item>]... [--fixtures] [--gaps] [--json]',
   '  ingest   --bank <dir> [--item <family/item>]... [--fixtures]',
   '           [--corpus-version <v> --graders-version <v> --scorer-version <v>]',
-  '  grade    --bank <dir>',
-  '  settle   --bank <dir> --name <settlement> (--gold | --capsules <dir>)',
+  '  grade    --bank <dir> [--subject <id>] [--handoff clear|variant] [--variant <variant id>]',
+  '  settle   --bank <dir> --name <settlement> (--gold | --capsules <dir>) [--subject <id>] [--handoff clear|variant] [--variant <variant id>]',
   '  score    --bank <dir> [--settlement <name>] [--experiment E0..E5] [--split <split>] [--arm <arm>] [--out <file>]',
+  '           [--subject <id>] [--handoff clear|variant] [--variant <variant id>]',
   '  second-grade --bank <dir> [--out <dir>] [--arm <arm>] [--family <family>]... [--fraction <0..1>] [--seed <n>]',
+  '           [--subject <id>] [--handoff clear|variant] [--variant <variant id>] [--obligation-files]',
   '  headroom --bank <dir> --second <grades.json> --out <dir> [--arm <arm>] [--settlement <name>] [--costs <file>] [--model <id>] [--harness <name>]',
-  '           [--family <family>]... [--prefix <name>] [--pilot-runs <n>]',
+  '           [--family <family>]... [--prefix <name>] [--pilot-runs <n>] [--subject <id>] [--handoff clear|variant] [--variant <variant id>]',
   '  migrate-bank --from <earlier bank> --bank <dir> [--commit <rev>] [--grades <file>]... [--costs <file>] [--transcripts <dir>]',
-  '  prepare-run  --item <family/item> --arm A0 --seed <n> --bank <dir>',
+  '  prepare-run  --item <family/item> --arm A0 --seed <n> --bank <dir> --subject <id> [--variant <variant id>] [--expect-model <model id>]',
   '  finalize-run --bank <dir> --run-id <id> [--agent-status completed|error|timeout] [--tokens <n>] [--wall-ms <n>] [--transcript <file>]...',
-  '  run-arm --dry-run --item <family/item> --arm A0 --seed <n> --bank <dir>',
+  '           [--expect-model <model id>]',
+  '  run-arm --dry-run --item <family/item> --arm A0 --seed <n> --bank <dir> --subject <id> [--variant <variant id>]',
   '  transcripts  --root <transcript dir> --bank <dir> --out <dir> [--run-id <id>]... [--costs <file>] [--checkout <dir>]...',
   'Each command but the last four takes --corpus <dir>. The default is the corpus of this repository.',
   '--gold builds each capsule from the hidden gold record. It is for the pipeline smoke test only.',
   '--capsules <dir> reads <dir>/<itemId>/capsule.json and alignment.json.',
   'second-grade writes one packet for each sampled row outside the repository. It prints no check and no grade.',
+  'second-grade --obligation-files also writes the obligations of each packet to <out>/obligations/<packet name>.md and prints the file.',
   'headroom scores the baseline rows with the automated grades, the second grades and the confirmed grades.',
-  'headroom --family reads the rows of the named families only. --prefix names the data files, and the default is E0.',
+  'headroom --family reads the rows of the named families only. --prefix names the data files.',
+  'With no --prefix the files start with E0, then the subject that --subject names, then the seeded variant.',
+  'headroom --model must be the model that the runs name. With --subject it must be the model of that subject.',
   'headroom --pilot-runs <n> adds the decision of a pilot: continue when n runs or more are unfaithful with the confirmed grades.',
   'migrate-bank moves each agent row whose item has the same public part as in the earlier bank. Run grade after it.',
+  '--subject <id> reads the agent rows of one subject only. An agent row that names no subject is of the subject fable.',
+  'score and headroom refuse agent rows of two subjects or more: give --subject. A reference row has no subject.',
+  'score and headroom make the report void for a row that names a subject and another model than the model of that subject.',
+  '--handoff clear reads the rows with no variant, and it is the default. --handoff variant reads only the rows of a seeded variant.',
+  '--variant <id> reads the rows of that one seeded variant, and it selects the variant handoff.',
+  'score and headroom refuse rows of two seeded variants or more: give --variant. Two variants of one item are two handoffs.',
+  'prepare-run --variant <id> hands out hidden/variants/<id>/ of the item in place of artifact/. It refuses a variant that changes no document.',
+  'prepare-run stores the model of the subject in the run record, and finalize-run always checks it against the transcripts.',
+  'A run of another model, and a run whose transcripts name no model, get a void row. The run id names no subject.',
 ].join('\n');
 
 /** The flags of the commands that this file runs. */
@@ -101,6 +120,10 @@ const FLAGS = {
   harness: { type: 'string' },
   prefix: { type: 'string' },
   'pilot-runs': { type: 'string' },
+  subject: { type: 'string' },
+  handoff: { type: 'string' },
+  variant: { type: 'string' },
+  'obligation-files': { type: 'boolean' },
   'corpus-version': { type: 'string' },
   'graders-version': { type: 'string' },
   'scorer-version': { type: 'string' },
@@ -206,10 +229,12 @@ async function ingestCommand(flags: Flags): Promise<CommandResult> {
 /** Grades each row of a bank that the automated grader did not grade yet. */
 async function gradeCommand(flags: Flags): Promise<CommandResult> {
   const bankRoot = required(flags, 'bank');
-  const graded = await gradeBank({ bankRoot, corpusRoot: corpusRootOf(flags) });
+  const selection = selectionOf(flags);
+  const graded = await gradeBank({ bankRoot, corpusRoot: corpusRootOf(flags), selection });
   const verdicts = graded.flatMap((row) => row.grades.map((grade) => grade.verdict));
   return json({
     bank: path.resolve(bankRoot),
+    ...selectionLabel(selection),
     graded: graded.length,
     conforming: graded.filter(conforms).length,
     notConforming: graded.filter((row) => !conforms(row)).length,
@@ -224,10 +249,12 @@ async function settleCommand(flags: Flags): Promise<CommandResult> {
   const name = required(flags, 'name');
   if ((flags.gold === true) === (flags.capsules !== undefined)) throw new Error('give --gold or --capsules <dir>, and not the two');
   const provider = flags.capsules === undefined ? goldCapsuleProvider : capsuleDirProvider(flags.capsules);
-  const result = await settleBank({ bankRoot, name, provider, corpusRoot: corpusRootOf(flags) });
+  const selection = selectionOf(flags);
+  const result = await settleBank({ bankRoot, name, provider, corpusRoot: corpusRootOf(flags), selection });
   return json({
     bank: path.resolve(bankRoot),
     settlement: name,
+    ...selectionLabel(selection),
     capsules: flags.gold === true ? 'gold (smoke test only)' : path.resolve(flags.capsules ?? ''),
     added: result.added.length,
     skipped: result.skipped.length,
@@ -250,6 +277,7 @@ function scoreCommand(flags: Flags): CommandResult {
     split: flags.split === undefined ? null : SplitSchema.parse(flags.split),
     arm: flags.arm === undefined ? null : ArmSchema.parse(flags.arm),
     corpusRoot: corpusRootOf(flags),
+    selection: selectionOf(flags),
   });
   if (flags.out !== undefined) {
     fs.mkdirSync(path.dirname(path.resolve(flags.out)), { recursive: true });
@@ -270,7 +298,8 @@ function numberOf(flags: Flags, name: 'fraction' | 'seed', fallback: number): nu
 /**
  * Writes the packets of the second grader for a sample of the rows of a bank. It prints the
  * directories and the obligations of each packet, and no check and no automated grade.
- * `--family` limits the rows to the named families.
+ * `--family` limits the rows to the named families. `--obligation-files` adds one file with the
+ * obligations of each packet.
  */
 function secondGradeCommand(flags: Flags): CommandResult {
   const bankRoot = required(flags, 'bank');
@@ -280,16 +309,19 @@ function secondGradeCommand(flags: Flags): CommandResult {
   if (!Number.isInteger(seed) || seed < 0) throw new Error('--seed is a whole number that is not negative');
   const families = flags.family ?? [];
   if (families.some((family) => family === '')) throw new Error('--family is empty');
+  const selection = selectionOf(flags);
   const result = writeSecondGradePackets({
     bankRoot,
     arm,
     families,
     fraction,
     seed,
+    selection,
     corpusRoot: corpusRootOf(flags),
+    obligationFiles: flags['obligation-files'] === true,
     ...(flags.out === undefined ? {} : { outRoot: flags.out }),
   });
-  return json({ bank: path.resolve(bankRoot), out: result.outRoot, arm, families, fraction, seed, rows: { ...result.rows, sampled: result.packets.length }, packets: result.packets });
+  return json({ bank: path.resolve(bankRoot), out: result.outRoot, arm, ...selectionLabel(selection), families, fraction, seed, rows: { ...result.rows, sampled: result.packets.length }, packets: result.packets });
 }
 
 /**
@@ -337,6 +369,9 @@ async function runCommand(command: string, flags: Flags): Promise<CommandResult>
       families: flags.family ?? [],
       prefix: flags.prefix,
       pilotRuns: flags['pilot-runs'],
+      subject: flags.subject,
+      handoff: flags.handoff,
+      variant: flags.variant,
     });
   }
   throw new Error(`unknown command ${command}`);

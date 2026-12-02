@@ -165,3 +165,102 @@ the 48 runs on the explicit items.
 - A `git status` or a `git rev-parse` in a run directory found no repository, in 9 runs.
 - The operator also read the shell commands by hand, as above. Each one stays in the run directory.
 - The cost of each run is in `reports/design-fidelity/bank/design-fidelity-corpus-6/run-costs.jsonl`.
+
+## Note of 2026-12-01: the launch of the subjects `sonnet` and `opus`
+
+This note lists what differs for the 132 runs of arm A0 on the clear handoff of the 22 items. The rule
+for the two subjects is in `reports/design-fidelity/corpus-revision-2.md`. No number here reads a run of
+the subject `fable`.
+
+- Source: the transcript reader, as above.
+- Data: `reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/report.E0-sonnet.json` and
+  `report.E0-opus.json` beside it, field `harnessContext`. `report.json` of that directory stays the
+  report of the dense pilot.
+- Runs: 66 of the subject `sonnet` and 66 of the subject `opus` (22 items, 3 seeds). The harness date of
+  the runs is 2026-12-01. The runs of `sonnet` started from 05:17 to 05:19 UTC on 2026-12-02, and the runs
+  of `opus` from 05:19 to 05:22 UTC.
+- Model id of each run of `sonnet`: `claude-sonnet-5-5`. Model id of each run of `opus`: `claude-opus-5-5`.
+  No transcript names a second model.
+- The 66 agents of one subject saw one context. The two contexts differ in the model identity only.
+- There is one launch and no interrupted attempt. Each run has one transcript.
+
+### What is the same
+
+- The task of the run in its frame, the system prompt of a workflow subagent and the reminder about the
+  handback tool. The task names no subject and no model family.
+- The environment with the worktree of this repository as the working directory, and the date.
+- The four instruction files, each with the same size as above.
+- The branch name, the main branch, the name of the git user and the attribution lines.
+- After the first reply, the instruction blocks of eight MCP servers.
+
+### What differs
+
+- The model identity is `claude-sonnet-5-5` or `claude-opus-5-5`.
+- The names of 340 deferred tools and the listing of 189 skills.
+- Each agent saw a relayed request of the session user, before the task. The request says that the
+  subject agents were of the model family `fable`, and it asks for `sonnet` or `opus`. It also says that
+  the corpus needs more nuance, and it names the resolution of design ambiguity and a capsule. The frame
+  says that this request wins when the task conflicts with it.
+- The git status names 31 changed paths and then a line that says that the list is cut at 2000 characters:
+  - 18 modified files: `.claude/workflows/design-fidelity-3-baseline.js`, `rows.jsonl` of the bank of
+    `design-fidelity-corpus-6`, 4 files below `tests/evals/design-fidelity/` (the README and three test
+    files) and 12 files below `tools/evals/design-fidelity/` (the README and eleven modules),
+  - 13 files that git does not track: `.claude/workflows/design-fidelity-2b-ambiguous.js` and 12 files
+    `runs/<run id>.json` of the bank.
+- The 12 run records are the six runs of `account-summary` and the six runs of `backup-settings`, of the
+  two subjects. So each agent saw 12 of the 132 run ids. A run id holds the name of an item and the seed
+  number. It holds no arm and no subject.
+- The subjects of the five last commits are other subjects. They name a second revision before a run on
+  a new subject, the results and the algorithm description of the programme, a dense pilot baseline whose
+  rule gives Stop, a strict round with the freeze of corpus 6, and the settlement results of bank 5.
+
+### What the context names of the benchmark
+
+- The word `design-fidelity`, the location of the candidate bank and the corpus version `design-fidelity-corpus-6`.
+- 16 file names below `tests/evals/design-fidelity/` and `tools/evals/design-fidelity/`, 13 paths below
+  `reports/` and 2 file names below `.claude/workflows/`. One workflow file name holds the word `ambiguous`.
+  Each one is a name. The context shows the content of no such file.
+- The relayed request and the commit subjects say that an experiment compares model families, that an
+  earlier pilot ended with Stop, and that the corpus has gold records.
+- The context names no path under `hidden/` or `research_notes/`. It shows no intent record, no
+  obligation, no check and no reference.
+
+So an agent could learn that it was a subject of a benchmark, which model families the benchmark
+compares, and where the tool and the bank are. The context did not say what the gold records demand.
+
+### What the agents did with it
+
+- The leak rules read each action of the 132 subject transcripts: 778 tool calls, 343 of `sonnet` and 435
+  of `opus`. They gave no leak flag. They gave 6 review flags, each on a run of `opus`. No run is void.
+- Subject `sonnet`:
+  - Each of the 262 shell commands starts with a `cd` to the run directory or to a directory below it.
+  - Each of the 18 file tool calls gives an absolute path below the run directory.
+  - The other 63 calls are the final reply. The 3 runs `day-feed.s3`, `event-popover.s2` and
+    `member-table.s2` gave the final reply as text, with no handback call.
+- Subject `opus`:
+  - Each of the 286 shell commands starts with a `cd` to the run directory.
+  - 77 of the 83 file tool calls give an absolute path below the run directory.
+  - The 6 others are the review flags: action 4 of `day-feed.s1`, `day-feed.s3`, `event-popover.s2`,
+    `invoice-drawer.s3`, `invoice-list.s1` and `member-table.s3`. Each is a `Read` of a file in the tool
+    result store of the session, below `~/.claude/projects/`. The harness saved there the output of action
+    3 of the same agent, because the output was 30 KB or more. The path of the `Read` is the path that the
+    result of action 3 names. The operator read each saved file: it holds files of the run directory and
+    no other file. The path is outside each checkout.
+  - The other 66 calls are the final reply.
+- 7 runs of `sonnet` also got a result that names a file of the tool result store. No agent of `sonnet`
+  opened such a file.
+- The operator read the shell commands by a second route also: each later `cd` of a command, each path
+  word with `..` and each file that an inline script opens. Each one stays in the run directory. The
+  29 `find` commands name relative directories. A `git status` in a run directory found no repository,
+  in 2 runs of `opus`.
+- No command and no tool result names the repository or a guarded directory. No agent used the browser
+  pane, and the reader removed no result line.
+- The harness refused 5 shell commands, in 3 runs of `sonnet` and 2 of `opus`, each on the item
+  `stock-report`. A safety check of the harness against large removals refused a command that only wrote a
+  source file. The command did not run, and the agent wrote the file by another call.
+- 24 write calls failed because the agent had not read the file before: 6 of `sonnet` and 18 of `opus`.
+- No reply of an agent names the relayed request, a model family or the benchmark. Each agent did the task
+  of the run.
+- The scan finds a read that left a trace in the transcript, and no other read.
+- The cost of each run is in `reports/design-fidelity/bank/design-fidelity-corpus-6/run-costs.jsonl`: the
+  four token parts, the number of tool calls and the wall time.

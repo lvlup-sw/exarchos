@@ -10,6 +10,7 @@ The system under test never reads an intent record. For each item, it reads `ite
 `artifact/` and `base/`. It reads nothing under `hidden/`.
 
 - A subject agent works in a directory outside this repository. That directory holds a copy of `base/` and `artifact/` only.
+- A run with a variant handoff gets the documents of one `hidden/variants/<id>/` in place of `artifact/`. No file of its directory names the variant, and for that run the text of `artifact/` is hidden material.
 - The steps of the algorithm under test load an item with `loadPublicItem`.
 - Only the graders, the gold audit and the bank ingest load an item with `loadCorpusItem`.
 - A person writes or audits each intent record. The system under test never writes one.

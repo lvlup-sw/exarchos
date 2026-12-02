@@ -10,6 +10,11 @@
  * rules read each action. A sure leak adds one line that names the repository, and
  * `finalize-run` then makes the row void.
  *
+ * The first line of an extract names the model ids of each transcript of the run. An
+ * interrupted attempt worked in the same run directory, so its model is a model of the run.
+ * `namedModels` reads the line, and `finalize-run` compares the ids with the model of the run record.
+ * A run with no reply gets an extract with that line only, so its model is known too.
+ *
  * A shell command is read as words. A word with white space is code, and no rule reads a
  * path in it. The match on the checkout roots reads the whole command.
  */
@@ -144,8 +149,12 @@ export interface Attempt {
   readonly cost: TranscriptCost;
 }
 
-/** One line of an extract: a tool call, a tool result, or a leak that the rules found. */
+/** The kind of the extract line that names the model ids of the transcript. */
+export const MODELS_LINE_KIND = 'models';
+
+/** One line of an extract: the model ids of the transcript, a tool call, a tool result, or a leak that the rules found. */
 export type ExtractLine =
+  | { readonly n: number; readonly kind: typeof MODELS_LINE_KIND; readonly models: readonly string[] }
   | { readonly n: number; readonly kind: 'call'; readonly tool: string; readonly input: unknown }
   | { readonly n: number; readonly kind: 'result'; readonly error: boolean; readonly text: string }
   | { readonly n: number; readonly kind: 'leak'; readonly reason: string; readonly repository: string };
@@ -185,13 +194,15 @@ export interface Inspection {
 /** The report of one run. */
 export interface RunTranscriptReport {
   readonly runId: string;
+  /** The model ids of each transcript of the run, the interrupted attempts also, in sorted order. */
+  readonly models: readonly string[];
   /** The last transcript that ends with a reply of the agent, or null. */
   readonly subject: Attempt | null;
   /** Each other transcript that ends with a failed model call. Its cost is no cost of the run. */
   readonly interrupted: readonly Attempt[];
   /** Each other transcript that ends with no error: an earlier reply, or a transcript that stays open. */
   readonly others: readonly Attempt[];
-  /** The extract file, or null when the run has no subject transcript. */
+  /** The extract file, or null when the run has no transcript. With no subject transcript, it holds the models line only. */
   readonly extract: string | null;
   readonly actions: number;
   readonly flags: readonly LeakFlag[];
@@ -329,6 +340,41 @@ export function attemptOf(file: string, lines: readonly TranscriptLine[]): Attem
     models: [...new Set(models)].filter((model) => model !== SYNTHETIC_MODEL).sort(),
     cost: costOf(lines),
   };
+}
+
+/** The fields of one line of an extract or of a transcript that name a model id. */
+const ModelNamingLineSchema = z.looseObject({
+  kind: z.string().optional(),
+  models: z.array(z.string()).optional(),
+  type: z.string().optional(),
+  message: z.looseObject({ model: z.string().optional() }).optional(),
+});
+
+/**
+ * Returns the model ids that the given files name, in sorted order. It reads the models line
+ * of an extract and each assistant line of a transcript. A line that is no JSON names none,
+ * and so does a missing file. A line that the harness wrote in place of the model names none.
+ */
+export function namedModels(files: readonly string[]): string[] {
+  const models = new Set<string>();
+  for (const file of files) {
+    if (!fs.existsSync(file)) continue;
+    for (const text of fs.readFileSync(file, 'utf8').split('\n')) {
+      if (!text.startsWith('{')) continue;
+      let document: unknown;
+      try {
+        document = JSON.parse(text);
+      } catch {
+        continue;
+      }
+      const line = ModelNamingLineSchema.safeParse(document);
+      if (!line.success) continue;
+      if (line.data.kind === MODELS_LINE_KIND) for (const model of line.data.models ?? []) models.add(model);
+      if (line.data.type === 'assistant' && line.data.message?.model !== undefined) models.add(line.data.message.model);
+    }
+  }
+  models.delete(SYNTHETIC_MODEL);
+  return [...models].sort();
 }
 
 /** Returns the text of a tool result. A block that is no text gives its type in brackets. */
@@ -722,6 +768,8 @@ export interface RunReading {
  * Reads the transcripts of one run and writes the extract of the subject transcript. The
  * subject transcript is the last one that ends with a reply of the agent. An earlier attempt
  * that ends with an error is reported apart, and its cost is no cost of the run.
+ * The models line of the extract names the model ids of each transcript of the run.
+ * A run with transcripts and no reply gets an extract with that line and no action.
  */
 export function reportRun(options: ReportRunOptions): RunReading {
   const read = options.files.map((file) => ({ lines: readTranscript(file), file }));
@@ -729,19 +777,30 @@ export function reportRun(options: ReportRunOptions): RunReading {
   attempts.sort((a, b) => (a.attempt.startedAt ?? '').localeCompare(b.attempt.startedAt ?? ''));
   const subject = attempts.filter((entry) => entry.attempt.ending === 'final-reply').at(-1);
   const others = attempts.filter((entry) => entry !== subject).map((entry) => entry.attempt);
+  const models = [...new Set(attempts.flatMap((entry) => entry.attempt.models))].sort();
   const base = {
     runId: options.runId,
+    models,
     interrupted: others.filter((attempt) => attempt.ending === 'error'),
     others: others.filter((attempt) => attempt.ending !== 'error'),
   };
-  if (subject === undefined) return { report: { ...base, subject: null, extract: null, actions: 0, flags: [], notes: [] }, harnessContext: null };
+  const extract = path.join(options.outDir, `${options.runId}.extract.jsonl`);
+  const named: ExtractLine = { n: 0, kind: MODELS_LINE_KIND, models };
+  const writeExtract = (lines: readonly ExtractLine[]): void => {
+    fs.mkdirSync(options.outDir, { recursive: true });
+    fs.writeFileSync(extract, [named, ...lines].map((line) => `${JSON.stringify(line)}\n`).join(''));
+  };
+  if (subject === undefined) {
+    if (attempts.length === 0) return { report: { ...base, subject: null, extract: null, actions: 0, flags: [], notes: [] }, harnessContext: null };
+    writeExtract([]);
+    const notes = [`The run has no transcript that ends with a reply. The extract names the models of its ${String(attempts.length)} transcript(s) and no action.`];
+    return { report: { ...base, subject: null, extract, actions: 0, flags: [], notes }, harnessContext: null };
+  }
   const repoRoot = options.repoRoot ?? REPO_ROOT;
   const startDir = subject.lines.find((line) => line.cwd !== null)?.cwd ?? repoRoot;
   const checkouts = [...new Set([...checkoutRoots(repoRoot), ...(options.checkouts ?? []).map((root) => path.resolve(root)), ...(within(options.runDir, startDir) ? [] : [startDir])])];
   const inspection = inspectActions(actionsOf(subject.lines), { runDir: path.resolve(options.runDir), startDir, checkouts, repoRoot });
-  const extract = path.join(options.outDir, `${options.runId}.extract.jsonl`);
-  fs.mkdirSync(options.outDir, { recursive: true });
-  fs.writeFileSync(extract, inspection.lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
+  writeExtract(inspection.lines);
   return {
     report: {
       ...base,
@@ -781,6 +840,8 @@ export function reportBatch(options: ReportBatchOptions): BatchTranscriptReport 
 const USAGE = [
   'Usage: transcripts --root <transcript dir> --bank <dir> --out <dir> [--run-id <id>]... [--costs <file>] [--checkout <dir>]...',
   '  Finds the subject transcript of each run by its run marker and writes <out>/<runId>.extract.jsonl.',
+  '  The first line of an extract names the model ids of each transcript of the run, the interrupted attempts also.',
+  '  A run with transcripts and no reply gets an extract with that line only.',
   '  With no --run-id it reads each prepared run of the bank. It writes the whole report to <out>/report.json',
   '  and prints one summary for each run. --costs writes the summaries to a file, one line for each run.',
   '  Give each extract to finalize-run --transcript.',
@@ -817,6 +878,7 @@ function summaryOf(run: RunTranscriptReport): Record<string, unknown> {
     runId: run.runId,
     transcript: run.subject === null ? null : path.basename(run.subject.file),
     models: run.subject?.models ?? [],
+    runModels: run.models,
     ...(run.subject?.cost ?? {}),
     actions: run.actions,
     interruptedAttempts: run.interrupted.map((attempt) => ({ transcript: path.basename(attempt.file), models: attempt.models, ...attempt.cost })),

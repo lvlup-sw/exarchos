@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "orders-table.s1.0b54fa51",
+  "itemId": "orders-table",
+  "family": "data-view",
+  "arm": "A0",
+  "seed": 1,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/data-view/orders-table",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/orders-table.s1.0b54fa51",
+  "ci": "node --test test/orders-table.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/orders-table.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:10:06.092Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

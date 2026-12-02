@@ -204,10 +204,10 @@ describe('the plan of a run', () => {
   });
 
   it('is what the command line prints for --dry-run', async () => {
-    const flags = ['--item', '_example/status-badge', '--arm', 'A0', '--seed', '2', '--bank', roots.bankRoot, '--runs-root', roots.runsRoot];
+    const flags = ['--item', '_example/status-badge', '--arm', 'A0', '--seed', '2', '--bank', roots.bankRoot, '--runs-root', roots.runsRoot, '--subject', 'sonnet'];
     const withAgent = await cli(['run-arm', ...flags, '--dry-run', '--', 'node', STUB, 'conforming']);
     expect(withAgent.code).toBe(0);
-    expect(JSON.parse(withAgent.out)).toMatchObject({ dryRun: true, plan: { seed: 2, agentCommand: ['node', STUB, 'conforming'], problems: [] } });
+    expect(JSON.parse(withAgent.out)).toMatchObject({ dryRun: true, plan: { seed: 2, subject: 'sonnet', variant: null, agentCommand: ['node', STUB, 'conforming'], problems: [] } });
     const noAgent = await cli(['run-arm', ...flags, '--dry-run']);
     expect(JSON.parse(noAgent.out).plan.problems).toEqual([expect.stringContaining('no agent command')]);
     expect(fs.existsSync(roots.bankRoot)).toBe(false);
@@ -346,7 +346,7 @@ describe('the split form of a run', () => {
     const manifest = prepareRun({ ...request, seed: 2 });
     const row = await finalizeRun({ bankRoot: roots.bankRoot, runId: manifest.runId });
     expect(row).toMatchObject({ runStatus: 'completed', reachedDone: false, changedPaths: [], ci: { status: 'fail', exitCode: 1 } });
-    expect(row.meta).toEqual({ wallMsSource: 'prepare-to-finalize', agentStatus: 'completed' });
+    expect(row.meta).toEqual({ wallMsSource: 'prepare-to-finalize', agentStatus: 'completed', models: [] });
   });
 
   it('writes a row that is not done when the caller reports an agent error on a green tree', { timeout: CHILD_PROCESS_BUDGET_MS }, async () => {
@@ -373,17 +373,19 @@ describe('the split form of a run', () => {
 
   it('runs from the command line: prepare-run prints the manifest and finalize-run prints the row', { timeout: CHILD_PROCESS_BUDGET_MS }, async () => {
     const bank = path.join(tempDir(), 'bank');
-    const common = ['--item', '_example/status-badge', '--arm', 'A0', '--seed', '9', '--bank', bank, '--runs-root', roots.runsRoot];
+    const common = ['--item', '_example/status-badge', '--arm', 'A0', '--seed', '9', '--bank', bank, '--runs-root', roots.runsRoot, '--subject', 'sonnet'];
     const refused = await cli(['prepare-run', ...common]);
     expect(refused.code).toBe(2);
     expect(refused.err).toContain('version stamps');
     const prepared = await cli(['prepare-run', ...common, '--corpus-version', VERSIONS.corpus, '--graders-version', VERSIONS.graders, '--scorer-version', VERSIONS.scorer]);
     expect(prepared.code).toBe(0);
     const manifest = JSON.parse(prepared.out) as { runId: string; arm: string; dir: string; ci: string; ciCommand: string[] };
-    expect(Object.keys(manifest).sort()).toEqual(['arm', 'ci', 'ciCommand', 'dir', 'runId']);
+    expect(Object.keys(manifest).sort()).toEqual(['arm', 'ci', 'ciCommand', 'dir', 'expectModel', 'runId', 'subject', 'variant']);
     expect(manifest.ciCommand).toEqual(['node', '--test', 'test/badge.test.js']);
     edit(manifest.dir, 'unfaithful');
-    const finalized = await cli(['finalize-run', '--bank', bank, '--run-id', manifest.runId, '--tokens', '77']);
+    const extract = path.join(tempDir(), 'run.extract.jsonl');
+    fs.writeFileSync(extract, `${JSON.stringify({ n: 0, kind: 'models', models: ['claude-sonnet-5-5'] })}\n`);
+    const finalized = await cli(['finalize-run', '--bank', bank, '--run-id', manifest.runId, '--tokens', '77', '--transcript', extract]);
     expect(finalized.code).toBe(0);
     expect(BankRowSchema.parse(JSON.parse(finalized.out))).toMatchObject({ rowId: manifest.runId, reachedDone: true, cost: { tokens: 77 } });
     expect((await cli(['finalize-run', '--bank', bank, '--run-id', manifest.runId])).code).toBe(2);

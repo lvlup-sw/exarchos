@@ -1,0 +1,13 @@
+{
+  "name": "admin-console",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#ui-kit": "./vendor/ui-kit/index.js",
+    "#permissions": "./packages/permissions/index.js"
+  },
+  "dependencies": {
+    "@console/permissions": "file:./packages/permissions",
+    "@console/ui-kit": "file:./vendor/ui-kit"
+  }
+}

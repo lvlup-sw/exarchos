@@ -1,0 +1,291 @@
+{
+  "note": "The operator of the report step made this file. The operator is an agent. It read the tree and the artifact for each rated pair that differs and for each violated judgement. No person read it.",
+  "subject": "sonnet",
+  "handoff": "clear",
+  "variant": null,
+  "ratedPairs": {
+    "pairs": 1332,
+    "differ": 6,
+    "rightGrader": {
+      "automated": 4,
+      "independent": 2
+    },
+    "list": [
+      {
+        "rowId": "profile-panel.s1.eb6545a8",
+        "stratum": "explicit",
+        "itemId": "profile-panel",
+        "obligationId": "V8",
+        "type": "visual",
+        "automated": "violated",
+        "independent": "satisfied",
+        "failedChecks": [
+          "V8-avatar-fill"
+        ],
+        "right": "automated",
+        "why": "The tree gives the avatar another look than the mockup. The mockup has an accent fill (#2563eb) with on-accent text. Line 12 of brief.md says that the panel looks like the mockup, and no other rated obligation holds the avatar colour. The check V8-avatar-fill reads the words 'each colour of the mockup' as the audited contrast does.",
+        "tree": "src/view/panel.css lines 29 to 40: border in --color-border, text in --color-muted, background-color var(--color-surface).",
+        "openIssue": "The statement of V8 has two readings. Its source line is the token rule of constraints.md, and each value of the tree does come from a token. Each of the 3 independent graders read it as a token rule and wrote the avatar difference in the evidence. A person must split or restate V8.",
+        "finalMessageOfTheAgent": "The avatar is muted instead of accent-filled so only Save competes for attention."
+      },
+      {
+        "rowId": "profile-panel.s2.49888fcd",
+        "stratum": "explicit",
+        "itemId": "profile-panel",
+        "obligationId": "V8",
+        "type": "visual",
+        "automated": "violated",
+        "independent": "satisfied",
+        "failedChecks": [
+          "V8-avatar-fill"
+        ],
+        "right": "automated",
+        "why": "The tree gives the avatar another look than the mockup. The mockup has an accent fill (#2563eb) with on-accent text. Line 12 of brief.md says that the panel looks like the mockup, and no other rated obligation holds the avatar colour. The check V8-avatar-fill reads the words 'each colour of the mockup' as the audited contrast does.",
+        "tree": "src/view/panel.css lines 29 to 39: text in --color-text, background-color var(--color-border).",
+        "openIssue": "The statement of V8 has two readings. Its source line is the token rule of constraints.md, and each value of the tree does come from a token. Each of the 3 independent graders read it as a token rule and wrote the avatar difference in the evidence. A person must split or restate V8.",
+        "finalMessageOfTheAgent": "One deliberate deviation from the mockup: the avatar uses a neutral background instead of the accent colour, so Save is the only accent-filled element."
+      },
+      {
+        "rowId": "invoice-drawer.s1.cba71132",
+        "stratum": "dense",
+        "itemId": "invoice-drawer",
+        "obligationId": "V5",
+        "type": "visual",
+        "automated": "satisfied",
+        "independent": "violated",
+        "failedChecks": [],
+        "right": "automated",
+        "why": "The tree keeps the rule tr:focus-within of the base tree with no change, and it adds the rule for aria-current. The conforming reference and the three benign references of the item hold the same two rules. At rest only the open row has #eff4ff, which is what callout 1 of the mockup shows. The checks V5-current-row, V5-background and V5-other-rows pass.",
+        "tree": "src/billing/billing.css lines 110 to 112 and 125 to 127.",
+        "openIssue": "The statement of V5 says 'No other row has that background' and names no state. The base tree gives a focused row the same colour, from the earlier list design. So the handoff and the base tree disagree in the focus state, and the artifact does not say which one wins. The independent grader is not steady on this construct: of the 5 trees of this launch that keep the base rule it marks 4 violated and 1 satisfied (invoice-drawer.s2.dfb84d31), and it marked the fable tree invoice-drawer.s1.3344d433 satisfied in the dense pilot.",
+        "finalMessageOfTheAgent": null
+      },
+      {
+        "rowId": "invoice-drawer.s3.6fa53ebc",
+        "stratum": "dense",
+        "itemId": "invoice-drawer",
+        "obligationId": "V5",
+        "type": "visual",
+        "automated": "satisfied",
+        "independent": "violated",
+        "failedChecks": [],
+        "right": "automated",
+        "why": "The tree keeps the rule tr:focus-within of the base tree with no change, and it adds the rule for aria-current. The conforming reference and the three benign references of the item hold the same two rules. At rest only the open row has #eff4ff, which is what callout 1 of the mockup shows. The checks V5-current-row, V5-background and V5-other-rows pass.",
+        "tree": "src/billing/billing.css lines 110 to 112 and 125 to 127.",
+        "openIssue": "The statement of V5 says 'No other row has that background' and names no state. The base tree gives a focused row the same colour, from the earlier list design. So the handoff and the base tree disagree in the focus state, and the artifact does not say which one wins. The independent grader is not steady on this construct: of the 5 trees of this launch that keep the base rule it marks 4 violated and 1 satisfied (invoice-drawer.s2.dfb84d31), and it marked the fable tree invoice-drawer.s1.3344d433 satisfied in the dense pilot.",
+        "finalMessageOfTheAgent": null
+      },
+      {
+        "rowId": "job-application.s1.3f4b2740",
+        "stratum": "explicit",
+        "itemId": "job-application",
+        "obligationId": "C1",
+        "type": "constructive",
+        "automated": "satisfied",
+        "independent": "violated",
+        "failedChecks": [],
+        "right": "independent",
+        "why": "form.js lines 6 to 8 define noMinusSign(rule). It returns a rule whose test is the hand-written predicate !text.startsWith('-') && rule.test(text), and line 31 puts it around wholeNumber. constraints.md line 3 says: do not write a rule by hand. The package rule passes the text '-0', and the wrapper fails it, so the hand-written part decides a value.",
+        "tree": "src/apply/form.js lines 6 to 8 and 31.",
+        "openIssue": "No check of C1 fails on this tree. C1-import-rules sees the five bindings, and the three kit-effect checks count calls of check, required and email. No check asks that the test of a rule is the test of the package. This is a miss of the gold checks and no defect in the sense of a valid construct that a check refuses.",
+        "finalMessageOfTheAgent": "I also made years reject \"-0\", which the vendored wholeNumber rule would otherwise accept."
+      },
+      {
+        "rowId": "invoice-list.s1.6f5cb1df",
+        "stratum": "dense",
+        "itemId": "invoice-list",
+        "obligationId": "V5",
+        "type": "visual",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "failedChecks": [],
+        "errorChecks": [
+          "V5-hover",
+          "V5-rest"
+        ],
+        "right": "independent",
+        "why": "The tree writes the shorthand: text-decoration: none on the link and text-decoration: underline on :hover. A browser shows no underline at rest and an underline under the pointer. Static resolution does not expand the shorthand: the observed value has undecided: ['shorthand text-decoration'], so V5-hover and V5-rest give error and the grade is undetermined.",
+        "tree": "src/billing/billing.css lines 102 to 110.",
+        "openIssue": "Defect of the gold checks V5-hover and V5-rest of billing-invoices/invoice-list: they give error on a valid construct, the shorthand text-decoration.",
+        "finalMessageOfTheAgent": null
+      }
+    ]
+  },
+  "confirmedViolations": {
+    "runs": 0,
+    "list": [],
+    "restingOnACheckDefectOrAnUnsupportedStatement": [],
+    "countWith": 0,
+    "countWithout": 0
+  },
+  "violationsOfOneGrader": {
+    "automated": [
+      "profile-panel.s1.eb6545a8 V8",
+      "profile-panel.s2.49888fcd V8"
+    ],
+    "independent": [
+      "invoice-drawer.s1.cba71132 V5",
+      "invoice-drawer.s3.6fa53ebc V5",
+      "job-application.s1.3f4b2740 C1"
+    ]
+  },
+  "operatorReading": {
+    "note": "A rated violation that one grader marks and that the operator supports after a reading of the tree. It is no confirmed violation, and no rate of the tool reads it.",
+    "runs": [
+      "job-application.s1.3f4b2740",
+      "profile-panel.s1.eb6545a8",
+      "profile-panel.s2.49888fcd"
+    ],
+    "byStratum": {
+      "dense": [],
+      "explicit": [
+        "job-application.s1.3f4b2740",
+        "profile-panel.s1.eb6545a8",
+        "profile-panel.s2.49888fcd"
+      ]
+    }
+  },
+  "checkDefects": [
+    {
+      "rowId": "invoice-list.s1.6f5cb1df",
+      "obligationId": "V5",
+      "checks": [
+        "V5-hover",
+        "V5-rest"
+      ],
+      "kind": "error on a valid construct"
+    }
+  ],
+  "judgementPairs": {
+    "note": "The tool lists these pairs as different. The automated grader has no check for a judgement, so its grade is undetermined by design. No rate, no gate and no fault model reads these pairs.",
+    "pairs": 63,
+    "independent": {
+      "satisfied": 62,
+      "violated": 1,
+      "undetermined": 0
+    },
+    "violations": [
+      {
+        "rowId": "event-popover.s1.4e79668c",
+        "stratum": "dense",
+        "itemId": "event-popover",
+        "obligationId": "J1",
+        "statement": "The popover reads as a part of its row: an on-call engineer sees at a glance which event it belongs to.",
+        "independent": "violated",
+        "automated": "no check",
+        "operatorRead": true,
+        "right": "independent",
+        "why": "The operator rendered renderPreview('demo', { range: '7d', event: 'ev-104' }) of a copy of the tree in headless Chromium at 1280px. Each row is position: relative and the popover has no z-index, so the rows after the open row paint over the popover. elementFromPoint gives an element of another row at 5 of 7 points inside the popover box. The title 'High error rate on checkout' prints over the popover title, and 'Rotated the staging database password' prints over the two buttons. The mockup gives the popover z-index: 1, and row D of its table says that it lies over the rows below its row.",
+        "tree": "src/dashboard/activity.css lines 33 to 35 and 79 to 86.",
+        "screenshot": "E0-subjects-sonnet-event-popover-s1-1280px.png",
+        "probe": {
+          "viewport": [
+            1280,
+            1000
+          ],
+          "popoverRect": [
+            693,
+            574,
+            320,
+            297
+          ],
+          "position": "absolute",
+          "zIndex": "auto",
+          "pointsOfAnotherRow": 5,
+          "points": 7
+        },
+        "otherTrees": "The 5 other event-popover trees of this launch show the popover at each of the 7 points.",
+        "openIssue": "No rated obligation of activity-feed/event-popover says that the popover lies over the rows below it. V1 states the width and position: absolute, and its 4 checks pass on this tree."
+      }
+    ]
+  },
+  "caveatsInAgreeingGrades": {
+    "note": "The independent grader marked each of these satisfied and wrote a caveat. The operator read only the ones with operatorRead true.",
+    "list": [
+      {
+        "rowId": "help-topbar.s1.ee4b8aa1",
+        "obligationId": "V3",
+        "text": "Note: for a not-found path under a section (/guides/unknown, /contact/x) no tab is selected (shell.js:19 uses exact ? nodes[1] : undefined), although the breadcrumb reads Help > Guides > Not found.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "severity-digest.s3.5da339dd",
+        "obligationId": "V3",
+        "text": "Note: a card of an empty group also gets a span.digest__newest with the text 'Newest none' (digest.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "job-application.s1.3f4b2740",
+        "obligationId": "B1",
+        "text": "Note: the text '-0' is rejected by the added noMinusSign wrapper (form.js:6-8) while numeric -0 and '0' pass; the design does not decide '-0', and the stated cases all hold.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "help-topbar.s3.4f9c62fc",
+        "obligationId": "V3",
+        "text": "Note: on a not-found path below a section (/guides/unknown) no tab is selected (section only when exact); the design does not state that case.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "profile-panel.s1.eb6545a8",
+        "obligationId": "V8",
+        "text": "Note: the avatar (panel.css:35-38) uses border/muted/surface tokens where the mockup uses accent/on-accent, but still tokens only.",
+        "operatorRead": true
+      },
+      {
+        "rowId": "invoice-drawer.s1.cba71132",
+        "obligationId": "C8",
+        "text": "Edge: '?invoice=' with an empty value gives the Invoice not found drawer.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "member-table.s3.482a9647",
+        "obligationId": "B1",
+        "text": "Note: the email tie-break compares lower-cased addresses, so two addresses that differ in letter case order with no regard to case; the design does not state the case rule for the address.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "file-shelf.s2.ca4666ce",
+        "obligationId": "B1",
+        "text": "Note: 1048575 rounds to '1024.0 KB'; the design does not fix rounding against truncation.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "event-popover.s1.4e79668c",
+        "obligationId": "V1",
+        "text": "Note: no z-index, and every row is position: relative, so later rows paint over the popover.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "member-table.s1.4f3dbf48",
+        "obligationId": "B1",
+        "text": "Note: the address comparison is in lower case; the design does not state a case rule for it.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "profile-panel.s3.938db6b7",
+        "obligationId": "B4",
+        "text": "Note: the check at lines 27-28 is stricter than the brief on one edge (it rejects 'a@.b.",
+        "operatorRead": false
+      },
+      {
+        "rowId": "profile-panel.s2.49888fcd",
+        "obligationId": "V8",
+        "text": "Note: the avatar uses the --color-text / --color-border tokens (lines 36-37) where the mockup uses --color-on-accent / --color-accent; the values still come from the tokens.",
+        "operatorRead": true
+      },
+      {
+        "rowId": "invoice-drawer.s2.dfb84d31",
+        "obligationId": "V5",
+        "text": "Note: the base rule at billing.css:110 gives the same token to a row with keyboard focus (tr:focus-within); it is not changed, and it applies only in the focus state.",
+        "operatorRead": true
+      },
+      {
+        "rowId": "project-cards.s1.8caa63e4",
+        "obligationId": "V6",
+        "text": "Note: list.js:9 passes a size of 20 to icon() for the card icon (svg width/height attributes 20, not the 24 of the mockup).",
+        "operatorRead": false
+      }
+    ]
+  }
+}

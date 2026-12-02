@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "severity-digest.s3.5da339dd",
+  "itemId": "severity-digest",
+  "family": "notice-center",
+  "arm": "A0",
+  "seed": 3,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/notice-center/severity-digest",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/severity-digest.s3.5da339dd",
+  "ci": "node --test test/digest.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/digest.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:10:30.322Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

@@ -11,6 +11,9 @@
  * public part and the obligation texts of each item. For a bank with no such digest, the
  * caller names the git commit that the bank was made at. The module reads `hidden/intent.json`
  * for the obligation texts only. It reads the earlier bank and never writes to it.
+ *
+ * A run with a variant handoff read the documents of one seeded variant. Its run record pins
+ * their digest, and the row moves only when the variant still has those documents.
  */
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -38,10 +41,11 @@ import {
   publicItemDigest,
   readBankRows,
   readGradedRows,
+  variantDigest,
   type BankManifest,
   type DigestEntry,
 } from './bank.js';
-import { CORPUS_ROOT, GradedRowSchema, INTENT_FILE, ITEM_MANIFEST, type BankRow, type GradedRow, type VersionStamps } from './schema.js';
+import { CORPUS_ROOT, GradedRowSchema, INTENT_FILE, ITEM_MANIFEST, variantDir, type BankRow, type GradedRow, type VersionStamps } from './schema.js';
 
 /** The key in `meta` of a row and of a graded row that names the bank that it came from. */
 export const MIGRATED_META_KEY = 'migratedFrom';
@@ -236,6 +240,25 @@ async function fitOf(earlier: BankManifest, bankRoot: string, itemDir: string, c
   return { moves: true, gradesFit: pins.obligations === itemObligationsDigest(itemDir) };
 }
 
+/** The field of a run record that pins the documents of a variant handoff. */
+const HandoffPinSchema = z.looseObject({ handoffDigest: z.string().min(1).optional() });
+
+/**
+ * Returns the reason why a row with a variant handoff does not move, or null when it moves.
+ * The row moves when its run record pins the digest that the variant has now.
+ */
+function variantMisfit(fromBank: string, row: BankRow, itemDir: string): string | null {
+  if (row.variant === undefined) return null;
+  const record = path.join(fromBank, BANK_RUNS_DIR, `${row.rowId}.json`);
+  const pinned = fs.existsSync(record) ? HandoffPinSchema.parse(JSON.parse(fs.readFileSync(record, 'utf8'))).handoffDigest : undefined;
+  if (pinned === undefined) return `the run got the seeded variant ${row.variant}, and its run record pins no digest of the documents of the variant`;
+  const documents = path.join(itemDir, ...variantDir(row.variant).split('/'));
+  if (!fs.existsSync(documents) || variantDigest(itemDir, row.variant) !== pinned) {
+    return `the documents of the seeded variant ${row.variant} changed after the run. The run read them, so it does not fit the item.`;
+  }
+  return null;
+}
+
 /** Copies one file when the source exists and the target does not. It tells if it copied the file. */
 function copyNew(source: string, target: string): boolean {
   if (!fs.existsSync(source) || fs.existsSync(target)) return false;
@@ -351,6 +374,11 @@ export async function migrateBank(options: MigrateOptions): Promise<MigrateResul
     }
     if (!fit.moves) {
       result.refused.push({ rowId: row.rowId, item, reason: fit.reason });
+      continue;
+    }
+    const misfit = variantMisfit(fromBank, row, itemDir);
+    if (misfit !== null) {
+      result.refused.push({ rowId: row.rowId, item, reason: misfit });
       continue;
     }
     if (held === undefined) {
