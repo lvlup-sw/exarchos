@@ -1,0 +1,33 @@
+{
+ "sonnet": {
+  "table": {
+   "covered / all satisfy / no split": 9,
+   "covered / all satisfy / split": 5,
+   "covered / all violate / no split": 4,
+   "covered / all violate / split": 3,
+   "covered / runs differ / split": 4,
+   "no probe / all satisfy / no split": 11,
+   "no probe / all violate / no split": 9,
+   "no probe / runs differ / no split": 2
+  },
+  "runsViolatingLatent": 30,
+  "runs": 30,
+  "latentViolations": 98
+ },
+ "opus": {
+  "table": {
+   "covered / all satisfy / no split": 10,
+   "covered / all satisfy / split": 3,
+   "covered / all violate / no split": 5,
+   "covered / all violate / split": 4,
+   "covered / runs differ / no split": 1,
+   "covered / runs differ / split": 2,
+   "no probe / all satisfy / no split": 13,
+   "no probe / all violate / no split": 5,
+   "no probe / runs differ / no split": 4
+  },
+  "runsViolatingLatent": 30,
+  "runs": 30,
+  "latentViolations": 88
+ }
+}

@@ -50,6 +50,32 @@ On 2026-12-02 the maintainer approved a new design for the design contract. It i
 - The next step of #2356 is experiment D0: a replay on the 198 banked runs with no new agent run.
 - The stop rule: if D0 to D2 miss their margins, #2356 closes and #2349 reopens.
 
+## Epic #2356 stopped at D1 and D2 (2026-12-02)
+
+An agent ran the experiments of #2356 in the order of the epic. Each margin was fixed in a committed
+record before its run. The stop rule of the epic applies: D1 and D2 miss their margins, so the work
+stops and the report goes to the maintainer. No agent closed or reopened an issue.
+
+| Experiment | Record | Result | Label |
+|---|---|---|---|
+| D0, replay on 198 banked runs | `reports/differential-settlement/D0-record.md` | 3 of 3 sites split, `sonnet` median 7.5 questions | shown, with limits in `D0.md` |
+| D1, latent obligations split | `reports/differential-settlement/D1-D2-record.md` | `sonnet` 20.2% at `k=3`, 25.5% at `k=5` | refuted |
+| D2, clear obligations stay quiet | the same record | `sonnet` 24.5% at `k=5` | refuted |
+| D3, a failed row is a real violation | none | not run | not shown |
+| D4, fewer unfaithful changes reach done | none | not run | not shown |
+| D5, wrong answers | none | not run | not shown |
+| D6, the sequential schedule pays in tokens | none | not run | not shown |
+
+- The ambiguous handoffs are in corpus 8 (`design-fidelity-2b-ambiguous`, rounds `reconcile` and
+  `confirm`): 6 handoffs, 47 latent obligations, 40 clear questions. The 60 runs of D1 and D2 are in
+  bank `design-fidelity-corpus-8`, with the variant `ambiguous`.
+- The main finding: blind runs rarely disagree on a latent obligation (6 of 47 for `sonnet` by the
+  gold verdicts), and they often agree on a wrong reading (16 of 47). Each `sonnet` run violates a
+  latent obligation by the automated grader. `reports/differential-settlement/D1-D2.md` has the detail.
+- Nothing under `src/` changed. Slices L, D and R did not start. No product text claims differential
+  settlement, so no claim was removed.
+- No person validated the handoffs, the audits, the specs, the runs, the grades or the reports.
+
 ## Where each record is
 
 | Subject | File |
