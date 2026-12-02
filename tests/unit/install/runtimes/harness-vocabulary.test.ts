@@ -1,6 +1,8 @@
 /**
  * The detected coordinator and the claimed executor use one id vocabulary.
  * Detection reads environment variables only, because a binary on PATH does not show a running harness.
+ *
+ * @oracle-sources: ../../../../src/install/runtimes/embedded.ts, ../../../../src/events/schemas.ts
  */
 
 import { describe, expect, it } from 'vitest';
