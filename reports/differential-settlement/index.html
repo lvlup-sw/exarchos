@@ -124,6 +124,7 @@ th {
   white-space: nowrap;
 }
 td:first-child, th:first-child { padding-left: 0; }
+#spec td:nth-child(2) { min-width: 30ch; }
 td.k { font-family: var(--mono); white-space: nowrap; color: var(--accent); }
 .pill {
   display: inline-block;
@@ -254,8 +255,8 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
     <rect class="mask" x="112" y="102" width="104" height="16" rx="2"/>
     <text class="lb" x="164" y="114">K BLIND RUNS</text>
-    <rect class="mask" x="160" y="254" width="64" height="16" rx="2"/>
-    <text class="lb" x="192" y="266">TARGETS</text>
+    <rect class="mask" x="172" y="254" width="40" height="16" rx="2"/>
+    <text class="lb" x="192" y="266">SPEC</text>
     <rect class="mask" x="324" y="188" width="64" height="16" rx="2"/>
     <text class="lb" x="356" y="200">K TREES</text>
     <rect class="mask" x="396" y="254" width="48" height="16" rx="2"/>
@@ -276,7 +277,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <rect class="mask" x="32" y="400" width="152" height="64" rx="6"/>
     <rect class="n-input" x="32" y="400" width="152" height="64" rx="6"/>
     <text class="nm" x="108" y="428">Handoff</text>
-    <text class="sb" x="108" y="446">design + base tree</text>
+    <text class="sb" x="108" y="446">sources + base tree</text>
 
     <rect class="mask" x="240" y="96" width="152" height="64" rx="6"/>
     <rect class="n-ext" x="240" y="96" width="152" height="64" rx="6"/>
@@ -330,14 +331,14 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="lg" x="896" y="532">trust boundary: no model call inside</text>
   </svg>
   </div>
-  <p class="caption">Figure 1. System design. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
+  <p class="caption">Figure 1. System design. The design spec fixes the probe targets before a candidate exists. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
   </div>
 
   <h3>Definitions</h3>
   <div class="wide">
   <table>
     <tbody>
-      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets come from the handoff, each with a verbatim quote, and they are frozen before a candidate exists.</td></tr>
+      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets come from the surface of the design spec (section 3), and they are frozen before a candidate exists.</td></tr>
       <tr><td class="k">pool C</td><td><em>k</em> candidate trees from blind runs. A candidate sees no other candidate, no probe and no question.</td></tr>
       <tr><td class="k">live fact</td><td>A fact whose value differs from the base tree in one candidate or more.</td></tr>
       <tr><td class="k">split</td><td>A live fact with two values or more in C. Its value classes are a partition of C.</td></tr>
@@ -350,13 +351,58 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </div>
 </section>
 
+<section id="spec">
+  <h2>3. The design spec</h2>
+  <p>Each step reads one base artifact: the design spec. Each design source is decomposed into this one format before a candidate exists. The algorithm reads the spec to know where to look, and it writes each decision back to the spec.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Layer</th><th>Holds</th><th>Written by</th><th>Remit checks</th><th>Avatar example</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1 source</td><td>Each design artifact, with its kind and digest.</td><td>Operator</td><td>Digest</td><td><code>brief.md</code>, <code>mockup.html</code>, <code>constraints.md</code></td></tr>
+      <tr><td class="k">2 anchor</td><td>An addressable, verbatim fragment of a source: a line span, a style rule, a token, a DOM node, an image region.</td><td>An adapter for each source kind, with no model</td><td>Deterministic by construction</td><td><code>brief.md#L15</code>, the <code>background-color</code> of <code>.panel__avatar</code> in the mockup</td></tr>
+      <tr><td class="k">3 surface</td><td>The things that the design names: element, token, export, state, viewport, path scope. Each cites anchors.</td><td>Model proposes</td><td>Each anchor resolves</td><td>Element <code>.panel__avatar</code></td></tr>
+      <tr><td class="k">4 obligation</td><td>One statement about surface entries, with a type, anchors and a status: <code>decided</code>, <code>open</code> (no anchor decides it) or <code>conflict</code> (two anchors disagree).</td><td>Model proposes</td><td>Each quote is verbatim. A conflict cites two anchors</td><td>Avatar fill: the mockup rule says <code>--color-accent</code>, and line 15 of the brief says that no part competes with the Save button. Status <code>conflict</code></td></tr>
+      <tr><td class="k">5 probe</td><td>One pinned observer for each surface entry and property. The obligation type selects its kind.</td><td>Derived, with no model</td><td>Command digest</td><td><code>style-token(.panel__avatar, background-color)</code></td></tr>
+      <tr><td class="k">6 clause</td><td>The accepted and rejected values of a fact, with exemplars and effect.</td><td>Compiled from an answer</td><td>No value on the two sides</td><td>Accept <code>--color-accent</code>. Reject <code>--color-surface</code>, <code>--color-border</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <h3>Format</h3>
+  <ul>
+    <li><strong>One document.</strong> Canonical JSON with the schema name <code>remit-design-spec.v1</code>. Each node has a SHA-256 digest of its canonical form, and the capsule pins the digest of the whole spec.</li>
+    <li><strong>Versioned with the design.</strong> The spec lives in the repository beside its sources. A revision is a new digest, and the difference of two revisions is a set difference of node digests.</li>
+    <li><strong>Adapters are the one extension point.</strong> A new kind of design artifact needs an adapter that gives anchors, and no other part changes. The first adapters are Markdown, HTML mockups and CSS tokens. An image or a Figma export needs a region anchor and a visual probe, and no validated visual check for one element exists yet.</li>
+    <li><strong>Evidence that the format can hold a design.</strong> The gold records of the benchmark hold layers 4 and 5 by hand: 465 obligations with quoted sources and 1,337 checks for 22 items.</li>
+  </ul>
+  <div class="example">
+    <div>
+      <h3>The spec informs the algorithm</h3>
+      <ul>
+        <li>The surface fixes the probe targets before a candidate exists.</li>
+        <li>The type of an obligation selects the kind of its probe.</li>
+        <li>An <code>open</code> or <code>conflict</code> obligation is a question, also when the pool agrees. This lowers the residual of G6 at each place that the spec marks.</li>
+        <li>Anchors sort a split. If an anchor decides it, the candidates on the other side deviate. If no anchor decides it, the split is a question.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>The algorithm informs the spec</h3>
+      <ul>
+        <li>Each answer adds a clause and sets its obligation to <code>decided</code>. A later task on the same surface starts from those decisions.</li>
+        <li>A split on a fact with no obligation shows a gap in the spec, such as the popover with no stacking rule. It becomes a proposed obligation.</li>
+        <li>Coverage scores the spec for one task: decided live facts over live facts.</li>
+        <li>The split rate for each obligation type tells the extractor which statements to mark <code>open</code>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
 <section id="algorithm">
-  <h2>3. Algorithm</h2>
+  <h2>4. Algorithm</h2>
   <div class="wide">
   <table>
     <thead><tr><th>#</th><th>Step</th><th>Actor</th><th>Output</th><th>Discipline and its source</th></tr></thead>
     <tbody>
-      <tr><td class="k">1</td><td><strong>Freeze probes.</strong> A model proposes targets with quotes. Remit does a substring test and pins the set.</td><td>Harness, Remit</td><td>Probe set digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
+      <tr><td class="k">1</td><td><strong>Decompose and freeze.</strong> Adapters give anchors. A model proposes the surface and the obligations. Remit checks each quote, derives the probes and pins the spec.</td><td>Harness, Remit</td><td>Design spec digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
       <tr><td class="k">2</td><td><strong>Sample.</strong> <em>k</em> blind runs of the task.</td><td>Harness</td><td><em>k</em> trees</td><td>No correctness signal reaches a worker (NFV).</td></tr>
       <tr><td class="k">3</td><td><strong>Observe.</strong> Run the probes on the base tree and on each candidate.</td><td>Remit</td><td>Fact tables</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
       <tr><td class="k">4</td><td><strong>Diverge.</strong> Find live facts, partitions and questions. Rank by <span class="mono">d</span>.</td><td>Remit</td><td>Ranked questions</td><td>Ask at the points that split the pool (TiCoder). The pool finds questions and never answers them (SpecFix).</td></tr>
@@ -395,11 +441,32 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <p class="note">In the baseline this deviation reached done with a green CI in 3 of 6 Sonnet and Opus runs.</p>
     </div>
   </div>
+
+  <h3 id="cost">Cost in tokens</h3>
+  <p>T is the measured median of one Sonnet baseline run: 0.31 million tokens for a small task and 0.53 million for a dense task. The decomposition into the spec is assumed at 0.1 million, the mean of 70 reading agents in the grading step. Each step of Remit costs no token. Candidates run in parallel, so the wall time stays near one run.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Configuration</th><th>Model runs</th><th>Small task</th><th>Dense task</th><th>Against one run</th></tr></thead>
+    <tbody>
+      <tr><td>Not running: one agent with CI</td><td>1</td><td>0.31 M</td><td>0.53 M</td><td>1.0&times;</td></tr>
+      <tr><td>k=3, a candidate is selected</td><td>3 + spec</td><td>1.04 M</td><td>1.69 M</td><td>3.2 to 3.3&times;</td></tr>
+      <tr><td>k=3, a candidate is repaired</td><td>4 + spec</td><td>1.35 M</td><td>2.22 M</td><td>4.2 to 4.3&times;</td></tr>
+      <tr><td>k=5, a candidate is selected</td><td>5 + spec</td><td>1.66 M</td><td>2.75 M</td><td>5.2 to 5.3&times;</td></tr>
+      <tr><td>k=5, a candidate is repaired</td><td>6 + spec</td><td>1.97 M</td><td>3.28 M</td><td>6.2 to 6.3&times;</td></tr>
+      <tr><td>Gated, k=3: the pool runs only when the spec has an <code>open</code> or <code>conflict</code> obligation, on a share <em>p</em> of tasks</td><td>1 + 2<em>p</em> + spec</td><td>0.41 M + 0.62 M &times; <em>p</em></td><td>0.63 M + 1.06 M &times; <em>p</em></td><td>1.2 to 1.3&times; at p=0, 3.2 to 3.3&times; at p=1</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>The tool does not pay for itself in tokens.</strong> A deviation that is found late costs about one more run. The tool costs two to three more runs on each task at k=3. The return must come from deviations that do not ship and from operator time, and D4 measures the two.</li>
+    <li><strong>Three levers lower the cost.</strong> A pool of two costs 2.2 to 2.3 times one run and finds a 50/50 ambiguity half of the time. Gating skips the pool where the spec is decided, and it gives up the ambiguity that the spec did not mark. A spec that persists carries its decisions to later tasks on the same surface.</li>
+    <li><strong>Limits of the projection.</strong> About 86% of the tokens of a measured run are cache reads, so the price of a run is lower than its token count suggests. The repair share and the share <em>p</em> are not measured. The figures come from small tasks.</li>
+  </ul>
 </section>
 
 <section id="guarantees">
-  <h2>4. Guarantees</h2>
-  <p>A1: the judgement of the operator on a question depends only on the fact values of that question. A2: the operator answers one value the same way each time. A3: candidates are independent draws. A1 and A3 are measured, not assumed, in section 7.</p>
+  <h2>5. Guarantees</h2>
+  <p>A1: the judgement of the operator on a question depends only on the fact values of that question. A2: the operator answers one value the same way each time. A3: candidates are independent draws. A1 and A3 are measured, not assumed, in section 8.</p>
   <div class="wide">
   <table>
     <thead><tr><th>ID</th><th>Property</th><th>Statement</th><th>Rests on</th></tr></thead>
@@ -417,7 +484,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 </section>
 
 <section id="engine">
-  <h2>5. The policy engine, redesigned</h2>
+  <h2>6. The policy engine, redesigned</h2>
   <div class="wide">
   <table>
     <thead><tr><th></th><th>Today</th><th>Proposed</th></tr></thead>
@@ -447,7 +514,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 </section>
 
 <section id="prior-art">
-  <h2>6. Prior art: taken and changed</h2>
+  <h2>7. Prior art: taken and changed</h2>
   <div class="wide">
   <table>
     <thead><tr><th>Source</th><th>Taken</th><th>Changed here</th></tr></thead>
@@ -465,7 +532,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 </section>
 
 <section id="experiments">
-  <h2>7. Experiments and kill criteria</h2>
+  <h2>8. Experiments and kill criteria</h2>
   <p>The margins are proposals. A record fixes them before each run. Sonnet is the primary subject.</p>
   <div class="wide">
   <table>
@@ -475,7 +542,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td class="k">D1</td><td>Do latent obligations split? (G5)</td><td>6 ambiguous handoffs, k=3 and k=5.</td><td>50% or more at k=3, 70% or more at k=5, and inside the interval that G5 predicts.</td><td>Make blind readers of the handoff a required sensor, or end the proposal.</td></tr>
       <tr><td class="k">D2</td><td>Do clear obligations stay quiet?</td><td>The runs of D1.</td><td>Split rate of 10% or less on obligations that are not latent.</td><td>Merge facts further, or raise the threshold on <span class="mono">d</span>.</td></tr>
       <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of D4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
-      <tr><td class="k">D4</td><td>Do fewer unfaithful changes reach done?</td><td>Ambiguous stratum. Arms: agent with CI; the same agent with K questions in its own words; best of <em>k</em> by CI; differential settlement.</td><td>Lower than each control by 10 points or more, with K questions or fewer.</td><td>No gain over the asking agent means the value is the answers. Ship the questions only.</td></tr>
+      <tr><td class="k">D4</td><td>Do fewer unfaithful changes reach done?</td><td>Ambiguous stratum. Arms: agent with CI; the same agent with K questions in its own words; best of <em>k</em> by CI; differential settlement.</td><td>Lower than each control by 10 points or more, with K questions or fewer. Tokens are reported for each arm.</td><td>No gain over the asking agent means the value is the answers. Ship the questions only.</td></tr>
       <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>D4 with a simulated answer error of 0%, 10% and 25%.</td><td>The result is a curve with no pass margin.</td><td>&mdash;</td></tr>
     </tbody>
   </table>
@@ -484,13 +551,14 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 </section>
 
 <section id="limits">
-  <h2>8. Limits</h2>
+  <h2>9. Limits</h2>
   <ul>
     <li><strong>Consensus errors.</strong> If the intended reading has a share of 20%, all three candidates take the wrong reading 51% of the time, and no question appears.</li>
     <li><strong>The probes are the trusted base.</strong> A probe that is too coarse merges values that the operator would separate. Judgement obligations have no probe.</li>
     <li><strong>The operator is the only oracle.</strong> A wrong answer freezes a wrong clause. D5 measures the damage and does not remove it.</li>
+    <li><strong>The spec extractor is a model.</strong> A surface entry that it misses is a fact that no probe reads. In one study a model-derived rule list detected 47% of the bugs, and a hand-written list detected each one.</li>
     <li><strong>Cost scales with <em>k</em>.</strong> The cost figures come from small tasks.</li>
-    <li><strong>Evidence.</strong> No experiment of section 7 ran. The motive rests on 3 sites in a benchmark that no person validated.</li>
+    <li><strong>Evidence.</strong> No experiment of section 8 ran. The motive rests on 3 sites in a benchmark that no person validated.</li>
   </ul>
 </section>
 
