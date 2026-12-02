@@ -36,7 +36,6 @@ const TIER_OWNER: Readonly<Record<string, string | null>> = {
   smoke: 'unit',
   migration: 'unit',
   benchmarks: 'unit',
-  evals: 'unit',
   /**
    * The suites of the build and gate scripts. They test tooling, not the product, so they
    * do not get the `bun:sqlite` alias or the 60s Windows headroom. The script suites that
@@ -247,10 +246,7 @@ describe('TestTree', () => {
   /**
    * `unit/` and `integration/` hold latent type errors, so `tests/tsconfig.json` excludes them
    * until they compile. The test pins that debt list, so a new exemption fails here. Delete an
-   * entry when its tier compiles.
-   *
-   * The `NOT_CODE` entries are a separate, fixed list, so a debt entry cannot pass as
-   * not-code. Each debt entry must name a tier directory that exists.
+   * entry when its tier compiles. Each debt entry must name a tier directory that exists.
    */
   it('TestsTsconfig_ExcludedTiers_OnlyShrink', () => {
     const cfg = JSON.parse(
@@ -258,15 +254,11 @@ describe('TestTree', () => {
     ) as { exclude?: string[] };
     const local = (cfg.exclude ?? []).filter((e) => !e.startsWith('../'));
 
-    const NOT_CODE = ['evals/**/runs/**', 'evals/**/tasks/*/oracle.ts'];
-    const debt = local.filter((e) => !NOT_CODE.includes(e)).sort();
+    const debt = [...local].sort();
     expect(debt, 'a tier was added to the typecheck exemption').toEqual([
       'integration/**',
       'unit/**',
     ]);
-    expect(local.filter((e) => NOT_CODE.includes(e)).sort(), 'the not-code exclusion changed').toEqual(
-      [...NOT_CODE].sort(),
-    );
 
     for (const t of debt) {
       expect(existsSync(join(TESTS_ROOT, t.replace('/**', ''))), `exempted tier ${t} does not exist`).toBe(true);
@@ -287,34 +279,6 @@ describe('TestTree', () => {
     expect(ownersByGlob('unit')).toEqual(['core']);
     expect(ownersByGlob('architecture')).toEqual(['unit']);
     expect(collectedFiles).not.toContain('tests/architecture/layer-boundaries-seam.test.ts');
-  });
-
-  /**
-   * The captured eval artifacts are under `tests/evals`, where the test globs reach. Each one
-   * is a verbatim record of model output, with a module-load harness that calls
-   * `process.exit`. In a vitest worker, it stops the worker and fails no assertion.
-   *
-   * The test reads what the resolved runner collects, because the glob string alone proves
-   * only that a line exists. It first requires a tracked run artifact, so it cannot pass with
-   * nothing to exclude.
-   */
-  it('CapturedEvalRuns_AfterMove_RemainExcludedFromCollection', async () => {
-    const runFiles = (
-      await execFileAsync('git', ['ls-files', 'tests/evals'], {
-        cwd: REPO_ROOT,
-      })
-    )
-      .split('\n')
-      .filter((f) => f.includes('/runs/') && /\.test\.ts$/.test(f));
-
-    expect(runFiles.length, 'no captured run artifacts found — this guard is vacuous').toBeGreaterThan(0);
-
-    const collected = new Set<string>();
-    for (const p of projects) for (const t of p.collectedTiers) collected.add(t);
-    expect(collected.has('evals'), 'the evals tier is collected by no project').toBe(true);
-
-    const collectedRunFiles = collectedFiles.filter((f) => f.includes('/runs/'));
-    expect(collectedRunFiles, 'a captured run artifact reached a vitest project').toEqual([]);
   });
 
   /**

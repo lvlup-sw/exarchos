@@ -23,7 +23,6 @@
     "dist",
     "**/*.test.ts",
     "**/*.bench.ts",
-    "**/__tests__/**",
-    "tools/evals/evals/benchmarks/seeded-defects/fixtures/**"
+    "**/__tests__/**"
   ]
 }

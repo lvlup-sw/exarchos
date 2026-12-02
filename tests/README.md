@@ -5,7 +5,7 @@ Every test lives here. None lives beside its subject, and
 
 Pick a tier by what the test IS, then let the tier decide its runtime policy —
 timeout, parallelism, environment. The tiers are `acceptance`, `architecture`,
-`benchmarks`, `core`, `e2e`, `evals`, `helpers`, `integration`, `migration`,
+`benchmarks`, `core`, `e2e`, `helpers`, `integration`, `migration`,
 `outcome`, `process`, `scripts`, `smoke`, `support`, `unit`.
 
 ## The rule that matters most

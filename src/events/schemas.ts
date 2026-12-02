@@ -86,10 +86,6 @@ export const EventTypes = [
   'state.patched',
   'workflow.transition',
   'workflow.fix-cycle',
-  'eval.run.started',
-  'eval.case.completed',
-  'eval.run.completed',
-  'eval.judge.calibrated',
   'diagnostic.executed',
   /**
    * The two-event onboard contract. `onboard.requested` records the reconcile plan before the
@@ -356,56 +352,6 @@ export const WorkflowFixCycleData = z.object({
   compoundStateId: z.string().optional(),
   count: z.number().int(),
   featureId: z.string(),
-});
-export const EvalRunStartedData = z.object({
-  runId: z.string().uuid(),
-  suiteId: z.string(),
-  layer: z.enum(['regression', 'capability', 'reliability']).optional(),
-  trigger: z.enum(['ci', 'local', 'scheduled']),
-  caseCount: z.number().int().nonnegative(),
-});
-
-export const EvalCaseCompletedData = z.object({
-  runId: z.string().uuid(),
-  caseId: z.string(),
-  suiteId: z.string(),
-  passed: z.boolean(),
-  score: z.number().min(0).max(1),
-  assertions: z.array(z.object({
-    name: z.string(),
-    type: z.string(),
-    passed: z.boolean(),
-    score: z.number().min(0).max(1),
-    reason: z.string(),
-  })).max(50),
-  duration: z.number().int().nonnegative(),
-});
-
-export const EvalRunCompletedData = z.object({
-  runId: z.string().uuid(),
-  suiteId: z.string(),
-  total: z.number().int().nonnegative(),
-  passed: z.number().int().nonnegative(),
-  failed: z.number().int().nonnegative(),
-  avgScore: z.number().min(0).max(1),
-  duration: z.number().int().nonnegative(),
-  regressions: z.array(z.string()),
-});
-
-export const JudgeCalibratedDataSchema = z.object({
-  skill: z.string(),
-  rubricName: z.string(),
-  split: z.enum(['validation', 'test']),
-  tpr: z.number().min(0).max(1),
-  tnr: z.number().min(0).max(1),
-  accuracy: z.number().min(0).max(1),
-  f1: z.number().min(0).max(1),
-  tp: z.number().int().nonnegative(),
-  fp: z.number().int().nonnegative(),
-  tn: z.number().int().nonnegative(),
-  fn: z.number().int().nonnegative(),
-  goldStandardVersion: z.string(),
-  rubricVersion: z.string(),
 });
 
 export const DiagnosticExecutedDataSchema = z.object({
@@ -1294,10 +1240,6 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventType, z.ZodSchema>> = {
 
   'gate.executed': GateExecutedData,
 
-  'eval.run.started': EvalRunStartedData,
-  'eval.case.completed': EvalCaseCompletedData,
-  'eval.run.completed': EvalRunCompletedData,
-  'eval.judge.calibrated': JudgeCalibratedDataSchema,
 
   'diagnostic.executed': DiagnosticExecutedDataSchema,
 

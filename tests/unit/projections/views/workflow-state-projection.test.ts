@@ -463,7 +463,7 @@ describe('WorkflowStateProjection passthrough events', () => {
       const state = workflowStateProjection.init();
       const events = [
         makeEvent('diagnostic.executed'),
-        makeEvent('eval.run.completed'),
+        makeEvent('onboard.executed'),
         makeEvent('gate.executed', { gateName: 'typecheck', layer: 'L1', passed: true }),
       ];
 

@@ -10,7 +10,7 @@ import {
   toCamel,
   formatZodError,
 } from '../../../../src/adapters/cli/schema-to-flags.js';
-import { AsOfSchema, GetInputSchema } from '../../../../src/workflow/schemas.js';
+import { AsOfSchema } from '../../../../src/workflow/schemas.js';
 
 describe('extractSchemaFields', () => {
   it('ExtractShape_SimpleObject_ReturnsFieldMetadata', () => {
@@ -462,6 +462,12 @@ describe('formatZodError snapshot pinning (F-024 #7)', () => {
   });
 });
 
+/** A read input with an optional `asOf` bound, in the shape of a bounded read verb. */
+const BoundedReadInputSchema = z.object({
+  featureId: z.string(),
+  asOf: AsOfSchema.optional(),
+});
+
 /**
  * `coerceFlags` parses a string flag into an object only when the field has the type `'object'`.
  * In Zod v4, `.refine()` on a `ZodObject` returns a `ZodObject`, so the refined `asOf` keeps that type.
@@ -469,9 +475,9 @@ describe('formatZodError snapshot pinning (F-024 #7)', () => {
  * A `z.union` for `asOf` has the type `'unknown'`, stays a string, and breaks that parity.
  */
 describe('asOf flag classification (T8, #1555)', () => {
-  /** The `asOf` field of the `get` schema is an optional refined object. The test reads its type through `extractSchemaFields`. */
+  /** The `asOf` field of a bounded read input is an optional refined object. The test reads its type through `extractSchemaFields`. */
   it('resolveType_asOfField_returnsObject', () => {
-    const fields = extractSchemaFields(GetInputSchema);
+    const fields = extractSchemaFields(BoundedReadInputSchema);
     const asOf = fields.find((f) => f.name === 'asOf');
     expect(asOf).toBeDefined();
     expect(asOf!.type).toBe('object');
@@ -487,7 +493,7 @@ describe('asOf flag classification (T8, #1555)', () => {
   it('coerceFlags_asOfObjectField_jsonParsesCliString', () => {
     const coerced = coerceFlags(
       { 'feature-id': 'my-feature', 'as-of': '{"untilSequence":3}' },
-      GetInputSchema,
+      BoundedReadInputSchema,
     );
     expect(coerced.asOf).toEqual({ untilSequence: 3 });
     expect(typeof coerced.asOf).toBe('object');
@@ -496,17 +502,17 @@ describe('asOf flag classification (T8, #1555)', () => {
   it('coerceFlags_asOfUntilTimestamp_jsonParsesCliString', () => {
     const coerced = coerceFlags(
       { 'feature-id': 'my-feature', 'as-of': '{"untilTimestamp":"2026-06-20T00:00:00.000Z"}' },
-      GetInputSchema,
+      BoundedReadInputSchema,
     );
     expect(coerced.asOf).toEqual({ untilTimestamp: '2026-06-20T00:00:00.000Z' });
   });
 
-  it('coercedAsOfString_roundTripsThroughGetInputSchema', () => {
+  it('coercedAsOfString_roundTripsThroughBoundedReadInputSchema', () => {
     const coerced = coerceFlags(
       { 'feature-id': 'my-feature', 'as-of': '{"untilSequence":3}' },
-      GetInputSchema,
+      BoundedReadInputSchema,
     );
-    const parsed = GetInputSchema.safeParse(coerced);
+    const parsed = BoundedReadInputSchema.safeParse(coerced);
     expect(parsed.success).toBe(true);
     if (parsed.success) {
       expect(parsed.data.asOf).toEqual({ untilSequence: 3 });

@@ -38,9 +38,7 @@ const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
  * ratchet: a lower count is welcome, and a higher count or a new file needs a
  * deliberate edit here.
  */
-const PROSE_BUDGET: Readonly<Record<string, number>> = {
-  'tools/evals/evals/benchmarks/plan-format-corpus.ts': 1,
-};
+const PROSE_BUDGET: Readonly<Record<string, number>> = {};
 
 /**
  * Blanks comments and keeps line numbers, so a literal in a JSDoc block does
@@ -121,7 +119,7 @@ describe('artifact-directory literals have exactly one owner (DR-6)', () => {
    */
   it('the scan is not vacuous', () => {
     expect(result.filesScanned).toBeGreaterThan(500);
-    expect(result.prose.size).toBeGreaterThan(0);
+    expect(result.functional.some((rec) => rec.startsWith(`${OWNER}:`))).toBe(true);
   });
 
   it('ArtifactDir_NoModuleRetainsAHardCodedLiteral: no unowned functional use', () => {

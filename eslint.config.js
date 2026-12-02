@@ -17,7 +17,7 @@ import commentContent from './tools/eslint-rules/comment-content.js';
 import commentBaseline from './tools/eslint-rules/comment-baseline.js';
 import commentPlacement from './tools/eslint-rules/comment-placement.js';
 import commentProse from './tools/eslint-rules/comment-prose.js';
-import { LINT_GLOBS, LINT_IGNORES } from './tools/audit/lib/lint-scope.mjs';
+import { LINT_GLOBS } from './tools/audit/lib/lint-scope.mjs';
 
 /** The `no-restricted-syntax` selectors for patterns that break on Windows. Every linted file gets them. */
 const WINDOWS_PORTABILITY_SELECTORS = [
@@ -60,7 +60,6 @@ const GATE_CONFIG_READ_SELECTORS = [
 ];
 
 export default [
-  { ignores: [...LINT_IGNORES] },
   {
     files: [...LINT_GLOBS],
     languageOptions: {

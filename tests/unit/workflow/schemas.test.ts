@@ -7,8 +7,8 @@ import {
   WorkflowTypeSchema,
   MergeOrchestratorStateSchema,
   FeaturePhaseSchema,
-  GetInputSchema,
   AsOfSchema,
+  isReservedField,
 } from '../../../src/workflow/schemas.js';
 import { z } from 'zod';
 
@@ -659,12 +659,6 @@ describe('RESERVED_FIELDS_DESCRIPTOR (#1360)', () => {
     expect(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths.phase).toMatch(/remit settle/);
     expect(JSON.stringify(RESERVED_FIELDS_DESCRIPTOR.alternateWritePaths)).not.toMatch(/remit_workflow|remit_event/);
   });
-
-  it('ReservedFieldsDescriptorSchema_AcceptsCanonicalShape', async () => {
-    const { ReservedFieldsDescriptorSchema, RESERVED_FIELDS_DESCRIPTOR } = await import('../../../src/workflow/schemas.js');
-    const result = ReservedFieldsDescriptorSchema.safeParse(RESERVED_FIELDS_DESCRIPTOR);
-    expect(result.success).toBe(true);
-  });
 });
 
 /** `asOf` is an optional bound on `get`: `untilSequence` or `untilTimestamp`. The schema rejects a value with both bounds. */
@@ -696,39 +690,26 @@ describe('AsOfSchema (T6, #1555)', () => {
   });
 });
 
-describe('GetInputSchema asOf (T6, #1555)', () => {
-  it('GetInputSchema_asOfUntilSequence_parses', () => {
-    const result = GetInputSchema.safeParse({
-      featureId: 'my-feature',
-      asOf: { untilSequence: 3 },
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.asOf).toEqual({ untilSequence: 3 });
-    }
+/** The update guard rejects a top-level immutable key and each dot-path with a segment that starts with `_`. */
+describe('isReservedField', () => {
+  it.each(['phase', 'workflowType', 'featureId', 'createdAt', 'version', '_history', '_', 'a._b.c', 'some.path._internal'])(
+    'IsReservedField_%s_IsReserved',
+    (path) => {
+      expect(isReservedField(path)).toBe(true);
+    },
+  );
+
+  it.each(['', 'tasks', 'artifacts.design', 'synthesis.prUrl'])('IsReservedField_%s_IsWritable', (path) => {
+    expect(isReservedField(path)).toBe(false);
+  });
+});
+
+describe('WorkflowTypeSchema admission', () => {
+  it.each(['feature', 'debug', 'refactor', 'oneshot', 'discovery'])('WorkflowTypeSchema_BuiltIn_%s_Accepted', (workflowType) => {
+    expect(WorkflowTypeSchema.safeParse(workflowType).success).toBe(true);
   });
 
-  it('GetInputSchema_asOfUntilTimestamp_parses', () => {
-    const result = GetInputSchema.safeParse({
-      featureId: 'my-feature',
-      asOf: { untilTimestamp: '2026-06-20T12:00:00.000Z' },
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('GetInputSchema_asOfOmitted_parses', () => {
-    const result = GetInputSchema.safeParse({ featureId: 'my-feature' });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.asOf).toBeUndefined();
-    }
-  });
-
-  it('GetInputSchema_asOfBothBounds_rejects', () => {
-    const result = GetInputSchema.safeParse({
-      featureId: 'my-feature',
-      asOf: { untilSequence: 3, untilTimestamp: '2026-06-20T12:00:00.000Z' },
-    });
-    expect(result.success).toBe(false);
+  it('WorkflowTypeSchema_AuthoredType_Rejected', () => {
+    expect(WorkflowTypeSchema.safeParse('custom-pipeline').success).toBe(false);
   });
 });

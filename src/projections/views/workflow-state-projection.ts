@@ -520,10 +520,6 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
         return keepSettledBoundary(view, next as unknown as WorkflowStateView);
       }
       case 'workflow.fix-cycle':
-      case 'eval.run.started':
-      case 'eval.case.completed':
-      case 'eval.run.completed':
-      case 'eval.judge.calibrated':
       case 'diagnostic.executed':
       case 'onboard.requested':
       case 'onboard.executed':

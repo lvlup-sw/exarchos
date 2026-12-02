@@ -39,11 +39,8 @@ const SOURCE_FILE = /\.[cm]?[jt]s$/;
 /** A test file by its name, whichever runner runs it. */
 const TEST_FILE_NAME = /\.test\.[cm]?[jt]s$/;
 
-/**
- * Directories that the walk skips: installed dependencies, and captured eval
- * runs, which are verbatim records of agent output rather than test code.
- */
-const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
+/** Directories that the walk skips: installed dependencies. */
+const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules']);
 
 /** The vitest projects declare at least this many include globs. They declared 23 when this was written. */
 const MIN_INCLUDE_GLOBS = 20;
@@ -242,11 +239,10 @@ const CLEAN_TWIN = [
  * because a project collects it. The others are out of scope or clean.
  */
 const SEEDED_TOOLS_TREE: Readonly<Record<string, string>> = {
-  'tools/evals/evals/seeded.test.ts': SEEDED_VIOLATIONS,
-  'tools/evals/bench/seeded.bench.ts': SEEDED_VIOLATIONS,
+  'tools/test-helpers/seeded.test.ts': SEEDED_VIOLATIONS,
+  'tools/test-helpers/seeded.bench.ts': SEEDED_VIOLATIONS,
   'tools/release/seeded.ts': SEEDED_VIOLATIONS,
-  'tools/evals/evals/runs/r1/seeded.test.ts': SEEDED_VIOLATIONS,
-  'tools/evals/evals/clean.test.ts': CLEAN_TWIN,
+  'tools/test-helpers/clean.test.ts': CLEAN_TWIN,
 };
 
 let projects: ResolvedProject[] = [];
@@ -333,17 +329,17 @@ describe('test-code temp-dir removal guard (#2027)', () => {
     const result = scanTree(
       Object.keys(SEEDED_TOOLS_TREE),
       (file) => SEEDED_TOOLS_TREE[file] ?? '',
-      (file) => file === 'tools/evals/bench/seeded.bench.ts',
+      (file) => file === 'tools/test-helpers/seeded.bench.ts',
     );
 
     expect(result.scanned).toEqual([
-      'tools/evals/evals/seeded.test.ts',
-      'tools/evals/bench/seeded.bench.ts',
-      'tools/evals/evals/clean.test.ts',
+      'tools/test-helpers/seeded.test.ts',
+      'tools/test-helpers/seeded.bench.ts',
+      'tools/test-helpers/clean.test.ts',
     ]);
     expect(result.violations).toEqual([
-      ...SEEDED_VERDICTS.map((verdict) => `tools/evals/evals/seeded.test.ts:${verdict}`),
-      ...SEEDED_VERDICTS.map((verdict) => `tools/evals/bench/seeded.bench.ts:${verdict}`),
+      ...SEEDED_VERDICTS.map((verdict) => `tools/test-helpers/seeded.test.ts:${verdict}`),
+      ...SEEDED_VERDICTS.map((verdict) => `tools/test-helpers/seeded.bench.ts:${verdict}`),
     ]);
   });
 });
