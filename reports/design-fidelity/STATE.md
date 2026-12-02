@@ -15,8 +15,8 @@ No stage after the baseline ran. No run used the algorithm.
 | Corpus: 22 items, 465 gold obligations, audits | `design-fidelity-2-corpus` | Done (corpus 6) |
 | Baseline, first pass: subject `fable` | `design-fidelity-3-baseline` | Done. Gate fails |
 | Baseline, second pass: subjects `sonnet` and `opus`, clear handoff | `design-fidelity-3-baseline` | Done. Gate fails |
-| Ambiguous handoffs: write and audit | `design-fidelity-2b-ambiguous` | Draft. No run used it |
-| Baseline on the ambiguous handoffs | `design-fidelity-3-baseline` | Not started |
+| Ambiguous handoffs: write and audit | `design-fidelity-2b-ambiguous` | Done (corpus 8) |
+| Baseline on the ambiguous handoffs | subject runs of D1 and D2, graded in check C2 | Done. Gate passes |
 | Prototype, optimize, end-to-end, confirm | workflows 4 to 7 | Not started |
 
 ## Results so far
@@ -76,6 +76,25 @@ stops and the report goes to the maintainer. No agent closed or reopened an issu
   settlement, so no claim was removed.
 - No person validated the handoffs, the audits, the specs, the runs, the grades or the reports.
 
+## Two checks after the stop (2026-12-02)
+
+The maintainer chose two checks after the stop. Neither started a subject run. The margins are in
+`reports/differential-settlement/checks-record.md`, and the report is `checks.md` beside it.
+
+| Check | Result | Label |
+|---|---|---|
+| C1a, latent obligations that the flags of the blind extractors name | 53.2% (25 of 47), margin 70% | refuted |
+| C1b, clear questions that the flags name | 2.5% (1 of 40), margin 10% | shown |
+| C2, confirmed unfaithful changes at done on the ambiguous handoffs, `sonnet` | 100% (30 of 30), margin 10% | shown |
+
+- C1 fails, because C1a fails. The blind reader still finds two times as many latent obligations as the
+  pool of 5 runs (53.2% against 25.5%), with far less noise.
+- C2 is the first passed gate of the programme. A second grader on `claude-fable-5-2` confirmed 92 latent
+  violations in the 30 `sonnet` runs and 82 in the 30 `opus` runs. On the obligations that the handoff
+  decides, the 60 runs have 1 confirmed violation.
+- No `sonnet` run violates 26 of the 47 latent obligations. The flags name 13 of the 21 others.
+- The choice of a fallback for #2356 stays with the maintainer. No agent closed or reopened an issue.
+
 ## Where each record is
 
 | Subject | File |
@@ -91,7 +110,8 @@ stops and the report goes to the maintainer. No agent closed or reopened an issu
 
 ## Next step by the fixed order
 
-`corpus-revision-2.md` fixes the order. Steps 1 and 2 are done.
+`corpus-revision-2.md` fixes the order. Steps 1 to 3 are done, and the gate of step 3 passes by check C2.
+C2 read 30 runs and not 18, so the maintainer decides if step 4 starts.
 
 1. Run `design-fidelity-2b-ambiguous` in the mode `reconcile`, then in the mode `confirm`.
 2. Run the baseline on the 6 ambiguous handoffs with each subject: 18 runs for each.

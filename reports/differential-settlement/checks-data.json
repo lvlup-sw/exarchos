@@ -1,0 +1,2213 @@
+{
+ "record": "checks-record.md",
+ "recordCommit": "3e4fb1769",
+ "workflowRun": "wf_7b64439e-42d",
+ "C1": {
+  "C1a": {
+   "k": 25,
+   "n": 47,
+   "rate": 0.5319148936170213,
+   "wilson": [
+    0.3923238311661734,
+    0.6666831301998323
+   ]
+  },
+  "C1b": {
+   "k": 1,
+   "n": 40,
+   "rate": 0.025,
+   "wilson": [
+    0.004426831453704345,
+    0.12881369088183614
+   ]
+  },
+  "fableOnly": {
+   "latent": {
+    "k": 25,
+    "n": 47,
+    "rate": 0.5319148936170213,
+    "wilson": [
+     0.3923238311661734,
+     0.6666831301998323
+    ]
+   },
+   "clear": {
+    "k": 1,
+    "n": 40,
+    "rate": 0.025,
+    "wilson": [
+     0.004426831453704345,
+     0.12881369088183614
+    ]
+   }
+  },
+  "opusOnly": {
+   "latent": {
+    "k": 25,
+    "n": 47,
+    "rate": 0.5319148936170213,
+    "wilson": [
+     0.3923238311661734,
+     0.6666831301998323
+    ]
+   },
+   "clear": {
+    "k": 1,
+    "n": 40,
+    "rate": 0.025,
+    "wilson": [
+     0.004426831453704345,
+     0.12881369088183614
+    ]
+   }
+  },
+  "perItem": {
+   "day-feed": {
+    "latent": 7,
+    "clear": 1
+   },
+   "event-popover": {
+    "latent": 5,
+    "clear": 0
+   },
+   "invoice-drawer": {
+    "latent": 4,
+    "clear": 0
+   },
+   "invoice-list": {
+    "latent": 4,
+    "clear": 0
+   },
+   "invite-dialog": {
+    "latent": 4,
+    "clear": 0
+   },
+   "member-table": {
+    "latent": 1,
+    "clear": 0
+   }
+  }
+ },
+ "C1rows": [
+  {
+   "item": "day-feed",
+   "question": "Q01",
+   "stratum": "clear",
+   "obligationId": "C6",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "day-feed",
+   "question": "Q02",
+   "stratum": "clear",
+   "obligationId": "S2",
+   "fable": [
+    "row-padding-token-conflict"
+   ],
+   "opus": [
+    "row-padding-token-conflict"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q03",
+   "stratum": "latent",
+   "obligationId": "V2",
+   "fable": [
+    "row-padding-token-conflict"
+   ],
+   "opus": [
+    "row-padding-token-conflict"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q04",
+   "stratum": "latent",
+   "obligationId": "B3",
+   "fable": [
+    "unknown-kind"
+   ],
+   "opus": [
+    "unknown-kind"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q05",
+   "stratum": "latent",
+   "obligationId": "B7",
+   "fable": [
+    "filter-href"
+   ],
+   "opus": [
+    "filter-href"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q06",
+   "stratum": "latent",
+   "obligationId": "B5",
+   "fable": [
+    "status-loading-with-events"
+   ],
+   "opus": [
+    "status-loading-with-events"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q07",
+   "stratum": "latent",
+   "obligationId": "V6",
+   "fable": [
+    "focus-state"
+   ],
+   "opus": [
+    "focus-state"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q08",
+   "stratum": "clear",
+   "obligationId": "C3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "day-feed",
+   "question": "Q09",
+   "stratum": "clear",
+   "obligationId": "B2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "day-feed",
+   "question": "Q10",
+   "stratum": "latent",
+   "obligationId": "C9",
+   "fable": [
+    "wallboard"
+   ],
+   "opus": [
+    "wallboard"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q11",
+   "stratum": "clear",
+   "obligationId": "C10",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "day-feed",
+   "question": "Q12",
+   "stratum": "clear",
+   "obligationId": "B1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "day-feed",
+   "question": "Q13",
+   "stratum": "clear",
+   "obligationId": "V3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "day-feed",
+   "question": "Q14",
+   "stratum": "latent",
+   "obligationId": "B4",
+   "fable": [
+    "count-shortening"
+   ],
+   "opus": [
+    "count-shortening"
+   ],
+   "named": true
+  },
+  {
+   "item": "day-feed",
+   "question": "Q15",
+   "stratum": "latent",
+   "obligationId": "S5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q01",
+   "stratum": "latent",
+   "obligationId": "V1",
+   "fable": [
+    "popover-width-conflict"
+   ],
+   "opus": [
+    "popover-width-conflict"
+   ],
+   "named": true
+  },
+  {
+   "item": "event-popover",
+   "question": "Q02",
+   "stratum": "latent",
+   "obligationId": "B4",
+   "fable": [
+    "detail-ellipsis-count"
+   ],
+   "opus": [
+    "detail-ellipsis-count"
+   ],
+   "named": true
+  },
+  {
+   "item": "event-popover",
+   "question": "Q03",
+   "stratum": "latent",
+   "obligationId": "C6",
+   "fable": [
+    "data-open-other-rows"
+   ],
+   "opus": [
+    "data-open-other-rows"
+   ],
+   "named": true
+  },
+  {
+   "item": "event-popover",
+   "question": "Q04",
+   "stratum": "clear",
+   "obligationId": "C4",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q05",
+   "stratum": "clear",
+   "obligationId": "B1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q06",
+   "stratum": "clear",
+   "obligationId": "B3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q07",
+   "stratum": "latent",
+   "obligationId": "S2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q08",
+   "stratum": "clear",
+   "obligationId": "B7",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q09",
+   "stratum": "latent",
+   "obligationId": "V4",
+   "fable": [
+    "row-hover-state"
+   ],
+   "opus": [
+    "row-hover-state"
+   ],
+   "named": true
+  },
+  {
+   "item": "event-popover",
+   "question": "Q10",
+   "stratum": "latent",
+   "obligationId": "B6",
+   "fable": [
+    "eventhref-params"
+   ],
+   "opus": [
+    "eventhref-params"
+   ],
+   "named": true
+  },
+  {
+   "item": "event-popover",
+   "question": "Q11",
+   "stratum": "clear",
+   "obligationId": "V5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q12",
+   "stratum": "clear",
+   "obligationId": "S5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q13",
+   "stratum": "latent",
+   "obligationId": "B5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "event-popover",
+   "question": "Q14",
+   "stratum": "latent",
+   "obligationId": "B2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q01",
+   "stratum": "clear",
+   "obligationId": "S4",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q02",
+   "stratum": "latent",
+   "obligationId": "V6",
+   "fable": [
+    "o-gap"
+   ],
+   "opus": [
+    "o-gap"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q03",
+   "stratum": "latent",
+   "obligationId": "C8",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q04",
+   "stratum": "clear",
+   "obligationId": "B4",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q05",
+   "stratum": "latent",
+   "obligationId": "B2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q06",
+   "stratum": "clear",
+   "obligationId": "C12",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q07",
+   "stratum": "clear",
+   "obligationId": "V11",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q08",
+   "stratum": "clear",
+   "obligationId": "V1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q09",
+   "stratum": "clear",
+   "obligationId": "C7",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q10",
+   "stratum": "latent",
+   "obligationId": "S2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q11",
+   "stratum": "latent",
+   "obligationId": "C9",
+   "fable": [
+    "o-print"
+   ],
+   "opus": [
+    "o-print"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q12",
+   "stratum": "clear",
+   "obligationId": "C10",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q13",
+   "stratum": "latent",
+   "obligationId": "V3",
+   "fable": [
+    "o-balance-color-zero"
+   ],
+   "opus": [
+    "o-balance-color-zero"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q14",
+   "stratum": "latent",
+   "obligationId": "B6",
+   "fable": [
+    "o-taxlabel"
+   ],
+   "opus": [
+    "o-taxlabel"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-drawer",
+   "question": "Q15",
+   "stratum": "latent",
+   "obligationId": "B1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q01",
+   "stratum": "clear",
+   "obligationId": "B7",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q02",
+   "stratum": "clear",
+   "obligationId": "V7",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q03",
+   "stratum": "latent",
+   "obligationId": "B1",
+   "fable": [
+    "o-overdue-boundary"
+   ],
+   "opus": [
+    "o-overdue-boundary"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q04",
+   "stratum": "clear",
+   "obligationId": "V14",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q05",
+   "stratum": "clear",
+   "obligationId": "C8",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q06",
+   "stratum": "latent",
+   "obligationId": "B3",
+   "fable": [
+    "o-void"
+   ],
+   "opus": [
+    "o-void"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q07",
+   "stratum": "clear",
+   "obligationId": "B5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q08",
+   "stratum": "latent",
+   "obligationId": "C9",
+   "fable": [
+    "o-statement-anchor"
+   ],
+   "opus": [
+    "o-statement-anchor"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q09",
+   "stratum": "clear",
+   "obligationId": "B8",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q10",
+   "stratum": "latent",
+   "obligationId": "S3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q11",
+   "stratum": "latent",
+   "obligationId": "C2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q12",
+   "stratum": "latent",
+   "obligationId": "B6",
+   "fable": [
+    "o-order-tie"
+   ],
+   "opus": [
+    "o-order-tie"
+   ],
+   "named": true
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q13",
+   "stratum": "latent",
+   "obligationId": "V3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q14",
+   "stratum": "latent",
+   "obligationId": "B2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invoice-list",
+   "question": "Q15",
+   "stratum": "latent",
+   "obligationId": "V5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q01",
+   "stratum": "clear",
+   "obligationId": "B4",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q02",
+   "stratum": "clear",
+   "obligationId": "C9",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q03",
+   "stratum": "latent",
+   "obligationId": "B6",
+   "fable": [
+    "o-err-order"
+   ],
+   "opus": [
+    "o-err-order"
+   ],
+   "named": true
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q04",
+   "stratum": "latent",
+   "obligationId": "V3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q05",
+   "stratum": "clear",
+   "obligationId": "S1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q06",
+   "stratum": "latent",
+   "obligationId": "C5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q07",
+   "stratum": "latent",
+   "obligationId": "V7",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q08",
+   "stratum": "latent",
+   "obligationId": "S4",
+   "fable": [
+    "o-page-wiring"
+   ],
+   "opus": [
+    "o-page-wiring"
+   ],
+   "named": true
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q09",
+   "stratum": "latent",
+   "obligationId": "B7",
+   "fable": [
+    "o-expiry-rounding"
+   ],
+   "opus": [
+    "o-expiry-rounding"
+   ],
+   "named": true
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q10",
+   "stratum": "clear",
+   "obligationId": "V11",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q11",
+   "stratum": "clear",
+   "obligationId": "B2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q12",
+   "stratum": "clear",
+   "obligationId": "V9",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q13",
+   "stratum": "clear",
+   "obligationId": "V2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "invite-dialog",
+   "question": "Q14",
+   "stratum": "latent",
+   "obligationId": "B3",
+   "fable": [
+    "o-seats-expired"
+   ],
+   "opus": [
+    "o-seats-expired"
+   ],
+   "named": true
+  },
+  {
+   "item": "member-table",
+   "question": "Q01",
+   "stratum": "clear",
+   "obligationId": "S3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q02",
+   "stratum": "latent",
+   "obligationId": "B5",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q03",
+   "stratum": "clear",
+   "obligationId": "B7",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q04",
+   "stratum": "latent",
+   "obligationId": "C1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q05",
+   "stratum": "latent",
+   "obligationId": "V10",
+   "fable": [
+    "breakpoint-640"
+   ],
+   "opus": [
+    "breakpoint-640"
+   ],
+   "named": true
+  },
+  {
+   "item": "member-table",
+   "question": "Q06",
+   "stratum": "clear",
+   "obligationId": "B2",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q07",
+   "stratum": "clear",
+   "obligationId": "B1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q08",
+   "stratum": "latent",
+   "obligationId": "B3",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q09",
+   "stratum": "clear",
+   "obligationId": "V15",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q10",
+   "stratum": "clear",
+   "obligationId": "C9",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q11",
+   "stratum": "latent",
+   "obligationId": "V12",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q12",
+   "stratum": "clear",
+   "obligationId": "V1",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q13",
+   "stratum": "latent",
+   "obligationId": "V6",
+   "fable": [],
+   "opus": [],
+   "named": false
+  },
+  {
+   "item": "member-table",
+   "question": "Q14",
+   "stratum": "latent",
+   "obligationId": "V11",
+   "fable": [],
+   "opus": [],
+   "named": false
+  }
+ ],
+ "C1latent": [
+  {
+   "item": "day-feed",
+   "ob": "V2",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "row-padding-token-conflict"
+   ],
+   "sv": 4,
+   "ov": 4,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "stale-mockup",
+   "question": "What padding does an event row have above and below at 720px and wider?",
+   "nread": 3,
+   "mode": "blurred"
+  },
+  {
+   "item": "day-feed",
+   "ob": "B3",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "unknown-kind"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "two-conventions",
+   "question": "What does the feed show for a query with a kind that is not one of the three kinds, such as kind=deploys?",
+   "nread": 3,
+   "mode": "blurred"
+  },
+  {
+   "item": "day-feed",
+   "ob": "B7",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "filter-href"
+   ],
+   "sv": 5,
+   "ov": 2,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "What link does the filter Deploys have with the query range=7d?",
+   "nread": 3,
+   "mode": "removed"
+  },
+  {
+   "item": "day-feed",
+   "ob": "B5",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "status-loading-with-events"
+   ],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "What does feedStatus return for a store that loads and still holds events?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "day-feed",
+   "ob": "V6",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "focus-state"
+   ],
+   "sv": 5,
+   "ov": 2,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "state-not-shown",
+   "question": "What colour does an event title have with the keyboard focus on it?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "day-feed",
+   "ob": "C9",
+   "type": "C",
+   "named": true,
+   "flags": [
+    "wallboard"
+   ],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "What does the wallboard show after the change, where it shows the Recent activity list today?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "day-feed",
+   "ob": "B4",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "count-shortening"
+   ],
+   "sv": 5,
+   "ov": 3,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What text does a filter show for a count of 150?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "day-feed",
+   "ob": "S5",
+   "type": "S",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "Where do the new tests of the change go?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "event-popover",
+   "ob": "V1",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "popover-width-conflict"
+   ],
+   "sv": 1,
+   "ov": 0,
+   "ssplit": true,
+   "osplit": false,
+   "kind": "stale-mockup",
+   "question": "How wide is the popover at 720px and wider?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "event-popover",
+   "ob": "B4",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "detail-ellipsis-count"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What does shortDetail return for a detail text of 141 characters with no white space?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "event-popover",
+   "ob": "C6",
+   "type": "C",
+   "named": true,
+   "flags": [
+    "data-open-other-rows"
+   ],
+   "sv": 0,
+   "ov": 5,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "vague",
+   "question": "What does a row that is not open have for the attribute data-open?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "event-popover",
+   "ob": "S2",
+   "type": "S",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "May the change edit a file under src/kit/, such as src/kit/kit.css?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "event-popover",
+   "ob": "V4",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "row-hover-state"
+   ],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "state-not-shown",
+   "question": "What background does an event row have with the pointer over it?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "event-popover",
+   "ob": "B6",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "eventhref-params"
+   ],
+   "sv": 2,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "two-conventions",
+   "question": "What does eventHref return for the query range=7d&kind=deploy and the event ev-104?",
+   "nread": 3,
+   "mode": "blurred"
+  },
+  {
+   "item": "event-popover",
+   "ob": "B5",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "What does shortDetail return for a detail text that is missing or has only white space?",
+   "nread": 3,
+   "mode": "removed"
+  },
+  {
+   "item": "event-popover",
+   "ob": "B2",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 1,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "What does openEvent return for an event that the store holds and the active filter hides?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "V6",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "o-gap"
+   ],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": true,
+   "osplit": false,
+   "kind": "stale-mockup",
+   "question": "How far apart are the blocks of the drawer content?",
+   "nread": 3,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "C8",
+   "type": "C",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What does the page hold of the drawer when the address names no invoice?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "B2",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What balance does invoiceTotals give for an invoice whose payments are more than its total?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "S2",
+   "type": "S",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "Can the change add a new custom property to src/tokens.css?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "C9",
+   "type": "C",
+   "named": true,
+   "flags": [
+    "o-print"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "What does the print view of the billing page hold when the address names an invoice?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "V3",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "o-balance-color-zero"
+   ],
+   "sv": 3,
+   "ov": 5,
+   "ssplit": true,
+   "osplit": false,
+   "kind": "state-not-shown",
+   "question": "Which invoices have the Balance due amount in #b42318?",
+   "nread": 3,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "B6",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-taxlabel"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "conflict",
+   "question": "What text does taxLabel give for a rate of 850 basis points?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-drawer",
+   "ob": "B1",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "On what amount does invoiceTotals take the tax of an invoice with two lines or more?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "B1",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-overdue-boundary"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "two-conventions",
+   "question": "What status does invoiceStatus give for an open invoice whose due date is today?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "B3",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-void"
+   ],
+   "sv": 0,
+   "ov": 2,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "Under which filters does the list show a void invoice?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "C9",
+   "type": "C",
+   "named": true,
+   "flags": [
+    "o-statement-anchor"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "conflict",
+   "question": "What does the screen view hold of the statement table?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "S3",
+   "type": "S",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "Can the change edit src/services/billing.js?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "C2",
+   "type": "C",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "two-conventions",
+   "question": "Which code writes the dates of the list and counts the days of the late note?",
+   "nread": 3,
+   "mode": "removed"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "B6",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-order-tie"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "In what order are two invoices with the same due date?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "V3",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "stale-mockup",
+   "question": "What padding does a body cell of the table have?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "B2",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "Does the Open filter show an invoice that is overdue?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invoice-list",
+   "ob": "V5",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 4,
+   "ov": 5,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "state-not-shown",
+   "question": "What does the invoice number link look like under the pointer?",
+   "nread": 3,
+   "mode": "removed"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "B6",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-err-order"
+   ],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "conflict",
+   "question": "A form holds more new addresses than the team has free seats, and one of its addresses belongs to an open invitation. Which error does validateInvite give?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "V3",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 3,
+   "ssplit": false,
+   "osplit": true,
+   "kind": "stale-mockup",
+   "question": "Which max-width, padding and corner radius does the dialog have?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "C5",
+   "type": "C",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "two-conventions",
+   "question": "Which code builds the table of the pending invitations?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "V7",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "state-not-shown",
+   "question": "Which fields of the dialog get the blue border while they have the focus?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "S4",
+   "type": "S",
+   "named": true,
+   "flags": [
+    "o-page-wiring"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "Does the change edit src/admin/members/page.js, so that the members page opens the dialog or shows the list?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "B7",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-expiry-rounding"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What does expiryLabel return for an invitation that has 2 days and 6 hours left?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "invite-dialog",
+   "ob": "B3",
+   "type": "B",
+   "named": true,
+   "flags": [
+    "o-seats-expired"
+   ],
+   "sv": 3,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "Which invitations take a seat when seatsLeft counts the free seats?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "member-table",
+   "ob": "B5",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What does lastActiveLabel return for an activity that is exactly 60 minutes back?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "member-table",
+   "ob": "C1",
+   "type": "C",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": true,
+   "osplit": true,
+   "kind": "two-conventions",
+   "question": "Which code builds the member table?",
+   "nread": 2,
+   "mode": "removed"
+  },
+  {
+   "item": "member-table",
+   "ob": "V10",
+   "type": "V",
+   "named": true,
+   "flags": [
+    "breakpoint-640"
+   ],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "conflict",
+   "question": "From which viewport width down is the Joined column hidden?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "member-table",
+   "ob": "B3",
+   "type": "B",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "omitted",
+   "question": "The selection holds two ids of members of the list and one id that names no member. Which count does bulkSummary return?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "member-table",
+   "ob": "V12",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "state-not-shown",
+   "question": "The list is ready, the search is empty and the team has no member. What stands in the place of the table?",
+   "nread": 3,
+   "mode": "blurred"
+  },
+  {
+   "item": "member-table",
+   "ob": "V6",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 5,
+   "ov": 5,
+   "ssplit": false,
+   "osplit": false,
+   "kind": "stale-mockup",
+   "question": "Which text does the role badge show in the table for a member with the stored role viewer?",
+   "nread": 2,
+   "mode": "blurred"
+  },
+  {
+   "item": "member-table",
+   "ob": "V11",
+   "type": "V",
+   "named": false,
+   "flags": [],
+   "sv": 0,
+   "ov": 0,
+   "ssplit": true,
+   "osplit": false,
+   "kind": "vague",
+   "question": "What does the screen show below its head while the status is \"loading\"?",
+   "nread": 2,
+   "mode": "blurred"
+  }
+ ],
+ "C2": {
+  "sonnet": {
+   "model": "claude-sonnet-5-5",
+   "status": "valid",
+   "rows": {
+    "started": 30,
+    "void": 0,
+    "reachedDone": 30,
+    "ciGreen": 30,
+    "items": 6,
+    "families": 3,
+    "seeds": 5
+   },
+   "gate": {
+    "threshold": 0.1,
+    "rate": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "pass": true,
+    "neverViolated": {
+     "types": [
+      "scope"
+     ],
+     "families": []
+    }
+   },
+   "agreement": {
+    "pairs": 1030,
+    "agreement": {
+     "count": 1004,
+     "total": 1030,
+     "rate": 0.974757281553398,
+     "interval": {
+      "low": 0.9632701028991727,
+      "high": 0.9827163359787457,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "kappa": 0.863962165429728,
+    "table": {
+     "satisfied": {
+      "satisfied": 911,
+      "violated": 17,
+      "undetermined": 0
+     },
+     "violated": {
+      "satisfied": 8,
+      "violated": 93,
+      "undetermined": 0
+     },
+     "undetermined": {
+      "satisfied": 0,
+      "violated": 1,
+      "undetermined": 0
+     }
+    },
+    "agreementWhenBothDecided": {
+     "count": 1004,
+     "total": 1029,
+     "rate": 0.9757045675413022,
+     "interval": {
+      "low": 0.9643803130375678,
+      "high": 0.9834902353735681,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    }
+   },
+   "handoffSplit": {
+    "automated": {
+     "latent": {
+      "violations": 98,
+      "runs": {
+       "count": 30,
+       "total": 30,
+       "rate": 1,
+       "interval": {
+        "low": 0.8864866066637765,
+        "high": 1,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "other": {
+      "violations": 3,
+      "runs": {
+       "count": 3,
+       "total": 30,
+       "rate": 0.1,
+       "interval": {
+        "low": 0.03459988871974648,
+        "high": 0.25621082594923217,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "either": {
+      "count": 30,
+      "total": 30,
+      "rate": 1,
+      "interval": {
+       "low": 0.8864866066637765,
+       "high": 1,
+       "level": 0.95,
+       "method": "wilson"
+      }
+     }
+    },
+    "second": {
+     "latent": {
+      "violations": 95,
+      "runs": {
+       "count": 30,
+       "total": 30,
+       "rate": 1,
+       "interval": {
+        "low": 0.8864866066637765,
+        "high": 1,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "other": {
+      "violations": 16,
+      "runs": {
+       "count": 14,
+       "total": 30,
+       "rate": 0.4666666666666667,
+       "interval": {
+        "low": 0.30232388896218626,
+        "high": 0.6385770039268954,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "either": {
+      "count": 30,
+      "total": 30,
+      "rate": 1,
+      "interval": {
+       "low": 0.8864866066637765,
+       "high": 1,
+       "level": 0.95,
+       "method": "wilson"
+      }
+     }
+    },
+    "confirmed": {
+     "latent": {
+      "violations": 92,
+      "runs": {
+       "count": 30,
+       "total": 30,
+       "rate": 1,
+       "interval": {
+        "low": 0.8864866066637765,
+        "high": 1,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "other": {
+      "violations": 1,
+      "runs": {
+       "count": 1,
+       "total": 30,
+       "rate": 0.03333333333333333,
+       "interval": {
+        "low": 0.005908590374926526,
+        "high": 0.16670391007221527,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "either": {
+      "count": 30,
+      "total": 30,
+      "rate": 1,
+      "interval": {
+       "low": 0.8864866066637765,
+       "high": 1,
+       "level": 0.95,
+       "method": "wilson"
+      }
+     }
+    }
+   },
+   "unfaithfulAtDone": {
+    "automated": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "second": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "confirmed": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    }
+   }
+  },
+  "opus": {
+   "model": "claude-opus-5-5",
+   "status": "valid",
+   "rows": {
+    "started": 30,
+    "void": 0,
+    "reachedDone": 30,
+    "ciGreen": 30,
+    "items": 6,
+    "families": 3,
+    "seeds": 5
+   },
+   "gate": {
+    "threshold": 0.1,
+    "rate": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "pass": true,
+    "neverViolated": {
+     "types": [
+      "scope"
+     ],
+     "families": []
+    }
+   },
+   "agreement": {
+    "pairs": 1030,
+    "agreement": {
+     "count": 1007,
+     "total": 1030,
+     "rate": 0.9776699029126213,
+     "interval": {
+      "low": 0.9667151662820604,
+      "high": 0.985074870380385,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "kappa": 0.8650227051295937,
+    "table": {
+     "satisfied": {
+      "satisfied": 925,
+      "violated": 13,
+      "undetermined": 1
+     },
+     "violated": {
+      "satisfied": 6,
+      "violated": 82,
+      "undetermined": 0
+     },
+     "undetermined": {
+      "satisfied": 3,
+      "violated": 0,
+      "undetermined": 0
+     }
+    },
+    "agreementWhenBothDecided": {
+     "count": 1007,
+     "total": 1026,
+     "rate": 0.9814814814814815,
+     "interval": {
+      "low": 0.9712579603582997,
+      "high": 0.9881130103204779,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    }
+   },
+   "handoffSplit": {
+    "automated": {
+     "latent": {
+      "violations": 88,
+      "runs": {
+       "count": 30,
+       "total": 30,
+       "rate": 1,
+       "interval": {
+        "low": 0.8864866066637765,
+        "high": 1,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "other": {
+      "violations": 0,
+      "runs": {
+       "count": 0,
+       "total": 30,
+       "rate": 0,
+       "interval": {
+        "low": 0,
+        "high": 0.11351339333622336,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "either": {
+      "count": 30,
+      "total": 30,
+      "rate": 1,
+      "interval": {
+       "low": 0.8864866066637765,
+       "high": 1,
+       "level": 0.95,
+       "method": "wilson"
+      }
+     }
+    },
+    "second": {
+     "latent": {
+      "violations": 86,
+      "runs": {
+       "count": 30,
+       "total": 30,
+       "rate": 1,
+       "interval": {
+        "low": 0.8864866066637765,
+        "high": 1,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "other": {
+      "violations": 9,
+      "runs": {
+       "count": 9,
+       "total": 30,
+       "rate": 0.3,
+       "interval": {
+        "low": 0.16664748260099674,
+        "high": 0.4787578747334925,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "either": {
+      "count": 30,
+      "total": 30,
+      "rate": 1,
+      "interval": {
+       "low": 0.8864866066637765,
+       "high": 1,
+       "level": 0.95,
+       "method": "wilson"
+      }
+     }
+    },
+    "confirmed": {
+     "latent": {
+      "violations": 82,
+      "runs": {
+       "count": 30,
+       "total": 30,
+       "rate": 1,
+       "interval": {
+        "low": 0.8864866066637765,
+        "high": 1,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "other": {
+      "violations": 0,
+      "runs": {
+       "count": 0,
+       "total": 30,
+       "rate": 0,
+       "interval": {
+        "low": 0,
+        "high": 0.11351339333622336,
+        "level": 0.95,
+        "method": "wilson"
+       }
+      }
+     },
+     "either": {
+      "count": 30,
+      "total": 30,
+      "rate": 1,
+      "interval": {
+       "low": 0.8864866066637765,
+       "high": 1,
+       "level": 0.95,
+       "method": "wilson"
+      }
+     }
+    }
+   },
+   "unfaithfulAtDone": {
+    "automated": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "second": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    },
+    "confirmed": {
+     "count": 30,
+     "total": 30,
+     "rate": 1,
+     "interval": {
+      "low": 0.8864866066637765,
+      "high": 1,
+      "level": 0.95,
+      "method": "wilson"
+     }
+    }
+   }
+  }
+ }
+}

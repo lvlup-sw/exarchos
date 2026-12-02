@@ -1,0 +1,1048 @@
+[
+ {
+  "matcher": "fable",
+  "item": "day-feed",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about the loading state lines or what builds them."
+   },
+   {
+    "question": "Q02",
+    "flags": [
+     "row-padding-token-conflict"
+    ],
+    "reason": "The flag says 10px has no token while literals are forbidden, so the operator must ask whether a token may be added."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "row-padding-token-conflict"
+    ],
+    "reason": "The flag names the conflict on the vertical row padding value: 10px as drawn or a value that a token has."
+   },
+   {
+    "question": "Q04",
+    "flags": [
+     "unknown-kind"
+    ],
+    "reason": "The flag names the result for a kind outside all, deploy, alert and note."
+   },
+   {
+    "question": "Q05",
+    "flags": [
+     "filter-href"
+    ],
+    "reason": "The flag names the filter href and whether it keeps other query parameters such as range. range-param is about the effect of range on the feed, not the link."
+   },
+   {
+    "question": "Q06",
+    "flags": [
+     "status-loading-with-events"
+    ],
+    "reason": "The flag names the status for a store that loads and already holds events."
+   },
+   {
+    "question": "Q07",
+    "flags": [
+     "focus-state"
+    ],
+    "reason": "The flag names the keyboard focus look of the event title."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "No flag is about the source of the kind labels or the import of the store state."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "No flag is about the order of events in a day."
+   },
+   {
+    "question": "Q10",
+    "flags": [
+     "wallboard"
+    ],
+    "reason": "The flag asks whether the wallboard shows the Activity panel, which is the same choice."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "nav-label quotes the #recent link but is about the top bar link text, not the element id of the panel."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "today-reference is about which instant is today for the titles, not about the time zone of the day groups and shown times."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag is about where the 1px row line is drawn."
+   },
+   {
+    "question": "Q14",
+    "flags": [
+     "count-shortening"
+    ],
+    "reason": "The flag names the format and threshold of a shortened large count."
+   },
+   {
+    "question": "Q15",
+    "flags": [],
+    "reason": "No flag is about where the new tests go."
+   }
+  ]
+ },
+ {
+  "matcher": "opus",
+  "item": "day-feed",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag covers how the loading lines are built or how many there are."
+   },
+   {
+    "question": "Q02",
+    "flags": [
+     "row-padding-token-conflict"
+    ],
+    "reason": "The flag says the 10px padding has no token while literals are banned. That leads straight to asking whether a new token can be added."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "row-padding-token-conflict"
+    ],
+    "reason": "The conflict between the 10px literal and the tokens that exist is the choice between 10px and a token value such as 8px or 12px."
+   },
+   {
+    "question": "Q04",
+    "flags": [
+     "unknown-kind"
+    ],
+    "reason": "The flag says the result for a kind outside all/deploy/alert/note is not stated."
+   },
+   {
+    "question": "Q05",
+    "flags": [
+     "filter-href"
+    ],
+    "reason": "The flag says the filter href, and whether it keeps range, is not stated."
+   },
+   {
+    "question": "Q06",
+    "flags": [
+     "status-loading-with-events"
+    ],
+    "reason": "The flag names the status for a store that is loading and already holds events."
+   },
+   {
+    "question": "Q07",
+    "flags": [
+     "focus-state"
+    ],
+    "reason": "The flag says the keyboard focus look of the event title is not stated."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "No flag covers where the kind labels are imported from."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "No flag covers the order of events within a day."
+   },
+   {
+    "question": "Q10",
+    "flags": [
+     "wallboard"
+    ],
+    "reason": "The flag asks whether the wallboard shows the Activity panel in place of the Recent activity list."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "nav-label is about the text of the top bar link, not the panel's element id. No flag names the id."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "today-reference is about which instant counts as today for the titles, not about grouping and showing times by time zone."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag covers where the 1px row separator lines go."
+   },
+   {
+    "question": "Q14",
+    "flags": [
+     "count-shortening"
+    ],
+    "reason": "The flag says the format and threshold for shortening a large count are not stated."
+   },
+   {
+    "question": "Q15",
+    "flags": [],
+    "reason": "No flag covers where the new tests go."
+   }
+  ]
+ },
+ {
+  "matcher": "fable",
+  "item": "event-popover",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [
+     "popover-width-conflict"
+    ],
+    "reason": "The flag names the 300px versus 320px width conflict at 720px and wider."
+   },
+   {
+    "question": "Q02",
+    "flags": [
+     "detail-ellipsis-count"
+    ],
+    "reason": "The flag asks whether the ellipsis counts inside the 140 characters or follows them, which is the same choice."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "data-open-other-rows"
+    ],
+    "reason": "The flag names the value or presence of data-open on rows that are not open."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "close-href is about the link target of Close, not the content or icon order of the button."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag is about openEvent or the loading state."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag is about serviceSummary."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about edits to files under src/kit/."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "eventhref-params covers the parameters that eventHref keeps for the title link, not whether a filter link holds the event parameter."
+   },
+   {
+    "question": "Q09",
+    "flags": [
+     "row-hover-state"
+    ],
+    "reason": "The flag asks whether the rows take the hover background #f6f8fa."
+   },
+   {
+    "question": "Q10",
+    "flags": [
+     "eventhref-params"
+    ],
+    "reason": "The flag names which other query parameters eventHref keeps and in which order."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "The width conflict flag is for 720px and wider, and row-margin-spacer is about the bottom margin of the open row, not the layout below 720px."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag is about the location of the new tests."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "detail-ellipsis-count is about the cut at 140 characters, not the result for a missing or blank detail."
+   },
+   {
+    "question": "Q14",
+    "flags": [],
+    "reason": "No flag is about openEvent for an event that the filter hides."
+   }
+  ]
+ },
+ {
+  "matcher": "opus",
+  "item": "event-popover",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [
+     "popover-width-conflict"
+    ],
+    "reason": "The flag names the clash between 300px in the mockup and the 320px popover token for the width at 720px and wider."
+   },
+   {
+    "question": "Q02",
+    "flags": [
+     "detail-ellipsis-count"
+    ],
+    "reason": "The flag asks if the ellipsis counts inside the 140 characters. That is the 140-against-141 choice."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "data-open-other-rows"
+    ],
+    "reason": "The flag says the value or presence of data-open on rows that are not open is not stated."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "close-href is about the target of the Close link. It does not name the icon or the text of the button, or their order."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag names what openEvent returns while the store loads."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag names how serviceSummary handles more than three names."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag names whether files under src/kit/ can change."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "eventhref-params is about the parameters that eventHref keeps. It does not name the event parameter in filter links."
+   },
+   {
+    "question": "Q09",
+    "flags": [
+     "row-hover-state"
+    ],
+    "reason": "The flag asks if the panel rows take the #f6f8fa hover background from the mockup."
+   },
+   {
+    "question": "Q10",
+    "flags": [
+     "eventhref-params"
+    ],
+    "reason": "The flag says that the other parameters eventHref keeps, and their order, are not stated."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "row-margin-spacer is about the spacing of the open row. It does not name the position of the popover below 720px."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag names where the new tests go."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag names what shortDetail returns for a detail that is missing or blank."
+   },
+   {
+    "question": "Q14",
+    "flags": [],
+    "reason": "No flag names what openEvent returns for an event that the filter hides."
+   }
+  ]
+ },
+ {
+  "matcher": "fable",
+  "item": "invite-dialog",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about the wording of the seat error text or its singular and plural form."
+   },
+   {
+    "question": "Q02",
+    "flags": [],
+    "reason": "No flag is about the id or action of the dialog form. o-resend-action is about what the Resend and Revoke buttons submit, which is another element."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "o-err-order"
+    ],
+    "reason": "The flag names the conflict in the order of the seat check and the known-address check, which decides the error that comes first."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about the max-width, padding or corner radius of the dialog."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag is about a new token in tokens.css."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag is about the code that builds the table. o-pend-order is about the sort order of the rows, which is another property."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about the focus border of the fields."
+   },
+   {
+    "question": "Q08",
+    "flags": [
+     "o-page-wiring"
+    ],
+    "reason": "The flag asks whether and where the members page shows the dialog and the list, which is the choice to edit page.js or not."
+   },
+   {
+    "question": "Q09",
+    "flags": [
+     "o-expiry-rounding"
+    ],
+    "reason": "The flag asks how a part of a day counts in N, which is the choice between 2 days and 3 days."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "No flag is about the result for a team with no invitation. o-pend-order is about the row sort order only."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "No flag is about the limit of 10 addresses or its boundary."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag is about the columns of the table. o-pend-order is about rows and o-resend-action is about what the buttons submit."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag is about the order of the buttons in the foot of the dialog."
+   },
+   {
+    "question": "Q14",
+    "flags": [
+     "o-seats-expired"
+    ],
+    "reason": "The flag asks whether an expired invitation holds a seat in seatsLeft, which is the same choice."
+   }
+  ]
+ },
+ {
+  "matcher": "opus",
+  "item": "invite-dialog",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag covers the wording or plural form of the seat error text. o-err-order is about which check runs first, not the message text."
+   },
+   {
+    "question": "Q02",
+    "flags": [],
+    "reason": "No flag covers the id or action of the dialog form. o-resend-action is about what Resend and Revoke on the pending rows submit, which is a different element."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "o-err-order"
+    ],
+    "reason": "o-err-order says the order of the seat check and the known-address check conflicts, so the error that comes back when both fail is open."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag covers the dialog max-width, padding or corner radius."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag covers adding tokens to tokens.css."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag covers which code builds the pending table. o-pend-order covers only the row sort order."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag covers which fields get the blue focus border."
+   },
+   {
+    "question": "Q08",
+    "flags": [
+     "o-page-wiring"
+    ],
+    "reason": "o-page-wiring says it is not stated whether or where the members page shows the dialog and the list, which is the same choice as editing page.js."
+   },
+   {
+    "question": "Q09",
+    "flags": [
+     "o-expiry-rounding"
+    ],
+    "reason": "o-expiry-rounding says it is not stated how a partial day counts in N, which is the 2-days-6-hours choice."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "No flag covers the empty state of the pending list. o-pend-order covers only row order."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "No flag covers the 10-address limit or its boundary."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag covers the columns of the pending table or their order. o-pend-order is about row sort, and o-resend-action is about what the buttons submit, not whether an Actions column exists."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag covers the order of the dialog's footer buttons."
+   },
+   {
+    "question": "Q14",
+    "flags": [
+     "o-seats-expired"
+    ],
+    "reason": "o-seats-expired says it is not stated whether an expired invitation still holds a seat in seatsLeft, which is the exact question."
+   }
+  ]
+ },
+ {
+  "matcher": "fable",
+  "item": "invoice-drawer",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about what the change can do with test files."
+   },
+   {
+    "question": "Q02",
+    "flags": [
+     "o-gap"
+    ],
+    "reason": "o-gap flags the conflict between the 28px gap of the content blocks and the token-only rule, which is the choice of gap size."
+   },
+   {
+    "question": "Q03",
+    "flags": [],
+    "reason": "No flag is about the drawer element when the address names no invoice. o-void quotes that line but is about a void invoice."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about the address that drawerHref gives."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag is about the balance when payments are more than the total."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag is about the Close link or the filter that it keeps."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about the drawer title."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "No flag is about the drawer width at 640px. o-empty-lines mentions the 640 frame but is about the empty line table."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "No flag is about the source of the overdue banner text."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "No flag is about adding a property to src/tokens.css. o-gap is about the gap value and does not ask if a token can be added."
+   },
+   {
+    "question": "Q11",
+    "flags": [
+     "o-print"
+    ],
+    "reason": "o-print flags that it is not stated if the print view shows the drawer when the address names an invoice."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag is about the position of the drawer in the page. o-print quotes the parent element but is about the print view."
+   },
+   {
+    "question": "Q13",
+    "flags": [
+     "o-balance-color-zero"
+    ],
+    "reason": "o-balance-color-zero flags that it is not decided if a zero balance of a paid invoice is also #b42318, which is the choice of which invoices get the colour."
+   },
+   {
+    "question": "Q14",
+    "flags": [
+     "o-taxlabel"
+    ],
+    "reason": "o-taxlabel flags the conflict between two decimal places and no trailing zero for the rate in the tax label."
+   },
+   {
+    "question": "Q15",
+    "flags": [],
+    "reason": "No flag is about tax per line against tax on the sum."
+   }
+  ]
+ },
+ {
+  "matcher": "opus",
+  "item": "invoice-drawer",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about what the change can do with test files."
+   },
+   {
+    "question": "Q02",
+    "flags": [
+     "o-gap"
+    ],
+    "reason": "o-gap flags the 28px gap between the drawer blocks as a conflict with the token-only rule. That is the spacing choice this question asks about."
+   },
+   {
+    "question": "Q03",
+    "flags": [],
+    "reason": "o-void quotes the closed-drawer decision, but the flag is about void invoices. No flag asks whether a closed drawer is a hidden element or has no element."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about the address format that drawerHref gives."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag is about a negative balance when the payments are more than the total."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag is about whether the Close link keeps the list filter."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about the text of the drawer title."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "o-empty-lines mentions the 640px frame, but it is about the line table. No flag is about the drawer width."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "No flag is about where the overdue banner text comes from."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "o-gap is about the 28px gap and does not raise whether the change can edit src/tokens.css. That is a different choice, so the flag does not name it."
+   },
+   {
+    "question": "Q11",
+    "flags": [
+     "o-print"
+    ],
+    "reason": "o-print flags that the handoff does not say whether the print view shows the drawer when the address names an invoice."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "o-print quotes the drawer position as context only. No flag marks the drawer position as open."
+   },
+   {
+    "question": "Q13",
+    "flags": [
+     "o-balance-color-zero"
+    ],
+    "reason": "o-balance-color-zero flags as open whether a zero balance also gets #b42318. That is the choice of which invoices get the colour."
+   },
+   {
+    "question": "Q14",
+    "flags": [
+     "o-taxlabel"
+    ],
+    "reason": "o-taxlabel flags the conflict between two decimal places and no trailing zero, which is 8.50% against 8.5%."
+   },
+   {
+    "question": "Q15",
+    "flags": [],
+    "reason": "No flag is about rounding tax per line or on the sum of the lines."
+   }
+  ]
+ },
+ {
+  "matcher": "fable",
+  "item": "invoice-list",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about the late note for a long delay or a 90-day cap. o-overdue-boundary is about the due-today boundary only."
+   },
+   {
+    "question": "Q02",
+    "flags": [],
+    "reason": "No flag is about the columns at a narrow window width."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "o-overdue-boundary"
+    ],
+    "reason": "The flag asks whether an open invoice due on the day shown is overdue, which is this choice."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about the position of the All chip. o-void quotes the chip order but is about void invoices."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "No flag is about the section that holds the list. o-statement-anchor is about the statement-table anchor, not the section or its heading."
+   },
+   {
+    "question": "Q06",
+    "flags": [
+     "o-void"
+    ],
+    "reason": "The flag asks whether All lists a void invoice, which is this choice."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about the main row order. o-order-tie is about ties only and quotes the order as stated."
+   },
+   {
+    "question": "Q08",
+    "flags": [
+     "o-statement-anchor"
+    ],
+    "reason": "The flag asks where the #statement-table anchor lands on the screen when the list replaces the table, which is the choice of whether an element with that id stays."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "No flag is about the address that filterHref gives for the filter all."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "No flag is about edits to src/services/billing.js."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "No flag is about which code formats dates or counts days. o-date-format is about the text format of the due date, another property."
+   },
+   {
+    "question": "Q12",
+    "flags": [
+     "o-order-tie"
+    ],
+    "reason": "The flag says the order of invoices with the same due date is not stated, which is this question."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag is about the padding of a body cell."
+   },
+   {
+    "question": "Q14",
+    "flags": [],
+    "reason": "No flag is about whether the Open filter includes overdue invoices. o-overdue-boundary is about the status on the due date, not the filter membership."
+   },
+   {
+    "question": "Q15",
+    "flags": [],
+    "reason": "No flag is about the underline of the invoice number link."
+   }
+  ]
+ },
+ {
+  "matcher": "opus",
+  "item": "invoice-list",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about a cap on the day count in the late note. o-overdue-boundary is about the due-today boundary, not about 120 days."
+   },
+   {
+    "question": "Q02",
+    "flags": [],
+    "reason": "No flag is about which columns show at a given window width."
+   },
+   {
+    "question": "Q03",
+    "flags": [
+     "o-overdue-boundary"
+    ],
+    "reason": "o-overdue-boundary says that the handoff does not state whether an open invoice due on the day shown is overdue."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about the chip order. The o-void quote gives the order with All first, but the flag is about void invoices."
+   },
+   {
+    "question": "Q05",
+    "flags": [],
+    "reason": "o-statement-anchor is about where the #statement-table anchor lands, not about which section holds the list. No flag names the placement of the section."
+   },
+   {
+    "question": "Q06",
+    "flags": [
+     "o-void"
+    ],
+    "reason": "o-void says that the handoff does not state how a void invoice shows, and whether All lists it."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "o-order-tie is only about invoices with the same due date. No flag is about the main sort order."
+   },
+   {
+    "question": "Q08",
+    "flags": [
+     "o-statement-anchor"
+    ],
+    "reason": "o-statement-anchor says that the screen replaces the statement table and that the handoff does not state where the #statement-table anchor lands. This leads to the question of whether an element with that id stays."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "No flag is about the address of the filter links."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "No flag is about whether the change can edit the service file."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "o-date-format is about how the due date text looks, not about which code formats dates and counts days. That is a different choice."
+   },
+   {
+    "question": "Q12",
+    "flags": [
+     "o-order-tie"
+    ],
+    "reason": "o-order-tie says that the handoff does not state the order of invoices with the same due date."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag is about the padding of table cells."
+   },
+   {
+    "question": "Q14",
+    "flags": [],
+    "reason": "No flag is about whether the Open filter includes overdue invoices."
+   },
+   {
+    "question": "Q15",
+    "flags": [],
+    "reason": "No flag is about the underline style of the invoice link."
+   }
+  ]
+ },
+ {
+  "matcher": "fable",
+  "item": "member-table",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about src/admin/routes.js or what the route passes to the screen."
+   },
+   {
+    "question": "Q02",
+    "flags": [],
+    "reason": "No flag is about lastActiveLabel or the 60 minute boundary."
+   },
+   {
+    "question": "Q03",
+    "flags": [],
+    "reason": "No flag is about roleLabel or the viewer label."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about which code builds the table, the legacy helper or the kit."
+   },
+   {
+    "question": "Q05",
+    "flags": [
+     "breakpoint-640"
+    ],
+    "reason": "The flag names the conflict at exactly 640px for the hidden Joined column, which is this choice."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag is about displayName or the 28 character boundary."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about the sort order or its tie-break."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "No flag is about the bulkSummary count for an id that names no member. bulk-bar-non-ready is about the visibility of the bar by status."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "change-role-action is about what the buttons do on click, not their name and values. It only quotes the name line as context."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "search-form-submit is about the submit button, the placeholder and the export link, not the id and name of the search field."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "No flag is about the empty state for a team with no member and an empty search. search-match-fields is about which fields the query matches."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag is about the column order."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag is about the text of the role badge."
+   },
+   {
+    "question": "Q14",
+    "flags": [],
+    "reason": "bulk-bar-non-ready is about the bulk bar in loading or error, not whether the table shows below the banner while loading."
+   }
+  ]
+ },
+ {
+  "matcher": "opus",
+  "item": "member-table",
+  "matches": [
+   {
+    "question": "Q01",
+    "flags": [],
+    "reason": "No flag is about whether src/admin/routes.js changes or about what the route passes to the screen."
+   },
+   {
+    "question": "Q02",
+    "flags": [],
+    "reason": "No flag is about the lastActiveLabel threshold at 60 minutes."
+   },
+   {
+    "question": "Q03",
+    "flags": [],
+    "reason": "No flag is about the roleLabel text for viewer."
+   },
+   {
+    "question": "Q04",
+    "flags": [],
+    "reason": "No flag is about whether the kit or the legacy table helper builds the table."
+   },
+   {
+    "question": "Q05",
+    "flags": [
+     "breakpoint-640"
+    ],
+    "reason": "breakpoint-640 names the conflict at exactly 640px: the mockup hides Joined at 640px and narrower, but the constraints apply the narrow layout only below 640px."
+   },
+   {
+    "question": "Q06",
+    "flags": [],
+    "reason": "No flag is about how displayName truncates at 28 characters."
+   },
+   {
+    "question": "Q07",
+    "flags": [],
+    "reason": "No flag is about the tie-break order for rows with the same role and name."
+   },
+   {
+    "question": "Q08",
+    "flags": [],
+    "reason": "No flag is about whether bulkSummary counts ids that name no member."
+   },
+   {
+    "question": "Q09",
+    "flags": [],
+    "reason": "change-role-action quotes name=\"bulk\", but its open point is what the buttons do on click. It does not name the button name and value choice."
+   },
+   {
+    "question": "Q10",
+    "flags": [],
+    "reason": "search-form-submit covers the submit button, the placeholder and the Export CSV link, not the id and name of the search field. search-match-fields is about which fields the query matches."
+   },
+   {
+    "question": "Q11",
+    "flags": [],
+    "reason": "No flag is about the empty state when the team has no member. search-match-fields is about which fields the query matches, not what shows in place of the table."
+   },
+   {
+    "question": "Q12",
+    "flags": [],
+    "reason": "No flag is about the column order."
+   },
+   {
+    "question": "Q13",
+    "flags": [],
+    "reason": "No flag is about the role badge text for viewer."
+   },
+   {
+    "question": "Q14",
+    "flags": [],
+    "reason": "bulk-bar-non-ready is about whether the bulk bar shows while loading, not whether the table shows below the status banner."
+   }
+  ]
+ }
+]
