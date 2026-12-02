@@ -1,0 +1,22 @@
+/** The text of the members screen and of the invitation form. */
+export const COPY = {
+  title: 'Members',
+  search: 'Search members',
+  exportCsv: 'Export CSV',
+  columnMember: 'Member',
+  columnLastActive: 'Last active',
+  columnRole: 'Role',
+  columnJoined: 'Joined',
+  selectAll: 'Select all members',
+  selectMember: 'Select',
+  bulkActions: 'Bulk actions',
+  changeRole: 'Change role',
+  remove: 'Remove',
+  loading: 'Loading members…',
+  loadError: 'Members could not be loaded.',
+  retry: 'Try again',
+  inviteEmail: 'Email address',
+  inviteRole: 'Role',
+  inviteSend: 'Send invitation',
+  inviteInvalid: 'Enter a valid email address.',
+};
