@@ -182,7 +182,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 <header>
   <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; revision 2 &middot; proposed, not approved, not validated</p>
   <h1>Differential settlement</h1>
-  <p class="dek">A policy engine that finds the open points of a design before the work starts. It lists each place where the handoff can be read two ways, shows the operator what the agent does by default, and holds work only on a value the operator already rejected.</p>
+  <p class="dek">A policy engine that finds the open points of a design before the work starts. It lists each place where the handoff can be read two ways, asks the operator before the agent builds, asks again after the build about each point that is still open, and holds work only on a value the operator already rejected.</p>
   <p class="note">Revision 1 took the difference between blind attempts. The maintainer approved it on 2026-12-02, and its experiments D1 and D2 refuted it the same day, so <a href="https://github.com/lvlup-sw/remit/issues/2356">#2356</a> is stopped by its own rule. This revision takes the difference between readings of the handoff. It keeps the ledger, the rows and the proofs. Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
 </header>
 
@@ -239,8 +239,8 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <tbody>
       <tr><td class="k">Finds open points</td><td>A split between <em>k</em> blind candidate trees</td><td>A list of cells from the spec. A cell with no verified quote is open</td></tr>
       <tr><td class="k">Question</td><td>Two groups of candidates that differ on a fact</td><td>Two readings of one cell, with one example that tells them apart</td></tr>
-      <tr><td class="k">Role of a run</td><td>A sample of the reading space</td><td>One draft. It shows the default at each open cell</td></tr>
-      <tr><td class="k">A pool that agrees</td><td>Silence</td><td>A visible default that the operator confirms or corrects</td></tr>
+      <tr><td class="k">Role of a run</td><td>A sample of the reading space, before a question exists</td><td>The one build. It starts after the answers</td></tr>
+      <tr><td class="k">A point where each run agrees</td><td>Silence</td><td>A question before the build. If the operator skips it, the receipt shows what the agent chose</td></tr>
       <tr><td class="k">Kept</td><td colspan="2">The design spec, the probes, the clause ledger, the row with three outcomes, Kleene logic, the trust boundary, the revision order, and each theorem of <code>tools/formal/Differential.lean</code></td></tr>
     </tbody>
   </table>
@@ -250,13 +250,13 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
 <section id="design">
   <h2>2. The design</h2>
-  <p>A handoff admits a set of readings. Revision 1 sampled that set with builds, and the builds agreed. Revision 2 lists the places where the set has more than one member. Remit derives a list of cells from the design spec. A cell is decided only when a verbatim quote of the handoff covers it, so an open point is the default and not a discovery. A blind reader gives each open cell two readings or more and one example that tells them apart. One draft run shows which reading the agent takes. The operator confirms or corrects that default, and the answer compiles into a clause with no model in the path. Settle is then a lookup.</p>
+  <p>A handoff admits a set of readings. Revision 1 sampled that set with builds, and the builds agreed. Revision 2 lists the places where the set has more than one member, and it asks before a build exists. Remit derives a list of cells from the design spec. A cell is decided only when a verbatim quote of the handoff covers it, so an open point is the default and not a discovery. A blind reader gives each open cell two readings or more and one example that tells them apart. The operator answers a short ranked list, and each answer compiles into a clause with no model in the path. The agent then builds one time, with the answers. Settle is a lookup. After it, Remit asks a second time: for each point that the operator skipped, it shows what the agent chose, and the operator confirms or corrects.</p>
 
   <div class="figure">
   <div class="wide">
   <svg viewBox="0 0 1256 552" role="img" aria-labelledby="ds-system-title ds-system-desc" xmlns="http://www.w3.org/2000/svg">
     <title id="ds-system-title">Differential settlement: system design</title>
-    <desc id="ds-system-desc">The handoff goes to a blind reader and to a draft run in the harness, and to the model-free policy engine. The engine lists the cells of the design spec, and the reader cites a quote for a cell or gives its readings. A probe observes which reading the draft takes. Each open cell goes to the operator as a question with its default. The answers freeze as a clause ledger. The evaluator applies the ledger to the final tree and writes one receipt row for each clause. An unresolved row returns to the operator as a new question.</desc>
+    <desc id="ds-system-desc">The handoff goes to a blind reader in the harness and to the model-free policy engine. The engine lists the cells of the design spec, and the reader cites a quote for a cell or gives its readings. The engine ranks the open cells, and they go to the operator as questions before a build exists. The answers freeze as a clause ledger. The agent then builds one time with the clauses. The evaluator applies the ledger to the built tree and writes one receipt row for each clause. An unresolved row, and the default of each skipped cell, return to the operator.</desc>
     <defs>
       <marker id="ds-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="ah" points="0 0, 8 3, 0 6"/></marker>
     </defs>
@@ -270,11 +270,10 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="zl" x="1224" y="380">OPERATOR</text>
 
     <path class="ar" d="M80,400 V88 Q80,80 88,80 H308 Q316,80 316,88 V96" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M316,80 H516 Q524,80 524,88 V96" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M316,80 H932 Q940,80 940,88 V96" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M136,400 V288 Q136,280 144,280 H240" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M316,160 V248" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M392,280 H448" marker-end="url(#ds-arrow)"/>
-    <path class="ar" d="M524,160 V248" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M524,312 V400" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M600,420 H620 Q628,420 628,412 V288 Q628,280 636,280 H656" marker-end="url(#ds-arrow)"/>
     <path class="ar" d="M732,248 V136 Q732,128 740,128 H864" marker-end="url(#ds-arrow)"/>
@@ -291,8 +290,6 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="lb" x="360" y="200">QUOTES</text>
     <rect class="mask" x="396" y="254" width="48" height="16" rx="2"/>
     <text class="lb" x="420" y="266">CELLS</text>
-    <rect class="mask" x="532" y="188" width="56" height="16" rx="2"/>
-    <text class="lb" x="560" y="200">DRAFT</text>
     <rect class="mask" x="532" y="340" width="80" height="16" rx="2"/>
     <text class="lb" x="572" y="352">QUESTIONS</text>
     <rect class="mask" x="636" y="340" width="64" height="16" rx="2"/>
@@ -303,8 +300,8 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="lb" x="968" y="200">TREE</text>
     <rect class="mask" x="1024" y="254" width="40" height="16" rx="2"/>
     <text class="lb" x="1044" y="266">ROWS</text>
-    <rect class="mask" x="724" y="418" width="88" height="16" rx="2"/>
-    <text class="lb" x="768" y="430">UNRESOLVED</text>
+    <rect class="mask" x="684" y="418" width="168" height="16" rx="2"/>
+    <text class="lb" x="768" y="430">UNRESOLVED, SKIPPED</text>
 
     <rect class="mask" x="32" y="400" width="152" height="64" rx="6"/>
     <rect class="n-input" x="32" y="400" width="152" height="64" rx="6"/>
@@ -316,11 +313,6 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="nm" x="316" y="124">Blind reader</text>
     <text class="sb" x="316" y="142">quote or readings</text>
 
-    <rect class="mask" x="448" y="96" width="152" height="64" rx="6"/>
-    <rect class="n-ext" x="448" y="96" width="152" height="64" rx="6"/>
-    <text class="nm" x="524" y="124">Draft run</text>
-    <text class="sb" x="524" y="142">blind to the cells</text>
-
     <rect class="mask" x="240" y="248" width="152" height="64" rx="6"/>
     <rect class="n-focal" x="240" y="248" width="152" height="64" rx="6"/>
     <text class="nm" x="316" y="276">Enumerate</text>
@@ -328,13 +320,13 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
     <rect class="mask" x="448" y="248" width="152" height="64" rx="6"/>
     <rect class="n" x="448" y="248" width="152" height="64" rx="6"/>
-    <text class="nm" x="524" y="276">Probe</text>
-    <text class="sb" x="524" y="294">tree &#8594; reading</text>
+    <text class="nm" x="524" y="276">Rank</text>
+    <text class="sb" x="524" y="294">conflicts first</text>
 
     <rect class="mask" x="448" y="400" width="152" height="64" rx="6"/>
     <rect class="n-input" x="448" y="400" width="152" height="64" rx="6"/>
     <text class="nm" x="524" y="428">Decide</text>
-    <text class="sb" x="524" y="446">confirm / correct</text>
+    <text class="sb" x="524" y="446">answer or skip</text>
 
     <rect class="mask" x="656" y="248" width="152" height="64" rx="6"/>
     <rect class="n-store" x="656" y="248" width="152" height="64" rx="6"/>
@@ -343,8 +335,8 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 
     <rect class="mask" x="864" y="96" width="152" height="64" rx="6"/>
     <rect class="n-ext" x="864" y="96" width="152" height="64" rx="6"/>
-    <text class="nm" x="940" y="124">Final tree</text>
-    <text class="sb" x="940" y="142">draft, repaired</text>
+    <text class="nm" x="940" y="124">Build</text>
+    <text class="sb" x="940" y="142">after the answers</text>
 
     <rect class="mask" x="864" y="248" width="152" height="64" rx="6"/>
     <rect class="n" x="864" y="248" width="152" height="64" rx="6"/>
@@ -368,50 +360,69 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <text class="lg" x="896" y="532">trust boundary: no model call inside</text>
   </svg>
   </div>
-  <p class="caption">Figure 1. System design. The engine lists the cells before a draft exists. The reader does not see the draft, and the draft run does not see the cells. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
+  <p class="caption">Figure 1. System design. The engine lists the cells and the operator answers before a build exists. The reader sees no tree, and the build gets the decided values only. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
   </div>
 
   <h3>Definitions</h3>
   <div class="wide">
   <table>
     <tbody>
-      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets are the cells of the design spec (section 3), and they are frozen before a draft exists.</td></tr>
+      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets are the cells of the design spec (section 3), and they are frozen before a build exists.</td></tr>
       <tr><td class="k">cell</td><td>One surface entry in one condition: an element in a state and a viewport, a function on a class of input, or a property whose mockup value has no token. Remit derives the cells from the surface with a fixed table and no model.</td></tr>
       <tr><td class="k">status</td><td><em>decided</em> when a quote covers the cell and Remit finds the quote verbatim at its anchor. <em>conflict</em> when two verified quotes give two values. <em>open</em> in each other case.</td></tr>
       <tr><td class="k">reading</td><td>One value that the fact of a cell can take, with the text that describes it. An open or conflict cell has two readings or more.</td></tr>
       <tr><td class="k">example</td><td>The probe call of a cell that gives a different fact value for each reading, such as one input of a function. The operator sees it in place of rule text.</td></tr>
-      <tr><td class="k">default</td><td>The value that the probe observes on the draft tree. It is what ships if no one decides the cell.</td></tr>
-      <tr><td class="k">question q</td><td>One open or conflict cell with its readings, its example and its default. Conflicts rank first, then cells where the default is not one of the readings, then the rest.</td></tr>
-      <tr><td class="k">answer</td><td>The operator confirms the default, or marks each reading <em>accept</em> or <em>reject</em>, or answers <em>any</em>, or gives a value.</td></tr>
+      <tr><td class="k">default</td><td>The value that the probe observes on the built tree at a cell that no one decided. It is the choice of the agent, and the receipt shows it.</td></tr>
+      <tr><td class="k">question q</td><td>One open or conflict cell with its readings and its example. Remit ranks the questions by the cost of a wrong guess, in a fixed order with no model: conflicts, then structure and scope, then behaviour, then visual detail.</td></tr>
+      <tr><td class="k">answer</td><td>Before the build, the operator marks each reading <em>accept</em> or <em>reject</em>, or answers <em>any</em>, or gives a value, or skips the cell. After the build, the operator can confirm or correct the default of a skipped cell.</td></tr>
       <tr><td class="k">ledger L</td><td>For each decided fact <em>f</em>: an accepted set <span class="mono">A<sub>f</sub></span> and a rejected set <span class="mono">R<sub>f</sub></span>. Content-addressed and frozen.</td></tr>
       <tr><td class="k">row</td><td><span class="pill pass">passed</span> when the observed value is in <span class="mono">A<sub>f</sub></span>. <span class="pill fail">failed</span> when it is in <span class="mono">R<sub>f</sub></span>. <span class="pill open">unresolved</span> in each other case, an absent fact included. A requirement is the Kleene <em>all</em> of its rows.</td></tr>
     </tbody>
   </table>
   </div>
 
-  <h3 id="parts">The two model parts: the blind reader and the draft run</h3>
-  <p>Two parts of the algorithm are model agents. They run in the harness, outside the trust boundary, and Remit believes nothing that they say. &ldquo;Blind&rdquo; means that a part sees no output of the other part and no sign of which answer is right.</p>
+  <h3 id="parts">The two model parts: the blind reader and the build</h3>
+  <p>Two parts of the algorithm are model agents. They run in the harness, outside the trust boundary, and Remit believes nothing that they say. The order is: the reader, the operator, the build, and the operator again. No code is written before the first answers.</p>
   <div class="wide">
   <table>
-    <thead><tr><th></th><th>Blind reader</th><th>Draft run</th></tr></thead>
+    <thead><tr><th></th><th>Blind reader</th><th>Build</th></tr></thead>
     <tbody>
-      <tr><td class="k">What it is</td><td>A model agent that reads the handoff and builds nothing. It is the role of the extractor that wrote each spec in D1.</td><td>One ordinary run of the coding agent on the task. It is the same run as a baseline run with no tool.</td></tr>
-      <tr><td class="k">Sees</td><td>The handoff sources and the list of cells from Remit. No draft tree, no answer, no other reader.</td><td>The handoff and the base tree, as today. No cell, no reading, no question.</td></tr>
-      <tr><td class="k">Gives</td><td>For each cell, one of two things: a verbatim quote that decides it, or two readings or more with one example that tells them apart.</td><td>A tree. Remit runs the probe of each cell on it, and the observed value is the default of the cell.</td></tr>
+      <tr><td class="k">What it is</td><td>A model agent that reads the handoff and builds nothing. It is the role of the extractor that wrote each spec in D1.</td><td>The one run of the coding agent on the task. No other full run exists.</td></tr>
+      <tr><td class="k">When it runs</td><td>First, after Remit lists the cells. The second reader repeats only the quotes, and a cell that one reader decides and the other does not stays open.</td><td>After the answers of the operator. The clause ledger is frozen before it starts.</td></tr>
+      <tr><td class="k">Sees</td><td>The handoff sources and the list of cells from Remit. No tree, no answer, no other reader.</td><td>The handoff, the base tree and the decided values. No reading of a cell that the operator skipped.</td></tr>
+      <tr><td class="k">Gives</td><td>For each cell, one of two things: a verbatim quote that decides it, or two readings or more with one example that tells them apart.</td><td>A tree. Remit runs the probe of each cell on it.</td></tr>
       <tr><td class="k">Remit checks</td><td>Each quote is verbatim at its anchor. Each example is a call of a pinned probe kind. A reading becomes a clause only through an answer of the operator.</td><td>Nothing that the agent reports. Each fact comes from a probe on the tree.</td></tr>
-      <tr><td class="k">Why it is blind</td><td>A reader that sees the draft tends to accept what the draft did. Then the reading of the draft looks like the only reading.</td><td>The default must be the choice that the agent makes with no hint. A builder that sees the readings can hedge between them, and the operator then does not see what ships with no decision.</td></tr>
-      <tr><td class="k">When it runs</td><td>After Remit lists the cells. The second reader repeats only the quotes, and a cell that one reader decides and the other does not stays open.</td><td>At the same time as the reader, so it adds no wait. After the answers, it is the final tree if each default is confirmed. If not, the harness repairs it with the decided values.</td></tr>
-      <tr><td class="k">Cost</td><td>About 0.1 million tokens for each reader (assumed).</td><td>No extra token. It is the work.</td></tr>
-      <tr><td class="k">What is measured</td><td>One reader with no cell list flagged 53.2% of the latent obligations and 2.5% of the clear questions (C1). A reader with the cell list is not measured.</td><td>60 runs on the ambiguous handoffs. The runs of one model take the same reading at most open points: their verdicts differ on 6 of 47. So one draft is a fair picture of the others, and R3 tests that.</td></tr>
+      <tr><td class="k">Why it is limited</td><td>A reader that builds, or that sees a tree, tends to take the reading of that tree as the only reading.</td><td>A builder that sees the readings of a skipped cell can hedge between them. The receipt then does not show a clear choice.</td></tr>
+      <tr><td class="k">Cost</td><td>About 0.1 million tokens for each reader (assumed), and about the time of one reading agent before the first question.</td><td>No extra token. It is the work.</td></tr>
+      <tr><td class="k">What is measured</td><td>One reader with no cell list flagged 53.2% of the latent obligations and 2.5% of the clear questions (C1). A reader with the cell list is not measured.</td><td>60 runs with no answer on the ambiguous handoffs: each has a confirmed violation. A build that has answers is not measured.</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Each other step is Remit or the operator: Remit lists the cells, observes the trees, compiles the answers and writes the rows, with no model call. The control arm A0q of R0 tests the opposite choice for the builder: one agent that raises its own questions before it builds.</p>
+  <h3>What the operator does</h3>
+  <ol>
+    <li><strong>Prepare.</strong> The operator runs prepare on the design artifact. The reader and Remit give the ranked list of questions. Each question has its readings and one example.</li>
+    <li><strong>Answer.</strong> The operator answers up to K questions and can skip each one.</li>
+    <li><strong>Build.</strong> The agent builds one time, with the answers.</li>
+    <li><strong>Settle.</strong> Remit checks each answer on the built tree and writes the rows.</li>
+    <li><strong>Answer again.</strong> Remit shows each skipped cell with the value that the build has, and each value that no answer covers. The operator confirms or corrects. A confirmed value becomes a clause for the next task. A correction is a small repair and not a new build.</li>
+  </ol>
+  <div class="wide">
+  <table>
+    <thead><tr><th></th><th>First ask, before the build</th><th>Second ask, after the build</th></tr></thead>
+    <tbody>
+      <tr><td class="k">About</td><td>The open cells with the highest cost of a wrong guess, up to K.</td><td>Each cell that the operator skipped or that K hid, and each value that no answer covers.</td></tr>
+      <tr><td class="k">The operator sees</td><td>The readings and one example. No tree exists.</td><td>The value on the built tree, beside the readings.</td></tr>
+      <tr><td class="k">Cost of a change</td><td>None. The build has not started.</td><td>A repair of one point.</td></tr>
+      <tr><td class="k">It exists because</td><td>A wrong structure is expensive to repair, so it is decided first.</td><td>A real value is easier to judge than a question, and the agent is right at many points with no help.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">An earlier text of this revision ran a full draft before the first question, to show the operator a default. That order made the operator wait for a build, and each correction was rework. The maintainer changed the order on 2026-12-02. R3 in section 8 compares the two orders. The control arm A0q of R0 differs from this design in one way: the builder raises its own questions, with no cell list and no check at settle.</p>
 </section>
 
 <section id="spec">
   <h2>3. The design spec</h2>
-  <p>Each step reads one base artifact: the design spec. Each design source is decomposed into this one format before a draft exists. Revision 2 adds one layer, the cell, and it inverts one rule. In revision 1 a model marked an obligation <code>open</code> when it noticed a gap. Now a cell is open until a quote proves that it is decided.</p>
+  <p>Each step reads one base artifact: the design spec. Each design source is decomposed into this one format before a build exists. Revision 2 adds one layer, the cell, and it inverts one rule. In revision 1 a model marked an obligation <code>open</code> when it noticed a gap. Now a cell is open until a quote proves that it is decided.</p>
   <div class="wide">
   <table>
     <thead><tr><th>Layer</th><th>Holds</th><th>Written by</th><th>Remit checks</th><th>Example: <code>event-popover</code></th></tr></thead>
@@ -453,7 +464,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <div>
       <h3>The spec informs the algorithm</h3>
       <ul>
-        <li>The cells fix the probe targets before a draft exists.</li>
+        <li>The cells fix the questions and the probe targets before a build exists.</li>
         <li>An open or conflict cell is a question, also when each run agrees on it. The pool of revision 1 was silent in that case.</li>
         <li>A difference between two trees on a fact with no cell is not a question. This removes the noise that failed D2.</li>
         <li>A quote decides a cell only if Remit finds it verbatim. A reader cannot mark a cell decided with its own words.</li>
@@ -463,7 +474,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <h3>The algorithm informs the spec</h3>
       <ul>
         <li>Each answer adds a clause and sets its cell to <code>decided</code>. A later task on the same surface starts from those decisions.</li>
-        <li>A default that is none of the readings shows a reading that the reader did not list. It becomes a proposed reading.</li>
+        <li>A default of a skipped cell that is none of its readings shows a reading that the reader did not list. It becomes a proposed reading.</li>
         <li>Coverage scores the spec for one task: decided cells over cells that the change touches.</li>
         <li>The share of open cells that the operator corrects, for each row of the condition table, tells which rows earn their questions.</li>
       </ul>
@@ -479,13 +490,13 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <tbody>
       <tr><td class="k">1</td><td><strong>Decompose and freeze.</strong> Adapters give anchors. A model proposes the surface and the obligations. Remit checks each quote and pins the spec.</td><td>Harness, Remit</td><td>Design spec digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
       <tr><td class="k">2</td><td><strong>Enumerate.</strong> Remit derives the cells from the surface with the condition table and gives each cell its status.</td><td>Remit</td><td>Cells</td><td>Partition the input before the test exists (category-partition). A gap is the default, so the reader does not need to notice it.</td></tr>
-      <tr><td class="k">3</td><td><strong>Read.</strong> A blind reader gives each open or conflict cell its readings and one example. A second reader repeats the quotes of step 1, and a cell that only one reader decides stays open.</td><td>Harness</td><td>Readings</td><td>An input that tells two candidates apart is the cheapest question (oracle-guided synthesis). The reader sees no draft (NFV).</td></tr>
-      <tr><td class="k">4</td><td><strong>Draft.</strong> One run of the task, blind to the cells. It is the run that happens without the tool.</td><td>Harness</td><td>Draft tree</td><td>No correctness signal reaches a worker (NFV).</td></tr>
-      <tr><td class="k">5</td><td><strong>Observe.</strong> Run the probe of each cell on the base tree and on the draft. The observed value is the default of the cell.</td><td>Remit</td><td>Defaults</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
-      <tr><td class="k">6</td><td><strong>Decide.</strong> The operator sees each question with its example, its readings and its default, up to a budget K.</td><td>Operator</td><td>Answers</td><td>People catch 49% of wrong assertions from rule text. Concrete cases doubled correct evaluation (TiCoder study).</td></tr>
-      <tr><td class="k">7</td><td><strong>Compile and freeze.</strong> Each answer becomes <span class="mono">A<sub>f</sub></span>, <span class="mono">R<sub>f</sub></span> and an evidence rule <code>any[f == a]</code>. The contrast is one accepted and one rejected reading.</td><td>Remit</td><td>Clause ledger</td><td>No model writes a check or an outcome. Remit adds no rule language (#2349).</td></tr>
-      <tr><td class="k">8</td><td><strong>Finish.</strong> If the draft is inside each <span class="mono">A<sub>f</sub></span>, it is the final tree. If it is not, the harness repairs it with the decided values.</td><td>Harness</td><td>Final tree</td><td>A draft with each default confirmed needs no more run.</td></tr>
-      <tr><td class="k">9</td><td><strong>Settle.</strong> Probe the final tree and write the rows. An unresolved row is a new question, and its answer extends the ledger. An open cell with no answer has no clause and no row, and the receipt lists it with its default.</td><td>Remit, operator</td><td>Receipt</td><td>The verdict is a pure function of the rows, and the default is unresolved (NFV abstain). Each answer is a membership query (Angluin).</td></tr>
+      <tr><td class="k">3</td><td><strong>Read.</strong> A blind reader gives each open or conflict cell its readings and one example. A second reader repeats the quotes of step 1, and a cell that only one reader decides stays open.</td><td>Harness</td><td>Readings</td><td>An input that tells two candidates apart is the cheapest question (oracle-guided synthesis). The reader sees no tree (NFV).</td></tr>
+      <tr><td class="k">4</td><td><strong>Ask.</strong> Remit ranks the questions by the cost of a wrong guess. The operator sees each one with its example and its readings, up to a budget K, and can skip each one.</td><td>Remit, operator</td><td>Answers</td><td>People catch 49% of wrong assertions from rule text. Concrete cases doubled correct evaluation (TiCoder study).</td></tr>
+      <tr><td class="k">5</td><td><strong>Compile and freeze.</strong> Each answer becomes <span class="mono">A<sub>f</sub></span>, <span class="mono">R<sub>f</sub></span> and an evidence rule <code>any[f == a]</code>. The contrast is one accepted and one rejected reading.</td><td>Remit</td><td>Clause ledger</td><td>No model writes a check or an outcome. Remit adds no rule language (#2349).</td></tr>
+      <tr><td class="k">6</td><td><strong>Build.</strong> One run of the task. Its capsule holds the decided values.</td><td>Harness</td><td>Built tree</td><td>A decision that comes before the work needs no repair.</td></tr>
+      <tr><td class="k">7</td><td><strong>Observe.</strong> Run the probe of each cell on the base tree and on the built tree.</td><td>Remit</td><td>Fact tables</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
+      <tr><td class="k">8</td><td><strong>Settle.</strong> Write one row for each clause. A skipped cell has no clause and no row, and the receipt lists it with its default.</td><td>Remit</td><td>Receipt</td><td>The verdict is a pure function of the rows, and the default is unresolved (NFV abstain).</td></tr>
+      <tr><td class="k">9</td><td><strong>Ask again.</strong> The operator sees each unresolved row and each default of a skipped cell, as a value on the built tree. A confirmed value extends the ledger. If the operator corrects one, the harness repairs that point and settle runs again.</td><td>Remit, operator</td><td>Larger ledger</td><td>Each answer is a membership query (Angluin). The operator judges a real value and not a forecast.</td></tr>
     </tbody>
   </table>
   </div>
@@ -506,16 +517,16 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     </div>
     <div>
       <h3>Question and rows</h3>
-      <p class="note">Example: <code>call(shortDetail, [" "])</code>. Readings: the empty text, <code>"No details."</code>, <code>"None"</code>. The default is the value that the draft returns, <em>v</em>. The operator accepts <code>"No details."</code> and rejects <em>v</em>.</p>
+      <p class="note">Example: <code>call(shortDetail, [" "])</code>. Readings: the empty text, <code>"No details."</code>, <code>"None"</code>. Before the build, the operator accepts <code>"No details."</code> and rejects the two others.</p>
       <table>
         <thead><tr><th>Final tree returns</th><th>Row</th><th>Cites</th></tr></thead>
         <tbody>
           <tr><td><code>"No details."</code></td><td><span class="pill pass">passed</span></td><td>the accepted reading</td></tr>
-          <tr><td><em>v</em></td><td><span class="pill fail">failed</span></td><td>the draft, rejected</td></tr>
+          <tr><td>the empty text, or <code>"None"</code></td><td><span class="pill fail">failed</span></td><td>the rejected reading</td></tr>
           <tr><td>any other value</td><td><span class="pill open">unresolved</span></td><td>one new question</td></tr>
         </tbody>
       </table>
-      <p class="note">If the reader had written the accepted value in a form that the probe never returns, each tree gives an unresolved row. A wrong prediction costs a question and never a hold.</p>
+      <p class="note">If the operator skips the question, the receipt shows the value that the build returns, and a correction is then a repair of one function. If the reader wrote the accepted value in a form that the probe never returns, each tree gives an unresolved row. A wrong prediction costs a question and never a hold.</p>
     </div>
   </div>
 
@@ -527,33 +538,33 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <tbody>
       <tr><td>Not running: one agent with CI</td><td>1</td><td>0</td><td>1.0&times;</td></tr>
       <tr><td>Revision 1, fixed pool of 5 (for comparison)</td><td>5 + spec</td><td>2.22 M</td><td>5.2&times;</td></tr>
-      <tr><td>Revision 2, each default confirmed</td><td>1 + spec + reader</td><td>0.20 M</td><td>1.4&times;</td></tr>
+      <tr><td>Revision 2, one reader</td><td>1 + spec + reader</td><td>0.20 M</td><td>1.4&times;</td></tr>
       <tr><td>Revision 2, with the second reader</td><td>1 + spec + 2 readers</td><td>0.30 M</td><td>1.6&times;</td></tr>
-      <tr><td>Revision 2, a default corrected</td><td>the row above, and one repair</td><td>0.30 M + F</td><td>1.6&times; and the repair</td></tr>
+      <tr><td>Revision 2, a skipped cell corrected after the build</td><td>the row above, and one repair</td><td>0.30 M and the repair</td><td>1.6&times; and the repair</td></tr>
       <tr><td>Later task on a decided surface</td><td>1</td><td>about 0</td><td>1.0&times;</td></tr>
     </tbody>
   </table>
   </div>
 
   <h3 id="sequential">Break-even and schedule</h3>
-  <p>Revision 1 had a sequential schedule that bought a sample only when a cheaper signal asked for it. Revision 2 is the end of that schedule: the first run is the work, the readers come before a second run, and no second full run exists. The ledger persists with the spec, so a decision costs tokens one time.</p>
+  <p>Revision 1 had a sequential schedule that bought a sample only when a cheaper signal asked for it. Revision 2 is the end of that schedule: the readers and the answers come before the one build, and no second full run exists. The ledger persists with the spec, so a decision costs tokens one time.</p>
   <p><strong>Break-even rule.</strong> Let <span class="mono">q</span> be the rate of deviations at done, <span class="mono">s</span> the share that the tool catches, <span class="mono">L</span> the tokens to find and fix a deviation late, <span class="mono">F</span> the tokens to fix it before done, <span class="mono">O</span> the overhead of the tool on one task and <span class="mono">&rho;</span> the review tokens that it saves. The tool pays for itself in tokens exactly when</p>
   <p class="mono">q &middot; s &middot; (L &minus; F) + &rho; &gt; O.</p>
   <div class="wide">
   <table>
     <thead><tr><th>Dense task, T = 0.53 M</th><th>Overhead O</th><th>Break-even q at L = 2T</th><th>at L = 3T</th><th>at L = 5T</th></tr></thead>
     <tbody>
-      <tr><td>Spec and one reader</td><td>0.20 M</td><td>75%</td><td>38%</td><td>19%</td></tr>
-      <tr><td>Spec and two readers</td><td>0.30 M</td><td>never</td><td>57%</td><td>28%</td></tr>
+      <tr><td>Spec and one reader</td><td>0.20 M</td><td>38%</td><td>25%</td><td>15%</td></tr>
+      <tr><td>Spec and two readers</td><td>0.30 M</td><td>57%</td><td>38%</td><td>23%</td></tr>
       <tr><td>Later task on a decided surface</td><td>about 0</td><td colspan="3">pays at each rate above 0</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">The table takes <span class="mono">s = 0.5</span>, <span class="mono">F = T</span> and <span class="mono">&rho; = 0</span>.</p>
+  <p class="note">The table takes <span class="mono">s = 0.5</span>, <span class="mono">F = 0</span> and <span class="mono">&rho; = 0</span>. F is 0 because an answer that comes before the build needs no repair. With a draft before the first question, F is one run, and the rates are two times higher at L = 2T.</p>
   <ul>
     <li><strong>What is measured.</strong> <span class="mono">T</span> is measured. <span class="mono">q</span> is 0 of 198 on clear handoffs and 60 of 60 on the ambiguous handoffs of the benchmark. Those six handoffs were written to be ambiguous, so the share of real tasks like them is not measured.</li>
     <li><strong>What is not measured.</strong> <span class="mono">s</span>, <span class="mono">L</span> and the repeat rate across tasks. One upper reading of <span class="mono">s</span> exists: the flags of one reader name the obligations of 58% of the confirmed Sonnet violations. The reader cost and the spec cost rest on one measurement of reading agents. D6 measures the rest.</li>
-    <li><strong>The load of the operator is the other cost.</strong> The condition table can give many open cells. The budget K limits the questions, and section 8 puts a margin on the number that the operator sees.</li>
+    <li><strong>The load of the operator is the other cost.</strong> The condition table can give many open cells. The budget K limits the questions, and section 8 puts a margin on the number that the operator sees before the build. No default sorts them at that time, so some are on points where the agent is right with no help: 26 of 47 in the benchmark.</li>
   </ul>
 </section>
 
@@ -564,7 +575,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th>ID</th><th>Property</th><th>Statement</th><th>Rests on</th></tr></thead>
     <tbody>
-      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each accepted value and each rejected value of a clause is a reading of its cell or the observed default. The receipt says if a tree showed the value or if a reader predicted it. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
+      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each accepted value and each rejected value of a clause is a reading of its cell or a value that Remit observed on a tree. The receipt says if a tree showed the value or if a reader predicted it. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
       <tr><td class="k">G2</td><td>No novel hold</td><td>Each failed row cites a value that the operator rejected. Uncertainty goes to unresolved and never to failed.</td><td>A1, A2</td></tr>
       <tr><td class="k">G3</td><td>Sound settle</td><td>If a batch settles, the final tree is inside <span class="mono">A<sub>f</sub></span> for each decided fact. Settle claims nothing about an undecided fact.</td><td>Construction</td></tr>
       <tr><td class="k">G4</td><td>Monotone refinement</td><td>Each unresolved row labels one new value. <span class="mono">A<sub>f</sub></span> and <span class="mono">R<sub>f</sub></span> only grow, so two ledgers compare by set inclusion. A revision keeps each decided row exactly when it keeps each label.</td><td>Construction</td></tr>
@@ -582,9 +593,9 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th></th><th>On main after #2353</th><th>Proposed</th></tr></thead>
     <tbody>
-      <tr><td class="k">Reads</td><td>Unified diff text, and one record of the integration suite</td><td>Fact tables from pinned probes: base, draft, final</td></tr>
+      <tr><td class="k">Reads</td><td>Unified diff text, and one record of the integration suite</td><td>Fact tables from pinned probes: the base tree and the built tree</td></tr>
       <tr><td class="k">Rule</td><td>A hand-written RE2 pattern tree, or one evidence check</td><td>Set membership over facts, compiled from an answer</td></tr>
-      <tr><td class="k">Runs</td><td>With a critic claim at the reviewed tip</td><td>At prepare (enumerate, observe) and at settle (evaluate)</td></tr>
+      <tr><td class="k">Runs</td><td>With a critic claim at the reviewed tip</td><td>At prepare (enumerate, rank) and at settle (observe, evaluate)</td></tr>
       <tr><td class="k">Outcome</td><td>One result for each pinned rule, with four outcomes</td><td>The same result, with the observed value and the cited exemplar. The default is unresolved</td></tr>
       <tr><td class="k">Default policy</td><td>Two shipped checks: suite evidence and conflict markers</td><td>Those two, and the process facts of #2349 section 12</td></tr>
       <tr><td class="k">Model calls</td><td>A critic judges each audit rule</td><td>Remit makes no model call</td></tr>
@@ -596,7 +607,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <tbody>
       <tr><td class="k">observe(tree, probes)</td><td>&rarr; fact table</td></tr>
-      <tr><td class="k">enumerate(spec, base, draft)</td><td>&rarr; cells with status and default, as ranked questions</td></tr>
+      <tr><td class="k">enumerate(spec, base)</td><td>&rarr; cells with status, as ranked questions</td></tr>
       <tr><td class="k">compile(cell, answer)</td><td>&rarr; clauses with contrasts</td></tr>
       <tr><td class="k">evaluate(table, ledger)</td><td>&rarr; rows</td></tr>
       <tr><td class="k">compare(ledger, ledger&prime;)</td><td>&rarr; equivalent, stronger, weaker or incomparable</td></tr>
@@ -611,10 +622,10 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <tbody>
       <tr><td class="k">P</td><td>The design contract of #2349: clauses, three check forms, contrasts, rows, calibration.</td><td><strong>Superseded</strong></td><td>Kept: the clause, the row with four outcomes, Kleene logic, the trust boundary, the binding of each requirement, the task frame, the process defaults. Replaced: the items of the next table.</td></tr>
       <tr><td class="k">F</td><td>Move the policy engine to <code>src/workflow/policy/</code>. Ship check defaults. One result for each rule. Merged in #2353.</td><td><strong>Follow-up</strong></td><td>The moved pattern evaluator becomes a pattern-count probe, so the engine has one rule form. The defaults and the results of #2353 stay.</td></tr>
-      <tr><td class="k">H</td><td>Revision diff (#2341), harness attribution (#2345), verifiable receipt (#2343).</td><td><strong>Reworked</strong></td><td>The revision diff is the extension order of the ledger, which the Lean file proves exact. Attribution also names the producer of the draft and of each reading. The receipt hash covers the rows and the spec digest.</td></tr>
-      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Merged, built on</td><td>Rows use that evaluator. The draft is the task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
+      <tr><td class="k">H</td><td>Revision diff (#2341), harness attribution (#2345), verifiable receipt (#2343).</td><td><strong>Reworked</strong></td><td>The revision diff is the extension order of the ledger, which the Lean file proves exact. Attribution also names the producer of the build and of each reading. The receipt hash covers the rows and the spec digest.</td></tr>
+      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Merged, built on</td><td>Rows use that evaluator. The build is the task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
       <tr><td class="k">A</td><td>One store schema, one compiler, no legacy.</td><td>Merged, built on</td><td>The one schema gains the row table and the spec digest. The typed plan cites obligation ids of the spec.</td></tr>
-      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Merged, built on</td><td>Settle accepts the draft and returns its open cells as decision requests, so the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
+      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Merged, built on</td><td>Prepare returns the ranked questions as decision requests. Settle returns each unresolved row and the default of each skipped cell. So the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
       <tr><td class="k">B, G, I</td><td>Events, the importer gate, <code>inspect</code>, tests and docs.</td><td>Merged, unchanged</td><td>&mdash;</td></tr>
     </tbody>
   </table>
@@ -625,10 +636,10 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <tbody>
       <tr><td class="k">Check forms</td><td>Text rule, evidence rule, bound check.</td><td>One form: an evidence rule over facts. A bound check and a text rule are probes.</td></tr>
       <tr><td class="k">Source of a clause</td><td>A model writes each clause and its check.</td><td>An answer of the operator on an open cell, so no model writes a check.</td></tr>
-      <tr><td class="k">Contrast</td><td>A diff example, an enumeration, or a counterfeit patch.</td><td>Two readings of the cell, with the observed default as a tree witness when it is one of them. The empty-change refusal reads the facts of the base tree.</td></tr>
+      <tr><td class="k">Contrast</td><td>A diff example, an enumeration, or a counterfeit patch.</td><td>Two readings of the cell. After the build, an observed value is a tree witness. The empty-change refusal reads the facts of the base tree.</td></tr>
       <tr><td class="k">Failed row</td><td>A check returned false.</td><td>The observed value is one that the operator rejected.</td></tr>
       <tr><td class="k">Requirement</td><td>Prose with <code>verifiedBy</code> references.</td><td>An obligation of the design spec, with anchors and a status.</td></tr>
-      <tr><td class="k">Calibration</td><td>Counterfeit kill rates, risk-ranked questions, waivers, refinement.</td><td>Dropped: kill rates and risk ranking, because the baseline gave no violation to calibrate on. Kept in another form: questions ranked by status and default, <em>any</em> answers on the receipt, refinement by unresolved rows.</td></tr>
+      <tr><td class="k">Calibration</td><td>Counterfeit kill rates, risk-ranked questions, waivers, refinement.</td><td>Dropped: kill rates and risk ranking, because the baseline gave no violation to calibrate on. Kept in another form: questions ranked by status and by the cost of a wrong guess, <em>any</em> answers on the receipt, refinement by unresolved rows.</td></tr>
       <tr><td class="k">Strategos additions</td><td>Nine additions in strategos#302.</td><td>Still needed: predicate semantics with an evaluator, the clause-set order, the contrast type, the row outcome, the path resource. Not needed now: witness enumeration and the two-direction reliability record.</td></tr>
       <tr><td class="k">Acceptance</td><td>Settle detects 50% of the violations that CI clears, at 5% false holds, on the #2340 corpus.</td><td>The clear corpus has no confirmed violation in 198 agent runs. The ambiguous handoffs have 174 in 60 runs, so the rate now has a denominator. R2 to R4 and D6 replace the old acceptance.</td></tr>
     </tbody>
@@ -650,7 +661,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td><a href="https://arxiv.org/abs/2608.21516">Neuro-formal verification</a></td><td>A model translates and never judges. It freezes its inputs before the goal is visible, abstains by default and uses a pair test. Without the gates, the same model and verifier &ldquo;proved&rdquo; 98% of buggy programs. With them, precision was 92%.</td><td>Facts and set membership replace the formal model and its prover, and an operator decides intent.</td></tr>
       <tr><td><a href="https://arxiv.org/abs/2404.10100">TiCoder</a></td><td>Ask yes or no at inputs that split a candidate pool. Correct evaluation rose from 40% to 84% in a study of 15 people.</td><td>The question comes from a cell and not from a split of a pool. It covers constructive and visual facts, not only function output. Answers freeze as clauses with receipt rows.</td></tr>
       <tr><td><a href="https://arxiv.org/abs/2603.17150">Intent formalization</a>, <a href="https://arxiv.org/abs/2406.09757">FMCAD&rsquo;24</a></td><td>Score a specification before an implementation exists: sound on accepted cases, complete against mutated outputs.</td><td>Mutation is on fact values, so completeness is the coverage number on the receipt and needs no code mutant.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>Revision 1 took the pool as its sensor. D1 and D2 measured it here: 25.5% of the open points and 24.5% noise. Revision 2 keeps one run, as the default and not as a sensor.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>Revision 1 took the pool as its sensor. D1 and D2 measured it here: 25.5% of the open points and 24.5% noise. Revision 2 keeps one run: the build, after the answers.</td></tr>
       <tr><td>Knight and Leveson 1986</td><td>Programs that were written apart from one specification fail on the same inputs far more often than independence predicts.</td><td>This is the result of D1 for runs of one model. So agreement of the runs is no evidence that the handoff decides a point.</td></tr>
       <tr><td>Ostrand and Balcer 1988 (category-partition), boundary-value analysis</td><td>Derive the test frames from the categories of each input before a test exists.</td><td>The frames are the cells. A cell is not a test: it is a question until a quote or an answer decides it.</td></tr>
       <tr><td>Jha, Gulwani, Seshia and Tiwari 2010 (oracle-guided synthesis)</td><td>Ask the oracle only on an input that tells two candidate programs apart.</td><td>The candidates are readings of a handoff, the input is the example of a cell, and the oracle is the operator.</td></tr>
@@ -660,7 +671,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     </tbody>
   </table>
   </div>
-  <p>We found no prior work with these four properties together: open points listed from the design and decided only by a verified quote, the default of the agent shown at each open point, holds restricted to values that the operator rejected, and decisions frozen as content-addressed clauses with a weakening order. The search for prior art of revision 2 was short, and no person checked it.</p>
+  <p>We found no prior work with these four properties together: open points listed from the design and decided only by a verified quote, questions put before the build, with the choice of the agent shown at each point that the operator skipped, holds restricted to values that the operator rejected, and decisions frozen as content-addressed clauses with a weakening order. The search for prior art of revision 2 was short, and no person checked it.</p>
 </section>
 
 <section id="experiments">
@@ -673,8 +684,8 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td class="k">R0</td><td>Is a prompt enough? The control arm A0q: the same agent raises its questions before it builds, and gets up to K answers.</td><td>The 6 banked ambiguous handoffs, 30 Sonnet runs. The bar is arm A0: 92 confirmed latent violations.</td><td>No pass margin. It sets the bar for R4.</td><td>If A0q removes 80% or more of the confirmed latent violations, this proposal ends. Ship the prompt.</td></tr>
       <tr><td class="k">R1</td><td>Do the cells name the open points that the reader missed?</td><td>The 6 banked handoffs and their specs. No subject run.</td><td>No margin. The condition table was fitted to these handoffs, so this is a development reading.</td><td>Below the 53.2% of the reader alone, the cell layer adds nothing. Revise it before R2.</td></tr>
       <tr><td class="k">D3r</td><td>Is a failed row a real violation, with the probes of revision 1? (A1, G2)</td><td>The 60 banked runs and the D1 questions at k=5. No subject run. A script labels each class of a question from the confirmed grades of its member runs. The ledger of one subject is then evaluated on the 5 trees of the other subject, which the ledger did not see.</td><td>95% or more of the failed rows are on a tree with a confirmed violation of an obligation that the question touches. The share of classes whose members have one verdict is reported with no margin.</td><td>Below 90%, a probe is too coarse. Repair the probe library before R2.</td></tr>
-      <tr><td class="k">R2</td><td>Do open cells name latent obligations on handoffs that the table did not see?</td><td>6 new ambiguous handoffs or more, with 40 latent obligations or more. Agents that do not see section 1 write and audit them.</td><td>70% or more of the latent obligations. 80% or more of those that a baseline run violates. 10% or less of the clear questions. A median of 12 questions or fewer for each item.</td><td>The proposal ends. The reader with a prompt (R0) is then the best sensor found.</td></tr>
-      <tr><td class="k">R3</td><td>Is the default what ships?</td><td>The handoffs of R2, 5 baseline runs for each.</td><td>The default of one draft is the value of 90% or more of the other runs, over the open cells.</td><td>Show the default as one observation and not as a forecast. Rank no question by it.</td></tr>
+      <tr><td class="k">R2</td><td>Do open cells name latent obligations on handoffs that the table did not see?</td><td>6 new ambiguous handoffs or more, with 40 latent obligations or more. Agents that do not see section 1 write and audit them.</td><td>70% or more of the latent obligations. 80% or more of those that a baseline run violates. 10% or less of the clear questions. A median of 12 questions or fewer before the build for each item.</td><td>The proposal ends. The reader with a prompt (R0) is then the best sensor found.</td></tr>
+      <tr><td class="k">R3</td><td>Is asking before the build the better order?</td><td>The handoffs of R2. Arms: this design, and the same design with a full draft before the first question. The same K in each arm.</td><td>Asking first gives no more confirmed latent violations for each run, and fewer tokens. The run reports the questions of each ask and the share that change nothing.</td><td>Offer the draft-first order for small tasks, where a build is cheap.</td></tr>
       <tr><td class="k">R4</td><td>Do fewer unfaithful changes reach done?</td><td>The handoffs of R2. Arms: A0 (agent with CI), A0q, and this design. The same K in A0q and in this design.</td><td>Confirmed latent violations for each run are lower than in A0q by 25% or more. Tokens are reported for each arm.</td><td>No gain over the asking agent means the value is the answers. The proposal ends.</td></tr>
       <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of R4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
       <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>R4 with a simulated answer error of 0%, 10% and 25%.</td><td>The result is a curve with no pass margin.</td><td>&mdash;</td></tr>
@@ -694,11 +705,12 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 <section id="limits">
   <h2>9. Limits</h2>
   <ul>
-    <li><strong>No experiment tested this revision.</strong> D0 to D2, C1 and C2 tested revision 1 and one reader. The cell layer, the default and the example are designs with no run.</li>
+    <li><strong>No experiment tested this revision.</strong> D0 to D2, C1 and C2 tested revision 1 and one reader. The cell layer, the ranking and the example are designs with no run.</li>
     <li><strong>The condition table is fitted.</strong> It was written after the 8 violated obligations that the reader missed were read. By the reading of the agent, the table gives a cell for about 5 of those 8. That count is a guess and not a measurement.</li>
     <li><strong>A model is no better at finding an open point with this tool than without it.</strong> The gain, if R2 shows one, comes from the list that Remit derives, from the rule that only a verified quote decides a cell, and from the default that Remit observes.</li>
     <li><strong>The surface is still proposed by a model.</strong> An export or an element that the extractor misses gives no cell. In one study a model-derived rule list detected 47% of the bugs, and a hand-written list detected each one.</li>
-    <li><strong>The load can be too high.</strong> A handoff that decides little gives many open cells. The budget K hides the rest, and a hidden cell is a default that ships with no decision.</li>
+    <li><strong>The load can be too high.</strong> A handoff that decides little gives many open cells. The budget K hides the rest, and a cell past the budget ships with the choice of the agent. The receipt shows it, after the build.</li>
+    <li><strong>Asking first has a price.</strong> No default sorts the questions before the build, so the operator answers some that the agent had right. Remit ranks by a fixed order of obligation types, and that order is a guess about the cost of a wrong reading.</li>
     <li><strong>The probes are the trusted base.</strong> A probe that is too coarse merges values that the operator would separate. Judgement obligations have no probe, and a visual cell needs a probe that does not exist for each case.</li>
     <li><strong>The operator is the only oracle.</strong> A wrong answer freezes a wrong clause. A confirmed default that is wrong is the same error with less effort. D5 measures the damage and does not remove it.</li>
     <li><strong>Evidence.</strong> The motive rests on six handoffs that agents wrote to be ambiguous, in a benchmark that no person validated. No person read a flag, a match, a grade or this proposal.</li>
