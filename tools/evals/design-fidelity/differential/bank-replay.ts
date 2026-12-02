@@ -23,6 +23,7 @@ export interface ItemFacts {
   readonly itemId: string;
   readonly family: string;
   readonly goldProperties: readonly string[];
+  readonly uncheckedProperties: readonly string[];
   readonly base: ObservedTree;
   readonly rows: Record<string, { readonly subject: string; readonly seed: number; readonly observed: ObservedTree }>;
 }
@@ -132,7 +133,7 @@ export async function observeBank(options: {
         removeTree(dir);
       }
     }
-    const facts: ItemFacts = { itemId, family, goldProperties: probeSet.goldProperties, base, rows: observedRows };
+    const facts: ItemFacts = { itemId, family, goldProperties: probeSet.goldProperties, uncheckedProperties: probeSet.uncheckedProperties, base, rows: observedRows };
     fs.writeFileSync(file, `${JSON.stringify(facts)}\n`);
     options.log?.(`${itemId}: ${probeSet.checks.length} checks, ${Object.keys(observedRows).length} trees, ${Object.keys(base.facts).length} base facts`);
   }

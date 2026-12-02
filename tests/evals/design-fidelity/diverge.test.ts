@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { inView, median, siteResult, type PoolResult, type Site } from '../../../tools/evals/design-fidelity/differential/bank-replay.js';
 import { decide } from '../../../tools/evals/design-fidelity/differential/cli.js';
 import { disagreement, diverge, factId, factKeyOf, liveFacts, splitFacts, type PoolMember } from '../../../tools/evals/design-fidelity/differential/diverge.js';
-import { canonicalJson, declarationsOf, mockupProperties } from '../../../tools/evals/design-fidelity/differential/probes.js';
+import { canonicalJson, declarationsOf, mockupProperties, readableProperties } from '../../../tools/evals/design-fidelity/differential/probes.js';
 
 /** Builds a fact table from target, name and value triples. */
 function table(entries: readonly (readonly [string, string, string])[]): Map<string, string> {
@@ -98,6 +98,14 @@ describe('probe helpers', () => {
       'export default render;',
     ].join('\n');
     expect(declarationsOf(text)).toEqual({ functions: ['helper', 'noMinusSign', 'render'], exports: ['default', 'fields', 'help', 'render'] });
+  });
+
+  it('maps a shorthand to its checked longhands and names a property outside the checked list', () => {
+    const mapped = readableProperties(['--x', 'background', 'z-index', 'not-a-property']);
+    expect(mapped.readable).toContain('--x');
+    expect(mapped.readable).toContain('background-color');
+    expect(mapped.readable).toContain('z-index');
+    expect(mapped.unchecked).toEqual(['not-a-property', 'z-index']);
   });
 
   it('writes canonical JSON with sorted keys', () => {

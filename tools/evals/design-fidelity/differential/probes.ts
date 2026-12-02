@@ -5,6 +5,7 @@
  * style properties on each visual surface entry of the gold record. Part `c` reads the
  * declarations of each module that a gold check names. Each probe is deterministic and calls
  * no model. The replay record `reports/differential-settlement/D0-record.md` fixes this set.
+ * A style probe is built with no schema parse, so it reads a property outside the checked list of the graders.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import ts from 'typescript';
 import { runChecks, type CheckContext } from '../checks.js';
 import { scrubTreePath } from '../checks/child.js';
 import { matchesAny } from '../checks/glob.js';
-import { ARTIFACT_DIR, CheckSchema, type Check, type CheckOutcome, type CorpusItem, type ElementSnapshot, type Observation, type StyleState } from '../schema.js';
+import { ARTIFACT_DIR, READABLE_STYLE_PROPERTIES, type Check, type CheckOutcome, type CorpusItem, type ElementSnapshot, type Observation, type StyleState } from '../schema.js';
 import { listTreeFiles } from '../tree.js';
 import { factId, type FactKey } from './diverge.js';
 
@@ -31,6 +32,8 @@ export interface ProbeSet {
   readonly modules: readonly string[];
   /** The properties that a gold check of the item reads. */
   readonly goldProperties: readonly string[];
+  /** The properties of the style probes that are outside the checked list of the graders. */
+  readonly uncheckedProperties: readonly string[];
 }
 
 /** The facts of one tree, with the parts of the probe set that gave each fact. */
@@ -81,6 +84,26 @@ export function mockupProperties(html: string): string[] {
     }
   }
   return [...properties].sort();
+}
+
+/**
+ * Maps declared properties to the properties that the probes read. A shorthand gives each
+ * property of the checked list whose name starts with its name and a dash. Each other property
+ * stays as declared. `unchecked` names each property outside the checked list of the graders.
+ */
+export function readableProperties(declared: readonly string[]): { readable: string[]; unchecked: string[] } {
+  const readable = new Set<string>();
+  const unchecked = new Set<string>();
+  for (const property of declared) {
+    const longhands = READABLE_STYLE_PROPERTIES.filter((name) => name.startsWith(`${property}-`));
+    if (property.startsWith('--') || READABLE_STYLE_PROPERTIES.includes(property)) readable.add(property);
+    else if (longhands.length > 0) for (const longhand of longhands) readable.add(longhand);
+    else {
+      readable.add(property);
+      unchecked.add(property);
+    }
+  }
+  return { readable: [...readable].sort(), unchecked: [...unchecked].sort() };
 }
 
 /** Returns each selector that a visual check reads. */
@@ -142,30 +165,31 @@ function moduleGlobsOf(checks: readonly Check[]): string[] {
  */
 export function probeSetOf(goldChecks: readonly Check[], mockupHtml: string | null, options: { readonly narrow?: boolean } = {}): ProbeSet {
   const goldProperties = goldPropertiesOf(goldChecks);
-  const vocabulary = options.narrow === true ? goldProperties : [...new Set([...goldProperties, ...(mockupHtml === null ? [] : mockupProperties(mockupHtml))])].sort();
+  const declared = readableProperties(mockupHtml === null ? [] : mockupProperties(mockupHtml));
+  const vocabulary = options.narrow === true ? goldProperties : [...new Set([...goldProperties, ...declared.readable])].sort();
   const parts = new Map<string, ProbePart>();
   for (const check of goldChecks) parts.set(check.id, 'a');
   const styleProbes: Check[] = [];
   for (const entry of surfaceOf(goldChecks)) {
     for (const property of vocabulary) {
       const id = `${STYLE_PROBE_PREFIX}${styleProbes.length}`;
-      styleProbes.push(
-        CheckSchema.parse({
-          id,
-          obligationId: 'probe',
-          kind: 'style-token',
-          render: entry.render,
-          viewportWidth: entry.viewportWidth,
-          state: entry.state,
-          select: entry.select,
-          property,
-          expect: { is: 'value', value: 'unset' },
-        }),
-      );
+      const probe: Check = {
+        id,
+        obligationId: 'probe',
+        kind: 'style-token',
+        render: entry.render,
+        viewportWidth: entry.viewportWidth,
+        state: entry.state,
+        select: entry.select,
+        property,
+        expect: { is: 'value', value: 'unset', tolerance: 0 },
+        alternatives: [],
+      };
+      styleProbes.push(probe);
       parts.set(id, 'b');
     }
   }
-  return { checks: [...goldChecks, ...styleProbes], parts, modules: moduleGlobsOf(goldChecks), goldProperties };
+  return { checks: [...goldChecks, ...styleProbes], parts, modules: moduleGlobsOf(goldChecks), goldProperties, uncheckedProperties: declared.unchecked };
 }
 
 /** Reads the mockup of an item, or returns null when the item has none. */
