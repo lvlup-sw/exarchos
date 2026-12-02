@@ -149,23 +149,24 @@ function liveCapabilityRegistrations(): { eventType: string; provider: string }[
 }
 
 /**
- * An emission population that agrees with a catalog: one primary edge for each capability
- * registration, declared on the tool that the registration names.
- *
- * The edges come from the annotation table, so they stay conforming when the catalog changes.
- * The catalog is a parameter. An edge set from the live table leaves a seeded event with no edge.
- * That adds a stale-cover finding to a verdict that must isolate one fault.
+ * A conforming emission population with the shipped number of declaring actions for each
+ * capability. A seeded capability gets one declaration unless its test removes that edge.
  */
 function conformingEmissionEdgesFor(
   annotations: Readonly<Record<string, EventRegistration>>,
 ): readonly EmissionEdge[] {
-  return capabilityRegistrationsIn(annotations).map(({ eventType, provider }) => ({
-    event: eventType,
-    action: `${eventType}-emitter`,
-    declaringTool: provider,
-    role: 'primary' as const,
-    owner: provider.startsWith('remit_') ? provider.slice('remit_'.length) : provider,
-  }));
+  const live = declaredEmissionEdges();
+  return capabilityRegistrationsIn(annotations).flatMap(({ eventType, provider }) => {
+    const actions = live.filter((edge) => edge.event === eventType).map(({ action }) => action);
+    if (actions.length === 0) actions.push(`${eventType}-emitter`);
+    return actions.map((action) => ({
+      event: eventType,
+      action,
+      declaringTool: provider,
+      role: 'primary' as const,
+      owner: provider.startsWith('remit_') ? provider.slice('remit_'.length) : provider,
+    }));
+  });
 }
 
 const CONFORMING_EMISSIONS = conformingEmissionEdgesFor(EVENT_ANNOTATIONS);
@@ -229,20 +230,17 @@ function everyCapabilityRetired(): Readonly<Record<string, EventRegistration>> {
   return retired;
 }
 
-/**
- * The first active capability event of the live table, in event order. The stale-cover seeds
- * remove its edge. The function reads the table, so a re-tiering or a retirement moves the subject.
- * It throws when no active registration exists, so the seed cannot become empty silently.
- */
-function firstActiveCapabilityEvent(): string {
+/** Removing one edge must remove the only declaration for the seeded stale cover. */
+function firstSingleEdgeCapabilityEvent(): string {
   const active = capabilityRegistrationsIn(EVENT_ANNOTATIONS).find(
-    (row) => row.lifecycle === 'active',
+    ({ eventType, lifecycle }) =>
+      lifecycle === 'active' && CONFORMING_EMISSIONS.filter((edge) => edge.event === eventType).length === 1,
   );
-  if (active === undefined) throw new Error('no active capability registration to seed stale cover');
+  if (active === undefined) throw new Error('no single-edge capability registration to seed stale cover');
   return active.eventType;
 }
 
-const STALE_COVER_SEED_EVENT = firstActiveCapabilityEvent();
+const STALE_COVER_SEED_EVENT = firstSingleEdgeCapabilityEvent();
 
 /** The conforming population without the edge of {@link STALE_COVER_SEED_EVENT}. */
 const CONFORMING_EMISSIONS_MINUS_ONE = CONFORMING_EMISSIONS.filter(
@@ -901,7 +899,7 @@ describe('ProviderComparison — the declaring tool against the declared provide
     expect(conforming.ok).toBe(true);
     expect(conforming.bootable).toBe(true);
     expect(conforming.comparedEmissionEdgeCount).toBe(CONFORMING_EMISSIONS.length);
-    expect(conforming.comparedEmissionEdgeCount).toBe(liveCapabilityTypes().length);
+    expect([...new Set(CONFORMING_EMISSIONS.map((edge) => edge.event))].sort()).toEqual(liveCapabilityTypes());
   });
 
   /**
@@ -1722,7 +1720,7 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
 
   /**
    * The test derives the eligible count from the annotation table and compares it with the verdict.
-   * The live tree excludes at least one registration, so the exclusion arm has a real subject.
+   * Slice B keeps only active types, so every boot-resolved weld is eligible.
    * The live tree has no stale cover. The test computes the named events from the tool registry
    * and the module emissions directly, and each eligible weld is in that set.
    * The report carries the eligible count.
@@ -1736,10 +1734,7 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
     expect(verdict.staleCoverEligibleCount).toBe(active.length);
     expect(verdict.staleCoverEligibleCount).toBeGreaterThan(0);
 
-    expect(verdict.staleCoverEligibleCount).toBeLessThan(verdict.bootResolvedCount);
-    const excluded = capability.filter((row) => row.lifecycle !== 'active');
-    expect(excluded.length).toBeGreaterThan(0);
-    for (const row of excluded) expect(['planned', 'retired']).toContain(row.lifecycle);
+    expect(verdict.staleCoverEligibleCount).toBe(verdict.bootResolvedCount);
 
     const stale = staleFindings(verdict);
     expect(stale).toEqual([]);
@@ -1759,9 +1754,6 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
     expect(eligibleTypes.length).toBe(verdict.staleCoverEligibleCount);
     const unnamed = eligibleTypes.filter((eventType) => !namedByAnEdge.has(eventType));
     expect(unnamed, 'an eligible weld no declared edge names').toEqual([]);
-
-    const excludedTypes = new Set(excluded.map((row) => row.eventType));
-    for (const eventType of eligibleTypes) expect(excludedTypes.has(eventType)).toBe(false);
 
     expect(verdict.report).toContain(`${verdict.staleCoverEligibleCount} stale-cover eligible`);
   });

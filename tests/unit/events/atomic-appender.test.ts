@@ -364,8 +364,8 @@ describe('AtomicAppender correlation column persistence (#1437 Wave 3)', () => {
       () =>
         store.batchAppend(streamId, [
           { type: 'task.assigned', data: {} },
-          { type: 'task.claimed', data: {} },
-          { type: 'task.progressed', data: {} },
+          { type: 'state.patched', data: {} },
+          { type: 'workflow.transition' },
         ]),
     );
     expect(persisted).toHaveLength(3);

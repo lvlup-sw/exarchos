@@ -26,7 +26,7 @@ function warnRetiredExecutableConfiguration(projectRoot: string, projectConfig: 
   logger.warn(
     { finding: 'executable-configuration-retired', projectRoot, files, hookEvents },
     'Remit does not evaluate executable configuration or run configured event hooks. ' +
-      'Startup ignored the files and hooks that this finding names. Move each workflow definition to .remit/workflows/.',
+      'Startup ignored the files and hooks that this finding names.',
   );
 }
 

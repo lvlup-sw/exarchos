@@ -327,12 +327,12 @@ describe('typed prepare', () => {
     const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' })); const initial = await s.events.query(STREAM);
     const put = s.events.bundleStore.put.bind(s.events.bundleStore);
     const race = vi.spyOn(s.events.bundleStore, 'put').mockImplementationOnce(async bytes => {
-      await s.events.append(STREAM, { type: 'task.progressed', data: { taskId: A, status: 'working' } }); return put(bytes);
+      await s.events.append(STREAM, { type: 'state.patched', data: { taskId: A, status: 'working' } }); return put(bytes);
     });
     const result = await s.call(compile(text, { designDepth: 'deep' }));
     expect(result).toMatchObject({ success: false, error: { code: 'CONCURRENCY_CONFLICT' } });
     expect(race).toHaveBeenCalledTimes(1);
-    const rows = await s.events.query(STREAM); expect(rows.slice(initial.length).map(row => row.type)).toEqual(['task.progressed']);
+    const rows = await s.events.query(STREAM); expect(rows.slice(initial.length).map(row => row.type)).toEqual(['state.patched']);
     expect(rows.filter(row => row.type === 'workflow.prepared').map(row => row.data?.operationId)).toEqual([first.operationId]);
   });
 
@@ -396,15 +396,15 @@ describe('typed prepare', () => {
     await refuse(s, compile(text, { baseRef: 'different' }), 'BASE_UNRESOLVED');
     await refuse(s, compile(text, { facts: {} }), 'INVALID_INPUT');
     await refuse(s, compile(text), 'RUNTIME_UNFIT', {}, []);
-    await s.write('workflow:\n  skip-phases: [plan]\n', '.remit.yml');
+    await s.write('workflow:\n  skip-phases: [delegate]\n', '.remit.yml');
     await refuse(s, compile(text), 'SCOPE_UNRESOLVED');
-    await s.write('workflow:\n  skip-phases: [unknown, review, unknown]\n', '.remit.yml');
+    await s.write('workflow:\n  skip-phases: [unknown, plan, unknown]\n', '.remit.yml');
     const first = receipt(await s.call(compile(text)));
-    expect(first.capsule.settlementContract.skipPhases).toEqual(['unknown', 'review', 'unknown']);
-    await s.write('workflow:\n  skip-phases: [review, unknown, unknown]\n', '.remit.yml');
+    expect(first.capsule.settlementContract.skipPhases).toEqual(['unknown', 'plan', 'unknown']);
+    await s.write('workflow:\n  skip-phases: [plan, unknown, unknown]\n', '.remit.yml');
     const reordered = receipt(await s.call(compile(text)));
     expect(reordered.operationId).not.toBe(first.operationId);
-    expect(reordered.capsule.settlementContract.skipPhases).toEqual(['review', 'unknown', 'unknown']);
+    expect(reordered.capsule.settlementContract.skipPhases).toEqual(['plan', 'unknown', 'unknown']);
   });
 
   it('Prepare_CorruptNewerMarker_RefusesEvenOnReplay', async () => {
@@ -421,7 +421,7 @@ describe('typed prepare', () => {
     await refuse(s, undefined, 'PREPARED_AUTHORITY_INVALID');
   });
 
-  it('Prepare_RetiredConfigWorkflow_DoesNotSupplyADefinition', async () => {
+  it('Prepare_UnsupportedType_RefusesBeforeReadingTheCheckout', async () => {
     const s = await fixture({ workflowType: 'custom-flow', config: { workflows: { 'custom-flow': {} } } as RemitConfig });
     const text = textOf([task(A)]);
     const initial = await s.events.query(STREAM);
@@ -430,7 +430,7 @@ describe('typed prepare', () => {
     const observe = vi.fn(scopeGit.observe);
     const read = vi.spyOn(designReader, 'readDesignRecordAt');
     await refuse(s, compile(text), 'WORKFLOW_TYPE_UNSUPPORTED', { scopeGit: { ...scopeGit, observe } });
-    expect(observe).toHaveBeenCalledTimes(1);
+    expect(observe).not.toHaveBeenCalled();
     expect(read).not.toHaveBeenCalled();
     expect(await s.events.query(STREAM)).toEqual(initial);
   });

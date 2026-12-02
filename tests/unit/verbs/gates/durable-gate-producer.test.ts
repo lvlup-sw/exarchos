@@ -19,7 +19,6 @@ import * as path from 'node:path';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import { allocatePhaseAttemptId } from '../../../../src/workflow/phase-attempt-id.js';
-import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
 import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
@@ -112,7 +111,7 @@ describe('runDurableGateProducer — pre-v2.12 legacy-state backfill', () => {
 
     expect(result.success, JSON.stringify(result.error ?? null)).toBe(true);
 
-    const initialPhase = builtInDefinition('feature').entryStepId;
+    const initialPhase = 'plan';
     const expected = allocatePhaseAttemptId(FEATURE_ID, initialPhase, initialPhase, undefined, 1);
     const stamped = await stampedAttemptIds(fixture.eventStore, FEATURE_ID);
     expect(stamped.length).toBeGreaterThan(0);
@@ -164,7 +163,7 @@ describe('runDurableGateProducer — pre-v2.12 legacy-state backfill', () => {
 
     const stamped = await stampedAttemptIds(fixture.eventStore, FEATURE_ID);
     expect(stamped.length).toBeGreaterThan(0);
-    const initialPhase = builtInDefinition('feature').entryStepId;
+    const initialPhase = 'plan';
     const legacyDerived = allocatePhaseAttemptId(FEATURE_ID, initialPhase, initialPhase, undefined, 1);
     for (const id of stamped) {
       expect(id).toBe(persisted);

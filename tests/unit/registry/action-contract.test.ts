@@ -16,6 +16,7 @@ import {
   type ActionContract,
   type ActionEmission,
 } from '../../../src/registry/action-contract.js';
+import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
 import { RequirementIdSchema } from '../../../src/workflow/admission/types.js';
 
 const NONE = none('read-only query has no additional obligations');
@@ -70,16 +71,17 @@ describe('action-contract algebra', () => {
   });
 
   /**
-   * `task.progressed` is a catalog event whose `EVENT_EMISSION_REGISTRY` source is `model`, not
-   * `auto`. An action must not declare such an event as its own emission.
+   * A catalog event with a seeded model source cannot be declared by an action.
    */
   it('NormalizeEmission_NonAutoEventSource_IsRejected', () => {
     const badEmission: ActionEmission = {
-      event: 'task.progressed',
+      event: 'task.failed',
       condition: 'always',
       owner: 'planner',
       role: 'primary',
     };
+    const previous = EVENT_EMISSION_REGISTRY['task.failed'];
+    EVENT_EMISSION_REGISTRY['task.failed'] = 'model';
     try {
       normalizeActionContract(validContract({ emissions: declared(badEmission) }));
       expect.fail('expected a non-auto emission source to throw');
@@ -87,8 +89,10 @@ describe('action-contract algebra', () => {
       expect(error).toBeInstanceOf(ActionContractError);
       if (error instanceof ActionContractError) {
         expect(error.code).toBe('NON_AUTO_EMISSION_SOURCE');
-        expect(error.message).toContain('task.progressed');
+        expect(error.message).toContain('task.failed');
       }
+    } finally {
+      EVENT_EMISSION_REGISTRY['task.failed'] = previous;
     }
   });
 

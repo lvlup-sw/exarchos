@@ -75,7 +75,7 @@ describe('EventStore single composition root (#1182, Fix 1)', () => {
         data: { featureId: streamId, fields: ['z'], patch: { z: 3 } },
       }),
       ctx.eventStore.append(streamId, {
-        type: 'workflow.checkpoint',
+        type: 'state.patched',
         data: { featureId: streamId, summary: 'mid-test' },
       }),
       ctx.eventStore.append(streamId, {

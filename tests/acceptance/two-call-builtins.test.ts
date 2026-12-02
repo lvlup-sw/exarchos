@@ -19,13 +19,12 @@ import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
 import { handlePrepare } from '../../src/verbs/prepare/handler.js';
 import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { handleSettle } from '../../src/verbs/settle/handler.js';
-import { BUILT_IN_WORKFLOW_TYPES } from '../../src/workflow/definitions/built-in.js';
+import { BUILT_IN_WORKFLOW_TYPES } from '../../src/workflow/stages/template.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { runAsTrustedCaller } from '../../tools/test-helpers/trusted-context.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { approvedProfileDigest, task } from '../helpers/capsule/prepared-authority.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { deriveMcpCallerIdentity } from '../../src/dispatch/caller-identity.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
@@ -273,11 +272,8 @@ describe('the two-call built-in workflows', () => {
     for (const [fact, value] of Object.entries(entry.facts)) expect(valueAt(state, fact), fact).toEqual(value);
   }, 240000);
 
-  /**
-   * A stream fact that changes after prepare can admit one edge off the pinned stage path.
-   * The walk does not take it: the phase stays at the single-agent step, and no settle hop is stored.
-   */
-  it('TwoCallBuiltins_StreamFactOffThePinnedPath_Stays', async () => {
+  /** A change to a stream fact after prepare leaves the pinned stage path in force. */
+  it('TwoCallBuiltins_ChangedStreamPolicy_FollowsThePinnedPath', async () => {
     const entry = CASES.find(item => item.name === 'oneshot never');
     if (entry === undefined) throw new Error('The table lacks the oneshot never case');
     const prepared = await preparedCase(entry.workflowType, entry.tasks, entry.workflow);
@@ -285,10 +281,10 @@ describe('the two-call built-in workflows', () => {
     await prepared.events.append(prepared.stream, { type: 'state.patched', data: { patch: { 'oneshot.synthesisPolicy': 'always' } } });
     const result = await settleEveryClaim(prepared, capsule, entry);
     expect(result.success, JSON.stringify(result)).toBe(true);
-    expect(result.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'stayed', phase: 'implementing', reason: 'edge-not-plain' } });
+    expect(result.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'implementing', to: 'completed' } });
     const rows = await prepared.events.query(prepared.stream);
-    expect(settleHops(rows)).toEqual([]);
-    expect(foldWorkflowState(rows).phase).toBe('implementing');
+    expect(settleHops(rows)).toEqual(['implementing->completed']);
+    expect(foldWorkflowState(rows).phase).toBe('completed');
   }, 240000);
 
   /**
@@ -341,7 +337,9 @@ describe('the two-call built-in workflows', () => {
       intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
         approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } },
     stateDir, fixtureWiring(stateDir, events), { catalogInvariants: () => [] }));
-    expect(again).toMatchObject({ success: false, error: { code: 'PHASE_NOT_PREPARABLE', message: expect.stringContaining('boundary') } });
+    expect(again).toMatchObject({ success: false, error: {
+      code: 'PHASE_NOT_PREPARABLE', message: expect.stringContaining('overhaul-update-docs'),
+    } });
 
     await mkdir(join(scope.checkout, 'docs'), { recursive: true });
     await writeFile(join(scope.checkout, 'docs/notes.md'), 'notes\n');
@@ -359,33 +357,11 @@ describe('the two-call built-in workflows', () => {
    * A typed prepare of a user definition compiles compiler 10. The exit of the review step reads a fact that no stage sets,
    * so that step is no stage. The stage path ends before it, as the compiler 9 locator ends, and the settle walk moves the phase onto it.
    */
-  it('TwoCallBuiltins_UserDefinitionWithAStepThatIsNoStage_Compiles', async () => {
-    const definition = structuredClone(releaseCheckDefinition());
-    const remit = definition.remit as { edges: Record<string, { obligation: { presence: unknown } }> };
-    const verify = remit.edges['verify->completed'];
-    if (verify === undefined) throw new Error('The fixture lacks the verify exit');
-    verify.obligation.presence = { kind: 'factEquals', field: 'planReview.approved', value: true };
-    const build = remit.edges['build->verify'];
-    if (build === undefined) throw new Error('The fixture lacks the build exit');
-    build.obligation.presence = { kind: 'all', operands: [
-      { kind: 'factEquals', field: 'tasks.allComplete', value: true },
-      { kind: 'counterCompare', field: 'tasks.count', op: 'gte', value: 2 },
-    ] };
-    const prepared = await preparedCase('release-check', ['alpha', 'beta'], undefined, undefined,
-      { '.remit/workflows/release-check.json': `${JSON.stringify(definition, null, 2)}\n` });
-    const capsule = await preparedCapsuleOf(prepared);
-    expect(capsule.graph.stages?.map(stage => `${stage.kind}:${stage.stepId}`)).toEqual(['task-batch:build']);
-    const result = await settleEveryClaim(prepared, capsule, { name: 'release-check', workflowType: 'release-check', tasks: ['alpha', 'beta'],
-      entry: 'build', stages: ['task-batch:build'], path: ['build->verify'], facts: {} });
-    expect(result.success, JSON.stringify(result)).toBe(true);
-    expect(result.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'build', to: 'verify' } });
-    expect(foldWorkflowState(await prepared.events.query(prepared.stream)).phase).toBe('verify');
-  }, 240000);
 
   /** A compile prepare reads the stage path facts of the stream. A stream policy that differs from the plan refuses before any row. */
   it('TwoCallBuiltins_CompileStreamFactDiffersFromPlan_Refuses', async () => {
     const prepared = await compiledCase('oneshot', 'implementing', { synthesisPolicy: 'never' }, { 'oneshot.synthesisPolicy': 'always' });
-    expect(prepared).toMatchObject({ success: false, error: { code: 'PLAN_UNSOUND', message: expect.stringContaining("'oneshot.synthesisPolicy'") } });
+    expect(prepared).toMatchObject({ success: false, error: { code: 'PLAN_UNSOUND', message: expect.stringContaining('synthesisPolicy') } });
   }, 120000);
 
   /** A compile prepare refuses the plan policy on-request, as the bootstrap does. */

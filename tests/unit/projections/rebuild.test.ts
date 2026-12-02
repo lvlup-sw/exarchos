@@ -68,10 +68,6 @@ describe('rebuildProjection — full replay from sequence 0 (T029, DR-1, DR-18)'
       type: 'state.patched',
       data: { patch: { artifacts: { design: 'docs/designs/rehydrate.md' } } },
     });
-    await store.append(streamId, {
-      type: 'review.completed',
-      data: { verdict: 'blocked', stage: 'review', summary: 'needs redo' },
-    });
 
     const rebuilt = await rebuildProjection(
       workflowStateReducer,

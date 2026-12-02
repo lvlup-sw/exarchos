@@ -283,8 +283,8 @@ describe('prepare pins the commit of the base', () => {
     expect(receipt.capsule.settlementContract.taskVerification?.['task-b']?.baseCommit).toBe(repository.baseCommit);
   }, CASE_TIMEOUT_MS);
 
-  /** Squash metadata records a Git fact. Accepted settlement standing still needs verifier evidence. */
-  it('Prepare_ARecordedSquash_DoesNotAuthenticateAnOldCompletionRow', async () => {
+  /** A Git squash does not turn a bare task completion into authenticated settlement standing. */
+  it('Prepare_AGitSquash_DoesNotAuthenticateAnOldCompletionRow', async () => {
     const worktree = await repository.worktreeFor('task-a', { 'src/a.js': 'export const a = 2;\n' });
     const completed = await git(worktree, ['rev-parse', 'HEAD']);
     await seed(DEPENDENT_PLAN);
@@ -294,17 +294,6 @@ describe('prepare pins the commit of the base', () => {
     const squashed = await git(repository.checkout, ['rev-parse', 'HEAD']);
     expect(squashed).not.toBe(completed);
 
-    await eventStore.append(STREAM, {
-      type: 'merge.executed',
-      data: {
-        taskId: 'task-a',
-        sourceBranch: 'task/task-a',
-        targetBranch: INTEGRATION_BRANCH,
-        strategy: 'squash',
-        mergeSha: squashed,
-        rollbackSha: repository.baseCommit,
-      },
-    });
     const prepared = receiptOf(await call({ featureId: STREAM, repoRoot: repository.checkout }));
     expect(prepared.capsule.settlementContract.requiredResults).toEqual(['task-a', 'task-b']);
     expect(prepared.capsule.settlementContract.taskVerification?.['task-b']?.baseCommit).toBe(squashed);

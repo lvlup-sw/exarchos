@@ -133,7 +133,7 @@
     "test-windows: bash tools/release/npm-ci-retry.sh": "Windows runs on Actions.",
     "test-windows: npm run test:core": "Windows runs on Actions.",
     "test-windows: Guard — worktree suite executed on Windows (DR-11s)": "Windows runs on Actions.",
-    "test-windows: DR-8 — named win32-fragile tests (spawn + path containment)": "Windows runs on Actions.",
+    "test-windows: DR-8 — named win32-fragile tests (spawn and repository paths)": "Windows runs on Actions.",
     "test-windows-root: bash tools/release/npm-ci-retry.sh": "Windows runs on Actions.",
     "test-windows-root: npm run test:run": "Windows runs on Actions.",
     "binary-matrix: bash tools/release/npm-ci-retry.sh": "Build all five targets on demand and for the release tag.",

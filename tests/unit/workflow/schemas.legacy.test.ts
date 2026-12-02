@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
   FeaturePhaseSchema,
   DebugPhaseSchema,
@@ -28,8 +28,6 @@ import {
   ErrorCode,
   isReservedField,
   WorkflowTypeSchema,
-  extendWorkflowTypeEnum,
-  unextendWorkflowTypeEnum,
 } from '../../../src/workflow/schemas.js';
 import { EventTypes } from '../../../src/events/schemas.js';
 
@@ -934,55 +932,20 @@ describe('CleanupInputSchema', () => {
   });
 });
 
-describe('workflow.cleanup event type', () => {
-  it('should be a valid event type', () => {
-    expect(EventTypes).toContain('workflow.cleanup');
+describe('removed workflow cleanup event', () => {
+  it('is absent from the event catalog', () => {
+    expect(EventTypes).not.toContain('workflow.cleanup');
   });
 });
 
-describe('Dynamic WorkflowType Enum Extension', () => {
-  const CUSTOM_TYPE = 'custom-pipeline';
-
-  afterEach(() => {
-    unextendWorkflowTypeEnum(CUSTOM_TYPE);
+describe('Workflow type admission', () => {
+  it.each(['feature', 'debug', 'refactor', 'oneshot', 'discovery'])('accepts the built-in type %s', (workflowType) => {
+    expect(WorkflowTypeSchema.safeParse(workflowType).success).toBe(true);
   });
 
-  it('ExtendWorkflowTypeEnum_AddsCustomType', () => {
-    const beforeResult = WorkflowTypeSchema.safeParse(CUSTOM_TYPE);
-    expect(beforeResult.success).toBe(false);
-
-    extendWorkflowTypeEnum(CUSTOM_TYPE);
-
-    const afterResult = WorkflowTypeSchema.safeParse(CUSTOM_TYPE);
-    expect(afterResult.success).toBe(true);
-  });
-
-  it('ExtendWorkflowTypeEnum_BuiltInsPreserved', () => {
-    extendWorkflowTypeEnum(CUSTOM_TYPE);
-
-    expect(WorkflowTypeSchema.safeParse('feature').success).toBe(true);
-    expect(WorkflowTypeSchema.safeParse('debug').success).toBe(true);
-    expect(WorkflowTypeSchema.safeParse('refactor').success).toBe(true);
-
-    expect(WorkflowTypeSchema.safeParse('nonexistent').success).toBe(false);
-  });
-
-  it('ExtendWorkflowTypeEnum_InitInputAcceptsCustomType', () => {
-    extendWorkflowTypeEnum(CUSTOM_TYPE);
-
-    const result = InitInputSchema.safeParse({
-      featureId: 'test-id',
-      workflowType: CUSTOM_TYPE,
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it('ExtendWorkflowTypeEnum_TransitionsInputAcceptsCustomType', () => {
-    extendWorkflowTypeEnum(CUSTOM_TYPE);
-
-    const result = TransitionsInputSchema.safeParse({
-      workflowType: CUSTOM_TYPE,
-    });
-    expect(result.success).toBe(true);
+  it('rejects authored workflow types in input', () => {
+    const workflowType = 'custom-pipeline';
+    expect(InitInputSchema.safeParse({ featureId: 'test-id', workflowType }).success).toBe(false);
+    expect(TransitionsInputSchema.safeParse({ workflowType }).success).toBe(false);
   });
 });

@@ -48,32 +48,9 @@ function evidenceRecord(
   };
 }
 
-function contradictionEvent(
-  evidenceIds: readonly string[],
-  overrides: Record<string, unknown> = {},
-) {
-  return {
-    eventVersion: '1.0',
-    contradictionId: 'contradiction.downstream',
-    phaseAttemptId: 'phase-attempt.1',
-    policyId: 'policy.phase-gate',
-    policyDigest: digest('2'),
-    requirementId: 'requirement.typecheck',
-    subject: {
-      kind: 'task',
-      taskId: 'task.014',
-      digest: digest('1'),
-    },
-    evidenceIds,
-    evidenceSetDigest: digest('6'),
-    detectedAt: AT,
-    ...overrides,
-  };
-}
-
 function event(
   sequence: number,
-  type: 'admission.evidence-recorded' | 'admission.contradiction-recorded',
+  type: 'admission.evidence-recorded',
   data: Record<string, unknown>,
 ): WorkflowEvent {
   return buildValidatedEvent('phase-gate-v212-proof-substrate', sequence, {
@@ -142,82 +119,6 @@ describe('deterministic active-evidence selection', () => {
     ]);
   });
 
-  it('EvidenceSelection_TypedDownstreamEvent_IsScopedAndVisible', () => {
-    const evidence = [
-      evidenceRecord('evidence.1', 'pass'),
-      evidenceRecord('evidence.2', 'pass'),
-    ];
-    const result = selectEvidence({
-      evidence,
-      contradictionEvents: [contradictionEvent(['evidence.1', 'evidence.2'])],
-    });
-
-    expect(result.contradictions).toEqual([
-      expect.objectContaining({
-        source: 'downstream-event',
-        contradictionId: 'contradiction.downstream',
-        requirementId: 'requirement.typecheck',
-        evidenceIds: ['evidence.1', 'evidence.2'],
-      }),
-    ]);
-  });
-
-  it('EvidenceSelection_DownstreamContradictionScopeFailures_AreExplicit', () => {
-    const evidence = [
-      evidenceRecord('evidence.1', 'pass'),
-      evidenceRecord('evidence.2', 'fail'),
-    ];
-    const mismatchedEvents = [
-      contradictionEvent(['evidence.1', 'evidence.2'], {
-        contradictionId: 'contradiction.requirement',
-        requirementId: 'requirement.other',
-      }),
-      contradictionEvent(['evidence.1', 'evidence.2'], {
-        contradictionId: 'contradiction.phase',
-        phaseAttemptId: 'phase-attempt.2',
-      }),
-      contradictionEvent(['evidence.1', 'evidence.2'], {
-        contradictionId: 'contradiction.subject',
-        subject: {
-          kind: 'task',
-          taskId: 'task.014',
-          digest: digest('8'),
-        },
-      }),
-      contradictionEvent(['evidence.1', 'evidence.2'], {
-        contradictionId: 'contradiction.policy',
-        policyDigest: digest('9'),
-      }),
-    ];
-
-    const result = selectEvidence({
-      evidence,
-      contradictionEvents: [
-        ...mismatchedEvents,
-        contradictionEvent(['evidence.1', 'evidence.absent'], {
-          contradictionId: 'contradiction.missing',
-        }),
-      ],
-    });
-
-    expect(
-      result.diagnostics.filter(
-        (diagnostic) => diagnostic.code === 'CONTRADICTION_SCOPE_MISMATCH',
-      ),
-    ).toHaveLength(mismatchedEvents.length);
-    expect(result.diagnostics).toContainEqual(
-      expect.objectContaining({
-        code: 'MISSING_CONTRADICTION_EVIDENCE',
-        contradictionId: 'contradiction.missing',
-      }),
-    );
-    expect(
-      result.contradictions.filter(
-        (contradiction) => contradiction.source === 'downstream-event',
-      ),
-    ).toEqual([]);
-  });
-
   it('EvidenceSelection_MalformedAndDuplicateFacts_HaveStableDiagnostics', () => {
     const duplicate = evidenceRecord('evidence.duplicate', 'pass');
     const result = selectEvidence({
@@ -229,12 +130,6 @@ describe('deterministic active-evidence selection', () => {
           evidence: { evidenceId: 'evidence.malformed' },
         },
       ],
-      contradictionEvents: [
-        {
-          contradictionId: 'contradiction.malformed',
-          eventVersion: '1.0',
-        },
-      ],
     });
 
     expect(result.activeEvidence).toEqual([]);
@@ -242,10 +137,6 @@ describe('deterministic active-evidence selection', () => {
       expect.objectContaining({
         code: 'DUPLICATE_EVIDENCE_ID',
         evidenceId: 'evidence.duplicate',
-      }),
-      expect.objectContaining({
-        code: 'MALFORMED_CONTRADICTION',
-        contradictionId: 'contradiction.malformed',
       }),
       expect.objectContaining({
         code: 'MALFORMED_EVIDENCE',
@@ -383,32 +274,24 @@ describe('deterministic active-evidence selection', () => {
     const rerun = evidenceRecord('evidence.2', 'pass', {
       supersedesEvidenceId: 'evidence.1',
     });
-    const contradiction = contradictionEvent(['evidence.1', 'evidence.2']);
     const initial = workflowStateProjection.init();
     const afterPrior = workflowStateProjection.apply(
       initial,
       event(1, 'admission.evidence-recorded', prior),
     );
-    const afterRerun = workflowStateProjection.apply(
+    const projected = workflowStateProjection.apply(
       afterPrior,
       event(2, 'admission.evidence-recorded', rerun),
-    );
-    const projected = workflowStateProjection.apply(
-      afterRerun,
-      event(3, 'admission.contradiction-recorded', contradiction),
     );
 
     expect(projected.phase).toBe(initial.phase);
     expect(projected.admissionProof?.evidenceHistory).toEqual([prior, rerun]);
-    expect(projected.admissionProof?.contradictionHistory).toEqual([contradiction]);
     expect(
       projected.admissionProof?.activeEvidence.map(
         (record) => record.evidence.evidenceId,
       ),
     ).toEqual(['evidence.2']);
-    expect(projected.admissionProof?.contradictions).toEqual([
-      expect.objectContaining({ source: 'downstream-event' }),
-    ]);
+    expect(projected.admissionProof?.contradictions).toEqual([]);
     expect(afterPrior.admissionProof?.evidenceHistory).toEqual([prior]);
   });
 

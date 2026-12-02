@@ -399,24 +399,10 @@ describe('Event Log', () => {
   });
 
   describe('mapInternalToExternalType', () => {
-    it('should map compound-exit to workflow.compound-exit explicitly', () => {
-      expect(mapInternalToExternalType('compound-exit')).toBe('workflow.compound-exit');
-    });
-
-    it('should map circuit-open to workflow.circuit-open explicitly', () => {
-      expect(mapInternalToExternalType('circuit-open')).toBe('workflow.circuit-open');
-    });
-
     it('should map all known internal types to correct external types', () => {
       const expectedMappings: Record<string, string> = {
         'transition': 'workflow.transition',
         'fix-cycle': 'workflow.fix-cycle',
-        'guard-failed': 'workflow.guard-failed',
-        'checkpoint': 'workflow.checkpoint',
-        'compound-entry': 'workflow.compound-entry',
-        'compound-exit': 'workflow.compound-exit',
-        'circuit-open': 'workflow.circuit-open',
-        'cancel': 'workflow.cancel',
       };
 
       for (const [internal, external] of Object.entries(expectedMappings)) {
@@ -427,10 +413,10 @@ describe('Event Log', () => {
     /**
      * The `phase.*` kinds are canonical event-store types. The `workflow.` prefix fallback gives an
      * unregistered `workflow.phase.*` type, which the unknown-type refine of `WorkflowEventBase`
-     * rejects. A blocked transition emits `phase.blocked`, so its round trip matters.
+     * rejects.
      */
     it('passes phase-kind canonical types through unchanged (no workflow. fallback)', () => {
-      for (const t of ['phase.entered', 'phase.exited', 'phase.blocked'] as const) {
+      for (const t of ['phase.entered', 'phase.exited', 'admission.evidence-recorded'] as const) {
         expect(mapInternalToExternalType(t)).toBe(t);
         expect(mapExternalToInternalType(t)).toBe(t);
       }

@@ -1,7 +1,13 @@
 /** Shared formatting for tool results and their response envelopes. */
 
-import type { ValidTransitionTarget } from './workflow/decide/emit.js';
 import type { ProjectionDegradedDetail } from './projections/degraded-result.js';
+
+/** One valid target of a phase, with the guard that the target needs. */
+interface ValidTransitionTarget {
+  readonly phase: string;
+  readonly guard?: { readonly id: string; readonly description: string };
+  readonly universal?: boolean;
+}
 import { UNSPECIFIED_FAILURE_CODE } from './contract/error-families.js';
 import { ConcurrencyError } from './events/concurrency-error.js';
 import type { BundleRefV1 } from './events/bundle/digest-references.js';

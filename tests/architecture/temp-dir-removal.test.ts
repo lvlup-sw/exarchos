@@ -13,7 +13,11 @@
  * include glob widens the scope with no edit here. It fails on a direct
  * recursive delete. Only `tools/test-helpers/` deletes a tree directly.
  */
-import { RETIRED_RENDER_TESTS } from '../helpers/retired-render-tests.js';
+import { RETIRED_RENDER_TESTS } from '../helpers/retired/retired-render-tests.js';
+import { RETIRED_STAGE_TESTS } from '../helpers/retired/retired-stage-tests.js';
+import {
+  RETIRED_EVENT_MODULE_TESTS, RETIRED_EVENT_TYPE_TESTS, liveRetiredEventTypes,
+} from '../helpers/retired/retired-event-tests.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createVitest } from 'vitest/node';
 import fs from 'node:fs';
@@ -50,10 +54,10 @@ const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
 const MIN_FILES_OUTSIDE_TESTS = 60;
 
 /** The phase-machine collection floor, including the suites retired with their subjects. */
-const MIN_FILES_COLLECTED = 990;
+const MIN_FILES_COLLECTED = 980;
 
 const RETIRED_COLLECTION = [
-  ...RETIRED_RENDER_TESTS.map(({ path, subject }) => ({ test: path, subject })),
+  ...[...RETIRED_RENDER_TESTS, ...RETIRED_STAGE_TESTS, ...RETIRED_EVENT_MODULE_TESTS].map(({ path, subject }) => ({ test: path, subject })),
   { test: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
   { test: 'tests/integration/claude-code-mcp-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
@@ -350,8 +354,13 @@ describe('test-code temp-dir removal guard (#2027)', () => {
       expect(fs.existsSync(path.join(REPO_ROOT, retirement.test)), retirement.test).toBe(false);
       expect(fs.existsSync(path.join(REPO_ROOT, retirement.subject)), retirement.subject).toBe(false);
     }
+    for (const retirement of RETIRED_EVENT_TYPE_TESTS) {
+      expect(collected.has(retirement.path), retirement.path).toBe(false);
+      expect(fs.existsSync(path.join(REPO_ROOT, retirement.path)), retirement.path).toBe(false);
+      expect(liveRetiredEventTypes(retirement.events), retirement.path).toEqual([]);
+    }
     expect(
-      collected.size + RETIRED_COLLECTION.length,
+      collected.size + RETIRED_COLLECTION.length + RETIRED_EVENT_TYPE_TESTS.length,
       'the live collection and verified retirements must account for the phase-machine floor',
     ).toBeGreaterThanOrEqual(MIN_FILES_COLLECTED);
     expect(

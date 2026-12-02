@@ -107,7 +107,7 @@ const FIXTURE_RETIRED_IDS = REPORT_COUPLING_RETIRED_IDS.filter((id) => id !== FI
 
 function fixtureCensus() {
   return censusLiveReportCoupling(
-    EventTypes,
+    [...EventTypes, FIXTURE_TYPE],
     sourceOver({ [FIXTURE_TYPE]: REPORT_COUPLED }),
     { ...EVENT_EMISSION_REGISTRY, [FIXTURE_TYPE]: 'model' },
   );
@@ -239,7 +239,7 @@ describe('G3 kill fixtures — the ratchet must be able to go red', () => {
   it('ReportCouplingSeed_PaidDownEntry_MustMoveRatherThanLinger', () => {
     const paidDown = FIXTURE_TYPE;
     const census = censusLiveReportCoupling(
-      EventTypes,
+      [...EventTypes, paidDown],
       sourceOver({ [paidDown]: HANDLER_COUPLED }),
       { ...EVENT_EMISSION_REGISTRY, [paidDown]: 'auto' },
     );
@@ -525,24 +525,27 @@ describe('G3 measures coupling, not the declared source column', () => {
 });
 
 describe('G3 policy is data the guard reads', () => {
-  it('ReportCouplingSeed_RetiredSources_RetainEveryHistoricalSchema', () => {
+  it('ReportCouplingSeed_RetiredIds_DoNotRequireCatalogEntries', () => {
     expect(REPORT_COUPLING_SEED_IDS).toEqual([]);
     expect(REPORT_COUPLING_RETIRED_IDS).toHaveLength(26);
     const census = censusLiveReportCoupling();
     for (const eventType of REPORT_COUPLING_RETIRED_IDS) {
-      expect(EventTypes, eventType).toContain(eventType);
       const entry = REPORT_COUPLING_RETIRED[eventType];
       expect(entry?.owner ?? '', eventType).not.toBe('');
       expect(isIsoDay(entry?.retiredAt ?? ''), eventType).toBe(true);
       const source = census.records.find((record) => record.eventType === eventType);
-      expect(source?.derivedSource, eventType).toBe(eventType === 'task.assigned' ? 'auto' : 'retired');
+      if (eventType === 'task.assigned') {
+        expect(source?.derivedSource, eventType).toBe('auto');
+      } else {
+        expect(source, eventType).toBeUndefined();
+      }
     }
   });
 
-  it('ReportCouplingSeed_EmptySeedCannotHideAMissingArchivedType', () => {
-    const census = censusLiveReportCoupling(EventTypes.filter((type) => type !== FIXTURE_TYPE));
-    expect(census.ok).toBe(true);
-    expect(auditReportCouplingSeed(TODAY, census).findings.map((f) => f.code)).toEqual(['EMPTY_SEED']);
+  it('ReportCouplingSeed_EmptySeedCannotHideAnEmptyCatalog', () => {
+    const census = censusLiveReportCoupling([]);
+    expect(census.ok).toBe(false);
+    expect(auditReportCouplingSeed(TODAY, census).findings.map((f) => f.code)).toEqual(['EMPTY_SEED', 'EMPTY_CENSUS']);
   });
 
   it('ReportCouplingSeedDigest_IsSetValued_NotOrderOrDuplicateSensitive', () => {

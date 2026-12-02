@@ -31,7 +31,6 @@ import {
   formatValidationError,
   buildInvalidInput,
 } from '../../adapters/cli/schema-to-flags.js';
-import { runSessionMachineryConsumedInterceptor } from './interceptors/session-machinery.js';
 import {
   describeEmissionIndeterminacy,
   emissionIndeterminacyBlocks,
@@ -366,9 +365,7 @@ async function loadCompositeHandler(tool: string): Promise<CompositeHandler | un
  * `.strict()` validation, and it mints the correlation context before any early event.
  * The readonly gate runs first for every tool, before inference or elicitation can append an event.
  * A built-in call then goes through inferred values, validation with a one-field elicitation, and the
- * undeclared-parameter refusal. Next come the store-divergence refusal, admission, the session-machinery interceptor and the install-freshness gate.
- *
- * The divergence refusal comes before the interceptor, because the interceptor appends an event.
+ * undeclared-parameter refusal. Next come the store-divergence refusal, admission and the install-freshness gate.
  * Each handler path applies `enforceResponseEconomy`. Performance measurements stay in the capped reply. After the handler,
  * an emission violation, or an indeterminate verdict under `block`, returns a failure that keeps `data`.
  * The effects already happened, so the message tells the caller not to retry.
@@ -594,12 +591,6 @@ export async function dispatch(
     authorization,
   });
   if (admission !== null) return attachMeta(admission);
-
-  const streamId = (() => {
-    const fid = (args as { featureId?: unknown }).featureId;
-    return typeof fid === 'string' && fid.length > 0 ? fid : undefined;
-  })();
-  await runSessionMachineryConsumedInterceptor(ctx.eventStore, streamId, actionName);
 
   if (!isFreshnessGateExempt(actionName)) {
     const freshness = evaluateInstallFreshness({});

@@ -94,7 +94,7 @@ describe('env-variables', () => {
   it('EnvVariables_EveryNameTheSourceMentions_IsRecognized', async () => {
     const names = [...scanRemitNames(SRC_ROOT)].filter((name) => name !== 'REMIT_CLI').sort();
 
-    expect(names.length).toBeGreaterThanOrEqual(20);
+    expect(names.length).toBeGreaterThanOrEqual(19);
 
     const env: Record<string, string> = {};
     for (const n of names) env[n] = 'x';

@@ -282,7 +282,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         entrypoint: 'measurePhaseEvents',
         subjects: Object.freeze([
           'tools/audit/core/phase-events.ts',
-          'src/workflow/definitions/built-in.ts',
+          'src/workflow/stages/template.ts',
         ]),
       }),
       why: 'the contract is read from its own declaration — every row carrying a `type` and a `when` — so the single authority is measured off the tree, not asserted.',
@@ -296,7 +296,7 @@ export const BOUNDARY_HOP_EVIDENCE: BoundaryHopEvidence = Object.freeze({
         entrypoint: 'measurePhaseEvents',
         subjects: Object.freeze([
           'tools/audit/core/phase-events.ts',
-          'src/workflow/definitions/built-in.ts',
+          'src/workflow/stages/template.ts',
           'content/delivery/skills/delegate',
           'content/delivery/skills/git-worktrees',
           'content/review',
@@ -904,7 +904,7 @@ type Expect<T extends true> = T;
 type Assignable<A, B> = [A] extends [B] ? true : false;
 type NotAssignable<A, B> = [A] extends [B] ? false : true;
 
-/** Each contract boundary declares evidence. @proof */
+/** Every contract boundary must have an evidence row. @proof */
 export type _EveryBoundaryDeclaresItsEvidence = Expect<
   Assignable<ContractBoundaryId, keyof typeof BOUNDARY_HOP_EVIDENCE>
 >;

@@ -9,7 +9,7 @@ import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import { buildValidatedEvent } from '../../events/event-factory.js';
 import { recordedInitialPhaseOf } from '../../events/event-validation.js';
 import {
-  PhaseEnteredData, PhaseExitedData, WorkflowCompoundEntryData, WorkflowTransitionData,
+  PhaseEnteredData,
   WORKFLOW_STARTED_SCHEMA_VERSION, WorkflowPreparedData, WorkflowStartedV11Data,
   type WorkflowEvent, type WorkflowStartedV11,
 } from '../../events/schemas.js';
@@ -19,8 +19,9 @@ import { lexicalRepoPath } from '../../utils/paths.js';
 import { PhaseAttemptIdSchema } from '../../workflow/admission/types.js';
 import { planBootstrapPrefix, type BootstrapPlanInput, type BootstrapPlanResult } from '../../workflow/design-record/bootstrap-plan.js';
 import { DesignWorkflowSchema } from '../../workflow/design-record/schema.js';
-import { workflowPatchOf, type RefactorTerms } from '../../workflow/design-record/workflow-facts.js';
-import { allocateInitialPhaseAttemptId, allocatePhaseAttemptId } from '../../workflow/phase-attempt-id.js';
+import { workflowBlockRefusal, workflowPatchOf, workflowPlanFactsOf, type RefactorTerms } from '../../workflow/design-record/workflow-facts.js';
+import { stagePathFor } from '../../workflow/stages/template.js';
+import { allocateInitialPhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 import { designVersionId, designVersionOf } from './design-version.js';
 import type { BootstrapIntent } from './intent.js';
 import { typedPlanTasks } from './partition-tasks.js';
@@ -71,14 +72,17 @@ export function buildBootstrapPlan(
 ): Extract<BootstrapPlanResult, { ok: false }> | ({ readonly ok: true } & NonNullable<PreparedCommit['bootstrap']>) {
   const { streamId, intent } = request;
   const { workflowType, refactor, designDepth, approval, baseRef } = intent;
-  const { definition, repository, snapshot, timestamp, profile, skipPhases } = terms;
-  if (definition.entryStepId === undefined) {
-    return { ok: false, code: 'BOOTSTRAP_UNSUPPORTED', message: 'The definition needs an entry step.' };
+  const { repository, snapshot, timestamp, profile, skipPhases } = terms;
+  const refusal = workflowBlockRefusal(workflowType, snapshot.workflow, undefined, refactor);
+  if (refusal !== undefined) return { ok: false, code: 'BOOTSTRAP_UNSUPPORTED', message: refusal };
+  const selected = stagePathFor(workflowType, workflowPlanFactsOf(workflowType, snapshot.workflow, refactor));
+  if (selected === undefined) {
+    return { ok: false, code: 'BOOTSTRAP_UNSUPPORTED', message: `Workflow type '${workflowType}' has no stage path for this plan.` };
   }
   const initialPhaseAttemptId = allocateInitialPhaseAttemptId();
   const startData: WorkflowStartedV11 = {
     featureId: streamId, workflowType, repoRoot: repository,
-    initialPhase: definition.entryStepId, phaseAttemptId: initialPhaseAttemptId,
+    initialPhase: selected.entryStepId, phaseAttemptId: initialPhaseAttemptId,
   };
   const patch = {
     'artifacts.design': snapshot.reference,
@@ -95,7 +99,7 @@ export function buildBootstrapPlan(
     type: 'state.patched', timestamp, data: { fields: Object.keys(patch), patch },
   });
   const planned = planBootstrapPrefix({
-    workflowType, definition, snapshot, approvedDigest: approval.designDigest, designDepth, profile, skipPhases,
+    workflowType, snapshot, approvedDigest: approval.designDigest, designDepth, profile, skipPhases,
     seed: [start, patched], ...(refactor === undefined ? {} : { refactor }),
   });
   if (!planned.ok) return planned;
@@ -141,62 +145,25 @@ function claimCoversPrefix(
     });
 }
 
-/**
- * Check the committed route in order, from the initial entry to the first stage of the capsule.
- * A capsule with a stage list ends the route at its first stage step. Each other capsule ends it at the first `IMPLEMENT` entry.
- */
+/** Check that the committed bootstrap starts directly at the capsule entry. */
 function bootstrapTrailPhase(
-  rows: readonly WorkflowEvent[], start: WorkflowStartedV11, request: BootstrapRequest, capsule: RemitCapsuleV1,
+  rows: readonly WorkflowEvent[], start: WorkflowStartedV11, capsule: RemitCapsuleV1,
 ): string {
-  const types = rows.map(({ type }) => type);
-  if (types[1] !== 'state.patched' || types[2] !== 'phase.entered') {
+  if (rows[1]?.type !== 'state.patched' || rows[2]?.type !== 'phase.entered') {
     integrity('The bootstrap start needs its compatibility patch and entry.');
   }
-  let phase = start.initialPhase;
-  let attempt = PhaseAttemptIdSchema.parse(start.phaseAttemptId);
-  let index = 2;
-  const visited = new Set<string>();
+  const entry = PhaseEnteredData.parse(rows[2].data);
   const firstStage = capsule.graph.stages?.[0]?.stepId;
-  while (index < rows.length) {
-    const entry = PhaseEnteredData.parse(rows[index]?.data);
-    if (types[index] !== 'phase.entered' || entry.phase !== phase || visited.has(phase)
-        || (entry.kind === 'PLAN' && entry.designDepth !== request.intent.designDepth)) {
-      integrity('A bootstrap phase entry differs from its route or design depth.');
-    }
-    visited.add(phase);
-    index += 1;
-    if (firstStage === undefined ? entry.kind === 'IMPLEMENT' : entry.phase === firstStage) break;
-    if (entry.kind !== 'PLAN' && entry.kind !== 'GATHER') integrity('The bootstrap route has an unsupported source.');
-    const transition = WorkflowTransitionData.parse(rows[index]?.data);
-    if (types[index] !== 'workflow.transition' || transition.from !== phase || transition.featureId !== request.streamId) {
-      integrity('A bootstrap transition does not leave its recorded entry.');
-    }
-    const next = PhaseAttemptIdSchema.parse(transition.phaseAttemptId);
-    if (next !== allocatePhaseAttemptId(request.streamId, phase, transition.to, attempt, index)) {
-      integrity('A bootstrap transition attempt does not match its predecessor.');
-    }
-    attempt = next;
-    index += 1;
-    if (types[index] === 'workflow.compound-entry') {
-      if (WorkflowCompoundEntryData.parse(rows[index]?.data).featureId !== request.streamId) {
-        integrity('A bootstrap group entry names a different workflow.');
-      }
-      index += 1;
-    }
-    const exit = PhaseExitedData.parse(rows[index]?.data);
-    if (types[index] !== 'phase.exited' || exit.phase !== phase || exit.allRequiredGatesPassed !== true) {
-      integrity('A bootstrap source lacks a completed exit.');
-    }
-    index += 1;
-    phase = transition.to;
+  if (entry.phase !== start.initialPhase || (firstStage === undefined ? entry.kind !== 'IMPLEMENT' : entry.phase !== firstStage)) {
+    integrity('The bootstrap entry differs from the first stage of its capsule.');
   }
-  const announcements = rows.slice(index);
+  const announcements = rows.slice(3);
   if (announcements.length !== capsule.graph.tasks.length
       || announcements.some(({ type, data }, offset) => type !== 'task.assigned'
         || data?.taskId !== capsule.graph.tasks[offset]?.taskId || data?.title !== capsule.graph.tasks[offset]?.title)) {
     integrity('The bootstrap prefix has different task announcements.');
   }
-  return phase;
+  return entry.phase;
 }
 
 /** The keys that a bootstrap compatibility patch can hold: the approval keys and the facts of a workflow block. */
@@ -283,7 +250,7 @@ function readAcceptedBootstrap(
     integrity('The stored bootstrap receipt does not match the approved verification profile.');
   }
   const patch = z.record(z.string(), z.unknown()).parse(rows[1]?.data?.patch);
-  const phase = bootstrapTrailPhase(rows.slice(0, index), start, request, capsule);
+  const phase = bootstrapTrailPhase(rows.slice(0, index), start, capsule);
   if (patch['artifacts.design'] !== intent.designRef || patch['artifacts.plan'] !== intent.designRef
       || patch['synthesis.integrationBranch'] !== intent.baseRef || patch['planReview.approved'] !== true
       || Object.keys(patch).some((key) => !BOOTSTRAP_PATCH_KEYS.has(key))

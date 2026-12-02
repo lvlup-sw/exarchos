@@ -118,14 +118,14 @@ const RETIRED_PATTERN = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
 describe('EventNamePersistedReplay_MeasuredCorpus_SurvivesTheCollapse', () => {
   /**
    * Each assertion in this suite is vacuous over an empty corpus and a tautology over a copy of
-   * `EventTypes`. The corpus must hold exactly one name that the catalog does not declare.
+   * `EventTypes`. The corpus must include historical names outside the current catalog.
    */
   it('has a non-empty corpus that is not the catalog wearing another name', () => {
     expect(PERSISTED_EVENT_NAMES.length).toBeGreaterThan(0);
 
     const declared = new Set<string>(EventTypes);
     const persistedButUndeclared = PERSISTED_EVENT_NAMES.filter((name) => !declared.has(name));
-    expect(persistedButUndeclared).toEqual(['init.executed']);
+    expect(persistedButUndeclared).toEqual(expect.arrayContaining(['init.executed', 'checkpoint.enforced', 'worktree.created']));
   });
 
   /**

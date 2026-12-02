@@ -13,7 +13,7 @@ import {
   PREPARE_COMPILER_VERSION,
   type CompileCapsuleInput,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
+import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import { partitionDelegationBatch } from '../../../../src/verbs/prepare/partition-tasks.js';
 import { resolveVerificationPolicy } from '../../../../src/workflow/verification-policy-resolver.js';
 
@@ -37,7 +37,7 @@ function input(): CompileCapsuleInput {
 
 /** The same input with no pin, as a direct caller of the compiler can pass it. */
 function unpinnedInput(): CompileCapsuleInput {
-  const lowered = lowerBuiltInDefinition('feature');
+  const lowered = fixtureStageKernel();
   if (lowered === undefined) throw new Error('the feature workflow did not lower');
   const partition = partitionDelegationBatch([
     { id: 'T-1', title: 'first', status: 'pending', blockedBy: [], riskTier: 'high', boundaryTouching: true },

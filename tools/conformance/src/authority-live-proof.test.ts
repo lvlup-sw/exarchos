@@ -17,7 +17,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, mkdtempSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
+import { EVENT_EMISSION_REGISTRY, EventTypes } from '../../../src/events/schemas.js';
 import { topologyRows, type AuthorityTopologyRow } from './authority-topology.js';
 import {
   runAuthorityCensus,
@@ -237,7 +237,8 @@ describe('authority census — the event-catalog row, live', () => {
     const liveEvents: ReadonlyMap<string, string> = new Map(
       Object.entries(EVENT_EMISSION_REGISTRY),
     );
-    expect(catalog.registeredEvents.size).toBeGreaterThan(100);
+    expect(catalog.registeredEvents.size).toBeGreaterThanOrEqual(30);
+    expect(catalog.registeredEvents.size).toBe(EventTypes.length);
     for (const [event, source] of catalog.registeredEvents) {
       expect(liveEvents.has(event)).toBe(true);
       expect(liveEvents.get(event)).toBe(source);
@@ -256,10 +257,10 @@ describe('authority census — the event-catalog row, live', () => {
     expect(emissionRows.binding.kind).toBe('unbound');
 
     expect(catalog.representations.map((r) => r.id)).not.toContain(EVENT_CATALOG_REPRESENTATION_IDS.prose);
-    const returned = 'task.progressed';
+    const returned = 'workflow.fix-cycle';
     const annotations = sources.annotations.replace(
-      "'task.progressed': { lifecycle: 'retired'",
-      "'task.progressed': { lifecycle: 'active'",
+      "'workflow.fix-cycle': { lifecycle: 'active', tier: 'substrate'",
+      "'workflow.fix-cycle': { lifecycle: 'active', tier: 'judgment'",
     );
     expect(annotations).not.toBe(sources.annotations);
     const named = measureEventCatalog({
@@ -630,9 +631,9 @@ describe('authority census — the phase-events row, live', () => {
     if (validation === undefined) return;
 
     const mutations = [
-      'assertContractPhasesAreRegistered(OTHER_TABLE, builtInWorkflowStepIds())',
+      'assertContractPhasesAreRegistered(OTHER_TABLE, stageStepIds())',
       "assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, new Set(['delegate']))",
-      'assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, builtInWorkflowStepIds(OTHER_ROSTER))',
+      'assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, stageStepIds(OTHER_ROSTER))',
     ];
     for (const expression of mutations) {
       const contract = spliceSites(sources.contract, [validation], () => expression);
@@ -643,11 +644,11 @@ describe('authority census — the phase-events row, live', () => {
       );
     }
 
-    const foreign = sources.contract.replace("from '../../../src/workflow/definitions/built-in.js'", "from '../../../src/workflow/definitions/built-in-copy.js'");
+    const foreign = sources.contract.replace("from '../../../src/workflow/stages/template.js'", "from '../../../src/workflow/stages/template-copy.js'");
     expect(foreign).not.toBe(sources.contract);
     expect(representation(measurePhaseEvents({ ...sources, contract: foreign }), id).binding.kind).toBe('unbound');
 
-    const roster = sources.roster.replace('export function builtInWorkflowStepIds', 'function builtInWorkflowStepIds');
+    const roster = sources.roster.replace('export function stageStepIds', 'function stageStepIds');
     expect(roster).not.toBe(sources.roster);
     expect(representation(measurePhaseEvents({ ...sources, roster }), id).binding.kind).toBe('unbound');
 

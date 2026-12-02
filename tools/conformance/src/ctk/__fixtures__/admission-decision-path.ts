@@ -2,23 +2,17 @@
  * The admission decision path, in isolation.
  *
  * Before it opens its atomic transaction, the admission chokepoint
- * (`runTransitionCommand`) calls four pure functions: `selectEdge`,
- * `resolveRequirements`, `freezeRequirements` and `evaluatePolicy`. This module
- * composes only those four. It uses no event store, no clock, no gate runner and no
+ * (`runTransitionCommand`) uses `resolveRequirements`, `freezeRequirements` and `evaluatePolicy`. This module
+ * composes those functions. It uses no event store, no clock, no gate runner and no
  * decision-record persistence.
  *
  * The admission latency bound excludes gate execution and report generation. Thus
- * the benchmark measures these four steps only, without the append. Identical inputs
+ * the benchmark measures these steps only, without the append. Identical inputs
  * give a byte-identical {@link AdmissionDecisionOutcome} and digest under any runtime.
  */
 
 import { createHash } from 'node:crypto';
 
-import {
-  selectEdge,
-  type EdgeCandidate,
-} from '../../../../../src/workflow/admission/edge-condition-select.js';
-import type { EdgeConditionFacts } from '../../../../../src/workflow/admission/edge-condition-evaluate.js';
 import { resolveRequirements } from '../../../../../src/workflow/admission/requirement-resolution.js';
 import type { RequirementContext } from '../../../../../src/workflow/admission/requirement-context.js';
 import { freezeRequirements } from '../../../../../src/workflow/admission/freeze-requirements.js';
@@ -40,11 +34,6 @@ import type {
 export interface AdmissionScenario {
   /** Stable identifier used in reports and digests. */
   readonly name: string;
-  /** Topology candidates and facts for route selection. */
-  readonly route: {
-    readonly candidates: readonly EdgeCandidate[];
-    readonly facts: EdgeConditionFacts;
-  };
   /** Normalized requirement-resolution context. */
   readonly requirementContext: RequirementContext;
   readonly phaseAttemptId: PhaseAttemptId;
@@ -59,19 +48,15 @@ export interface AdmissionScenario {
   readonly freshnessHorizonMs: number;
   /** Declared expectations, pinned by the CTK. */
   readonly expect: {
-    readonly route: 'selected' | 'blocked' | 'no-match';
-    /** Only meaningful when `route === 'selected'`. */
-    readonly verdict?: PolicyVerdict;
+    readonly verdict: PolicyVerdict;
   };
 }
 
 /** The decision the path produced — the observable outcome, not the persisted record. */
 export interface AdmissionDecisionOutcome {
-  readonly route: 'selected' | 'blocked' | 'no-match';
-  /** `null` when the route was not legal (no admission was evaluated). */
-  readonly verdict: PolicyVerdict | null;
-  /** The frozen requirement-set digest (content-addressed), or `null` if no admission. */
-  readonly requirementSetDigest: string | null;
+  readonly verdict: PolicyVerdict;
+  /** The content-addressed digest of the frozen requirement set. */
+  readonly requirementSetDigest: string;
   /** The frozen requirement ids, in canonical order. */
   readonly requirementIds: readonly string[];
   readonly satisfiedCount: number;
@@ -82,22 +67,8 @@ export interface AdmissionDecisionOutcome {
   readonly recordedFailureCount: number;
 }
 
-const EMPTY_OUTCOME = (
-  route: 'blocked' | 'no-match',
-): AdmissionDecisionOutcome => ({
-  route,
-  verdict: null,
-  requirementSetDigest: null,
-  requirementIds: [],
-  satisfiedCount: 0,
-  waivedCount: 0,
-  deniedCount: 0,
-  indeterminateCount: 0,
-  recordedFailureCount: 0,
-});
-
 /**
- * Runs the decision path for one scenario (route, resolve, freeze, evaluate) and
+ * Runs the decision path for one scenario (resolve, freeze, evaluate) and
  * returns the observable decision. The chokepoint does the same work before it opens
  * its transaction. The append, the persisted record and any remediation report are
  * out of scope.
@@ -105,10 +76,6 @@ const EMPTY_OUTCOME = (
 export function decideAdmission(
   scenario: AdmissionScenario,
 ): AdmissionDecisionOutcome {
-  const route = selectEdge(scenario.route.candidates, scenario.route.facts);
-  if (route.outcome === 'no-match') return EMPTY_OUTCOME('no-match');
-  if (route.outcome === 'blocked') return EMPTY_OUTCOME('blocked');
-
   const resolved = resolveRequirements(scenario.requirementContext);
 
   const frozen = freezeRequirements({
@@ -155,7 +122,6 @@ export function decideAdmission(
   }
 
   return {
-    route: 'selected',
     verdict: evaluation.verdict,
     requirementSetDigest: frozen.requirementSetDigest.value,
     requirementIds: frozen.requirements.map((r) => r.requirementId),

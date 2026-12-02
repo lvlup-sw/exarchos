@@ -5,7 +5,7 @@
     "tools": 1,
     "visibleTools": 1,
     "actions": 9,
-    "eventTypes": 182
+    "eventTypes": 36
   },
   "tools": [
     {
@@ -26,130 +26,9 @@
   ],
   "eventTypes": [
     {
-      "type": "admission.contradiction-recorded",
-      "lifecycle": "planned",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.cutover-ready",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.disagreement-disposition",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.enforcement-enabled",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
       "type": "admission.evidence-recorded",
       "lifecycle": "active",
       "tier": "capability"
-    },
-    {
-      "type": "admission.reassessment-completed",
-      "lifecycle": "planned",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.reassessment-requested",
-      "lifecycle": "planned",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.requirement-resolved",
-      "lifecycle": "planned",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.rollout-decision",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.shadow-attempt",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.transition-decided",
-      "lifecycle": "planned",
-      "tier": "capability"
-    },
-    {
-      "type": "admission.waiver-recorded",
-      "lifecycle": "planned",
-      "tier": "capability"
-    },
-    {
-      "type": "benchmark.completed",
-      "lifecycle": "planned",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "branch.delete.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "branch.delete.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "cancel.compensation-completed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "cancel.compensation-failed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "cancel.compensation-requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "cancel.compensation-retry-scheduled",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "cancel.manual-intervention-required",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "cancel.ownership-acquired",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "concurrency-outcome"
-    },
-    {
-      "type": "cancel.ready",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "cancel.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
     },
     {
       "type": "capsule.recompiled",
@@ -158,50 +37,10 @@
       "rationale": "operation-record"
     },
     {
-      "type": "catalog.registered",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "checkpoint.enforced",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "checkpoint.state_missing",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "ci.check_observed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "ci.status",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
       "type": "command.resolved",
       "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"
-    },
-    {
-      "type": "comment.posted",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "comment.resolved",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
     },
     {
       "type": "design.revised",
@@ -224,18 +63,6 @@
     {
       "type": "diagnostic.executed",
       "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "dispatch.classified",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "dispatch.preflight",
-      "lifecycle": "retired",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -265,7 +92,7 @@
     },
     {
       "type": "eval.case.completed",
-      "lifecycle": "planned",
+      "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -277,13 +104,13 @@
     },
     {
       "type": "eval.run.completed",
-      "lifecycle": "planned",
+      "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"
     },
     {
       "type": "eval.run.started",
-      "lifecycle": "planned",
+      "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"
     },
@@ -317,137 +144,6 @@
       "tier": "capability"
     },
     {
-      "type": "hsm.deprecated_action_invoked",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "append-path"
-    },
-    {
-      "type": "invariant.amended",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "invariant.authored",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "issue.create.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "issue.create.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "issue.created",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "launch.executed",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "launch.executing_started",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "merge.completed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "merge.executed",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "merge.executing_started",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "merge.preflight",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "merge.recovered",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "merge.requested",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "merge.retry_attempt",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "merge.rollback",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "migration.completed",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "migration.correlation_backfill_progress",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "migration.failed",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "migration.legacy_jsonl_imported",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "migration.workflow_type_unknown",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "mutation.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "mutation.executing_started",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
       "type": "onboard.executed",
       "lifecycle": "active",
       "tier": "substrate",
@@ -466,18 +162,6 @@
       "rationale": "operation-record"
     },
     {
-      "type": "phase.blocked",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
-      "type": "phase.contract_missing",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
       "type": "phase.entered",
       "lifecycle": "active",
       "tier": "substrate",
@@ -488,60 +172,6 @@
       "lifecycle": "active",
       "tier": "substrate",
       "rationale": "transition-record"
-    },
-    {
-      "type": "pr.comment.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "pr.comment.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "pr.commented",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "pr.create.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "pr.create.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "pr.created",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "pr.merged",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "preflight.blocked",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "preflight.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
     },
     {
       "type": "projection.degraded",
@@ -556,185 +186,15 @@
       "rationale": "session-lifecycle"
     },
     {
-      "type": "promotion.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "provider.parse-error",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "provider.unknown-tier",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "prune.diagnostics",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "prune.executed",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "prune.executing_started",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "quality.hint.generated",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "quality.refinement.suggested",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "quality.regression",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "remediation.attempted",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "remediation.succeeded",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "review.completed",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "review.escalated",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "review.finding",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "review.routed",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "session.machinery_consumed",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "session.tagged",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "shepherd.approval_requested",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "shepherd.completed",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "shepherd.escalated",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "shepherd.iteration",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "shepherd.started",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "spec.legacy_capabilities_array",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "stack.enqueued",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "stack.position-filled",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "stack.restacked",
-      "lifecycle": "planned",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "stack.submitted",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "stash.detected",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
       "type": "state.patched",
       "lifecycle": "active",
       "tier": "substrate",
       "rationale": "append-path"
     },
     {
-      "type": "subagent.tokens_used",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "synthesize.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
       "type": "task.assigned",
       "lifecycle": "active",
       "tier": "capability"
-    },
-    {
-      "type": "task.claimed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
     },
     {
       "type": "task.completed",
@@ -743,237 +203,20 @@
     },
     {
       "type": "task.failed",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "tier": "capability"
     },
     {
-      "type": "task.progressed",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.disbanded",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.spawned",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.task.assigned",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.task.completed",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.task.failed",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.task.planned",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "team.teammate.dispatched",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "test.result",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "tool.action_errored",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "tool.budget_exceeded",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "tool.completed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "tool.errored",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "tool.invoked",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "append-path"
-    },
-    {
-      "type": "turn.completed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "typecheck.result",
-      "lifecycle": "retired",
-      "tier": "judgment"
-    },
-    {
-      "type": "vcs.compensated",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "vcs.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "vcs.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "workflow.cancel",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
-      "type": "workflow.cas-failed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "concurrency-outcome"
-    },
-    {
-      "type": "workflow.checkpoint",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.checkpoint_requested",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.checkpoint_superseded",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.checkpoint_written",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.circuit-open",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "concurrency-outcome"
-    },
-    {
-      "type": "workflow.cleanup",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.compensation",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "compensation-record"
-    },
-    {
-      "type": "workflow.compound-entry",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
-      "type": "workflow.compound-exit",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
       "type": "workflow.fix-cycle",
-      "lifecycle": "retired",
+      "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"
-    },
-    {
-      "type": "workflow.guard-failed",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
-      "type": "workflow.handoff_summarized",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "workflow.plan-review-dispatched",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "transition-record"
-    },
-    {
-      "type": "workflow.plan-revision",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "transition-record"
     },
     {
       "type": "workflow.prepared",
       "lifecycle": "active",
       "tier": "substrate",
       "rationale": "operation-record"
-    },
-    {
-      "type": "workflow.projection_degraded",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.pruned",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.rehydrated",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
-    },
-    {
-      "type": "workflow.snapshot_taken",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "session-lifecycle"
     },
     {
       "type": "workflow.started",
@@ -992,69 +235,6 @@
       "lifecycle": "active",
       "tier": "substrate",
       "rationale": "append-path"
-    },
-    {
-      "type": "worktree.adopted",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "worktree.baseline",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "worktree.create.executed",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "worktree.create.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "worktree.created",
-      "lifecycle": "retired",
-      "tier": "workflow-local"
-    },
-    {
-      "type": "worktree.merge_executed",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "worktree.merge_requested",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "worktree.orphan_detected",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "worktree.released",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "worktree.remove.executed",
-      "lifecycle": "retired",
-      "tier": "capability"
-    },
-    {
-      "type": "worktree.remove.requested",
-      "lifecycle": "retired",
-      "tier": "substrate",
-      "rationale": "operation-record"
-    },
-    {
-      "type": "worktree.reserved",
-      "lifecycle": "retired",
-      "tier": "capability"
     }
   ],
   "storedShapes": {
@@ -1527,6 +707,36 @@
         },
         "source": "Lean v3 store stamp",
         "decision": "The store stamp is 8. A fresh store comes from one DDL. A store with any other stamp is refused. No migration runs. Stored shapes are unchanged."
+      },
+      {
+        "date": "2026-12-01",
+        "schemaVersion": 8,
+        "source": "Lean v3 Slice E stage table",
+        "decision": "Record decision-required for a blocked stage or exhausted rework. This is a one-way receipt upgrade. This build reads earlier phase-blocked receipts, while an earlier build may refuse to replay the new reason. The SQLite schema is unchanged.",
+        "shapes": {
+          "ClaimTraceSchema": "sha256:581254550be83ddc6b066a5879225821589320e29505e0ab9c87779acc7f8ea1",
+          "ExecutionSettledData": "sha256:a2da94c18682b751aa2f626d361925dc62272f4e7f0eb49823c41ad833c297f2",
+          "PreparedBundleV1Schema": "sha256:b30c83e73b8889f8d5e852b0f36f8d3697c1673ebbb52fb9568313859acd57b8",
+          "SettlementBundleV1Schema": "sha256:2532b6ef1b68b4a92d3cfe44337b832b093d209d88a67db355ee7a3b4f7faa40",
+          "WorkflowStartedData": "sha256:fd2a08020c3475cefa6fd924d05684e70ace3c480af0a8f205967cd68372b41c",
+          "WorkflowStartedV11Data": "sha256:ef52bb4bbd2b169ab574426f472357826a69627881c538fbc1f6e0c0a3493278",
+          "WorkflowPreparedData": "sha256:96445f37b21a59b9b2a3b2d7b5286510dbf343f8e95006eb0d395163d0ef1604",
+          "WorkflowStateSchema": "sha256:648101496b6af667406904a226e7643b956001c1bbf91d4f35dc2803efc9d7c7",
+          "CustomWorkflowStateSchema": "sha256:9beae5747f617543876721509e5cebbf1aca0dd21b5e2ca2953525634ae7ff2d",
+          "DurableWorkflowTypeSchema": "sha256:8a5c8b3a04cb3ffd7ae3a08086dec6e5a4a9ed6cb0545baa0c343ee7508e328a",
+          "CapsuleSettlementContractSchema": "sha256:7502fa77c96cb0e1229f79d0579fb980a2b05b249298cc84aaefd48d8fdc70b9",
+          "RemitCapsuleV1Schema": "sha256:50641757492dec1dbc09d1311ecb1e13c1c6ef34c1382382ef5282838d4f547a",
+          "SettlementReceiptData": "sha256:365a9328d20b563ee5fc2a1ec121bc01875dfdc4176a06a404547efb5ea3e18b",
+          "ExecuteIntentRunBundleV1Schema": "sha256:8acec00b234cf0aa0b496b1ecb188bd8c7343ad894edec04386ac3a452891e4e",
+          "ExecuteIntentInputSchema": "sha256:aa1d22d90266d49a6d4070a9d32a72fb2e1f67281479b97e8e4cdf3d7c0435be",
+          "SegmentInputBindingV1Schema": "sha256:c6548f7acc5619f3d761ca50ad4bcd53fd28d4dfb30b65e9f04d89b8cd785f96",
+          "TaskVerificationCoordinateSchema": "sha256:78b8638faa070a827ae879eca7f7091497e6b2f910eae596fb699176169f0de4",
+          "CapsuleTaskContextSchema": "sha256:ce765f283e0cc27c5beebf0b927d05d1d4035e787e6ad7b968e2df39fbc9ca50",
+          "CapsuleKnowledgeSliceSchema": "sha256:7ea09d280cf1197b403f895da6a1ba23bb8856c4dbccd43c7755d2e2398d3741",
+          "DesignTaskSchema": "sha256:c3d300661a3829c4e1f359c621c81e38bcdceccbbd946650cc1fcb48d9f2e293",
+          "IntegrationAttemptBindingV1Schema": "sha256:99cd0ebd1448888093ba17662237c3a832a980417d473c003330b3813538fbaf",
+          "LiveToolEnvelope": "sha256:3b1505ed17c172ef903ffe9a59f421347d4d800f2e5c51329e7569139571e0ed"
+        }
       }
     ]
   }

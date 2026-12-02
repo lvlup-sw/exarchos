@@ -56,7 +56,7 @@ describe('#1291 acceptance — correlation propagation across a wave', () => {
             data: { taskId: 'a-1' },
           });
           await eventStore.append(childAStream, {
-            type: 'task.claimed',
+            type: 'state.patched',
             data: { taskId: 'a-1' },
           });
         });
@@ -65,8 +65,8 @@ describe('#1291 acceptance — correlation propagation across a wave', () => {
         await runWithDispatchContext(childBCtx, async () => {
           await eventStore.batchAppend(childBStream, [
             { type: 'task.assigned', data: { taskId: 'b-1' } },
-            { type: 'task.claimed', data: { taskId: 'b-1' } },
-            { type: 'task.progressed', data: { taskId: 'b-1' } },
+            { type: 'state.patched', data: { taskId: 'b-1' } },
+            { type: 'state.patched', data: { taskId: 'b-1' } },
           ]);
         });
 
@@ -133,7 +133,7 @@ describe('#1291 acceptance — causation chain across auto-dispatch', () => {
         data: { taskId: 'cause-1' },
       });
       await eventStore.append(downstreamStream, {
-        type: 'task.claimed',
+        type: 'state.patched',
         data: { taskId: 'cause-1' },
       });
     });
@@ -182,7 +182,7 @@ describe('#1291 acceptance — operationId uniqueness across many dispatches', (
       await runWithDispatchContext(ctx, async () => {
         for (let j = 0; j < eventCount; j++) {
           const e = await eventStore.append(streamId, {
-            type: 'task.progressed',
+            type: 'state.patched',
             data: { i, j },
           });
           persisted.push({ streamId: e.streamId, sequence: e.sequence });

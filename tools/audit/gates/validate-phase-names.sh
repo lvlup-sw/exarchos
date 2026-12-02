@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Validate Phase Names
-# Ensures skill docs use authored phase IDs (not display names or legacy action strings).
+# Validates phase IDs used in skill frontmatter.
 #
 # Usage: validate-phase-names.sh --repo-root <path>
 #
@@ -20,10 +20,10 @@ usage() {
     cat << 'USAGE'
 Usage: validate-phase-names.sh --repo-root <path>
 
-Validate that skill docs use authored phase IDs.
+Validate that skill docs use stage or harness phase IDs.
 
 Required:
-  --repo-root <path>    Repository root (must contain content/ and src/workflow/definitions/)
+  --repo-root <path>    Repository root with content/ and src/workflow/stages/
 
 Exit codes:
   0  All phase names valid
@@ -69,17 +69,21 @@ fi
 # READ THE AUTHORED PHASE IDS
 # ============================================================
 
-ALL_VALID_PHASES="$(node --input-type=commonjs - "$REPO_ROOT/src/workflow/definitions" <<'JS'
-const { readFileSync, readdirSync } = require('node:fs');
-const { join } = require('node:path');
-const definitions = process.argv[2];
-const steps = new Set();
-for (const file of readdirSync(definitions).filter((name) => name.endsWith('.workflow.json'))) {
-    const definition = JSON.parse(readFileSync(join(definitions, file), 'utf8'));
-    for (const step of definition.steps) steps.add(step.stepId);
-}
-if (steps.size === 0) throw new Error('No authored phase IDs');
-for (const step of steps) console.log(step);
+STAGE_TEMPLATE="$(cd -- "$REPO_ROOT" && pwd)/src/workflow/stages/template.ts"
+TOOL_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
+ALL_VALID_PHASES="$(
+    cd -- "$TOOL_ROOT"
+    node --import tsx --input-type=module - "$STAGE_TEMPLATE" <<'JS'
+import { pathToFileURL } from 'node:url';
+
+const { stageStepIds } = await import(pathToFileURL(process.argv[2]).href);
+// Skills also use phase affinity for harness work before prepare.
+const harnessPhases = [
+    'plan',
+    'triage', 'investigate', 'rca', 'design',
+    'explore', 'brief', 'overhaul-plan', 'overhaul-plan-review',
+];
+for (const step of [...stageStepIds(), ...harnessPhases]) console.log(step);
 JS
 )" || exit 2
 

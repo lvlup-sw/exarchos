@@ -16,7 +16,7 @@ import {
 } from '../../../../src/events/schemas.js';
 import { buildEvent } from '../../../../src/events/event-factory.js';
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
-import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition, builtInWorkflowStepIds } from '../../../../src/workflow/definitions/built-in.js';
+import { stageStepIds } from '../../../../src/workflow/stages/template.js';
 import { sampleEventData } from '../../../../tools/test-helpers/event-payload-sample.js';
 
 const LIVE_REGISTRY: ReadonlyMap<string, string> = new Map(Object.entries(EVENT_EMISSION_REGISTRY));
@@ -28,9 +28,7 @@ const SEEDED_REGISTRY: ReadonlyMap<string, string> = new Map([
   ['seeded.retired', 'retired'],
 ]);
 
-const BUILT_IN_PHASES: ReadonlySet<string> = new Set(
-  BUILT_IN_WORKFLOW_TYPES.flatMap((type) => builtInDefinition(type).steps.map((step) => step.stepId)),
-);
+const BUILT_IN_PHASES: ReadonlySet<string> = stageStepIds();
 
 function contract(partial: Partial<PhaseEventContractOf<string>>): PhaseEventContractOf<string> {
   return { expects: [], runtimeEmits: [], ...partial };
@@ -55,7 +53,6 @@ describe('PHASE_EVENT_CONTRACTS — the live table', () => {
 
   it('PhaseEventContracts_Live_EveryKeyIsAnAuthoredBuiltInStep', () => {
     expect(BUILT_IN_PHASES.size).toBeGreaterThan(10);
-    expect(builtInWorkflowStepIds()).toEqual(BUILT_IN_PHASES);
     expect(Object.keys(PHASE_EVENT_CONTRACTS).filter((phase) => !BUILT_IN_PHASES.has(phase))).toEqual(
       [],
     );
@@ -64,11 +61,11 @@ describe('PHASE_EVENT_CONTRACTS — the live table', () => {
 
 /**
  * `synthesize.requested` had one producer, `request_synthesize`, and that action retired.
- * The typed plan carries the synthesis policy now, so no phase discloses the event, and its source is `retired`.
+ * The typed plan carries the synthesis policy now, so no phase discloses the event, and the event is absent from the catalog.
  */
 describe('the retired synthesis opt-in', () => {
   it('PhaseEventContracts_SynthesizeRequested_HasNoProducerAfterTheOptInRetired', () => {
-    expect(LIVE_REGISTRY.get('synthesize.requested')).toBe('retired');
+    expect(LIVE_REGISTRY.has('synthesize.requested')).toBe(false);
     const disclosures = Object.values(PHASE_EVENT_CONTRACTS).flatMap((contract) => contract.runtimeEmits);
     expect(disclosures.filter((row) => row.type === 'synthesize.requested')).toEqual([]);
     expect(PHASE_EVENT_CONTRACTS.implementing).toBeUndefined();

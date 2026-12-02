@@ -31,7 +31,8 @@ import {
   findPreparedCapsule,
 } from '../../../../src/verbs/prepare/prepared-record.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
-import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
+import { pinStagePath } from '../../../../src/workflow/stages/kernel.js';
+import { stagePathFor } from '../../../../src/workflow/stages/template.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-authority.js';
 
@@ -210,24 +211,6 @@ async function capture(): Promise<Capture> {
   return { receipt, prepared, definition: found.definition };
 }
 
-/** The definition without its `remit` key. */
-function kernelPart(definition: unknown): Record<string, unknown> {
-  const { remit: _extension, ...kernel } = recordAt(definition, 'definition');
-  return kernel;
-}
-
-/** The golden kernel without the merge-pending step and its two transitions, which the feature definition no longer holds. */
-function goldenKernelWithoutMergePending(): Record<string, unknown> {
-  const kernel = recordAt(GOLDEN.definition, 'definition');
-  return {
-    ...kernel,
-    steps: listAt(kernel.steps, 'definition.steps').filter((step) => recordAt(step, 'step').stepId !== 'merge-pending'),
-    transitions: listAt(kernel.transitions, 'definition.transitions').filter(
-      (transition) => !textAt(recordAt(transition, 'transition').transitionId, 'transitionId').includes('merge-pending'),
-    ),
-  };
-}
-
 describe('prepare against recorded feature terms', () => {
   /** The same approved task descriptions now compile as a single DAG. */
   it('PrepareGolden_AnApprovedPlan_BindsTheFullGoldenGraph', async () => {
@@ -259,13 +242,16 @@ describe('prepare against recorded feature terms', () => {
   });
 
   /**
-   * The definition in custody is the golden kernel with the `remit` extension of the feature definition.
-   * The prepared row names the digest of that full definition.
+   * Custody holds the stage kernel of the feature path.
+   * The prepared row names the digest of that kernel.
    */
-  it('PrepareGolden_AFeatureWave_PinsTheGoldenDefinition', async () => {
+  it('PrepareGolden_AFeatureWave_PinsTheStageKernel', async () => {
     const { prepared, definition } = await capture();
-    expect(canonicalJson(kernelPart(definition))).toBe(canonicalJson(goldenKernelWithoutMergePending()));
-    expect(recordAt(definition, 'definition').remit).toStrictEqual(builtInDefinition('feature').remit);
+    const path = stagePathFor('feature', {});
+    expect(path).toBeDefined();
+    const pinned = pinStagePath(path!);
+    expect(definition).toEqual(pinned.definition);
+    expect(prepared.definitionVersion).toBe(pinned.definitionVersion);
     expect(prepared.definitionVersion).toBe(contentDigest(definition));
     expect(prepared.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
   });

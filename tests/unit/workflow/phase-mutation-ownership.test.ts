@@ -25,8 +25,8 @@ const PHASE_MUTATION_PRIMITIVE = 'executeTransition';
 
 const PHASE_MUTATION_OWNERS: readonly string[] = Object.freeze([]);
 
-/** The decide primitive that gives the rows of an admitted move. */
-const DECIDE_PRIMITIVE = 'phaseMoveEvents';
+/** The stage primitive that gives the rows of an admitted move. */
+const DECIDE_PRIMITIVE = 'stageMoveRows';
 
 /** The bootstrap planner builds provisional rows for a later commit. */
 const BOOTSTRAP_ROW_PLANNER = 'workflow/design-record/bootstrap-plan.ts';
@@ -40,15 +40,10 @@ const BOOTSTRAP_PLANNER_IMPORTS: ReadonlySet<string> = new Set([
   '../admission/freeze-requirements.js',
   '../admission/requirement-context.js',
   '../admission/types.js',
-  '../decide/decide.js',
-  '../decide/edges.js',
-  '../decide/emit.js',
-  '../decide/rows.js',
-  '../definitions/built-in.js',
-  '../definitions/step-locator.js',
-  '../phase-attempt-id.js',
   '../phase-kind.js',
   '../plan-depth-policy.js',
+  '../stages/template.js',
+  '../verification/profile.js',
   './plan-checks.js',
   './validate.js',
   './workflow-facts.js',
@@ -66,9 +61,8 @@ function bootstrapPlannerImportViolations(source: string): string[] {
  * The definition, settle handler and bootstrap planner can reference the row builder.
  */
 const DECIDE_PRIMITIVE_OWNERS: readonly string[] = Object.freeze([
-  'workflow/decide/emit.ts',
+  'workflow/stages/advance.ts',
   'verbs/settle/handler.ts',
-  BOOTSTRAP_ROW_PLANNER,
 ]);
 
 /** Directories that are not shipped source (test/fixture/bench harnesses). */
@@ -393,7 +387,7 @@ describe('the census of the decide primitive', () => {
   it('PhaseMutationOwnership_BootstrapPlannerHasNoAppendDependency', async () => {
     const planner = await readFile(join(SRC_ROOT, BOOTSTRAP_ROW_PLANNER), 'utf8');
     expect(lexModule(planner, BOOTSTRAP_ROW_PLANNER).imports.map(({ specifier }) => specifier))
-      .toContain('../decide/emit.js');
+      .toContain('../stages/template.js');
     expect(bootstrapPlannerImportViolations(planner)).toEqual([]);
     const planted = "import { EventStore } from '../../events/store.js';";
     expect(bootstrapPlannerImportViolations(planner + '\n' + planted)).toEqual(['../../events/store.js']);
@@ -403,7 +397,7 @@ describe('the census of the decide primitive', () => {
   it('PhaseMutationOwnership_TheDecidePrimitive_AReferenceOutsideTheOwners_IsUnauthorized', async () => {
     const planted = detectPhaseMutationRefs(
       'workflow/rogue-decide-bypass.ts',
-      "import { phaseMoveEvents } from './decide/emit.js';\nconst rows = phaseMoveEvents(def, input, move);",
+      "import { stageMoveRows } from './stages/advance.js';\nconst rows = stageMoveRows(input);",
       DECIDE_PRIMITIVE,
     );
     const live = await scanPhaseMutationRefs(SRC_ROOT, DECIDE_PRIMITIVE);

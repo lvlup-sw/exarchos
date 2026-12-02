@@ -3,7 +3,6 @@
  *
  * The caller names the repository with an absolute `repoRoot`, so prepare reads nothing from the server directory.
  * Git gives the root of the work tree as the checkout, and the common dir as the repository.
- * For a user workflow type, the locate step observes the repository before the base resolves, because the definition loads from the checkout.
  * Then the scope takes that observation, so git observes the repository once.
  * The base commit must hold the landed commit of each completed blocker of the batch.
  * A capsule that custody cannot return is not compared with the repository of the call.
@@ -42,7 +41,6 @@ import {
   type RepositoryObservation,
 } from '../../utils/git-tree.js';
 import type { CatalogInvariant } from './bind-authority.js';
-import type { CheckoutLocation, LocatedCheckout } from './definition-registry.js';
 import { capsuleOfRecord, latestPreparedRecordOf } from './prepared-record.js';
 import type { PrepareRefusal } from './types.js';
 
@@ -306,24 +304,17 @@ export function readTypedDesignAt(checkout: string, reference: string): Promise<
   return readDesignRecordAt(checkout, reference);
 }
 
-/**
- * The landed commit of one task on a base, from raw row data, because a parse of the completion row drops `commit`.
- * It is the `mergeSha` of the latest `merge.executed` row of the task whose `targetBranch` is the base.
- * Else it is the `commit` of the latest completion row of the task. A task with neither has no known commit.
- */
-function landedCommitOf(rows: StreamRows, taskId: string, baseRef: string): string | undefined {
-  let merged: string | undefined;
-  let completed: string | undefined;
-  for (const row of rows) {
-    const data = row.data;
-    if (!isRecord(data) || data.taskId !== taskId) continue;
-    if (row.type === 'merge.executed' && data.targetBranch === baseRef && typeof data.mergeSha === 'string' && data.mergeSha.length > 0) {
-      merged = data.mergeSha;
-    } else if (row.type === 'task.completed' && typeof data.commit === 'string' && data.commit.length > 0) {
-      completed = data.commit;
+/** Read the latest commit a completed task recorded. */
+function landedCommitOf(rows: StreamRows, taskId: string): string | undefined {
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    const data = row?.data;
+    if (row?.type === 'task.completed' && isRecord(data) && data.taskId === taskId
+        && typeof data.commit === 'string' && data.commit.length > 0) {
+      return data.commit;
     }
   }
-  return merged ?? completed;
+  return undefined;
 }
 
 /** What git observed for a call: the checkout and the repository of `repoRoot`, and the commit of the base in that checkout. */
@@ -376,7 +367,7 @@ function waitersOf(completedBlockers: Readonly<Record<string, readonly string[]>
   return new Map([...waiters.entries()].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
 }
 
-/** The refusal for a completed blocker whose landed commit the base does not hold. It names the blocker and both recoveries. */
+/** The refusal for a completed blocker whose recorded commit the base does not hold. */
 function blockerNotOnBase(
   blocker: string,
   waiting: readonly string[],
@@ -389,9 +380,7 @@ function blockerNotOnBase(
   return baseUnresolved(
     `task '${blocker}' is complete, and its landed commit ${landed} is not on '${baseRef}' at ${baseCommit}` +
       `${cause === undefined ? '' : ` (${cause})`}. ${tasks} wait on it and would fork from a base without its work, ` +
-      `so nothing was compiled or recorded. Land '${blocker}' on '${baseRef}', then prepare again. If '${blocker}' ` +
-      'landed by a squash or a rebase, record that landing with a merge.executed row whose ' +
-      `taskId is '${blocker}', whose targetBranch is '${baseRef}' and whose mergeSha is the landed commit, then prepare again.`,
+      `so nothing was compiled or recorded. Land '${blocker}' on '${baseRef}', then prepare again.`,
   );
 }
 
@@ -444,7 +433,7 @@ export async function observeScope(input: ScopeInput): Promise<ScopeOutcome> {
   const baseCommit = base.commit;
 
   for (const [blocker, waiting] of waitersOf(input.completedBlockers)) {
-    const landed = landedCommitOf(input.rows, blocker, baseRef);
+    const landed = landedCommitOf(input.rows, blocker);
     if (landed === undefined) continue;
     const ancestry = await git.isAncestor(checkout, landed, baseCommit);
     if (ancestry.kind === 'ancestor') continue;
@@ -468,7 +457,7 @@ function locateUnresolved(finding: string, cause: string, recovery: string): Che
 }
 
 /**
- * The locate step of a user workflow type. Git finds the root of the work tree of `repoRoot` before the base resolves,
+ * Git finds the root of the work tree of `repoRoot` before the base resolves,
  * because the definition of the type loads from that checkout. So each text names `repoRoot` and holds no base.
  * A directory outside a git work tree and a directory that git cannot observe each refuse `SCOPE_UNRESOLVED`.
  */
@@ -478,7 +467,7 @@ export async function locateCheckout(repoRoot: string, git: ScopeGit): Promise<C
     return locateUnresolved(
       'no-work-tree',
       `repoRoot '${repoRoot}' is not inside a git work tree`,
-      'Pass as repoRoot a worktree of the repository whose .remit/workflows/ declares the workflow type, then prepare again.',
+      'Pass as repoRoot a worktree of the repository that holds the approved plan, then prepare again.',
     );
   }
   if (located.kind === 'unobservable') {
@@ -530,3 +519,9 @@ export async function otherRepositoryRefusal(input: RepositoryCheckInput): Promi
       `clone back at '${pinned.checkout}', or start a new workflow for the rest of the work.`,
   };
 }
+
+export type LocatedCheckout = Extract<RepositoryObservation, { readonly kind: 'repository' }>;
+
+export type CheckoutLocation =
+  | { readonly ok: true; readonly located: LocatedCheckout }
+  | { readonly ok: false; readonly refusal: PrepareRefusal };

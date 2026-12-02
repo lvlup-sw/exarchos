@@ -14,7 +14,7 @@
 
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
+import { SharedStableIdSchema } from '../../contract/capsule/stable-id.js';
 import { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 import { ContentDigestV1Schema } from '../../workflow/admission/types.js';

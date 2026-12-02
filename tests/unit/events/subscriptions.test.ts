@@ -180,7 +180,7 @@ class ManualClock implements SubscriptionClock {
 }
 
 const STREAM = 'feat-1';
-const T1 = 'task.progressed';
+const T1 = 'state.patched';
 const T2 = 'task.completed';
 const T3 = 'workflow.transition';
 

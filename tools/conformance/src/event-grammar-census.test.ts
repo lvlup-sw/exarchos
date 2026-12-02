@@ -448,7 +448,7 @@ describe('EventGrammarCensus_ConcessionUsage_IsSegmentScoped', () => {
   });
 
   it('a separator in a tail segment is an exercise of the concession', () => {
-    const report = censusLiveEventNameGrammar(['workflow.plan-review-dispatched']);
+    const report = censusLiveEventNameGrammar(['workflow.fix-cycle']);
     expect(report.records[0]).toMatchObject({
       wellFormed: true,
       concessions: ['word-separator:-'],

@@ -13,7 +13,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { RETIRED_RENDER_TESTS } from '../helpers/retired-render-tests.js';
+import { RETIRED_RENDER_TESTS } from '../helpers/retired/retired-render-tests.js';
+import { RETIRED_STAGE_TESTS } from '../helpers/retired/retired-stage-tests.js';
+import {
+  RETIRED_EVENT_MODULE_TESTS, RETIRED_EVENT_TYPE_TESTS, liveRetiredEventTypes,
+} from '../helpers/retired/retired-event-tests.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
@@ -134,8 +138,8 @@ const FORMER_TEST_ROOTS: ReadonlyArray<{ prefix: string; task: string }> = [
 
 
 /**
- * Test files that left with the tool that they tested. A consolidated test ends only by a move or by the
- * deletion of its subject. A row whose path is tracked again, or whose tool still exists, fails the check.
+ * Test files whose subject modules were removed. A row fails if its test path returns
+ * or its source module still exists. Tests of removed event types are checked separately.
  */
 const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   ...RETIRED_RENDER_TESTS,
@@ -655,6 +659,8 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/integration/emission-verifier-policy.test.ts', subject: 'src/contract/oracle/fixtures.ts' },
   { path: 'tests/helpers/mcp-client.test.ts', subject: 'tests/helpers/mcp-client.ts' },
   { path: 'tests/unit/install/placeholder-lint.test.ts', subject: 'src/install/placeholder-lint.ts' },
+  ...RETIRED_STAGE_TESTS,
+  ...RETIRED_EVENT_MODULE_TESTS,
 ];
 
 describe('test inventory', () => {
@@ -679,7 +685,7 @@ describe('test inventory', () => {
   it('TestInventory_MissingFile_NamesTheMissingSource', async () => {
     const dropped = unaccountedFor(
       Object.keys(inventory.files),
-      new Set([...await trackedTestFiles(), ...RETIRED_TEST_FILES.map((entry) => entry.path)]),
+      new Set([...await trackedTestFiles(), ...RETIRED_TEST_FILES.map((entry) => entry.path), ...RETIRED_EVENT_TYPE_TESTS.map((entry) => entry.path)]),
       inventory.relocations,
     );
 
@@ -739,12 +745,15 @@ describe('test inventory', () => {
   it('TestInventory_AfterFullConsolidation_ReconcilesAgainstBaseline', async () => {
     const current = new Set(await trackedTestFiles());
     const tracked = await trackedTestFiles();
-    const retired = RETIRED_TEST_FILES.map((r) => r.path);
+    const retired = [...RETIRED_TEST_FILES, ...RETIRED_EVENT_TYPE_TESTS].map((r) => r.path);
     expect(retired.filter((p) => current.has(p)), 'a retired test file is tracked again').toEqual([]);
     expect(
       RETIRED_TEST_FILES.filter((r) => fs.existsSync(path.join(REPO_ROOT, r.subject))).map((r) => r.subject),
       'a retired test file names a tool that still exists',
     ).toEqual([]);
+    for (const { path, events } of RETIRED_EVENT_TYPE_TESTS) {
+      expect(liveRetiredEventTypes(events), path).toEqual([]);
+    }
     const accounted = new Set([...current, ...retired]);
 
     for (const { prefix, task } of FORMER_TEST_ROOTS) {

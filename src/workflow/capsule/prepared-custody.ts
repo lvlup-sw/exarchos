@@ -2,12 +2,11 @@
 import type { z } from 'zod';
 import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { capsuleDigest, contentDigest } from '../../contract/capsule/capsule-digest.js';
-import { checkedStoredDefinition, decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
+import { decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
 import { compilerNamespace, compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { WorkflowPreparedData, type WorkflowPrepared } from '../../events/schemas.js';
-import { compileDecideDefinition } from '../decide/edges.js';
-import type { RemitDefinition } from '../definitions/extension.js';
+import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 import { readDesignRecord } from '../design-record/read.js';
 import type { DesignRecordSnapshot } from '../design-record/schema.js';
 import { validateDesignRecord } from '../design-record/validate.js';
@@ -32,7 +31,7 @@ export interface PreparedAuthoritySelection {
 
 export type PreparedAuthority = PreparedBundleV1 & {
   readonly selection: PreparedAuthoritySelection;
-  readonly pinnedDefinition?: RemitDefinition;
+  readonly pinnedDefinition?: WorkflowDefinitionV1;
   readonly skipPhases?: readonly string[];
 } & ({ readonly kind: 'typed'; readonly snapshot: DesignRecordSnapshot } | { readonly kind: 'legacy' });
 
@@ -78,20 +77,20 @@ export function recheckPreparedAuthority(selection: PreparedAuthoritySelection, 
 }
 
 /** Validate full definitions when present. Older kernel-only pins retain their unsupported transition route. */
-function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): RemitDefinition | undefined {
+function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): WorkflowDefinitionV1 | undefined {
   const namespace = compilerNamespace(record.compilerVersion);
   if (bundle.definition.name !== record.workflowType && bundle.definition.name !== `${namespace}.${record.workflowType}`) {
     throw new Error('Prepared workflow type does not match its definition');
   }
   const required = record.planRecordDigest !== undefined || compilerPolicy(record.compilerVersion).fullDefinition;
-  const full = Object.hasOwn(bundle.definition, namespace);
-  if (!full && !required) return undefined;
-  const checked = checkedStoredDefinition(bundle);
-  if (!checked.ok) throw new Error(`Invalid prepared definition: ${JSON.stringify(checked.findings)}`);
+  const parsed = WorkflowDefinitionV1Schema.safeParse(bundle.definition);
+  if (!parsed.success) {
+    if (!required) return undefined;
+    throw new Error('Invalid prepared definition');
+  }
   const skips = bundle.capsule.settlementContract.skipPhases;
   if (required && skips === undefined) throw new Error('Prepared capsule is missing its frozen skip policy');
-  compileDecideDefinition(record.workflowType, checked.definition, skips);
-  return checked.definition;
+  return parsed.data;
 }
 
 /** Bind identities and validate every authored task before any completion overlay. */

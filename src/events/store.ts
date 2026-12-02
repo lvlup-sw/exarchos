@@ -338,7 +338,6 @@ export class EventStore {
           ? { operationId: (cached as { operationId?: string }).operationId }
           : {}),
         ...(cached.agentId !== undefined ? { agentId: cached.agentId } : {}),
-        ...(cached.agentRole !== undefined ? { agentRole: cached.agentRole } : {}),
         ...(cached.source !== undefined ? { source: cached.source } : {}),
         ...(cached.schemaVersion !== undefined ? { schemaVersion: cached.schemaVersion } : {}),
       } as WorkflowEvent;
@@ -437,7 +436,6 @@ export class EventStore {
             ? { operationId: (e as { operationId?: string }).operationId }
             : {}),
           ...(e.agentId !== undefined ? { agentId: e.agentId } : {}),
-          ...(e.agentRole !== undefined ? { agentRole: e.agentRole } : {}),
           ...(e.source !== undefined ? { source: e.source } : {}),
           ...(e.schemaVersion !== undefined ? { schemaVersion: e.schemaVersion } : {}),
         } as WorkflowEvent),

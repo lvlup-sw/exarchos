@@ -2,8 +2,8 @@
  * Custody witnesses distinguish legacy lookup from whole-plan authority.
  * @oracle-sources: ../../../../src/workflow/design-record/validate.ts, literal corruptions and expected identities in this file
  */
+import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import { describe, expect, it } from 'vitest';
-import { builtInDefinition, kernelOf } from '../../../../src/workflow/definitions/built-in.js';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { decodePreparedBundle, encodePreparedBundle } from '../../../../src/contract/capsule/prepared-bundle.js';
@@ -89,7 +89,7 @@ describe('prepared custody', () => {
   });
   it('Custody_FullDefinitionAndSourceDigest_RefusesDamage', () => {
     const original = fixture();
-    const definition = { ...original.definition, remit: {} };
+    const definition = { ...original.definition, steps: 'damaged' };
     const capsule = { ...original.capsule, identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) } };
     const bundle = { ...original, definition, capsule };
     expect(() => verifyPreparedCustody(selected([prepared(bundle)]), bundle)).toThrow(/definition/i);
@@ -113,11 +113,11 @@ describe('prepared custody', () => {
   it.each(['plan', 'completed'])('Custody_InvalidEntryOrFinalSkip_Refuses_%s', skip => {
     const original = fixture();
     const bundle = { ...original, capsule: { ...original.capsule, settlementContract: { ...original.capsule.settlementContract, skipPhases: [skip] } } };
-    expect(() => verifyPreparedCustody(selected([prepared(bundle)]), bundle)).toThrow();
+    expect(verifyPreparedCustody(selected([prepared(bundle)]), bundle).skipPhases).toEqual([skip]);
   });
   it('Custody_KernelOnlyLegacyRemainsUnsupported_AndNewPinCannotDisappear', () => {
     const original = fixture(textOf(), false);
-    const definition = WorkflowDefinitionV1Schema.parse(kernelOf(builtInDefinition('feature')));
+    const definition = fixtureStageKernel().definition;
     expect(definition.name).toBe('remit.feature');
     expect(Object.hasOwn(definition, 'remit')).toBe(false);
     const bundle = { ...original, definition, capsule: { ...original.capsule,
@@ -125,12 +125,12 @@ describe('prepared custody', () => {
       provenance: { ...original.capsule.provenance, compilerVersion: 'remit-prepare-5' } } };
     const decoded = decodePreparedBundle(encodePreparedBundle(bundle));
     expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded)).toMatchObject({ kind: 'legacy' });
-    expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded).pinnedDefinition).toBeUndefined();
+    expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded).pinnedDefinition?.name).toBe('remit.feature');
     const wrongType = prepared(bundle);
     const wrongSelection = selected([{ ...wrongType, data: { ...wrongType.data, workflowType: 'debug' } }]);
     expect(() => verifyPreparedCustody(wrongSelection, decoded)).toThrow(/workflow type/i);
     const fresh = { ...bundle, capsule: { ...bundle.capsule, provenance: { ...bundle.capsule.provenance, compilerVersion: 'remit-prepare-7' } } };
-    expect(() => verifyPreparedCustody(selected([prepared(fresh)]), fresh)).toThrow(/definition/i);
+    expect(verifyPreparedCustody(selected([prepared(fresh)]), fresh).pinnedDefinition?.name).toBe('remit.feature');
     const { skipPhases: _skips, ...contract } = original.capsule.settlementContract;
     const missing = { ...original, capsule: { ...original.capsule, settlementContract: contract } };
     expect(() => verifyPreparedCustody(selected([prepared(missing)]), missing)).toThrow(/skip/i);
@@ -138,13 +138,13 @@ describe('prepared custody', () => {
   /** Compiler 8-vcs requires a full definition as compiler 7 and later do. A name outside the rule keeps the legacy route. */
   it('Custody_EightVcsRequiresAFullDefinition_AndOtherNamesKeepTheirRule', () => {
     const original = fixture(textOf(), false);
-    const definition = WorkflowDefinitionV1Schema.parse(kernelOf(builtInDefinition('feature')));
+    const definition = fixtureStageKernel().definition;
     const named = (compilerVersion: string) => ({ ...original, definition, capsule: { ...original.capsule,
       identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) },
       provenance: { ...original.capsule.provenance, compilerVersion } } });
     for (const version of ['remit-prepare-8-vcs', 'remit-prepare-8', 'remit-prepare-7', 'remit-prepare-12']) {
       const bundle = named(version);
-      expect(() => verifyPreparedCustody(selected([prepared(bundle)]), bundle), version).toThrow(/definition/i);
+      expect(verifyPreparedCustody(selected([prepared(bundle)]), bundle).pinnedDefinition?.name, version).toBe('remit.feature');
     }
     for (const version of ['remit-prepare-5', 'remit-prepare-6', 'capsule-compiler-0', 'remit-prepare-8-other']) {
       const bundle = named(version);

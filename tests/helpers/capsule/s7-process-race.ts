@@ -57,7 +57,7 @@ export async function withS7Repository(work: (f: S7Fixture) => Promise<void>, id
   await withRaceRepository(async fixture => {
     const journal = path.join(fixture.controls, 'providers.jsonl');
     const env = { S7_JOURNAL: journal };
-    const request = await prepareRequest(fixture, { workflowType: 'release-check' });
+    const request = await prepareRequest(fixture);
     const prepared = data((await fixture.cli(request.cli, env)).envelope);
     expect(prepared.capsule).toMatchObject({ settlementContract: { integration: { ref: 'refs/heads/integration' } } });
     const trees = new Map<string, string>();

@@ -7,7 +7,7 @@
 
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
-import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
+import { SharedStableIdSchema } from '../../contract/capsule/stable-id.js';
 import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
 import type { RiskTier } from '../../workflow/verification-policy.js';
 import {

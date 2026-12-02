@@ -63,15 +63,7 @@ export async function runGatePreflight(
     };
   }
 
-  const resolved = await resolveRepoRoot(
-    {
-      repoRoot: params.repoRoot,
-      worktreePath: params.worktreePath,
-      featureId: params.featureId,
-      taskId: params.taskId,
-    },
-    eventStore,
-  );
+  const resolved = resolveRepoRoot({ repoRoot: params.repoRoot, worktreePath: params.worktreePath });
   if (!resolved.ok) {
     return {
       ok: false,

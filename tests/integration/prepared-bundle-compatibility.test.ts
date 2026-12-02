@@ -1,15 +1,13 @@
 /** Structural prepared bundles retain old bytes and optional field absence.
  * @oracle-sources: ../../src/contract/capsule/prepared-bundle.ts, old bundle bytes captured from the immutable base and literal receipt cases
  */
+import { fixtureStageKernel } from '../helpers/capsule/stage-kernel.js';
 import { describe, it, expect } from 'vitest';
 import { fc } from '@fast-check/vitest';
 import { readFileSync } from 'node:fs';
 import { encodePreparedBundle, decodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { baseValidCapsule, baseValidDefinition, profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
-import { compileDecideDefinition } from '../../src/workflow/decide/edges.js';
-import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { lowerDefinition } from '../../src/verbs/prepare/pin-definition.js';
 import { recompiledSliceOf } from '../../src/verbs/prepare/recompiled-slice.js';
 import { adjudicateSettlement } from '../../src/verbs/settle/adjudicate.js';
 import { selectPreparedAuthority, verifyPreparedCustody } from '../../src/workflow/capsule/prepared-custody.js';
@@ -65,7 +63,7 @@ describe('prepared bundle compatibility', () => {
     for (const compiler of [5, 6, 7]) {
       const original = fixture(undefined, compiler === 7);
       const definition = compiler === 5
-        ? lowerDefinition('feature', builtInDefinition('feature')).definition
+        ? fixtureStageKernel().definition
         : original.definition;
       const capsule = original.capsule;
       capsule.identity.definitionVersion = contentDigest(definition);
@@ -81,7 +79,7 @@ describe('prepared bundle compatibility', () => {
       if (selection === undefined) throw new Error('Missing prepared authority');
       const authority = verifyPreparedCustody(selection, stored);
       expect(authority.kind).toBe(compiler === 7 ? 'typed' : 'legacy');
-      expect(authority.pinnedDefinition !== undefined).toBe(compiler !== 5);
+      expect(authority.pinnedDefinition).toEqual(definition);
       expect(authority.skipPhases).toEqual(compiler === 7 ? [] : undefined);
       expect(() => verifyPreparedCustody({
         ...selection, record: { ...selection.record, compilerVersion: 'remit-prepare-99' },
@@ -128,7 +126,6 @@ describe('prepared bundle compatibility', () => {
     capsule.settlementContract.skipPhases=['','unknown'];
     const retained = decodePreparedBundle(encodePreparedBundle({capsule,definition:baseValidDefinition()})).capsule.settlementContract.skipPhases;
     expect(retained).toEqual(['','unknown']);
-    expect(compileDecideDefinition('feature',builtInDefinition('feature'),retained)).toEqual(compileDecideDefinition('feature',builtInDefinition('feature'),[]));
     capsule.settlementContract.skipPhases=[];
     expect(decodePreparedBundle(encodePreparedBundle({capsule,definition:baseValidDefinition()})).capsule.settlementContract.skipPhases).toEqual([]);
   });

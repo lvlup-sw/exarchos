@@ -144,8 +144,8 @@ describe('DR-2 boot gate — initializeContext refuses to start on an unresolvab
    * The gate then reports the seeded fault that stops the boot, and the call returns.
    * The table is a spread of the shipped table, so its type stays total over the diagnostic codes.
    *
-   * The second call is the control. It uses the real catalog and one conforming emission edge for
-   * each capability registration. It reports nothing, so the seeded fault causes the first report.
+   * The second call uses the unmodified live catalog and its declared emissions.
+   * It reports nothing, so the seeded fault causes the first report.
    */
   it('StartupAssertion_ObserveSeverity_ReportsWithoutThrowing', async () => {
     vi.resetModules();
@@ -188,17 +188,6 @@ describe('DR-2 boot gate — initializeContext refuses to start on an unresolvab
     expect(reported[0]).toContain(SEEDED_EVENT);
     expect(reported[0]).toContain(SEEDED_PROVIDER);
 
-    const conformingEmissions: { event: string; action: string; declaringTool: string }[] = [];
-    for (const [event, registration] of Object.entries(EVENT_ANNOTATIONS)) {
-      if (registration.tier !== 'capability') continue;
-      conformingEmissions.push({
-        event,
-        action: `${event}-emitter`,
-        declaringTool: registration.provider,
-      });
-    }
-    expect(conformingEmissions.length).toBeGreaterThan(0);
-
     const quiet: string[] = [];
     const clean = assertRegistrationWeldsAtStartup(
       EVENT_ANNOTATIONS,
@@ -207,7 +196,6 @@ describe('DR-2 boot gate — initializeContext refuses to start on an unresolvab
       WELD_RESOLUTION_POLICY,
       observeEverything,
       (message) => quiet.push(message),
-      conformingEmissions,
     );
     expect(clean.ok).toBe(true);
     expect(quiet).toEqual([]);

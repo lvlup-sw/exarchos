@@ -72,14 +72,6 @@ export const MODULE_EMISSIONS: readonly ModuleEmission[] = Object.freeze([
       'emitter of the report about itself.',
   },
   {
-    event: 'session.machinery_consumed',
-    module: 'dispatch/core/interceptors/session-machinery.ts',
-    trigger: 'dispatch-interceptor',
-    rationale:
-      'Appended by a dispatch interceptor that records machinery consumption for the session, ' +
-      'independent of which action was routed. Same shape as the emission verifier beside it.',
-  },
-  {
     event: 'elicitation.requested',
     module: 'dispatch/elicitation-dispatch.ts',
     trigger: 'dispatch-interceptor',

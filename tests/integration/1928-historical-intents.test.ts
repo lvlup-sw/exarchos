@@ -159,7 +159,7 @@ interface CapturedCustody {
 /** Import original members and run bytes. SQL envelope serialization is reconstructed from captured values, not recaptured. */
 async function importedCustody(original: CapturedCustody) {
   const f = await fixture();
-  const rows = [...original.rows, ...original.vcsRows].map(row => WorkflowEventBase.passthrough().parse(row));
+  const rows = [...original.rows, ...original.vcsRows].map(row => WorkflowEventBase.extend({ type: z.string() }).passthrough().parse(row));
   for (const row of rows) f.backend.appendEvent(row.streamId, row);
   const bytes = Buffer.from(original.runBytesBase64, 'base64');
   const digest = await f.events.bundleStore.put(bytes);

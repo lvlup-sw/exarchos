@@ -143,13 +143,11 @@ invariants:
       - settlement-receipts
       - phase-transitions
     summary: >
-      The authored workflow definitions are the authority for phase
-      sequencing. The phase is an internal projection of settlement rows and
-      prepare bootstrap rows. No tool is a phase mutator: settle moves the
-      phase in its commit when the edge conditions of the definition admit,
-      and prepare writes the bootstrap prefix. Amended 2026-11-27 (D10a,
-      pending review): the HSM and workflow.transition are no longer the
-      authority.
+      The built-in stage table defines phase sequencing. Prepare records the
+      first stage after it checks the approved plan. Settle advances the pinned
+      stage path when the stage guarantee holds or the stage permits rework.
+      The phase projection folds those rows. A blocked stage or an exhausted
+      rework allowance requires a decision.
     citations:
       - "Harel, *Statecharts: A Visual Formalism for Complex Systems* (Science
         of Computer Programming 1987):
@@ -160,8 +158,9 @@ invariants:
         https://jeremydmiller.com/2023/12/06/building-a-critter-stack-applicati\
         on-wolverines-aggregate-handler-workflow-ftw/"
     references:
-      - src/workflow/definitions/built-in.ts
-      - src/workflow/decide/decide.ts
+      - src/workflow/stages/template.ts
+      - src/workflow/stages/advance.ts
+      - src/verbs/settle/handler.ts
       - lvlup-sw/docs:remit/docs/architecture/runtime.md#§3-L4
 
   - id: INV-10

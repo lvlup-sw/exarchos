@@ -11,8 +11,8 @@
  * deviation also commits one design revision, numbered inside the write transaction.
  *
  * The operation claim derives from the batch identity, so a resubmitted batch gets its existing verdict. The commit can
- * also move the phase. It decides on the ledger fold of its own rows, under the pinned definition. It moves only on one
- * plain explicit edge out of the batch step. The rows of the move come before the settlement record.
+ * also move the phase. It uses the pinned stage path and the facts from the ledger fold of its own rows.
+ * The rows of the move come before the settlement record.
  */
 
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
@@ -29,7 +29,7 @@ import {
   type CapsuleScope,
   type RemitCapsuleV1,
 } from '../../contract/capsule/remit-capsule.js';
-import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
+import { SharedStableIdSchema } from '../../contract/capsule/stable-id.js';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../contract/request-context.js';
 import type { DispatchContext } from '../../dispatch/core/dispatch.js';
 import { runExclusivePerOperation } from '../../dispatch/core/operation-serializer.js';
@@ -45,6 +45,7 @@ import {
   DeviationDecidedData,
   DeviationProposedData,
   ExecutionSettledData,
+  TaskFailedData,
   type ExecutionSettled,
   type WorkflowEvent,
 } from '../../events/schemas.js';
@@ -53,13 +54,11 @@ import { rowStatusByTask, foldGuardInput, foldWorkflowState } from '../../projec
 import { canonicalPath, processObservationalGitPath } from '../../utils/git-tree.js';
 import { observeConstrainedClaimedTree } from './claimed-tree.js';
 import { evidenceArtifactResolver } from '../../workflow/admission/evidence-artifact.js';
-import { decide, type EdgeVerdict } from '../../workflow/decide/decide.js';
-import { compileDecideDefinition, type DecideDefinition, type DecideEdge } from '../../workflow/decide/edges.js';
-import { frozenFloorOf, mergeFloors, phaseMoveEvents, statedCoordinate } from '../../workflow/decide/emit.js';
-import { phaseRowsOf } from '../../workflow/decide/rows.js';
-import { pinnedExtensionOf, transitionOptionsOf } from '../../workflow/decide/pinned.js';
-import { validateExtension } from '../../workflow/definitions/extension.js';
-import { stageKindOf } from '../../workflow/definitions/step-locator.js';
+import { transitionOptionsOf } from '../../workflow/transition-options.js';
+import { advanceStage, stageMoveRows, targetKindOf, type StageMoveRow } from '../../workflow/stages/advance.js';
+import { completionFactsOf, reworkCountOf } from '../../workflow/stages/facts.js';
+import { stagePathForDefinitionVersion } from '../../workflow/stages/kernel.js';
+import { stagePathFor } from '../../workflow/stages/template.js';
 import { allocatePhaseAttemptId, readPhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 import type { VerificationProfile } from '../../workflow/verification/profile.js';
 import { compileIntent } from '../execute/compile.js';
@@ -118,6 +117,7 @@ import {
 import {
   MAX_AFFECTED_TASKS_PER_DEVIATION,
   MAX_DEVIATIONS_PER_BATCH,
+  type EdgeVerdict,
   type PendingDeviation,
   type PhaseMove,
   type PhaseMoveHop,
@@ -1678,9 +1678,6 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
   }
 }
 
-/** The trigger of each row of a settle move. */
-const SETTLE_TRIGGER = 'settle';
-
 /** The reason of a commit that did not decide the phase. */
 type NotDecidedReason = Extract<PhaseMove, { readonly kind: 'not-decided' }>['reason'];
 
@@ -1701,42 +1698,6 @@ function notDecided(reason: NotDecidedReason): PhaseDecision {
 /** The decision of a commit that decided and kept the phase. It appends no row, and it lists each edge verdict. */
 function stayed(phase: string, reason: StayedReason, edges: readonly EdgeVerdict[]): PhaseDecision {
   return { phaseMove: { kind: 'stayed', phase, reason, edges: [...edges] }, rows: [] };
-}
-
-/**
- * Compiles the definition that a capsule pins into its decide form. A kernel-only pin of an earlier compiler,
- * an extension that breaks a reference rule and a condition that does not compile each give `undefined`.
- */
-function pinnedDecideDefinition(workflowType: string, definition: WorkflowDefinitionV1, skips?: readonly string[]): DecideDefinition | undefined {
-  const extension = pinnedExtensionOf(definition);
-  if (extension === undefined) return undefined;
-  if (validateExtension(definition, definition, extension).length > 0) return undefined;
-  try {
-    return compileDecideDefinition(workflowType, { ...definition, remit: extension }, skips);
-  } catch {
-    return undefined;
-  }
-}
-
-/** True when the configured skip list names a step or a group of the pinned definition. */
-function skipsAPinnedStep(def: DecideDefinition, skipPhases: readonly string[] | undefined): boolean {
-  return (skipPhases ?? []).some(
-    (skip) => def.steps.some((step) => step.stepId === skip) || def.groups.some((group) => group.groupId === skip),
-  );
-}
-
-/**
- * True when an edge is plain. A plain edge keeps its source and its target in the same groups, and it has no fix-cycle
- * flag and no revision flag. An edge into the cancel target is not plain, because its move gives the cancel trail.
- */
-function isPlainEdge(def: DecideDefinition, edge: DecideEdge): boolean {
-  const groupOf = (phase: string): string | undefined => def.steps.find((step) => step.stepId === phase)?.groupId;
-  return (
-    groupOf(edge.from) === groupOf(edge.to) &&
-    edge.isFixCycle !== true &&
-    edge.isRevision !== true &&
-    edge.to !== def.cancel?.to
-  );
 }
 
 /** Returns a stored row of a commit snapshot as a workflow event. The fold reads only the identity, the type and the data. */
@@ -1760,45 +1721,8 @@ interface PhaseDecisionInput {
   readonly version: number;
   /** The judgement inside the commit. Its critic verdict and boundary say which stages this batch judged. */
   readonly judgement: SettlementJudgement;
-  /** The settlement record of the commit. A compiler 9 walk folds it before it decides, so its critic and boundary reach the guards. */
+  /** The settlement record of the commit, with the evidence for this batch's stage decisions. */
   readonly record: { readonly type: string; readonly data: Record<string, unknown>; readonly timestamp: string };
-}
-
-/**
- * True when a walk can take an edge. The edge is explicit, it has no route, no fix-cycle flag and no revision flag,
- * and it does not reach the cancel target. A walk crosses a group boundary, so a group exit is walkable.
- */
-function isWalkableEdge(def: DecideDefinition, edge: DecideEdge, routes: boolean): boolean {
-  const route = edge.route.node;
-  return (routes || (route.kind === 'all' && route.operands.length === 0)) && edge.isFixCycle !== true
-    && edge.isRevision !== true && edge.to !== def.cancel?.to;
-}
-
-/**
- * True when a move from a step of the pinned stage path stays on that path.
- * The target is the next stage step. After the last stage, the target is a terminal step or a step that is no stage of the pinned definition.
- * The locator ends the path before such a step. A source step that is no stage gives false.
- */
-function onPinnedPath(def: DecideDefinition, call: SettlementCall, from: string, to: string): boolean {
-  const stages = call.inputs.capsule.graph.stages ?? [];
-  const index = stages.findIndex(stage => stage.stepId === from);
-  if (index < 0) return false;
-  const next = stages[index + 1]?.stepId;
-  if (next !== undefined) return to === next;
-  if (def.steps.some(step => step.stepId === to && step.isFinal)) return true;
-  const extension = pinnedExtensionOf(call.pinnedDefinition);
-  return extension !== undefined && def.steps.some(step => step.stepId === to)
-    && stageKindOf({ ...call.pinnedDefinition, remit: extension }, to) === undefined;
-}
-
-/**
- * The admitted edge out of a step that the pinned stage path names, when more than one explicit edge admits.
- * The path names the next stage step, or a terminal step after the last stage. Only one admitted edge can reach that target.
- */
-function pinnedPathEdge(def: DecideDefinition, call: SettlementCall, from: string, verdicts: readonly { readonly transitionId: string; readonly verdict: string }[]): DecideEdge | undefined {
-  const allowed = new Set(verdicts.filter(verdict => verdict.verdict === 'allow').map(verdict => verdict.transitionId));
-  const candidates = def.edges.filter(edge => edge.from === from && allowed.has(edge.transitionId) && onPinnedPath(def, call, from, edge.to));
-  return candidates.length === 1 ? candidates[0] : undefined;
 }
 
 /**
@@ -1835,23 +1759,18 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
 }
 
 /**
- * Named and latest authority must agree before a settlement moves the phase. The named definition freezes skip routing.
- * A compiler 8 commit takes one plain explicit edge. A staged commit walks: it decides, adds the rows of the move to the in-memory fold,
- * and decides again. The fold starts with the record of the commit, and each hop starts at a step whose stage this batch judged.
- *
- * A compiler 9 walk takes no route edge. A compiler 10 walk takes a route edge, but no fix-cycle, revision or cancel edge.
- * When more than one edge admits, a compiler 10 walk takes the one edge to the next step of the pinned stage path.
- * A compiler 10 walk never leaves that path. An admitted edge off the path stops the walk, and a first hop off the path stays with `edge-not-plain`.
- *
- * A NEEDS_FIXES critic thus leaves the phase at the critic step. Each move joins the current coordinate and the frozen gate floor of the target.
- *
- * The commit stores the hop rows first and the record last, because replay and standing find the record at the tail sequence.
+ * Advance through the stages judged by this batch. An explicit stage failure can use its rework allowance.
+ * A rework move ends the walk so the target gets a fresh attempt. The commit stores the hop rows before the record.
  */
 function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   const { call, outcome, revised, events, version, judgement } = input;
   const staged = compilerPolicy(call.inputs.capsule.provenance.compilerVersion).stages;
   const stageCorrective = staged && onlyStagesUnresolved(call, outcome, judgement);
-  if (!SETTLEMENT_OUTCOME_RULES[outcome].movesPhase && !stageCorrective) return notDecided('outcome-does-not-move');
+  const movesOnOutcome = SETTLEMENT_OUTCOME_RULES[outcome].movesPhase || stageCorrective;
+  const failedBoundary = staged && outcome === 'corrective-capsule' && call.inputs.integrationFailure !== undefined
+    ? call.inputs.capsule.graph.stages?.find(stage => stage.kind === 'boundary')?.stepId
+    : undefined;
+  if (!movesOnOutcome && failedBoundary === undefined) return notDecided('outcome-does-not-move');
   if (revised) return notDecided('design-revision');
   const named = call.namedAuthority;
   const latest = call.latestAuthority;
@@ -1866,10 +1785,7 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
       return run === undefined ? call.inputs.acceptedStanding?.has(task.taskId) === true
         : run.kind === 'ran' && run.outcome.kind === 'verified';
     })) return notDecided('outcome-does-not-move');
-  const def = pinnedDecideDefinition(call.workflowType, call.pinnedDefinition, named.skipPhases);
-  if (def === undefined) return notDecided('unpinned-definition');
   const options = transitionOptionsOf(call.ctx.projectConfig);
-  if (named.skipPhases === undefined && skipsAPinnedStep(def, options?.skipPhases)) return notDecided('skip-phases-config');
   const guardOptions = { config: options ?? {}, ...(latest.kind === 'typed' ? { authoritativeTasks: latest.snapshot.tasks } : {}) };
   let rows: WorkflowEvent[];
   let prior: Readonly<Record<string, unknown>>;
@@ -1887,59 +1803,78 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
     if (!latest.capsule.graph.tasks.every(task => statuses.get(task.taskId) === 'complete')) return notDecided('outcome-does-not-move');
   }
   const from = typeof prior.phase === 'string' ? prior.phase : '';
-  const judged = staged ? judgedStageSteps(call, judgement) : new Set<string>();
-  if (staged) {
-    if (!judged.has(from)) return notDecided(stageCorrective ? 'outcome-does-not-move' : 'off-batch-step');
-  } else if (!(compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable ? latest.capsule : call.inputs.capsule).graph.tasks.every((task) => task.stepId === from)) {
-    return notDecided('off-batch-step');
+  if (!movesOnOutcome && from !== failedBoundary) return notDecided('outcome-does-not-move');
+  const openingFacts = completionFactsOf(guardInput);
+  const selectedPath = staged
+    ? stagePathForDefinitionVersion(call.workflowType, named.capsule.identity.definitionVersion)
+    : stagePathFor(call.workflowType, {
+      ...(typeof openingFacts.track === 'string' && openingFacts.track.length > 0 ? { track: openingFacts.track } : {}),
+      ...(typeof openingFacts['oneshot.synthesisPolicy'] === 'string' && openingFacts['oneshot.synthesisPolicy'].length > 0
+        ? { synthesisPolicy: openingFacts['oneshot.synthesisPolicy'] }
+        : {}),
+      synthesisRequested: openingFacts['synthesis.requested'] === true,
+    });
+  if (selectedPath === undefined) return notDecided('unpinned-definition');
+  if (named.skipPhases === undefined && (options?.skipPhases ?? []).some((skip) => selectedPath.stages.some((stage) => stage.stepId === skip))) {
+    return notDecided('skip-phases-config');
   }
-  const limit = staged ? Math.max(1, call.inputs.capsule.graph.stages?.length ?? 1) : 1;
+  const judged = staged ? judgedStageSteps(call, judgement) : new Set<string>();
+  const critic = judgement.verdict.critic;
+  const failedStage = (phase: string): boolean =>
+    phase === failedBoundary || (critic?.stepId === phase && critic.verdict === 'NEEDS_FIXES');
+  const opening = advanceStage(selectedPath, from, openingFacts, reworkCountOf(rows, from), failedStage(from));
+  if (opening.kind === 'stay' && (opening.reason === 'blocked' || opening.reason === 'rework-exhausted')) {
+    return stayed(from, 'decision-required', []);
+  }
+  if (staged) {
+    if (!judged.has(from) && !failedStage(from)) return notDecided(stageCorrective ? 'outcome-does-not-move' : 'off-batch-step');
+  } else {
+    const tasks = (compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable ? latest.capsule : call.inputs.capsule).graph.tasks;
+    const named = tasks.filter((task) => typeof task.stepId === 'string');
+    if (named.length > 0 && named.some((task) => task.stepId !== from)) return notDecided('off-batch-step');
+  }
+  const limit = staged ? Math.max(1, call.inputs.capsule.graph.stages?.length ?? selectedPath.stages.length) : 1;
   const hops: PhaseMoveHop[] = [];
   const moveRows: EventInput[] = [];
   let phase = from;
   let attempt: unknown = readPhaseAttemptId(prior);
-  let first: { readonly transitionId: string; readonly guardId?: string } | undefined;
-  const routes = compilerPolicy(call.inputs.capsule.provenance.compilerVersion).workflowStages;
+  let first: { readonly transitionId: string } | undefined;
   for (let hop = 0; hop < limit; hop += 1) {
-    const decided = decide(def, guardInput);
-    const pinnedMove = routes && decided.kind === 'stay' ? pinnedPathEdge(def, call, phase, decided.verdicts) : undefined;
-    if (decided.kind !== 'admit' && pinnedMove === undefined) {
+    const move = hop === 0 ? opening
+      : advanceStage(selectedPath, phase, completionFactsOf(guardInput), reworkCountOf(rows, phase), failedStage(phase));
+    if (move.kind !== 'move') {
       if (hops.length > 0) break;
-      if (decided.kind === 'stay') {
-        const admitted = decided.verdicts.filter((verdict) => verdict.verdict === 'allow').length;
-        return stayed(from, admitted === 0 ? 'no-edge-admits' : 'edges-admit', decided.verdicts);
-      }
       return stayed(from, 'no-edge-admits', []);
     }
-    const move = pinnedMove ?? (decided.kind === 'admit' ? decided.move : undefined);
-    const verdicts = decided.kind === 'admit' || decided.kind === 'stay' ? decided.verdicts : [];
-    if (move === undefined || move.edgeKind !== 'explicit' || !(staged ? isWalkableEdge(def, move, routes) : isPlainEdge(def, move))
-      || (routes && !onPinnedPath(def, call, phase, move.to))) {
-      if (hops.length > 0) break;
-      return stayed(from, 'edge-not-plain', verdicts);
-    }
     const phaseAttemptId = allocatePhaseAttemptId(call.streamId, phase, move.to, attempt, version + moveRows.length);
-    const priorCoordinate = statedCoordinate(guardInput);
-    const floor = mergeFloors([
-      priorCoordinate === null ? null : { coordinates: [priorCoordinate] },
-      frozenFloorOf(rows, move.to),
-    ]);
-    const result = phaseMoveEvents(def, { ...guardInput, _pendingPhaseAttemptId: phaseAttemptId }, move, floor);
-    if (!result.success) {
+    let hopRows: readonly StageMoveRow[];
+    try {
+      hopRows = stageMoveRows({
+        streamId: call.streamId,
+        workflowType: call.workflowType,
+        from: phase,
+        to: move.to,
+        rework: move.rework,
+        phaseAttemptId,
+        targetKind: targetKindOf(selectedPath, move.to),
+        riskTier: guardInput.riskTier,
+        boundaryTouching: guardInput.boundaryTouching,
+        priorReworkCount: reworkCountOf(rows, phase),
+        priorRows: rows,
+      });
+    } catch {
       if (hops.length > 0) break;
-      return stayed(from, 'phase-blocked', verdicts);
+      return stayed(from, 'phase-blocked', []);
     }
-    const moveEvents = result.events.map((event) => ({ ...event, trigger: SETTLE_TRIGGER }));
-    const hopRows = phaseRowsOf(moveEvents, call.streamId, { guardId: move.guardId, rows }).map((row) => ({ ...row }));
     for (const row of hopRows) {
       rows.push(plannedEventOf(call.streamId, version + moveRows.length + 2, input.record.timestamp, row));
-      moveRows.push(row);
+      moveRows.push({ ...row });
     }
     hops.push({ from: phase, to: move.to, transitionId: move.transitionId });
-    first ??= { transitionId: move.transitionId, ...(move.guardId === undefined ? {} : { guardId: move.guardId }) };
+    first ??= { transitionId: move.transitionId };
     phase = move.to;
     attempt = phaseAttemptId;
-    if (!staged || !judged.has(phase)) break;
+    if (!staged || move.rework || !judged.has(phase)) break;
     try {
       guardInput = { ...foldGuardInput(rows, guardOptions) };
     } catch {
@@ -1953,7 +1888,6 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
       from,
       to: phase,
       transitionId: first.transitionId,
-      ...(first.guardId === undefined ? {} : { guardId: first.guardId }),
       phaseAttemptId: attempt,
       ...(hops.length > 1 ? { path: hops } : {}),
     },
@@ -2159,9 +2093,23 @@ async function commitJudgement(
               record: { type: record.type, data, timestamp: settledAt },
             });
             const phaseRows = phase.rows.map((row) => stampFromAmbient({ ...row, timestamp: settledAt }));
+            const unresolvedTasks = new Set(committed.verdict.unresolved.map(({ taskId }) => taskId));
+            const failedTasks = committed.verdict.outcome === 'corrective-capsule'
+              ? committed.traces.filter(trace =>
+                trace.outcome === 'failed' && trace.operationId !== undefined && unresolvedTasks.has(trace.taskId))
+              : [];
+            const failedRows = failedTasks.map(trace => stampFromAmbient({
+              type: 'task.failed',
+              timestamp: settledAt,
+              data: TaskFailedData.parse({
+                taskId: trace.taskId,
+                error: (trace.message ?? 'Task verification failed.').slice(0, 500),
+              }),
+            }));
             const events = [
               ...proposals,
               ...decidedRows,
+              ...failedRows,
               ...(revision !== undefined ? [revision.row] : []),
               ...phaseRows,
               record,

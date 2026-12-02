@@ -5,7 +5,7 @@
  * A second hand-written fold can diverge from it in silence.
  *
  * A file is a workflow-state fold when its code holds both a `case 'workflow.transition':` arm
- * and a `case 'merge.executed':` arm. The two arms together separate the fold from other switches
+ * and a `case 'execution.settled':` arm. The two arms together separate the fold from other switches
  * over event types. The gate skips `*.test.ts`, `*.bench.ts`, `__tests__` and `benchmarks`.
  *
  * Exit 0: clean. Exit 1: violations, printed to stderr as `path:line excerpt`.
@@ -22,7 +22,7 @@ const DEFAULT_SRC_ROOT = path.join(REPO_ROOT, 'src');
 
 /** The two case-arm signatures whose conjunction marks a workflow-state fold. */
 const CASE_TRANSITION = /case\s+['"]workflow\.transition['"]\s*:/;
-const CASE_MERGE_EXECUTED = /case\s+['"]merge\.executed['"]\s*:/;
+const CASE_EXECUTION_SETTLED = /case\s+['"]execution\.settled['"]\s*:/;
 
 /** The canonical workflow-state fold path relative to the source root. */
 const ALLOWLIST = new Set(['projections/views/workflow-state-projection.ts']);
@@ -122,7 +122,7 @@ function findViolations(srcRoot) {
     }
 
     const stripped = stripComments(content);
-    if (!CASE_TRANSITION.test(stripped) || !CASE_MERGE_EXECUTED.test(stripped)) {
+    if (!CASE_TRANSITION.test(stripped) || !CASE_EXECUTION_SETTLED.test(stripped)) {
       continue;
     }
 
@@ -168,7 +168,7 @@ function main() {
   process.stderr.write(
     'INV-1: exactly one module folds WorkflowEvent -> WorkflowStateView. Fold through\n' +
       'workflowStateProjection (the workflow-state@v1 reducer) instead of a second\n' +
-      "switch with `case 'workflow.transition'` + `case 'merge.executed'`.\n\n",
+      "switch with `case 'workflow.transition'` + `case 'execution.settled'`.\n\n",
   );
   for (const v of violations) {
     process.stderr.write(`  ${v.path}:${v.line}  ${v.excerpt}\n`);

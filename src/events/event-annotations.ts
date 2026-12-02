@@ -5,24 +5,12 @@
 // Each entry comes from two measurements: the code that appends the event, and the reducers
 // and views that fold it.
 //
-// The judgment content schemas come from a leaf module. A value import of `schemas.js` makes an
-// import cycle, which throws at load under Node ESM and fails `tools/audit/cycle-gate.ts`.
-//
 // This module does not name `EventAnnotationSource`, not even as a type. The reachability checks
 // follow type-only imports, and that name makes `contract/declaration.ts` reachable from every
 // registration site. A registration site must not import that envelope. The proof that this table
 // implements the port is in `event-declarations.ts`.
 
 import type { EventEmissionSource } from './schemas.js';
-import {
-  RemediationAttemptedDataSchema,
-  RemediationSucceededDataSchema,
-  ReviewCompletedData,
-  ReviewEscalatedData,
-  ReviewFindingData,
-  TestResultData,
-  TypecheckResultData,
-} from './judgment-content-schemas.js';
 import {
   findTierSourceDisagreement,
   resolveEmissionSource,
@@ -49,101 +37,18 @@ export type DeclaredEmissionSources = Readonly<Record<string, EventEmissionSourc
 export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Object.freeze({
   'workflow.started': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
   'workflow.transition': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
-  'workflow.compound-entry': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'transition-record',
-  },
-  'workflow.compound-exit': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'transition-record',
-  },
-  'workflow.plan-revision': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'transition-record',
-  },
-  /** Retired with `prepare_review`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.plan-review-dispatched': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'transition-record',
-  },
-  'workflow.guard-failed': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'transition-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.cancel': { lifecycle: 'retired', tier: 'substrate', rationale: 'transition-record' },
-  /** Retired with `request_synthesize`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'synthesize.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'transition-record',
-  },
   /**
    * `phase.entered` freezes the resolved obligation, and `phase.exited` records the aggregate
-   * gate status. A replay folds the same obligation that the live HSM saw.
+   * gate status. A replay uses the obligation recorded by prepare or settle.
    */
   'phase.entered': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
   'phase.exited': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
-  /**
-   * The gate-set resolver for an IMPLEMENT phase threw, and the boundary refused the dispatch.
-   */
-  'phase.blocked': { lifecycle: 'active', tier: 'substrate', rationale: 'transition-record' },
 
   'state.patched': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  'tool.invoked': { lifecycle: 'retired', tier: 'substrate', rationale: 'append-path' },
-  'hsm.deprecated_action_invoked': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'append-path',
-  },
   'workspace.resolved': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
   'elicitation.requested': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
   'elicitation.fulfilled': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
   'elicitation.declined': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  /** Retired with workflow checkpoint. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.checkpoint': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
-  'workflow.checkpoint_requested': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  /** Retired with workflow checkpoint. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.checkpoint_written': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  'workflow.checkpoint_superseded': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  /** Retired with workflow rehydrate. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.rehydrated': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
-  'workflow.snapshot_taken': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  'workflow.projection_degraded': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  /** Retired with `prune_stale_workflows`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.pruned': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
-  /** Retired with workflow cleanup. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.cleanup': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
-  'session.machinery_consumed': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
   /**
    * `publishProjectionFreshness` appends these on the `meta/projection-health` stream after it
    * compares a cursor with the stream tail.
@@ -154,262 +59,13 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     tier: 'substrate',
     rationale: 'session-lifecycle',
   },
-  /**
-   * The JSONL-to-SQLite importer and the V3-to-V4 and V5-to-V6 schema migrations append these
-   * store events.
-   */
-  'migration.legacy_jsonl_imported': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  'migration.completed': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  'migration.failed': { lifecycle: 'active', tier: 'substrate', rationale: 'session-lifecycle' },
-  'migration.workflow_type_unknown': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-  'migration.correlation_backfill_progress': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'session-lifecycle',
-  },
-
-  /** Retired with workflow update and transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.cas-failed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'concurrency-outcome',
-  },
-  'workflow.circuit-open': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'concurrency-outcome',
-  },
-  /**
-   * The fencing-token epoch. The process manager rejected writes from an instance with a stale epoch, and this event recorded the winner.
-   * Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event.
-   */
-  'cancel.ownership-acquired': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'concurrency-outcome',
-  },
-
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'workflow.compensation': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'compensation-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.requested': { lifecycle: 'retired', tier: 'substrate', rationale: 'compensation-record' },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.compensation-requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'compensation-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.compensation-completed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'compensation-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.compensation-failed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'compensation-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.compensation-retry-scheduled': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'compensation-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.manual-intervention-required': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'compensation-record',
-  },
-  /** Retired with workflow cancel. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'cancel.ready': { lifecycle: 'retired', tier: 'substrate', rationale: 'compensation-record' },
-
-  'stack.enqueued': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with the code-quality view, whose regression detector wrote it. The schema stays so that old logs stay readable as data. No code writes this event, and no view folds it. */
-  'quality.regression': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'quality.hint.generated': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  'quality.refinement.suggested': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
   'diagnostic.executed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with workflow update and transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'checkpoint.enforced': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with workflow update and transition. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'checkpoint.state_missing': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with `prepare_synthesis`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'preflight.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `prepare_synthesis`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'preflight.blocked': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'provider.unknown-tier': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'provider.parse-error': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `classify_review_items`. The schema stays so that old logs replay the same, but no code writes this event. */
-  'dispatch.classified': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `prune_stale_workflows`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'prune.diagnostics': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `prepare_delegation`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'dispatch.preflight': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `prepare_delegation`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'stash.detected': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'command.resolved': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'spec.legacy_capabilities_array': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  'phase.contract_missing': {
-    lifecycle: 'active',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with `invariants_add`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'invariant.authored': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `invariants_amend`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'invariant.amended': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `invariants_add`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'catalog.registered': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with the mutation gate. The schema stays so that old logs replay the same, but no code writes this event. */
-  'mutation.executing_started': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the mutation gate. The schema stays so that old logs replay the same, but no code writes this event. */
-  'mutation.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   'feedback.recorded': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `merge_orchestrate`. The schema, the readers and the projections stay so that old logs replay the same, but no code writes this event. */
-  'merge.retry_attempt': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /**
-   * Retired with `merge_orchestrate`. The schema stays so that old logs replay the same, but no code writes this event.
-   * Its only reader was the retired merge orchestrator projection, so it is an operation record of history.
-   */
-  'merge.completed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `merge_orchestrate`. The schema, the readers and the projections stay so that old logs replay the same, but no code writes this event. */
-  'merge.executing_started': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  'pr.created': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'pr.merged': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'pr.commented': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  'issue.created': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'onboard.requested': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'onboard.executed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'export.requested': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'export.executed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'pr.create.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'pr.create.executed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'pr.comment.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'pr.comment.executed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'issue.create.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the provider writers. The schema stays so that old logs replay the same, but no code writes this event. */
-  'issue.create.executed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /**
-   * Retired with the ledger-only cancel. The cancel compensator wrote these two-event VCS operations,
-   * and now it records its resources in `workflow.compensation`. The schemas stay so that old logs
-   * replay the same, but no code writes these events.
-   */
-  'branch.delete.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  'branch.delete.executed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the ledger-only cancel. The schema stays so that old logs replay the same, but no code writes this event. */
-  'worktree.remove.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the launcher. The schema stays so that old logs replay the same, but no code writes this event. */
-  'worktree.create.requested': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /** Retired with the launcher. The schema stays so that old logs replay the same, but no code writes this event. */
-  'worktree.create.executed': {
-    lifecycle: 'retired',
-    tier: 'substrate',
-    rationale: 'operation-record',
-  },
-  /**
-   * The retired git and worktree mutation ledger. Remit performs no git mutation, because the
-   * harness owns it, so no module appends these records. The schemas stay, so old logs still parse.
-   */
-  'vcs.requested': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'vcs.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'vcs.compensated': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** The installer recovers through its own journal. Keep this event schema for existing logs. */
-  'promotion.executed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /**
    * The post-dispatch verifier finds a missed emission and appends this record in the same pass.
    * People read the record, but no code folds it.
@@ -452,12 +108,6 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
    * The row is the record of that recompile, and no registered reducer folds it.
    */
   'capsule.recompiled': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-
-  /**
-   * Retired with `task_claim`. No code writes this event, and the task-store reducer of the workflow views that folded it is deleted.
-   * The schema stays so that old logs stay readable as data, so it is an operation record of history.
-   */
-  'task.claimed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /** `prepare` appends this announcement in the same commit as the prepared record. */
   'task.assigned': {
     lifecycle: 'active',
@@ -471,179 +121,38 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
-  /** Retired with `task_fail`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
+  /** Task completion reads this row when a later failure reopens a completed task. */
   'task.failed': {
-    lifecycle: 'retired',
+    lifecycle: 'active',
     tier: 'capability',
     provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
-  /**
-   * Retired with workflow transition. No code writes this event, and the team-performance view that folded it is deleted.
-   * The schema stays so that old logs stay readable as data, so it is an operation record of history.
-   */
-  'workflow.fix-cycle': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
+  /** Settle appends this row when a stage returns to an earlier stage. */
+  'workflow.fix-cycle': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   'gate.executed': {
     lifecycle: 'active',
     tier: 'capability',
     provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
-  /** Retired with `stack_place`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'stack.position-filled': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /** No code appends this event, and the synthesis-readiness view that folded it is deleted, so it is an operation record. */
-  'stack.restacked': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `review_triage`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'review.routed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /**
-   * Retired with `assess_stack`. No code writes this event, and the shepherd-status view that folded it is deleted.
-   * The schema stays so that old logs stay readable as data, so it is an operation record of history.
-   */
-  'ci.status': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /**
-   * Retired with `assess_stack`, which appended one row for each check beside `ci.status`.
-   * The code-quality view that folded old rows is deleted, so it is an operation record of history.
-   */
-  'ci.check_observed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Retired with `merge_orchestrate`. The schema, the readers and the projections stay so that old logs replay the same, but no code writes this event. */
-  'merge.preflight': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /** Retired with `merge_orchestrate`. The schema, the readers and the projections stay so that old logs replay the same, but no code writes this event. */
-  'merge.recovered': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /**
-   * Retired. The schema stays so that old logs replay the same, but no code writes this event.
-   * The tier records the weld that the event had when it was live.
-   */
-  'merge.rollback': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /**
-   * Retired with the ledger-only cancel. The cancel compensator and the retired `prune_worktrees`
-   * action wrote it. The schema and the `worktrees@v1` fold stay, so old rows of both writers fold the same.
-   */
-  'worktree.remove.executed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `acquire_worktree`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'worktree.adopted': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `acquire_worktree`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'worktree.reserved': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `release_worktree` and `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'worktree.released': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'worktree.orphan_detected': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `serialize_merge`. The schema, the reader and the projection stay so that old logs replay the same, but no code writes this event. */
-  'worktree.merge_requested': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `serialize_merge` and `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'worktree.merge_executed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with the launcher liveness module. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'launch.executing_started': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with the launcher liveness module and `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'launch.executed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `prune_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'prune.executing_started': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Retired with `prune_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
-  'prune.executed': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['worktrees@v1'],
-  },
-  /** Preserve historical tool results and budget measurements after retiring the dispatch telemetry emitter. */
-  'tool.completed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'tool.budget_exceeded': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'tool.errored': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  'tool.action_errored': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** No code appends this per-turn aggregate, and no view folds it. */
-  'turn.completed': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
-  /** Historical token attribution from the retired SubagentStop hook. */
-  'subagent.tokens_used': { lifecycle: 'retired', tier: 'substrate', rationale: 'operation-record' },
   /**
    * Only the evaluation harness under `tools/` appends this event, outside the governed source
    * root. The eval-results view that folded it is deleted, so it is an operation record.
    */
   'eval.judge.calibrated': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
-  /** Planned. No code emits this event or the next two `eval` events. */
+  /** The evaluation harness appends this row when a suite starts. */
   'eval.run.started': {
-    lifecycle: 'planned',
+    lifecycle: 'active',
     tier: 'substrate',
     rationale: 'operation-record',
   },
-  'eval.case.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
-  'eval.run.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
+  /** The evaluation harness appends this row when one case finishes. */
+  'eval.case.completed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
+  /** The evaluation harness appends this row when a suite finishes. */
+  'eval.run.completed': { lifecycle: 'active', tier: 'substrate', rationale: 'operation-record' },
   /**
-   * `workflow-state@v1` folds all twelve admission events. The `planned` ones have no admission
-   * action. `verbs/gates/gate-runner.ts` appends this event and `gate.executed` in one body, so
+   * `verbs/gates/gate-runner.ts` appends this event and `gate.executed` in one body, so
    * both name the verb router.
    */
   'admission.evidence-recorded': {
@@ -652,163 +161,6 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
     provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
-  'admission.shadow-attempt': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /** Retired with the typed disposition writer. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'admission.disagreement-disposition': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /** Retired with `cutover_decide`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'admission.rollout-decision': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /** Retired with `cutover_decide`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
-  'admission.enforcement-enabled': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.cutover-ready': {
-    lifecycle: 'retired',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.requirement-resolved': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.transition-decided': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.waiver-recorded': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.contradiction-recorded': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.reassessment-requested': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  'admission.reassessment-completed': {
-    lifecycle: 'planned',
-    tier: 'capability',
-    provider: 'remit',
-    consumedBy: ['workflow-state@v1'],
-  },
-  /**
-   * No module appends `benchmark.completed`, and the code-quality view that read it is deleted.
-   * The only producer is a fixture factory under `tools/evals/` that builds synthetic streams.
-   */
-  'benchmark.completed': { lifecycle: 'planned', tier: 'substrate', rationale: 'operation-record' },
-
-  /** V3 retires model-owned appends. The schemas and read paths preserve the history. */
-  'review.completed': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'review-verdict',
-    contentSchema: ReviewCompletedData,
-  },
-  'review.finding': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'review-verdict',
-    contentSchema: ReviewFindingData,
-  },
-  'review.escalated': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'review-verdict',
-    contentSchema: ReviewEscalatedData,
-  },
-  'remediation.attempted': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'review-verdict',
-    contentSchema: RemediationAttemptedDataSchema,
-  },
-  'remediation.succeeded': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'review-verdict',
-    contentSchema: RemediationSucceededDataSchema,
-  },
-  'test.result': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'test-adequacy',
-    contentSchema: TestResultData,
-  },
-  'typecheck.result': {
-    lifecycle: 'retired',
-    tier: 'judgment',
-    gate: 'static-analysis',
-    contentSchema: TypecheckResultData,
-  },
-
-  'task.progressed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'workflow.handoff_summarized': {
-    lifecycle: 'retired',
-    tier: 'workflow-local',
-    workflow: 'feature',
-  },
-  'team.spawned': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.assigned': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.completed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.failed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'team.disbanded': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'team.task.planned': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'team.teammate.dispatched': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'shepherd.iteration': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  /**
-   * Retired with `assess_stack`. The shepherd skill appends only `shepherd.iteration`, so no code and no skill writes this event.
-   * The schema and the workflow-state readers stay, so old logs replay the same. The `shepherd-status` view is deleted.
-   */
-  'shepherd.started': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but nothing writes this event. */
-  'shepherd.approval_requested': {
-    lifecycle: 'retired',
-    tier: 'workflow-local',
-    workflow: 'feature',
-  },
-  /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but nothing writes this event. */
-  'shepherd.escalated': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  /** Retired with `assess_stack`. The schema and the readers stay so that old logs replay the same, but nothing writes this event. */
-  'shepherd.completed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'session.tagged': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'worktree.created': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'worktree.baseline': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'stack.submitted': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'comment.posted': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'comment.resolved': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  'merge.requested': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
-  /** Historical prepare reads recorded landings after a squash or rebase. */
-  'merge.executed': { lifecycle: 'retired', tier: 'workflow-local', workflow: 'feature' },
 });
 
 /**

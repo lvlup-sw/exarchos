@@ -99,7 +99,6 @@ export interface EventInput {
    */
   operationId?: string | undefined;
   agentId?: string | undefined;
-  agentRole?: string | undefined;
   source?: string | undefined;
   schemaVersion?: string | undefined;
   [k: string]: unknown;

@@ -48,25 +48,23 @@ describe('buildValidatedEvent', () => {
     expect(event.schemaVersion).toBe('1.0');
   });
 
-  /** `team.spawned` is a model event with a data schema. */
-  it('BuildValidatedEvent_ModelEventWithValidData_Succeeds', () => {
+  /** `task.failed` is a settlement event with a data schema. */
+  it('BuildValidatedEvent_TaskFailureWithValidData_Succeeds', () => {
     const event = buildValidatedEvent('stream-1', 1, {
-      type: 'team.spawned',
+      type: 'task.failed',
       data: {
-        teamSize: 3,
-        teammateNames: ['a', 'b', 'c'],
-        taskCount: 5,
-        dispatchMode: 'agent-team',
+        taskId: 'task-a',
+        error: 'Verification failed.',
       },
     });
-    expect(event.type).toBe('team.spawned');
+    expect(event.type).toBe('task.failed');
     expect(event.data).toBeDefined();
   });
 
-  it('BuildValidatedEvent_ModelEventWithInvalidData_Throws', () => {
+  it('BuildValidatedEvent_TaskFailureWithInvalidData_Throws', () => {
     expect(() =>
       buildValidatedEvent('stream-1', 1, {
-        type: 'team.spawned',
+        type: 'task.failed',
         data: { foo: 'bar' },
       }),
     ).toThrow(ZodError);
@@ -89,9 +87,9 @@ describe('buildValidatedEvent', () => {
   /** An event with no `data` passes, whatever the schema of its type is. */
   it('BuildValidatedEvent_EventWithNoData_Succeeds', () => {
     const event = buildValidatedEvent('stream-1', 1, {
-      type: 'team.spawned',
+      type: 'task.failed',
     });
-    expect(event.type).toBe('team.spawned');
+    expect(event.type).toBe('task.failed');
     expect(event.data).toBeUndefined();
   });
 });

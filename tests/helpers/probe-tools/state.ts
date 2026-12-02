@@ -19,8 +19,13 @@ export function withProbeTools(actual: typeof Registry): typeof Registry {
   return {
     ...actual,
     getFullRegistry: () => [...actual.getFullRegistry(), ...PROBE_TOOLS],
-    findActionInRegistry: (toolName: string, actionName?: string) =>
-      actual.findActionInRegistry(toolName, actionName)
-      ?? PROBE_TOOLS.find((tool) => tool.name === toolName)?.actions.find((action) => action.name === actionName),
+    findActionInRegistry: (toolName: string, actionName?: string) => {
+      const registered = actual.findActionInRegistry(toolName, actionName);
+      if (registered !== undefined) return registered;
+      if (actionName === undefined) {
+        return PROBE_TOOLS.flatMap((tool) => tool.actions).find((action) => action.name === toolName);
+      }
+      return PROBE_TOOLS.find((tool) => tool.name === toolName)?.actions.find((action) => action.name === actionName);
+    },
   };
 }

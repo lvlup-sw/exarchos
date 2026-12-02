@@ -165,7 +165,7 @@ function boundaryEnv(f: RaceRepository, shimDir: string, proxy: string): Record<
  * The harness landing is a merge that the test runs with its own Git, outside the shims.
  */
 async function normalPath(f: RaceRepository, launch: Launch): Promise<void> {
-  const request = await prepareRequest(f, { workflowType: 'release-check' });
+  const request = await prepareRequest(f);
   const prepared = await launch(request.cli);
   expect(prepared.exitCode, JSON.stringify(prepared.envelope)).toBe(0);
   const capsuleVersion = data(prepared.envelope).capsuleVersion;

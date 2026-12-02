@@ -134,8 +134,8 @@ describe('EventStore Query', () => {
     await store.append('my-workflow', { type: 'workflow.started' });
     await store.append('my-workflow', { type: 'task.assigned' });
     await store.append('my-workflow', { type: 'workflow.transition' });
-    await store.append('my-workflow', { type: 'task.claimed' });
-    await store.append('my-workflow', { type: 'task.progressed' });
+    await store.append('my-workflow', { type: 'state.patched' });
+    await store.append('my-workflow', { type: 'workflow.transition' });
 
     const events = await store.query('my-workflow');
     expect(events).toHaveLength(5);
@@ -160,8 +160,8 @@ describe('EventStore Query', () => {
     await store.append('my-workflow', { type: 'workflow.started' });
     await store.append('my-workflow', { type: 'task.assigned' });
     await store.append('my-workflow', { type: 'workflow.transition' });
-    await store.append('my-workflow', { type: 'task.claimed' });
-    await store.append('my-workflow', { type: 'task.progressed' });
+    await store.append('my-workflow', { type: 'state.patched' });
+    await store.append('my-workflow', { type: 'workflow.transition' });
 
     const events = await store.query('my-workflow', { sinceSequence: 3 });
     expect(events).toHaveLength(2);
@@ -172,7 +172,7 @@ describe('EventStore Query', () => {
   it('should filter by time range', async () => {
     const store = new EventStore(tempDir);
     await store.append('my-workflow', {
-      type: 'stack.enqueued',
+      type: 'state.patched',
       timestamp: '2025-01-01T00:00:00.000Z',
     });
     await store.append('my-workflow', {
@@ -339,7 +339,7 @@ describe('EventStore Optimistic Concurrency', () => {
     await store1.append('my-workflow', { type: 'workflow.started' });
 
     await expect(
-      store2.append('my-workflow', { type: 'task.progressed' }, { expectedSequence: 0 }),
+      store2.append('my-workflow', { type: 'workflow.transition' }, { expectedSequence: 0 }),
     ).rejects.toThrow(SequenceConflictError);
   });
 
@@ -366,7 +366,7 @@ describe('EventStore Optimistic Concurrency', () => {
     await store.append('my-workflow', { type: 'workflow.transition' });
 
     try {
-      await store.append('my-workflow', { type: 'task.claimed' }, { expectedSequence: 1 });
+      await store.append('my-workflow', { type: 'state.patched' }, { expectedSequence: 1 });
       expect.unreachable('Expected SequenceConflictError');
     } catch (err) {
       expect(err).toBeInstanceOf(SequenceConflictError);
@@ -552,20 +552,20 @@ describe('EventStore Query Fast-Skip', () => {
     expect(events[4].sequence).toBe(95);
   });
 
-  /** An even `i` gives `task.claimed` at an odd sequence. The odd sequences from 51 to 99 hold 25 events. */
+  /** An even `i` gives `state.patched` at an odd sequence. The odd sequences from 51 to 99 hold 25 events. */
   it('query_WithSinceSequenceAndType_FallsBackToFullParse', async () => {
     const store = new EventStore(tempDir);
     for (let i = 0; i < 100; i++) {
-      const type = i % 2 === 0 ? 'task.claimed' : 'task.assigned';
+      const type = i % 2 === 0 ? 'state.patched' : 'task.assigned';
       await store.append('my-workflow', { type });
     }
 
     const events = await store.query('my-workflow', {
       sinceSequence: 50,
-      type: 'task.claimed',
+      type: 'state.patched',
     });
     expect(events).toHaveLength(25);
-    expect(events.every(e => e.type === 'task.claimed')).toBe(true);
+    expect(events.every(e => e.type === 'state.patched')).toBe(true);
     expect(events[0].sequence).toBe(51);
   });
 });
@@ -576,12 +576,12 @@ describe('EventStore Append Idempotency', () => {
 
     const first = await store.append(
       'my-workflow',
-      { type: 'task.claimed' },
+      { type: 'state.patched' },
       { idempotencyKey: 'claim-1' },
     );
     const second = await store.append(
       'my-workflow',
-      { type: 'task.claimed' },
+      { type: 'state.patched' },
       { idempotencyKey: 'claim-1' },
     );
 
@@ -597,7 +597,7 @@ describe('EventStore Append Idempotency', () => {
 
     const a = await store.append(
       'my-workflow',
-      { type: 'task.claimed' },
+      { type: 'state.patched' },
       { idempotencyKey: 'a' },
     );
     const b = await store.append(
@@ -616,8 +616,8 @@ describe('EventStore Append Idempotency', () => {
   it('append_WithoutKey_NoDedupe', async () => {
     const store = new EventStore(tempDir);
 
-    await store.append('my-workflow', { type: 'task.claimed' });
-    await store.append('my-workflow', { type: 'task.claimed' });
+    await store.append('my-workflow', { type: 'state.patched' });
+    await store.append('my-workflow', { type: 'state.patched' });
 
     const events = await store.query('my-workflow');
     expect(events).toHaveLength(2);
@@ -654,20 +654,20 @@ describe('EventStore Append Idempotency', () => {
 });
 
 describe('EventStore Query Sequence Pre-filter', () => {
-  /** An even `i` gives `task.claimed` at an odd sequence. The odd sequences from 51 to 99 hold 25 events. */
+  /** An even `i` gives `state.patched` at an odd sequence. The odd sequences from 51 to 99 hold 25 events. */
   it('Query_WithSinceSequenceAndTypeFilter_ReturnsCorrectResults', async () => {
     const store = new EventStore(tempDir);
     for (let i = 0; i < 100; i++) {
-      const type = i % 2 === 0 ? 'task.claimed' : 'task.assigned';
+      const type = i % 2 === 0 ? 'state.patched' : 'task.assigned';
       await store.append('my-workflow', { type });
     }
 
     const events = await store.query('my-workflow', {
       sinceSequence: 50,
-      type: 'task.claimed',
+      type: 'state.patched',
     });
     expect(events).toHaveLength(25);
-    expect(events.every(e => e.type === 'task.claimed')).toBe(true);
+    expect(events.every(e => e.type === 'state.patched')).toBe(true);
     expect(events.every(e => e.sequence > 50)).toBe(true);
   });
 
@@ -937,8 +937,8 @@ describe('EventStore append observation', () => {
           schemaVersion: '1.0',
         });
         await store.batchAppend('observed-stream', [
-          { type: 'task.claimed' },
-          { type: 'task.progressed' },
+          { type: 'state.patched' },
+          { type: 'workflow.transition' },
         ]);
       },
     );
@@ -946,8 +946,8 @@ describe('EventStore append observation', () => {
     expect(seen.map((s) => s.type)).toEqual([
       'workflow.started',
       'task.assigned',
-      'task.claimed',
-      'task.progressed',
+      'state.patched',
+      'workflow.transition',
     ]);
     expect(seen.map((s) => s.sequence)).toEqual([1, 2, 3, 4]);
     expect(seen.every((s) => s.streamId === 'observed-stream')).toBe(true);
@@ -975,8 +975,8 @@ describe('EventStore append observation', () => {
       schemaVersion: '1.0',
     });
     await store.batchAppend('unscoped-stream', [
-      { type: 'task.claimed' },
-      { type: 'task.progressed' },
+      { type: 'state.patched' },
+      { type: 'workflow.transition' },
     ]);
 
     expect(await store.query('unscoped-stream')).toHaveLength(4);
@@ -987,7 +987,7 @@ describe('EventStore append observation', () => {
         seen.push(`${observation.streamId}#${observation.sequence}`);
       },
       async () => {
-        await store.append('unscoped-stream', { type: 'task.progressed' });
+        await store.append('unscoped-stream', { type: 'workflow.transition' });
       },
     );
     expect(seen).toEqual(['unscoped-stream#5']);
@@ -1027,21 +1027,21 @@ describe('EventStore append observation', () => {
 
         const claimed = await store.append(
           'mixed-stream',
-          { type: 'task.claimed' },
+          { type: 'state.patched' },
           { idempotencyKey: 'claim-1' },
         );
         const retried = await store.append(
           'mixed-stream',
-          { type: 'task.claimed' },
+          { type: 'state.patched' },
           { idempotencyKey: 'claim-1' },
         );
         expect(retried.sequence).toBe(claimed.sequence);
 
         const batched = await store.batchAppend('mixed-stream', [
-          { type: 'task.progressed', idempotencyKey: 'batch-1' },
+          { type: 'workflow.transition', idempotencyKey: 'batch-1' },
         ]);
         const rebatched = await store.batchAppend('mixed-stream', [
-          { type: 'task.progressed', idempotencyKey: 'batch-1' },
+          { type: 'workflow.transition', idempotencyKey: 'batch-1' },
         ]);
         expect(rebatched[0].sequence).toBe(batched[0].sequence);
       },
@@ -1082,8 +1082,8 @@ describe('EventStore append observation', () => {
           'trail-stream',
           [
             { type: 'task.assigned' },
-            { type: 'task.claimed' },
-            { type: 'task.progressed' },
+            { type: 'state.patched' },
+            { type: 'workflow.transition' },
           ],
           'trail-op-1',
         );
@@ -1093,8 +1093,8 @@ describe('EventStore append observation', () => {
     expect(seen.map((s) => s.type)).toEqual([
       'workflow.started',
       'task.assigned',
-      'task.claimed',
-      'task.progressed',
+      'state.patched',
+      'workflow.transition',
     ]);
     expect(seen.map((s) => s.sequence)).toEqual([1, 2, 3, 4]);
     expect(seen.every((s) => s.streamId === 'trail-stream')).toBe(true);
@@ -1112,7 +1112,7 @@ describe('EventStore append observation', () => {
     await store.initialize();
 
     const seen: string[] = [];
-    const trail = [{ type: 'task.assigned' }, { type: 'task.claimed' }];
+    const trail = [{ type: 'task.assigned' }, { type: 'state.patched' }];
 
     await runWithAppendObserver(
       (observation) => {
@@ -1124,7 +1124,7 @@ describe('EventStore append observation', () => {
       },
     );
 
-    expect(seen).toEqual(['task.assigned#1', 'task.claimed#2']);
+    expect(seen).toEqual(['task.assigned#1', 'state.patched#2']);
     expect(await store.query('retry-stream')).toHaveLength(2);
 
     store.close();
@@ -1159,7 +1159,7 @@ describe('EventStore append observation', () => {
       );
 
     await Promise.all([
-      scope(seenA, 'scope-a', ['workflow.started', 'task.assigned', 'task.claimed']),
+      scope(seenA, 'scope-a', ['workflow.started', 'task.assigned', 'state.patched']),
       scope(seenB, 'scope-b', ['workflow.started', 'task.assigned']),
     ]);
 
@@ -1196,7 +1196,7 @@ describe('EventStore append observation', () => {
           },
         );
 
-        await store.append('nested-stream', { type: 'task.claimed' });
+        await store.append('nested-stream', { type: 'state.patched' });
       },
     );
 
@@ -1251,7 +1251,7 @@ describe('EventStore append observation', () => {
                   async () => {
                     for (let i = 0; i < count; i++) {
                       await new Promise((resolve) => setTimeout(resolve, 0));
-                      await store.append(`prop-${index}`, { type: 'task.progressed' });
+                      await store.append(`prop-${index}`, { type: 'workflow.transition' });
                     }
                   },
                 ),
@@ -1278,7 +1278,7 @@ describe('Atomic trail validation', () => {
   it('EventStore_AtomicTrailValidation_SeesTheTransactionalSnapshot', async () => {
     const store = new EventStore(tempDir);
     await store.initialize();
-    const trail = [{ type: 'workflow.cancel', data: { from: 'plan', to: 'cancelled' } }];
+    const trail = [{ type: 'workflow.transition', data: { from: 'plan', to: 'cancelled' } }];
     await store.append('validation', { type: 'workflow.started' });
     await store.append('validation', { type: 'state.patched', data: { patch: { note: 'new' } } });
     let types: string[] = [];
@@ -1296,7 +1296,7 @@ describe('Atomic trail validation', () => {
     await store.append('validation', { type: 'workflow.started' });
     const before = await store.query('validation');
     const seen: string[] = [];
-    const trail = [{ type: 'workflow.cancel' }, { type: 'phase.entered' }];
+    const trail = [{ type: 'workflow.transition' }, { type: 'phase.entered' }];
     await runWithAppendObserver((row) => { seen.push(row.type); }, async () => {
       await expect(store.appendTrailAtomically('validation', trail, 'validate-throw', () => {
         throw new Error('stale source');
@@ -1306,7 +1306,7 @@ describe('Atomic trail validation', () => {
       expect(seen).toEqual([]);
       expect(await store.appendTrailAtomically('validation', trail, 'validate-throw', () => {})).toBe(true);
     });
-    expect(seen).toEqual(['workflow.cancel', 'phase.entered']);
+    expect(seen).toEqual(['workflow.transition', 'phase.entered']);
     expect(await store.query('validation')).toHaveLength(3);
     await store.close();
   });
@@ -1315,14 +1315,14 @@ describe('Atomic trail validation', () => {
     const store = new EventStore(tempDir);
     await store.initialize();
     const seen: string[] = [];
-    const trail = [{ type: 'workflow.cancel' }];
+    const trail = [{ type: 'workflow.transition' }];
     await runWithAppendObserver((row) => { seen.push(row.type); }, async () => {
       expect(await store.appendTrailAtomically('validation', trail, 'validate-retry', () => {})).toBe(true);
       await expect(store.appendTrailAtomically('validation', trail, 'validate-retry', () => {
         throw new Error('claim hits must not validate');
       })).resolves.toBe(false);
     });
-    expect(seen).toEqual(['workflow.cancel']);
+    expect(seen).toEqual(['workflow.transition']);
     expect(await store.query('validation')).toHaveLength(1);
     await store.close();
   });

@@ -16,6 +16,7 @@
 //
 // @oracle-sources: ../../src/verbs/prepare/handler.ts, the settlement record and bundle blobs counted out of the real event store and content-addressed store after each dispatched call
 
+import { fixtureStageKernel } from '../helpers/capsule/stage-kernel.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mkdir, mkdtemp, readdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -36,13 +37,11 @@ import { EventStore } from '../../src/events/store.js';
 import type { PerfMetrics } from '../../src/format.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../src/verbs/prepare/economy.js';
-import { pinDefinition } from '../../src/verbs/prepare/pin-definition.js';
 import { commitPreparedCapsule, decodePreparedBundle } from '../../src/verbs/prepare/prepared-record.js';
 import { SETTLEMENT_OUTCOME_RULES } from '../../src/verbs/settle/adjudicate.js';
 import { MAX_DELEGATED_DECISION_ID_LENGTH } from '../../src/verbs/settle/claim-codec.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
@@ -826,9 +825,13 @@ describe('prepare then settle, through the dispatcher', () => {
     const gates = (await rowsOf('gate.executed')) as { data: { gateName: string; passed: boolean } }[];
     expect(gates.filter((g) => g.data.gateName === 'static-analysis' && !g.data.passed)).toHaveLength(3);
     expect(await rowsOf('task.completed')).toEqual([]);
+    const failures = await rowsOf('task.failed');
+    expect(failures).toMatchObject(receipt.verification.filter(trace => trace.outcome === 'failed' && trace.operationId).map(({ taskId }) => ({
+      data: { taskId, error: expect.any(String) },
+    })));
     const got = await described();
     const tasks = (got.data as { tasks: { status: string }[] }).tasks;
-    expect(tasks.map((t) => t.status)).toEqual(['pending', 'pending', 'pending']);
+    expect(tasks.map((t) => t.status)).toEqual(['failed', 'failed', 'failed']);
   });
 
   /**
@@ -887,7 +890,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(partial.data).toMatchObject({
       tasks: [
         { id: 'task-a', status: 'complete' },
-        { id: 'task-b', status: 'pending' },
+        { id: 'task-b', status: 'failed' },
         { id: 'task-c', status: 'complete' },
       ],
     });
@@ -1014,7 +1017,7 @@ describe('prepare then settle, through the dispatcher', () => {
     expect(partial.data).toMatchObject({
       tasks: [
         { id: first.id, status: 'complete' },
-        { id: second.id, status: 'pending' },
+        { id: second.id, status: 'failed' },
       ],
     });
     expect(SETTLEMENT_OUTCOME_RULES[receipt.outcome].next).toContain('only the `unresolved` tasks');
@@ -1385,14 +1388,15 @@ describe('prepare then settle, through the dispatcher', () => {
     const { integration: _integration, verificationMode: _mode, verificationProfileApproval: _approval,
       ...legacyContract } = current.settlementContract;
     const { stages: _stages, ...legacyGraph } = current.graph;
+    const pinned = fixtureStageKernel();
     const earlier = RemitCapsuleV1Schema.parse({
       ...current,
       graph: legacyGraph,
       settlementContract: legacyContract,
-      identity: { ...current.identity, workflowId: archivedStream, designVersion: EARLIER_DESIGN_VERSION_ID, capsuleVersion: earlierVersion },
+      identity: { ...current.identity, workflowId: archivedStream, designVersion: EARLIER_DESIGN_VERSION_ID,
+        capsuleVersion: earlierVersion, definitionVersion: pinned.definitionVersion },
       provenance: { ...current.provenance, compilerVersion: EARLIER_COMPILER_VERSION },
     });
-    const pinned = pinDefinition('feature', builtInDefinition('feature'));
     await commitPreparedCapsule(callerContext(), {
       streamId: archivedStream,
       operationId: 'prepare:recorded-by-the-earlier-compiler',

@@ -1,6 +1,6 @@
 /** Immutable invariant policy carried in a prepared capsule. */
 import { z } from 'zod';
-import { SharedStableIdSchema } from '../ir/admission-ir.js';
+import { SharedStableIdSchema } from './stable-id.js';
 
 const DigestSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const RuleSourceSchema = z.object({

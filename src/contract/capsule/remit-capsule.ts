@@ -18,11 +18,8 @@ import {
 } from '@lvlup-sw/strategos-contracts';
 import { zodToJsonSchema } from '../../utils/json-schema.js';
 import { VerificationProfileSchema } from '../../workflow/verification/profile.js';
-import {
-  EdgeConditionDeclarationSchema,
-  EdgeConditionNodeSchema,
-  SharedStableIdSchema,
-} from '../ir/admission-ir.js';
+import { EdgeConditionDeclarationSchema, EdgeConditionNodeSchema } from './condition-schema.js';
+import { SharedStableIdSchema } from './stable-id.js';
 import { CapsuleInvariantPolicySchema } from './invariant-policy.js';
 import { deepStrictify, requireNonEmptyArrayFields, unwrapOptional } from './kernel-derivation.js';
 

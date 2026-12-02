@@ -11,7 +11,7 @@
 import { z } from 'zod';
 import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
 import { CapsuleIdentitySchema, CapsuleTaskContextSchema, CapsuleFieldDescriptorSchema } from '../../contract/capsule/remit-capsule.js';
-import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
+import { SharedStableIdSchema } from '../../contract/capsule/stable-id.js';
 import { BundleRefV1Schema } from '../../events/bundle/digest-references.js';
 
 const ReceiptBundleRefSchema = z

@@ -7,7 +7,7 @@ import fc from 'fast-check';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { foldGuardInput, type GuardInputOptions } from '../../src/projections/guard-input/fold.js';
 import { loadPreparedCustody, recheckPreparedAuthority, selectPreparedAuthority, verifyPreparedCustody } from '../../src/workflow/capsule/prepared-custody.js';
-import { projectStateToFacts } from '../../src/workflow/admission/legacy-state-translation.js';
+import { completionFactsOf } from '../../src/workflow/stages/facts.js';
 import { fixture, prepared, row, task, textOf } from '../helpers/capsule/prepared-authority.js';
 
 function authority(text = textOf()) {
@@ -28,8 +28,8 @@ describe('prepared plan authority', () => {
     const input = foldGuardInput(rows, { authoritativeTasks: pin.snapshot.tasks, cleanupEvidence: cleanup });
     expect(input.tasks).toMatchObject([{ id: 'task-compile', status: 'complete' }, { id: 'task-verify', status: 'pending' }, { id: 'later', status: 'pending' }]);
     expect(cleanup.mock.calls[0]?.[0]).toEqual(input);
-    const facts = projectStateToFacts(input);
-    expect(facts.fields).toMatchObject({ 'tasks.count': 3, 'tasks.allComplete': false });
+    const facts = completionFactsOf(input);
+    expect(facts).toMatchObject({ 'tasks.count': 3, 'tasks.allComplete': false });
   });
   it('Membership_LastFailureRow_Wins', () => {
     const pin = authority(textOf([task('T-01'), task('T-1')]));

@@ -120,7 +120,7 @@ const ReceiptPhaseMoveSchema = z
       .object({
         kind: z.literal('stayed'),
         phase: z.string(),
-        reason: z.enum(['no-edge-admits', 'edges-admit', 'edge-not-plain', 'phase-blocked']),
+        reason: z.enum(['no-edge-admits', 'edges-admit', 'edge-not-plain', 'phase-blocked', 'decision-required']),
         edges: z.array(ReceiptEdgeVerdictSchema),
       })
       .passthrough(),

@@ -1895,7 +1895,7 @@ describe('no launcher in the registry + Windows CI lane', () => {
    */
   it('WindowsLane_RunsNamedSpawnAndPathTests_Required', () => {
     const SPAWN_TEST = 'tests/unit/utils/process.spawn.test.ts';
-    const PATH_TEST = 'tests/unit/verbs/worktree/pure/path-containment.test.ts';
+    const PATH_TEST = 'tests/unit/utils/paths.test.ts';
 
     const here = dirname(fileURLToPath(import.meta.url));
     const ciPath = resolve(here, '../../.github/workflows/ci.yml');
@@ -2561,7 +2561,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(
         edges.length,
         'the live emission-edge denominator collapsed — totality below would be vacuous',
-      ).toBeGreaterThanOrEqual(36);
+      ).toBeGreaterThanOrEqual(33);
       expect(new Set(edges.map((e) => e.tool)).size).toBeGreaterThanOrEqual(1);
 
       const unannotated = edges
@@ -2602,7 +2602,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      * More than one action can declare one event, and that is conforming.
      * The test names that set of events, so the property has a denominator.
      * `task.completed` is not in the set: `settle` runs `task_complete` as a leaf and does not declare the events of its leaves.
-     * The settlement and bootstrap actions declare phase moves with owner `workflow`.
+     * Prepare and settle both declare phase entry with owner `workflow`.
      *
      * All primary declarations for one event name the same owner.
      * Only the bootstrap of prepare declares `state.patched`, with the workflow owner.
@@ -2622,8 +2622,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         'onboard.executed',
         'onboard.requested',
         'phase.entered',
-        'phase.exited',
-        'workflow.transition',
       ]);
 
       const violations: string[] = [];

@@ -77,19 +77,12 @@ export const settleActions: readonly BuiltinToolAction[] = [
      * response budget of `describe`, which returns the output schema once.
      */
     description:
-      'Adjudicate ONE batch of claims against a prepared capsule and commit one ' +
-      'execution.settled record. `capsuleVersion` names the capsule terms. The verdict also ' +
-      'reads task standing and design revisions after the capsule: a revision that names a ' +
-      'claimed or unfinished required task gives `recompile-required` (prepare again). Claims ' +
-      'are judged by result shape, evidence by admitted recorded rows, deviations by the ' +
-      'envelope. A batch not stale, rejected or held RUNS each in-scope completed claim\'s ' +
-      'task-completion segment (ladder gates, then task_complete) in its `worktreePath`. A gate ' +
-      'halt or a claim not `completed` gives `corrective-capsule`: tasks that pass are complete. ' +
-      'Every verdict is a successful call; findings say what to fix. A HELD batch names ' +
-      '`pendingDeviations`; settle the SAME batch with `decisions`. A batch held by a blocked ' +
-      '`critic` names none: settle a new `batchId`. Errors (nothing adjudicated): CAPSULE_INVALID, ' +
-      'CAPSULE_NOT_PREPARED, CAPSULE_DIGEST_MISMATCH, CAPSULE_UNRESOLVED, BATCH_NOT_HELD, ' +
-      'DECISION_INCOMPLETE, CRITIC_UNSUPPORTED. A retry of (capsuleVersion, `batchId`) returns its verdict.',
+      'Judge one batch against the prepared capsule named by capsuleVersion. Evidence must match admitted rows. ' +
+      "Use each in-scope completed claim's task-completion segment to run ladder gates, then task_complete, in its worktree. " +
+      'Failed gates or incomplete claims return corrective-capsule. ' +
+      'Passing tasks stay complete. A revision that names a claimed or unfinished required task gives recompile-required (prepare again). ' +
+      'Settle a held batch with the same batchId and its deviation decisions. Use a new batchId if a critic holds it with no deviations. ' +
+      'Every verdict is a successful call. A retry of the same capsuleVersion and batchId returns its recorded verdict.',
     schema: z
       .object({
         capsuleVersion: z
@@ -252,22 +245,11 @@ export const settleActions: readonly BuiltinToolAction[] = [
     annotations: LOCAL_MUTATION,
   }, {
     requires: none(
-      'the capsule carries its own terms, pinned at compile time, so settlement consumes no ' +
-        'prior gate or approval floor. The verdict does read three facts of the current stream ' +
-        'that no gate resolves: the plan standing of a task a deviation names, each design ' +
-        'revision recorded after the capsule, and the completion row of a required task the ' +
-        'batch does not claim',
+      'Settlement consumes no prior gate or approval floor. The verdict does read three facts of the current stream: ' +
+        'the plan standing of a task a deviation names, each design revision recorded after the capsule, ' +
+        'and the completion row of a required task the batch does not claim.',
     ),
-    /**
-     * The replay contract is the reason for no postcondition. The ensures check looks for a row
-     * with the operation id of the current dispatch. A replay appends nothing and returns success,
-     * so an event-append ensure refuses every replay.
-     */
-    ensures: none(
-      'the settlement record is appended once, on the call that adjudicates; a replay ' +
-        'returns the persisted verdict without appending, so a per-dispatch append ' +
-        'observation would refuse the replay path by construction',
-    ),
+    ensures: none('An idempotent replay returns the stored receipt without appending.'),
     /**
      * `fs:write` is the custody write under the state directory, before the record commits.
      * `remit` and `shell:exec` belong to the composed segment, which runs the ladder gates
@@ -291,8 +273,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
      *
      * The declaration names only the append of this action. The composed leaves append the gate
      * rows, the completion fact, and the segment operation records, and each leaf declares its own.
-     * A phase move gives at most the three rows of a plain edge, so the commit declares only those three.
-     * Their owner is `workflow`, because the transition action declares the same rows under that owner.
+     * A phase move can also record a rework attempt. The workflow owns those phase rows.
      */
     emissions: declared(
       {
@@ -301,8 +282,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
         owner: 'orchestrate',
         role: 'primary',
         description:
-          'appended on every adjudicated outcome, including a rejection; a replay of an ' +
-          'already-claimed operation id returns the persisted verdict and appends nothing',
+          'one per adjudicated outcome, including rejection',
       },
       {
         event: 'deviation.proposed',
@@ -310,8 +290,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
         owner: 'orchestrate',
         role: 'primary',
         description:
-          'one per deviation a held batch waits on, in the same commit as the record that holds ' +
-          'it and ahead of it; none on any other outcome, on the decision round, or on a replay',
+          'one per pending deviation in the commit that holds the batch',
       },
       {
         event: 'deviation.decided',
@@ -319,8 +298,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
         owner: 'orchestrate',
         role: 'primary',
         description:
-          'one per decision the decision round records, in the same commit as the record that ' +
-          'closes the batch and ahead of it; none on the submitting round or on a replay',
+          'one per decision in the commit that closes its held batch',
       },
       {
         event: 'design.revised',
@@ -328,16 +306,28 @@ export const settleActions: readonly BuiltinToolAction[] = [
         owner: 'orchestrate',
         role: 'primary',
         description:
-          'one per decision round that accepts a deviation of a kind the capsule lists as ' +
-          'material, in the same commit as the record that closes the batch, after the decisions ' +
-          'and ahead of the record, whatever the outcome; none on any other round or on a replay',
+          'one when a decision accepts a material deviation, after the decisions and before the receipt record',
+      },
+      {
+        event: 'task.failed',
+        condition: 'conditional',
+        owner: 'orchestrate',
+        role: 'primary',
+        description: 'one per unresolved task whose verification segment returned a gate failure',
+      },
+      {
+        event: 'workflow.fix-cycle',
+        condition: 'conditional',
+        owner: 'workflow',
+        role: 'primary',
+        description: 'one when a failed stage uses its rework allowance',
       },
       {
         event: 'workflow.transition',
         condition: 'conditional',
         owner: 'workflow',
         role: 'primary',
-        description: 'one when exactly one plain edge out of the batch step admits, ahead of the record; none on a replay',
+        description: 'one per stage move before the receipt record',
       },
       {
         event: 'phase.exited',

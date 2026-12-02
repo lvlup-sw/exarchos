@@ -57,7 +57,7 @@ interface CheckIntegrationSuiteArgs extends ProfiledGateArgs {
   readonly repoRoot?: string;
   /**
    * The explicit worktree path, which `repoRoot:'auto'` uses first. When it is
-   * absent, `'auto'` uses the latest `worktree.created` event for `taskId`.
+   * absent, an `auto` root is refused.
    */
   readonly worktreePath?: string;
   readonly taskId?: string;

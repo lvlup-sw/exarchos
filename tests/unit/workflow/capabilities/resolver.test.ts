@@ -12,7 +12,6 @@ import {
 } from '../../../../src/workflow/capabilities/resolver.js';
 import type { Capability } from '../../../../src/runtime/agents/capabilities.js';
 import { KIND_OBLIGATIONS } from '../../../../src/workflow/phase-kind.js';
-import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { findActionInRegistry } from '../../../../src/registry.js';
 
 describe('CapabilityResolver (T017, DR-14)', () => {
@@ -268,13 +267,10 @@ describe('mintCapabilitiesForKind (POLA bundle, DR-14)', () => {
 });
 
 /**
- * The feature definition `plan` state is the single authoring phase, and it must stay read-only.
- * The test checks the chain from the `plan` state to kind `PLAN` to posture `read-only`, with no `fs:write`.
+ * The plan authoring posture stays read-only.
  */
 describe('merged PLAN phase posture (Task 009, #1581 DR-4, INV-11)', () => {
   it('PostureResolver_MergedPlanPhase_ResolvesReadOnly', () => {
-    const plan = builtInDefinition('feature').steps.find((step) => step.stepId === 'plan');
-    expect(plan).toMatchObject({ kind: 'skill', stepType: 'PLAN', isTerminal: false });
     const bundle = mintCapabilitiesForKind('PLAN');
     expect(bundle.posture).toBe('read-only');
     expect(bundle.capabilities.has('fs:write')).toBe(false);

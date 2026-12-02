@@ -1,10 +1,10 @@
 /**
- * The admission CTK pins the declared route and verdict of each corpus scenario
+ * The admission CTK pins the declared verdict of each corpus scenario
  * against the real decision path. It also pins the properties that the
  * cross-runtime and replay suites need:
  *
  * - The decision path is a pure function of its inputs.
- * - The corpus spans every route outcome, requirement kind and policy verdict. A
+ * - The corpus spans every requirement kind and policy verdict. A
  *   corpus that stops covering this surface fails here.
  * - The frozen requirement digest is content-addressed.
  */
@@ -23,18 +23,12 @@ import {
 
 describe('admission CTK — every scenario matches its declared contract', () => {
   it.each(admissionScenarioCorpus.map((s) => [s.name, s] as const))(
-    'Scenario_%s_MatchesDeclaredRouteAndVerdict',
+    'Scenario_%s_MatchesDeclaredVerdict',
     (_name: string, scenario: AdmissionScenario) => {
       const outcome = decideAdmission(scenario);
-      expect(outcome.route).toBe(scenario.expect.route);
-      if (scenario.expect.route === 'selected') {
-        expect(outcome.verdict).toBe(scenario.expect.verdict);
-        expect(outcome.requirementSetDigest).toMatch(/^[a-f0-9]{64}$/);
-        expect(outcome.requirementIds.length).toBeGreaterThan(0);
-      } else {
-        expect(outcome.verdict).toBeNull();
-        expect(outcome.requirementSetDigest).toBeNull();
-      }
+      expect(outcome.verdict).toBe(scenario.expect.verdict);
+      expect(outcome.requirementSetDigest).toMatch(/^[a-f0-9]{64}$/);
+      expect(outcome.requirementIds.length).toBeGreaterThan(0);
     },
   );
 });
@@ -48,16 +42,10 @@ describe('admission CTK — contract-level properties', () => {
     }
   });
 
-  it('Corpus_SpansEveryDeclaredRouteOutcome', () => {
-    const routes = new Set(admissionScenarioCorpus.map((s) => s.expect.route));
-    expect([...routes].sort()).toEqual(['blocked', 'no-match', 'selected']);
-  });
-
   it('Corpus_SpansEveryPolicyVerdict', () => {
     const verdicts = new Set(
       admissionScenarioCorpus
-        .map((s) => decideAdmission(s).verdict)
-        .filter((v): v is NonNullable<typeof v> => v !== null),
+        .map((s) => decideAdmission(s).verdict),
     );
     expect([...verdicts].sort()).toEqual(['allow', 'deny', 'indeterminate']);
   });

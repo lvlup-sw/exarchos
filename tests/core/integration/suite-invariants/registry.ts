@@ -37,7 +37,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
   { id: 'sorted-parity', observed: 64, corpusFloor: 51 },
   { id: 'snapshot-drift', observed: 2, corpusFloor: 1 },
   { id: 'every-quantified', observed: 47, corpusFloor: 35 },
-  { id: 'pinned-cardinality', observed: 34, corpusFloor: 27 },
+  /** Slice E and Slice B removed size assertions with their retired suites. */
+  { id: 'pinned-cardinality', observed: 34, corpusFloor: 24 },
   { id: 'fs-corpus-sweep', observed: 69, corpusFloor: 55 },
   { id: 'golden-artifact-compare', observed: 14, corpusFloor: 11 },
   { id: 'derived-pair-parity', observed: 153, corpusFloor: 122 },
@@ -57,8 +58,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
-    /** The verb cut retired the contract, task, and MCP unit files. */
-    { root: 'tests/unit', floor: 589 },
+    /** Slice B removes the suites for the retired event catalog and readers. */
+    { root: 'tests/unit', floor: 552 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this

@@ -101,8 +101,7 @@ export interface BinaryBuildResult {
 /**
  * Returns the newest mtime of the inputs of the compiled binary. The scan covers the `.ts` and
  * `.json` files under `src`, `tools/audit` and `tools/release`, because an edit to the build script
- * also makes the binary stale. The built-in workflow definitions are the `.json` files under
- * `src/workflow/definitions`, and the bundle holds them. The scan also covers the manifest, the npm
+ * also makes the binary stale. The scan also covers the manifest, the npm
  * and bun lockfiles and `tsconfig.json`, because a dependency change alters the bundle when no
  * source file changes.
  */

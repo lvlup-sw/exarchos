@@ -1,9 +1,8 @@
 /** Authored inputs for pure bootstrap planner tests. */
 import { buildValidatedEvent } from '../../../src/events/event-factory.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
-import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
-import type { RemitDefinition } from '../../../src/workflow/definitions/extension.js';
 import type { BootstrapPlanInput } from '../../../src/workflow/design-record/bootstrap-plan.js';
+import { stagePathFor } from '../../../src/workflow/stages/template.js';
 import { readDesignRecord } from '../../../src/workflow/design-record/read.js';
 import type { DesignRecordSnapshot } from '../../../src/workflow/design-record/schema.js';
 import { task, textOf } from './prepared-authority.js';
@@ -25,7 +24,6 @@ export function snapshot(testFiles = ['tests/compile.test.ts'], preamble = ''): 
 /** Build the exact new start and the initial compatibility patch. */
 export function seed(
   workflowType: string,
-  definition: RemitDefinition,
   record: DesignRecordSnapshot,
 ): readonly [WorkflowEvent, WorkflowEvent] {
   const compatibility = {
@@ -34,14 +32,21 @@ export function seed(
     'planReview.approved': true,
     'synthesis.integrationBranch': 'codex/integration',
     ...(workflowType === 'refactor' ? { 'explore.scopeAssessment': 'Cross-cutting refactor', track: 'overhaul' } : {}),
+    ...(workflowType === 'debug' ? { track: 'thorough' } : {}),
+    ...(workflowType === 'oneshot' ? { 'oneshot.synthesisPolicy': 'never' } : {}),
   };
+  const selected = stagePathFor(workflowType, {
+    ...(typeof compatibility.track === 'string' ? { track: compatibility.track } : {}),
+    ...(workflowType === 'oneshot' ? { synthesisPolicy: 'never' } : {}),
+  });
+  if (selected === undefined) throw new Error(`Missing stage path for ${workflowType}`);
   return [
     buildValidatedEvent(STREAM, 1, {
       type: 'workflow.started',
       schemaVersion: '1.1',
       timestamp: STAMP,
       data: { featureId: STREAM, repoRoot: 'test/repository', workflowType,
-        initialPhase: definition.entryStepId, phaseAttemptId: INITIAL_ATTEMPT },
+        initialPhase: selected.entryStepId, phaseAttemptId: INITIAL_ATTEMPT },
     }),
     buildValidatedEvent(STREAM, 2, {
       type: 'state.patched',
@@ -54,12 +59,11 @@ export function seed(
 /** Make a planner input with no store or file reads. */
 export function prefixInput(
   workflowType = 'feature',
-  definition = builtInDefinition('feature'),
   record = snapshot(),
 ): BootstrapPlanInput {
   return {
-    workflowType, definition, snapshot: record, approvedDigest: record.digest,
+    workflowType, snapshot: record, approvedDigest: record.digest,
     designDepth: 'standard', profile: nodeTestProfile(), skipPhases: [],
-    seed: seed(workflowType, definition, record),
+    seed: seed(workflowType, record),
   };
 }

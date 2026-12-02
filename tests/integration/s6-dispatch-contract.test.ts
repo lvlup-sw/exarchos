@@ -1,6 +1,6 @@
 /**
  * The registered actions preserve start epochs, prepared custody and append claims across stores.
- * A fresh typed prepare compiles compiler 8-vcs. Each settle that accepts first lands the task branch on the integration branch, as a harness does.
+ * A fresh typed prepare compiles remit-prepare-10. Each settle that accepts first lands the task branch on the integration branch, as a harness does.
  * The settle then runs the integration suite in its local executor at that tip.
  * @oracle-sources: Authored requests, expected bootstrap rows, and the phase and task facts in this file.
  */
@@ -31,7 +31,6 @@ import { foldGuardInput, foldWorkflowState } from '../../src/projections/guard-i
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { approvedProfileDigest, fixture as historicalFixture, task, textOf } from '../helpers/capsule/prepared-authority.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { copyWorkflowStream } from '../helpers/replay/workflow-replay.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 
@@ -40,15 +39,12 @@ vi.mock('../../src/registry.js', async (importOriginal) =>
 
 const BASE = 'integration';
 const PLAN = 'design.md';
-const DEFINITION = '.remit/workflows/release-check.json';
 const START = 'workflow.started';
 const PREPARE = 'workflow.prepared';
 const TASK = 'T-01';
 const OK = 'node -e ""';
 const PREFIX = [
   START, 'state.patched', 'phase.entered',
-  'workflow.transition', 'phase.exited', 'phase.entered',
-  'workflow.transition', 'workflow.compound-entry', 'phase.exited', 'phase.entered',
   'task.assigned', PREPARE,
 ];
 
@@ -72,7 +68,6 @@ async function fixture(tasks = [task(TASK, { files: ['src/task.ts'], testFiles: 
     integrationBranch: BASE,
     files: {
       [PLAN]: textOf(tasks),
-      [DEFINITION]: JSON.stringify({ ...releaseCheckDefinition(), entryStepId: 'build' }),
       'package.json': JSON.stringify({ scripts: { lint: OK, typecheck: OK, 'test:files': OK, 'test:run': OK } }),
     },
   });
@@ -97,11 +92,11 @@ function caller(store: EventStore, responseTiming = false) {
   return (tool: string, action: string, args: Record<string, unknown>) => dispatch(tool, { action, ...args }, context);
 }
 
-async function bootstrapArgs(s: Fixture, featureId: string, workflowType = 'feature') {
+async function bootstrapArgs(s: Fixture, featureId: string) {
   const bytes = await readFile(path.join(s.repository.checkout, PLAN));
   return {
     featureId, repoRoot: s.repository.checkout,
-    intent: { mode: 'bootstrap', workflowType, baseRef: BASE, designRef: PLAN,
+    intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: BASE, designRef: PLAN,
       approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(s.repository.checkout), designDigest: createHash('sha256').update(bytes).digest('hex') } },
   };
 }
@@ -181,15 +176,9 @@ describe('registered prepare', () => {
     expect(first.capsule.settlementContract.integration).toEqual({ ref: `refs/heads/${BASE}` });
     const before = await s.store.query(stream);
     expect(before.map(({ type }) => type)).toEqual(PREFIX);
-    expect(before[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'plan' } });
-    const planGates = ['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check',
-      'check_provenance_chain', 'generate_traceability'].map(gate => ({ family: 'plan', gate }));
-    expect(before.filter(({ type }) => type === 'phase.entered').slice(0, 2).map(({ data }) => data)).toMatchObject([
-      { phase: 'plan', designDepth: 'standard', resolvedGates: planGates },
-      { phase: 'plan-review', designDepth: 'standard', resolvedGates: planGates },
-    ]);
-    expect(before.filter(({ type }) => type === 'phase.exited').map(({ data }) => [data?.phase, data?.allRequiredGatesPassed])).toEqual([
-      ['plan', true], ['plan-review', true],
+    expect(before[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'delegate' } });
+    expect(before.filter(({ type }) => type === 'phase.entered').map(({ data }) => data)).toMatchObject([
+      { phase: 'delegate', kind: 'IMPLEMENT', resolver: 'verification-ladder', posture: 'task-isolated' },
     ]);
     const claim = s.store.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId);
     expect(claim?.sequences).toEqual(before.map(row => row.sequence));
@@ -278,7 +267,7 @@ describe('bootstrap claim replay', () => {
     const copied = await copyWorkflowStream(s.store, target, stream);
     const before = await target.query(stream);
     expect(before.map(withoutId)).toEqual(copied.rows.map(withoutId));
-    expect(before[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'plan' } });
+    expect(before[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'delegate' } });
     expect(before.at(-1)?.data).toMatchObject({
       operationId: first.operationId, bootstrapRequestDigest: expect.any(String), capsuleDigest: first.capsuleDigest,
     });
@@ -494,12 +483,12 @@ describe('mixed stored histories', () => {
 });
 
 async function directEntry(s: Fixture, stream: string) {
-  const result = receipt(await caller(s.store)('remit_orchestrate', 'prepare', await bootstrapArgs(s, stream, 'release-check')));
+  const result = receipt(await caller(s.store)('remit_orchestrate', 'prepare', await bootstrapArgs(s, stream)));
   const rows = await s.store.query(stream);
   expect(rows.filter(row => row.type === 'workflow.transition')).toEqual([]);
-  expect(rows[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'build', workflowType: 'release-check' } });
-  expect(foldWorkflowState(rows).phase).toBe('build');
-  expect(result.capsule.graph.tasks[0]?.stepId).toBe('build');
+  expect(rows[0]).toMatchObject({ schemaVersion: '1.1', data: { initialPhase: 'delegate', workflowType: 'feature' } });
+  expect(foldWorkflowState(rows).phase).toBe('delegate');
+  expect(result.capsule.graph.tasks[0]?.stepId).toBe('delegate');
   return result;
 }
 
@@ -521,21 +510,21 @@ describe('committing snapshots', () => {
       claims: [{ taskId: TASK, fields: { worktreePath, files: ['src/task.ts'] }, evidence: [] }],
     });
     expect(settled.success, JSON.stringify(settled.error)).toBe(true);
-    expect(settled.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'build', to: 'verify' } });
+    expect(settled.data).toMatchObject({ outcome: 'settled', phaseMove: { kind: 'moved', from: 'delegate', to: 'review' } });
   }, 30_000);
 
   it('Replay_MalformedV11_ColdReadersAndRecoveryRefuse', async () => {
     const store = await scratchStore();
     const call = caller(store);
     const valid = 'valid-start-recovery';
-    await rawStart(store, valid, { featureId: valid, workflowType: 'release-check', initialPhase: 'build' });
+    await rawStart(store, valid, { featureId: valid, workflowType: 'feature', initialPhase: 'delegate' });
     expect(await call('remit_view', 'inspect', { featureId: valid })).toMatchObject({
-      success: true, data: { state: { phase: 'build' } },
+      success: true, data: { state: { phase: 'delegate' } },
     });
     const malformed = [undefined, {}, { initialPhase: '' }, { initialPhase: 1 }, { initialPhase: null }, { initialPhase: {} }];
     for (const [i, extra] of malformed.entries()) {
       const stream = `malformed-start-${i}`;
-      await rawStart(store, stream, extra === undefined ? undefined : { featureId: stream, workflowType: 'release-check', ...extra });
+      await rawStart(store, stream, extra === undefined ? undefined : { featureId: stream, workflowType: 'feature', ...extra });
       const rows = await store.query(stream);
       expect(rows).toHaveLength(1);
       expect(rows[0]?.schemaVersion).toBe('1.1');

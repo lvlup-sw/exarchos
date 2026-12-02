@@ -1,11 +1,11 @@
 /**
- * `prepare` compiles the task-batch step of each built-in definition, and it refuses each other step with its finding.
+ * `prepare` compiles the entry stage of a built-in path, and it refuses a phase that is not that entry.
  *
  * Each case seeds one built-in stream in a phase and calls the handler against a real event store.
  * A seam answers the three git reads of the scope at a temp checkout.
- * The class of each seeded step comes from the table in this file, which is written by hand from the five built-in definition files.
+ * A type that needs a track refuses when the stream records none.
  *
- * @oracle-sources: ../../../../src/verbs/prepare/handler.ts, the class table of the five built-in steps written in this file
+ * @oracle-sources: ../../../../src/verbs/prepare/handler.ts, the hand-authored step and refusal expectations below
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -50,23 +50,11 @@ const PLAN: readonly Record<string, unknown>[] = [
   { id: 'T-2', title: 'second', status: 'pending', blockedBy: [] },
 ];
 
-/** One built-in step that prepare refuses, with its type, its finding and the phrases of its message. */
-interface RefusedStep {
-  readonly workflowType: string;
-  readonly phase: string;
-  readonly finding: string;
-  /** The compilable steps that the message names. An empty list means that the definition has none. */
-  readonly compilable: readonly string[];
-  readonly singleAgent: boolean;
-}
-
-/** The four single-agent steps and one step that is not an implement step, from the five built-in definition files. */
-const REFUSED_STEPS: readonly RefusedStep[] = [
-  { workflowType: 'refactor', phase: 'polish-implement', finding: 'single-agent-step', compilable: ['overhaul-delegate'], singleAgent: true },
-  { workflowType: 'debug', phase: 'debug-implement', finding: 'single-agent-step', compilable: [], singleAgent: true },
-  { workflowType: 'debug', phase: 'hotfix-implement', finding: 'single-agent-step', compilable: [], singleAgent: true },
-  { workflowType: 'oneshot', phase: 'implementing', finding: 'single-agent-step', compilable: [], singleAgent: true },
-  { workflowType: 'discovery', phase: 'gathering', finding: 'not-an-implement-step', compilable: [], singleAgent: false },
+/** A phase that selects no stage path, because the type needs a track and the stream has none. */
+const TRACKLESS: readonly { readonly workflowType: string; readonly phase: string }[] = [
+  { workflowType: 'refactor', phase: 'polish-implement' },
+  { workflowType: 'debug', phase: 'debug-implement' },
+  { workflowType: 'debug', phase: 'hotfix-implement' },
 ];
 
 let stateDir: string;
@@ -204,45 +192,45 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
     expect(await preparedRowCount()).toBe(1);
   });
 
-  it.each(REFUSED_STEPS.map((step): [string, RefusedStep] => [step.phase, step]))(
-    'PrepareSteps_%s_RefusesWithItsFinding',
+  it.each(TRACKLESS.map((step): [string, typeof step] => [step.phase, step]))(
+    'PrepareSteps_%s_RefusesWithoutATrack',
     async (_phase, step) => {
       await seed(step.workflowType, step.phase);
 
       const refusal = refusalOf(await prepare());
 
       expect(refusal.code).toBe('PHASE_NOT_PREPARABLE');
-      expect(refusal.message).toContain(`'${step.phase}'`);
-      expect(refusal.message).toContain(`(finding: ${step.finding})`);
-      for (const stepId of step.compilable) expect(refusal.message).toContain(`'${stepId}'`);
-      if (step.compilable.length === 0) expect(refusal.message).toContain('no task-batch step');
-      else expect(refusal.message).not.toContain('no task-batch step');
-      if (step.singleAgent) expect(refusal.message).toContain('primitive path');
-      else expect(refusal.message).not.toContain('primitive path');
+      expect(refusal.message).toContain('no stage path');
       expect(await preparedRowCount()).toBe(0);
       expect(await bundleBlobCount()).toBe(0);
     },
   );
 
-  it('PrepareSteps_AFeatureInPlan_NamesDelegate', async () => {
+  it('PrepareSteps_AFeatureInPlan_NamesThePhase', async () => {
     await seed('feature', 'plan');
 
     const refusal = refusalOf(await prepare());
 
     expect(refusal.code).toBe('PHASE_NOT_PREPARABLE');
-    expect(refusal.message).toContain('(finding: not-an-implement-step)');
-    expect(refusal.message).toContain("prepare compiles the steps 'delegate'");
-    expect(refusal.message).not.toContain('primitive path');
+    expect(refusal.message).toContain("Phase 'plan'");
+    expect(refusal.message).toContain('not the first stage');
   });
 
-  it('PrepareSteps_ARefactorInExplore_NamesOverhaulDelegate', async () => {
+  it('PrepareSteps_ARefactorInExplore_HasNoPathWithoutATrack', async () => {
     await seed('refactor', 'explore');
 
     const refusal = refusalOf(await prepare());
 
     expect(refusal.code).toBe('PHASE_NOT_PREPARABLE');
-    expect(refusal.message).toContain("'explore'");
-    expect(refusal.message).toContain('(finding: not-an-implement-step)');
-    expect(refusal.message).toContain("prepare compiles the steps 'overhaul-delegate'");
+    expect(refusal.message).toContain('no stage path');
+  });
+
+  it.each(['implementing', 'gathering'] as const)('PrepareSteps_%s_RequiresAnApprovedIntent', async (phase) => {
+    await seed(phase === 'gathering' ? 'discovery' : 'oneshot', phase);
+
+    const refusal = refusalOf(await prepare());
+
+    expect(refusal.code).toBe('PREPARE_INTENT_REQUIRED');
+    expect(await preparedRowCount()).toBe(0);
   });
 });

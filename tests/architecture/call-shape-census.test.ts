@@ -17,7 +17,7 @@ import {
   CALL_SHAPE_SUMMARY,
   measureLiveCallShape,
 } from '../../tools/audit/core/call-shape/measure.js';
-import { BUILT_IN_WORKFLOW_TYPES } from '../../src/workflow/definitions/built-in.js';
+import { BUILT_IN_WORKFLOW_TYPES } from '../../src/workflow/stages/template.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 

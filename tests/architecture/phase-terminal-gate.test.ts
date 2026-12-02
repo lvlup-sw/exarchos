@@ -126,10 +126,14 @@ describe('Phase2_PersistedIdentifiers_MatchTheTask047Snapshot', () => {
     const snapshot = JSON.parse(fs.readFileSync(snapshotPath, 'utf8')) as {
       counts?: { tools?: number; visibleTools?: number; actions?: number; eventTypes?: number };
       tools?: unknown[];
+      eventTypes?: unknown[];
     };
     expect(snapshot.counts?.tools ?? 0, 'snapshot records no tools').toBeGreaterThanOrEqual(1);
     expect(snapshot.counts?.actions ?? 0, 'snapshot records no actions').toBeGreaterThanOrEqual(9);
-    expect(snapshot.counts?.eventTypes ?? 0, 'snapshot records no event types').toBeGreaterThan(100);
+    expect(snapshot.counts?.eventTypes ?? 0, 'snapshot records no event types').toBeGreaterThan(0);
+    expect(snapshot.eventTypes?.length ?? 0, 'snapshot carries counts but no event rows').toBe(
+      snapshot.counts?.eventTypes ?? -1,
+    );
 
     expect(snapshot.tools?.length ?? 0, 'snapshot carries counts but no tool rows').toBe(
       snapshot.counts?.tools ?? -1,

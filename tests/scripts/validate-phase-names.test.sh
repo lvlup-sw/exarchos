@@ -28,10 +28,10 @@ if [[ $EXIT_CODE -eq 0 ]]; then pass "ActualSkillDocs_ExitsZero"; else fail "Act
 
 # Test 2: Bad phase-affinity value exits 1
 setup
-# Create a minimal content tree and link the authored definitions.
+# Create a minimal content tree and link the stage templates.
 mkdir -p "$TMPDIR_ROOT/content/bad-skill"
 mkdir -p "$TMPDIR_ROOT/src/workflow"
-ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+ln -s "$REPO_ROOT/src/workflow/stages" "$TMPDIR_ROOT/src/workflow/stages"
 cat > "$TMPDIR_ROOT/content/bad-skill/SKILL.md" << 'EOF'
 ---
 name: bad-skill
@@ -53,7 +53,7 @@ teardown
 setup
 mkdir -p "$TMPDIR_ROOT/content/bad-single"
 mkdir -p "$TMPDIR_ROOT/src/workflow"
-ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+ln -s "$REPO_ROOT/src/workflow/stages" "$TMPDIR_ROOT/src/workflow/stages"
 cat > "$TMPDIR_ROOT/content/bad-single/SKILL.md" << 'EOF'
 ---
 name: bad-single
@@ -72,7 +72,7 @@ teardown
 setup
 mkdir -p "$TMPDIR_ROOT/content/good-skill"
 mkdir -p "$TMPDIR_ROOT/src/workflow"
-ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+ln -s "$REPO_ROOT/src/workflow/stages" "$TMPDIR_ROOT/src/workflow/stages"
 cat > "$TMPDIR_ROOT/content/good-skill/SKILL.md" << 'EOF'
 ---
 name: good-skill
@@ -98,7 +98,7 @@ if [[ $EXIT_CODE -eq 2 ]]; then pass "UsageError_ExitsTwo"; else fail "UsageErro
 setup
 mkdir -p "$TMPDIR_ROOT/content/test-fixtures/bad-fixture"
 mkdir -p "$TMPDIR_ROOT/src/workflow"
-ln -s "$REPO_ROOT/src/workflow/definitions" "$TMPDIR_ROOT/src/workflow/definitions"
+ln -s "$REPO_ROOT/src/workflow/stages" "$TMPDIR_ROOT/src/workflow/stages"
 cat > "$TMPDIR_ROOT/content/test-fixtures/bad-fixture/SKILL.md" << 'EOF'
 ---
 name: bad-fixture

@@ -428,10 +428,10 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
     'workflow',
     [
       ROOT_LAYER, 'config', 'contract', 'describe', 'dispatch',
-      'events', 'projections', 'runtime', 'storage', 'utils', 'verbs',
+      'events', 'projections', 'runtime', 'storage', 'utils',
     ],
-    'The workflow HSM and its primitives, reaching nearly everything below it — but no longer the ' +
-      'adapters IO facade, whose single edge was the schema converter now living under `utils/`.',
+    'The stage templates and workflow primitives use the contract, event store, and projections ' +
+      'along with their configuration, dispatch, and runtime inputs.',
   ),
   allowance(
     'dispatch',

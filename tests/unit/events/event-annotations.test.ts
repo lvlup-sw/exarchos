@@ -92,73 +92,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
   });
 
   /**
-   * An older git and worktree mutation owner appended these three events around each git effect.
-   * Remit performs no git mutation now, so no module appends them and each is `retired`.
-   * `substrate` with `operation-record` claims no consumer, provider or gate.
-   * The test reads through the port, because `schemas.ts` derives the emission registry through it.
-   * The derived source must be `retired`, so no model and no module emits a ledger record.
-   * `workflow.started` is the negative case: a row of the same table with a different rationale.
-   */
-  it('VcsLedgerEvents_SubstrateTier_CarryOperationRecordRationale', () => {
-    const LEDGER = ['vcs.requested', 'vcs.executed', 'vcs.compensated'] as const;
-
-    for (const eventType of LEDGER) {
-      const registration = ANNOTATED_EVENTS.registrationOf(eventType);
-      expect(registration, `${eventType} carries no annotation`).toBeDefined();
-      expect(registration).toEqual({
-        lifecycle: 'retired',
-        tier: 'substrate',
-        rationale: 'operation-record',
-      });
-
-      expect(weldReferenceOf(registration!).ref.trim().length).toBeGreaterThan(0);
-
-      expect(EVENT_EMISSION_REGISTRY[eventType]).toBe('retired');
-    }
-
-    const reportCoupled = reportCoupledEventTypes(EventTypes);
-    for (const eventType of LEDGER) expect(reportCoupled).not.toContain(eventType);
-
-    expect(ANNOTATED_EVENTS.registrationOf('workflow.started')).toEqual({
-      lifecycle: 'active',
-      tier: 'substrate',
-      rationale: 'transition-record',
-    });
-  });
-
-  it('PromotionEvent_Retired_WithHistoricalOperationRecord', () => {
-    const PROMOTION = 'promotion.executed';
-
-    const registration = ANNOTATED_EVENTS.registrationOf(PROMOTION);
-    expect(registration, `${PROMOTION} carries no annotation`).toBeDefined();
-    expect(registration).toEqual({
-      lifecycle: 'retired',
-      tier: 'substrate',
-      rationale: 'operation-record',
-    });
-
-    expect(weldReferenceOf(registration!).ref.trim().length).toBeGreaterThan(0);
-
-    expect(EVENT_EMISSION_REGISTRY[PROMOTION]).toBe('retired');
-
-    expect(EVENT_EMISSION_REGISTRY['workflow.started']).toBe('auto');
-
-    const reportCoupled = reportCoupledEventTypes(EventTypes);
-    expect(reportCoupled).not.toContain(PROMOTION);
-
-    expect(ANNOTATED_EVENTS.registrationOf('workflow.started')).toEqual({
-      lifecycle: 'active',
-      tier: 'substrate',
-      rationale: 'transition-record',
-    });
-
-    const cutoverReady = ANNOTATED_EVENTS.registrationOf('admission.cutover-ready');
-    expect(cutoverReady).toBeDefined();
-    expect(cutoverReady!.tier).toBe('capability');
-    expect(cutoverReady).not.toEqual(registration);
-  });
-
-  /**
    * `emission.violated` is the finding of the post-dispatch verifier: a handler completed an
    * operation without an event that its registration declares unconditionally.
    * The verifier appends its own finding, so the derived source is `auto` and no model reports it.
@@ -229,8 +162,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
   /**
    * The falsifier. `task.completed` has the `capability` tier, which derives `auto`, so the census
    * must report a declared `model` by name.
-   * The lifecycle gives the source of a `retired` or `planned` entry directly. Thus `merge.rollback`
-   * and `admission.waiver-recorded` are not disagreements, but a retired entry declared `auto` is.
    *
    * The live catalog has zero disagreements, because the registry derives from the annotations.
    * The census skips each type that it cannot resolve, so the test asserts the compared count first.
@@ -248,9 +179,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
 
     expect(seededTypes).not.toContain('merge.rollback');
     expect(seededTypes).not.toContain('admission.waiver-recorded');
-
-    const misdeclaredRetired = tierSourceDisagreements(registryWith({ 'merge.rollback': 'auto' }));
-    expect(misdeclaredRetired.map((d) => d.eventType)).toContain('merge.rollback');
 
     const comparable = Object.keys(EVENT_EMISSION_REGISTRY).filter(
       (eventType) => ANNOTATED_EVENTS.registrationOf(eventType) !== undefined,

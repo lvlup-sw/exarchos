@@ -35,7 +35,6 @@ export const EvidenceIdSchema = StableIdValueSchema.brand<'AdmissionEvidenceId'>
 export type EvidenceId = z.infer<typeof EvidenceIdSchema>;
 
 export const DecisionIdSchema = StableIdValueSchema.brand<'AdmissionDecisionId'>();
-export type DecisionId = z.infer<typeof DecisionIdSchema>;
 
 export const WaiverIdSchema = StableIdValueSchema.brand<'AdmissionWaiverId'>();
 export type WaiverId = z.infer<typeof WaiverIdSchema>;
@@ -60,7 +59,6 @@ export type ArtifactId = z.infer<typeof ArtifactIdSchema>;
 export const GateIdSchema = StableIdValueSchema.brand<'AdmissionGateId'>();
 
 export const PolicyIdSchema = StableIdValueSchema.brand<'AdmissionPolicyId'>();
-export type PolicyId = z.infer<typeof PolicyIdSchema>;
 
 export const OperationIdSchema = StableIdValueSchema.brand<'AdmissionOperationId'>();
 
@@ -605,123 +603,10 @@ export const WaiverProvenanceV1Schema = z.discriminatedUnion('event', [
 ]);
 export type WaiverProvenanceV1 = z.infer<typeof WaiverProvenanceV1Schema>;
 
-export const ContradictionStatementSchema = z.enum([
-  'satisfied',
-  'unsatisfied',
-  'indeterminate',
-]);
-
-const ActiveEvidenceContradictionV1Schema = z
-  .object({
-    contractVersion: AdmissionRuntimeContractVersionSchema,
-    source: z.literal('active-evidence'),
-    requirementId: RequirementIdSchema,
-    phaseAttemptId: PhaseAttemptIdSchema,
-    subject: EvidenceSubjectV1Schema,
-    policyDigest: ContentDigestV1Schema,
-    evidenceIds: z.array(EvidenceIdSchema).min(2).readonly(),
-    statements: z.array(ContradictionStatementSchema).min(2).readonly(),
-  })
-  .strict()
-  .readonly();
-
-const DownstreamEventContradictionV1Schema = z
-  .object({
-    contractVersion: AdmissionRuntimeContractVersionSchema,
-    source: z.literal('downstream-event'),
-    contradictionId: StableIdValueSchema.brand<'AdmissionContradictionId'>(),
-    requirementId: RequirementIdSchema,
-    phaseAttemptId: PhaseAttemptIdSchema,
-    subject: EvidenceSubjectV1Schema,
-    policyDigest: ContentDigestV1Schema,
-    evidenceIds: z.array(EvidenceIdSchema).min(2).readonly(),
-    detectedAt: TimestampSchema,
-  })
-  .strict()
-  .readonly();
-
-/**
- * Immutable contradiction record. An active-evidence contradiction comes from
- * conflicting verdicts in the same scope. A downstream-event contradiction
- * references a persisted detection event.
- */
-export const ContradictionRecordV1Schema = z.discriminatedUnion('source', [
-  ActiveEvidenceContradictionV1Schema,
-  DownstreamEventContradictionV1Schema,
-]);
-export type ContradictionRecordV1 = z.infer<typeof ContradictionRecordV1Schema>;
-
-/**
- * Authorized intent to reconsider a prior immutable decision under a policy.
- * It persists as an append-only fact, and the prior decision never changes.
- */
-export const ReassessmentRequestV1Schema = z
-  .object({
-    contractVersion: AdmissionRuntimeContractVersionSchema,
-    reassessmentId: StableIdValueSchema.brand<'AdmissionReassessmentId'>(),
-    operationId: OperationIdSchema,
-    phaseAttemptId: PhaseAttemptIdSchema,
-    priorDecisionId: DecisionIdSchema,
-    policyId: PolicyIdSchema,
-    policyDigest: ContentDigestV1Schema,
-    inputDigest: ContentDigestV1Schema,
-    subject: EvidenceSubjectV1Schema,
-    evidenceIds: z.array(EvidenceIdSchema).readonly(),
-    waiverIds: z.array(WaiverIdSchema).readonly(),
-    requestedAt: TimestampSchema,
-    actor: AttributedPrincipalV1Schema,
-    authorization: AuthorizationSnapshotV1Schema,
-  })
-  .strict()
-  .readonly();
-
-/**
- * Reassessment result that keeps both the prior and the replacement decisions.
- * The replacement carries its own outcome, evidence, and waivers. The result
- * references the prior decision and never overwrites it.
- */
-export const ReassessmentOutcomeV1Schema = z
-  .object({
-    contractVersion: AdmissionRuntimeContractVersionSchema,
-    reassessmentId: StableIdValueSchema.brand<'AdmissionReassessmentId'>(),
-    priorDecisionId: DecisionIdSchema,
-    subject: EvidenceSubjectV1Schema,
-    decision: AdmissionDecisionRecordV1Schema,
-    completedAt: TimestampSchema,
-    actor: AttributedPrincipalV1Schema,
-    authorization: AuthorizationSnapshotV1Schema,
-  })
-  .strict()
-  .readonly();
-
-/**
- * Exhaustive admission event type discriminants. Each constant corresponds to
- * one arm of the admission event algebra and one registered event-store type.
- * Consumers can switch on these values without importing the event-store module.
- */
+/** The event that records an admission evidence fact. */
 export const ADMISSION_EVENT_TYPES = {
-  REQUIREMENT_RESOLVED: 'admission.requirement-resolved',
   EVIDENCE_RECORDED: 'admission.evidence-recorded',
-  TRANSITION_DECIDED: 'admission.transition-decided',
-  WAIVER_RECORDED: 'admission.waiver-recorded',
-  CONTRADICTION_RECORDED: 'admission.contradiction-recorded',
-  REASSESSMENT_REQUESTED: 'admission.reassessment-requested',
-  REASSESSMENT_COMPLETED: 'admission.reassessment-completed',
-  SHADOW_ATTEMPT: 'admission.shadow-attempt',
-  DISAGREEMENT_DISPOSITION: 'admission.disagreement-disposition',
-  ROLLOUT_DECISION: 'admission.rollout-decision',
-  ENFORCEMENT_ENABLED: 'admission.enforcement-enabled',
-  CUTOVER_READY: 'admission.cutover-ready',
 } as const;
-
-export type AdmissionEventType =
-  (typeof ADMISSION_EVENT_TYPES)[keyof typeof ADMISSION_EVENT_TYPES];
-
-/** All registered admission event type values as a frozen array. */
-export const ADMISSION_EVENT_TYPE_VALUES: readonly AdmissionEventType[] =
-  Object.freeze(
-    Object.values(ADMISSION_EVENT_TYPES),
-  ) as readonly AdmissionEventType[];
 
 /**
  * Registry ActionId token captured on an admission snapshot. It identifies the

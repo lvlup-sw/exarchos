@@ -15,15 +15,14 @@ afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 
-const FEATURE_ROWS = 12;
+const FEATURE_PREFIX = ['workflow.started', 'state.patched', 'phase.entered', 'task.assigned', 'workflow.prepared'];
+const FEATURE_ROWS = FEATURE_PREFIX.length;
 type State = 'absent' | 'repair-needed' | 'committed';
 
 function modelAccepts(state: State, rows: readonly WorkflowEvent[], claims: readonly PreparedCapsuleReceipt[], registered: boolean): boolean {
   if (state === 'absent') return rows.length === 0 && claims.length === 0 && !registered;
-  return rows.length === FEATURE_ROWS && rows[0]?.type === 'workflow.started'
-    && rows.filter(({ type }) => type === 'workflow.started').length === 1
-    && rows.filter(({ type }) => type === 'workflow.prepared').length === 1
-    && rows.at(-1)?.type === 'workflow.prepared' && claims.length === 1
+  return rows.length === FEATURE_ROWS && rows.every((row, index) => row.type === FEATURE_PREFIX[index])
+    && claims.length === 1
     && claims[0]?.operationId === rows.at(-1)?.data?.operationId
     && claims[0]?.tailSequence === rows.at(-1)?.sequence
     && registered === (state === 'committed');

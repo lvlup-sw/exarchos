@@ -19,7 +19,6 @@
  * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -94,15 +93,6 @@ async function makeGitFixture(): Promise<string> {
   return repo;
 }
 
-/**
- * Names the fixture checkout as a worktree of the workflow in the worktree registry.
- * The workflow has no prepared scope, so the local check executor runs a direct call only in a worktree of the workflow.
- */
-async function adoptFixture(harness: PublicRootHarness, featureId: string): Promise<void> {
-  await harness.appendEvent('worktrees', { type: 'worktree.adopted', data: { worktreeId: `${featureId}:${gitFixture}`, path: gitFixture,
-    featureId, operationId: randomUUID(), ownerPid: null, ownerStartedAt: null } });
-}
-
 beforeAll(async () => {
   gitFixture = await makeGitFixture();
 }, 120_000);
@@ -133,8 +123,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
 
     await withHarness({}, async (h) => {
       expect(h.ctx.callerIdentity).toBeUndefined();
-      await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
-      await adoptFixture(h, featureId);
+      await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
 
       const refused = await h.runAction('remit_orchestrate', 'check_integration_suite', request, {
         timeoutMs: 180_000,
@@ -153,8 +142,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
     await withHarness(
       { overrides: { callerIdentity: deriveMcpCallerIdentity({ sessionId: 'gov-t2-session' }) } },
       async (h) => {
-        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
-        await adoptFixture(h, featureId);
+        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
 
         const produced = await h.runAction(
           'remit_orchestrate',
@@ -187,8 +175,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
     await withHarness(
       { overrides: { callerIdentity: deriveLocalOperatorIdentity('gov-t2-provenance') } },
       async (h) => {
-        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
-        await adoptFixture(h, featureId);
+        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
 
         const run = await h.runAction(
           'remit_orchestrate',
@@ -284,8 +271,7 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
     await withHarness(
       { overrides: { callerIdentity: deriveLocalOperatorIdentity('gov-t2-tier') } },
       async (h) => {
-        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir });
-        await adoptFixture(h, featureId);
+        await seedWorkflowStart(h.eventStore, featureId, { workflowType: 'feature', stateDir: h.stateDir, repoRoot: gitFixture });
         const base = {
           featureId,
           repoRoot: gitFixture,

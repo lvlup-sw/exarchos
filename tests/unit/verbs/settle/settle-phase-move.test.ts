@@ -3,8 +3,7 @@
  *
  * Each case seeds a stream as rows of a SQLite store, commits a capsule by hand and settles one batch through `handleSettle`.
  * Cases that seed or inspect a historical `workflow_state` row use the SQLite backend directly.
- * The commit decides on the ledger fold of its own rows under the pinned definition. It moves the phase only when
- * exactly one plain explicit edge out of the batch step admits. It appends the rows of the move before its record.
+ * The commit reads the ledger fold and the pinned stage path. It appends the rows of the move before its record.
  *
  * The live review contract adds no dimension at the high tier. The tier escalation examples inject a
  * review contract whose high tier adds `tier-probe`, so a weakened transition still shows.
@@ -15,7 +14,7 @@
 import path from 'node:path';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
+import type { WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
@@ -35,19 +34,16 @@ import { VersionConflictError as BackendVersionConflictError } from '../../../..
 import { SqliteBackend } from '../../../../src/storage/sqlite-backend.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
 import { productionExecuteDeps, type ExecuteIntentDeps, type LeafHandler } from '../../../../src/verbs/execute/executor.js';
-import { lowerDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
-import { pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { summarizeSettlementReceipt } from '../../../../src/verbs/settle/economy.js';
 import { handleSettle } from '../../../../src/verbs/settle/handler.js';
 import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
-import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
-import { releaseCheckDefinition } from '../../../helpers/definitions/user-definition.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../../../helpers/seed-workflow.js';
 import { task } from '../../../helpers/capsule/prepared-authority.js';
 import { settlementFixture } from '../../../helpers/capsule/settlement-fixture.js';
+import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import { settlementRepository } from '../../../helpers/capsule/settlement-repository.js';
 import { scopeOfCheckout } from '../../../helpers/scoped-capsule.js';
 import { nodeTestProfile } from '../../../helpers/verification-profile.js';
@@ -85,9 +81,6 @@ const RECORD_TYPE = 'execution.settled';
 
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
-
-/** The guard of the feature edge `delegate -> review`. */
-const FEATURE_REVIEW_GUARD = 'all-tasks-complete+team-disbanded';
 
 /** One store of a case: the state directory, the SQLite backend of the state store, the event store and the pinned scope. */
 interface MoveStore {
@@ -171,14 +164,7 @@ function executeDeps(): ExecuteIntentDeps {
 
 /** The pinned full definition of a built-in type, as a compiler of this build pins it. */
 function pinnedBuiltIn(workflowType: 'feature' | 'refactor'): WorkflowDefinitionV1 {
-  return pinDefinition(workflowType, builtInDefinition(workflowType)).definition;
-}
-
-/** Returns the value at a key of a record as a record, or throws with the key. */
-function recordAt(value: unknown, key: string): Record<string, unknown> {
-  const entry = recordOf(value)[key];
-  if (!isRecord(entry)) throw new Error(`the key '${key}' holds no object`);
-  return entry;
+  return fixtureStageKernel(workflowType).definition;
 }
 
 /**
@@ -195,6 +181,7 @@ async function seedStream(
     readonly tasks: readonly PlannedTask[];
     readonly completed?: readonly string[];
     readonly riskTier?: string;
+    readonly track?: string;
     readonly document?: boolean;
     readonly featureId?: string;
   },
@@ -212,7 +199,12 @@ async function seedStream(
     });
   }
   await store.eventStore.append(featureId, { type: 'workflow.transition', data: { from: options.from ?? 'plan-review', to: options.phase } });
-  const patch = { tasks: options.tasks.map((task) => ({ ...task })), riskTier: options.riskTier ?? 'low', boundaryTouching: false };
+  const patch = {
+    tasks: options.tasks.map((task) => ({ ...task })),
+    riskTier: options.riskTier ?? 'low',
+    boundaryTouching: false,
+    ...(options.track === undefined ? {} : { track: options.track }),
+  };
   await store.eventStore.append(featureId, {
     type: 'state.patched',
     data: { featureId, fields: Object.keys(patch), patch },
@@ -410,80 +402,7 @@ async function featureBatchAtDelegate(store: MoveStore, options: { readonly docu
   return prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
 }
 
-/**
- * The feature definition of a build with the `merge-pending` detour: the step, the edge out of `delegate`, the return edge
- * and the group member. Each detour edge has a gate on a retired merge-pending fact.
- */
-function featureWithMergePendingDetour(): WorkflowDefinitionV1 {
-  const document: Record<string, unknown> = structuredClone({ ...builtInDefinition('feature') });
-  const steps = Array.isArray(document.steps) ? document.steps : [];
-  const transitions = Array.isArray(document.transitions) ? document.transitions : [];
-  const extension = recordOf(document.remit);
-  const edges = recordAt(document.remit, 'edges');
-  const groups = Array.isArray(extension.groups) ? extension.groups : [];
-  const reviewIndex = steps.findIndex((step: unknown) => recordOf(step).stepId === 'review');
-  const mergePending = { kind: 'skill', stepId: 'merge-pending', stepName: 'merge-pending', isTerminal: false, stepType: 'MERGE' };
-  const gate = (gateId: string, field: string): Record<string, unknown> => ({
-    guardId: gateId,
-    category: 'admission-requirement',
-    obligation: { kind: 'gate', gateId, presence: { kind: 'factEquals', field, value: true } },
-  });
-  const regrouped = groups.map((group: unknown) => {
-    const entry = recordOf(group);
-    const members = Array.isArray(entry.members) ? entry.members : [];
-    return entry.groupId === 'implementation' ? { ...entry, members: [...members, 'merge-pending'] } : entry;
-  });
-  return WorkflowDefinitionV1Schema.parse({
-    ...document,
-    steps: [...steps.slice(0, reviewIndex + 1), mergePending, ...steps.slice(reviewIndex + 1)],
-    transitions: [
-      ...transitions,
-      { transitionId: 'delegate->merge-pending', fromStepId: 'delegate', toStepId: 'merge-pending', isDefault: false },
-      { transitionId: 'merge-pending->delegate', fromStepId: 'merge-pending', toStepId: 'delegate', isDefault: false },
-    ],
-    remit: {
-      ...extension,
-      groups: regrouped,
-      edges: {
-        ...edges,
-        'delegate->merge-pending': gate('merge-pending-entry', 'mergePending.entryReady'),
-        'merge-pending->delegate': gate('merge-pending-exit', 'mergePending.exitReady'),
-      },
-    },
-  });
-}
-
-/** The user definition `release-check` with a second edge out of `build` that admits on the same condition. */
-function releaseCheckWithTwoExits(): Record<string, unknown> {
-  const document = releaseCheckDefinition();
-  const steps = document.steps;
-  const transitions = document.transitions;
-  if (!Array.isArray(steps) || !Array.isArray(transitions)) throw new Error('the fixture holds no steps or transitions');
-  const audit = { kind: 'skill', stepId: 'audit', stepName: 'audit', isTerminal: false, stepType: 'REVIEW' };
-  const edges = recordAt(document.remit, 'edges');
-  return {
-    ...document,
-    steps: [...steps.slice(0, 3), audit, ...steps.slice(3)],
-    transitions: [...transitions, { transitionId: 'build->audit', fromStepId: 'build', toStepId: 'audit', isDefault: false }],
-    remit: { ...recordOf(document.remit), edges: { ...edges, 'build->audit': edges['build->verify'] } },
-  };
-}
-
-/** The feature definition whose `delegate` step leaves the group `implementation`. The group keeps `review` as its initial member. */
-function featureWithDelegateOutsideItsGroup(): WorkflowDefinitionV1 {
-  const document: Record<string, unknown> = structuredClone({ ...builtInDefinition('feature') });
-  const extension = recordOf(document.remit);
-  const groups = Array.isArray(extension.groups) ? extension.groups : [];
-  const regrouped = groups.map((group: unknown) => {
-    const entry = recordOf(group);
-    if (entry.groupId !== 'implementation') return entry;
-    const members = Array.isArray(entry.members) ? entry.members : [];
-    return { ...entry, members: members.filter((member: unknown) => member !== 'delegate'), initial: 'review' };
-  });
-  return WorkflowDefinitionV1Schema.parse({ ...document, remit: { ...extension, groups: regrouped } });
-}
-
-describe('settle moves the phase on one plain edge', () => {
+describe('settle advances the phase to the next stage', () => {
   /** The rows of the move come after the segment rows and before the record, and `phase.entered` freezes the review gates of the low tier. */
   it('Settle_OneAdmittedEdge_AppendsThePhaseRowsBeforeTheRecord', async () => {
     const store = await openStore();
@@ -503,38 +422,6 @@ describe('settle moves the phase on one plain edge', () => {
     expect(entered?.data).toMatchObject({ phase: 'review', kind: 'REVIEW', resolvedGates: [{ family: 'review', gate: 'review' }] });
   });
 
-  /** An in-flight log from a build with the `merge-pending` detour reads as `delegate`, so settle moves it on the delegate edge. */
-  it('Settle_ALogEndingInMergePending_MovesFromDelegate', async () => {
-    const store = await openStore();
-    const capsuleVersion = await featureBatchAtDelegate(store);
-    await store.eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'delegate', to: 'merge-pending' } });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review' });
-  });
-
-  /**
-   * A capsule that a build with the `merge-pending` detour prepared pins that definition. Its detour edges name retired
-   * facts. The pin still compiles, the detour edge never admits, and settle moves the batch on the delegate edge.
-   */
-  it('Settle_ACapsuleThatPinsTheMergePendingDetour_MovesFromDelegateToReview', async () => {
-    const store = await openStore();
-    await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
-    const capsuleVersion = await prepareBatch(store, {
-      definition: pinDefinition('feature', featureWithMergePendingDetour()).definition,
-      taskIds: ['task-a'],
-      stepId: 'delegate',
-    });
-    await store.eventStore.append(STREAM, { type: 'workflow.transition', data: { from: 'delegate', to: 'merge-pending' } });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'delegate', to: 'review', transitionId: 'delegate->review' });
-  });
-
   /** The receipt names the edge, its guard and the phase attempt that the transition row carries. */
   it('Settle_TheReceipt_NamesTheEdge', async () => {
     const store = await openStore();
@@ -549,8 +436,7 @@ describe('settle moves the phase on one plain edge', () => {
       kind: 'moved',
       from: 'delegate',
       to: 'review',
-      transitionId: 'delegate->review',
-      guardId: FEATURE_REVIEW_GUARD,
+      transitionId: 'delegate-to-review',
       phaseAttemptId,
     });
   });
@@ -561,7 +447,13 @@ describe('settle moves the phase on one plain edge', () => {
     { workflowType: 'refactor' as const, from: 'overhaul-plan-review', step: 'overhaul-delegate', target: 'overhaul-review' },
   ])('Settle_TaskBatchSteps_EachGivesExactlyThreeRows ($workflowType $step)', async ({ workflowType, from, step, target }) => {
     const store = await openStore();
-    await seedStream(store, { workflowType, from, phase: step, tasks: [pending('task-a')] });
+    await seedStream(store, {
+      workflowType,
+      from,
+      phase: step,
+      tasks: [pending('task-a')],
+      ...(workflowType === 'refactor' ? { track: 'overhaul' } : {}),
+    });
     const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn(workflowType), taskIds: ['task-a'], stepId: step, workflowType });
     const before = await tailOf(store);
 
@@ -569,23 +461,6 @@ describe('settle moves the phase on one plain edge', () => {
 
     expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: step, to: target });
     expect((await rowsAfter(store, before)).map((row) => row.type).filter((type) => MOVE_ROW_TYPES.includes(type))).toEqual([...MOVE_ROW_TYPES]);
-  });
-
-  /** A registered user definition moves under the definition that its capsule pins, as a built-in does. */
-  it('Settle_AUserDefinition_MovesUnderItsPinnedDefinition', async () => {
-    const store = await openStore();
-    await seedStream(store, { workflowType: 'release-check', from: 'scope', phase: 'build', tasks: [pending('task-a')] });
-    const capsuleVersion = await prepareBatch(store, {
-      definition: WorkflowDefinitionV1Schema.parse(releaseCheckDefinition()),
-      taskIds: ['task-a'],
-      stepId: 'build',
-      workflowType: 'release-check',
-    });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-
-    expect(receipt.phaseMove).toMatchObject({ kind: 'moved', from: 'build', to: 'verify', transitionId: 'build->verify' });
-    expect(foldWorkflowState(await store.eventStore.query(STREAM)).phase).toBe('verify');
   });
 
   /** A skip that names no step of the pinned definition has no effect, so the phase moves. */
@@ -610,7 +485,7 @@ describe('settle moves the phase on one plain edge', () => {
     const capsuleVersion = await featureBatchAtDelegate(store);
     const before = await tailOf(store);
     receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-    const action = findActionInRegistry('remit_orchestrate', 'settle');
+    const action = findActionInRegistry('settle');
     if (action === undefined) throw new Error('the registry holds no settle action');
     const declared = contractEmissionsOf(action);
 
@@ -625,81 +500,13 @@ describe('settle moves the phase on one plain edge', () => {
   });
 });
 
-describe('settle keeps the phase when the decide does not admit one plain edge', () => {
-  /** Two edges out of the batch step admit, so the commit keeps the phase and lists the verdict of each edge. */
-  it('Settle_TwoAdmittedEdges_KeepsThePhase_AndListsTheEdges', async () => {
-    const store = await openStore();
-    await seedStream(store, { workflowType: 'release-check', from: 'scope', phase: 'build', tasks: [pending('task-a')] });
-    const capsuleVersion = await prepareBatch(store, {
-      definition: WorkflowDefinitionV1Schema.parse(releaseCheckWithTwoExits()),
-      taskIds: ['task-a'],
-      stepId: 'build',
-      workflowType: 'release-check',
-    });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-
-    expect(receipt.phaseMove).toEqual({
-      kind: 'stayed',
-      phase: 'build',
-      reason: 'edges-admit',
-      edges: [
-        { transitionId: 'build->verify', to: 'verify', verdict: 'allow', falseFacts: [] },
-        { transitionId: 'build->audit', to: 'audit', verdict: 'allow', falseFacts: [] },
-      ],
-    });
-    expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
-  });
-
-  /** A spawned team that did not disband makes `team.disbandedOk` false, so no edge admits. The receipt names the false facts. */
-  it('Settle_NoAdmittedEdge_KeepsThePhase_AndListsTheFalseFacts', async () => {
-    const store = await openStore();
-    await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
-    await store.eventStore.append(STREAM, {
-      type: 'team.spawned',
-      data: { teamSize: 1, teammateNames: ['worker-1'], taskCount: 1, dispatchMode: 'agent-team' },
-    });
-    const capsuleVersion = await prepareBatch(store, { definition: pinnedBuiltIn('feature'), taskIds: ['task-a'], stepId: 'delegate' });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-
-    expect(receipt.outcome).toBe('settled');
-    expect(receipt.phaseMove).toEqual({
-      kind: 'stayed',
-      phase: 'delegate',
-      reason: 'no-edge-admits',
-      edges: [
-        { transitionId: 'delegate->review', to: 'review', verdict: 'deny', falseFacts: ['team.disbandedOk'] },
-      ],
-    });
-    expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
-  });
-
-  /**
-   * The pin is a copy of the feature definition whose `delegate` step leaves the group `implementation`. The group keeps `review`
-   * as its initial member, so the pin keeps the group rule. The only admitted edge leaves no group and enters one, so it is not plain.
-   */
-  it('Settle_ANotPlainEdge_KeepsThePhase', async () => {
-    const store = await openStore();
-    await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
-    const capsuleVersion = await prepareBatch(store, {
-      definition: featureWithDelegateOutsideItsGroup(),
-      taskIds: ['task-a'],
-      stepId: 'delegate',
-    });
-
-    const receipt = receiptOf(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] }));
-
-    expect(receipt.phaseMove).toMatchObject({ kind: 'stayed', phase: 'delegate', reason: 'edge-not-plain' });
-    expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
-  });
+describe('settle preserves the phase until the current stage completes', () => {
 
   /** Fresh claims cannot advance a capsule whose compiler predates typed verification. */
   it('Settle_ACompilerFiveCapsule_RefusesBeforeMovingThePhase', async () => {
     const store = await openStore();
     await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
-    const kernel = lowerDefinition('feature', builtInDefinition('feature')).definition;
-    expect(Object.keys(kernel)).not.toContain('remit');
+    const kernel = pinnedBuiltIn('feature');
     const capsuleVersion = await prepareBatch(store, { definition: kernel, taskIds: ['task-a'], stepId: 'delegate', legacy: true });
     const before = await tailOf(store);
     expect(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] })).toMatchObject({
@@ -933,6 +740,7 @@ describe('settle replays the phase move of its claim', () => {
     const store = await openStore();
     const capsuleVersion = await featureBatchAtDelegate(store, { document: true });
     const args = { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] };
+    const beforeDocument = documentOf(store);
     commitAsAnEarlierBuild(store);
     const first = receiptOf(await settle(store, args));
     const before = await store.eventStore.query(STREAM);
@@ -946,7 +754,7 @@ describe('settle replays the phase move of its claim', () => {
     expect(await store.eventStore.query(STREAM)).toHaveLength(before.length);
     expect(replayed).not.toHaveProperty('phaseMove');
     expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
-    expect(documentOf(store).phase).toBe('plan');
+    expect(documentOf(store).phase).toBe(beforeDocument.phase);
   });
 });
 

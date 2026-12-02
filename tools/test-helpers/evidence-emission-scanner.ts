@@ -153,6 +153,7 @@ function resolveString(
     if (bound !== undefined) {
       return resolveString(bound, ctx, new Set([...seen, expr.text]));
     }
+    return ctx.knownConstants.get(ctx.aliases.get(expr.text) ?? expr.text);
   }
 
   return undefined;
@@ -240,10 +241,45 @@ function asEventObject(
  * The event argument is the second argument, or the first when the call has one argument.
  * An event argument that cannot be read gives `discriminant: undefined`, the unresolved marker.
  */
-export const scanEvidenceEmission: EvidenceEmissionScanner = (
+export const scanEvidenceEmission: EvidenceEmissionScanner = (source, options) =>
+  scanEventCalls(source, options, (call, ctx) => {
+    const callee = call.expression;
+    if (!ts.isPropertyAccessExpression(callee) || callee.name.text !== 'append') return undefined;
+    const eventArgument = call.arguments[1] ?? call.arguments[0];
+    return eventArgument === undefined ? undefined : { discriminant: eventTypeOf(eventArgument, ctx) };
+  });
+
+interface EventConstructor {
+  readonly callee: string;
+  readonly argument: number;
+  readonly direct?: true;
+}
+
+/** Resolves the constructor calls on one composed append path. */
+export function scanEventConstructors(
   source: string,
   options: EvidenceScanOptions,
-): readonly EvidenceAppendSite[] => {
+  constructor: EventConstructor,
+): readonly EvidenceAppendSite[] {
+  return scanEventCalls(source, options, (call, ctx, sourceFile) => {
+    if (call.expression.getText(sourceFile) !== constructor.callee) return undefined;
+    const argument = call.arguments[constructor.argument];
+    if (argument === undefined) return undefined;
+    return { discriminant: constructor.direct ? resolveString(argument, ctx) : eventTypeOf(argument, ctx) };
+  });
+}
+
+function eventTypeOf(node: ts.Expression, ctx: ResolutionContext): string | undefined {
+  const object = asEventObject(node, ctx);
+  const property = object === undefined ? undefined : findProperty(object, 'type', ctx);
+  return property === undefined ? undefined : resolveString(property, ctx);
+}
+
+function scanEventCalls(
+  source: string,
+  options: EvidenceScanOptions,
+  read: (node: ts.CallExpression, ctx: ResolutionContext, sourceFile: ts.SourceFile) => Omit<EvidenceAppendSite, 'line'> | undefined,
+): readonly EvidenceAppendSite[] {
   const fileName = options.fileName ?? 'module.ts';
   const sourceFile = parseOrThrow(source, fileName);
   const ctx: ResolutionContext = {
@@ -254,26 +290,15 @@ export const scanEvidenceEmission: EvidenceEmissionScanner = (
 
   const sites: EvidenceAppendSite[] = [];
   const visit = (node: ts.Node): void => {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      node.expression.name.text === 'append'
-    ) {
-      const line =
-        sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
-      const eventArgument = node.arguments[1] ?? node.arguments[0];
-      if (eventArgument !== undefined) {
-        const object = asEventObject(eventArgument, ctx);
-        const typeProperty =
-          object === undefined ? undefined : findProperty(object, 'type', ctx);
-        sites.push({
-          line,
-          discriminant: typeProperty === undefined ? undefined : resolveString(typeProperty, ctx),
-        });
+    if (ts.isCallExpression(node)) {
+      const site = read(node, ctx, sourceFile);
+      if (site !== undefined) {
+        const line = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1;
+        sites.push({ line, ...site });
       }
     }
     ts.forEachChild(node, visit);
   };
   ts.forEachChild(sourceFile, visit);
   return sites;
-};
+}

@@ -1,10 +1,7 @@
 import {
   INTERNAL_ADMISSION_EVENT_TYPES,
-  INTERNAL_CANCELLATION_EVENT_TYPES,
   INTERNAL_EXECUTION_LEDGER_EVENT_TYPES,
   INTERNAL_GATE_SIGNAL_EVENT_TYPES,
-  INTERNAL_PRUNE_EVENT_TYPES,
-  INTERNAL_VCS_LEDGER_EVENT_TYPES,
 } from '../events/schemas.js';
 import type { SupportedGateClass } from '../verbs/gates/gate-provider-registry.js';
 
@@ -85,29 +82,22 @@ export function validateAutoEmission(
 
 export interface ReservedEventAppendRegistration {
   readonly eventType: string;
-  readonly typedHandler?: string;
   /**
-   * The next step that the refusal of a generic append gives, when the type has no single typed
-   * handler. Without it, the refusal calls the type an admission fact.
+   * The next step that the refusal of a generic append gives. Without it, the refusal calls
+   * the type an admission fact.
    */
   readonly guidance?: string;
 }
 
-/** The typed writer of each reserved type that has one. The refusal of a generic append names it. */
-const TYPED_APPEND_HANDLERS: ReadonlyMap<string, string> = new Map([
-  ['admission.disagreement-disposition', 'handleAdmissionDisagreementDisposition'],
-]);
-
 /**
  * The refusal guidance of a completion row. The gated writer of the row is the task_complete step of settle.
- * An agent cannot call that step, so the refusal names settle and no typed handler.
+ * An agent invokes the step through settle.
  */
 const COMPLETION_APPEND_GUIDANCE =
   'Settle the batch with remit settle. Its task-completion segment records this row after its checks pass.';
 
 /**
- * The refusal guidance of a gate signal. Many gate steps write the row, so no single typed handler exists.
- * The checks are internal steps of settle, so the caller settles the batch, and the step records the row.
+ * The refusal guidance of a gate signal. The caller settles the batch, and an internal step writes the row.
  * The example names the params of the static-analysis step of the completion runbooks. The registry
  * cannot import the runbooks, so a test compares the two.
  */
@@ -117,27 +107,20 @@ const GATE_SIGNAL_APPEND_GUIDANCE =
 
 const GATE_SIGNAL_TYPES: ReadonlySet<string> = new Set(INTERNAL_GATE_SIGNAL_EVENT_TYPES);
 
-/** The refusal guidance of a prune record. Remit no longer prunes, so no action writes the record, and a stored record is history. */
-const PRUNE_RECORD_APPEND_GUIDANCE =
-  'Remit no longer prunes workflows, so no action writes this row. A stored prune record stays readable as history.';
-
-const PRUNE_RECORD_TYPES: ReadonlySet<string> = new Set(INTERNAL_PRUNE_EVENT_TYPES);
-
 /** Returns the refusal guidance of a reserved type, or `undefined` when the type has none. */
 function appendGuidanceOf(eventType: string): string | undefined {
   if (eventType === 'task.completed') return COMPLETION_APPEND_GUIDANCE;
+  if (eventType === 'task.failed' || eventType === 'workflow.fix-cycle') {
+    return 'Settle the batch with remit settle. It records task verification failures and stage retries.';
+  }
   if (GATE_SIGNAL_TYPES.has(eventType)) return GATE_SIGNAL_APPEND_GUIDANCE;
-  if (PRUNE_RECORD_TYPES.has(eventType)) return PRUNE_RECORD_APPEND_GUIDANCE;
   return undefined;
 }
 
 /**
- * The server-owned catalog of reserved admission event types. It controls which untrusted write
- * surfaces can mint a fact. `EVENT_EMISSION_REGISTRY` is separate, and it classifies replay and
+ * The server-owned catalog of event types that require a product writer. It controls which
+ * untrusted write surfaces can mint a fact. `EVENT_EMISSION_REGISTRY` classifies replay and
  * emission.
- *
- * An entry has a typed handler name only when that handler ships. Other reserved types have no
- * handler, so callers cannot invoke them.
  */
 export const RESERVED_EVENT_APPEND_REGISTRY: ReadonlyMap<
   string,
@@ -145,19 +128,14 @@ export const RESERVED_EVENT_APPEND_REGISTRY: ReadonlyMap<
 > = new Map(
   [
     ...INTERNAL_ADMISSION_EVENT_TYPES,
-    ...INTERNAL_CANCELLATION_EVENT_TYPES,
-    ...INTERNAL_VCS_LEDGER_EVENT_TYPES,
     ...INTERNAL_EXECUTION_LEDGER_EVENT_TYPES,
     ...INTERNAL_GATE_SIGNAL_EVENT_TYPES,
-    ...INTERNAL_PRUNE_EVENT_TYPES,
   ].map((eventType) => {
-    const typedHandler = TYPED_APPEND_HANDLERS.get(eventType);
     const guidance = appendGuidanceOf(eventType);
     return [
       eventType,
       {
         eventType,
-        ...(typedHandler !== undefined ? { typedHandler } : {}),
         ...(guidance !== undefined ? { guidance } : {}),
       },
     ];
