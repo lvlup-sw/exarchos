@@ -192,7 +192,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <h3>Decision asked</h3>
       <ol>
         <li>By the stop rule of revision 1, that proposal ended. Decide if this revision is a new proposal for workstream P of #2348, or if the workstream returns to #2349 as written.</li>
-        <li>If it is a new proposal: approve R0 (the control arm A0q on the banked handoffs) and R1 (a replay with no subject run). Approve no work in <code>src/</code> yet.</li>
+        <li>If it is a new proposal: approve R0 (the control arm A0q on the banked handoffs), and R1 and D3r (two replays with no subject run). Approve no work in <code>src/</code> yet.</li>
         <li>Accept the stop rule of section 8: R0, R2 and R4 each can end this proposal.</li>
       </ol>
     </div>
@@ -653,6 +653,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <tbody>
       <tr><td class="k">R0</td><td>Is a prompt enough? The control arm A0q: the same agent raises its questions before it builds, and gets up to K answers.</td><td>The 6 banked ambiguous handoffs, 30 Sonnet runs. The bar is arm A0: 92 confirmed latent violations.</td><td>No pass margin. It sets the bar for R4.</td><td>If A0q removes 80% or more of the confirmed latent violations, this proposal ends. Ship the prompt.</td></tr>
       <tr><td class="k">R1</td><td>Do the cells name the open points that the reader missed?</td><td>The 6 banked handoffs and their specs. No subject run.</td><td>No margin. The condition table was fitted to these handoffs, so this is a development reading.</td><td>Below the 53.2% of the reader alone, the cell layer adds nothing. Revise it before R2.</td></tr>
+      <tr><td class="k">D3r</td><td>Is a failed row a real violation, with the probes of revision 1? (A1, G2)</td><td>The 60 banked runs and the D1 questions at k=5. No subject run. A script labels each class of a question from the confirmed grades of its member runs. The ledger of one subject is then evaluated on the 5 trees of the other subject, which the ledger did not see.</td><td>95% or more of the failed rows are on a tree with a confirmed violation of an obligation that the question touches. The share of classes whose members have one verdict is reported with no margin.</td><td>Below 90%, a probe is too coarse. Repair the probe library before R2.</td></tr>
       <tr><td class="k">R2</td><td>Do open cells name latent obligations on handoffs that the table did not see?</td><td>6 new ambiguous handoffs or more, with 40 latent obligations or more. Agents that do not see section 1 write and audit them.</td><td>70% or more of the latent obligations. 80% or more of those that a baseline run violates. 10% or less of the clear questions. A median of 12 questions or fewer for each item.</td><td>The proposal ends. The reader with a prompt (R0) is then the best sensor found.</td></tr>
       <tr><td class="k">R3</td><td>Is the default what ships?</td><td>The handoffs of R2, 5 baseline runs for each.</td><td>The default of one draft is the value of 90% or more of the other runs, over the open cells.</td><td>Show the default as one observation and not as a forecast. Rank no question by it.</td></tr>
       <tr><td class="k">R4</td><td>Do fewer unfaithful changes reach done?</td><td>The handoffs of R2. Arms: A0 (agent with CI), A0q, and this design. The same K in A0q and in this design.</td><td>Confirmed latent violations for each run are lower than in A0q by 25% or more. Tokens are reported for each arm.</td><td>No gain over the asking agent means the value is the answers. The proposal ends.</td></tr>
@@ -663,7 +664,8 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </table>
   </div>
   <ul>
-    <li><strong>Order.</strong> R0 and R1 first. R0 is the cheapest test that can end the proposal: 30 Sonnet runs, about 16 million tokens at the measured dense cost. R1 costs readers only. Then R2 and R3, then R4 with D3, then D5 and D6.</li>
+    <li><strong>Order.</strong> R0, R1 and D3r first. R0 is the cheapest test that can end the proposal: 30 Sonnet runs, about 16 million tokens at the measured dense cost. R1 costs readers only, and D3r costs no token. Then R2 and R3, then R4 with D3, then D5 and D6.</li>
+    <li><strong>What D3r can and cannot show.</strong> The rows and the probes do not change in this revision, so D3r tests a part that is kept. It reads only the 12 latent obligations that a pool split, and no behaviour probe. With few failed rows it can find a coarse probe, and it possibly cannot show the margin. D3 on the runs of R4 stays as the full test.</li>
     <li><strong>Stop rule.</strong> R0, R2 and R4 each can end the proposal. The report then goes to the maintainer, and no agent closes or reopens an issue.</li>
     <li><strong>No work in <code>src/</code> before R2 passes.</strong> The cell layer and the probes of R1 to R4 live in <code>tools/evals/design-fidelity</code>, as the spec and the probes of revision 1 do.</li>
     <li><strong>Why new handoffs.</strong> The agent that wrote this revision read each miss of the six banked handoffs. A result on them cannot confirm the revision.</li>
