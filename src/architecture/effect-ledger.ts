@@ -813,6 +813,7 @@ function registerLedger(): readonly EffectOwnershipRule[] {
 
     rule('filesystem', 'index.ts', 'server-entry-fs', 'startup read-only', 'none'),
     rule('filesystem', 'testgen/adapters/cli.ts', 'testgen-request-fs', 'read-only request file', 'none'),
+    rule('filesystem', 'lifecycle/receipt.ts', 'receipt-verify-fs', 'read-only receipt and trusted key files', 'none'),
     rule('filesystem', 'testgen/inspection/collect.ts', 'testgen-inspection-fs', 'read-only tracked metadata', 'none'),
     rule(
       'process',
