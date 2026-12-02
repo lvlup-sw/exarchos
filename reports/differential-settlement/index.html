@@ -77,10 +77,10 @@ h1 {
   margin: 0;
   text-wrap: balance;
 }
-.dek { font-size: 1.2rem; max-width: 62ch; margin: 0; color: var(--ink); }
+.dek { font-size: 1.25rem; max-width: 62ch; margin: 0; color: var(--ink); }
 section { display: flex; flex-direction: column; gap: 16px; }
 h2 {
-  font: 400 1.6rem/1.2 var(--serif);
+  font: 400 1.625rem/1.2 var(--serif);
   margin: 0;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
@@ -91,7 +91,7 @@ p, ul, ol { margin: 0; max-width: 70ch; }
 ul, ol { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-code, .mono { font: 0.875em/1.4 var(--mono); }
+code, .mono { font: 1em/1.4 var(--mono); }
 code { background: var(--paper-2); padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
 .decision {
   border: 1px solid var(--accent);
@@ -107,7 +107,6 @@ code { background: var(--paper-2); padding: 1px 4px; border-radius: 4px; white-s
 table {
   border-collapse: collapse;
   width: 100%;
-  font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
 th, td {
@@ -125,7 +124,7 @@ th {
   white-space: nowrap;
 }
 td:first-child, th:first-child { padding-left: 0; }
-td.k { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; color: var(--accent); }
+td.k { font-family: var(--mono); white-space: nowrap; color: var(--accent); }
 .pill {
   display: inline-block;
   font: 12px/1.4 var(--mono);
@@ -139,7 +138,7 @@ td.k { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; color:
 .pill.open { color: var(--open); border-style: dashed; }
 .figure { display: flex; flex-direction: column; gap: 8px; }
 .figure svg { min-width: 960px; width: 100%; height: auto; display: block; }
-.caption { font-size: 0.85rem; color: var(--muted); max-width: 80ch; }
+.caption { color: var(--muted); max-width: 80ch; }
 .example {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -148,8 +147,7 @@ td.k { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; color:
   border-radius: 6px;
   padding: 20px 24px;
 }
-.example table { font-size: 0.875rem; }
-.note { font-size: 0.9rem; color: var(--muted); }
+.note { color: var(--muted); }
 footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
 @media (max-width: 760px) {
   .decision, .example { grid-template-columns: minmax(0, 1fr); }
@@ -214,7 +212,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td>5 runs deviate by the reading of the report agent, at 3 sites: an avatar fill where the brief and the mockup conflict, a hand-written wrapper, a popover with no stacking rule.</td><td>The defect is in the handoff, not in the agent.</td></tr>
       <tr><td>At each of the 3 sites, the three seeds of one model were not unanimous.</td><td>Disagreement between blind attempts locates undecided design.</td></tr>
       <tr><td>The graders overlap on 0 of 9 violated grades. Two hand-written gold checks fail or give an error on valid code.</td><td>A hand-written check is the weakest part of the contract.</td></tr>
-      <tr><td>A median Sonnet run takes 26 s and 314,000 tokens.</td><td>Attempts are cheap. Operator attention is scarce.</td></tr>
+      <tr><td>A median Sonnet run takes 26 s and 314,000 tokens.</td><td>Attempts are cheap, and the attention of the operator is the scarce resource.</td></tr>
     </tbody>
   </table>
   </div>
@@ -382,7 +380,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
           <tr><td>seed 3</td><td><code>--color-accent</code></td></tr>
         </tbody>
       </table>
-      <p class="note">Three classes, so <span class="mono">d = 0.67</span>. One question. The operator accepts <code>--color-accent</code>.</p>
+      <p class="note">Three classes give <span class="mono">d = 0.67</span> and one question. The operator accepts <code>--color-accent</code>.</p>
     </div>
     <div>
       <h3>Rows at settle</h3>
@@ -429,7 +427,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td class="k">Runs</td><td>Inside the critic stage, when a critic claim exists</td><td>At prepare (diverge) and at settle (evaluate)</td></tr>
       <tr><td class="k">Outcome</td><td>A result for a subset of the rules</td><td>One row for each clause. The default is unresolved</td></tr>
       <tr><td class="k">Default policy</td><td>Empty</td><td>The process facts of #2349 section 12</td></tr>
-      <tr><td class="k">Model calls</td><td>A critic judges each audit rule</td><td>None inside Remit</td></tr>
+      <tr><td class="k">Model calls</td><td>A critic judges each audit rule</td><td>Remit makes no model call</td></tr>
     </tbody>
   </table>
   </div>
@@ -454,10 +452,10 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th>Source</th><th>Taken</th><th>Changed here</th></tr></thead>
     <tbody>
-      <tr><td><a href="https://arxiv.org/abs/2608.21516">Neuro-formal verification</a></td><td>A model translates and never judges. Freeze before the judge is visible. Default abstain. Pair test. Without the gates, the same model and verifier &ldquo;proved&rdquo; 98% of buggy programs. With them, precision was 92%.</td><td>No prover. Facts and set membership replace a formal model, and an operator decides intent.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2608.21516">Neuro-formal verification</a></td><td>A model translates and never judges. It freezes its inputs before the goal is visible, abstains by default and uses a pair test. Without the gates, the same model and verifier &ldquo;proved&rdquo; 98% of buggy programs. With them, precision was 92%.</td><td>Facts and set membership replace the formal model and its prover, and an operator decides intent.</td></tr>
       <tr><td><a href="https://arxiv.org/abs/2404.10100">TiCoder</a></td><td>Ask yes or no at inputs that split a candidate pool. Correct evaluation rose from 40% to 84% in a study of 15 people.</td><td>Splits cover constructive and visual facts, not only function output. Answers freeze as clauses with receipt rows.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2603.17150">Intent formalization</a>, <a href="https://arxiv.org/abs/2406.09757">FMCAD&rsquo;24</a></td><td>Score a specification before an implementation exists: sound on accepted cases, complete against mutated outputs.</td><td>Mutation is on fact values, so completeness is the coverage number on the receipt. No code mutant is needed.</td></tr>
-      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>No class is accepted by vote. D2 subtracts the split rate of clear obligations.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2603.17150">Intent formalization</a>, <a href="https://arxiv.org/abs/2406.09757">FMCAD&rsquo;24</a></td><td>Score a specification before an implementation exists: sound on accepted cases, complete against mutated outputs.</td><td>Mutation is on fact values, so completeness is the coverage number on the receipt and needs no code mutant.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>A vote never accepts a class, and D2 subtracts the split rate of clear obligations.</td></tr>
       <tr><td><a href="https://arxiv.org/html/2607.08885">Assertion study</a>, <a href="https://arxiv.org/abs/2507.13290">Astrogator</a></td><td>People catch 49% of wrong assertions. 68 of 70 false accepts came from behaviour that the query did not cover.</td><td>The operator approves exemplars, not rule text. The receipt lists the uncovered remainder.</td></tr>
       <tr><td>Angluin 1987, Mitchell 1982</td><td>Exact learning from membership queries. Version spaces.</td><td>The accepted and rejected sets are the two boundaries. The region between them is the unresolved outcome.</td></tr>
     </tbody>
@@ -473,12 +471,12 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <table>
     <thead><tr><th>ID</th><th>Question</th><th>Data</th><th>Pass</th><th>If it fails</th></tr></thead>
     <tbody>
-      <tr><td class="k">D0</td><td>Do splits find the known deviation sites at a tolerable load?</td><td>198 banked trees. Pools are the 3 seeds of one model. Facts are the recorded check observations. No new run.</td><td>3 of 3 sites split. Median of 8 questions or fewer for each item.</td><td>Narrow the probe targets to quoted elements. Stop above 15.</td></tr>
+      <tr><td class="k">D0</td><td>Do splits find the known deviation sites at a tolerable load?</td><td>198 banked trees. Pools are the 3 seeds of one model. Facts are the recorded check observations, so it needs no new run.</td><td>3 of 3 sites split. Median of 8 questions or fewer for each item.</td><td>Narrow the probe targets to quoted elements, and stop if the median is above 15.</td></tr>
       <tr><td class="k">D1</td><td>Do latent obligations split? (G5)</td><td>6 ambiguous handoffs, k=3 and k=5.</td><td>50% or more at k=3, 70% or more at k=5, and inside the interval that G5 predicts.</td><td>Make blind readers of the handoff a required sensor, or end the proposal.</td></tr>
       <tr><td class="k">D2</td><td>Do clear obligations stay quiet?</td><td>The runs of D1.</td><td>Split rate of 10% or less on obligations that are not latent.</td><td>Merge facts further, or raise the threshold on <span class="mono">d</span>.</td></tr>
       <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of D4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
       <tr><td class="k">D4</td><td>Do fewer unfaithful changes reach done?</td><td>Ambiguous stratum. Arms: agent with CI; the same agent with K questions in its own words; best of <em>k</em> by CI; differential settlement.</td><td>Lower than each control by 10 points or more, with K questions or fewer.</td><td>No gain over the asking agent means the value is the answers. Ship the questions only.</td></tr>
-      <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>D4 with a simulated answer error of 0%, 10% and 25%.</td><td>Reported as a curve. No margin.</td><td>&mdash;</td></tr>
+      <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>D4 with a simulated answer error of 0%, 10% and 25%.</td><td>The result is a curve with no pass margin.</td><td>&mdash;</td></tr>
     </tbody>
   </table>
   </div>
