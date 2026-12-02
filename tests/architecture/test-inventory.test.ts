@@ -651,7 +651,6 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/contract/bindings/startup-gate.test.ts', subject: 'src/contract/bindings/verify-bindings.ts' },
   { path: 'tests/unit/contract/authority-collector.test.ts', subject: 'src/contract/authority-collector.ts' },
   { path: 'tests/unit/contract/authority-pin.test.ts', subject: 'src/contract/authority-pin.ts' },
-  { path: 'tools/conformance/src/authority-census.test.ts', subject: 'src/contract/reachability/graph.ts' },
   { path: 'tools/conformance/src/parity/__tests__/packaged-proof.test.ts', subject: 'src/contract/compiler/compile.ts' },
   { path: 'tests/integration/emission-verifier-policy.test.ts', subject: 'src/contract/oracle/fixtures.ts' },
   { path: 'tests/helpers/mcp-client.test.ts', subject: 'tests/helpers/mcp-client.ts' },
