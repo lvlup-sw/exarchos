@@ -99,6 +99,25 @@ The maintainer chose two checks after the stop. Neither started a subject run. T
   answers before the one build, and again after it for each point that is still open. The maintainer approved it on 2026-12-02, with the first batch of its experiments: R0, R1 and D3r.
   No experiment tested it yet, and it starts no work in `src/`. Section 8 of the proposal has the order and the stop rule.
 
+## Experiments of revision 2 (2026-12-02)
+
+An agent runs the experiments of section 8 of revision 2 in the approved order: R1 and D3r, then R0.
+The record of the first batch is `reports/differential-settlement/R-first-batch-record.md` (commit
+`84bcc217c`). It was fixed before each run. The tool gained the cell layer, the clause ledger, the replay
+D3r, the scripted operator, the arm `A0q` and phased transcripts, all under `tools/evals/design-fidelity/`.
+
+| Experiment | Report | Result | Label |
+|---|---|---|---|
+| D3r, failed rows on the trees of the other subject | `reports/differential-settlement/D3r.md` | `sonnet` ledger 100% (80 of 80); the other direction 75.7% with no margin | shown |
+| R1, latent obligations that the cells name | not yet | not yet | not yet |
+| R0, arm A0q on the six banked handoffs | not yet | not yet | not yet |
+
+- The work directories, packets, keys and reader outputs are in `~/.local/share/remit-ds-r2/`, outside
+  the repository.
+- No test file was added, because the maintainer limited the work to `tools/evals/design-fidelity/`
+  and `reports/`. A scratch script checked the new pure functions.
+- No person validated a label, a clause, a row or a report of this section.
+
 ## Where each record is
 
 | Subject | File |

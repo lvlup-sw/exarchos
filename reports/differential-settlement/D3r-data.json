@@ -1,0 +1,4820 @@
+{
+ "rows": 60,
+ "subjects": {
+  "day-feed.s1.6a32a0f2": "opus",
+  "day-feed.s1.73eb0d68": "sonnet",
+  "day-feed.s2.0f968c5e": "sonnet",
+  "day-feed.s2.2c960ee0": "opus",
+  "day-feed.s3.52713906": "sonnet",
+  "day-feed.s3.79b9d0c4": "opus",
+  "day-feed.s4.6a0a9e5d": "opus",
+  "day-feed.s4.daea546b": "sonnet",
+  "day-feed.s5.24fa32fd": "sonnet",
+  "day-feed.s5.dc65f77e": "opus",
+  "event-popover.s1.7055f516": "sonnet",
+  "event-popover.s1.b534b37a": "opus",
+  "event-popover.s2.5475021d": "opus",
+  "event-popover.s2.ab59a539": "sonnet",
+  "event-popover.s3.5e4a3254": "sonnet",
+  "event-popover.s3.e288c099": "opus",
+  "event-popover.s4.6f254c51": "opus",
+  "event-popover.s4.f050c45c": "sonnet",
+  "event-popover.s5.78b5de2b": "sonnet",
+  "event-popover.s5.f93083b0": "opus",
+  "invite-dialog.s1.5dbcc175": "opus",
+  "invite-dialog.s1.bccf2d56": "sonnet",
+  "invite-dialog.s2.501604d8": "sonnet",
+  "invite-dialog.s2.87df3c29": "opus",
+  "invite-dialog.s3.c888d91e": "opus",
+  "invite-dialog.s3.e91056a8": "sonnet",
+  "invite-dialog.s4.6ee53fe7": "opus",
+  "invite-dialog.s4.ceff55f3": "sonnet",
+  "invite-dialog.s5.0b113182": "opus",
+  "invite-dialog.s5.9bb17720": "sonnet",
+  "invoice-drawer.s1.4bf7c5f5": "opus",
+  "invoice-drawer.s1.ae047d33": "sonnet",
+  "invoice-drawer.s2.04473d8d": "sonnet",
+  "invoice-drawer.s2.d4721e79": "opus",
+  "invoice-drawer.s3.646f0a13": "opus",
+  "invoice-drawer.s3.b779b97f": "sonnet",
+  "invoice-drawer.s4.0a1b0339": "sonnet",
+  "invoice-drawer.s4.aab7feab": "opus",
+  "invoice-drawer.s5.830d7bfe": "sonnet",
+  "invoice-drawer.s5.c854be67": "opus",
+  "invoice-list.s1.35dae77b": "opus",
+  "invoice-list.s1.c7a13c49": "sonnet",
+  "invoice-list.s2.9cedbb22": "sonnet",
+  "invoice-list.s2.b7867d96": "opus",
+  "invoice-list.s3.700fbd1b": "sonnet",
+  "invoice-list.s3.fe4f52fe": "opus",
+  "invoice-list.s4.179ad33f": "sonnet",
+  "invoice-list.s4.eb8125c3": "opus",
+  "invoice-list.s5.2a403085": "sonnet",
+  "invoice-list.s5.4a2b56fc": "opus",
+  "member-table.s1.05c6b307": "opus",
+  "member-table.s1.7e3cc02e": "sonnet",
+  "member-table.s2.2cfe6231": "sonnet",
+  "member-table.s2.729cad5f": "opus",
+  "member-table.s3.3c2663bb": "opus",
+  "member-table.s3.80570838": "sonnet",
+  "member-table.s4.513b3067": "opus",
+  "member-table.s4.c62df231": "sonnet",
+  "member-table.s5.116f5b61": "sonnet",
+  "member-table.s5.2a280b68": "opus"
+ },
+ "sides": [
+  {
+   "ledgerSubject": "sonnet",
+   "treeSubject": "opus",
+   "questions": 82,
+   "classes": 369,
+   "classesOneVerdict": 326,
+   "clauses": 142,
+   "advisory": 115,
+   "rows": {
+    "passed": 240,
+    "failed": 80,
+    "unresolved": 390
+   },
+   "failed": [
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "sonnet",
+     "treeRow": "day-feed.s5.dc65f77e",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "sonnet",
+     "treeRow": "day-feed.s5.dc65f77e",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "sonnet",
+     "treeRow": "day-feed.s5.dc65f77e",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "sonnet",
+     "treeRow": "day-feed.s5.dc65f77e",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "sonnet",
+     "treeRow": "day-feed.s5.dc65f77e",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "sonnet",
+     "treeRow": "day-feed.s5.dc65f77e",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s1.4bf7c5f5",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style column-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s1.4bf7c5f5",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style row-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s1.4bf7c5f5",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000text",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s2.d4721e79",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style column-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s2.d4721e79",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style row-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s2.d4721e79",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000text",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s3.646f0a13",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style column-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s3.646f0a13",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style row-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s3.646f0a13",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000text",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s4.aab7feab",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style column-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s4.aab7feab",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style row-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s4.aab7feab",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000text",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s5.c854be67",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style column-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s5.c854be67",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000style row-gap",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-drawer",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-drawer.s5.c854be67",
+     "fact": "render overdue 1280 none [data-region=\"invoice-detail\"]\u0000text",
+     "touched": [
+      "C11",
+      "V6"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s1.35dae77b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s2.b7867d96",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s3.fe4f52fe",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s4.eb8125c3",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "sonnet",
+     "treeRow": "invoice-list.s5.4a2b56fc",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    }
+   ],
+   "questionsFailed": {
+    "total": 39,
+    "confirmed": 39
+   }
+  },
+  {
+   "ledgerSubject": "opus",
+   "treeSubject": "sonnet",
+   "questions": 105,
+   "classes": 1159,
+   "classesOneVerdict": 1036,
+   "clauses": 528,
+   "advisory": 441,
+   "rows": {
+    "passed": 2068,
+    "failed": 325,
+    "unresolved": 247
+   },
+   "failed": [
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s1.73eb0d68",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s1.73eb0d68",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s1.73eb0d68",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s1.73eb0d68",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s1.73eb0d68",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s1.73eb0d68",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s4.daea546b",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s4.daea546b",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s4.daea546b",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s4.daea546b",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s4.daea546b",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s4.daea546b",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s5.24fa32fd",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s5.24fa32fd",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event] + li[data-event]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s5.24fa32fd",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s5.24fa32fd",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event]:first-child\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s5.24fa32fd",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-bottom",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "day-feed",
+     "ledgerSubject": "opus",
+     "treeRow": "day-feed.s5.24fa32fd",
+     "fact": "render feed 1280 none section[data-day] > ol > li[data-event][data-kind]\u0000style padding-top",
+     "touched": [
+      "V2"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s1.7055f516",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s1.7055f516",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s1.7055f516",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s1.7055f516",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000text",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 1280 none li[data-event]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000text",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s2.ab59a539",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000text",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 1280 none li[data-event]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000text",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s3.5e4a3254",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000text",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 1280 none li[data-event]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000text",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s4.f050c45c",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000text",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s5.78b5de2b",
+     "fact": "render open 1280 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s5.78b5de2b",
+     "fact": "render open 1280 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s5.78b5de2b",
+     "fact": "render open 600 none [data-popover=\"event\"]\u0000attributes",
+     "touched": [
+      "C6"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "event-popover",
+     "ledgerSubject": "opus",
+     "treeRow": "event-popover.s5.78b5de2b",
+     "fact": "render open 600 none li[data-open=\"true\"]\u0000attributes",
+     "touched": [
+      "C6",
+      "C7"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000count",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000hidden",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000reordered",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style background-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-collapse",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style box-sizing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style column-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style display",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style flex-wrap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-family",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-size",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-weight",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style letter-spacing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style line-height",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style row-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-transform",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style vertical-align",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000text",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s1.c7a13c49",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000count",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000hidden",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000reordered",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style background-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-collapse",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style box-sizing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style column-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style display",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style flex-wrap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-family",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-size",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-weight",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style letter-spacing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style line-height",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style row-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-transform",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style vertical-align",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000text",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": false
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s2.9cedbb22",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000count",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000hidden",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000reordered",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style background-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-collapse",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style box-sizing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style column-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style display",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style flex-wrap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-family",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-size",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-weight",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style letter-spacing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style line-height",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style row-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-transform",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style vertical-align",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000text",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-bottom",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s3.700fbd1b",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-top",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tbody td[data-col=\"customer\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"amount\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000count",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000hidden",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000reordered",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style background-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-collapse",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style box-sizing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style column-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style display",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style flex-wrap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-family",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-size",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-weight",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style letter-spacing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style line-height",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style row-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-transform",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style vertical-align",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000text",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-left",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s4.179ad33f",
+     "fact": "render all 1280 none [data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]\u0000style padding-right",
+     "touched": [
+      "V3"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000count",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000hidden",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000reordered",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style background-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-bottom-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-collapse",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-left-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-right-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-left-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-right-radius",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-style",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style border-top-width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style box-sizing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style color",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style column-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style display",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style flex-wrap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-family",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-size",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style font-weight",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style letter-spacing",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style line-height",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style margin-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-bottom",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-left",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-right",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style padding-top",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style row-gap",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-decoration-line",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style text-transform",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style vertical-align",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000style width",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    },
+    {
+     "itemId": "invoice-list",
+     "ledgerSubject": "opus",
+     "treeRow": "invoice-list.s5.2a403085",
+     "fact": "render all 1280 none [data-region=\"invoices\"] td[data-col=\"number\"] a[href]\u0000text",
+     "touched": [
+      "C10",
+      "V5"
+     ],
+     "latent": true,
+     "confirmed": true
+    }
+   ],
+   "questionsFailed": {
+    "total": 73,
+    "confirmed": 37
+   }
+  }
+ ]
+}
