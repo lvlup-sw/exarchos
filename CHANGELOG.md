@@ -4,6 +4,11 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Custody and discovery
+
+- `remit find -q <terms> [--all | -f <workflow>]` lists matching capsule pins from the local store. It searches envelope fields only and writes nothing.
+- Capsule reads refuse with `PREPARED_DETAIL_UNAVAILABLE`, `CUSTODY_CORRUPT` or `OUT_OF_SCOPE`. `remit export` adds `NOTICE.txt`: the archive holds authored text that Remit does not redact.
+
 ### Harness attribution
 
 - `remit settle` accepts an optional `executor` with the harness, its version and the model of each task. Remit records the claim and does not verify it.

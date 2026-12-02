@@ -1,12 +1,13 @@
 {
   "capturedAt": "2026-12-02",
-  "tree": "e39df7bc90ba8a3d4920a47b16788266acc17561",
-  "count": 10,
+  "tree": "fd68c6baf4bab6be1abcc6337de4c58dc312182a",
+  "count": 11,
   "actionIds": [
     "describe",
     "doctor",
     "export",
     "feedback",
+    "find",
     "inspect",
     "onboard",
     "prepare",

@@ -29,6 +29,7 @@ import type { RunBundleStore } from '../../../events/bundle/run-bundle-store.js'
 import { ContentAddressedStoreError } from '../../../storage/artifacts/content-addressed-store.js';
 import { workflowStateProjection, type WorkflowStateView } from '../workflow-state-projection.js';
 import { foldAttribution } from '../../attribution.js';
+import { BOUND_KNOWLEDGE_NOTICE } from '../../../utils/bound-knowledge-notice.js';
 import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
 import { atomicReplace } from '../../../utils/atomic-write.js';
 
@@ -212,6 +213,8 @@ export function buildExportBundle(
     lastEventAt: domainEvents.length > 0 ? (domainEvents[domainEvents.length - 1]?.timestamp ?? null) : null,
     artifacts: [...included.map((a) => a.entryName), ...bundleEntries],
     missingArtifacts: missingEntries,
+    custody: (storedBundles?.missing ?? []).map((name) => ({ entry: name, code: 'CUSTODY_CORRUPT' })),
+    notice: BOUND_KNOWLEDGE_NOTICE,
   };
   const metadataJson = JSON.stringify(metadata, null, 2) + '\n';
 
@@ -219,6 +222,7 @@ export function buildExportBundle(
   entries.set('events.jsonl', Buffer.from(eventsJsonl, 'utf8'));
   entries.set('state.json', Buffer.from(stateJson, 'utf8'));
   entries.set('metadata.json', Buffer.from(metadataJson, 'utf8'));
+  entries.set('NOTICE.txt', Buffer.from(`${BOUND_KNOWLEDGE_NOTICE}\n`, 'utf8'));
   entries.set('attribution.json', Buffer.from(JSON.stringify(foldAttribution(domainEvents), null, 2) + '\n', 'utf8'));
   for (const a of included) entries.set(a.entryName, a.bytes);
 
@@ -444,6 +448,7 @@ export async function handleViewExport(
       idempotencyKey,
       recovered,
       bundleRewritten,
+      notice: BOUND_KNOWLEDGE_NOTICE,
     },
     _meta: { workflowExists: true },
   };
@@ -466,6 +471,7 @@ const ExportData = z
     idempotencyKey: z.string().optional(),
     recovered: z.boolean().optional(),
     bundleRewritten: z.boolean().optional(),
+    notice: z.string().optional(),
   })
   .passthrough();
 

@@ -4,7 +4,7 @@
   "counts": {
     "tools": 1,
     "visibleTools": 1,
-    "actions": 10,
+    "actions": 11,
     "eventTypes": 36
   },
   "tools": [
@@ -16,6 +16,7 @@
         "doctor",
         "export",
         "feedback",
+        "find",
         "inspect",
         "onboard",
         "prepare",

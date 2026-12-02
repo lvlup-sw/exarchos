@@ -168,7 +168,7 @@ describe('prepared detail public dispatch', () => {
     const rows = await f.events.query(f.args.streamId); const ref = WorkflowPreparedData.parse(rows[0]?.data).bundleRefs[0];
     if (!ref) throw new Error('Missing ref');
     await rm(join(f.events.bundleStore.root, 'sha256', ref.digest.value.slice(0, 2), ref.digest.value.slice(2)));
-    expect((await read(f.args)).error?.code).toBe('PREPARED_DETAIL_UNAVAILABLE'); expect(f.snapshot()).toEqual(before);
+    expect((await read(f.args)).error?.code).toBe('CUSTODY_CORRUPT'); expect(f.snapshot()).toEqual(before);
     await dispatch('inspect', { featureId: f.args.streamId }, f.ctx);
     expect(f.snapshot()).toEqual(before);
   });

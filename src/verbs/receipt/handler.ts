@@ -15,8 +15,8 @@ import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
 import { decodeSettlementBundle } from '../settle/settlement-bundle.js';
 import { atomicReplace } from '../../utils/atomic-write.js';
 import { signDetached } from '../../runtime/extensions/trust-root.js';
+import { BOUND_KNOWLEDGE_NOTICE } from '../../utils/bound-knowledge-notice.js';
 import {
-  BOUND_KNOWLEDGE_NOTICE,
   RECEIPT_VERSION,
   firstChainBreak,
   isReceiptDigest,

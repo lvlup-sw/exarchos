@@ -13,6 +13,7 @@ import { getActions, INTERNAL_STEPS, type ToolAction } from '../registry.js';
 import { handleFeedback } from '../workflow/feedback.js';
 import { handleViewExport } from '../projections/views/lifecycle/export.js';
 import { handleReceipt } from './receipt/handler.js';
+import { handleFind } from '../projections/views/lifecycle/find.js';
 import { handleViewInspect } from '../projections/views/lifecycle/inspect.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
@@ -318,6 +319,10 @@ export async function handleOrchestrate(
 
   if (action === 'receipt') {
     return envelopeWrap(await handleReceipt(rest, ctx), startedAt);
+  }
+
+  if (action === 'find') {
+    return envelopeWrap(await handleFind(rest, ctx), startedAt);
   }
 
   if (action === 'doctor') {

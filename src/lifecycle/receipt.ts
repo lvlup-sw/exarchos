@@ -11,14 +11,11 @@ import * as fs from 'node:fs';
 import { z } from 'zod';
 import { canonicalBytes, type CanonicalJsonValue } from '../utils/canonical-json.js';
 import { computeRowHash, GENESIS_ROW_HASH, isRowHash } from '../utils/row-hash.js';
+import { BOUND_KNOWLEDGE_NOTICE } from '../utils/bound-knowledge-notice.js';
 
 /** The only receipt file version that this binary writes and reads. */
 export const RECEIPT_VERSION = 1 as const;
 
-/** The notice that every receipt and export carries about the authored text that a capsule binds. */
-export const BOUND_KNOWLEDGE_NOTICE =
-  'This file holds the bound knowledge and the design-record text as authored. ' +
-  'A public destination publishes that text. Remit does not redact it. Keep the file private unless you reviewed it.';
 
 const HexDigest = z.string().regex(/^[0-9a-f]{64}$/);
 

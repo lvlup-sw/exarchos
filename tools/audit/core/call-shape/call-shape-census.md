@@ -167,8 +167,8 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 ## Pins
 
-- Registry: 10 actions over 1 tools (1 visible), action ids sha256 `ad73ab9b6642def295f90e8f73bd278228cbfd10649010b2cb4a6fe5e980fddf` from `tools/audit/registered-actions-snapshot.json`.
-- Live registry digest `sha256:ad73ab9b6642def295f90e8f73bd278228cbfd10649010b2cb4a6fe5e980fddf` from `src/registry/tools.ts`.
+- Registry: 11 actions over 1 tools (1 visible), action ids sha256 `1717b15c9c11a10fb9c2a737bc74c72fabd8e36cb89c8838c715711979cb29f3` from `tools/audit/registered-actions-snapshot.json`.
+- Live registry digest `sha256:1717b15c9c11a10fb9c2a737bc74c72fabd8e36cb89c8838c715711979cb29f3` from `src/registry/tools.ts`.
 - `content/delivery/skills/delegate/SKILL.md` sha256 `380233df7106fc11f4afb9ad27e95885d1c6b82f1c6d59b8866a6e2947ebe954`
 - `content/delivery/skills/oneshot/SKILL.md` sha256 `57506293ddb683ecbd03c060c35052411f89564536337df59d54242cad0230de`
 - `content/design/skills/discover/SKILL.md` sha256 `70a80b17a3ed1d7957dcd57fd56a5a001c2b23d7d3dc8a16f1c64323f1d63703`

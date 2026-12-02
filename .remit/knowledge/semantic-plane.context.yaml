@@ -136,7 +136,21 @@ design:
       design.revised: append-only design delta linking prior and next version
       capsule.recompiled: new capsule identity and the minimal invalidated slice
     rule: events carry hashes and paths, not payloads. No per-tool eventing; tool calls are runtime telemetry unless they become evidence.
-    durable_record: a run bundle store (manifest, capsules, settlements, decisions, evidence index) indexed by the append-only ledger.
+    durable_record: >-
+      A host-local content-addressed run bundle store under the state directory (capsules, prepared and settlement bundles). The append-only
+      ledger rows name bundle digests. The ledger is not a query index. No bundle lands in the product worktree or on refs/heads/*.
+    hashes: >-
+      Three hashes, never folded: capsuleDigest (canonical JSON of RemitCapsuleV1), the bundle ContentDigestV1 of each bundle, and the
+      ledger-only rowHash chain of each stream.
+    write_order: >-
+      Bytes then pin. The bundle is in custody before the ledger row that names it. A pinned blob that is missing or does not match
+      its digest is corruption, not a missing capsule. A read never compiles again from the checkout to fill a miss.
+    custody_refusals: >-
+      PREPARED_DETAIL_UNAVAILABLE when no prepared row names the pin, CUSTODY_CORRUPT when the row exists and its bytes are missing
+      or changed, and OUT_OF_SCOPE when the bytes name another workflow than the addressed stream.
+    git: >-
+      Remit observes Git and freezes coordinates (scope.repository, checkout, configDigest, baseCommit, integration.ref) in the capsule.
+      It installs no hook, writes no ref or trailer and stores no capsule in the worktree.
 
   knowledge:
     classes: [decision records, invariants, patterns, assumptions, glossary, learning candidates]
@@ -1316,6 +1330,12 @@ decisions:
     decision: >-
       Prepare records the harness that its environment names on workflow.started and workflow.prepared as detectedHarness. Detection reads environment variables only. workflow.prepared also records the track of the pinned stage path. A settle batch can claim an executor with a harness id and version, an agent id and role, and the model of each task. Remit records the claim on execution.settled, in the settlement bundle and on the receipt, and it does not verify it. The claim is outside the request digest and does not change the verdict. The envelope agentId of execution.settled comes from the claim. Detected and claimed names use the embedded runtime names. execution.settled records decisionRequired when the settlement stays at a blocked stage or an exhausted rework. The attribution fold counts outcomes, corrective rounds, required decisions and the time from prepare to settle for each executor, workflow type and track. inspect shows its rows, export writes attribution.json, and the signed receipt holds the claimed executor and the detected harness as two fields.
     status: "Built on lean-v3/h2-attribution."
+
+  - date: "2026-12-02"
+    source: "#2350 store, Git and discovery constraints"
+    decision: >-
+      Capsules and bundles stay in the host-local store under the state directory, pinned by ledger rows, bytes then pin. Capsule versions stay immutable, and a recompile appends capsule.recompiled. Custody reads refuse with PREPARED_DETAIL_UNAVAILABLE, CUSTODY_CORRUPT or OUT_OF_SCOPE and never compile again from the checkout. remit find searches envelope fields of the local store only (workflow id and type, capsule digest, definition and design versions, track, goals, task ids and titles, files, invariant ids and settle outcome). Exact matches rank first, then term matches. A hit is a pin, and the search appends no event and uses no embedding or network. Task instructions, bound knowledge and design-record text are not search input. Export and the receipt carry a notice that authored text is not redacted. Git-log discovery of settle outcomes is out of scope for v3. A settle trailer is Git mutation, so a later issue must revise this plane first, and such a trailer is attribution only, never the store. A capsule remote is deferred. If one lands, local custody stays the source of truth, sync is a fail-soft queue with fast-forward pushes only, and redaction comes before any shared store.
+    status: "Built on lean-v3/h3-custody-discovery."
 
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"

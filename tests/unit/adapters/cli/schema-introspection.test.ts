@@ -56,7 +56,7 @@ describe('listSchemas', () => {
     const actionNames = workflow.actions.map((a) => a.name);
     expect(actionNames).toEqual([
       'doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle',
-      'feedback', 'inspect', 'export', 'receipt', 'describe',
+      'feedback', 'inspect', 'export', 'receipt', 'find', 'describe',
     ]);
 
     for (const tool of schemas) {

@@ -1,6 +1,7 @@
 import { withCappedShape } from '../../../output-schema-declaration.js';
 import { ExportOutputSchema } from '../../../projections/views/lifecycle/export.js';
 import { ReceiptOutputSchema } from '../../../verbs/receipt/handler.js';
+import { FindArgumentsSchema, FindOutputSchema } from '../../../projections/views/lifecycle/find.js';
 import { InspectOutputSchema, InspectQuerySchema } from '../../../projections/views/lifecycle/inspect.js';
 import { limitField as lifecycleLimitField, outputField as lifecycleOutputField } from '../../../projections/views/lifecycle/schema-fields.js';
 import { z } from 'zod';
@@ -165,6 +166,26 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     outputSchema: withCappedShape(ReceiptOutputSchema),
     /** Ed25519 signatures are deterministic, so a repeat over the same head writes the same bytes. */
     annotations: { ...LOCAL_MUTATION_OPEN_WORLD, idempotent: true },
+  },
+  /** Discovery over envelope fields. A hit is a pin that the other reads open. */
+  {
+    name: 'find',
+    description:
+      'List the prepared capsules whose envelope fields match a query: workflow id and type, capsule digest, ' +
+      'definition and design versions, track, goals, task ids and titles, files, invariant ids and settle outcome. ' +
+      'Name one workflow with featureId, or pass all for every local workflow. Exact matches rank first. ' +
+      'A hit is a pin (streamId, capsuleVersion, capsuleDigest). Open it with capsule, inspect or verify-receipt. ' +
+      'Task instructions, bound knowledge and design text are not searched. It appends no event.',
+    schema: FindArgumentsSchema,
+    phases: ALL_PHASES,
+    roles: ROLE_ANY,
+    cli: {
+      topLevel: 'find',
+      flags: { featureId: { alias: 'f' }, query: { alias: 'q' } },
+      examples: ['remit find -q I-12 --all', 'remit find -f my-feature -q retry'],
+    },
+    outputSchema: withCappedShape(FindOutputSchema),
+    annotations: READ_ONLY_LOCAL,
   },
 ];
 
