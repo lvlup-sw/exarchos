@@ -1,0 +1,86 @@
+{
+ "cells": [
+  {
+   "cell": "element:panel@1280:loading"
+  },
+  {
+   "cell": "element:panel@1280:empty"
+  },
+  {
+   "cell": "element:panel-wallboard@1280:loading"
+  },
+  {
+   "cell": "element:panel-wallboard@1280:empty"
+  },
+  {
+   "cell": "element:filter@1280:pointer"
+  },
+  {
+   "cell": "element:filter@1280:focus"
+  },
+  {
+   "cell": "element:filter-selected@1280:pointer"
+  },
+  {
+   "cell": "element:filter-selected@1280:focus"
+  },
+  {
+   "cell": "element:event-title@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L133",
+    "text": "Event title, at rest</td><td>#1f2328"
+   }
+  },
+  {
+   "cell": "element:event-title@1280:focus"
+  },
+  {
+   "cell": "element:event-title-hover@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L134",
+    "text": "Event title, with the pointer over it</td><td>#0969da"
+   }
+  },
+  {
+   "cell": "element:event-title-hover@1280:focus"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule13:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:background",
+   "quote": {
+    "anchor": "mockup#L40",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:font-size",
+   "quote": {
+    "anchor": "mockup#L40",
+    "text": "A purple letter is a callout: the tables below the frames give its values."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:font-size"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule29:padding"
+  }
+ ]
+}

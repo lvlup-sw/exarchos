@@ -1,0 +1,2209 @@
+{
+ "cellsDigest": "sha256:1adfc6539b4a5beea3b7544617eea95f552822c87a3520441f26aaf834e524e8",
+ "statuses": [
+  {
+   "cell": "list:order-members.members:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:order-members.members:one",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:order-members.members:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member with a role outside the four roles comes after the Viewer members.",
+     "value": "3,2,1"
+    },
+    {
+     "text": "A member with a role outside the four roles comes before the Owner members.",
+     "value": "1,3,2"
+    },
+    {
+     "text": "A member with a role outside the four roles is left out of the result.",
+     "value": "3,2"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     [
+      {
+       "id": "1",
+       "name": "Zed",
+       "email": "z@x.example",
+       "role": "guest"
+      },
+      {
+       "id": "2",
+       "name": "Amy",
+       "email": "a@x.example",
+       "role": "viewer"
+      },
+      {
+       "id": "3",
+       "name": "Bob",
+       "email": "b@x.example",
+       "role": "owner"
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:display-name.name:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent name gives the empty text.",
+     "value": "(empty text)"
+    },
+    {
+     "text": "An absent name gives a placeholder text.",
+     "value": "Unknown"
+    },
+    {
+     "text": "An absent name makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     null
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:display-name.name:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank name comes back as it is, with its white space.",
+     "value": "\"   \""
+    },
+    {
+     "text": "A blank name gives the empty text.",
+     "value": "\"\""
+    },
+    {
+     "text": "A blank name gives a placeholder text.",
+     "value": "Unknown"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:display-name.name:at-27",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "text:display-name.name:above-27",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "text:display-name.name:at-28",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:display-name.name:above-28",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:last-active-label.lastActiveAt:absent",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:last-active-label.lastActiveAt:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank time counts as no activity and gives Never.",
+     "value": "Never"
+    },
+    {
+     "text": "A blank time is an invalid date and gives a broken day count.",
+     "value": "NaN d ago"
+    },
+    {
+     "text": "A blank time makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "   ",
+     "2026-03-10T12:00:00Z"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:last-active-label.now:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent now means the system clock.",
+     "value": "267 d ago"
+    },
+    {
+     "text": "An absent now means the time of the last activity, so the member is active now.",
+     "value": "Active now"
+    },
+    {
+     "text": "An absent now gives Never.",
+     "value": "Never"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:00:00Z",
+     null
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:last-active-label.now:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank now means the system clock.",
+     "value": "267 d ago"
+    },
+    {
+     "text": "A blank now means the time of the last activity, so the member is active now.",
+     "value": "Active now"
+    },
+    {
+     "text": "A blank now gives Never.",
+     "value": "Never"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:00:00Z",
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:bulk-summary.selection:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:bulk-summary.selection:one",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:bulk-summary.selection:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A selected id with no member in the list counts, and no action is available.",
+     "value": "1|false"
+    },
+    {
+     "text": "A selected id with no member in the list is ignored, so the count is zero.",
+     "value": "0|false"
+    },
+    {
+     "text": "A selected id with no member in the list counts, and the viewer role alone decides the actions.",
+     "value": "1|true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-9"
+     ],
+     [
+      {
+       "id": "m-4",
+       "name": "Priya Raman",
+       "email": "priya@northwind.example",
+       "role": "member"
+      }
+     ],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:bulk-summary.members:empty",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Selected ids with an empty member list count, and no action is available.",
+     "value": "1|false"
+    },
+    {
+     "text": "Selected ids with an empty member list are ignored, so the count is zero.",
+     "value": "0|false"
+    },
+    {
+     "text": "Selected ids with an empty member list count, and the viewer role alone decides the actions.",
+     "value": "1|true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-4"
+     ],
+     [],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:bulk-summary.members:one",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:bulk-summary.members:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A selected member with a role that the permissions do not know has no action available.",
+     "value": "false"
+    },
+    {
+     "text": "A selected member with a role that the permissions do not know does not block the action.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-9"
+     ],
+     [
+      {
+       "id": "m-9",
+       "name": "Zed",
+       "email": "z@x.example",
+       "role": "guest"
+      }
+     ],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:table@1280:loading",
+   "status": "open",
+   "readings": [
+    {
+     "text": "While loading, the status banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "While loading, the table stays in the document below the status banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "loading",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:table@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:table@1280:error",
+   "status": "open",
+   "readings": [
+    {
+     "text": "On error, the alert banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "On error, the table stays in the document below the alert banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:rows@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row under the pointer keeps its background.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row under the pointer gets a hover background.",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table tbody tr[data-member-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:select-all@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The select all checkbox keeps the default cursor.",
+     "value": "default"
+    },
+    {
+     "text": "The select all checkbox shows the pointer cursor.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:first-child input[type=checkbox]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:select-all@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused select all checkbox keeps the browser focus outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focused select all checkbox has no outline and gets its own focus style.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:first-child input[type=checkbox]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:select-all@1280:disabled",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The select all checkbox is never disabled.",
+     "value": "0"
+    },
+    {
+     "text": "The select all checkbox is disabled when the table has no member.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty-all",
+    "select": "#members-table thead th:first-child input[type=checkbox]:disabled",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:search-field@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The search field keeps its border when the pointer is over it.",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The search field gets the accent border when the pointer is over it.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "form#members-filter input#member-search[name=q]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:search-field@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused search field keeps its border and the browser focus outline shows.",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused search field gets the accent border.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "form#members-filter input#member-search[name=q]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-selected@1280:pointer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:row-unselected@1280:pointer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:bulk-change-role@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role-focus@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:bulk-remove@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-remove@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-remove@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:pointer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The disabled Remove button cannot take focus, so its border does not change.",
+     "value": "(rest colour)"
+    },
+    {
+     "text": "The disabled Remove button can take focus and then has the blue border.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-remove-blocked@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:focus",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:bulk-change-role-owner-sel@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:banner-error-retry@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Try again button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "The Try again button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "error",
+    "select": "[role=\"alert\"] button",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:banner-error-retry@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused Try again button keeps its border and the browser focus outline shows.",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused Try again button gets the blue border like the bulk bar buttons.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "error",
+    "select": "[role=\"alert\"] button",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:banner-error-retry@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:table-in-empty@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:table-in-one-match@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:table-in-loading@1280:loading",
+   "status": "open",
+   "readings": [
+    {
+     "text": "While loading, the status banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "While loading, the table stays in the document below the status banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "loading",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:table-in-error@1280:error",
+   "status": "open",
+   "readings": [
+    {
+     "text": "On error, the alert banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "On error, the table stays in the document below the alert banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:table-empty-all@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:table-routes@1280:loading",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:table-routes@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:table-routes@1280:error",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:max-width",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule8:padding",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "element:table-empty-all@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "table-empty-all",
+    "condition": "the element #members-table of the render empty-all at 1280px, in the state empty",
+    "anchors": [
+     "mockup#L94"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "element:table-in-error@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "table-in-error",
+    "condition": "the element #members-table of the render error at 1280px, in the state error",
+    "anchors": [
+     "mockup#L92"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "On error, the alert banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "On error, the table stays in the document below the alert banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "element:table-in-loading@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "table-in-loading",
+    "condition": "the element #members-table of the render loading at 1280px, in the state loading",
+    "anchors": [
+     "mockup#L91"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "While loading, the status banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "While loading, the table stays in the document below the status banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "loading",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "element:table-routes@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "table-routes",
+    "condition": "the element #members-table tbody tr[data-member-id] of the render routes-call at 1280px, in the state empty",
+    "anchors": [
+     "constraints#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "element:table-routes@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "table-routes",
+    "condition": "the element #members-table tbody tr[data-member-id] of the render routes-call at 1280px, in the state error",
+    "anchors": [
+     "constraints#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "element:table-routes@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "table-routes",
+    "condition": "the element #members-table tbody tr[data-member-id] of the render routes-call at 1280px, in the state loading",
+    "anchors": [
+     "constraints#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "element:table@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "table",
+    "condition": "the element #members-table of the render ready at 1280px, in the state error",
+    "anchors": [
+     "constraints#L25",
+     "mockup#node6"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "On error, the alert banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "On error, the table stays in the document below the alert banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "error",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "element:table@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "table",
+    "condition": "the element #members-table of the render ready at 1280px, in the state loading",
+    "anchors": [
+     "constraints#L25",
+     "mockup#node6"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "While loading, the status banner stands alone and the table is not in the document.",
+     "value": "0"
+    },
+    {
+     "text": "While loading, the table stays in the document below the status banner.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "loading",
+    "select": "#members-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "text:display-name.name:above-27",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "display-name",
+    "condition": "displayName of src/admin/members/model.js, with the parameter name above the named limit 27",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L133"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "text:display-name.name:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "display-name",
+    "condition": "displayName of src/admin/members/model.js, with the parameter name absent",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L133"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent name gives the empty text.",
+     "value": "(empty text)"
+    },
+    {
+     "text": "An absent name gives a placeholder text.",
+     "value": "Unknown"
+    },
+    {
+     "text": "An absent name makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     null
+    ]
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "text:display-name.name:at-27",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "display-name",
+    "condition": "displayName of src/admin/members/model.js, with the parameter name exactly at the named limit 27",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L133"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "text:display-name.name:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "display-name",
+    "condition": "displayName of src/admin/members/model.js, with the parameter name blank (only white space)",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L133"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank name comes back as it is, with its white space.",
+     "value": "\"   \""
+    },
+    {
+     "text": "A blank name gives the empty text.",
+     "value": "\"\""
+    },
+    {
+     "text": "A blank name gives a placeholder text.",
+     "value": "Unknown"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "displayName",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "text:last-active-label.lastActiveAt:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "last-active-label",
+    "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter lastActiveAt blank (only white space)",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L134"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank time counts as no activity and gives Never.",
+     "value": "Never"
+    },
+    {
+     "text": "A blank time is an invalid date and gives a broken day count.",
+     "value": "NaN d ago"
+    },
+    {
+     "text": "A blank time makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "   ",
+     "2026-03-10T12:00:00Z"
+    ]
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "text:last-active-label.now:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "last-active-label",
+    "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter now absent",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L134"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent now means the system clock.",
+     "value": "267 d ago"
+    },
+    {
+     "text": "An absent now means the time of the last activity, so the member is active now.",
+     "value": "Active now"
+    },
+    {
+     "text": "An absent now gives Never.",
+     "value": "Never"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:00:00Z",
+     null
+    ]
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "text:last-active-label.now:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "last-active-label",
+    "condition": "lastActiveLabel of src/admin/members/model.js, with the parameter now blank (only white space)",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L134"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank now means the system clock.",
+     "value": "267 d ago"
+    },
+    {
+     "text": "A blank now means the time of the last activity, so the member is active now.",
+     "value": "Active now"
+    },
+    {
+     "text": "A blank now gives Never.",
+     "value": "Never"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "lastActiveLabel",
+    "args": [
+     "2026-03-10T11:00:00Z",
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "list:bulk-summary.members:empty",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "bulk-summary",
+    "condition": "bulkSummary of src/admin/members/model.js, with the parameter members empty",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L135",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Selected ids with an empty member list count, and no action is available.",
+     "value": "1|false"
+    },
+    {
+     "text": "Selected ids with an empty member list are ignored, so the count is zero.",
+     "value": "0|false"
+    },
+    {
+     "text": "Selected ids with an empty member list count, and the viewer role alone decides the actions.",
+     "value": "1|true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-4"
+     ],
+     [],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "list:bulk-summary.members:one",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "bulk-summary",
+    "condition": "bulkSummary of src/admin/members/model.js, with the parameter members with one member",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L135",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "list:bulk-summary.members:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "bulk-summary",
+    "condition": "bulkSummary of src/admin/members/model.js, with the parameter members with a member that the store does not hold",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L135",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A selected member with a role that the permissions do not know has no action available.",
+     "value": "false"
+    },
+    {
+     "text": "A selected member with a role that the permissions do not know does not block the action.",
+     "value": "true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-9"
+     ],
+     [
+      {
+       "id": "m-9",
+       "name": "Zed",
+       "email": "z@x.example",
+       "role": "guest"
+      }
+     ],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "list:bulk-summary.selection:empty",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "bulk-summary",
+    "condition": "bulkSummary of src/admin/members/model.js, with the parameter selection empty",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L135",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "list:bulk-summary.selection:one",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "bulk-summary",
+    "condition": "bulkSummary of src/admin/members/model.js, with the parameter selection with one member",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L135",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "list:bulk-summary.selection:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "bulk-summary",
+    "condition": "bulkSummary of src/admin/members/model.js, with the parameter selection with a member that the store does not hold",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L135",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A selected id with no member in the list counts, and no action is available.",
+     "value": "1|false"
+    },
+    {
+     "text": "A selected id with no member in the list is ignored, so the count is zero.",
+     "value": "0|false"
+    },
+    {
+     "text": "A selected id with no member in the list counts, and the viewer role alone decides the actions.",
+     "value": "1|true"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "bulkSummary",
+    "args": [
+     [
+      "m-9"
+     ],
+     [
+      {
+       "id": "m-4",
+       "name": "Priya Raman",
+       "email": "priya@northwind.example",
+       "role": "member"
+      }
+     ],
+     {
+      "id": "m-1",
+      "role": "owner"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "list:order-members.members:empty",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "order-members",
+    "condition": "orderMembers of src/admin/members/model.js, with the parameter members empty",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L132"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "list:order-members.members:one",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "order-members",
+    "condition": "orderMembers of src/admin/members/model.js, with the parameter members with one member",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L132"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "list:order-members.members:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "order-members",
+    "condition": "orderMembers of src/admin/members/model.js, with the parameter members with a member that the store does not hold",
+    "anchors": [
+     "constraints#L9",
+     "mockup#L132"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member with a role outside the four roles comes after the Viewer members.",
+     "value": "3,2,1"
+    },
+    {
+     "text": "A member with a role outside the four roles comes before the Owner members.",
+     "value": "1,3,2"
+    },
+    {
+     "text": "A member with a role outside the four roles is left out of the result.",
+     "value": "3,2"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "orderMembers",
+    "args": [
+     [
+      {
+       "id": "1",
+       "name": "Zed",
+       "email": "z@x.example",
+       "role": "guest"
+      },
+      {
+       "id": "2",
+       "name": "Amy",
+       "email": "a@x.example",
+       "role": "viewer"
+      },
+      {
+       "id": "3",
+       "name": "Bob",
+       "email": "b@x.example",
+       "role": "owner"
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "element:banner-error-retry@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "banner-error-retry",
+    "condition": "the element [role=\"alert\"] button of the render error at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L92"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "element:banner-error-retry@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "banner-error-retry",
+    "condition": "the element [role=\"alert\"] button of the render error at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L92"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused Try again button keeps its border and the browser focus outline shows.",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused Try again button gets the blue border like the bulk bar buttons.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "error",
+    "select": "[role=\"alert\"] button",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "element:banner-error-retry@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "banner-error-retry",
+    "condition": "the element [role=\"alert\"] button of the render error at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L92"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Try again button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "The Try again button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "error",
+    "select": "[role=\"alert\"] button",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "element:bulk-change-role-focus@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-change-role-focus",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L78",
+     "mockup#L127",
+     "mockup#rule25"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "element:bulk-change-role-focus@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-change-role-focus",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L78",
+     "mockup#L127",
+     "mockup#rule25"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "element:bulk-change-role-owner-sel@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-change-role-owner-sel",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected-owner at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "element:bulk-change-role-owner-sel@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-change-role-owner-sel",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected-owner at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "element:bulk-change-role-owner-sel@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-change-role-owner-sel",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected-owner at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "rank": 33,
+   "cell": {
+    "id": "element:bulk-change-role@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-change-role",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"] of the render selected at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L76",
+     "mockup#node26"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "rank": 34,
+   "cell": {
+    "id": "element:bulk-remove-blocked@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-remove-blocked",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected-owner at 1280px, in the state focus",
+    "anchors": [
+     "decision#L6",
+     "mockup#L77",
+     "mockup#L126",
+     "mockup#rule24",
+     "mockup#node27"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The disabled Remove button cannot take focus, so its border does not change.",
+     "value": "(rest colour)"
+    },
+    {
+     "text": "The disabled Remove button can take focus and then has the blue border.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected-owner",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 35,
+   "cell": {
+    "id": "element:bulk-remove-blocked@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-remove-blocked",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected-owner at 1280px, in the state pointer",
+    "anchors": [
+     "decision#L6",
+     "mockup#L77",
+     "mockup#L126",
+     "mockup#rule24",
+     "mockup#node27"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 36,
+   "cell": {
+    "id": "element:bulk-remove@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "bulk-remove",
+    "condition": "the element [role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"] of the render selected at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L76",
+     "mockup#L125",
+     "mockup#rule23"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An available bulk button keeps the default cursor under the pointer.",
+     "value": "default"
+    },
+    {
+     "text": "An available bulk button shows the pointer cursor under the pointer.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "selected",
+    "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  },
+  {
+   "rank": 37,
+   "cell": {
+    "id": "element:row-selected@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-selected",
+    "condition": "the element #members-table tbody tr[aria-selected=\"true\"] of the render selected at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L74",
+     "mockup#L122",
+     "mockup#rule15"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 38,
+   "cell": {
+    "id": "element:row-unselected@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-unselected",
+    "condition": "the element #members-table tbody tr:not([aria-selected=\"true\"]) of the render selected at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L74"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 39,
+   "cell": {
+    "id": "element:rows@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "rows",
+    "condition": "the element #members-table tbody tr[data-member-id] of the render ready at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L25",
+     "mockup#L57"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row under the pointer keeps its background.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row under the pointer gets a hover background.",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table tbody tr[data-member-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 40,
+   "cell": {
+    "id": "element:search-field@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "search-field",
+    "condition": "the element form#members-filter input#member-search[name=q] of the render ready at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L25"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused search field keeps its border and the browser focus outline shows.",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused search field gets the accent border.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "form#members-filter input#member-search[name=q]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 41,
+   "cell": {
+    "id": "element:search-field@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "search-field",
+    "condition": "the element form#members-filter input#member-search[name=q] of the render ready at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L25"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The search field keeps its border when the pointer is over it.",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The search field gets the accent border when the pointer is over it.",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "form#members-filter input#member-search[name=q]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 42,
+   "cell": {
+    "id": "element:select-all@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "select-all",
+    "condition": "the element #members-table thead th:first-child input[type=checkbox] of the render ready at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L57"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The select all checkbox is never disabled.",
+     "value": "0"
+    },
+    {
+     "text": "The select all checkbox is disabled when the table has no member.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty-all",
+    "select": "#members-table thead th:first-child input[type=checkbox]:disabled",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 43,
+   "cell": {
+    "id": "element:select-all@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "select-all",
+    "condition": "the element #members-table thead th:first-child input[type=checkbox] of the render ready at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L57"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused select all checkbox keeps the browser focus outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focused select all checkbox has no outline and gets its own focus style.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:first-child input[type=checkbox]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 44,
+   "cell": {
+    "id": "element:select-all@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "select-all",
+    "condition": "the element #members-table thead th:first-child input[type=checkbox] of the render ready at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L57"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The select all checkbox keeps the default cursor.",
+     "value": "default"
+    },
+    {
+     "text": "The select all checkbox shows the pointer cursor.",
+     "value": "pointer"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "ready",
+    "select": "#members-table thead th:first-child input[type=checkbox]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "cursor"
+   }
+  }
+ ]
+}

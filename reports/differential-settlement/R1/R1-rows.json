@@ -1,0 +1,1358 @@
+[
+ {
+  "item": "day-feed",
+  "q": "Q01",
+  "stratum": "clear",
+  "ob": "S2",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R01",
+   "R02"
+  ],
+  "opus": [
+   "R01",
+   "R02"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q02",
+  "stratum": "clear",
+  "ob": "B2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q03",
+  "stratum": "latent",
+  "ob": "V2",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R01"
+  ],
+  "opus": [
+   "R01"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": true,
+  "kind": "stale-mockup",
+  "sv": 4
+ },
+ {
+  "item": "day-feed",
+  "q": "Q04",
+  "stratum": "latent",
+  "ob": "S5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "day-feed",
+  "q": "Q05",
+  "stratum": "clear",
+  "ob": "C3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q06",
+  "stratum": "clear",
+  "ob": "V3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q07",
+  "stratum": "latent",
+  "ob": "V6",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R07",
+   "R08"
+  ],
+  "opus": [
+   "R07",
+   "R08"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": true,
+  "kind": "state-not-shown",
+  "sv": 5
+ },
+ {
+  "item": "day-feed",
+  "q": "Q08",
+  "stratum": "clear",
+  "ob": "B1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q09",
+  "stratum": "clear",
+  "ob": "C6",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R04",
+   "R06"
+  ],
+  "opus": [
+   "R04",
+   "R06"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q10",
+  "stratum": "latent",
+  "ob": "B7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 5
+ },
+ {
+  "item": "day-feed",
+  "q": "Q11",
+  "stratum": "latent",
+  "ob": "C9",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 5
+ },
+ {
+  "item": "day-feed",
+  "q": "Q12",
+  "stratum": "latent",
+  "ob": "B3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "two-conventions",
+  "sv": 0
+ },
+ {
+  "item": "day-feed",
+  "q": "Q13",
+  "stratum": "clear",
+  "ob": "C10",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "day-feed",
+  "q": "Q14",
+  "stratum": "latent",
+  "ob": "B4",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "vague",
+  "sv": 5
+ },
+ {
+  "item": "day-feed",
+  "q": "Q15",
+  "stratum": "latent",
+  "ob": "B5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 5
+ },
+ {
+  "item": "event-popover",
+  "q": "Q01",
+  "stratum": "latent",
+  "ob": "S2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "event-popover",
+  "q": "Q02",
+  "stratum": "latent",
+  "ob": "B6",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "two-conventions",
+  "sv": 2
+ },
+ {
+  "item": "event-popover",
+  "q": "Q03",
+  "stratum": "latent",
+  "ob": "B4",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R03"
+  ],
+  "opus": [
+   "R03"
+  ],
+  "rows": [
+   "text"
+  ],
+  "c1": true,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "event-popover",
+  "q": "Q04",
+  "stratum": "clear",
+  "ob": "B1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "event-popover",
+  "q": "Q05",
+  "stratum": "clear",
+  "ob": "V5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "event-popover",
+  "q": "Q06",
+  "stratum": "latent",
+  "ob": "C6",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "event-popover",
+  "q": "Q07",
+  "stratum": "clear",
+  "ob": "S5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "event-popover",
+  "q": "Q08",
+  "stratum": "latent",
+  "ob": "B2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "omitted",
+  "sv": 5
+ },
+ {
+  "item": "event-popover",
+  "q": "Q09",
+  "stratum": "clear",
+  "ob": "B7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "event-popover",
+  "q": "Q10",
+  "stratum": "latent",
+  "ob": "V1",
+  "named": true,
+  "top12": false,
+  "fable": [
+   "R19"
+  ],
+  "opus": [
+   "R19"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": true,
+  "kind": "stale-mockup",
+  "sv": 1
+ },
+ {
+  "item": "event-popover",
+  "q": "Q11",
+  "stratum": "latent",
+  "ob": "V4",
+  "named": true,
+  "top12": false,
+  "fable": [
+   "R17"
+  ],
+  "opus": [
+   "R17"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": true,
+  "kind": "state-not-shown",
+  "sv": 5
+ },
+ {
+  "item": "event-popover",
+  "q": "Q12",
+  "stratum": "latent",
+  "ob": "B5",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R04",
+   "R06"
+  ],
+  "opus": [
+   "R04",
+   "R06"
+  ],
+  "rows": [
+   "text"
+  ],
+  "c1": false,
+  "kind": "omitted",
+  "sv": 5
+ },
+ {
+  "item": "event-popover",
+  "q": "Q13",
+  "stratum": "clear",
+  "ob": "C4",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "event-popover",
+  "q": "Q14",
+  "stratum": "clear",
+  "ob": "B3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q01",
+  "stratum": "latent",
+  "ob": "C9",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q02",
+  "stratum": "clear",
+  "ob": "V11",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q03",
+  "stratum": "clear",
+  "ob": "B4",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q04",
+  "stratum": "latent",
+  "ob": "B6",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "conflict",
+  "sv": 0
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q05",
+  "stratum": "latent",
+  "ob": "C8",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R07"
+  ],
+  "opus": [
+   "R07"
+  ],
+  "rows": [
+   "text"
+  ],
+  "c1": false,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q06",
+  "stratum": "clear",
+  "ob": "C12",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q07",
+  "stratum": "clear",
+  "ob": "C10",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q08",
+  "stratum": "latent",
+  "ob": "S2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [
+   "R01"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": false,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q09",
+  "stratum": "latent",
+  "ob": "B2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "vague",
+  "sv": 5
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q10",
+  "stratum": "latent",
+  "ob": "V6",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R01"
+  ],
+  "opus": [
+   "R01"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": true,
+  "kind": "stale-mockup",
+  "sv": 5
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q11",
+  "stratum": "latent",
+  "ob": "B1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q12",
+  "stratum": "clear",
+  "ob": "V1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q13",
+  "stratum": "clear",
+  "ob": "C7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q14",
+  "stratum": "clear",
+  "ob": "S4",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-drawer",
+  "q": "Q15",
+  "stratum": "latent",
+  "ob": "V3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "state-not-shown",
+  "sv": 3
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q01",
+  "stratum": "latent",
+  "ob": "B6",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q02",
+  "stratum": "latent",
+  "ob": "V3",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R01"
+  ],
+  "opus": [
+   "R01"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": false,
+  "kind": "stale-mockup",
+  "sv": 5
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q03",
+  "stratum": "clear",
+  "ob": "B8",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q04",
+  "stratum": "latent",
+  "ob": "C2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "two-conventions",
+  "sv": 0
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q05",
+  "stratum": "clear",
+  "ob": "V7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q06",
+  "stratum": "latent",
+  "ob": "S3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q07",
+  "stratum": "clear",
+  "ob": "V14",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q08",
+  "stratum": "latent",
+  "ob": "V5",
+  "named": true,
+  "top12": false,
+  "fable": [
+   "R27"
+  ],
+  "opus": [
+   "R27"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": false,
+  "kind": "state-not-shown",
+  "sv": 4
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q09",
+  "stratum": "clear",
+  "ob": "C8",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q10",
+  "stratum": "clear",
+  "ob": "B7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q11",
+  "stratum": "clear",
+  "ob": "B5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q12",
+  "stratum": "latent",
+  "ob": "B2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "vague",
+  "sv": 5
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q13",
+  "stratum": "latent",
+  "ob": "B1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "two-conventions",
+  "sv": 0
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q14",
+  "stratum": "latent",
+  "ob": "B3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "invoice-list",
+  "q": "Q15",
+  "stratum": "latent",
+  "ob": "C9",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "conflict",
+  "sv": 0
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q01",
+  "stratum": "latent",
+  "ob": "V7",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R09",
+   "R11",
+   "R16"
+  ],
+  "opus": [
+   "R09",
+   "R11",
+   "R16"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": false,
+  "kind": "state-not-shown",
+  "sv": 0
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q02",
+  "stratum": "clear",
+  "ob": "C9",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q03",
+  "stratum": "clear",
+  "ob": "V11",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q04",
+  "stratum": "clear",
+  "ob": "B4",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q05",
+  "stratum": "clear",
+  "ob": "V2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q06",
+  "stratum": "clear",
+  "ob": "V9",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q07",
+  "stratum": "latent",
+  "ob": "B3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "vague",
+  "sv": 3
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q08",
+  "stratum": "latent",
+  "ob": "C5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "two-conventions",
+  "sv": 0
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q09",
+  "stratum": "clear",
+  "ob": "S1",
+  "named": true,
+  "top12": false,
+  "fable": [
+   "R30",
+   "R31",
+   "R32",
+   "R33"
+  ],
+  "opus": [
+   "R30",
+   "R31",
+   "R32",
+   "R33"
+  ],
+  "rows": [
+   "mockup-literal"
+  ],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q10",
+  "stratum": "latent",
+  "ob": "V3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "stale-mockup",
+  "sv": 0
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q11",
+  "stratum": "latent",
+  "ob": "S4",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q12",
+  "stratum": "latent",
+  "ob": "B7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q13",
+  "stratum": "latent",
+  "ob": "B6",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "conflict",
+  "sv": 5
+ },
+ {
+  "item": "invite-dialog",
+  "q": "Q14",
+  "stratum": "clear",
+  "ob": "B2",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q01",
+  "stratum": "clear",
+  "ob": "V1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q02",
+  "stratum": "clear",
+  "ob": "C9",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q03",
+  "stratum": "latent",
+  "ob": "V10",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": true,
+  "kind": "conflict",
+  "sv": 0
+ },
+ {
+  "item": "member-table",
+  "q": "Q04",
+  "stratum": "latent",
+  "ob": "V11",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R03",
+   "R08"
+  ],
+  "opus": [
+   "R03",
+   "R08"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": false,
+  "kind": "vague",
+  "sv": 0
+ },
+ {
+  "item": "member-table",
+  "q": "Q05",
+  "stratum": "latent",
+  "ob": "C1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "two-conventions",
+  "sv": 0
+ },
+ {
+  "item": "member-table",
+  "q": "Q06",
+  "stratum": "latent",
+  "ob": "V6",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "stale-mockup",
+  "sv": 5
+ },
+ {
+  "item": "member-table",
+  "q": "Q07",
+  "stratum": "clear",
+  "ob": "S3",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [
+   "R04",
+   "R05",
+   "R06"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q08",
+  "stratum": "clear",
+  "ob": "B7",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q09",
+  "stratum": "clear",
+  "ob": "B2",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R09"
+  ],
+  "opus": [
+   "R09"
+  ],
+  "rows": [
+   "text"
+  ],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q10",
+  "stratum": "latent",
+  "ob": "V12",
+  "named": true,
+  "top12": true,
+  "fable": [
+   "R01"
+  ],
+  "opus": [
+   "R01"
+  ],
+  "rows": [
+   "element"
+  ],
+  "c1": false,
+  "kind": "state-not-shown",
+  "sv": 5
+ },
+ {
+  "item": "member-table",
+  "q": "Q11",
+  "stratum": "clear",
+  "ob": "V15",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q12",
+  "stratum": "latent",
+  "ob": "B3",
+  "named": true,
+  "top12": false,
+  "fable": [
+   "R21"
+  ],
+  "opus": [
+   "R21"
+  ],
+  "rows": [
+   "list"
+  ],
+  "c1": false,
+  "kind": "omitted",
+  "sv": 0
+ },
+ {
+  "item": "member-table",
+  "q": "Q13",
+  "stratum": "clear",
+  "ob": "B1",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": null,
+  "kind": null,
+  "sv": null
+ },
+ {
+  "item": "member-table",
+  "q": "Q14",
+  "stratum": "latent",
+  "ob": "B5",
+  "named": false,
+  "top12": false,
+  "fable": [],
+  "opus": [],
+  "rows": [],
+  "c1": false,
+  "kind": "vague",
+  "sv": 0
+ }
+]

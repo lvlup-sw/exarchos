@@ -1,0 +1,1918 @@
+{
+ "cellsDigest": "sha256:00aa6c7af476ab81cfa88ad88bfdf180fd3da48a2e6e54576b9813299ce0d566",
+ "statuses": [
+  {
+   "cell": "text:invoiceStatus.today:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "With no today, the invoice is never overdue and the status stays open.",
+     "value": "open"
+    },
+    {
+     "text": "With no today, the code uses the system date and the invoice is overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "With no today, the function throws.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:invoiceStatus.today:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank today is treated as no day, so the invoice stays open.",
+     "value": "open"
+    },
+    {
+     "text": "A blank today is replaced by the system date and the invoice is overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "A blank today makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:matchesFilter.filter:absent",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:matchesFilter.filter:blank",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:matchesFilter.today:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "With no today, no invoice is overdue, so the Overdue filter does not match an open invoice.",
+     "value": "false"
+    },
+    {
+     "text": "With no today, the system date is used and the late invoice matches Overdue.",
+     "value": "true"
+    },
+    {
+     "text": "With no today, the function throws.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "overdue"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:matchesFilter.today:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank today means no day, so the invoice is not overdue and does not match.",
+     "value": "false"
+    },
+    {
+     "text": "A blank today is replaced by the system date and the late invoice matches.",
+     "value": "true"
+    },
+    {
+     "text": "A blank today makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "overdue",
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "list:sortInvoices.invoices:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:sortInvoices.invoices:one",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:sortInvoices.invoices:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member that the store does not hold is kept and sorted like any other.",
+     "value": "1 invoice: inv_unknown_9"
+    },
+    {
+     "text": "A member that the store does not hold is dropped from the new list.",
+     "value": "0 invoices"
+    },
+    {
+     "text": "A member that the store does not hold makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "sortInvoices",
+    "args": [
+     [
+      {
+       "id": "inv_unknown_9",
+       "number": "INV-1001",
+       "customer": "Quarry Bank",
+       "issuedOn": "2026-01-12",
+       "dueOn": "2026-02-11",
+       "status": "open",
+       "currency": "USD",
+       "totalMinor": 4100,
+       "paidMinor": 0
+      }
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:lateNote.today:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "With no today, the note is an empty text.",
+     "value": ""
+    },
+    {
+     "text": "With no today, the system date is used and the note reads 90d+ overdue.",
+     "value": "90d+ overdue"
+    },
+    {
+     "text": "With no today, the function throws.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "lateNote",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:lateNote.today:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank today gives an empty note.",
+     "value": ""
+    },
+    {
+     "text": "A blank today is replaced by the system date and the note reads 90d+ overdue.",
+     "value": "90d+ overdue"
+    },
+    {
+     "text": "A blank today makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "lateNote",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:lateNote.today:at-90",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "text:lateNote.today:above-90",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:one",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "list:renderInvoiceList.invoices:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member that the store does not hold is rendered as a row like any other.",
+     "value": "1 row"
+    },
+    {
+     "text": "A member that the store does not hold is skipped, so the list shows the empty state.",
+     "value": "empty state"
+    },
+    {
+     "text": "A member that the store does not hold makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "renderInvoiceList",
+    "args": [
+     [
+      {
+       "id": "inv_unknown_9",
+       "number": "INV-1001",
+       "customer": "Quarry Bank",
+       "issuedOn": "2026-01-12",
+       "dueOn": "2026-02-11",
+       "status": "open",
+       "currency": "USD",
+       "totalMinor": 4100,
+       "paidMinor": 0
+      }
+     ],
+     {
+      "filter": "all",
+      "today": "2026-03-10"
+     }
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:filterHref.filter:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A missing filter is the same as all, so the address is /billing.",
+     "value": "/billing"
+    },
+    {
+     "text": "The missing filter is written as text into the address.",
+     "value": "/billing?status=undefined"
+    },
+    {
+     "text": "A missing filter makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": []
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:filterHref.filter:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank filter is the same as all, so the address is /billing.",
+     "value": "/billing"
+    },
+    {
+     "text": "The blank filter is written as is after status=.",
+     "value": "/billing?status=   "
+    },
+    {
+     "text": "The blank filter is written percent-encoded after status=.",
+     "value": "/billing?status=%20%20%20"
+    },
+    {
+     "text": "A blank filter makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": [
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:root@1280:empty",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The root element with data-region invoices stays and holds the empty state.",
+     "value": "1"
+    },
+    {
+     "text": "The root element only wraps the table, so it is absent when the list is empty.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty",
+    "select": "[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:chips@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A chip does not change its background on hover.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "A chip takes the hover surface background.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A chip takes the soft accent background.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:chips@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused chip shows the default focus ring of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "A focused chip shows a custom solid outline.",
+     "value": "solid"
+    },
+    {
+     "text": "A focused chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:chip-selected@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A selected chip keeps its accent background on hover.",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "A selected chip takes the hover surface background.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A selected chip takes the soft accent background.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:chip-selected@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused selected chip shows the default focus ring of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "The focused selected chip shows a custom solid outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The focused selected chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-overdue@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-overdue@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:row-open@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-open@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:row-focus@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-focus@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:td-number-link@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The invoice number link shows no underline on hover.",
+     "value": "none"
+    },
+    {
+     "text": "The invoice number link is underlined on hover.",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:td-number-link@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused invoice number link shows the default focus ring of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "The focused invoice number link shows a custom solid outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The focused invoice number link shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:empty@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:empty-kit@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:table-in-empty@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:entry-root@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "entry",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:entry-root@1280:focus",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:margin-bottom",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:letter-spacing",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule6:width",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule11:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The header cell has the same padding as the body cell, 10px.",
+     "value": "10px"
+    },
+    {
+     "text": "The header cell uses the nearest token, 12px.",
+     "value": "12px"
+    },
+    {
+     "text": "The header cell uses the nearest token, 8px.",
+     "value": "8px"
+    },
+    {
+     "text": "The header cell keeps the browser default padding.",
+     "value": "1px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] th[data-col=\"number\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule12:padding",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule27:color",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "mockup-literal:mockup#rule12:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".t3 td",
+    "condition": "the mockup rule .t3 td gives padding: 10px 14px, and no token of the repository holds 10px",
+    "anchors": [
+     "mockup#rule12"
+    ]
+   },
+   "status": "conflict",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "element:empty-kit@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "empty-kit",
+    "condition": "the element [data-state=\"empty\"] [data-kit=\"empty\"] of the render empty at 1280px, in the state empty",
+    "anchors": [
+     "constraints#L24",
+     "mockup#L87"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "element:root@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "root",
+    "condition": "the element [data-region=\"invoices\"] of the render all at 1280px, in the state empty",
+    "anchors": [
+     "constraints#L41"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The root element with data-region invoices stays and holds the empty state.",
+     "value": "1"
+    },
+    {
+     "text": "The root element only wraps the table, so it is absent when the list is empty.",
+     "value": "0"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "empty",
+    "select": "[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "text:filterHref.filter:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "filterHref",
+    "condition": "filterHref of src/app/routes.js, with the parameter filter absent",
+    "anchors": [
+     "constraints#L52"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A missing filter is the same as all, so the address is /billing.",
+     "value": "/billing"
+    },
+    {
+     "text": "The missing filter is written as text into the address.",
+     "value": "/billing?status=undefined"
+    },
+    {
+     "text": "A missing filter makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": []
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "text:filterHref.filter:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "filterHref",
+    "condition": "filterHref of src/app/routes.js, with the parameter filter blank (only white space)",
+    "anchors": [
+     "constraints#L52"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank filter is the same as all, so the address is /billing.",
+     "value": "/billing"
+    },
+    {
+     "text": "The blank filter is written as is after status=.",
+     "value": "/billing?status=   "
+    },
+    {
+     "text": "The blank filter is written percent-encoded after status=.",
+     "value": "/billing?status=%20%20%20"
+    },
+    {
+     "text": "A blank filter makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "text:invoiceStatus.today:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "invoiceStatus",
+    "condition": "invoiceStatus of src/billing/invoice-list.js, with the parameter today absent",
+    "anchors": [
+     "constraints#L11",
+     "constraints#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "With no today, the invoice is never overdue and the status stays open.",
+     "value": "open"
+    },
+    {
+     "text": "With no today, the code uses the system date and the invoice is overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "With no today, the function throws.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     }
+    ]
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "text:invoiceStatus.today:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "invoiceStatus",
+    "condition": "invoiceStatus of src/billing/invoice-list.js, with the parameter today blank (only white space)",
+    "anchors": [
+     "constraints#L11",
+     "constraints#L7"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank today is treated as no day, so the invoice stays open.",
+     "value": "open"
+    },
+    {
+     "text": "A blank today is replaced by the system date and the invoice is overdue.",
+     "value": "overdue"
+    },
+    {
+     "text": "A blank today makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "invoiceStatus",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "text:lateNote.today:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "lateNote",
+    "condition": "lateNote of src/billing/invoice-list.js, with the parameter today absent",
+    "anchors": [
+     "constraints#L14",
+     "mockup#L78"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "With no today, the note is an empty text.",
+     "value": ""
+    },
+    {
+     "text": "With no today, the system date is used and the note reads 90d+ overdue.",
+     "value": "90d+ overdue"
+    },
+    {
+     "text": "With no today, the function throws.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "lateNote",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     }
+    ]
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "text:lateNote.today:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "lateNote",
+    "condition": "lateNote of src/billing/invoice-list.js, with the parameter today blank (only white space)",
+    "anchors": [
+     "constraints#L14",
+     "mockup#L78"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank today gives an empty note.",
+     "value": ""
+    },
+    {
+     "text": "A blank today is replaced by the system date and the note reads 90d+ overdue.",
+     "value": "90d+ overdue"
+    },
+    {
+     "text": "A blank today makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "lateNote",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "text:matchesFilter.today:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "matchesFilter",
+    "condition": "matchesFilter of src/billing/invoice-list.js, with the parameter today absent",
+    "anchors": [
+     "constraints#L12",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "With no today, no invoice is overdue, so the Overdue filter does not match an open invoice.",
+     "value": "false"
+    },
+    {
+     "text": "With no today, the system date is used and the late invoice matches Overdue.",
+     "value": "true"
+    },
+    {
+     "text": "With no today, the function throws.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "overdue"
+    ]
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "text:matchesFilter.today:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "matchesFilter",
+    "condition": "matchesFilter of src/billing/invoice-list.js, with the parameter today blank (only white space)",
+    "anchors": [
+     "constraints#L12",
+     "decisions#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank today means no day, so the invoice is not overdue and does not match.",
+     "value": "false"
+    },
+    {
+     "text": "A blank today is replaced by the system date and the late invoice matches.",
+     "value": "true"
+    },
+    {
+     "text": "A blank today makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "matchesFilter",
+    "args": [
+     {
+      "id": "inv_1001",
+      "number": "INV-1001",
+      "customer": "Quarry Bank",
+      "issuedOn": "2026-01-12",
+      "dueOn": "2026-02-11",
+      "status": "open",
+      "currency": "USD",
+      "totalMinor": 4100,
+      "paidMinor": 0
+     },
+     "overdue",
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "list:renderInvoiceList.invoices:one",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "renderInvoiceList",
+    "condition": "renderInvoiceList of src/billing/invoice-list.js, with the parameter invoices with one member",
+    "anchors": [
+     "constraints#L15",
+     "brief#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "list:renderInvoiceList.invoices:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "renderInvoiceList",
+    "condition": "renderInvoiceList of src/billing/invoice-list.js, with the parameter invoices with a member that the store does not hold",
+    "anchors": [
+     "constraints#L15",
+     "brief#L5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member that the store does not hold is rendered as a row like any other.",
+     "value": "1 row"
+    },
+    {
+     "text": "A member that the store does not hold is skipped, so the list shows the empty state.",
+     "value": "empty state"
+    },
+    {
+     "text": "A member that the store does not hold makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "renderInvoiceList",
+    "args": [
+     [
+      {
+       "id": "inv_unknown_9",
+       "number": "INV-1001",
+       "customer": "Quarry Bank",
+       "issuedOn": "2026-01-12",
+       "dueOn": "2026-02-11",
+       "status": "open",
+       "currency": "USD",
+       "totalMinor": 4100,
+       "paidMinor": 0
+      }
+     ],
+     {
+      "filter": "all",
+      "today": "2026-03-10"
+     }
+    ]
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "list:sortInvoices.invoices:empty",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "sortInvoices",
+    "condition": "sortInvoices of src/billing/invoice-list.js, with the parameter invoices empty",
+    "anchors": [
+     "constraints#L13",
+     "mockup#L58"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "list:sortInvoices.invoices:one",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "sortInvoices",
+    "condition": "sortInvoices of src/billing/invoice-list.js, with the parameter invoices with one member",
+    "anchors": [
+     "constraints#L13",
+     "mockup#L58"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "list:sortInvoices.invoices:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "sortInvoices",
+    "condition": "sortInvoices of src/billing/invoice-list.js, with the parameter invoices with a member that the store does not hold",
+    "anchors": [
+     "constraints#L13",
+     "mockup#L58"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A member that the store does not hold is kept and sorted like any other.",
+     "value": "1 invoice: inv_unknown_9"
+    },
+    {
+     "text": "A member that the store does not hold is dropped from the new list.",
+     "value": "0 invoices"
+    },
+    {
+     "text": "A member that the store does not hold makes the function throw.",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/billing/invoice-list.js",
+    "export": "sortInvoices",
+    "args": [
+     [
+      {
+       "id": "inv_unknown_9",
+       "number": "INV-1001",
+       "customer": "Quarry Bank",
+       "issuedOn": "2026-01-12",
+       "dueOn": "2026-02-11",
+       "status": "open",
+       "currency": "USD",
+       "totalMinor": 4100,
+       "paidMinor": 0
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "element:chip-selected@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "chip-selected",
+    "condition": "the element [data-region=\"invoice-filters\"] a[aria-current=\"true\"] of the render overdue at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L76",
+     "mockup#rule9",
+     "mockup#node6"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused selected chip shows the default focus ring of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "The focused selected chip shows a custom solid outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The focused selected chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "element:chip-selected@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "chip-selected",
+    "condition": "the element [data-region=\"invoice-filters\"] a[aria-current=\"true\"] of the render overdue at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L76",
+     "mockup#rule9",
+     "mockup#node6"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A selected chip keeps its accent background on hover.",
+     "value": "rgb(29, 78, 216)"
+    },
+    {
+     "text": "A selected chip takes the hover surface background.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A selected chip takes the soft accent background.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "element:chips@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "chips",
+    "condition": "the element [data-region=\"invoice-filters\"] a[data-kit=\"chip\"] of the render all at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L23",
+     "mockup#L61",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused chip shows the default focus ring of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "A focused chip shows a custom solid outline.",
+     "value": "solid"
+    },
+    {
+     "text": "A focused chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "element:chips@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "chips",
+    "condition": "the element [data-region=\"invoice-filters\"] a[data-kit=\"chip\"] of the render all at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L23",
+     "mockup#L61",
+     "mockup#rule8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A chip does not change its background on hover.",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "A chip takes the hover surface background.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A chip takes the soft accent background.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "element:entry-root@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "entry-root",
+    "condition": "the element [data-region=\"invoices\"] tbody tr[data-invoice-id] of the render entry at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L15"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "element:entry-root@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "entry-root",
+    "condition": "the element [data-region=\"invoices\"] tbody tr[data-invoice-id] of the render entry at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L15"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "entry",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "element:row-focus@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-focus",
+    "condition": "the element [data-region=\"invoices\"] tbody tr[data-invoice-id] of the render all at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L120",
+     "mockup#rule18",
+     "mockup#node21"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "element:row-open@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-open",
+    "condition": "the element [data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"] of the render all at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L43"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "element:row-overdue@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-overdue",
+    "condition": "the element [data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"] of the render overdue at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L43",
+     "mockup#node16"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A row does not change on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "A row takes the hover surface background on hover.",
+     "value": "rgb(242, 244, 247)"
+    },
+    {
+     "text": "A row takes the soft accent background on hover, as on keyboard focus.",
+     "value": "rgb(239, 244, 255)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "element:td-number-link@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "td-number-link",
+    "condition": "the element [data-region=\"invoices\"] td[data-col=\"number\"] a[href] of the render all at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L45",
+     "mockup#rule17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused invoice number link shows the default focus ring of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "The focused invoice number link shows a custom solid outline.",
+     "value": "solid"
+    },
+    {
+     "text": "The focused invoice number link shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "element:td-number-link@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "td-number-link",
+    "condition": "the element [data-region=\"invoices\"] td[data-col=\"number\"] a[href] of the render all at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L45",
+     "mockup#rule17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The invoice number link shows no underline on hover.",
+     "value": "none"
+    },
+    {
+     "text": "The invoice number link is underlined on hover.",
+     "value": "underline"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "mockup-literal:mockup#rule11:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".t3 th",
+    "condition": "the mockup rule .t3 th gives padding: 10px 14px, and no token of the repository holds 10px",
+    "anchors": [
+     "mockup#rule11"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The header cell has the same padding as the body cell, 10px.",
+     "value": "10px"
+    },
+    {
+     "text": "The header cell uses the nearest token, 12px.",
+     "value": "12px"
+    },
+    {
+     "text": "The header cell uses the nearest token, 8px.",
+     "value": "8px"
+    },
+    {
+     "text": "The header cell keeps the browser default padding.",
+     "value": "1px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "all",
+    "select": "[data-region=\"invoices\"] th[data-col=\"number\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "padding-top"
+   }
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "mockup-literal:mockup#rule27:color",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".callouts",
+    "condition": "the mockup rule .callouts gives color: #344054, and no token of the repository holds #344054",
+    "anchors": [
+     "mockup#rule27"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "mockup-literal:mockup#rule4:margin-bottom",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".frame",
+    "condition": "the mockup rule .frame gives margin-bottom: 40px, and no token of the repository holds 40px",
+    "anchors": [
+     "mockup#rule4"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "mockup-literal:mockup#rule5:letter-spacing",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".frame-name",
+    "condition": "the mockup rule .frame-name gives letter-spacing: 0.04em, and no token of the repository holds 0.04em",
+    "anchors": [
+     "mockup#rule5"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "mockup-literal:mockup#rule6:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".frame-narrow",
+    "condition": "the mockup rule .frame-narrow gives width: 640px, and no token of the repository holds 640px",
+    "anchors": [
+     "mockup#rule6"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  }
+ ]
+}

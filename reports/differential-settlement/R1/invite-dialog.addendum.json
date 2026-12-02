@@ -1,0 +1,258 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "renderInviteDialog",
+   "module": "src/admin/members/invite.js",
+   "export": "renderInviteDialog",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L7",
+    "brief#L5"
+   ]
+  },
+  {
+   "id": "renderPendingInvitations",
+   "module": "src/admin/members/invite.js",
+   "export": "renderPendingInvitations",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L7",
+    "brief#L5"
+   ]
+  },
+  {
+   "id": "parseEmails",
+   "module": "src/admin/members/model.js",
+   "export": "parseEmails",
+   "params": [
+    {
+     "name": "text",
+     "type": "text",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L8",
+    "mockup#L136"
+   ]
+  },
+  {
+   "id": "seatsLeft",
+   "module": "src/admin/members/model.js",
+   "export": "seatsLeft",
+   "params": [
+    {
+     "name": "context",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "now",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L8",
+    "decision#L5"
+   ]
+  },
+  {
+   "id": "expiryLabel",
+   "module": "src/admin/members/model.js",
+   "export": "expiryLabel",
+   "params": [
+    {
+     "name": "invitation",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "now",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L8",
+    "decision#L6",
+    "mockup#L137"
+   ]
+  },
+  {
+   "id": "validateInvite",
+   "module": "src/admin/members/model.js",
+   "export": "validateInvite",
+   "params": [
+    {
+     "name": "form",
+     "type": "other",
+     "limits": [
+      {
+       "value": 10,
+       "anchor": "mockup#L144"
+      }
+     ]
+    },
+    {
+     "name": "context",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "now",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L8",
+    "decision#L7",
+    "mockup#L141"
+   ]
+  }
+ ],
+ "modes": [],
+ "states": [
+  {
+   "element": "dlg-emails",
+   "states": [
+    "pointer",
+    "focus",
+    "error"
+   ]
+  },
+  {
+   "element": "dlg-emails-focus",
+   "states": [
+    "pointer",
+    "focus",
+    "error"
+   ]
+  },
+  {
+   "element": "dlg-role",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "dlg-role-admin",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "dlg-cancel",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "dlg-send",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "dlg-buttons-narrow",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "dlg-buttons-wide",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "err-emails",
+   "states": [
+    "pointer",
+    "focus",
+    "error"
+   ]
+  },
+  {
+   "element": "err-role",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "noerr-emails",
+   "states": [
+    "pointer",
+    "focus",
+    "error"
+   ]
+  },
+  {
+   "element": "full-send",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "pend-resend",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "pend-revoke",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "pend-admin-disabled",
+   "states": [
+    "pointer",
+    "disabled"
+   ]
+  },
+  {
+   "element": "pend-none",
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "element": "onboard-form",
+   "states": [
+    "error"
+   ]
+  }
+ ]
+}

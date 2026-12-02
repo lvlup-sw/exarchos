@@ -5,7 +5,8 @@
  * ranks the questions. `audit-packet` writes the blind audit packet and its key apart.
  *
  * `operator-answer` composes the answers of the scripted operator from two matchers. `leak-scan`
- * searches files for a secret of a key. `d3r` runs the replay D3r. No command starts a model.
+ * searches files for a secret of a key. `d3r` runs the replay D3r. `phased-finalize` ends a phased run.
+ * No command starts a model.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,12 +18,15 @@ import { CORPUS_ROOT } from '../schema.js';
 import { subjectOf } from '../selection.js';
 import { AddendumSchema, cellListText, cellStatuses, enumerateCells, FirstReaderSchema, rankQuestions, SecondReaderSchema, type CellList } from './cells.js';
 import { confirmedViolations, replaySide } from './d3r.js';
-import { answersText, auditPacket, composeAnswers, leaksOf, type AuditKey } from './operator.js';
+import { answersText, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey } from './operator.js';
+import { listTreeFiles } from '../tree.js';
+import { finalizePhasedRun } from './phased-run.js';
+import { readRunManifest } from '../run-arm.js';
 import type { DesignSpec } from './spec.js';
 import type { SpecItemFacts } from './spec-replay.js';
 
 /** The commands of this file. */
-export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r']);
+export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r', 'phased-finalize']);
 
 /** The flags of the commands of this file. */
 const FLAGS = {
@@ -43,6 +47,11 @@ const FLAGS = {
   file: { type: 'string', multiple: true },
   facts: { type: 'string' },
   bank: { type: 'string' },
+  public: { type: 'string', multiple: true },
+  'run-id': { type: 'string' },
+  transcripts: { type: 'string' },
+  remove: { type: 'string', multiple: true },
+  quiet: { type: 'string', multiple: true },
 } as const;
 
 /** The key file of a packet: the key of each question and the secrets of the item. */
@@ -50,6 +59,11 @@ interface KeyFile {
   readonly itemId: string;
   readonly key: readonly AuditKey[];
   readonly secrets: readonly string[];
+}
+
+/** Returns the text of each file below each public directory. */
+function publicTexts(dirs: readonly string[]): string[] {
+  return dirs.flatMap((dir) => listTreeFiles(dir).map((file) => fs.readFileSync(path.join(dir, file), 'utf8')));
 }
 
 /** Reads a JSON file. */
@@ -117,7 +131,8 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
         matcherMap(need(flags.second, 'second')),
         key.key,
       );
-      const leaks = answers.flatMap((answer) => (answer.answer === null ? [] : leaksOf(answer.answer, key.secrets).map((word) => `${answer.id}: ${word}`)));
+      const secrets = privateSecrets(key.secrets, publicTexts(flags.public ?? []));
+      const leaks = answers.flatMap((answer) => (answer.answer === null ? [] : leaksOf(answer.answer, secrets).map((word) => `${answer.id}: ${word}`)));
       fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify({ answers, leaks }, null, 1)}\n`);
       if (leaks.length > 0) {
         streams.out(JSON.stringify({ status: 'refused', leaks }));
@@ -129,7 +144,8 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
     }
     if (sub === 'leak-scan') {
       const key = readJson(need(flags.key, 'key')) as KeyFile;
-      const found = (flags.file ?? []).map((file) => ({ file, leaks: leaksOf(fs.readFileSync(file, 'utf8'), key.secrets) }));
+      const secrets = privateSecrets(key.secrets, publicTexts(flags.public ?? []));
+      const found = (flags.file ?? []).map((file) => ({ file, leaks: leaksOf(fs.readFileSync(file, 'utf8'), secrets) }));
       streams.out(JSON.stringify({ files: found.length, leaking: found.filter((entry) => entry.leaks.length > 0) }));
       return found.some((entry) => entry.leaks.length > 0) ? 1 : 0;
     }
@@ -167,6 +183,24 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
           })),
         ),
       );
+      return 0;
+    }
+    if (sub === 'phased-finalize') {
+      const bank = need(flags.bank, 'bank');
+      const runId = need(flags['run-id'], 'run-id');
+      const key = readJson(need(flags.key, 'key')) as KeyFile;
+      const manifest = readRunManifest(bank, runId);
+      const secrets = privateSecrets(key.secrets, publicTexts([path.join(manifest.itemDir, 'base'), path.join(manifest.dir, 'design')]));
+      const result = await finalizePhasedRun({
+        bankRoot: bank,
+        runId,
+        transcriptRoot: need(flags.transcripts, 'transcripts'),
+        outDir: need(flags.out, 'out'),
+        remove: flags.remove ?? [],
+        quietPhases: flags.quiet ?? [],
+        secrets,
+      });
+      streams.out(JSON.stringify(result));
       return 0;
     }
     streams.err(`unknown command ${sub}`);

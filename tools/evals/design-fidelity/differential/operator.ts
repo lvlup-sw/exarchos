@@ -96,15 +96,22 @@ export function composeAnswers(questionIds: readonly string[], first: MatcherMap
 /** The words that show the key or the benchmark to a subject, besides the secrets of an item. */
 const GUARDED_WORDS: readonly string[] = ['intent reading', 'intentReading', 'latent', 'gold record', 'obligationId', 'questionKey', 'violatedBy', 'hidden/'];
 
+/** Tells if a text holds a word as a whole word: no letter, digit, `_` or `-` touches it. */
+export function holdsWord(text: string, word: string): boolean {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(^|[^A-Za-z0-9_-])${escaped}($|[^A-Za-z0-9_-])`).test(text);
+}
+
 /** Returns each secret or guarded word that a text holds. A secret counts as a whole word only. */
 export function leaksOf(text: string, secrets: readonly string[]): string[] {
-  const found: string[] = [];
-  for (const secret of secrets) {
-    const escaped = secret.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (new RegExp(`(^|[^A-Za-z0-9_-])${escaped}($|[^A-Za-z0-9_-])`).test(text)) found.push(secret);
-  }
+  const found = secrets.filter((secret) => holdsWord(text, secret));
   for (const word of GUARDED_WORDS) if (text.toLowerCase().includes(word.toLowerCase())) found.push(word);
   return found;
+}
+
+/** Returns the secrets that no public text holds as a whole word. A secret that the handoff or the base tree names shows nothing. */
+export function privateSecrets(secrets: readonly string[], publicTexts: readonly string[]): string[] {
+  return secrets.filter((secret) => publicTexts.every((text) => !holdsWord(text, secret)));
 }
 
 /** Writes the answers for a subject as text: one block for each question, with no id of the audit. */

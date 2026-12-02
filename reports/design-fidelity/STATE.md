@@ -109,7 +109,7 @@ D3r, the scripted operator, the arm `A0q` and phased transcripts, all under `too
 | Experiment | Report | Result | Label |
 |---|---|---|---|
 | D3r, failed rows on the trees of the other subject | `reports/differential-settlement/D3r.md` | `sonnet` ledger 100% (80 of 80); the other direction 75.7% with no margin | shown |
-| R1, latent obligations that the cells name | not yet | not yet | not yet |
+| R1, latent obligations that the cells name | `reports/differential-settlement/R1.md` | 29.8% (14 of 47) against 53.2% of the reader alone; the cells and the C1 flags together 70.2% | refuted, so the cell layer is revised before R2 |
 | R0, arm A0q on the six banked handoffs | not yet | not yet | not yet |
 
 - The work directories, packets, keys and reader outputs are in `~/.local/share/remit-ds-r2/`, outside

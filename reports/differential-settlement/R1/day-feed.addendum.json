@@ -1,0 +1,213 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "feedDays",
+   "module": "src/dashboard/activity.js",
+   "export": "feedDays",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L52",
+    "decisions#L7",
+    "decisions#L8"
+   ]
+  },
+  {
+   "id": "feedFilters",
+   "module": "src/dashboard/activity.js",
+   "export": "feedFilters",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L53",
+    "decisions#L9",
+    "decisions#L10"
+   ]
+  },
+  {
+   "id": "feedStatus",
+   "module": "src/dashboard/activity.js",
+   "export": "feedStatus",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L54",
+    "decisions#L11"
+   ]
+  },
+  {
+   "id": "renderActivity",
+   "module": "src/dashboard/activity.js",
+   "export": "renderActivity",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L55"
+   ]
+  },
+  {
+   "id": "renderDashboard",
+   "module": "src/dashboard/page.js",
+   "export": "renderDashboard",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L57"
+   ]
+  },
+  {
+   "id": "selectEvents",
+   "module": "src/store/selectors.js",
+   "export": "selectEvents",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L15"
+   ]
+  },
+  {
+   "id": "selectActivityStatus",
+   "module": "src/store/selectors.js",
+   "export": "selectActivityStatus",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L15"
+   ]
+  }
+ ],
+ "modes": [
+  {
+   "id": "kind-filter",
+   "view": "feed",
+   "name": "kind",
+   "values": [
+    "all",
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "anchors": [
+    "decisions#L9",
+    "constraints#L27"
+   ]
+  },
+  {
+   "id": "range",
+   "view": "dashboard",
+   "name": "range",
+   "values": [
+    "24h",
+    "7d"
+   ],
+   "anchors": [
+    "constraints#L50"
+   ]
+  }
+ ],
+ "states": [
+  {
+   "element": "panel",
+   "states": [
+    "loading",
+    "empty"
+   ]
+  },
+  {
+   "element": "panel-wallboard",
+   "states": [
+    "loading",
+    "empty"
+   ]
+  },
+  {
+   "element": "filter",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "filter-selected",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "event-title",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "event-title-hover",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  }
+ ]
+}

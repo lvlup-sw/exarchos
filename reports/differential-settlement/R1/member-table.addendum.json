@@ -1,0 +1,268 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "render-members-page",
+   "module": "src/admin/members/page.js",
+   "export": "renderMembersPage",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L7",
+    "constraints#L8"
+   ]
+  },
+  {
+   "id": "order-members",
+   "module": "src/admin/members/model.js",
+   "export": "orderMembers",
+   "params": [
+    {
+     "name": "members",
+     "type": "list",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L9",
+    "mockup#L132"
+   ]
+  },
+  {
+   "id": "display-name",
+   "module": "src/admin/members/model.js",
+   "export": "displayName",
+   "params": [
+    {
+     "name": "name",
+     "type": "text",
+     "limits": [
+      {
+       "value": 28,
+       "anchor": "mockup#L133"
+      },
+      {
+       "value": 27,
+       "anchor": "mockup#L133"
+      }
+     ]
+    }
+   ],
+   "anchors": [
+    "constraints#L9",
+    "mockup#L133"
+   ]
+  },
+  {
+   "id": "last-active-label",
+   "module": "src/admin/members/model.js",
+   "export": "lastActiveLabel",
+   "params": [
+    {
+     "name": "lastActiveAt",
+     "type": "text",
+     "limits": []
+    },
+    {
+     "name": "now",
+     "type": "text",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L9",
+    "mockup#L134"
+   ]
+  },
+  {
+   "id": "bulk-summary",
+   "module": "src/admin/members/model.js",
+   "export": "bulkSummary",
+   "params": [
+    {
+     "name": "selection",
+     "type": "list",
+     "limits": []
+    },
+    {
+     "name": "members",
+     "type": "list",
+     "limits": []
+    },
+    {
+     "name": "viewer",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L9",
+    "mockup#L135",
+    "mockup#L136"
+   ]
+  }
+ ],
+ "modes": [
+  {
+   "id": "status",
+   "view": "members page",
+   "name": "status",
+   "values": [
+    "ready",
+    "loading",
+    "error"
+   ],
+   "anchors": [
+    "constraints#L7",
+    "mockup#L91",
+    "mockup#L92"
+   ]
+  },
+  {
+   "id": "bulk-action",
+   "view": "bulk bar",
+   "name": "bulk",
+   "values": [
+    "role",
+    "remove"
+   ],
+   "anchors": [
+    "mockup#L76"
+   ]
+  }
+ ],
+ "states": [
+  {
+   "element": "table",
+   "states": [
+    "empty",
+    "loading",
+    "error"
+   ]
+  },
+  {
+   "element": "rows",
+   "states": [
+    "pointer"
+   ]
+  },
+  {
+   "element": "select-all",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "search-field",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "row-selected",
+   "states": [
+    "pointer"
+   ]
+  },
+  {
+   "element": "row-unselected",
+   "states": [
+    "pointer"
+   ]
+  },
+  {
+   "element": "bulk-change-role",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "bulk-change-role-focus",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "bulk-remove",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "bulk-remove-blocked",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "bulk-change-role-owner-sel",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "banner-error-retry",
+   "states": [
+    "pointer",
+    "focus",
+    "disabled"
+   ]
+  },
+  {
+   "element": "table-in-empty",
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "element": "table-in-one-match",
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "element": "table-in-loading",
+   "states": [
+    "loading"
+   ]
+  },
+  {
+   "element": "table-in-error",
+   "states": [
+    "error"
+   ]
+  },
+  {
+   "element": "table-empty-all",
+   "states": [
+    "empty"
+   ]
+  },
+  {
+   "element": "table-routes",
+   "states": [
+    "empty",
+    "loading",
+    "error"
+   ]
+  }
+ ]
+}

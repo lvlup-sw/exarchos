@@ -1,0 +1,250 @@
+{
+ "cells": [
+  {
+   "cell": "text:parseEmails.text:absent"
+  },
+  {
+   "cell": "text:parseEmails.text:blank"
+  },
+  {
+   "cell": "element:dlg-emails@1280:pointer"
+  },
+  {
+   "cell": "element:dlg-emails@1280:focus",
+   "quote": {
+    "anchor": "mockup#L126",
+    "text": "<td>Focus, as in frame 1</td><td>border #2f6fed</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-emails@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:pointer"
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:focus",
+   "quote": {
+    "anchor": "mockup#L126",
+    "text": "<td>Focus, as in frame 1</td><td>border #2f6fed</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:dlg-role@1280:pointer"
+  },
+  {
+   "cell": "element:dlg-role@1280:focus"
+  },
+  {
+   "cell": "element:dlg-role-admin@1280:pointer"
+  },
+  {
+   "cell": "element:dlg-role-admin@1280:focus"
+  },
+  {
+   "cell": "element:dlg-cancel@1280:pointer"
+  },
+  {
+   "cell": "element:dlg-cancel@1280:focus"
+  },
+  {
+   "cell": "element:dlg-send@1280:pointer"
+  },
+  {
+   "cell": "element:dlg-send@1280:focus"
+  },
+  {
+   "cell": "element:dlg-send@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L54",
+    "text": "and Send invitations is enabled."
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:pointer",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "<td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:focus",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "<td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:disabled",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "<td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:pointer",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "<td>The two buttons are in a row, and no button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:focus",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "<td>The two buttons are in a row, and no button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:disabled",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "<td>The two buttons are in a row, and no button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:pointer",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "<td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:focus",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "<td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:disabled",
+   "quote": {
+    "anchor": "mockup#L95",
+    "text": "<td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:pointer",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "<td>The two buttons are in a row, and no button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:focus",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "<td>The two buttons are in a row, and no button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:disabled",
+   "quote": {
+    "anchor": "mockup#L96",
+    "text": "<td>The two buttons are in a row, and no button has the width 100%.</td>"
+   }
+  },
+  {
+   "cell": "element:err-emails@1280:pointer"
+  },
+  {
+   "cell": "element:err-emails@1280:focus"
+  },
+  {
+   "cell": "element:err-emails@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "The address field has aria-invalid=\"true\" and the error border."
+   }
+  },
+  {
+   "cell": "element:err-role@1280:pointer"
+  },
+  {
+   "cell": "element:err-role@1280:focus"
+  },
+  {
+   "cell": "element:noerr-emails@1280:pointer"
+  },
+  {
+   "cell": "element:noerr-emails@1280:focus"
+  },
+  {
+   "cell": "element:noerr-emails@1280:error",
+   "quote": {
+    "anchor": "mockup#L67",
+    "text": "A dialog with no error has no error border."
+   }
+  },
+  {
+   "cell": "element:full-send@1280:pointer"
+  },
+  {
+   "cell": "element:full-send@1280:focus"
+  },
+  {
+   "cell": "element:full-send@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L80",
+    "text": "Send invitations is disabled."
+   }
+  },
+  {
+   "cell": "element:pend-resend@1280:pointer"
+  },
+  {
+   "cell": "element:pend-resend@1280:focus"
+  },
+  {
+   "cell": "element:pend-resend@1280:disabled"
+  },
+  {
+   "cell": "element:pend-revoke@1280:pointer"
+  },
+  {
+   "cell": "element:pend-revoke@1280:focus"
+  },
+  {
+   "cell": "element:pend-revoke@1280:disabled"
+  },
+  {
+   "cell": "element:pend-admin-disabled@1280:pointer"
+  },
+  {
+   "cell": "element:pend-admin-disabled@1280:disabled"
+  },
+  {
+   "cell": "element:pend-none@1280:empty",
+   "quote": {
+    "anchor": "mockup#L116",
+    "text": "A team with no invitation gets no section: no heading and no table."
+   }
+  },
+  {
+   "cell": "element:onboard-form@1280:error"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:max-width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule7:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule9:width"
+  }
+ ]
+}

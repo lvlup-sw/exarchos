@@ -1,0 +1,920 @@
+{
+ "cellsDigest": "sha256:dea6a1fd694e279d66efc4406f6a4a274c5e1d5ada9473fdb6b6d20c093ef47b",
+ "statuses": [
+  {
+   "cell": "element:panel@1280:loading",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:panel@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:panel-wallboard@1280:loading",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:panel-wallboard@1280:empty",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:filter@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The pointer over a chip changes nothing.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The pointer over a chip gives it the subtle accent background.",
+     "value": "#ddf4ff"
+    },
+    {
+     "text": "The pointer over a chip gives it the accent background.",
+     "value": "#0969da"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused chip shows the default outline of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "A focused chip shows a solid outline in the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "A focused chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter-selected@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The pointer over the selected chip changes nothing.",
+     "value": "#0969da"
+    },
+    {
+     "text": "The pointer over the selected chip gives it the subtle accent background.",
+     "value": "#ddf4ff"
+    },
+    {
+     "text": "The pointer over the selected chip gives it the foreground colour.",
+     "value": "#1f2328"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:filter-selected@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused selected chip shows the default outline of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "A focused selected chip shows a solid outline in the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "A focused selected chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:event-title@1280:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:event-title@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused event title keeps the colour of the rest state.",
+     "value": "#1f2328"
+    },
+    {
+     "text": "A focused event title takes the hover colour.",
+     "value": "#0969da"
+    },
+    {
+     "text": "A focused event title takes the muted colour.",
+     "value": "#57606a"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:event-title-hover@1280:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:event-title-hover@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused event title keeps the colour of the rest state.",
+     "value": "#1f2328"
+    },
+    {
+     "text": "A focused event title takes the hover colour.",
+     "value": "#0969da"
+    },
+    {
+     "text": "A focused event title takes the muted colour.",
+     "value": "#57606a"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Frame is export chrome, so the panel gets no bottom margin.",
+     "value": "0px"
+    },
+    {
+     "text": "The panel gets the nearest token, space-6.",
+     "value": "32px"
+    },
+    {
+     "text": "The panel gets a literal 40px.",
+     "value": "40px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel is fluid and fills its container.",
+     "value": "fluid"
+    },
+    {
+     "text": "The panel has a fixed width of 560px.",
+     "value": "560px"
+    },
+    {
+     "text": "The panel has a width of a nearby token.",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Below 720px the panel is fluid and fills its container.",
+     "value": "fluid"
+    },
+    {
+     "text": "Below 720px the panel has a fixed width of 327px.",
+     "value": "327px"
+    },
+    {
+     "text": "Below 720px the panel has a width of a nearby token.",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 600,
+    "state": "none",
+    "property": "width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule13:padding",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:padding",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:background",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule26:font-size",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:font-size",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product does not render them.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the notes tables with the values of the export.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule28:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product does not render them.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the notes tables with the values of the export.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule29:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product does not render them.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the notes tables with the values of the export.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "mockup-literal:mockup#rule13:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Row",
+    "condition": "the mockup rule .Row gives padding: 10px 16px, and no token of the repository holds 10px",
+    "anchors": [
+     "mockup#rule13"
+    ]
+   },
+   "status": "conflict",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "mockup-literal:mockup#rule15:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1--narrow .Row",
+    "condition": "the mockup rule .Panel_1--narrow .Row gives padding: 10px 12px, and no token of the repository holds 10px",
+    "anchors": [
+     "mockup#rule15"
+    ]
+   },
+   "status": "conflict",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "element:panel-wallboard@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "panel-wallboard",
+    "condition": "the element section#recent[data-panel=\"activity\"] of the render wallboard at 1280px, in the state empty",
+    "anchors": [
+     "decisions#L5",
+     "constraints#L26"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "element:panel-wallboard@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "panel-wallboard",
+    "condition": "the element section#recent[data-panel=\"activity\"] of the render wallboard at 1280px, in the state loading",
+    "anchors": [
+     "decisions#L5",
+     "constraints#L26"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "element:panel@1280:empty",
+    "row": "element",
+    "class": "structure",
+    "surface": "panel",
+    "condition": "the element section#recent[data-panel=\"activity\"] of the render feed at 1280px, in the state empty",
+    "anchors": [
+     "constraints#L26",
+     "decisions#L6",
+     "mockup#L113"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "element:panel@1280:loading",
+    "row": "element",
+    "class": "structure",
+    "surface": "panel",
+    "condition": "the element section#recent[data-panel=\"activity\"] of the render feed at 1280px, in the state loading",
+    "anchors": [
+     "constraints#L26",
+     "decisions#L6",
+     "mockup#L113"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "element:event-title-hover@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "event-title-hover",
+    "condition": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L134",
+     "mockup#rule17"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused event title keeps the colour of the rest state.",
+     "value": "#1f2328"
+    },
+    {
+     "text": "A focused event title takes the hover colour.",
+     "value": "#0969da"
+    },
+    {
+     "text": "A focused event title takes the muted colour.",
+     "value": "#57606a"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "element:event-title@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "event-title",
+    "condition": "the element li[data-event] a[data-part=\"title\"] of the render feed at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L32",
+     "mockup#L124",
+     "mockup#L133"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused event title keeps the colour of the rest state.",
+     "value": "#1f2328"
+    },
+    {
+     "text": "A focused event title takes the hover colour.",
+     "value": "#0969da"
+    },
+    {
+     "text": "A focused event title takes the muted colour.",
+     "value": "#57606a"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "li[data-event] a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "color"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "element:filter-selected@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter-selected",
+    "condition": "the element [data-filter=\"deploy\"][aria-current=\"true\"] of the render feed-deploys at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L114",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused selected chip shows the default outline of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "A focused selected chip shows a solid outline in the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "A focused selected chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "element:filter-selected@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter-selected",
+    "condition": "the element [data-filter=\"deploy\"][aria-current=\"true\"] of the render feed-deploys at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L114",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The pointer over the selected chip changes nothing.",
+     "value": "#0969da"
+    },
+    {
+     "text": "The pointer over the selected chip gives it the subtle accent background.",
+     "value": "#ddf4ff"
+    },
+    {
+     "text": "The pointer over the selected chip gives it the foreground colour.",
+     "value": "#1f2328"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed-deploys",
+    "select": "[data-filter=\"deploy\"][aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "element:filter@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter",
+    "condition": "the element [data-panel=\"activity\"] [data-filter] of the render feed at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L27",
+     "mockup#L114"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A focused chip shows the default outline of the browser.",
+     "value": "auto"
+    },
+    {
+     "text": "A focused chip shows a solid outline in the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "A focused chip shows no outline.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "element:filter@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "filter",
+    "condition": "the element [data-panel=\"activity\"] [data-filter] of the render feed at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L27",
+     "mockup#L114"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The pointer over a chip changes nothing.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The pointer over a chip gives it the subtle accent background.",
+     "value": "#ddf4ff"
+    },
+    {
+     "text": "The pointer over a chip gives it the accent background.",
+     "value": "#0969da"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "[data-panel=\"activity\"] [data-filter]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "mockup-literal:mockup#rule28:font-size",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Notes th, .Notes td",
+    "condition": "the mockup rule .Notes th, .Notes td gives font-size: 13px, and no token of the repository holds 13px",
+    "anchors": [
+     "mockup#rule28"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product does not render them.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the notes tables with the values of the export.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "mockup-literal:mockup#rule28:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Notes th, .Notes td",
+    "condition": "the mockup rule .Notes th, .Notes td gives padding: 6px 10px, and no token of the repository holds 6px, 10px",
+    "anchors": [
+     "mockup#rule28"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product does not render them.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the notes tables with the values of the export.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "mockup-literal:mockup#rule29:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Notes caption",
+    "condition": "the mockup rule .Notes caption gives padding: 6px 0, and no token of the repository holds 6px",
+    "anchors": [
+     "mockup#rule29"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are export documentation and the product does not render them.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the notes tables with the values of the export.",
+     "value": "1"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "feed",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "mockup-literal:mockup#rule2:margin-bottom",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Frame",
+    "condition": "the mockup rule .Frame gives margin-bottom: 40px, and no token of the repository holds 40px",
+    "anchors": [
+     "mockup#rule2"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Frame is export chrome, so the panel gets no bottom margin.",
+     "value": "0px"
+    },
+    {
+     "text": "The panel gets the nearest token, space-6.",
+     "value": "32px"
+    },
+    {
+     "text": "The panel gets a literal 40px.",
+     "value": "40px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "mockup-literal:mockup#rule4:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1",
+    "condition": "the mockup rule .Panel_1 gives width: 560px, and no token of the repository holds 560px",
+    "anchors": [
+     "mockup#rule4"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel is fluid and fills its container.",
+     "value": "fluid"
+    },
+    {
+     "text": "The panel has a fixed width of 560px.",
+     "value": "560px"
+    },
+    {
+     "text": "The panel has a width of a nearby token.",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "mockup-literal:mockup#rule5:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1--narrow",
+    "condition": "the mockup rule .Panel_1--narrow gives width: 327px, and no token of the repository holds 327px",
+    "anchors": [
+     "mockup#rule5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Below 720px the panel is fluid and fills its container.",
+     "value": "fluid"
+    },
+    {
+     "text": "Below 720px the panel has a fixed width of 327px.",
+     "value": "327px"
+    },
+    {
+     "text": "Below 720px the panel has a width of a nearby token.",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "feed",
+    "select": "section#recent[data-panel=\"activity\"]",
+    "viewportWidth": 600,
+    "state": "none",
+    "property": "width"
+   }
+  }
+ ]
+}

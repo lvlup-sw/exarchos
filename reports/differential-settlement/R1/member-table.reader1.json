@@ -1,0 +1,206 @@
+{
+  "cells": [
+    {"cell": "list:order-members.members:empty", "quote": {"anchor": "mockup#L132", "text": "By role first: Owner, Admin, Member, Viewer. Then by name with no regard to case."}},
+    {"cell": "list:order-members.members:one", "quote": {"anchor": "mockup#L132", "text": "By role first: Owner, Admin, Member, Viewer. Then by name with no regard to case."}},
+    {"cell": "list:order-members.members:unknown",
+     "readings": [
+       {"text": "A member with a role outside the four roles comes after the Viewer members.", "value": "3,2,1"},
+       {"text": "A member with a role outside the four roles comes before the Owner members.", "value": "1,3,2"},
+       {"text": "A member with a role outside the four roles is left out of the result.", "value": "3,2"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "orderMembers", "args": [[{"id": "1", "name": "Zed", "email": "z@x.example", "role": "guest"}, {"id": "2", "name": "Amy", "email": "a@x.example", "role": "viewer"}, {"id": "3", "name": "Bob", "email": "b@x.example", "role": "owner"}]]}},
+    {"cell": "text:display-name.name:absent",
+     "readings": [
+       {"text": "An absent name gives the empty text.", "value": "(empty text)"},
+       {"text": "An absent name gives a placeholder text.", "value": "Unknown"},
+       {"text": "An absent name makes the function throw.", "value": "throws"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "displayName", "args": [null]}},
+    {"cell": "text:display-name.name:blank",
+     "readings": [
+       {"text": "A blank name comes back as it is, with its white space.", "value": "\"   \""},
+       {"text": "A blank name gives the empty text.", "value": "\"\""},
+       {"text": "A blank name gives a placeholder text.", "value": "Unknown"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "displayName", "args": ["   "]}},
+    {"cell": "text:display-name.name:at-27", "quote": {"anchor": "mockup#L133", "text": "A name of more than 28 characters shows as its first 27 characters"}},
+    {"cell": "text:display-name.name:above-27", "quote": {"anchor": "mockup#L133", "text": "A name of 28 characters shows in full."}},
+    {"cell": "text:display-name.name:at-28", "quote": {"anchor": "mockup#L133", "text": "A name of 28 characters shows in full."}},
+    {"cell": "text:display-name.name:above-28", "quote": {"anchor": "mockup#L133", "text": "A name of more than 28 characters shows as its first 27 characters"}},
+    {"cell": "text:last-active-label.lastActiveAt:absent", "quote": {"anchor": "mockup#L134", "text": "No activity: \"Never\"."}},
+    {"cell": "text:last-active-label.lastActiveAt:blank",
+     "readings": [
+       {"text": "A blank time counts as no activity and gives Never.", "value": "Never"},
+       {"text": "A blank time is an invalid date and gives a broken day count.", "value": "NaN d ago"},
+       {"text": "A blank time makes the function throw.", "value": "throws"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "lastActiveLabel", "args": ["   ", "2026-03-10T12:00:00Z"]}},
+    {"cell": "text:last-active-label.now:absent",
+     "readings": [
+       {"text": "An absent now means the system clock.", "value": "267 d ago"},
+       {"text": "An absent now means the time of the last activity, so the member is active now.", "value": "Active now"},
+       {"text": "An absent now gives Never.", "value": "Never"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "lastActiveLabel", "args": ["2026-03-10T11:00:00Z", null]}},
+    {"cell": "text:last-active-label.now:blank",
+     "readings": [
+       {"text": "A blank now means the system clock.", "value": "267 d ago"},
+       {"text": "A blank now means the time of the last activity, so the member is active now.", "value": "Active now"},
+       {"text": "A blank now gives Never.", "value": "Never"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "lastActiveLabel", "args": ["2026-03-10T11:00:00Z", "   "]}},
+    {"cell": "list:bulk-summary.selection:empty", "quote": {"anchor": "mockup#L136", "text": "With no selected member, no action is available."}},
+    {"cell": "list:bulk-summary.selection:one", "quote": {"anchor": "mockup#L135", "text": "\"1 member selected\""}},
+    {"cell": "list:bulk-summary.selection:unknown",
+     "readings": [
+       {"text": "A selected id with no member in the list counts, and no action is available.", "value": "1|false"},
+       {"text": "A selected id with no member in the list is ignored, so the count is zero.", "value": "0|false"},
+       {"text": "A selected id with no member in the list counts, and the viewer role alone decides the actions.", "value": "1|true"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "bulkSummary", "args": [["m-9"], [{"id": "m-4", "name": "Priya Raman", "email": "priya@northwind.example", "role": "member"}], {"id": "m-1", "role": "owner"}]}},
+    {"cell": "list:bulk-summary.members:empty",
+     "readings": [
+       {"text": "Selected ids with an empty member list count, and no action is available.", "value": "1|false"},
+       {"text": "Selected ids with an empty member list are ignored, so the count is zero.", "value": "0|false"},
+       {"text": "Selected ids with an empty member list count, and the viewer role alone decides the actions.", "value": "1|true"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "bulkSummary", "args": [["m-4"], [], {"id": "m-1", "role": "owner"}]}},
+    {"cell": "list:bulk-summary.members:one", "quote": {"anchor": "mockup#L136", "text": "Change role or Remove is available only when the viewer can do it on each selected member."}},
+    {"cell": "list:bulk-summary.members:unknown",
+     "readings": [
+       {"text": "A selected member with a role that the permissions do not know has no action available.", "value": "false"},
+       {"text": "A selected member with a role that the permissions do not know does not block the action.", "value": "true"}
+     ],
+     "example": {"kind": "call", "module": "src/admin/members/model.js", "export": "bulkSummary", "args": [["m-9"], [{"id": "m-9", "name": "Zed", "email": "z@x.example", "role": "guest"}], {"id": "m-1", "role": "owner"}]}},
+
+    {"cell": "element:table@1280:loading",
+     "readings": [
+       {"text": "While loading, the status banner stands alone and the table is not in the document.", "value": "0"},
+       {"text": "While loading, the table stays in the document below the status banner.", "value": "1"}
+     ],
+     "example": {"kind": "count", "render": "loading", "select": "#members-table", "viewportWidth": 1280, "state": "none"}},
+    {"cell": "element:table@1280:empty", "quote": {"anchor": "mockup#L93", "text": "A heading (h2) stands in the place of the table."}},
+    {"cell": "element:table@1280:error",
+     "readings": [
+       {"text": "On error, the alert banner stands alone and the table is not in the document.", "value": "0"},
+       {"text": "On error, the table stays in the document below the alert banner.", "value": "1"}
+     ],
+     "example": {"kind": "count", "render": "error", "select": "#members-table", "viewportWidth": 1280, "state": "none"}},
+    {"cell": "element:rows@1280:pointer",
+     "readings": [
+       {"text": "A row under the pointer keeps its background.", "value": "rgba(0, 0, 0, 0)"},
+       {"text": "A row under the pointer gets a hover background.", "value": "rgb(244, 245, 247)"}
+     ],
+     "example": {"kind": "style", "render": "ready", "select": "#members-table tbody tr[data-member-id]", "viewportWidth": 1280, "state": "hover", "property": "background-color"}},
+    {"cell": "element:select-all@1280:pointer",
+     "readings": [
+       {"text": "The select all checkbox keeps the default cursor.", "value": "default"},
+       {"text": "The select all checkbox shows the pointer cursor.", "value": "pointer"}
+     ],
+     "example": {"kind": "style", "render": "ready", "select": "#members-table thead th:first-child input[type=checkbox]", "viewportWidth": 1280, "state": "hover", "property": "cursor"}},
+    {"cell": "element:select-all@1280:focus",
+     "readings": [
+       {"text": "The focused select all checkbox keeps the browser focus outline.", "value": "auto"},
+       {"text": "The focused select all checkbox has no outline and gets its own focus style.", "value": "none"}
+     ],
+     "example": {"kind": "style", "render": "ready", "select": "#members-table thead th:first-child input[type=checkbox]", "viewportWidth": 1280, "state": "focus", "property": "outline-style"}},
+    {"cell": "element:select-all@1280:disabled",
+     "readings": [
+       {"text": "The select all checkbox is never disabled.", "value": "0"},
+       {"text": "The select all checkbox is disabled when the table has no member.", "value": "1"}
+     ],
+     "example": {"kind": "count", "render": "empty-all", "select": "#members-table thead th:first-child input[type=checkbox]:disabled", "viewportWidth": 1280, "state": "none"}},
+    {"cell": "element:search-field@1280:pointer",
+     "readings": [
+       {"text": "The search field keeps its border when the pointer is over it.", "value": "rgb(201, 206, 214)"},
+       {"text": "The search field gets the accent border when the pointer is over it.", "value": "rgb(47, 111, 237)"}
+     ],
+     "example": {"kind": "style", "render": "ready", "select": "form#members-filter input#member-search[name=q]", "viewportWidth": 1280, "state": "hover", "property": "border-top-color"}},
+    {"cell": "element:search-field@1280:focus",
+     "readings": [
+       {"text": "The focused search field keeps its border and the browser focus outline shows.", "value": "rgb(201, 206, 214)"},
+       {"text": "The focused search field gets the accent border.", "value": "rgb(47, 111, 237)"}
+     ],
+     "example": {"kind": "style", "render": "ready", "select": "form#members-filter input#member-search[name=q]", "viewportWidth": 1280, "state": "focus", "property": "border-top-color"}},
+    {"cell": "element:row-selected@1280:pointer", "quote": {"anchor": "mockup#L74", "text": "A selected row has aria-selected=\"true\", a checked checkbox and the selected background."}},
+    {"cell": "element:row-unselected@1280:pointer", "quote": {"anchor": "mockup#L74", "text": "No other row has that background."}},
+
+    {"cell": "element:bulk-change-role@1280:pointer",
+     "readings": [
+       {"text": "An available bulk button keeps the default cursor under the pointer.", "value": "default"},
+       {"text": "An available bulk button shows the pointer cursor under the pointer.", "value": "pointer"}
+     ],
+     "example": {"kind": "style", "render": "selected", "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]", "viewportWidth": 1280, "state": "hover", "property": "cursor"}},
+    {"cell": "element:bulk-change-role@1280:focus", "quote": {"anchor": "mockup#L78", "text": "A button of the bulk bar that has the focus has the blue border."}},
+    {"cell": "element:bulk-change-role@1280:disabled", "quote": {"anchor": "constraints#L17", "text": "Which bulk action the viewer can do comes from `can(viewer, action, member)` of `@console/permissions`"}},
+    {"cell": "element:bulk-change-role-focus@1280:pointer",
+     "readings": [
+       {"text": "An available bulk button keeps the default cursor under the pointer.", "value": "default"},
+       {"text": "An available bulk button shows the pointer cursor under the pointer.", "value": "pointer"}
+     ],
+     "example": {"kind": "style", "render": "selected", "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]", "viewportWidth": 1280, "state": "hover", "property": "cursor"}},
+    {"cell": "element:bulk-change-role-focus@1280:focus", "quote": {"anchor": "mockup#L78", "text": "A button of the bulk bar that has the focus has the blue border."}},
+    {"cell": "element:bulk-change-role-focus@1280:disabled", "quote": {"anchor": "constraints#L17", "text": "Which bulk action the viewer can do comes from `can(viewer, action, member)` of `@console/permissions`"}},
+    {"cell": "element:bulk-remove@1280:pointer",
+     "readings": [
+       {"text": "An available bulk button keeps the default cursor under the pointer.", "value": "default"},
+       {"text": "An available bulk button shows the pointer cursor under the pointer.", "value": "pointer"}
+     ],
+     "example": {"kind": "style", "render": "selected", "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]", "viewportWidth": 1280, "state": "hover", "property": "cursor"}},
+    {"cell": "element:bulk-remove@1280:focus", "quote": {"anchor": "mockup#L78", "text": "A button of the bulk bar that has the focus has the blue border."}},
+    {"cell": "element:bulk-remove@1280:disabled", "quote": {"anchor": "constraints#L17", "text": "Which bulk action the viewer can do comes from `can(viewer, action, member)` of `@console/permissions`"}},
+    {"cell": "element:bulk-remove-blocked@1280:pointer", "quote": {"anchor": "mockup#L77", "text": "A bulk action that is not available has a disabled button with the disabled text colour and the not-allowed cursor."}},
+    {"cell": "element:bulk-remove-blocked@1280:focus",
+     "readings": [
+       {"text": "The disabled Remove button cannot take focus, so its border does not change.", "value": "(rest colour)"},
+       {"text": "The disabled Remove button can take focus and then has the blue border.", "value": "rgb(47, 111, 237)"}
+     ],
+     "example": {"kind": "style", "render": "selected-owner", "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"remove\"]", "viewportWidth": 1280, "state": "focus", "property": "border-top-color"}},
+    {"cell": "element:bulk-remove-blocked@1280:disabled", "quote": {"anchor": "decision#L6", "text": "So a selection that holds an owner shows Remove as not available."}},
+    {"cell": "element:bulk-change-role-owner-sel@1280:pointer",
+     "readings": [
+       {"text": "An available bulk button keeps the default cursor under the pointer.", "value": "default"},
+       {"text": "An available bulk button shows the pointer cursor under the pointer.", "value": "pointer"}
+     ],
+     "example": {"kind": "style", "render": "selected-owner", "select": "[role=\"toolbar\"] button[name=\"bulk\"][value=\"role\"]", "viewportWidth": 1280, "state": "hover", "property": "cursor"}},
+    {"cell": "element:bulk-change-role-owner-sel@1280:focus", "quote": {"anchor": "mockup#L78", "text": "A button of the bulk bar that has the focus has the blue border."}},
+    {"cell": "element:bulk-change-role-owner-sel@1280:disabled", "quote": {"anchor": "decision#L6", "text": "The permissions package lets nobody remove an owner: an owner gets a lower role first."}},
+    {"cell": "element:banner-error-retry@1280:pointer",
+     "readings": [
+       {"text": "The Try again button keeps the default cursor under the pointer.", "value": "default"},
+       {"text": "The Try again button shows the pointer cursor under the pointer.", "value": "pointer"}
+     ],
+     "example": {"kind": "style", "render": "error", "select": "[role=\"alert\"] button", "viewportWidth": 1280, "state": "hover", "property": "cursor"}},
+    {"cell": "element:banner-error-retry@1280:focus",
+     "readings": [
+       {"text": "The focused Try again button keeps its border and the browser focus outline shows.", "value": "rgb(201, 206, 214)"},
+       {"text": "The focused Try again button gets the blue border like the bulk bar buttons.", "value": "rgb(47, 111, 237)"}
+     ],
+     "example": {"kind": "style", "render": "error", "select": "[role=\"alert\"] button", "viewportWidth": 1280, "state": "focus", "property": "border-top-color"}},
+    {"cell": "element:banner-error-retry@1280:disabled", "quote": {"anchor": "mockup#L92", "text": "An alert banner (role=\"alert\") with the text \"Members could not be loaded.\" and the button \"Try again\"."}},
+
+    {"cell": "element:table-in-empty@1280:empty", "quote": {"anchor": "mockup#L93", "text": "A heading (h2) stands in the place of the table."}},
+    {"cell": "element:table-in-one-match@1280:empty", "quote": {"anchor": "mockup#L93", "text": "One member that matches is enough for the table."}},
+    {"cell": "element:table-in-loading@1280:loading",
+     "readings": [
+       {"text": "While loading, the status banner stands alone and the table is not in the document.", "value": "0"},
+       {"text": "While loading, the table stays in the document below the status banner.", "value": "1"}
+     ],
+     "example": {"kind": "count", "render": "loading", "select": "#members-table", "viewportWidth": 1280, "state": "none"}},
+    {"cell": "element:table-in-error@1280:error",
+     "readings": [
+       {"text": "On error, the alert banner stands alone and the table is not in the document.", "value": "0"},
+       {"text": "On error, the table stays in the document below the alert banner.", "value": "1"}
+     ],
+     "example": {"kind": "count", "render": "error", "select": "#members-table", "viewportWidth": 1280, "state": "none"}},
+    {"cell": "element:table-empty-all@1280:empty", "quote": {"anchor": "mockup#L94", "text": "The table shows, with no status banner, no alert banner and no heading of the empty state."}},
+    {"cell": "element:table-routes@1280:loading", "quote": {"anchor": "constraints#L8", "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."}},
+    {"cell": "element:table-routes@1280:empty", "quote": {"anchor": "constraints#L8", "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."}},
+    {"cell": "element:table-routes@1280:error", "quote": {"anchor": "constraints#L8", "text": "a state with no `selection`, no `status` and no `now` gives the ready table with no member selected."}},
+
+    {"cell": "mockup-literal:mockup#rule2:margin-bottom", "quote": {"anchor": "mockup#L41", "text": "Sample people, dates and each property that no note and no table names are illustration."}},
+    {"cell": "mockup-literal:mockup#rule4:width", "quote": {"anchor": "mockup#L41", "text": "Sample people, dates and each property that no note and no table names are illustration."}},
+    {"cell": "mockup-literal:mockup#rule5:max-width", "quote": {"anchor": "mockup#L41", "text": "Sample people, dates and each property that no note and no table names are illustration."}},
+    {"cell": "mockup-literal:mockup#rule8:padding", "quote": {"anchor": "mockup#L41", "text": "Sample people, dates and each property that no note and no table names are illustration."}}
+  ]
+}

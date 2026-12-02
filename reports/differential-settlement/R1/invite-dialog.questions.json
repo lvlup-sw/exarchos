@@ -1,0 +1,1692 @@
+{
+ "cellsDigest": "sha256:818608f0f3e39a6f2e70c2709f48667f76c5436fbb2c53818ed4ee1368300066",
+ "statuses": [
+  {
+   "cell": "text:parseEmails.text:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent text gives an empty list",
+     "value": "[]"
+    },
+    {
+     "text": "An absent text gives null",
+     "value": "null"
+    },
+    {
+     "text": "An absent text throws an error",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": []
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:parseEmails.text:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank text gives an empty list",
+     "value": "[]"
+    },
+    {
+     "text": "A blank text gives a list with one empty string",
+     "value": "[\"\"]"
+    },
+    {
+     "text": "A blank text gives null",
+     "value": "null"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": [
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-emails@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-emails@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-emails@1280:error",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-emails-focus@1280:error",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-role@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-role@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused control keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused control gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-role-admin@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-role-admin@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused control keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused control gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-cancel@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The button keeps a white fill under the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The button gets a sunken grey fill under the pointer",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"button\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-cancel@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused button gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"button\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-send@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "Send invitations keeps its fill under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Send invitations gets a darker fill under the pointer",
+     "value": "rgb(37, 90, 190)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-send@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button shows no outline",
+     "value": "none"
+    },
+    {
+     "text": "The focused button shows a focus outline",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-send@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@480:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-narrow@481:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-wide@480:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:focus",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:dlg-buttons-wide@481:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:err-emails@1280:pointer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:err-emails@1280:focus",
+   "status": "conflict",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:err-emails@1280:error",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:err-role@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:err-role@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused control keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused control gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:noerr-emails@1280:pointer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:noerr-emails@1280:focus",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:noerr-emails@1280:error",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:full-send@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A disabled button does not react to the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "A disabled button gets a darker fill under the pointer",
+     "value": "rgb(37, 90, 190)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:full-send@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A disabled button takes no focus and shows no outline",
+     "value": "none"
+    },
+    {
+     "text": "A disabled button shows a focus outline",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:full-send@1280:disabled",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:pend-resend@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The button keeps a white fill under the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The button gets a sunken grey fill under the pointer",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:pend-resend@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused button gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:pend-resend@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:pend-revoke@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The button keeps a white fill under the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The button gets the subtle danger fill under the pointer",
+     "value": "rgb(253, 232, 230)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:pend-revoke@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button shows no outline",
+     "value": "none"
+    },
+    {
+     "text": "The focused button shows a focus outline",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:pend-revoke@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:pend-admin-disabled@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A disabled button does not react to the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "A disabled button gets a sunken grey fill under the pointer",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending-admin",
+    "select": "#pending-invitations tbody tr button[disabled]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:pend-admin-disabled@1280:disabled",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:pend-none@1280:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:onboard-form@1280:error",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:max-width",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule7:padding",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule9:width",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "element:err-emails@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "err-emails",
+    "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog-error at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L62",
+     "mockup#L67",
+     "mockup#L68",
+     "mockup#L127"
+    ]
+   },
+   "status": "conflict",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "element:onboard-form@1280:error",
+    "row": "element",
+    "class": "structure",
+    "surface": "onboard-form",
+    "condition": "the element form#invite-form of the render one-address-form at 1280px, in the state error",
+    "anchors": [
+     "constraints#L10",
+     "decision#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "text:parseEmails.text:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "parseEmails",
+    "condition": "parseEmails of src/admin/members/model.js, with the parameter text absent",
+    "anchors": [
+     "constraints#L8",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent text gives an empty list",
+     "value": "[]"
+    },
+    {
+     "text": "An absent text gives null",
+     "value": "null"
+    },
+    {
+     "text": "An absent text throws an error",
+     "value": "throws"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": []
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "text:parseEmails.text:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "parseEmails",
+    "condition": "parseEmails of src/admin/members/model.js, with the parameter text blank (only white space)",
+    "anchors": [
+     "constraints#L8",
+     "mockup#L136"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank text gives an empty list",
+     "value": "[]"
+    },
+    {
+     "text": "A blank text gives a list with one empty string",
+     "value": "[\"\"]"
+    },
+    {
+     "text": "A blank text gives null",
+     "value": "null"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/admin/members/model.js",
+    "export": "parseEmails",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "element:dlg-cancel@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-cancel",
+    "condition": "the element #invite-form button[type=\"button\"] of the render dialog at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L50",
+     "mockup#L53"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused button gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"button\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "element:dlg-cancel@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-cancel",
+    "condition": "the element #invite-form button[type=\"button\"] of the render dialog at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L50",
+     "mockup#L53"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The button keeps a white fill under the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The button gets a sunken grey fill under the pointer",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"button\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "element:dlg-emails-focus@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-emails-focus",
+    "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L55",
+     "mockup#L126",
+     "mockup#node5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "element:dlg-emails@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-emails",
+    "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L47",
+     "mockup#L52"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form textarea[name=\"emails\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "element:dlg-role-admin@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-role-admin",
+    "condition": "the element #invite-form select[name=\"role\"] of the render dialog-admin at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L16"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused control keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused control gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "element:dlg-role-admin@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-role-admin",
+    "condition": "the element #invite-form select[name=\"role\"] of the render dialog-admin at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L16"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-admin",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "element:dlg-role@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-role",
+    "condition": "the element #invite-form select[name=\"role\"] of the render dialog at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L48",
+     "mockup#L52"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused control keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused control gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "element:dlg-role@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-role",
+    "condition": "the element #invite-form select[name=\"role\"] of the render dialog at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L48",
+     "mockup#L52"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "element:dlg-send@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-send",
+    "condition": "the element #invite-form button[type=\"submit\"] of the render dialog at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L50",
+     "mockup#L53",
+     "mockup#L125"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button shows no outline",
+     "value": "none"
+    },
+    {
+     "text": "The focused button shows a focus outline",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "element:dlg-send@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "dlg-send",
+    "condition": "the element #invite-form button[type=\"submit\"] of the render dialog at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L50",
+     "mockup#L53",
+     "mockup#L125"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "Send invitations keeps its fill under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "Send invitations gets a darker fill under the pointer",
+     "value": "rgb(37, 90, 190)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "element:err-emails@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "err-emails",
+    "condition": "the element #invite-form textarea[name=\"emails\"] of the render dialog-error at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L62",
+     "mockup#L67",
+     "mockup#L68",
+     "mockup#L127"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "element:err-role@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "err-role",
+    "condition": "the element #invite-form select[name=\"role\"] of the render dialog-error at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L63",
+     "mockup#L68"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused control keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused control gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "element:err-role@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "err-role",
+    "condition": "the element #invite-form select[name=\"role\"] of the render dialog-error at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L63",
+     "mockup#L68"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The border does not change under the pointer",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The border turns to the accent colour under the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "The border turns to a darker neutral under the pointer",
+     "value": "rgb(154, 161, 172)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-error",
+    "select": "#invite-form select[name=\"role\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "element:full-send@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "full-send",
+    "condition": "the element #invite-form button[type=\"submit\"] of the render dialog-full at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L78",
+     "mockup#L80"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A disabled button takes no focus and shows no outline",
+     "value": "none"
+    },
+    {
+     "text": "A disabled button shows a focus outline",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "element:full-send@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "full-send",
+    "condition": "the element #invite-form button[type=\"submit\"] of the render dialog-full at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L78",
+     "mockup#L80"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A disabled button does not react to the pointer",
+     "value": "rgb(47, 111, 237)"
+    },
+    {
+     "text": "A disabled button gets a darker fill under the pointer",
+     "value": "rgb(37, 90, 190)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "dialog-full",
+    "select": "#invite-form button[type=\"submit\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "element:noerr-emails@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "noerr-emails",
+    "condition": "the element #invite-form textarea[name=\"emails\"][aria-invalid=\"true\"] of the render dialog at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L67"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "element:noerr-emails@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "noerr-emails",
+    "condition": "the element #invite-form textarea[name=\"emails\"][aria-invalid=\"true\"] of the render dialog at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L67"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "element:pend-admin-disabled@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-admin-disabled",
+    "condition": "the element #pending-invitations tbody tr button[disabled] of the render pending-admin at 1280px, in the state disabled",
+    "anchors": [
+     "constraints#L16"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "element:pend-admin-disabled@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-admin-disabled",
+    "condition": "the element #pending-invitations tbody tr button[disabled] of the render pending-admin at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L16"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A disabled button does not react to the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "A disabled button gets a sunken grey fill under the pointer",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending-admin",
+    "select": "#pending-invitations tbody tr button[disabled]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "element:pend-resend@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-resend",
+    "condition": "the element #pending-invitations tbody tr button[data-kind=\"secondary\"] of the render pending at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L107",
+     "mockup#L115"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "element:pend-resend@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-resend",
+    "condition": "the element #pending-invitations tbody tr button[data-kind=\"secondary\"] of the render pending at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L107",
+     "mockup#L115"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button keeps the neutral border",
+     "value": "rgb(201, 206, 214)"
+    },
+    {
+     "text": "The focused button gets the accent border",
+     "value": "rgb(47, 111, 237)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "border-top-color"
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "element:pend-resend@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-resend",
+    "condition": "the element #pending-invitations tbody tr button[data-kind=\"secondary\"] of the render pending at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L107",
+     "mockup#L115"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The button keeps a white fill under the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The button gets a sunken grey fill under the pointer",
+     "value": "rgb(244, 245, 247)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"secondary\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "element:pend-revoke@1280:disabled",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-revoke",
+    "condition": "the element #pending-invitations tbody tr button[data-kind=\"danger\"] of the render pending at 1280px, in the state disabled",
+    "anchors": [
+     "mockup#L107",
+     "mockup#L115",
+     "mockup#L131"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 28,
+   "cell": {
+    "id": "element:pend-revoke@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-revoke",
+    "condition": "the element #pending-invitations tbody tr button[data-kind=\"danger\"] of the render pending at 1280px, in the state focus",
+    "anchors": [
+     "mockup#L107",
+     "mockup#L115",
+     "mockup#L131"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focused button shows no outline",
+     "value": "none"
+    },
+    {
+     "text": "The focused button shows a focus outline",
+     "value": "auto"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 29,
+   "cell": {
+    "id": "element:pend-revoke@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "pend-revoke",
+    "condition": "the element #pending-invitations tbody tr button[data-kind=\"danger\"] of the render pending at 1280px, in the state pointer",
+    "anchors": [
+     "mockup#L107",
+     "mockup#L115",
+     "mockup#L131"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The button keeps a white fill under the pointer",
+     "value": "rgb(255, 255, 255)"
+    },
+    {
+     "text": "The button gets the subtle danger fill under the pointer",
+     "value": "rgb(253, 232, 230)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "pending",
+    "select": "#pending-invitations tbody tr button[data-kind=\"danger\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 30,
+   "cell": {
+    "id": "mockup-literal:mockup#rule2:margin-bottom",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".frame",
+    "condition": "the mockup rule .frame gives margin-bottom: 48px, and no token of the repository holds 48px",
+    "anchors": [
+     "mockup#rule2"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 31,
+   "cell": {
+    "id": "mockup-literal:mockup#rule4:max-width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".note",
+    "condition": "the mockup rule .note gives max-width: 760px, and no token of the repository holds 760px",
+    "anchors": [
+     "mockup#rule4"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 32,
+   "cell": {
+    "id": "mockup-literal:mockup#rule7:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".spec th, .spec td",
+    "condition": "the mockup rule .spec th, .spec td gives padding: 6px 10px, and no token of the repository holds 6px, 10px",
+    "anchors": [
+     "mockup#rule7"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 33,
+   "cell": {
+    "id": "mockup-literal:mockup#rule9:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".dlg--narrow",
+    "condition": "the mockup rule .dlg--narrow gives width: 320px, and no token of the repository holds 320px",
+    "anchors": [
+     "mockup#rule9"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  }
+ ]
+}

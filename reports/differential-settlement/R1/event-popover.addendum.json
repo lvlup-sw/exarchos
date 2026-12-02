@@ -1,0 +1,179 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {
+   "id": "openEvent",
+   "module": "src/dashboard/event-detail.js",
+   "export": "openEvent",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L47",
+    "decisions#L6"
+   ]
+  },
+  {
+   "id": "serviceSummary",
+   "module": "src/dashboard/event-detail.js",
+   "export": "serviceSummary",
+   "params": [
+    {
+     "name": "names",
+     "type": "list",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L48",
+    "decisions#L8"
+   ]
+  },
+  {
+   "id": "shortDetail",
+   "module": "src/dashboard/event-detail.js",
+   "export": "shortDetail",
+   "params": [
+    {
+     "name": "text",
+     "type": "text",
+     "limits": [
+      {
+       "value": 140,
+       "anchor": "decisions#L9"
+      }
+     ]
+    }
+   ],
+   "anchors": [
+    "constraints#L49",
+    "decisions#L9"
+   ]
+  },
+  {
+   "id": "eventHref",
+   "module": "src/dashboard/event-detail.js",
+   "export": "eventHref",
+   "params": [
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "id",
+     "type": "text",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L50"
+   ]
+  },
+  {
+   "id": "closeHref",
+   "module": "src/dashboard/event-detail.js",
+   "export": "closeHref",
+   "params": [
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L51",
+    "decisions#L7"
+   ]
+  },
+  {
+   "id": "renderEventPopover",
+   "module": "src/dashboard/event-detail.js",
+   "export": "renderEventPopover",
+   "params": [
+    {
+     "name": "state",
+     "type": "other",
+     "limits": []
+    },
+    {
+     "name": "query",
+     "type": "other",
+     "limits": []
+    }
+   ],
+   "anchors": [
+    "constraints#L52",
+    "decisions#L5"
+   ]
+  }
+ ],
+ "modes": [
+  {
+   "id": "feed-kind-filter",
+   "view": "feed",
+   "name": "kind",
+   "values": [
+    "all",
+    "deploy",
+    "alert",
+    "note"
+   ],
+   "anchors": [
+    "constraints#L45",
+    "decisions#L7",
+    "mockup#L52"
+   ]
+  }
+ ],
+ "states": [
+  {
+   "element": "open-row",
+   "states": [
+    "pointer"
+   ]
+  },
+  {
+   "element": "open-row-narrow",
+   "states": [
+    "pointer"
+   ]
+  },
+  {
+   "element": "open-page-button",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "close-button",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "row-title-link",
+   "states": [
+    "pointer",
+    "focus"
+   ]
+  },
+  {
+   "element": "rows",
+   "states": [
+    "pointer"
+   ]
+  }
+ ]
+}

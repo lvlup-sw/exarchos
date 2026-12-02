@@ -1,0 +1,118 @@
+{
+ "cells": [
+  {
+   "cell": "list:serviceSummary.names:empty",
+   "quote": {
+    "anchor": "decisions#L8",
+    "text": "An event with no service shows `None`."
+   }
+  },
+  {
+   "cell": "list:serviceSummary.names:one",
+   "quote": {
+    "anchor": "decisions#L8",
+    "text": "with a comma and a space between two names"
+   }
+  },
+  {
+   "cell": "list:serviceSummary.names:unknown"
+  },
+  {
+   "cell": "text:shortDetail.text:absent"
+  },
+  {
+   "cell": "text:shortDetail.text:blank"
+  },
+  {
+   "cell": "text:shortDetail.text:at-140"
+  },
+  {
+   "cell": "text:shortDetail.text:above-140"
+  },
+  {
+   "cell": "text:eventHref.id:absent"
+  },
+  {
+   "cell": "text:eventHref.id:blank"
+  },
+  {
+   "cell": "element:open-row@600:pointer",
+   "quote": {
+    "anchor": "mockup#L115",
+    "text": "background #ddf4ff. No other row has this background."
+   }
+  },
+  {
+   "cell": "element:open-row@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L115",
+    "text": "background #ddf4ff. No other row has this background."
+   }
+  },
+  {
+   "cell": "element:open-row-narrow@600:pointer",
+   "quote": {
+    "anchor": "mockup#L115",
+    "text": "background #ddf4ff. No other row has this background."
+   }
+  },
+  {
+   "cell": "element:open-row-narrow@1280:pointer",
+   "quote": {
+    "anchor": "mockup#L115",
+    "text": "background #ddf4ff. No other row has this background."
+   }
+  },
+  {
+   "cell": "element:open-page-button@1280:pointer"
+  },
+  {
+   "cell": "element:open-page-button@1280:focus"
+  },
+  {
+   "cell": "element:close-button@1280:pointer"
+  },
+  {
+   "cell": "element:close-button@1280:focus"
+  },
+  {
+   "cell": "element:row-title-link@1280:pointer"
+  },
+  {
+   "cell": "element:row-title-link@1280:focus"
+  },
+  {
+   "cell": "element:rows@1280:pointer"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:margin-bottom"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule23:width"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:background"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:font-size"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:font-size"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:padding"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule35:padding"
+  }
+ ]
+}

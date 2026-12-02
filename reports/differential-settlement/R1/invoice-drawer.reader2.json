@@ -1,0 +1,96 @@
+{
+ "cells": [
+  {
+   "cell": "number:taxLabel.rateBps:zero"
+  },
+  {
+   "cell": "number:taxLabel.rateBps:negative"
+  },
+  {
+   "cell": "text:renderInvoiceDrawer.invoiceId:absent"
+  },
+  {
+   "cell": "text:renderInvoiceDrawer.invoiceId:blank"
+  },
+  {
+   "cell": "text:drawerHref.id:absent"
+  },
+  {
+   "cell": "text:drawerHref.id:blank"
+  },
+  {
+   "cell": "text:drawerHref.filter:absent"
+  },
+  {
+   "cell": "text:drawerHref.filter:blank"
+  },
+  {
+   "cell": "element:el-close@1280:pointer"
+  },
+  {
+   "cell": "element:el-close@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-secondary@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-secondary@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-overdue@1280:disabled"
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-open@1280:disabled"
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:pointer"
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:focus"
+  },
+  {
+   "cell": "element:el-btn-primary-paid@1280:disabled",
+   "quote": {
+    "anchor": "mockup#L149",
+    "text": "For each other invoice it is disabled."
+   }
+  },
+  {
+   "cell": "element:el-row-link@1280:pointer"
+  },
+  {
+   "cell": "element:el-row-link@1280:focus"
+  },
+  {
+   "cell": "mockup-text:mockup#L74:$1,248.66"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:letter-spacing"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:gap",
+   "quote": {
+    "anchor": "mockup#L138",
+    "text": "The banner, the details, the line table and the totals are 28px apart."
+   }
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:color"
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:margin"
+  }
+ ]
+}

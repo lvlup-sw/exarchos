@@ -1,0 +1,1469 @@
+{
+ "cellsDigest": "sha256:e9ca29fa826a82ed3cd3c810ade047c6970736977a3b6af73bed5b344ed2669a",
+ "statuses": [
+  {
+   "cell": "list:serviceSummary.names:empty",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:serviceSummary.names:one",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "list:serviceSummary.names:unknown",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The unknown name is listed like any other name.",
+     "value": "checkout, ghost"
+    },
+    {
+     "text": "The unknown name is left out of the text.",
+     "value": "checkout"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "serviceSummary",
+    "args": [
+     [
+      "checkout",
+      "ghost"
+     ]
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:shortDetail.text:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent text gives an empty text.",
+     "value": ""
+    },
+    {
+     "text": "An absent text gives the placeholder None.",
+     "value": "None"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     null
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:shortDetail.text:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank text gives an empty text after trimming.",
+     "value": ""
+    },
+    {
+     "text": "A blank text gives the placeholder None.",
+     "value": "None"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:shortDetail.text:at-140",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "text:shortDetail.text:above-140",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The first 140 characters stay and the ellipsis follows, so the result has 141 characters.",
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…"
+    },
+    {
+     "text": "The result has 140 characters in all: 139 characters and the ellipsis.",
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:eventHref.id:absent",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The link equals the Close link, with no event parameter.",
+     "value": "?kind=deploy"
+    },
+    {
+     "text": "The link holds an empty event parameter.",
+     "value": "?kind=deploy&event="
+    },
+    {
+     "text": "The link holds the text undefined as the event.",
+     "value": "?kind=deploy&event=undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     },
+     null
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "text:eventHref.id:blank",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The link equals the Close link, with no event parameter.",
+     "value": "?kind=deploy"
+    },
+    {
+     "text": "The link holds the blank id, encoded, as the event.",
+     "value": "?kind=deploy&event=%20%20%20"
+    },
+    {
+     "text": "The link holds an empty event parameter.",
+     "value": "?kind=deploy&event="
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     },
+     "   "
+    ]
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:open-row@600:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The open row keeps the open background on hover.",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The hover background replaces the open background.",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:open-row@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The open row keeps the open background on hover.",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The hover background replaces the open background.",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:open-row-narrow@600:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The row padding is 12px on each side below 720px.",
+     "value": "12px"
+    },
+    {
+     "text": "The row padding stays 16px at the sides.",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "hover",
+    "property": "padding-left"
+   },
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "element:open-row-narrow@1280:pointer",
+   "status": "decided",
+   "readings": [],
+   "example": null,
+   "notes": []
+  },
+  {
+   "cell": "element:open-page-button@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The hover background stays the accent colour.",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "The hover background is a darker accent shade.",
+     "value": "rgb(5, 80, 174)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:open-page-button@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focus ring is the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focus ring is a solid outline of the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "No outline shows.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:close-button@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The quiet button stays transparent on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The quiet button takes the subtle background on hover.",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:close-button@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focus ring is the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focus ring is a solid outline of the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "No outline shows.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-title-link@1280:pointer",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The title gets an underline on hover.",
+     "value": "underline"
+    },
+    {
+     "text": "The title has no underline on hover.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:row-title-link@1280:focus",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focus ring is the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focus ring is a solid outline of the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "No outline shows.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   },
+   "notes": []
+  },
+  {
+   "cell": "element:rows@1280:pointer",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule2:margin-bottom",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Frame is only the frame of the export and has no counterpart in the product, so no margin is made.",
+     "value": "0px"
+    },
+    {
+     "text": "The nearest token, 32px, is used as the margin.",
+     "value": "32px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule4:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel is the existing fluid panel of HRB-388 and the 560px is only the width of the frame.",
+     "value": "auto"
+    },
+    {
+     "text": "The panel gets a fixed width of 560px.",
+     "value": "560px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "max-width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule5:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The narrow panel is fluid and the 327px is only the width of the frame.",
+     "value": "none"
+    },
+    {
+     "text": "The panel is fixed at 327px below 720px.",
+     "value": "327px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "none",
+    "property": "max-width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule15:margin-bottom",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The 250px only makes room in the static frame, and the open row has no bottom margin because the popover takes no room.",
+     "value": "0px"
+    },
+    {
+     "text": "The open row keeps 250px of margin to reserve room for the popover.",
+     "value": "250px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule23:width",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The popover is 300px wide as the sizes table says.",
+     "value": "300px"
+    },
+    {
+     "text": "The popover is 320px wide, the token --size-popover, the nearest token.",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:background",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule32:font-size",
+   "status": "open",
+   "readings": [],
+   "example": null,
+   "notes": [
+    "one reader decides the cell and the other does not"
+   ]
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:font-size",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are documentation of the export and the product renders none.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the four tables as a spec panel.",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule34:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are documentation of the export and the product renders none.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the four tables as a spec panel.",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  },
+  {
+   "cell": "mockup-literal:mockup#rule35:padding",
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are documentation of the export and the product renders none.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the four tables as a spec panel.",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "notes": []
+  }
+ ],
+ "questions": [
+  {
+   "rank": 1,
+   "cell": {
+    "id": "text:eventHref.id:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "eventHref",
+    "condition": "eventHref of src/dashboard/event-detail.js, with the parameter id absent",
+    "anchors": [
+     "constraints#L50"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The link equals the Close link, with no event parameter.",
+     "value": "?kind=deploy"
+    },
+    {
+     "text": "The link holds an empty event parameter.",
+     "value": "?kind=deploy&event="
+    },
+    {
+     "text": "The link holds the text undefined as the event.",
+     "value": "?kind=deploy&event=undefined"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     },
+     null
+    ]
+   }
+  },
+  {
+   "rank": 2,
+   "cell": {
+    "id": "text:eventHref.id:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "eventHref",
+    "condition": "eventHref of src/dashboard/event-detail.js, with the parameter id blank (only white space)",
+    "anchors": [
+     "constraints#L50"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The link equals the Close link, with no event parameter.",
+     "value": "?kind=deploy"
+    },
+    {
+     "text": "The link holds the blank id, encoded, as the event.",
+     "value": "?kind=deploy&event=%20%20%20"
+    },
+    {
+     "text": "The link holds an empty event parameter.",
+     "value": "?kind=deploy&event="
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "eventHref",
+    "args": [
+     {
+      "kind": "deploy"
+     },
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 3,
+   "cell": {
+    "id": "text:shortDetail.text:above-140",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "shortDetail",
+    "condition": "shortDetail of src/dashboard/event-detail.js, with the parameter text above the named limit 140",
+    "anchors": [
+     "constraints#L49",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The first 140 characters stay and the ellipsis follows, so the result has 141 characters.",
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…"
+    },
+    {
+     "text": "The result has 140 characters in all: 139 characters and the ellipsis.",
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ]
+   }
+  },
+  {
+   "rank": 4,
+   "cell": {
+    "id": "text:shortDetail.text:absent",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "shortDetail",
+    "condition": "shortDetail of src/dashboard/event-detail.js, with the parameter text absent",
+    "anchors": [
+     "constraints#L49",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "An absent text gives an empty text.",
+     "value": ""
+    },
+    {
+     "text": "An absent text gives the placeholder None.",
+     "value": "None"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     null
+    ]
+   }
+  },
+  {
+   "rank": 5,
+   "cell": {
+    "id": "text:shortDetail.text:at-140",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "shortDetail",
+    "condition": "shortDetail of src/dashboard/event-detail.js, with the parameter text exactly at the named limit 140",
+    "anchors": [
+     "constraints#L49",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 6,
+   "cell": {
+    "id": "text:shortDetail.text:blank",
+    "row": "text",
+    "class": "behaviour",
+    "surface": "shortDetail",
+    "condition": "shortDetail of src/dashboard/event-detail.js, with the parameter text blank (only white space)",
+    "anchors": [
+     "constraints#L49",
+     "decisions#L9"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "A blank text gives an empty text after trimming.",
+     "value": ""
+    },
+    {
+     "text": "A blank text gives the placeholder None.",
+     "value": "None"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "shortDetail",
+    "args": [
+     "   "
+    ]
+   }
+  },
+  {
+   "rank": 7,
+   "cell": {
+    "id": "list:serviceSummary.names:unknown",
+    "row": "list",
+    "class": "behaviour",
+    "surface": "serviceSummary",
+    "condition": "serviceSummary of src/dashboard/event-detail.js, with the parameter names with a member that the store does not hold",
+    "anchors": [
+     "constraints#L48",
+     "decisions#L8"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The unknown name is listed like any other name.",
+     "value": "checkout, ghost"
+    },
+    {
+     "text": "The unknown name is left out of the text.",
+     "value": "checkout"
+    }
+   ],
+   "example": {
+    "kind": "call",
+    "module": "src/dashboard/event-detail.js",
+    "export": "serviceSummary",
+    "args": [
+     [
+      "checkout",
+      "ghost"
+     ]
+    ]
+   }
+  },
+  {
+   "rank": 8,
+   "cell": {
+    "id": "element:close-button@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "close-button",
+    "condition": "the element [data-popover=\"event\"] a[data-action=\"close\"] of the render open at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L30",
+     "mockup#node37",
+     "mockup#L102"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focus ring is the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focus ring is a solid outline of the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "No outline shows.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 9,
+   "cell": {
+    "id": "element:close-button@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "close-button",
+    "condition": "the element [data-popover=\"event\"] a[data-action=\"close\"] of the render open at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L30",
+     "mockup#node37",
+     "mockup#L102"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The quiet button stays transparent on hover.",
+     "value": "rgba(0, 0, 0, 0)"
+    },
+    {
+     "text": "The quiet button takes the subtle background on hover.",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 10,
+   "cell": {
+    "id": "element:open-page-button@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "open-page-button",
+    "condition": "the element [data-popover=\"event\"] a[data-action=\"open-page\"] of the render open at 1280px, in the state focus",
+    "anchors": [
+     "constraints#L29",
+     "mockup#node36",
+     "mockup#L102"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focus ring is the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focus ring is a solid outline of the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "No outline shows.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 11,
+   "cell": {
+    "id": "element:open-page-button@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "open-page-button",
+    "condition": "the element [data-popover=\"event\"] a[data-action=\"open-page\"] of the render open at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L29",
+     "mockup#node36",
+     "mockup#L102"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The hover background stays the accent colour.",
+     "value": "rgb(9, 105, 218)"
+    },
+    {
+     "text": "The hover background is a darker accent shade.",
+     "value": "rgb(5, 80, 174)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 12,
+   "cell": {
+    "id": "element:open-row-narrow@600:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "open-row-narrow",
+    "condition": "the element li[data-open=\"true\"] of the render open at 600px, in the state pointer",
+    "anchors": [
+     "mockup#node57",
+     "mockup#rule16"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The row padding is 12px on each side below 720px.",
+     "value": "12px"
+    },
+    {
+     "text": "The row padding stays 16px at the sides.",
+     "value": "16px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "hover",
+    "property": "padding-left"
+   }
+  },
+  {
+   "rank": 13,
+   "cell": {
+    "id": "element:open-row@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "open-row",
+    "condition": "the element li[data-open=\"true\"] of the render open at 1280px, in the state pointer",
+    "anchors": [
+     "constraints#L26",
+     "mockup#node21",
+     "mockup#L115"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The open row keeps the open background on hover.",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The hover background replaces the open background.",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 14,
+   "cell": {
+    "id": "element:open-row@600:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "open-row",
+    "condition": "the element li[data-open=\"true\"] of the render open at 600px, in the state pointer",
+    "anchors": [
+     "constraints#L26",
+     "mockup#node21",
+     "mockup#L115"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The open row keeps the open background on hover.",
+     "value": "rgb(221, 244, 255)"
+    },
+    {
+     "text": "The hover background replaces the open background.",
+     "value": "rgb(246, 248, 250)"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "hover",
+    "property": "background-color"
+   }
+  },
+  {
+   "rank": 15,
+   "cell": {
+    "id": "element:row-title-link@1280:focus",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-title-link",
+    "condition": "the element a[data-part=\"title\"] of the render open at 1280px, in the state focus",
+    "anchors": [
+     "decisions#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The focus ring is the browser default outline.",
+     "value": "auto"
+    },
+    {
+     "text": "The focus ring is a solid outline of the accent colour.",
+     "value": "solid"
+    },
+    {
+     "text": "No outline shows.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "focus",
+    "property": "outline-style"
+   }
+  },
+  {
+   "rank": 16,
+   "cell": {
+    "id": "element:row-title-link@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "row-title-link",
+    "condition": "the element a[data-part=\"title\"] of the render open at 1280px, in the state pointer",
+    "anchors": [
+     "decisions#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The title gets an underline on hover.",
+     "value": "underline"
+    },
+    {
+     "text": "The title has no underline on hover.",
+     "value": "none"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "hover",
+    "property": "text-decoration-line"
+   }
+  },
+  {
+   "rank": 17,
+   "cell": {
+    "id": "element:rows@1280:pointer",
+    "row": "element",
+    "class": "visual",
+    "surface": "rows",
+    "condition": "the element li[data-event] of the render open at 1280px, in the state pointer",
+    "anchors": [
+     "decisions#L10"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 18,
+   "cell": {
+    "id": "mockup-literal:mockup#rule15:margin-bottom",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Row--open",
+    "condition": "the mockup rule .Row--open gives margin-bottom: 250px, and no token of the repository holds 250px",
+    "anchors": [
+     "mockup#rule15"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The 250px only makes room in the static frame, and the open row has no bottom margin because the popover takes no room.",
+     "value": "0px"
+    },
+    {
+     "text": "The open row keeps 250px of margin to reserve room for the popover.",
+     "value": "250px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "rank": 19,
+   "cell": {
+    "id": "mockup-literal:mockup#rule23:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Pop",
+    "condition": "the mockup rule .Pop gives width: 300px, and no token of the repository holds 300px",
+    "anchors": [
+     "mockup#rule23"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The popover is 300px wide as the sizes table says.",
+     "value": "300px"
+    },
+    {
+     "text": "The popover is 320px wide, the token --size-popover, the nearest token.",
+     "value": "320px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "width"
+   }
+  },
+  {
+   "rank": 20,
+   "cell": {
+    "id": "mockup-literal:mockup#rule2:margin-bottom",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Frame",
+    "condition": "the mockup rule .Frame gives margin-bottom: 40px, and no token of the repository holds 40px",
+    "anchors": [
+     "mockup#rule2"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The Frame is only the frame of the export and has no counterpart in the product, so no margin is made.",
+     "value": "0px"
+    },
+    {
+     "text": "The nearest token, 32px, is used as the margin.",
+     "value": "32px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "margin-bottom"
+   }
+  },
+  {
+   "rank": 21,
+   "cell": {
+    "id": "mockup-literal:mockup#rule32:background",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Pin",
+    "condition": "the mockup rule .Pin gives background: #8250df, and no token of the repository holds #8250df",
+    "anchors": [
+     "mockup#rule32"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 22,
+   "cell": {
+    "id": "mockup-literal:mockup#rule32:font-size",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Pin",
+    "condition": "the mockup rule .Pin gives font-size: 11px, and no token of the repository holds 11px",
+    "anchors": [
+     "mockup#rule32"
+    ]
+   },
+   "status": "open",
+   "readings": [],
+   "example": null
+  },
+  {
+   "rank": 23,
+   "cell": {
+    "id": "mockup-literal:mockup#rule34:font-size",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Notes th, .Notes td",
+    "condition": "the mockup rule .Notes th, .Notes td gives font-size: 13px, and no token of the repository holds 13px",
+    "anchors": [
+     "mockup#rule34"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are documentation of the export and the product renders none.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the four tables as a spec panel.",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 24,
+   "cell": {
+    "id": "mockup-literal:mockup#rule34:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Notes th, .Notes td",
+    "condition": "the mockup rule .Notes th, .Notes td gives padding: 6px 10px, and no token of the repository holds 6px, 10px",
+    "anchors": [
+     "mockup#rule34"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are documentation of the export and the product renders none.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the four tables as a spec panel.",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 25,
+   "cell": {
+    "id": "mockup-literal:mockup#rule35:padding",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Notes caption",
+    "condition": "the mockup rule .Notes caption gives padding: 6px 0, and no token of the repository holds 6px",
+    "anchors": [
+     "mockup#rule35"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The notes tables are documentation of the export and the product renders none.",
+     "value": "0"
+    },
+    {
+     "text": "The product renders the four tables as a spec panel.",
+     "value": "4"
+    }
+   ],
+   "example": {
+    "kind": "count",
+    "render": "open",
+    "select": "table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "rank": 26,
+   "cell": {
+    "id": "mockup-literal:mockup#rule4:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1",
+    "condition": "the mockup rule .Panel_1 gives width: 560px, and no token of the repository holds 560px",
+    "anchors": [
+     "mockup#rule4"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The panel is the existing fluid panel of HRB-388 and the 560px is only the width of the frame.",
+     "value": "auto"
+    },
+    {
+     "text": "The panel gets a fixed width of 560px.",
+     "value": "560px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none",
+    "property": "max-width"
+   }
+  },
+  {
+   "rank": 27,
+   "cell": {
+    "id": "mockup-literal:mockup#rule5:width",
+    "row": "mockup-literal",
+    "class": "visual",
+    "surface": ".Panel_1--narrow",
+    "condition": "the mockup rule .Panel_1--narrow gives width: 327px, and no token of the repository holds 327px",
+    "anchors": [
+     "mockup#rule5"
+    ]
+   },
+   "status": "open",
+   "readings": [
+    {
+     "text": "The narrow panel is fluid and the 327px is only the width of the frame.",
+     "value": "none"
+    },
+    {
+     "text": "The panel is fixed at 327px below 720px.",
+     "value": "327px"
+    }
+   ],
+   "example": {
+    "kind": "style",
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "none",
+    "property": "max-width"
+   }
+  }
+ ]
+}

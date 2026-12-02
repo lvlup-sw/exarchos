@@ -1,0 +1,21 @@
+{
+ "schema": "remit-design-spec.v2-surface",
+ "exports": [
+  {"id": "invoiceTotals", "module": "src/billing/invoice-drawer.js", "export": "invoiceTotals", "params": [{"name": "invoice", "type": "other", "limits": []}], "anchors": ["constraints#L11", "mockup#L74"]},
+  {"id": "canRecordPayment", "module": "src/billing/invoice-drawer.js", "export": "canRecordPayment", "params": [{"name": "invoice", "type": "other", "limits": []}], "anchors": ["constraints#L12", "mockup#L149"]},
+  {"id": "taxLabel", "module": "src/billing/invoice-drawer.js", "export": "taxLabel", "params": [{"name": "rateBps", "type": "number", "limits": []}], "anchors": ["constraints#L13", "mockup#L148"]},
+  {"id": "renderInvoiceDrawer", "module": "src/billing/invoice-drawer.js", "export": "renderInvoiceDrawer", "params": [{"name": "invoiceId", "type": "text", "limits": []}, {"name": "options", "type": "other", "limits": []}], "anchors": ["constraints#L14", "brief#L5"]},
+  {"id": "drawerHref", "module": "src/app/routes.js", "export": "drawerHref", "params": [{"name": "id", "type": "text", "limits": []}, {"name": "filter", "type": "text", "limits": []}], "anchors": ["constraints#L52", "decisions#L5"]}
+ ],
+ "modes": [
+  {"id": "billing-status-filter", "view": "all", "name": "status", "values": ["all", "draft", "open", "overdue", "paid"], "anchors": ["decisions#L5", "decisions#L6"]}
+ ],
+ "states": [
+  {"element": "el-close", "states": ["pointer", "focus"]},
+  {"element": "el-btn-secondary", "states": ["pointer", "focus"]},
+  {"element": "el-btn-primary-overdue", "states": ["pointer", "focus", "disabled"]},
+  {"element": "el-btn-primary-open", "states": ["pointer", "focus", "disabled"]},
+  {"element": "el-btn-primary-paid", "states": ["pointer", "focus", "disabled"]},
+  {"element": "el-row-link", "states": ["pointer", "focus"]}
+ ]
+}
