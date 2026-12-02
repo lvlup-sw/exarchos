@@ -77,7 +77,8 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     description:
       'Read one workflow from its event stream. The result shows its phase, artifacts, task progress, and recent events. ' +
       'An unknown featureId returns workflowExists:false. Limit bounds the event list. Use at for a historical state, ' +
-      'diff for changes between two bounds, or firstWhen for the earliest recorded state where a path matches a value.',
+      'diff for changes between two bounds, firstWhen for the earliest recorded state where a path matches a value, ' +
+      'or capsuleDiff n..m for the checked delta between two pinned capsules, read from custody.',
     schema: InspectQuerySchema.safeExtend({
       featureId: featureIdSchema,
       limit: lifecycleLimitField.optional(),
@@ -92,6 +93,7 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
         'remit inspect -f my-feature --at 12',
         'remit inspect -f my-feature --diff 8..12',
         'remit inspect -f my-feature --first-when phase=delegate',
+        'remit inspect -f my-feature --capsule-diff 1..2',
       ],
     },
     /** Admits the projection and the capped `{summary,counts,firstPage}` envelope of dispatch. */

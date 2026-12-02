@@ -46,10 +46,8 @@ describe('ArtifactDir_WindowsSeparators_IsStoredPosixNormalized', () => {
   it('normalizes backslash-authored config to the POSIX storage form (INV-16)', () => {
     const dirs = resolveArtifactDirs({
       'spec-dir': 'docs\\specs',
-      'legacy-design-dir': 'docs\\designs',
     });
     expect(dirs.specDir).toBe('docs/specs/');
-    expect(dirs.legacyDesignDir).toBe('docs/designs/');
     expect(dirs.specDir).not.toContain('\\');
   });
 });

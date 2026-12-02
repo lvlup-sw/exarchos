@@ -65,13 +65,13 @@
   "allowed": {
     "emissions": { "owner": "event-store", "expires": "2027-02-28" },
     "feedback": { "owner": "workflow-platform", "expires": "2027-02-28" },
-    "init": { "owner": "cli-surface", "expires": "2027-02-28" },
-    "install-skills": { "owner": "cli-surface", "expires": "2027-02-28" },
     "schema": { "owner": "cli-surface", "expires": "2027-02-28" },
     "version": { "owner": "cli-surface", "expires": "2027-02-28" }
   },
   "retired": {
     "doctor": { "owner": "orchestration", "retiredAt": "2026-12-01" },
+    "init": { "owner": "cli-surface", "retiredAt": "2026-12-02" },
+    "install-skills": { "owner": "cli-surface", "retiredAt": "2026-12-02" },
     "mcp": { "owner": "cli-surface", "retiredAt": "2026-11-29" },
     "onboard": { "owner": "orchestration", "retiredAt": "2026-12-01" },
     "topology": { "owner": "cli-surface", "retiredAt": "2026-11-28" }

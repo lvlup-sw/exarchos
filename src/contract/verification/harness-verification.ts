@@ -1,8 +1,7 @@
 /**
  * The closed request and check plan shapes of verification, with their canonical digests.
  * The local check executor digests a check plan and keys its requests with them.
- * The separate verifier host is retired. A governor store keeps the canonical requests of the host, and these schemas read them unchanged.
- * Only the host held its signed evidence. A settlement bundle keeps only the digest of that evidence, so this module has no evidence schema.
+ * A settlement bundle keeps only the digest of the suite evidence, so this module has no evidence schema.
  */
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -61,12 +60,6 @@ export type IntegrationVerificationSubject = z.infer<typeof IntegrationVerificat
 const selectedPath = z.string().min(1).max(300).refine(path =>
   !path.includes('\\') && !/[\x00-\x1f\x7f]/.test(path)
   && path.split('/').every(part => part !== '' && part !== '.' && part !== '..' && part.toLowerCase() !== '.git'));
-const selectionPaths = z.array(selectedPath).max(40).refine(paths => new Set(paths).size === paths.length);
-export const AdequacySelection = z.object({
-  tests: selectionPaths,
-  sources: selectionPaths,
-}).strict().refine(value => value.tests.every(path => !value.sources.includes(path)));
-export type AdequacySelection = z.infer<typeof AdequacySelection>;
 
 /** The task gate checks that one verifier operation runs against the exact head of a bound task. */
 export const TASK_CHECK_OPERATIONS: readonly ['static-analysis', 'contract-drift', 'integration-suite'] = ['static-analysis', 'contract-drift', 'integration-suite'];
@@ -82,7 +75,6 @@ export type SpecCoverageSelection = z.infer<typeof SpecCoverageSelection>;
 
 export const VerificationRequest = z.discriminatedUnion('operation', [
   requestTerms.extend({ operation: z.literal('probe') }).strict(),
-  requestTerms.extend({ operation: z.literal('adequacy'), selection: AdequacySelection, commandDigest: digest }).strict(),
   requestTerms.extend({ operation: z.literal('static-analysis'), commandDigest: digest }).strict(),
   requestTerms.extend({ operation: z.literal('contract-drift'), commandDigest: digest }).strict(),
   requestTerms.extend({ operation: z.literal('integration-suite'), subject: z.union([VerificationSubject, IntegrationVerificationSubject]), commandDigest: digest }).strict(),
@@ -116,13 +108,9 @@ export const CheckLeg = z.object({
 }).strict();
 export type CheckLeg = z.infer<typeof CheckLeg>;
 
-/**
- * The reviewed typed scope of one check. Its digest binds the request to the operator command policy.
- * The retired source-revert adequacy probe ran only in the local executor, so only a stored local plan names `adequacy`.
- * The literal stays, so a stored plan still parses.
- */
+/** The reviewed typed scope of one check. Its digest binds the request to the operator command policy. */
 export const CheckPlan = z.object({
-  operation: z.enum([...HOSTED_CHECK_OPERATIONS, 'adequacy']),
+  operation: z.enum([...HOSTED_CHECK_OPERATIONS]),
   legs: z.array(CheckLeg).max(20),
   report: z.enum(['exit-code', 'vitest-json']).optional(),
   files: z.enum(['as-arguments', 'after-separator', 'none']).optional(),

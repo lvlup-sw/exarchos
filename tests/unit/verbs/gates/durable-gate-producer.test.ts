@@ -3,7 +3,7 @@
  *
  * The migrated ladder gates resolve their evidence binding through `activePhaseAttemptId`.
  * Only workflow init and phase transitions mint the attempt stamp, so a workflow from before v2.12 projects no `phaseAttemptId`.
- * For such a workflow, the gate still runs and binds to the `legacy-version:` attempt id from `allocatePhaseAttemptId`.
+ * For such a workflow, the gate still runs and binds to the `version:` attempt id from `allocatePhaseAttemptId`.
  * The shared reader `readGateEvidenceRecords` is a total parse, and each of its readers selects on its own.
  *
  * The producer observes its directory and a selected coordinate checkout only through the constrained reader.
@@ -98,7 +98,7 @@ async function stampedAttemptIds(eventStore: EventStore, featureId: string): Pro
 
 describe('runDurableGateProducer — pre-v2.12 legacy-state backfill', () => {
   /**
-   * The expected id uses the `legacy-version:` form over the projection version (`_version` = 1), with the current phase as both edge endpoints.
+   * The expected id uses the `version:` form over the projection version (`_version` = 1), with the current phase as both edge endpoints.
    * For a built-in workflow type, the projection takes the initial phase from `getInitialPhase`, not from the start event.
    */
   it('LegacyState_NoPhaseAttemptId_RunsGate_AndStampsDeterministicLegacyAttempt', async () => {

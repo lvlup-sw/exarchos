@@ -11,10 +11,14 @@ import type { PlanFinding } from '../../workflow/design-record/validate.js';
 import type { PrepareRefusalCode } from '../../contract/error-families.js';
 export { PREPARE_REFUSAL_CODES, type PrepareRefusalCode } from '../../contract/error-families.js';
 
+import type { CapsuleDiffFlag, CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
+
 export interface PrepareRefusal {
   readonly code: PrepareRefusalCode;
   readonly message: string;
   readonly planFindings?: readonly PlanFinding[];
+  /** The flags of a refused capsule diff. */
+  readonly diffFlags?: readonly CapsuleDiffFlag[];
 }
 
 /**
@@ -56,4 +60,6 @@ export interface PreparedCapsuleReceipt {
    * exactly when the commit of this capsule held a `capsule.recompiled` row. A replay repeats it.
    */
   readonly recompile?: PreparedRecompile;
+  /** On a continuation: the section-grouped delta from the prior capsule. It carries no flag, because a flag refuses the commit. */
+  readonly capsuleDiff?: CapsuleDiffReport;
 }

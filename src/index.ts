@@ -13,7 +13,7 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { logger } from './logger.js';
-import { resolveLegacyStateDir, resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from './utils/paths.js';
+import { resolveOlderStateDir, resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from './utils/paths.js';
 import { STORE_REMOVAL_MESSAGE } from './storage/sqlite/schema.js';
 
 import type { StorageBackend } from './storage/backend.js';
@@ -152,7 +152,7 @@ async function main() {
 
   const args = process.argv.slice(2);
   const stateDir = await resolveStateDir();
-  if (stateDir === resolveLegacyStateDir() || olderStoreBeside(stateDir)) {
+  if (stateDir === resolveOlderStateDir() || olderStoreBeside(stateDir)) {
     return emitStoreResult({
       success: false,
       error: { code: 'STORE_REMOVAL', message: STORE_REMOVAL_MESSAGE },
@@ -166,8 +166,8 @@ async function main() {
 /** A previous state directory contains a database while the current directory does not. */
 function olderStoreBeside(stateDir: string): boolean {
   if (fs.existsSync(stateDir)) return false;
-  const legacyDir = resolveLegacyStateDir();
-  return [STORE_DB_FILENAME, 'events.db'].some((name) => fs.existsSync(path.join(legacyDir, name)));
+  const olderDir = resolveOlderStateDir();
+  return [STORE_DB_FILENAME, 'events.db'].some((name) => fs.existsSync(path.join(olderDir, name)));
 }
 
 async function runStoreCli(stateDir: string): Promise<void> {

@@ -195,7 +195,7 @@ describe('initializeContext', () => {
       await initializeContext(tmpDir, { projectRoot: both });
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn.mock.calls[0]).toEqual([
-        expect.objectContaining({ finding: 'executable-configuration-retired', files: ['remit.config.ts'], hookEvents: ['workflow.transition'] }),
+        expect.objectContaining({ finding: 'executable-configuration-ignored', files: ['remit.config.ts'], hookEvents: ['workflow.transition'] }),
         expect.stringContaining('Startup ignored the files and hooks'),
       ]);
     } finally {

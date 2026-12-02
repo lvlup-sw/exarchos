@@ -157,8 +157,6 @@ export interface BuildCliOptions {
  * `doctor` exits 2 when its summary has a failed check. Warnings alone exit 0.
  * `onboard` adds `surface: 'cli'`. The CLI runs the full install step because its context carries the local operator identity.
  *
- * `init` and `install-skills` are rename stubs. They accept any arguments, print the new name `onboard`, and exit 2.
- *
  * The `cli.topLevel` hoist runs last, so its collision check sees every top-level name and alias. A collision throws.
  */
 export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Command {
@@ -285,32 +283,6 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       const { resolveEmissionCatalog } = await import('./schema-introspection.js');
       const result = resolveEmissionCatalog();
       process.stdout.write(JSON.stringify(result, null, 2) + '\n');
-    });
-
-  program
-    .command('init')
-    .description("[renamed] use 'remit onboard' — init was consolidated into the onboard verb (DR-5)")
-    .allowUnknownOption(true)
-    .allowExcessArguments(true)
-    .argument('[ignored...]', 'legacy init arguments (ignored by the rename stub)')
-    .action(() => {
-      process.stderr.write(
-        "remit init: renamed → use 'remit onboard'\n",
-      );
-      process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
-    });
-
-  program
-    .command('install-skills')
-    .description("[renamed] use 'remit onboard' — install-skills was consolidated into the onboard verb (DR-5)")
-    .allowUnknownOption(true)
-    .allowExcessArguments(true)
-    .argument('[ignored...]', 'legacy install-skills arguments (ignored by the rename stub)')
-    .action(() => {
-      process.stderr.write(
-        "remit install-skills: renamed → use 'remit onboard'\n",
-      );
-      process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
     });
 
   return program;

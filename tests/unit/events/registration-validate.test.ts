@@ -217,17 +217,17 @@ const UNRESOLVABLE_SEED_CATALOG = catalogWith({
 });
 
 /**
- * A catalog where each capability registration is `retired`, and only the lifecycle field changes.
+ * A catalog where each capability registration is `planned`, and only the lifecycle field changes.
  * The welds remain and the stale-cover population is empty. The catalog thus reaches the
  * stale-cover vacuity guard and not the capability guard.
  */
-function everyCapabilityRetired(): Readonly<Record<string, EventRegistration>> {
-  const retired: Record<string, EventRegistration> = {};
+function everyCapabilityPlanned(): Readonly<Record<string, EventRegistration>> {
+  const planned: Record<string, EventRegistration> = {};
   for (const [eventType, registration] of Object.entries(EVENT_ANNOTATIONS)) {
-    retired[eventType] =
-      registration.tier === 'capability' ? { ...registration, lifecycle: 'retired' } : registration;
+    planned[eventType] =
+      registration.tier === 'capability' ? { ...registration, lifecycle: 'planned' } : registration;
   }
-  return retired;
+  return planned;
 }
 
 /** Removing one edge must remove the only declaration for the seeded stale cover. */
@@ -324,10 +324,10 @@ const DIAGNOSTIC_SEEDS: readonly DiagnosticSeed[] = [
     rules: EFFECT_OWNERSHIP,
     emissions: CONFORMING_EMISSIONS_MINUS_ONE,
   },
-  /** Each weld is present and `retired`, so only the stale-cover population is empty. */
+  /** Each weld is present and `planned`, so only the stale-cover population is empty. */
   {
     code: 'EMPTY_STALE_COVER_DENOMINATOR',
-    annotations: everyCapabilityRetired(),
+    annotations: everyCapabilityPlanned(),
     providers: EFFECT_PROVIDERS,
     rules: EFFECT_OWNERSHIP,
     emissions: CONFORMING_EMISSIONS,
@@ -1605,24 +1605,22 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
   });
 
   /**
-   * Three seeded registrations differ only in lifecycle, and no edge names them. The gate reports
+   * Two seeded registrations differ only in lifecycle, and no edge names them. The gate reports
    * only the active one, and the eligible count grows by one.
-   * The exclusion reads the policy table: with `retired` set to eligible, the gate also reports the
-   * retired seed, and `planned` stays excluded.
+   * The exclusion reads the policy table: with `planned` set to eligible, the gate also reports the planned seed.
    * The policy is total over `EVENT_LIFECYCLES`, only `active` is eligible, and each excluded row
    * states a reason. `staleCoverEligibleWelds` shows the same exclusion.
    */
-  it('StaleCover_PlannedOrRetired_IsExcludedByLifecycle', () => {
+  it('StaleCover_Planned_IsExcludedByLifecycle', () => {
     const provider = aResolvableProvider();
     const unseeded = verdictOver(EVENT_ANNOTATIONS, CONFORMING_EMISSIONS);
     const seeded = catalogWith({
       'seeded.stale-active': capabilityAt('active', provider),
       'seeded.stale-planned': capabilityAt('planned', provider),
-      'seeded.stale-retired': capabilityAt('retired', provider),
     });
 
     const verdict = verdictOver(seeded, CONFORMING_EMISSIONS);
-    const seededTypes = ['seeded.stale-active', 'seeded.stale-planned', 'seeded.stale-retired'];
+    const seededTypes = ['seeded.stale-active', 'seeded.stale-planned'];
     const reportedSeeds = staleFindings(verdict)
       .map((d) => d.eventType)
       .filter((eventType) => seededTypes.includes(eventType));
@@ -1634,20 +1632,19 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
     expect(verdict.diagnostics.map((d) => d.code)).not.toContain(UNRESOLVABLE_PROVIDER_CODE);
     expect(verdict.staleCoverEligibleCount).toBe(unseeded.staleCoverEligibleCount + 1);
 
-    const retiredIsEligible: Readonly<Record<EventLifecycle, StaleCoverEligibility>> = {
+    const plannedIsEligible: Readonly<Record<EventLifecycle, StaleCoverEligibility>> = {
       ...STALE_COVER_LIFECYCLE_POLICY,
-      retired: { eligible: true, note: 'seeded: retirement admitted to the population' },
+      planned: { eligible: true, note: 'seeded: planned types admitted to the population' },
     };
-    const flipped = verdictOver(seeded, CONFORMING_EMISSIONS, retiredIsEligible);
+    const flipped = verdictOver(seeded, CONFORMING_EMISSIONS, plannedIsEligible);
     const flippedSeeds = staleFindings(flipped)
       .map((d) => d.eventType)
       .filter((eventType) => seededTypes.includes(eventType));
-    expect(flippedSeeds.sort()).toEqual(['seeded.stale-active', 'seeded.stale-retired']);
-    expect(flippedSeeds).not.toContain('seeded.stale-planned');
-    const retiredFinding = staleFindings(flipped).find(
-      (d) => d.eventType === 'seeded.stale-retired',
+    expect(flippedSeeds.sort()).toEqual(['seeded.stale-active', 'seeded.stale-planned']);
+    const plannedFinding = staleFindings(flipped).find(
+      (d) => d.eventType === 'seeded.stale-planned',
     );
-    expect(retiredFinding?.lifecycle).toBe('retired');
+    expect(plannedFinding?.lifecycle).toBe('planned');
 
     expect(Object.keys(STALE_COVER_LIFECYCLE_POLICY).sort()).toEqual([...EVENT_LIFECYCLES].sort());
     const eligibleStates = EVENT_LIFECYCLES.filter(
@@ -1657,29 +1654,28 @@ describe('StaleCover — a capability weld that nothing declares it emits', () =
     for (const lifecycle of EVENT_LIFECYCLES) {
       const row = STALE_COVER_LIFECYCLE_POLICY[lifecycle];
       expect(row.note.trim().length).toBeGreaterThan(0);
-      if (!row.eligible) expect(['not-yet', 'not-any-more']).toContain(row.unemitted);
+      if (!row.eligible) expect(row.unemitted).toBe('not-yet');
     }
 
     const welds = bootResolvedWelds(seeded);
     const eligible = staleCoverEligibleWelds(welds).map((w) => w.eventType);
     expect(eligible).toContain('seeded.stale-active');
     expect(eligible).not.toContain('seeded.stale-planned');
-    expect(eligible).not.toContain('seeded.stale-retired');
-    expect(staleCoverEligibleWelds(welds, retiredIsEligible).map((w) => w.eventType)).toContain(
-      'seeded.stale-retired',
+    expect(staleCoverEligibleWelds(welds, plannedIsEligible).map((w) => w.eventType)).toContain(
+      'seeded.stale-planned',
     );
   });
 
   /**
    * An empty eligible population must be a fault, because a check over nothing looks clean.
-   * The catalog retires each capability registration, so the welds remain and only the lifecycle
+   * The catalog plans each capability registration, so the welds remain and only the lifecycle
    * empties the subject set. The finding carries the excluded count and is `observe`.
    * `EMPTY_CAPABILITY_DENOMINATOR` does not fire. With no capability registrations, that code
    * fires and the stale-cover guard does not. The live catalog reports neither.
    */
   it('StaleCover_EmptyEligiblePopulation_FailsInsteadOfPassingClean', () => {
-    const retired = everyCapabilityRetired();
-    const verdict = verdictOver(retired, CONFORMING_EMISSIONS);
+    const planned = everyCapabilityPlanned();
+    const verdict = verdictOver(planned, CONFORMING_EMISSIONS);
 
     expect(verdict.bootResolvedCount).toBe(liveCapabilityTypes().length);
     expect(verdict.bootResolvedCount).toBeGreaterThan(0);
@@ -2050,7 +2046,7 @@ describe('EligibleBaseline — the pinned stale-cover eligible count', () => {
     expect(registration).toBeDefined();
     if (registration === undefined || registration.tier !== 'capability') return;
     const shrunk = catalogWith({
-      [STALE_COVER_SEED_EVENT]: { ...registration, lifecycle: 'retired' },
+      [STALE_COVER_SEED_EVENT]: { ...registration, lifecycle: 'planned' },
     });
 
     const eligible = staleCoverEligibleWelds(bootResolvedWelds(shrunk));

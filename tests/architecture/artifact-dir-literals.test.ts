@@ -1,6 +1,6 @@
 /**
- * Scans the tracked sources for the two artifact-directory literals.
- * `src/config/artifacts.ts` owns both. A new `path.join` call on a re-typed
+ * Scans the tracked sources for the spec-directory literal.
+ * `src/config/artifacts.ts` owns it. A new `path.join` call on a re-typed
  * literal looks ordinary in review, so this scan keeps the literals with their
  * owner.
  *
@@ -22,14 +22,14 @@ import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../../');
 
-const LITERALS = ['docs/specs', 'docs/designs'] as const;
+const LITERALS = ['docs/specs'] as const;
 
-/** The one owner of the two prefixes. Every other module imports them from this file. */
+/** The one owner of the spec prefix. Every other module imports it from this file. */
 const OWNER = 'src/config/artifacts.ts';
 
 /** The only files that can hold a functional literal. */
 const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
-  /** Declares the two defaults. */
+  /** Declares the default. */
   OWNER,
   /**
    * Holds `SPEC_PATH`, which names one frozen document at a fixed path in this
@@ -53,7 +53,6 @@ const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
 const PROSE_BUDGET: Readonly<Record<string, number>> = {
   'tools/audit/gates/check-measured-premises.mjs': 1,
   'tools/evals/evals/benchmarks/plan-format-corpus.ts': 1,
-  'tools/audit/measure-reference-census.mjs': 1,
 };
 
 /**
@@ -145,7 +144,7 @@ describe('artifact-directory literals have exactly one owner (DR-6)', () => {
     expect(
       offenders,
       'These construct or compare an artifact path from a re-typed literal. Import ' +
-        `DEFAULT_SPEC_DIR / DEFAULT_LEGACY_DESIGN_DIR from ${OWNER}, or read ` +
+        `DEFAULT_SPEC_DIR from ${OWNER}, or read ` +
         'ResolvedProjectConfig.artifacts when the project’s configured directory should win.',
     ).toEqual([]);
   });
@@ -153,7 +152,6 @@ describe('artifact-directory literals have exactly one owner (DR-6)', () => {
   it('ArtifactDir_NoModuleRetainsAHardCodedLiteral: the owner really does declare them', () => {
     const owner = readFileSync(path.join(REPO_ROOT, OWNER), 'utf-8');
     expect(owner).toContain("'docs/specs/'");
-    expect(owner).toContain("'docs/designs/'");
   });
 
   it('agent-facing prose stays within its pinned budget', () => {

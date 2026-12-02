@@ -42,6 +42,12 @@ export const PreparedCapsuleReceiptData = z
       })
       .passthrough()
       .optional(),
+    capsuleDiff: z.object({
+      from: z.object({ capsuleVersion: z.number().int().min(1), capsuleDigest: z.string() }).passthrough(),
+      to: z.object({ capsuleVersion: z.number().int().min(1), capsuleDigest: z.string() }).passthrough(),
+      sections: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+      flags: z.array(z.record(z.string(), z.unknown())),
+    }).passthrough().optional(),
   })
   .passthrough();
 

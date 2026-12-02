@@ -222,8 +222,8 @@ export interface AnnotatedDisagreement extends TierSourceDisagreement {
 
 /**
  * Every annotated type whose derived source differs from the declared one. `declared` is a
- * parameter so that a test can seed a disagreement. Lifecycle sets the source of a `planned` or
- * `retired` entry, and the tier sets it only for an `active` entry.
+ * parameter so that a test can seed a disagreement. Lifecycle sets the source of a `planned`
+ * entry, and the tier sets it only for an `active` entry.
  */
 export function tierSourceDisagreements(
   declared: DeclaredEmissionSources,

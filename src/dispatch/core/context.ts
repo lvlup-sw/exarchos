@@ -24,7 +24,7 @@ function warnUnsupportedExecutableConfiguration(projectRoot: string, projectConf
   const hookEvents = Object.keys(projectConfig.hooks.on);
   if (files.length === 0 && hookEvents.length === 0) return;
   logger.warn(
-    { finding: 'executable-configuration-retired', projectRoot, files, hookEvents },
+    { finding: 'executable-configuration-ignored', projectRoot, files, hookEvents },
     'Remit does not evaluate executable configuration or run configured event hooks. ' +
       'Startup ignored the files and hooks that this finding names.',
   );

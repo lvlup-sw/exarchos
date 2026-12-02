@@ -101,7 +101,7 @@ export type IntegrationAttemptOutcome =
 
 /**
  * The binding operation id of one attempt identity: the outer operation, the full ref, the tip, the profile and the sorted heads.
- * The route term keeps a local attempt apart from an attempt that the retired verifier bound.
+ * The constant route term `local` is part of the digest input, so the attempt ids stay stable.
  */
 export function integrationAttemptId(terms: Pick<IntegrationAttemptTerms, 'outerOperationId' | 'ref' | 'tip' | 'heads' | 'profile'>): string {
   return ATTEMPT_PREFIX + verificationValueDigest({

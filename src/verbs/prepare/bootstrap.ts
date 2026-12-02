@@ -261,7 +261,7 @@ function readAcceptedBootstrap(
           || settlementContract.taskVerification?.[taskId]?.baseRef !== intent.baseRef)) {
     integrity('The stored bootstrap prefix does not match the approved entry and compiled task batch.');
   }
-  const { recompile: _recompile, ...acceptedReceipt } = receipt;
+  const { recompile: _recompile, capsuleDiff: _capsuleDiff, ...acceptedReceipt } = receipt;
   return { start, receipt: acceptedReceipt };
 }
 

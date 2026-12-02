@@ -114,7 +114,7 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
 
     const described = await f.json(['inspect', '--feature-id', 'data-only'], checkout);
     expect(described.envelope, described.stderr).toMatchObject({ success: true });
-    expect(described.stderr.split('executable-configuration-retired').length - 1).toBe(1);
+    expect(described.stderr.split('executable-configuration-ignored').length - 1).toBe(1);
     expect(data(described.envelope)).toMatchObject({ state: { workflowType: 'feature' } });
     expect(JSON.stringify(data(described.envelope))).toContain('workflow.started');
     const status = await f.json(['inspect', '--feature-id', 'data-only'], checkout);
@@ -261,7 +261,7 @@ it.runIf(process.platform === 'linux')('DataOnly_FormerExecutableConfigurationTy
     expect(refused.envelope).toMatchObject({ success: false, error: { code: 'WORKFLOW_TYPE_UNSUPPORTED' } });
     const message = JSON.stringify(refused.envelope);
     expect(message).toContain("Workflow type 'constructor' has no built-in stage path.");
-    expect(refused.stderr.split('executable-configuration-retired').length - 1).toBe(1);
+    expect(refused.stderr.split('executable-configuration-ignored').length - 1).toBe(1);
     expect(await exists(marker)).toBe(false);
   });
 }, 240000);

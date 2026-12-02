@@ -7,7 +7,7 @@
     "testFiles": 1104,
     "parsedFiles": 1060,
     "shellFiles": 44,
-    "cases": 10771,
+    "cases": 10765,
     "dynamicTitles": 241,
     "unparseableFiles": 0
   },
@@ -676,14 +676,6 @@
     {
       "from": "src/adapters/cli/cli-format.test.ts",
       "to": "tests/unit/adapters/cli/cli-format.test.ts"
-    },
-    {
-      "from": "src/adapters/cli/cli-init.test.ts",
-      "to": "tests/unit/adapters/cli/cli-init.test.ts"
-    },
-    {
-      "from": "src/adapters/cli/cli-install-skills.test.ts",
-      "to": "tests/unit/adapters/cli/cli-install-skills.test.ts"
     },
     {
       "from": "src/adapters/cli/cli-launcher.test.ts",
@@ -7166,6 +7158,27 @@
         {
           "suite": "EventsLayer_NeverImportsOracle",
           "name": "the scan is not vacuous: events/ actually has resolvable edges to inspect",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/architecture/lean-vocabulary-census.test.ts": {
+      "file": "tests/architecture/lean-vocabulary-census.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "lean v3 vocabulary census",
+          "name": "Census_ReadsTheSourceTree",
+          "dynamic": false
+        },
+        {
+          "suite": "lean v3 vocabulary census",
+          "name": "Source_HoldsNoForbiddenToken",
+          "dynamic": false
+        },
+        {
+          "suite": "lean v3 vocabulary census",
+          "name": "EachToken_FiresOnAPlantedLine",
           "dynamic": false
         }
       ]
@@ -18987,58 +19000,6 @@
         }
       ]
     },
-    "tests/unit/adapters/cli/cli-init.test.ts": {
-      "file": "tests/unit/adapters/cli/cli-init.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "remit init CLI (DR-5 rename stub)",
-          "name": "CliInit_NoArgs_DoesNotDispatch_AndExitsNonZero",
-          "dynamic": false
-        },
-        {
-          "suite": "remit init CLI (DR-5 rename stub)",
-          "name": "CliInit_PrintsRenameMessage_PointingAtOnboard",
-          "dynamic": false
-        },
-        {
-          "suite": "remit init CLI (DR-5 rename stub)",
-          "name": "CliInit_LegacyRuntimeFlag_StillStubsAndDoesNotDispatch",
-          "dynamic": false
-        },
-        {
-          "suite": "remit init CLI (DR-5 rename stub)",
-          "name": "CliInit_LegacyNonInteractiveFlag_StillStubs",
-          "dynamic": false
-        },
-        {
-          "suite": "remit init CLI (DR-5 rename stub)",
-          "name": "CliInit_LegacyJsonFlag_StillStubs_NoDispatch",
-          "dynamic": false
-        }
-      ]
-    },
-    "tests/unit/adapters/cli/cli-install-skills.test.ts": {
-      "file": "tests/unit/adapters/cli/cli-install-skills.test.ts",
-      "runner": "vitest:root",
-      "cases": [
-        {
-          "suite": "remit install-skills CLI (DR-5 rename stub)",
-          "name": "CliInstallSkills_NoArgs_DoesNotInstall_AndExitsNonZero",
-          "dynamic": false
-        },
-        {
-          "suite": "remit install-skills CLI (DR-5 rename stub)",
-          "name": "CliInstallSkills_PrintsRenameMessage_PointingAtOnboard",
-          "dynamic": false
-        },
-        {
-          "suite": "remit install-skills CLI (DR-5 rename stub)",
-          "name": "CliInstallSkills_LegacyAgentFlag_StillStubs_NoInstall",
-          "dynamic": false
-        }
-      ]
-    },
     "tests/unit/adapters/cli/cli-long-running.test.ts": {
       "file": "tests/unit/adapters/cli/cli-long-running.test.ts",
       "runner": "vitest:root",
@@ -19140,26 +19101,6 @@
           "dynamic": false
         },
         {
-          "suite": "init command (DR-5 rename stub)",
-          "name": "InitCommand_IsRenameStub_DoesNotDispatch",
-          "dynamic": false
-        },
-        {
-          "suite": "init command (DR-5 rename stub)",
-          "name": "InitCommand_PrintsRenameMessage_PointingAtOnboard",
-          "dynamic": false
-        },
-        {
-          "suite": "init command (DR-5 rename stub)",
-          "name": "InitCommand_WithRuntimeFlag_StillStubsAndDoesNotDispatch",
-          "dynamic": false
-        },
-        {
-          "suite": "init command (DR-5 rename stub)",
-          "name": "InitCommand_ExitsNonZero_NotCommandNotFound",
-          "dynamic": false
-        },
-        {
           "suite": "CLI exit-code mapping (DR-3)",
           "name": "CLI_ExitCodesTable_IsExported",
           "dynamic": false
@@ -19217,21 +19158,6 @@
         {
           "suite": "commanderErrorToResult mapping table (F-024-CMDR)",
           "name": "RunCli_CommanderErrorJsonPath_EmitsEnvelopeShape",
-          "dynamic": false
-        },
-        {
-          "suite": "install-skills subcommand (DR-5 rename stub)",
-          "name": "cli_InstallSkillsSubcommand_StillRegistered_ForRenameMessage",
-          "dynamic": false
-        },
-        {
-          "suite": "install-skills subcommand (DR-5 rename stub)",
-          "name": "cli_InstallSkillsSubcommand_NeverDispatchesToBridge",
-          "dynamic": false
-        },
-        {
-          "suite": "install-skills binary smoke (DR-5 rename stub)",
-          "name": "cli_InstallSkillsBinary_HelpAgainstTempHome_ExitsZero",
           "dynamic": false
         },
         {
@@ -30266,7 +30192,7 @@
         },
         {
           "suite": "StaleCover \u2014 a capability weld that nothing declares it emits",
-          "name": "StaleCover_PlannedOrRetired_IsExcludedByLifecycle",
+          "name": "StaleCover_Planned_IsExcludedByLifecycle",
           "dynamic": false
         },
         {
@@ -51607,6 +51533,11 @@
         },
         {
           "suite": "prepare \u2014 the continuation after a design revision",
+          "name": "Prepare_AContinuationThatChangesAnUncoveredTask_IsRefusedAsAScopeEscape",
+          "dynamic": false
+        },
+        {
+          "suite": "prepare \u2014 the continuation after a design revision",
           "name": "Prepare_AContinuationBesideAStateDocument_LeavesTheDocumentAsItWas",
           "dynamic": false
         },
@@ -57843,6 +57774,37 @@
         {
           "suite": "Task-support capability gating (#1273 / T32)",
           "name": "Dispatch_NoTaskSupportClient_FallsBackToOneShotIgnoringTaskOption",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/workflow/capsule/capsule-diff.test.ts": {
+      "file": "tests/unit/workflow/capsule/capsule-diff.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "capsule diff",
+          "name": "EqualCapsules_GiveNoChange_AndTheSameBytes",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "RemovedMiddleTask_ReportsOneRemoval",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "DroppedChecks_AreFlagged",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "BlockingRuleMadeAdvisory_IsAWeakenedPolicy",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "ChangeOutsideTheCoveredTasks_IsAScopeEscape",
           "dynamic": false
         }
       ]

@@ -41,6 +41,7 @@ import { ConcurrencyError } from '../../events/concurrency-error.js';
 import { validateEventRowData } from '../../events/event-validation.js';
 import { DesignRevisedData, HarnessIdSchema, WorkflowStartedData, type DesignRevised, type HarnessId, type WorkflowEvent } from '../../events/schemas.js';
 import { detectRunningRuntime } from '../../install/runtimes/detect.js';
+import { continuationCapsuleDiff, type CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 import { EMBEDDED_RUNTIMES } from '../../install/runtimes/embedded.js';
 import { foldGuardInput, foldWorkflowState, rowStatusByTask } from '../../projections/guard-input/fold.js';
 import type { ToolResult } from '../../format.js';
@@ -1248,6 +1249,20 @@ async function prepareFromSnapshot(
     });
     if (!compiled.ok) return refused(compiled.refusal);
 
+    let capsuleDiff: CapsuleDiffReport | undefined;
+    if (recompile !== undefined) {
+      const diffed = await continuationCapsuleDiff(events, recompile.priorCapsuleVersion, compiled.capsule,
+        [...recompile.declaredTasks, ...recompile.invalidatedTasks], deps.bundleStore ?? ctx.eventStore.bundleStore);
+      if (!diffed.ok) {
+        const { code, message, flags } = diffed.refusal;
+        return refused({
+          code: code === 'CAPSULE_DIFF_REFUSED' ? code : 'CUSTODY_CORRUPT',
+          message,
+          ...(flags === undefined ? {} : { diffFlags: flags }),
+        });
+      }
+      capsuleDiff = diffed.report;
+    }
     const harness = detectedHarnessOf(deps.env ?? process.env);
     try {
       const receipt = await commitPreparedCapsule(
@@ -1262,6 +1277,7 @@ async function prepareFromSnapshot(
           expectedSequence: tail,
           announce,
           track: selectedPath.key.track,
+          ...(capsuleDiff === undefined ? {} : { capsuleDiff }),
           ...(harness === undefined ? {} : { detectedHarness: harness }),
           ...(planned === undefined ? {} : { bootstrap: planned }),
           ...(snapshot !== undefined ? {
