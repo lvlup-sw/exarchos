@@ -5,6 +5,7 @@
  * whose facts file exists. `diverge analyse --facts <dir> --out <file>` reads the facts and
  * writes the report with the decision of the record. No command starts a model.
  *
+ * `spec-packet` builds the work directory of a spec extractor, with its anchor list and render list beside it.
  * `spec-compile` checks a proposed design spec against its handoff root and writes the compiled spec.
  * `spec-observe` and `spec-analyse` run the spec probes on the pools of one seeded variant and score them.
  */
@@ -15,6 +16,8 @@ import { parseArgs } from 'node:util';
 import type { CliStreams } from '../run-arm.js';
 import { analyseBank, observeBank, RECORD_SITES, type ViewAnalysis } from './bank-replay.js';
 import { compileSpec } from './spec.js';
+import { anchorListText, buildSpecPacket } from './spec-packet.js';
+import { CORPUS_ROOT } from '../schema.js';
 import { observeSpecBank, splitRates, type SpecItemFacts } from './spec-replay.js';
 
 /** The margins of the record: the count of sites, the median of the primary subject and the limit for one narrowing. */
@@ -89,7 +92,7 @@ function viewReport(analysis: ViewAnalysis): unknown {
 /** Runs the replay command line. It returns the exit code: 0 for a clean run, 1 for a fail of the record and 2 for a wrong call. */
 export async function divergeCli(argv: readonly string[], streams: CliStreams): Promise<number> {
   const [sub, ...rest] = argv;
-  let flags: { bank?: string; facts?: string; out?: string; proposal?: string; root?: string; specs?: string; variant?: string };
+  let flags: { bank?: string; facts?: string; out?: string; proposal?: string; root?: string; specs?: string; variant?: string; item?: string; dir?: string };
   try {
     flags = parseArgs({
       args: rest,
@@ -101,11 +104,26 @@ export async function divergeCli(argv: readonly string[], streams: CliStreams): 
         root: { type: 'string' },
         specs: { type: 'string' },
         variant: { type: 'string' },
+        item: { type: 'string' },
+        dir: { type: 'string' },
       },
     }).values;
   } catch (error) {
     streams.err(error instanceof Error ? error.message : String(error));
     return 2;
+  }
+  if (sub === 'spec-packet') {
+    if (flags.item === undefined || flags.dir === undefined) {
+      streams.err('diverge spec-packet needs --item <family/item> --dir <new dir> [--variant <id>]');
+      return 2;
+    }
+    const packet = buildSpecPacket(path.join(CORPUS_ROOT, flags.item), flags.dir, flags.variant);
+    const anchors = `${packet.dir}.anchors.txt`;
+    const renders = `${packet.dir}.renders.json`;
+    fs.writeFileSync(anchors, anchorListText(packet));
+    fs.writeFileSync(renders, `${JSON.stringify(packet.renders, null, 1)}\n`);
+    streams.out(JSON.stringify({ dir: packet.dir, anchors, renders, sources: packet.sources, anchorCount: packet.anchors.length }));
+    return 0;
   }
   if (sub === 'spec-compile') {
     if (flags.proposal === undefined || flags.root === undefined || flags.out === undefined) {

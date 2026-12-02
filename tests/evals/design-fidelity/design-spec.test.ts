@@ -125,3 +125,24 @@ describe('probe properties and tokens', () => {
     expect(tokenValue(':root { --a: 1px; }', '--b')).toBeNull();
   });
 });
+
+describe('spec packet', () => {
+  it('offers each design document and each stylesheet with a token as a source, with unique ids', async () => {
+    const { packetSources } = await import('../../../tools/evals/design-fidelity/differential/spec-packet.js');
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'packet-test-'));
+    roots.push(root);
+    fs.mkdirSync(path.join(root, 'design'));
+    fs.mkdirSync(path.join(root, 'src', 'a'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'design', 'brief.md'), '# B\n');
+    fs.writeFileSync(path.join(root, 'design', 'mockup.html'), '<p>x</p>\n');
+    fs.writeFileSync(path.join(root, 'src', 'tokens.css'), ':root { --a: 1px; }\n');
+    fs.writeFileSync(path.join(root, 'src', 'a', 'tokens.css'), ':root { --b: 2px; }\n');
+    fs.writeFileSync(path.join(root, 'src', 'plain.css'), 'p { color: red }\n');
+    expect(packetSources(root)).toEqual([
+      { id: 'brief', kind: 'markdown', path: 'design/brief.md' },
+      { id: 'mockup', kind: 'html-mockup', path: 'design/mockup.html' },
+      { id: 'tokens', kind: 'css-tokens', path: 'src/a/tokens.css' },
+      { id: 'tokens-2', kind: 'css-tokens', path: 'src/tokens.css' },
+    ]);
+  });
+});
