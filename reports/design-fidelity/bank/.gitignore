@@ -1,4 +1,4 @@
 # Derived data. The commands `grade` and `settle` of the benchmark rebuild these files
 # from rows.jsonl, the trees and the capsules. See tools/evals/design-fidelity/README.md.
 graded.jsonl
-settlements/*/results.jsonl
+*/settlements/*/results.jsonl
