@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
 import { auditCorpus, formatAudit } from './audit-gold.js';
+import { divergeCli } from './differential/cli.js';
 import { BANK_MANIFEST, SPLITS_FILE, ingestReferences, openBank, readBankRows } from './bank.js';
 import { GRADERS_VERSION, conforms, gradeBank } from './grade.js';
 import { capsuleDirProvider, goldCapsuleProvider, scoreBank, settleBank } from './replay.js';
@@ -68,6 +69,7 @@ const USAGE = [
   '  finalize-run --bank <dir> --run-id <id> [--agent-status completed|error|timeout] [--tokens <n>] [--wall-ms <n>] [--transcript <file>]...',
   '           [--expect-model <model id>]',
   '  run-arm --dry-run --item <family/item> --arm A0 --seed <n> --bank <dir> --subject <id> [--variant <variant id>]',
+  '  diverge      observe --bank <dir> --facts <dir> | analyse --facts <dir> [--out <file>]',
   '  transcripts  --root <transcript dir> --bank <dir> --out <dir> [--run-id <id>]... [--costs <file>] [--checkout <dir>]...',
   'Each command but the last four takes --corpus <dir>. The default is the corpus of this repository.',
   '--gold builds each capsule from the hidden gold record. It is for the pipeline smoke test only.',
@@ -401,6 +403,7 @@ export async function runCli(argv: readonly string[], streams: CliStreams = { ou
     return runArmCli(argv, streams);
   }
   if (command === 'transcripts') return transcriptsCli(rest, streams);
+  if (command === 'diverge') return divergeCli(rest, streams);
   let flags: Flags;
   try {
     flags = parseArgs({ args: rest, options: FLAGS }).values;

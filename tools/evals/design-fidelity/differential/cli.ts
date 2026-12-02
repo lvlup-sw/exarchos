@@ -1,0 +1,131 @@
+/**
+ * The command line of the replay of the diverge step on a bank.
+ *
+ * `diverge observe --bank <dir> --facts <dir>` writes the facts of each item. It skips an item
+ * whose facts file exists. `diverge analyse --facts <dir> --out <file>` reads the facts and
+ * writes the report with the decision of the record. No command starts a model.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+
+import type { CliStreams } from '../run-arm.js';
+import { analyseBank, observeBank, RECORD_SITES, type ViewAnalysis } from './bank-replay.js';
+
+/** The margins of the record: the count of sites, the median of the primary subject and the limit for one narrowing. */
+export const RECORD_MARGINS = { sites: 3, median: 8, narrowLimit: 15, primary: 'sonnet' } as const;
+
+/** The decision of the record on the analyses of the full and the narrowed view. */
+export interface ReplayDecision {
+  readonly read: 'full' | 'narrow' | 'none';
+  readonly sites: 'pass' | 'fail';
+  readonly load: 'pass' | 'fail';
+  readonly result: 'pass' | 'fail';
+  readonly reason: string;
+}
+
+/** Applies the margins of the record. The narrowed view is read only when the load fails on the full view and its median is at the limit or below. */
+export function decide(full: ViewAnalysis, narrow: ViewAnalysis): ReplayDecision {
+  const sitesOf = (view: ViewAnalysis): 'pass' | 'fail' => (view.sitesSplit >= RECORD_MARGINS.sites ? 'pass' : 'fail');
+  const loadOf = (view: ViewAnalysis): 'pass' | 'fail' => ((view.medians[RECORD_MARGINS.primary] ?? Number.NaN) <= RECORD_MARGINS.median ? 'pass' : 'fail');
+  const fullMedian = full.medians[RECORD_MARGINS.primary] ?? Number.NaN;
+  if (loadOf(full) === 'pass') {
+    const sites = sitesOf(full);
+    return { read: 'full', sites, load: 'pass', result: sites, reason: `full view: ${full.sitesSplit} of 3 sites split, median ${fullMedian}` };
+  }
+  if (!(fullMedian <= RECORD_MARGINS.narrowLimit)) {
+    return { read: 'none', sites: sitesOf(full), load: 'fail', result: 'fail', reason: `full view median ${fullMedian} is above ${RECORD_MARGINS.narrowLimit}, so no narrowing` };
+  }
+  const narrowMedian = narrow.medians[RECORD_MARGINS.primary] ?? Number.NaN;
+  const sites = sitesOf(narrow);
+  const load = loadOf(narrow);
+  return {
+    read: 'narrow',
+    sites,
+    load,
+    result: sites === 'pass' && load === 'pass' ? 'pass' : 'fail',
+    reason: `full view median ${fullMedian}, narrowed view: ${narrow.sitesSplit} of 3 sites split, median ${narrowMedian}`,
+  };
+}
+
+/** Returns a short form of a value for the report. */
+function short(value: string | null, limit = 160): string | null {
+  if (value === null) return null;
+  return value.length > limit ? `${value.slice(0, limit)}…` : value;
+}
+
+/** Returns the report of one view, with each pool and its questions in short form. */
+function viewReport(analysis: ViewAnalysis): unknown {
+  return {
+    view: analysis.view,
+    medians: analysis.medians,
+    sitesSplit: analysis.sitesSplit,
+    sites: analysis.sites,
+    pools: analysis.pools.map((pool) => ({
+      itemId: pool.itemId,
+      subject: pool.subject,
+      members: pool.members,
+      liveFacts: pool.liveFacts,
+      questionCount: pool.questions.length,
+      questions: pool.questions.map((question) => ({
+        target: question.target,
+        partition: question.partition,
+        d: Number(question.d.toFixed(3)),
+        facts: question.facts.map((fact) => ({
+          name: fact.key.name,
+          base: short(fact.base),
+          classes: fact.classes.map((entry) => ({ value: short(entry.value), members: entry.members })),
+        })),
+      })),
+    })),
+  };
+}
+
+/** Runs the replay command line. It returns the exit code: 0 for a clean run, 1 for a fail of the record and 2 for a wrong call. */
+export async function divergeCli(argv: readonly string[], streams: CliStreams): Promise<number> {
+  const [sub, ...rest] = argv;
+  let flags: { bank?: string; facts?: string; out?: string };
+  try {
+    flags = parseArgs({ args: rest, options: { bank: { type: 'string' }, facts: { type: 'string' }, out: { type: 'string' } } }).values;
+  } catch (error) {
+    streams.err(error instanceof Error ? error.message : String(error));
+    return 2;
+  }
+  if (flags.facts === undefined) {
+    streams.err('diverge needs --facts <dir>');
+    return 2;
+  }
+  if (sub === 'observe') {
+    if (flags.bank === undefined) {
+      streams.err('diverge observe needs --bank <dir>');
+      return 2;
+    }
+    const files = await observeBank({ bankRoot: flags.bank, outDir: flags.facts, log: streams.err });
+    streams.out(JSON.stringify({ items: files.length, facts: path.resolve(flags.facts) }));
+    return 0;
+  }
+  if (sub === 'analyse') {
+    const files = fs
+      .readdirSync(flags.facts)
+      .filter((name) => name.endsWith('.json'))
+      .sort()
+      .map((name) => path.join(flags.facts ?? '', name));
+    const full = analyseBank(files, 'full');
+    const narrow = analyseBank(files, 'narrow');
+    const gold = analyseBank(files, 'gold');
+    const decision = decide(full, narrow);
+    const report = {
+      record: 'reports/differential-settlement/D0-record.md',
+      margins: RECORD_MARGINS,
+      sites: RECORD_SITES.map((site) => ({ id: site.id, itemId: site.itemId, subjects: site.subjects, deviating: site.deviating })),
+      decision,
+      goldAlone: { sitesSplit: gold.sitesSplit, medians: gold.medians },
+      views: { full: viewReport(full), narrow: viewReport(narrow), gold: viewReport(gold) },
+    };
+    if (flags.out !== undefined) fs.writeFileSync(flags.out, `${JSON.stringify(report, null, 1)}\n`);
+    streams.out(JSON.stringify({ decision, medians: { full: full.medians, narrow: narrow.medians, gold: gold.medians }, sitesSplit: { full: full.sitesSplit, narrow: narrow.sitesSplit, gold: gold.sitesSplit } }, null, 1));
+    return decision.result === 'pass' ? 0 : 1;
+  }
+  streams.err('Usage: diverge observe --bank <dir> --facts <dir> | diverge analyse --facts <dir> [--out <file>]');
+  return 2;
+}
