@@ -388,6 +388,25 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     </tbody>
   </table>
   </div>
+
+  <h3 id="parts">The two model parts: the blind reader and the draft run</h3>
+  <p>Two parts of the algorithm are model agents. They run in the harness, outside the trust boundary, and Remit believes nothing that they say. &ldquo;Blind&rdquo; means that a part sees no output of the other part and no sign of which answer is right.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th></th><th>Blind reader</th><th>Draft run</th></tr></thead>
+    <tbody>
+      <tr><td class="k">What it is</td><td>A model agent that reads the handoff and builds nothing. It is the role of the extractor that wrote each spec in D1.</td><td>One ordinary run of the coding agent on the task. It is the same run as a baseline run with no tool.</td></tr>
+      <tr><td class="k">Sees</td><td>The handoff sources and the list of cells from Remit. No draft tree, no answer, no other reader.</td><td>The handoff and the base tree, as today. No cell, no reading, no question.</td></tr>
+      <tr><td class="k">Gives</td><td>For each cell, one of two things: a verbatim quote that decides it, or two readings or more with one example that tells them apart.</td><td>A tree. Remit runs the probe of each cell on it, and the observed value is the default of the cell.</td></tr>
+      <tr><td class="k">Remit checks</td><td>Each quote is verbatim at its anchor. Each example is a call of a pinned probe kind. A reading becomes a clause only through an answer of the operator.</td><td>Nothing that the agent reports. Each fact comes from a probe on the tree.</td></tr>
+      <tr><td class="k">Why it is blind</td><td>A reader that sees the draft tends to accept what the draft did. Then the reading of the draft looks like the only reading.</td><td>The default must be the choice that the agent makes with no hint. A builder that sees the readings can hedge between them, and the operator then does not see what ships with no decision.</td></tr>
+      <tr><td class="k">When it runs</td><td>After Remit lists the cells. The second reader repeats only the quotes, and a cell that one reader decides and the other does not stays open.</td><td>At the same time as the reader, so it adds no wait. After the answers, it is the final tree if each default is confirmed. If not, the harness repairs it with the decided values.</td></tr>
+      <tr><td class="k">Cost</td><td>About 0.1 million tokens for each reader (assumed).</td><td>No extra token. It is the work.</td></tr>
+      <tr><td class="k">What is measured</td><td>One reader with no cell list flagged 53.2% of the latent obligations and 2.5% of the clear questions (C1). A reader with the cell list is not measured.</td><td>60 runs on the ambiguous handoffs. The runs of one model take the same reading at most open points: their verdicts differ on 6 of 47. So one draft is a fair picture of the others, and R3 tests that.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Each other step is Remit or the operator: Remit lists the cells, observes the trees, compiles the answers and writes the rows, with no model call. The control arm A0q of R0 tests the opposite choice for the builder: one agent that raises its own questions before it builds.</p>
 </section>
 
 <section id="spec">
