@@ -7,12 +7,12 @@ import { access, chmod, mkdtemp, mkdir, readFile, readdir, realpath, rm, symlink
 import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
-import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   createGitObserver, decideRelation, locateObservational, observeHead, type Observation, type ObservationalCheckout,
-} from '../../src/utils/git-observer.js';
-import { createConstrainedGitReads, observationalReader } from '../../src/utils/git-tree.js';
+} from '../../../src/utils/git-observer.js';
+import { createConstrainedGitReads, observationalReader } from '../../../src/utils/git-tree.js';
 
 const exec = promisify(execFile);
 const roots: string[] = [];
@@ -39,7 +39,7 @@ async function git(cwd: string, ...args: string[]) {
 
 /** Two registered checkouts deliberately have different branch heads and index bytes. */
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), '1928-observer-')); roots.push(root);
+  const root = await mkdtemp(join(tmpdir(), 'git-observer-')); roots.push(root);
   const main = join(root, 'main'); const linked = join(root, 'linked');
   await mkdir(main); await git(main, 'init', '-b', 'main');
   await writeFile(join(main, 'file.txt'), 'base\n'); await git(main, 'add', '.'); await git(main, 'commit', '-m', 'base');
@@ -365,7 +365,7 @@ describe('closed reads of the current checkout', () => {
  * Two commits change the gitlink. A plain `git diff` of the two commits runs the marker, which proves that the callback is reachable.
  */
 async function populatedSubmoduleFixture(): Promise<{ readonly superproject: string; readonly before: string; readonly after: string; readonly marker: string }> {
-  const root = await mkdtemp(join(tmpdir(), '1928-observer-sub-')); roots.push(root);
+  const root = await mkdtemp(join(tmpdir(), 'git-observer-sub-')); roots.push(root);
   const { program, marker } = await markerProgram(root);
   const child = join(root, 'child'); const superproject = join(root, 'super');
   await mkdir(child); await git(child, 'init', '-q', '-b', 'main');
@@ -411,7 +411,7 @@ async function worktreeConfigFixture() {
  * With `worktreeConfig`, Git also writes the worktreeConfig extension into the clone config.
  */
 async function shallowFixture(worktreeConfig = true) {
-  const root = await mkdtemp(join(tmpdir(), '1928-observer-shallow-')); roots.push(root);
+  const root = await mkdtemp(join(tmpdir(), 'git-observer-shallow-')); roots.push(root);
   const source = join(root, 'source'); const clone = join(root, 'clone');
   await mkdir(source); await git(source, 'init', '-q', '-b', 'main');
   const commits: string[] = [];

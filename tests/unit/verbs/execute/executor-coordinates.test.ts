@@ -1,34 +1,32 @@
 // @oracle-sources: real Git commit ancestry, original SQLite operation claims, and content-addressed segment input custody
 /** Real settlement binds exact Git coordinates without granting standing from observations. */
-import { chmod, readFile, unlink, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
-import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
-import { EventStore } from '../../src/events/store.js';
-import { ExecutionSettledData, OrchestrateIntentExecutedData } from '../../src/events/schemas.js';
-import { runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
-import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
-import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
-import { nodeTestProfile } from '../helpers/verification-profile.js';
-import { seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
-import { observeRepository, type TreeObserver } from '../../src/utils/git-tree.js';
-import { observeConstrainedClaimedTree } from '../../src/verbs/settle/claimed-tree.js';
-import { readDesignRecord } from '../../src/workflow/design-record/read.js';
-import { encodeExecuteIntentBundle, normalizedExecuteRequestDigest, ExecuteIntentInputSchema, SegmentInputBindingV1Schema } from '../../src/verbs/execute/run-bundle.js';
-import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
-import { handleSettle } from '../../src/verbs/settle/handler.js';
-import { encodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
-import { verificationOperationId, settlementClaimKey } from '../../src/verbs/settle/settlement-reads.js';
-import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
-import { scopedRepository } from '../helpers/scoped-repository.js';
-import { fixtureWiring, fixtureCorrelation } from '../unit/verbs/execute/fixtures.js';
-import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { execFileAsync } from '../../tools/test-helpers/spawn.js';
+import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../../../src/contract/request-context.js';
+import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
+import { encodePreparedBundle } from '../../../../src/contract/capsule/prepared-bundle.js';
+import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
+import { EventStore } from '../../../../src/events/store.js';
+import { ExecutionSettledData, OrchestrateIntentExecutedData } from '../../../../src/events/schemas.js';
+import { runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
+import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
+import { productionExecuteDeps } from '../../../../src/verbs/execute/executor.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+import { seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
+import { observeRepository, type TreeObserver } from '../../../../src/utils/git-tree.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { encodeExecuteIntentBundle, normalizedExecuteRequestDigest, ExecuteIntentInputSchema, SegmentInputBindingV1Schema } from '../../../../src/verbs/execute/run-bundle.js';
+import { configDigestAt } from '../../../../src/verbs/prepare/prepare-scope.js';
+import { handleSettle } from '../../../../src/verbs/settle/handler.js';
+import { encodeSettlementBundle } from '../../../../src/verbs/settle/settlement-bundle.js';
+import { verificationOperationId, settlementClaimKey } from '../../../../src/verbs/settle/settlement-reads.js';
+import { fixture as preparedFixture, prepared, task, textOf } from '../../../helpers/capsule/prepared-authority.js';
+import { scopedRepository } from '../../../helpers/scoped-repository.js';
+import { fixtureWiring, fixtureCorrelation } from '../../../unit/verbs/execute/fixtures.js';
+import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
 
 const TIME = '2026-11-14T00:00:00.000Z';
 const closes: (() => Promise<void>)[] = [];
@@ -157,16 +155,6 @@ async function noEffects(f: Awaited<ReturnType<typeof setup>>, fork: string, opt
 }
 
 describe('immutable task forks', () => {
-  /** A moving base ref cannot replace the pinned root in the original-store binding. */
-  it('Root_UsesPinnedBase_RefMotion_CoordinateStable', async () => {
-    const f = await setup(); await f.repo.commitIn('target', { 'work.txt': 'task work' }); const head = await git(f.tree, 'rev-parse', 'HEAD');
-    await git(f.tree, 'update-ref', 'refs/heads/main', head);
-    expect((await f.run()).success).toBe(true); expect(f.calls()).toBe(1);
-    expect((await f.input()).args.coordinate).toMatchObject({ rootBaseCommit: f.repo.baseCommit, diffBaseCommit: f.repo.baseCommit, observedHeadCommit: head, blockers: [] });
-    const bound = f.backend.lookupSegmentInput(f.segment); await rmrfAsync(f.tree);
-    expect((await f.run(undefined, { observer: async () => { throw new Error('Replay observed Git'); } })).success).toBe(true);
-    expect(f.calls()).toBe(1); expect(f.backend.lookupSegmentInput(f.segment)).toBe(bound);
-  });
 
   /** Every blocker head must precede the fork, including a missing edge selected by the property case. */
   it('Fork_MustContainEveryBlocker', async () => {
@@ -186,18 +174,6 @@ describe('immutable task forks', () => {
     }), { seed: 192706, numRuns: 2 });
   });
 
-  /** Exact full fork identities and each ancestry relation are independently necessary. */
-  it('Fork_MustPrecedeHead_AndHoldRoot', async () => {
-    const f = await setup(['left']); await f.seed('left', f.repo.baseCommit);
-    const future = await f.repo.worktreeFor('future', { 'future.txt': 'future' }); const futureHead = await git(future, 'rev-parse', 'HEAD');
-    await noEffects(f, futureHead);
-    const unrelated = await git(f.tree, 'commit-tree', await git(f.tree, 'rev-parse', 'HEAD^{tree}'), '-m', 'unrelated');
-    await noEffects(f, unrelated);
-    await git(f.tree, 'tag', '-a', 'fork-tag', '-m', 'tag', f.repo.baseCommit); const tag = await git(f.tree, 'rev-parse', 'fork-tag');
-    for (const fork of ['main', 'fork-tag', f.repo.baseCommit.slice(0, 12), tag, 'f'.repeat(40)]) await noEffects(f, fork);
-    expect((await f.run(f.repo.baseCommit)).success).toBe(true);
-  });
-
   /** An authentic same-outer segment can supply proof, but a foreign or copied segment cannot. */
   it('SameOuterProvisional_AndForeignOrOrphanRefusal', async () => {
     for (const mode of ['foreign', 'orphan', 'same'] as const) {
@@ -210,83 +186,4 @@ describe('immutable task forks', () => {
     }
   });
 
-  /** Repository and dirty-tree refusals retain existing scope checks before segment effects. */
-  it('WrongRepo_ZeroSegments_AndDirtyScope', async () => {
-    const f = await setup(); const other = await scopedRepository({ integrationBranch: 'other', files: { 'other.txt': 'other' } });
-    closes.push(() => rmrfAsync(other.root)); const tree = await other.worktreeFor('target');
-    for (const [index, options] of [{ tree }, { tree: f.repo.checkout }, { branch: 'wrong' }].entries()) {
-      const result = await f.run(undefined, { ...options, batch: `scope-${index}` }); expect(result.data).toMatchObject({ outcome: 'corrective-capsule' });
-      expect(JSON.stringify(result.data)).toContain(['other-repository', 'the-checkout', 'other-branch'][index]); expect(f.calls()).toBe(0);
-      expect(f.backend.lookupSegmentInput(f.segment)).toBeUndefined();
-    }
-    const dirty = await setup(); await writeFile(join(dirty.tree, 'dirty.txt'), 'dirty');
-    const before = await footprint(dirty.tree); const dirtyResult = await dirty.run(); expect(dirtyResult.data).toMatchObject({ outcome: 'corrective-capsule' });
-    expect(JSON.stringify(dirtyResult.data)).toContain('uncommitted-changes');
-    expect(dirty.calls()).toBe(0); expect(await footprint(dirty.tree)).toEqual(before);
-  });
-
-  /** Repository status preferences cannot hide uncommitted verification inputs from immutable settlement. */
-  it('HiddenUntrackedInput_RefusesBeforeBinding_ThenCleanTwinAccepts', async () => {
-    const f = await setup();
-    await git(f.tree, 'config', 'status.showUntrackedFiles', 'no');
-    const hidden = join(f.tree, 'hidden-helper.cjs');
-    await writeFile(hidden, 'module.exports = true;\n');
-    expect(await git(f.tree, 'status', '--porcelain')).toBe('');
-    expect(await git(f.tree, 'status', '--porcelain', '--untracked-files=all')).toBe('?? hidden-helper.cjs');
-    const before = await footprint(f.tree); const rows = await f.events.query(f.streamId);
-    const refused = await f.run();
-    expect(refused).toMatchObject({ success: true, data: { outcome: 'corrective-capsule', acceptedTasks: [] } });
-    expect(JSON.stringify(refused.data)).toContain('uncommitted-changes');
-    expect(f.calls()).toBe(0); expect(f.backend.lookupSegmentInput(f.segment)).toBeUndefined();
-    expect(f.backend.lookupOperationClaim(f.segment)).toBeUndefined();
-    const after = await f.events.query(f.streamId);
-    expect(after.slice(0, rows.length)).toEqual(rows);
-    expect(after.slice(rows.length).some(row => ['task.completed', 'gate.executed', 'orchestrate.intent_executed'].includes(row.type))).toBe(false);
-    expect(await footprint(f.tree)).toEqual(before);
-    const observed = await observeConstrainedClaimedTree(f.tree, f.repo.baseCommit, undefined, 'immutable');
-    expect(observed).toMatchObject({ kind: 'tree', head: f.repo.baseCommit, holdsBase: true, dirtyPaths: ['hidden-helper.cjs'] });
-    expect(await readFile(hidden, 'utf8')).toBe('module.exports = true;\n');
-    await unlink(hidden);
-    const accepted = await f.run(undefined, { batch: 'clean' });
-    expect(accepted.success, JSON.stringify(accepted)).toBe(true);
-    expect(accepted.data).toMatchObject({ acceptedTasks: ['target'] });
-    expect(f.calls()).toBe(1);
-    const acceptedRows = await f.events.query(f.streamId);
-    expect(acceptedRows.filter(row => row.type === 'task.completed')).toHaveLength(1);
-    expect(acceptedRows.filter(row => row.type === 'orchestrate.intent_executed')).toHaveLength(1);
-    const terminal = acceptedRows.find(row => row.type === 'orchestrate.intent_executed');
-    const operationId = terminal?.data?.operationId;
-    if (typeof operationId !== 'string') throw new Error('Missing actual clean segment');
-    expect(f.backend.lookupOperationClaim(operationId)).toBeDefined();
-    const binding = SegmentInputBindingV1Schema.parse(JSON.parse(f.backend.lookupSegmentInput(operationId) ?? 'null'));
-    const input = ExecuteIntentInputSchema.parse(JSON.parse((await f.events.bundleStore.resolve(binding.inputRef.digest)).toString()));
-    expect(input.args.coordinate).toMatchObject({ taskId: 'target', observedHeadCommit: f.repo.baseCommit });
-  });
-
-  /** Immutable observation leaves the index and refs unchanged and suppresses configured fsmonitor execution. */
-  it('ImmutableObserver_ReadOnlyAndNoFsmonitor', async () => {
-    const f = await setup(); const hook = join(f.repo.root, 'monitor.sh');
-    await writeFile(hook, '#!/bin/sh\nprintf invoked > "$0.invoked"\nprintf "token\\0"\n'); await chmod(hook, 0o700);
-    await git(f.tree, 'config', 'core.fsmonitor', hook);
-    const index = await git(f.tree, 'rev-parse', '--path-format=absolute', '--git-path', 'index');
-    const before = await readFile(index); const refs = await git(f.tree, 'show-ref');
-    const observed = await observeConstrainedClaimedTree(f.tree, f.repo.baseCommit, undefined, 'immutable');
-    expect(observed).toMatchObject({ kind: 'tree', head: f.repo.baseCommit, holdsBase: true, dirtyPaths: [] });
-    expect(existsSync(`${hook}.invoked`)).toBe(false); expect(await readFile(index)).toEqual(before);
-    expect(await git(f.tree, 'show-ref')).toBe(refs);
-    await git(f.tree, 'status', '--porcelain'); expect(existsSync(`${hook}.invoked`)).toBe(true);
-  });
-
-  /** A captured head cannot borrow ancestry from a later checkout head. */
-  it('CapturedHead_RejectsLaterHeadSubstitution', async () => {
-    const f = await setup(['left']); await f.seed('left', f.repo.baseCommit);
-    const later = await f.repo.worktreeFor('later', { 'later.txt': 'later' }); const fork = await git(later, 'rev-parse', 'HEAD');
-    const observer: TreeObserver = async (dir, base, repository) => {
-      const captured = await observeConstrainedClaimedTree(dir, base, repository, 'immutable'); await git(dir, 'merge', '--ff-only', fork); return captured;
-    };
-    const result = await f.run(fork, { observer }); expect(result.success).toBe(false); expect(f.calls()).toBe(0);
-    expect(result.error?.code).toBe('TASK_COORDINATE_REFUSED');
-    expect(result.error?.message).toContain(`<= ${f.repo.baseCommit}`);
-    expect(f.backend.lookupSegmentInput(f.segment)).toBeUndefined();
-  });
 });

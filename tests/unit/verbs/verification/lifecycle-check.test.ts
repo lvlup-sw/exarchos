@@ -3,20 +3,18 @@
 import { mkdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, it, vi } from 'vitest';
-import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../src/dispatch/caller-identity.js';
-import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
-import { EventStore } from '../../src/events/store.js';
-import { handleRunTests } from '../../src/lifecycle/run-tests.js';
-import { HostedAdequacyPending } from '../../src/verbs/gates/gate-runner.js';
-import { runApprovedCheck, type CheckExecutor } from '../../src/verbs/verification/check-executor.js';
-import { admitLifecycleLegs, standaloneTestHost, type LifecycleLeg } from '../../src/verbs/verification/lifecycle-check.js';
-import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
-import { scopedRepository } from '../helpers/scoped-repository.js';
-import { execFileAsync } from '../../tools/test-helpers/spawn.js';
-import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-
-vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
+import { expect, it } from 'vitest';
+import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
+import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
+import { EventStore } from '../../../../src/events/store.js';
+import { handleRunTests } from '../../../../src/lifecycle/run-tests.js';
+import { HostedAdequacyPending } from '../../../../src/verbs/gates/gate-runner.js';
+import { runApprovedCheck, type CheckExecutor } from '../../../../src/verbs/verification/check-executor.js';
+import { admitLifecycleLegs, standaloneTestHost, type LifecycleLeg } from '../../../../src/verbs/verification/lifecycle-check.js';
+import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
+import { scopedRepository } from '../../../helpers/scoped-repository.js';
+import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
+import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 /** The capabilities of the trusted fixture caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit', 'admission:issue-gate-evidence'];
@@ -50,7 +48,7 @@ const BOTH_LEGS: readonly LifecycleLeg[] = [{ kind: 'command', argv: ['node', 't
  * Each check script appends a marker outside its checkout.
  */
 async function lifecycleFixture() {
-  const root = makeTempDir('1928-lifecycle-');
+  const root = makeTempDir('lifecycle-check-');
   const markers = join(root, 'markers');
   await mkdir(markers);
   const marker = (name: string) => join(markers, name);

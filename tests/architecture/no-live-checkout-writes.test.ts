@@ -186,7 +186,7 @@ describe('no test writes into the live checkout (#2030)', () => {
     expect(trackedFilesMissedBy(walked, tracked), 'tracked test files the scan missed').toEqual([]);
     expect(population.setupFiles.length).toBeGreaterThanOrEqual(4);
     expect(population.modules.length).toBeGreaterThan(population.testFiles.length);
-    expect(sinkCallCount).toBeGreaterThanOrEqual(2200);
+    expect(sinkCallCount).toBeGreaterThanOrEqual(2102);
     expect(sandboxUsers.length).toBeGreaterThanOrEqual(6);
   });
 

@@ -11,7 +11,7 @@ import { textOf } from '../helpers/capsule/prepared-authority.js';
 import {
   DRIVER, TASKS, data, makeBarrier, prepareRequest, record,
   settleArgs, typedTasks, withRaceRepository, type RaceRepository,
-} from '../helpers/capsule/s6-process-race.js';
+} from '../helpers/capsule/process-race.js';
 
 const PROCESS_TIMEOUT = 100_000;
 
@@ -45,7 +45,7 @@ describe('packaged prepared authority', () => {
       const claims = TASKS.map((id, index) => ({ taskId: id, fields: { worktreePath: trees[index], files: [`src/${id}.js`] }, evidence: [] }));
       const hold = await makeBarrier(fixture.controls, 'second-task-integration');
       const args = settleArgs(first.capsuleVersion, claims);
-      const pending = fixture.cli(args, { S6_BARRIER: hold.directory });
+      const pending = fixture.cli(args, { RACE_BARRIER: hold.directory });
       void pending.catch(() => undefined);
       try {
         expect(await hold.wait()).toEqual({ tree: trees[1], gate: 'integration-suite' });
