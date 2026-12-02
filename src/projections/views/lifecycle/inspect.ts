@@ -2,6 +2,7 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { foldAttribution } from '../../attribution.js';
+import { recordedCapsuleDiff } from '../../../workflow/capsule/capsule-diff.js';
 
 import type { DispatchContext } from '../../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../format.js';
@@ -35,10 +36,11 @@ export const InspectQuerySchema = z.object({
   firstWhen: z.string().min(1).describe(
     'First state where path=value. Use JSON or plain text for the value. Escape literal dots in paths with \\.',
   ).optional(),
+  capsuleDiff: z.string().regex(/^[1-9]\d*\.\.[1-9]\d*$/u).describe('Two capsule versions in the form n..m').optional(),
 }).refine(
-  ({ follow, at, diff, firstWhen }) =>
-    [follow === true, at !== undefined, diff !== undefined, firstWhen !== undefined].filter(Boolean).length <= 1,
-  { message: 'Choose one of --follow, --at, --diff, and --first-when' },
+  ({ follow, at, diff, firstWhen, capsuleDiff }) =>
+    [follow === true, at !== undefined, diff !== undefined, firstWhen !== undefined, capsuleDiff !== undefined].filter(Boolean).length <= 1,
+  { message: 'Choose one of --follow, --at, --diff, --first-when and --capsule-diff' },
 );
 
 function parseBound(text: string): AsOfBound | undefined {
@@ -176,7 +178,7 @@ export async function handleViewInspect(
   const query = InspectQuerySchema.safeParse(args);
   if (!query.success) return invalidInput(query.error.issues[0]?.message ?? 'Invalid inspect query');
 
-  const { at, diff, firstWhen } = query.data;
+  const { at, diff, firstWhen, capsuleDiff } = query.data;
   const bound = at === undefined ? undefined : parseBound(at);
   if (at !== undefined && bound === undefined) {
     return invalidInput('inspect --at expects a sequence or a UTC timestamp with milliseconds');
@@ -207,6 +209,13 @@ export async function handleViewInspect(
         },
         _meta: { workflowExists: false },
       };
+    }
+
+    if (capsuleDiff !== undefined) {
+      const [fromVersion, toVersion] = capsuleDiff.split('..').map(Number);
+      const read = await recordedCapsuleDiff(featureId, events, fromVersion ?? 0, toVersion ?? 0, eventStore.bundleStore);
+      if (!read.ok) return { success: false, error: { code: read.refusal.code, message: read.refusal.message } };
+      return inspected(featureId, events, limit, foldWorkflowState(events), { capsuleDiff: read.report });
     }
 
     if (predicate !== undefined) {
@@ -357,6 +366,12 @@ const InspectData = z
     diff: InspectDiffSchema.optional(),
     firstWhen: InspectFirstWhenSchema.optional(),
     attribution: InspectAttributionSchema.optional(),
+    capsuleDiff: z.object({
+      from: z.object({ capsuleVersion: z.number(), capsuleDigest: z.string() }),
+      to: z.object({ capsuleVersion: z.number(), capsuleDigest: z.string() }),
+      sections: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+      flags: z.array(z.record(z.string(), z.unknown())),
+    }).optional(),
   })
   .passthrough();
 

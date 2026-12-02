@@ -4,10 +4,10 @@
   "identity": "(suite path within the file, test name, runner) \u2014 path is metadata, never identity",
   "countingSemantics": "Cases are CALL SITES, not expanded executions. A table-driven `it.each([...])` is one entry here and N tests at runtime, so this total is not comparable to any runner's expanded count and no runner totals are pinned here \u2014 a pinned pair went stale the first time the tree grew. The call site is the right unit for reconciliation: it survives a move, whereas an expansion index depends on the table contents and would churn on any data edit. A drop in call sites is the signal this oracle exists to catch.",
   "totals": {
-    "testFiles": 1104,
-    "parsedFiles": 1060,
+    "testFiles": 1105,
+    "parsedFiles": 1061,
     "shellFiles": 44,
-    "cases": 10771,
+    "cases": 10777,
     "dynamicTitles": 241,
     "unparseableFiles": 0
   },
@@ -51607,6 +51607,11 @@
         },
         {
           "suite": "prepare \u2014 the continuation after a design revision",
+          "name": "Prepare_AContinuationThatChangesAnUncoveredTask_IsRefusedAsAScopeEscape",
+          "dynamic": false
+        },
+        {
+          "suite": "prepare \u2014 the continuation after a design revision",
           "name": "Prepare_AContinuationBesideAStateDocument_LeavesTheDocumentAsItWas",
           "dynamic": false
         },
@@ -57843,6 +57848,37 @@
         {
           "suite": "Task-support capability gating (#1273 / T32)",
           "name": "Dispatch_NoTaskSupportClient_FallsBackToOneShotIgnoringTaskOption",
+          "dynamic": false
+        }
+      ]
+    },
+    "tests/unit/workflow/capsule/capsule-diff.test.ts": {
+      "file": "tests/unit/workflow/capsule/capsule-diff.test.ts",
+      "runner": "vitest:root",
+      "cases": [
+        {
+          "suite": "capsule diff",
+          "name": "EqualCapsules_GiveNoChange_AndTheSameBytes",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "RemovedMiddleTask_ReportsOneRemoval",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "DroppedChecks_AreFlagged",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "BlockingRuleMadeAdvisory_IsAWeakenedPolicy",
+          "dynamic": false
+        },
+        {
+          "suite": "capsule diff",
+          "name": "ChangeOutsideTheCoveredTasks_IsAScopeEscape",
           "dynamic": false
         }
       ]

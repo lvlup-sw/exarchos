@@ -36,6 +36,7 @@ import {
 } from '../../events/schemas.js';
 import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/types.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile } from './types.js';
+import type { CapsuleDiffReport } from '../../workflow/capsule/capsule-diff.js';
 
 export { PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION, PreparedBundleV1Schema, encodePreparedBundle, decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
 import { PREPARED_BUNDLE_KIND, encodePreparedBundle, validatePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
@@ -94,6 +95,8 @@ export interface PreparedCommit {
   readonly track?: string | null;
   /** The harness that ran this prepare, from its environment. */
   readonly detectedHarness?: HarnessId;
+  /** On a continuation: the delta from the prior capsule. The receipt carries it. */
+  readonly capsuleDiff?: CapsuleDiffReport;
   /**
    * The recompile of a continuation: the first compilation after a design revision. The commit
    * appends one `capsule.recompiled` row for it, after the announcements and before the record.
@@ -238,6 +241,7 @@ export async function commitPreparedCapsule(
               tailSequence: snapshot.version + events.length,
               bundleRefs: [ref],
               ...(recompile !== undefined ? { recompile } : {}),
+              ...(commit.capsuleDiff === undefined ? {} : { capsuleDiff: commit.capsuleDiff }),
             },
           };
         });

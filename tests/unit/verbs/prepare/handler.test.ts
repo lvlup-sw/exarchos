@@ -12,6 +12,7 @@
 //
 // @oracle-sources: ../../../../src/verbs/prepare/handler.ts, the prepared bundle read back out of the content-addressed store and re-digested rather than compared with the in-process capsule
 
+import { handleViewInspect } from '../../../../src/projections/views/lifecycle/inspect.js';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -1442,7 +1443,7 @@ describe('prepare — the continuation after a design revision', () => {
     const first = receiptOf(await prepare({ featureId: STREAM }));
     receiptOf(await prepare({ featureId: twin }));
     await revise(first, 'batch-revising', ['task-named']);
-    const moved = rewording(CONTINUATION_PLAN, 'task-ready');
+    const moved = rewording(CONTINUATION_PLAN, 'task-named');
     await replan(moved);
     await replan(moved, twin);
 
@@ -1464,6 +1465,39 @@ describe('prepare — the continuation after a design revision', () => {
     expect(await announcedTasks()).toEqual(CONTINUATION_PLAN.map(({ id }) => id));
     expect(await announcedTasks(twin)).toEqual(await announcedTasks());
     expect((await readdir(stateDir)).filter((name) => name.endsWith('.state.json'))).toEqual([]);
+  });
+
+  /**
+   * A revision that names one task cannot reword another. The continuation refuses with a scope escape and records nothing.
+   * The receipt of an allowed continuation carries the section-grouped diff with the deviation of each changed task.
+   */
+  it('Prepare_AContinuationThatChangesAnUncoveredTask_IsRefusedAsAScopeEscape', async () => {
+    await seedDelegatingFeature(CONTINUATION_PLAN);
+    const first = receiptOf(await prepare({ featureId: STREAM }));
+    await revise(first, 'batch-revising', ['task-named']);
+    await replan(rewording(CONTINUATION_PLAN, 'task-ready'));
+    const before = await rowCount();
+
+    const refused = await prepare({ featureId: STREAM });
+    expect(refused.success).toBe(false);
+    expect(refused.error?.code).toBe('CAPSULE_DIFF_REFUSED');
+    const flags = (refused.error as { diffFlags?: readonly { code: string; taskId?: string }[] } | undefined)?.diffFlags ?? [];
+    expect(flags.length).toBeGreaterThan(0);
+    expect(flags.every((flag) => flag.code === 'SCOPE_ESCAPE' && flag.taskId === 'task-ready')).toBe(true);
+    expect(await rowsAfter(before)).toEqual([]);
+
+    await replan(rewording(CONTINUATION_PLAN, 'task-named'));
+    const continued = receiptOf(await prepare({ featureId: STREAM }));
+    expect(continued.capsuleDiff?.flags).toEqual([]);
+    expect(continued.capsuleDiff?.sections.graph).toContainEqual(expect.objectContaining({
+      path: 'tasks.task-named.title', taskId: 'task-named', deviationIds: [expect.any(String)],
+    }));
+    const read = await handleViewInspect(
+      { featureId: STREAM, capsuleDiff: `${first.capsuleVersion}..${continued.capsuleVersion}` },
+      { stateDir, eventStore: store },
+    );
+    expect(read.success).toBe(true);
+    expect((read.data as { capsuleDiff?: unknown }).capsuleDiff).toEqual(continued.capsuleDiff);
   });
 
   /**

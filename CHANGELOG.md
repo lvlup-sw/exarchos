@@ -4,6 +4,11 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Capsule revision diff
+
+- A continuation prepare refuses with `CAPSULE_DIFF_REFUSED` when the revised capsule drops a check, weakens a policy, or changes a task that no accepted deviation covers. Otherwise its receipt carries the diff.
+- `remit inspect -f <workflow> --capsule-diff 1..2` shows the diff between two recorded capsules.
+
 ### Custody and discovery
 
 - `remit find -q <terms> [--all | -f <workflow>]` lists matching capsule pins from the local store. It searches envelope fields only and writes nothing.

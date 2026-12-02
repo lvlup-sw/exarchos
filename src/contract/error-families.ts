@@ -404,6 +404,10 @@ export const PREPARE_REFUSAL_CODES = [
   'RUNTIME_UNFIT',
   /** The settlement bundle of a bound design revision cannot be read, or it lacks an accepted change that the row names. */
   'REVISION_UNREADABLE',
+  /** The prior capsule of a continuation is missing from custody or does not match its pin. */
+  'CUSTODY_CORRUPT',
+  /** The revised capsule drops a check, weakens a policy or changes a task that no accepted deviation covers. */
+  'CAPSULE_DIFF_REFUSED',
 ] as const;
 
 export type PrepareRefusalCode = (typeof PREPARE_REFUSAL_CODES)[number];
