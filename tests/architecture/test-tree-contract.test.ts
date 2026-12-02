@@ -115,6 +115,17 @@ function ownersByGlob(tier: string): string[] {
     .sort();
 }
 
+/**
+ * The roots that held tests before every test moved into `tests/`. A test file under one of
+ * them runs under no tier policy, so each root must hold no tracked test file.
+ */
+const FORMER_TEST_ROOTS: readonly string[] = [
+  'src/', 'scripts/', 'test/', 'benchmarks/', 'docs/evals/', 'eslint-rules/', 'renovate-config/',
+];
+
+/** A test file by its name, whichever runner runs it. */
+const IS_TEST_FILE = /\.(test|spec|bench)\.(ts|tsx|mts|cts|js|mjs|cjs|jsx)$|\.test\.sh$/;
+
 describe('TestTree', () => {
   /** A tier directory with no declared owner fails here, before a file arrives in it. */
   it('EveryTierDirectory_IsCollectedByExactlyOneProject', () => {
@@ -304,5 +315,18 @@ describe('TestTree', () => {
 
     const collectedRunFiles = collectedFiles.filter((f) => f.includes('/runs/'));
     expect(collectedRunFiles, 'a captured run artifact reached a vitest project').toEqual([]);
+  });
+
+  /**
+   * The test reads the tracked files, not a runner glob, because a file under a former root is
+   * what a glob misses. A seeded path proves that the matcher sees each root.
+   */
+  it('FormerTestRoots_HoldNoTrackedTestFile', async () => {
+    const tracked = (await execFileAsync('git', ['ls-files', '-z'], { cwd: REPO_ROOT })).split('\0');
+    const misplaced = (files: readonly string[]): string[] =>
+      files.filter((f) => IS_TEST_FILE.test(f) && FORMER_TEST_ROOTS.some((root) => f.startsWith(root)));
+
+    expect(misplaced(FORMER_TEST_ROOTS.map((root) => `${root}seeded.test.ts`))).toHaveLength(FORMER_TEST_ROOTS.length);
+    expect(misplaced(tracked), 'test files under a former test root').toEqual([]);
   });
 });
