@@ -16,11 +16,11 @@ import { runCli, runCliAction } from '../cli-runner.js';
 import { scopedRepository } from '../scoped-repository.js';
 import { withHermeticEnv } from '../hermetic.js';
 
-export const STREAM = 's6-process-race';
+export const STREAM = 'process-race';
 export const PLAN = 'design.md';
 export const BASE = 'integration';
 export const TASKS = ['T-01', 'T-02'] as const;
-export const DRIVER = fileURLToPath(new URL('./s6-race-driver.mjs', import.meta.url));
+export const DRIVER = fileURLToPath(new URL('./race-driver.mjs', import.meta.url));
 
 type RecordValue = Record<string, unknown>;
 
@@ -104,11 +104,11 @@ export async function gitBarrier(root: string, checkout: string) {
   const bin = path.join(root, 'bin');
   await mkdir(bin);
   const wrapper = path.join(bin, 'git');
-  await writeFile(wrapper, `#!/usr/bin/env node\nprocess.argv.splice(2, 0, 'git');\nimport(${JSON.stringify(new URL('./s6-race-driver.mjs', import.meta.url).href)});\n`);
+  await writeFile(wrapper, `#!/usr/bin/env node\nprocess.argv.splice(2, 0, 'git');\nimport(${JSON.stringify(new URL('./race-driver.mjs', import.meta.url).href)});\n`);
   await chmod(wrapper, 0o755);
   return (barrier: Barrier) => ({
     PATH: `${bin}${path.delimiter}${process.env.PATH ?? ''}`,
-    S6_REAL_GIT: realGit, S6_CHECKOUT: checkout, S6_BARRIER: barrier.directory,
+    RACE_REAL_GIT: realGit, RACE_CHECKOUT: checkout, RACE_BARRIER: barrier.directory,
   });
 }
 

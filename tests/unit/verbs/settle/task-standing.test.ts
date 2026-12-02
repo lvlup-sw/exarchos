@@ -4,18 +4,18 @@
 import { createHash } from 'node:crypto';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
-import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
-import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
-import { EventStore } from '../../src/events/store.js';
-import { ExecutionSettledData, OrchestrateIntentExecutedData, type WorkflowEvent } from '../../src/events/schemas.js';
-import { ArtifactIdSchema } from '../../src/workflow/admission/types.js';
-import { readDesignRecord } from '../../src/workflow/design-record/read.js';
-import { encodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
-import { encodeSettlementBundle, type SettlementBundleV1 } from '../../src/verbs/settle/settlement-bundle.js';
-import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
-import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../../../src/contract/request-context.js';
+import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
+import { encodePreparedBundle } from '../../../../src/contract/capsule/prepared-bundle.js';
+import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
+import { EventStore } from '../../../../src/events/store.js';
+import { ExecutionSettledData, OrchestrateIntentExecutedData, type WorkflowEvent } from '../../../../src/events/schemas.js';
+import { ArtifactIdSchema } from '../../../../src/workflow/admission/types.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { encodeExecuteIntentBundle } from '../../../../src/verbs/execute/run-bundle.js';
+import { encodeSettlementBundle, type SettlementBundleV1 } from '../../../../src/verbs/settle/settlement-bundle.js';
+import { fixture as preparedFixture, prepared, task, textOf } from '../../../helpers/capsule/prepared-authority.js';
+import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const HEAD = 'b'.repeat(40);
 const ROOT = 'a'.repeat(40);
@@ -24,7 +24,7 @@ const closes: (() => Promise<void>)[] = [];
 
 /** Baseline source lacks the resolver, which yields no proof rather than an import failure. */
 async function resolver() {
-  try { return await import('../../src/verbs/settle/task-standing.js'); }
+  try { return await import('../../../../src/verbs/settle/task-standing.js'); }
   catch (error) {
     if (error instanceof Error && /Cannot find module|Failed to load url|ERR_MODULE_NOT_FOUND/.test(error.message)) return undefined;
     throw error;

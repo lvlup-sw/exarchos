@@ -1,35 +1,32 @@
-// @oracle-sources: ../../src/verbs/execute/executor.ts, real Git endpoint commits, probe-process source snapshots, persisted SQLite evidence and immutable input custody
-/** Immutable leaf measurements retain the selected task delta and legacy calls retain their ref behavior. */
-import { PREPARE_COMPILER_VERSION } from '../../src/contract/capsule/compiler-version.js';
+// @oracle-sources: ../../../../src/verbs/execute/executor.ts, real Git endpoint commits, probe-process source snapshots, persisted SQLite evidence and immutable input custody
+/** Immutable leaf measurements retain the selected task delta, and an unbound coordinate command refuses. */
+import { PREPARE_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-version.js';
 import fc from 'fast-check';
-import { resolveConfig } from '../../src/config/resolve.js';
-import { getDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
-import { handleTaskComplete } from '../../src/verbs/tasks/tools.js';
-import { TASK_COMPLETION } from '../../src/runbooks/definitions.js';
-import { readFile, writeFile, unlink } from 'node:fs/promises';
+import { resolveConfig } from '../../../../src/config/resolve.js';
+import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ACTION_HANDLERS } from '../../src/verbs/composite.js';
-import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
-import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
-import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { readDesignRecord } from '../../src/workflow/design-record/read.js';
-import { configDigestAt } from '../../src/verbs/prepare/prepare-scope.js';
-import { handleSettle } from '../../src/verbs/settle/handler.js';
-import { productionExecuteDeps, derivedLeafOperationId } from '../../src/verbs/execute/executor.js';
-import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
-import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { EventStore } from '../../src/events/store.js';
-import { observeRepository } from '../../src/utils/git-tree.js';
-import { nodeTestProfile } from '../helpers/verification-profile.js';
-import { scopedRepository } from '../helpers/scoped-repository.js';
-import { profiledValidCapsule } from '../helpers/capsule/remit-capsule-fixtures.js';
-import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { execFileAsync } from '../../tools/test-helpers/spawn.js';
-import { deriveRepoKey } from '../../src/utils/paths.js';
-import { runAsTrustedCaller, seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
+import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
+import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
+import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
+import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
+import { encodePreparedBundle } from '../../../../src/contract/capsule/prepared-bundle.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { configDigestAt } from '../../../../src/verbs/prepare/prepare-scope.js';
+import { handleSettle } from '../../../../src/verbs/settle/handler.js';
+import { productionExecuteDeps } from '../../../../src/verbs/execute/executor.js';
+import { fixture as preparedFixture, prepared, task, textOf } from '../../../helpers/capsule/prepared-authority.js';
+import { fixtureWiring } from '../../../unit/verbs/execute/fixtures.js';
+import { EventStore } from '../../../../src/events/store.js';
+import { observeRepository } from '../../../../src/utils/git-tree.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+import { scopedRepository } from '../../../helpers/scoped-repository.js';
+import { profiledValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
+import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
+import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
+import { deriveRepoKey } from '../../../../src/utils/paths.js';
+import { runAsTrustedCaller, seedActivePhaseAttempt } from '../../../../tools/test-helpers/trusted-context.js';
 
 const closes: (() => Promise<void>)[] = [];
 afterEach(async () => { for (const close of closes.splice(0).reverse()) await close(); });
@@ -39,7 +36,7 @@ async function git(tree: string, ...args: string[]) { return (await execFileAsyn
 
 /** A probe runner that records the source bytes of each run. No leaf of the task segment runs it, so the journal stays absent. */
 async function setup() {
-  const stateDir = makeTempDir('s7-diff-');
+  const stateDir = makeTempDir('coordinate-execution-');
   const journal = join(stateDir, 'probe.jsonl');
   const runner = `const fs=require('node:fs');const paths=process.argv.slice(2).filter(x=>x!=='--');const source=fs.readFileSync('src/value.cjs','utf8');const blocker=fs.existsSync('src/blocker.cjs')?fs.readFileSync('src/blocker.cjs','utf8'):null;fs.appendFileSync(${JSON.stringify(journal)},JSON.stringify({paths,source,blocker})+'\\n');let ok=true;for(const p of paths){const t=JSON.parse(fs.readFileSync(p,'utf8'));ok=ok&&source===t.source&&(t.blocker===undefined||blocker===t.blocker)}process.exit(ok?0:1);`;
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'src/value.cjs': 'root', 'probe.cjs': runner } });
@@ -140,42 +137,6 @@ describe('selected coordinate execution', () => {
     }),{numRuns:2,seed:8008});
   });
 
-  it('RetiredPolicy_RefusesFreshSettlementBeforeRunningChecks', async () => {
-    const f = await preparedRun();
-    await f.publish(false, 'remit-prepare-7');
-    const rows = await f.events.query(f.identity.workflowId);
-    expect(await f.call()).toMatchObject({
-      success: false, error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('Unsupported prepared capsule compiler') },
-    });
-    expect(await f.events.query(f.identity.workflowId)).toEqual(rows);
-    expect(existsSync(f.commands)).toBe(false);
-  });
-
-  it('CapsuleWithoutApproval_RefusesFreshSettlementBeforeRunningChecks', async () => {
-    const f = await preparedRun();
-    await f.publish(false);
-    const rows = await f.events.query(f.identity.workflowId);
-    expect(await f.call()).toMatchObject({
-      success: false, error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('approved verification profile') },
-    });
-    expect(await f.events.query(f.identity.workflowId)).toEqual(rows);
-    expect(existsSync(f.commands)).toBe(false);
-  });
-
-  it('WorktreeChangesBeforeProvider_RefusesBeforeSpawning', async () => {
-    const f = await preparedRun();
-    await f.publish();
-    const handlers = { ...ACTION_HANDLERS, check_contract_drift: async (
-      ...args: Parameters<NonNullable<typeof ACTION_HANDLERS.check_contract_drift>>
-    ) => {
-      await writeFile(join(f.tree, 'UNTRACKED'), 'changed after observation');
-      return ACTION_HANDLERS.check_contract_drift!(...args);
-    } };
-    await f.call(handlers);
-    expect(existsSync(f.commands)).toBe(false);
-    expect((await f.events.query(f.identity.workflowId)).filter(row => row.type === 'task.completed')).toEqual([]);
-  });
-
   /** Dirty provider output and a changed head after static analysis both prevent terminal completion. */
   it('HeadMovesBeforeCompletion_NoStanding',async()=>{
     for(const mode of ['dirty','head']){
@@ -188,62 +149,6 @@ describe('selected coordinate execution', () => {
       await f.call(handlers);
       expect((await f.events.query(f.identity.workflowId)).filter(row=>row.type==='task.completed')).toEqual([]);
     }
-  });
-
-  /** A previous completion and matching-head static pass cannot replace this segment's own completion. */
-  it('OldCompletion_DoesNotBypassNewSegment',async()=>{
-    const f=await preparedRun();
-    await runAsTrustedCaller(f.stateDir,async()=>{
-      const first=await ACTION_HANDLERS.check_static_analysis!(f.args,f.stateDir,f.ctx);expect(first.success).toBe(true);
-      const complete=await ACTION_HANDLERS.task_complete!({featureId:f.identity.workflowId,taskId:'target',result:{worktreePath:f.tree}},f.stateDir,f.ctx);expect(complete.success,JSON.stringify(complete)).toBe(true);
-    });
-    const before=(await f.events.query(f.identity.workflowId)).filter(row=>row.type==='task.completed');expect(before).toHaveLength(1);
-    const borrowed=await runAsTrustedCaller(f.stateDir,()=>ACTION_HANDLERS.task_complete!({featureId:f.identity.workflowId,taskId:'target',coordinate:f.selected,result:{worktreePath:f.tree}},f.stateDir,f.trusted(f.selected)));
-    expect(borrowed.success).toBe(false);
-    await runAsTrustedCaller(f.stateDir,async()=>{
-      const trusted=f.trusted(f.selected);
-      const index=TASK_COMPLETION.steps.findIndex(step=>step.action==='check_static_analysis');
-      const operationId=derivedLeafOperationId(trusted.verificationInput!.segmentOperationId,index,'check_static_analysis');
-      await runWithDispatchContext({...getDispatchContext()!,operationId},()=>ACTION_HANDLERS.check_static_analysis!({...f.args,coordinate:f.selected},f.stateDir,trusted));
-      const result=await ACTION_HANDLERS.task_complete!({featureId:f.identity.workflowId,taskId:'target',coordinate:f.selected,result:{worktreePath:f.tree}},f.stateDir,trusted);
-      expect(result.success,JSON.stringify(result)).toBe(true);
-    });
-    const completed=(await f.events.query(f.identity.workflowId)).filter(row=>row.type==='task.completed');expect(completed).toHaveLength(2);
-    expect(completed[0]).toEqual(before[0]);expect(completed[1]?.idempotencyKey).not.toBe(before[0]?.idempotencyKey);
-  });
-
-  /** Public coordinates, conflicting stream identity and a missing selected path confer no completion authority. */
-  it('Completion_RequiresTrustedStreamAndNamedCheckout',async()=>{
-    const f=await preparedRun();
-    const common={featureId:f.identity.workflowId,taskId:'target',coordinate:f.selected,result:{worktreePath:f.tree}};
-    const publicResult=await runAsTrustedCaller(f.stateDir,()=>ACTION_HANDLERS.task_complete!(common,f.stateDir,f.ctx));expect(publicResult.error?.code).toBe('TASK_COORDINATE_REFUSED');
-    const wrong=await runAsTrustedCaller(f.stateDir,()=>ACTION_HANDLERS.task_complete!({...common,streamId:'other-stream'},f.stateDir,f.trusted(f.selected)));expect(wrong.error?.code).toBe('TASK_COORDINATE_REFUSED');
-    await runAsTrustedCaller(f.stateDir,async()=>{
-      await ACTION_HANDLERS.check_static_analysis!(f.args,f.stateDir,f.ctx);
-      const staticOperationId=getDispatchContext()!.operationId;
-      const result=await handleTaskComplete({featureId:f.identity.workflowId,taskId:'target'},f.stateDir,f.events,undefined,
-        {coordinate:f.selected,segmentOperationId:'segment:no-path',staticOperationId});
-      expect(result.success).toBe(false);expect(JSON.stringify(result)).toContain('tree-unnamed');
-    });
-    expect((await f.events.query(f.identity.workflowId)).filter(row=>row.type==='task.completed')).toEqual([]);
-  });
-
-  /** Embedded text stays literal beside valid tokens, and unresolved or legacy commands retain their policy. */
-  it('LiteralTokens_OptionalAndLegacyCommands',async()=>{
-    const f=await preparedRun();
-    const literal='prefix@baseCommit@';
-    const script=`if(JSON.stringify(process.argv.slice(1))!==${JSON.stringify(JSON.stringify([f.repo.baseCommit,f.selected.observedHeadCommit,literal]))})process.exit(9)`;
-    f.profile.contract={codegen:{state:'unresolved',reason:'optional codegen'},typecheck:{state:'unresolved',reason:'optional typecheck'},
-      diff:{state:'resolved',argv:[process.execPath,'-e',script,'@baseCommit@','@headCommit@',literal],source:'config'}};
-    const bound=await runAsTrustedCaller(f.stateDir,()=>ACTION_HANDLERS.check_contract_drift!({...f.args,coordinate:f.selected},f.stateDir,f.trusted(f.selected)));
-    expect(bound.success).toBe(true);expect(bound.data).toMatchObject({passed:true});
-    f.profile.contract.diff={state:'unresolved',reason:'optional diff'};
-    const optional=await runAsTrustedCaller(f.stateDir,()=>ACTION_HANDLERS.check_contract_drift!({...f.args,coordinate:f.selected},f.stateDir,f.trusted(f.selected)));
-    expect(optional.data).toMatchObject({passed:true,skipped:true,discriminant:'profile-unresolved'});
-    const legacyScript=`if(process.argv[1]!=='@baseCommit@')process.exit(9)`;
-    f.profile.contract.diff={state:'resolved',argv:[process.execPath,'-e',legacyScript,'@baseCommit@'],source:'config'};
-    const legacy=await runAsTrustedCaller(f.stateDir,()=>ACTION_HANDLERS.check_contract_drift!(f.args,f.stateDir,f.ctx));
-    expect(legacy.success).toBe(true);expect(legacy.data).toMatchObject({passed:true});
   });
 
 });

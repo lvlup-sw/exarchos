@@ -27,7 +27,7 @@ async function pause(directory, facts) {
 const [mode, ...args] = process.argv.slice(2);
 if (mode === 'git') {
   const result = await new Promise((resolve, reject) => {
-    execFile(process.env.S6_REAL_GIT, args, { encoding: 'utf8', timeout: 10_000, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
+    execFile(process.env.RACE_REAL_GIT, args, { encoding: 'utf8', timeout: 10_000, killSignal: 'SIGKILL' }, (error, stdout, stderr) => {
       if (error !== null && typeof error.code !== 'number') {
         reject(error);
         return;
@@ -35,16 +35,16 @@ if (mode === 'git') {
       resolve({ status: error?.code ?? 0, stdout, stderr });
     });
   });
-  const expected = ['-C', process.env.S6_CHECKOUT, 'rev-parse', '--verify', '--quiet', '--end-of-options', 'integration^{commit}'];
+  const expected = ['-C', process.env.RACE_CHECKOUT, 'rev-parse', '--verify', '--quiet', '--end-of-options', 'integration^{commit}'];
   if (args.length === expected.length && args.every((arg, index) => arg === expected[index])) {
-    await pause(process.env.S6_BARRIER, { status: result.status, commit: result.stdout.trim() });
+    await pause(process.env.RACE_BARRIER, { status: result.status, commit: result.stdout.trim() });
   }
   process.stdout.write(result.stdout);
   process.stderr.write(result.stderr);
   process.exitCode = result.status;
 } else if (mode === 'suite') {
-  if (path.basename(process.cwd()) === 'worktree-T-02' && process.env.S6_BARRIER) {
-    await pause(process.env.S6_BARRIER, { tree: process.cwd(), gate: 'integration-suite' });
+  if (path.basename(process.cwd()) === 'worktree-T-02' && process.env.RACE_BARRIER) {
+    await pause(process.env.RACE_BARRIER, { tree: process.cwd(), gate: 'integration-suite' });
   }
 } else if (mode === 'fifo') {
   const [fifo, directory, bytes] = args;

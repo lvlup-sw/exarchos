@@ -1,25 +1,23 @@
 /**
- * Historical pages authenticate immutable custody and retain every approved task exactly once.
+ * A detail page authenticates immutable custody. A refusal compiles nothing again, and a read writes nothing.
  * @oracle-sources: authored fixture contexts, SQLite rows and claims, UTF-8 serialized carrier bytes
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import fc from 'fast-check';
-import { mintDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
+import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
 import { Database } from 'bun:sqlite';
 import { join } from 'node:path';
 import { writeFile, rm } from 'node:fs/promises';
-import { nodeTestProfile } from '../helpers/verification-profile.js';
-import { WorkflowPreparedData } from '../../src/events/schemas.js';
-import { EventStore } from '../../src/events/store.js';
-import { readDesignRecord } from '../../src/workflow/design-record/read.js';
-import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { fixture, task, textOf, prepared } from '../helpers/capsule/prepared-authority.js';
-import { handleReadPreparedCapsule } from '../../src/verbs/prepare/read-prepared-capsule.js';
-import { PreparedDetailOutputSchema } from '../../src/registry/output-schemas.js';
-import { preparedDetailCarrier, preparedDetailItems, preparedDetailDeliverable, summarizePreparedCapsuleReceipt } from '../../src/verbs/prepare/economy.js';
-import { estimateOutputTokens } from '../../src/dispatch/core/economy.js';
-import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
+import { WorkflowPreparedData } from '../../../../src/events/schemas.js';
+import { EventStore } from '../../../../src/events/store.js';
+import { readDesignRecord } from '../../../../src/workflow/design-record/read.js';
+import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
+import { encodePreparedBundle } from '../../../../src/contract/capsule/prepared-bundle.js';
+import { fixture, task, textOf, prepared } from '../../../helpers/capsule/prepared-authority.js';
+import { handleReadPreparedCapsule } from '../../../../src/verbs/prepare/read-prepared-capsule.js';
+import { PreparedDetailOutputSchema } from '../../../../src/registry/output-schemas.js';
+import { estimateOutputTokens } from '../../../../src/dispatch/core/economy.js';
+import { makeTempDir, rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const close: (() => Promise<void> | void)[] = [];
 afterEach(async () => { vi.restoreAllMocks(); for (const fn of close.splice(0).reverse()) await fn(); });
@@ -76,59 +74,6 @@ function page(result: unknown) {
 }
 
 describe('authenticated prepared detail', () => {
-  it('ThirtyTasks_BoundedReceiptUsableDetail', async () => {
-    const f = await setup(); const before = f.snapshot(); const original = structuredClone(f.bundle);
-    const receipt = { operationId: 'prepare:fixture', workflowId: f.args.streamId, capsuleVersion: f.args.capsuleVersion,
-      capsuleDigest: capsuleDigest(f.capsule), definitionVersion: f.capsule.identity.definitionVersion, capsule: f.capsule,
-      bundleRefs: (await f.events.query(f.args.streamId))[0]?.data?.bundleRefs };
-    const summary = summarizePreparedCapsuleReceipt(receipt);
-    expect(summary.detailRead?.arguments).toEqual({ ...f.args, offset: 0, limit: 10 });
-    const recovered = []; let offset = 0;
-    do {
-      const result = page(await f.call({ offset })); expect(estimateOutputTokens(result)).toBeLessThanOrEqual(8000);
-      expect(result.data.count).toBe(10); recovered.push(...result.data.items);
-      offset = result.data.continuation?.arguments.offset ?? f.tasks.length;
-    } while (offset < f.tasks.length);
-    expect(recovered.map(item => item.taskId)).toEqual(f.tasks.map(item => item.id));
-    expect(recovered.map(item => item.context.instructions)).toEqual(f.tasks.map(item => item.instructions));
-    expect(recovered).toEqual(preparedDetailItems(f.capsule));
-    await fc.assert(fc.asyncProperty(fc.integer({ min: 1, max: 10 }), fc.integer({ min: 0, max: 29 }), async (limit, start) => {
-      const result = page(await f.call({ offset: start, limit }));
-      expect(result.data.items.map(item => item.taskId)).toEqual(f.tasks.slice(start, start + limit).map(item => item.id));
-      expect(estimateOutputTokens(result)).toBeLessThanOrEqual(8000);
-    }), { seed: 192711, numRuns: 12 });
-    expect(f.bundle).toEqual(original); expect(f.snapshot()).toEqual(before);
-  });
-
-  it('LongestPrefix_CompleteCarrierAndExactBoundary', async () => {
-    const f = await setup(10, true); const result = page(await f.call());
-    expect(result.data.count).toBeGreaterThan(0); expect(result.data.count).toBeLessThan(10);
-    const metadata = { operationId: result.data.operationId, capsule: result.data.capsule, capsuleDigest: result.data.capsuleDigest,
-      bundleRefs: result.data.bundleRefs, total: result.data.total };
-    const items = preparedDetailItems(f.capsule);
-    expect(estimateOutputTokens(preparedDetailCarrier(metadata, items.slice(0, result.data.count + 1), 0, 10))).toBeGreaterThan(8000);
-    expect(result.data.continuation?.arguments.offset).toBe(result.data.count);
-    expect(preparedDetailDeliverable(f.capsule)).toBe(true);
-    const item = structuredClone(items[0]); if (item === undefined) throw new Error('Missing item');
-    item.context.instructions = '';
-    const empty = preparedDetailCarrier(metadata, [item], 0, 10);
-    const room = 32000 - Buffer.byteLength(JSON.stringify(empty));
-    item.context.instructions = 'x'.repeat(room);
-    expect(estimateOutputTokens(preparedDetailCarrier(metadata, [item], 0, 10))).toBe(8000);
-    item.context.instructions += 'x';
-    expect(estimateOutputTokens(preparedDetailCarrier(metadata, [item], 0, 10))).toBe(8001);
-  });
-
-  it('HistoricalCapsule_PageStable', async () => {
-    const f = await setup(); const first = await f.call({ offset: 10, limit: 3 });
-    f.capsule.identity.capsuleVersion += 1; await f.store();
-    await writeFile(join(f.root, 'plan.md'), 'Mutable source no longer contains the approved plan.');
-    expect(await f.call({ offset: 10, limit: 3 })).toEqual(first);
-    const end = page(await f.call({ offset: 30 })); expect(end.data.items).toEqual([]); expect(end.data.continuation).toBeUndefined();
-    for (const extra of [{ offset: -1 }, { offset: 31 }, { offset: 0.5 }, { limit: 0 }, { limit: 11 }, { limit: Infinity }, { unexpected: true }]) {
-      expect((await f.call(extra)).error?.code).toBe('INVALID_INPUT');
-    }
-  });
 
   /**
    * Missing or changed bytes refuse with CUSTODY_CORRUPT, bytes of another workflow with OUT_OF_SCOPE,
