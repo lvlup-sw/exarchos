@@ -148,8 +148,6 @@ export const PolicyDefinitionSchema = z
     onDeny: z.array(ActionRefSchema),
   })
   .strict();
-export type PolicyDefinition = z.infer<typeof PolicyDefinitionSchema>;
-
 const GateEvidenceRequirementSchema = z
   .object({
     requirementId: SharedStableIdSchema,
@@ -194,8 +192,6 @@ export const RequirementDefinitionSchema = z.discriminatedUnion('kind', [
   ApprovalRequirementSchema,
   CorroborationRequirementSchema,
 ]);
-export type RequirementDefinition = z.infer<typeof RequirementDefinitionSchema>;
-
 /** A reference to the Remit action that effects a transition. */
 const EdgeEffectSchema = z.object({ actionRef: ActionRefSchema }).strict();
 
@@ -214,8 +210,6 @@ export const EdgeDefinitionSchema = z
     effect: EdgeEffectSchema,
   })
   .strict();
-export type EdgeDefinition = z.infer<typeof EdgeDefinitionSchema>;
-
 const WorkflowWaiverScopeSchema = z
   .object({ kind: z.literal('workflow'), workflowId: SharedStableIdSchema })
   .strict();
@@ -257,8 +251,6 @@ export const WaiverDefinitionSchema = z
     authorization: ApprovalAuthorizationSchema,
   })
   .strict();
-export type WaiverDefinition = z.infer<typeof WaiverDefinitionSchema>;
-
 /** The shared admission IR document (V1). It holds only data and references. */
 export const AdmissionIrDocumentV1Schema = z
   .object({

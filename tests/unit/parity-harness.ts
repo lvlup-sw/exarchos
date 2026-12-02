@@ -129,7 +129,7 @@ export async function callCli(
     const firstBrace = stdoutText.indexOf('{');
     if (firstBrace < 0) {
       throw new Error(
-        `CLI produced non-JSON stdout for ${toolAlias} ${actionFlag}: ${stdoutText}`,
+        `CLI produced non-JSON stdout for ${verb}: ${stdoutText}`,
       );
     }
     const jsonText = stdoutText.slice(firstBrace);
@@ -143,7 +143,7 @@ export async function callCli(
   }
 
   throw new Error(
-    `CLI emitted no stdout for ${toolAlias} ${actionFlag} ${JSON.stringify(flags)} — exit code ${exitCode}`,
+    `CLI emitted no stdout for ${verb} ${JSON.stringify(flags)} — exit code ${exitCode}`,
   );
 }
 
