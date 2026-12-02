@@ -4,6 +4,11 @@ All notable changes to Remit are documented in this file. Organized by semver re
 
 ## [Unreleased]
 
+### Signed receipts
+
+- The event store is version 9. Each row stores a hash that chains it to the row before it. Remove a version 8 state directory and start again.
+- `remit receipt -f <workflow>` writes a signed receipt of the latest settlement. `remit verify-receipt <file>` checks it with no store. The receipt holds authored design text, so keep it private unless you reviewed it.
+
 ### Remit candidate upgrade
 
 Close active writers and back up your existing workflow database and evidence directory. Set `previous_db` to the absolute path of the database you want to import.

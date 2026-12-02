@@ -1305,6 +1305,12 @@ decisions:
       Prepare compiles approved typed plans with remit-prepare-10 and validates capsule custody before writing it. Settle refuses a stream with unsupported prepared custody and directs the operator to start a new workflow from an approved typed plan. The release build derives its contract digest from the action registry and its request, response and error contracts and records the digest in the release manifest.
     status: "Built for the review stack through slice 5."
 
+  - date: "2026-12-02"
+    source: "#2343 receipt spike"
+    decision: >-
+      Go. Store version 9 adds row_hash to each event row. A row hash is SHA-256 over the previous row hash and the canonical JSON of the payload record. The first row of a stream chains from 32 zero bytes. The index columns are not hash input. The append transaction reads the previous hash once and writes the chain. A trigger refuses an update, and the chain shows an update made with the trigger dropped. remit receipt writes a signed file with the design, capsule and settlement bundle digests, the integration tip, the settled row, the head row and every row of the stream. The signer is the in-tree Ed25519 signer with a key in the state directory, because it works offline. remit verify-receipt checks the chain, the body and the signature with no store access. A pinned trusted key gives trust pinned-key, and the embedded key alone gives embedded-key-only. Measured cost, three interleaved A/B runs of npm run bench (median of means): 100 appends 14.6 to 15.4 ms, 1,000 appends 110.9 to 119.2 ms, 5,000 unkeyed appends 508.7 to 512.2 ms. That is about 8 microseconds an append. The receipt does not prove that history is true. A local actor with the key can write a new history and sign it again. The trust root is the operator who holds the key. SSH and GPG keys, in-toto or SLSA envelopes and Sigstore keyless signing are deferred. Keyless signing needs a network and an OIDC identity, so it can only be an optional mode.
+    status: "Built on lean-v3/h1-receipt-chain."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
