@@ -19,11 +19,6 @@ import { randomUUID } from 'node:crypto';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const OUT = path.join(ROOT, 'tools/audit/core/primary-owner-population.json');
-/**
- * The expected size of the per-event-type population.
- * It must equal `PRIMARY_OWNER_POPULATION_FLOOR` in `src/events/registration-validate.ts`.
- */
-const PRIMARY_OWNER_POPULATION_FLOOR = 22;
 const CENSUS_MARKER = '<<<CENSUS>>>';
 
 /**
@@ -35,6 +30,7 @@ import { TOOL_REGISTRY, withInternalSteps } from './src/registry.js';
 import { contractEmissionsOf } from './src/registry/action-contract.js';
 import { EVENT_ANNOTATIONS } from './src/events/event-annotations.js';
 import { MODULE_EMISSIONS } from './src/events/module-emissions.js';
+import { PRIMARY_OWNER_POPULATION_FLOOR } from './src/events/registration-validate.js';
 
 const edges = [];
 for (const tool of withInternalSteps(TOOL_REGISTRY)) {
@@ -62,6 +58,7 @@ process.stdout.write(
     JSON.stringify({
       edges,
       annotations,
+      populationFloor: PRIMARY_OWNER_POPULATION_FLOOR,
       moduleEmissions: MODULE_EMISSIONS.map((m) => ({
         event: m.event,
         module: m.module,
@@ -312,9 +309,9 @@ function measure(raw) {
  * Throws unless the per-event-type population equals `PRIMARY_OWNER_POPULATION_FLOOR`.
  * A population of zero gets its own message, because it shows a broken extractor and not a smaller catalog.
  */
-function assertPopulationFloor(measured) {
+function assertPopulationFloor(measured, floor) {
   const population = measured.keys['per-event-type/primary-owners'].populationSize;
-  if (population === PRIMARY_OWNER_POPULATION_FLOOR) return;
+  if (population === floor) return;
 
   if (population === 0) {
     throw new Error(
@@ -328,13 +325,14 @@ function assertPopulationFloor(measured) {
 
   throw new Error(
     `PRIMARY_OWNER_POPULATION_FLOOR drift: census reports ${population}, ` +
-      `script constant is ${PRIMARY_OWNER_POPULATION_FLOOR}; reconcile with ` +
+      `the runtime floor is ${floor}. Reconcile it with ` +
       'src/events/registration-validate.ts PRIMARY_OWNER_POPULATION_FLOOR.',
   );
 }
 
-const measured = measure(readRawFacts());
-assertPopulationFloor(measured);
+const facts = readRawFacts();
+const measured = measure(facts);
+assertPopulationFloor(measured, facts.populationFloor);
 const rendered = `${JSON.stringify(measured, null, 2)}\n`;
 
 if (process.argv.includes('--check')) {
