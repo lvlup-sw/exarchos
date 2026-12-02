@@ -217,9 +217,7 @@ export const settleActions: readonly BuiltinToolAction[] = [
             'The decision round of a held batch: one entry per deviation the held receipt named ' +
               'in pendingDeviations, and no claims',
           ),
-        executor: SettlementExecutorSchema.optional().describe(
-          'Claimed, not verified: the harness id and version, the agent and the model of each task. It does not change the verdict',
-        ),
+        executor: SettlementExecutorSchema.optional(),
         /**
          * An alias, because `streamId` is the bare featureId. The call needs
          * at least one of the two. When it passes both, the values must match.

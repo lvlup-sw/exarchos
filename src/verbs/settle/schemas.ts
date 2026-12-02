@@ -242,8 +242,8 @@ export const SettlementReceiptData = z
     judgedStages: z
       .array(z.object({ kind: z.enum(['single-agent', 'verify', 'document']), stepId: z.string().min(1) }).passthrough())
       .optional(),
-    executor: SettlementExecutorSchema.optional().describe('Claimed by the batch and not verified'),
-    detectedHarness: HarnessIdSchema.optional().describe('Detected from the environment of prepare'),
+    executor: SettlementExecutorSchema.optional(),
+    detectedHarness: HarnessIdSchema.optional(),
   })
   .passthrough();
 

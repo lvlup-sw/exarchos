@@ -1990,13 +1990,13 @@ async function commitJudgement(
 
     return runWithDispatchContext(outer, async (): Promise<ToolResult> => {
       const agentId = executorAgentId(call.executor);
-      const record = stampFromAmbient({
+      const stamped = stampFromAmbient({
         type: EXECUTION_SETTLED_SETTLEMENT.type,
         data,
         timestamp: settledAt,
         schemaVersion: EXECUTION_SETTLED_SETTLEMENT.custodyFromSchemaVersion,
-        ...(agentId === undefined ? {} : { agentId }),
       });
+      const record = agentId === undefined ? stamped : { ...stamped, agentId };
       const pending = SETTLEMENT_OUTCOME_RULES[verdict.outcome].holds && !deciding
         ? pendingDeviationsOf(identity, deviations)
         : [];
