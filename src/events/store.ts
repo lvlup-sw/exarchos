@@ -5,7 +5,6 @@ import type { WorkflowEvent } from './schemas.js';
 import type { StorageBackend } from '../storage/backend.js';
 import { validateStreamId } from '../contract/shared/validation.js';
 import { AtomicAppender, type DecideOnceStreamSnapshot } from './atomic-appender.js';
-import { migrateEvents } from './event-migration.js';
 import { getDispatchContext } from '../dispatch/dispatch-context.js';
 import { notifyAppendObserved } from './observation/append-observation.js';
 import { checkRunBundleIntegrity } from './bundle/integrity.js';
@@ -554,13 +553,9 @@ export class EventStore {
     return true;
   }
 
-  /**
-   * Reads one stream from the read backend. Every row goes through `migrateEvents`, so each
-   * registered schema migration applies to every reader.
-   */
+  /** Reads one stream from the read backend. */
   async query(streamId: string, filters?: QueryFilters): Promise<WorkflowEvent[]> {
-    const events = this.getReadBackend().queryEvents(streamId, filters);
-    return migrateEvents(events);
+    return this.getReadBackend().queryEvents(streamId, filters);
   }
 
   /**
@@ -602,7 +597,7 @@ export class EventStore {
       const offset = filters?.offset ?? 0;
       const limit = filters?.limit;
       const slicedBackend = offset > 0 ? sortedBackend.slice(offset) : sortedBackend;
-      return migrateEvents(limit !== undefined ? slicedBackend.slice(0, limit) : slicedBackend);
+      return limit !== undefined ? slicedBackend.slice(0, limit) : slicedBackend;
     }
 
     const matchingStreams: string[] = [];
@@ -675,7 +670,7 @@ export class EventStore {
    * Creates the subscription registry and installs the appender commit hook on the first call.
    * The registry reads the same SQLite handle that the appender writes, so a woken drain sees
    * the commit. On that handle, `PRAGMA data_version` changes only after a commit by another
-   * process. Reads go through `migrateEvents`, as in `query()`.
+   * process. The registry reads the same rows as `query()`.
    */
   private ensureSubscriptions(
     registryOptions?: SubscriptionRegistryOptions,
@@ -684,9 +679,7 @@ export class EventStore {
       const reader: SubscriptionEventReader = {
         headSequence: (streamId) => this.getReadBackend().getSequence(streamId),
         readStreamAfter: (streamId, afterSequence) =>
-          migrateEvents(
-            this.getReadBackend().queryEvents(streamId, { sinceSequence: afterSequence }),
-          ),
+          this.getReadBackend().queryEvents(streamId, { sinceSequence: afterSequence }),
         listStreams: () => this.getReadBackend().listStreams(),
         dataVersion: () => this.getReadBackend().dataVersion(),
       };

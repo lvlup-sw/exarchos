@@ -703,7 +703,7 @@ export function isPidAlive(pid: number): boolean { return pid > 0; }`;
     expect(packageNameOf('gray-matter')).toBe('gray-matter');
     expect(packageNameOf('yaml/dist/x.js')).toBe('yaml');
 
-    expect(classifySpecifier('@modelcontextprotocol/server/stdio')).toBeUndefined();
+    expect(classifySpecifier('yaml/dist/x.js')).toBeUndefined();
     expect(classifySpecifier('@modelcontextprotocol/sdk/types.js')).toEqual({
       effectClass: 'network',
       evidence: 'unvetted-dependency:@modelcontextprotocol/sdk',

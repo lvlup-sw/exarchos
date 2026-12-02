@@ -50,7 +50,7 @@ const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
 const MIN_FILES_OUTSIDE_TESTS = 60;
 
 /** The phase-machine collection floor, including the suites retired with their subjects. */
-const MIN_FILES_COLLECTED = 1033;
+const MIN_FILES_COLLECTED = 990;
 
 const RETIRED_COLLECTION = [
   ...RETIRED_RENDER_TESTS.map(({ path, subject }) => ({ test: path, subject })),

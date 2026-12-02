@@ -6,7 +6,6 @@ describe('fixtures barrel', () => {
     const actual = Object.keys(mod).sort();
     const expected = [
       'withHermeticEnv',
-      'spawnMcpClient',
       'runCli',
       'normalize',
       'expectNoLeakedProcesses',

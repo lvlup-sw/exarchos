@@ -96,9 +96,6 @@ import type { CompositeTool, ToolAction } from './types.js';
 
 export { TOOL_REGISTRY };
 
-export type { RetiredAction, RetiredActionSuccessor } from './retired-actions.js';
-export { ACTION_RETIRED, RETIRED_ACTIONS, retiredActionOf, retiredActionResult } from './retired-actions.js';
-
 export {
   INTERNAL_STEPS,
   INTERNAL_STEP_TOOL,
@@ -108,15 +105,23 @@ export {
   withInternalSteps,
 } from './internal-steps.js';
 
-/** The closed tool registry. No tool registers at run time, so this is the built-in `TOOL_REGISTRY`. */
+/** The closed verb registry. No verb registers at run time. */
 export function getFullRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY;
 }
 
-/** The registered action `actionName` of the tool `toolName`, or undefined when the registry does not hold it. */
-export function findActionInRegistry(toolName: string, actionName: string): ToolAction | undefined {
-  const tool = TOOL_REGISTRY.find((t) => t.name === toolName);
-  return tool?.actions.find((a) => a.name === actionName);
+/** The public verbs. */
+export function getActions(): readonly ToolAction[] {
+  return TOOL_REGISTRY.flatMap((tool) => tool.actions);
+}
+
+/**
+ * The verb `actionName`. A second argument is the verb name and the first argument is ignored.
+ * That shape keeps older call sites that passed a group name and a verb.
+ */
+export function findActionInRegistry(toolName: string, actionName?: string): ToolAction | undefined {
+  const name = actionName ?? toolName;
+  return getActions().find((action) => action.name === name);
 }
 
 export type {

@@ -15,7 +15,7 @@
 import type { z } from 'zod';
 import type { EventEmissionSource } from './schemas.js';
 import type { EffectClass } from '../architecture/effect-ledger.js';
-import type { EffectProvider } from '../contract/reachability/providers.js';
+import type { EffectProvider } from './providers.js';
 import type { SupportedGateClass } from '../verbs/gates/gate-provider-registry.js';
 
 /**

@@ -1,0 +1,249 @@
+[
+  {
+    "key": {
+      "workflowType": "feature",
+      "track": null,
+      "synthesisPolicy": null
+    },
+    "entryStepId": "delegate",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "task-batch",
+        "stepId": "delegate",
+        "doneRule": "tasks.count >= 1 && tasks.allComplete == true"
+      },
+      {
+        "kind": "critic",
+        "stepId": "review",
+        "doneRule": "reviews.allPassed == true",
+        "rework": {
+          "to": "delegate",
+          "max": 3
+        }
+      },
+      {
+        "kind": "boundary",
+        "stepId": "synthesize",
+        "doneRule": "synthesis.boundaryReached == true",
+        "rework": {
+          "to": "delegate",
+          "max": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "debug",
+      "track": "thorough",
+      "synthesisPolicy": null
+    },
+    "entryStepId": "debug-implement",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "single-agent",
+        "stepId": "debug-implement",
+        "doneRule": "implementation.complete == true"
+      },
+      {
+        "kind": "verify",
+        "stepId": "debug-validate",
+        "doneRule": "validation.testsPass == true"
+      },
+      {
+        "kind": "critic",
+        "stepId": "debug-review",
+        "doneRule": "reviews.allPassed == true"
+      },
+      {
+        "kind": "boundary",
+        "stepId": "synthesize",
+        "doneRule": "synthesis.boundaryReached == true",
+        "rework": {
+          "to": "debug-implement",
+          "max": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "debug",
+      "track": "hotfix",
+      "synthesisPolicy": "never"
+    },
+    "entryStepId": "hotfix-implement",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "single-agent",
+        "stepId": "hotfix-implement",
+        "doneRule": "implementation.complete == true"
+      },
+      {
+        "kind": "verify",
+        "stepId": "hotfix-validate",
+        "doneRule": "validation.testsPass == true"
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "debug",
+      "track": "hotfix",
+      "synthesisPolicy": "always"
+    },
+    "entryStepId": "hotfix-implement",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "single-agent",
+        "stepId": "hotfix-implement",
+        "doneRule": "implementation.complete == true"
+      },
+      {
+        "kind": "verify",
+        "stepId": "hotfix-validate",
+        "doneRule": "validation.testsPass == true"
+      },
+      {
+        "kind": "boundary",
+        "stepId": "synthesize",
+        "doneRule": "synthesis.boundaryReached == true",
+        "rework": {
+          "to": "hotfix-implement",
+          "max": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "refactor",
+      "track": "polish",
+      "synthesisPolicy": null
+    },
+    "entryStepId": "polish-implement",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "single-agent",
+        "stepId": "polish-implement",
+        "doneRule": "implementation.complete == true"
+      },
+      {
+        "kind": "verify",
+        "stepId": "polish-validate",
+        "doneRule": "validation.testsPass == true"
+      },
+      {
+        "kind": "document",
+        "stepId": "polish-update-docs",
+        "fact": "validation.docsUpdated",
+        "doneRule": "validation.docsUpdated == true"
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "refactor",
+      "track": "overhaul",
+      "synthesisPolicy": null
+    },
+    "entryStepId": "overhaul-delegate",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "task-batch",
+        "stepId": "overhaul-delegate",
+        "doneRule": "tasks.count >= 1 && tasks.allComplete == true"
+      },
+      {
+        "kind": "critic",
+        "stepId": "overhaul-review",
+        "doneRule": "reviews.allPassed == true",
+        "rework": {
+          "to": "overhaul-delegate",
+          "max": 3
+        }
+      },
+      {
+        "kind": "document",
+        "stepId": "overhaul-update-docs",
+        "fact": "validation.docsUpdated",
+        "doneRule": "validation.docsUpdated == true"
+      },
+      {
+        "kind": "boundary",
+        "stepId": "synthesize",
+        "doneRule": "synthesis.boundaryReached == true",
+        "rework": {
+          "to": "overhaul-delegate",
+          "max": 3
+        }
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "oneshot",
+      "track": null,
+      "synthesisPolicy": "never"
+    },
+    "entryStepId": "implementing",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "single-agent",
+        "stepId": "implementing",
+        "doneRule": "implementation.complete == true"
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "oneshot",
+      "track": null,
+      "synthesisPolicy": "always"
+    },
+    "entryStepId": "implementing",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "single-agent",
+        "stepId": "implementing",
+        "doneRule": "implementation.complete == true"
+      },
+      {
+        "kind": "boundary",
+        "stepId": "synthesize",
+        "doneRule": "synthesis.boundaryReached == true"
+      }
+    ]
+  },
+  {
+    "key": {
+      "workflowType": "discovery",
+      "track": null,
+      "synthesisPolicy": null
+    },
+    "entryStepId": "gathering",
+    "terminalStepId": "completed",
+    "stages": [
+      {
+        "kind": "document",
+        "stepId": "gathering",
+        "fact": "artifacts.sources",
+        "doneRule": "artifacts.sources.count >= 1"
+      },
+      {
+        "kind": "document",
+        "stepId": "synthesizing",
+        "fact": "artifacts.report",
+        "doneRule": "artifacts.report != null"
+      }
+    ]
+  }
+]

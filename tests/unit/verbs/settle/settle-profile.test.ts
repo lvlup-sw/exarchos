@@ -101,7 +101,7 @@ const VERIFY = 'task-verify';
 /** The version of the capsule of each case. Each case prepares one capsule. */
 const VERSION = 7;
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 /** The gates that the mocks of this file wrap, in the order of the shipped runbook. */
 const WRAPPED_GATES = [
   'check_contract_drift',
@@ -213,7 +213,7 @@ function completedClaim(): Record<string, unknown> {
 async function settle(raw: Record<string, unknown>, runs: LeafRun[] = []): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, capsuleVersion: VERSION, ...raw }, stateDir, wiring(), {
-      execute: productionExecuteDeps(recordingTable(runs), 'remit_orchestrate'),
+      execute: productionExecuteDeps(recordingTable(runs), 'verb'),
     }),
   );
 }

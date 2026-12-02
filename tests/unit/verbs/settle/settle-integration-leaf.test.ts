@@ -55,7 +55,7 @@ function baseValidCapsule() {
 }
 const TASK = 'task-verify';
 const CAPSULE_VERSION = 9;
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
 /** Each case runs the real probe, and the suite or static analysis, through npm. */
@@ -171,7 +171,7 @@ async function settle(worktreePath: string): Promise<ToolResult> {
       },
       stateDir,
       wiring(),
-      { execute: productionExecuteDeps(recordingTable(), 'remit_orchestrate') },
+      { execute: productionExecuteDeps(recordingTable(), 'verb') },
     ),
   );
 }

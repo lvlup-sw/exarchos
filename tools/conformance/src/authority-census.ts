@@ -13,7 +13,6 @@
 // evidence class of each hop of each row. Tuples carry explicit `readonly [...]` types, not
 // `as const`, because the cast census counts `as const`.
 
-import type { ClosureDiagnostic, HopStatus } from '../../../src/contract/reachability/graph.js';
 import { BOUNDARY_DERIVATIONS } from './bindings/index.js';
 import {
   CONTRACT_BOUNDARIES,
@@ -43,31 +42,6 @@ export const CENSUS_HOPS: readonly ['authority', 'binding', 'enforcement'] = [
 
 /** One of the hops in {@link CENSUS_HOPS}. */
 export type CensusHop = (typeof CENSUS_HOPS)[number];
-
-/** The evidence classes that a (hop, row) entry can carry. */
-export const EVIDENCE_CLASSES: readonly [
-  'declared-row',
-  'registered-instrument',
-  'live-measurement',
-  'not-applicable',
-] = ['declared-row', 'registered-instrument', 'live-measurement', 'not-applicable'];
-
-/**
- * The CLASS of evidence one hop of one row is resolved against.
- *
- *   • `declared-row`          — the row's own committed declaration.
- *   • `registered-instrument` — a shipped module in {@link ENFORCEMENT_INSTRUMENTS}.
- *   • `live-measurement`      — a shipped oracle that reads the tree NOW.
- *   • `not-applicable`        — the hop resolves nothing for this row, so it has
- *                               no evidence and must not borrow any. Checked
- *                               against the row rather than trusted.
- */
-export type EvidenceClass = (typeof EVIDENCE_CLASSES)[number];
-
-/** Is `value` one of {@link EVIDENCE_CLASSES}? */
-export function isEvidenceClass(value: unknown): value is EvidenceClass {
-  return typeof value === 'string' && EVIDENCE_CLASSES.some((c) => c === value);
-}
 
 /**
  * The witness that a `live-measurement` claim must carry.
@@ -419,11 +393,14 @@ export function liveMeasuredBoundaries(): readonly ContractBoundaryId[] {
   );
 }
 /**
- * The class of a census finding. It is imported from the reachability census, so this module cannot add an error code.
+ * The class of a census finding. The module adds no other kind.
  * `missing` is the `none` arm and the unbound arm. `ambiguous` is the `contested` arm.
  * `stale-exception` is a governed claim that does not hold.
  */
-export type CensusFindingKind = ClosureDiagnostic['kind'];
+export type CensusFindingKind = 'missing' | 'ambiguous' | 'stale-exception';
+
+/** The resolution status of one hop. */
+export type HopStatus = 'not-applicable' | 'missing' | 'ambiguous' | 'ok';
 
 /** The resolution of one hop for one subject, like `HopResolution` in the reachability census. */
 export interface CensusHopResolution {
@@ -792,8 +769,8 @@ function withBlocking(finding: CensusFinding, blocking: boolean): CensusFinding 
 function sortFindings(findings: readonly CensusFinding[]): readonly CensusFinding[] {
   return [...findings].sort((a, b) =>
     byString(
-      `${a.boundary} ${a.hop} ${a.subject} ${a.kind}`,
-      `${b.boundary} ${b.hop} ${b.subject} ${b.kind}`,
+      `${a.boundary}\0${a.hop}\0${a.subject}\0${a.kind}`,
+      `${b.boundary}\0${b.hop}\0${b.subject}\0${b.kind}`,
     ),
   );
 }
@@ -923,378 +900,11 @@ export function runAuthorityCensus(
   });
 }
 
-/**
- * A finding about the evidence table, not about the tree.
- * It stays out of the finding list of `runAuthorityCensus`, so that count answers one question only.
- * `boundary` and `hop` are `string`, because a corrupt table can name a boundary or hop that does not exist.
- */
-export interface EvidenceFinding {
-  readonly boundary: string;
-  readonly hop: string;
-  readonly kind: CensusFindingKind;
-  readonly message: string;
-}
-
-export interface RowEvidenceReport {
-  /** Non-empty denominators, and zero findings. */
-  readonly ok: boolean;
-  /** Boundaries the table covers. ZERO is the instrument dying green. */
-  readonly rowCount: number;
-  /** (hop, row) entries the table covers. ZERO is the instrument dying green. */
-  readonly entryCount: number;
-  /** Rows the cross-check ranged over. ZERO means the row half proved nothing. */
-  readonly checkedRows: number;
-  /** How many entries carry each class — the upgraded/not-upgraded split, counted. */
-  readonly byClass: Readonly<Record<EvidenceClass, number>>;
-  /** Boundaries with at least one `live-measurement` hop. */
-  readonly liveMeasured: readonly string[];
-  /** Boundaries with no `live-measurement` hop. */
-  readonly declaredOnly: readonly string[];
-  readonly findings: readonly EvidenceFinding[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.length > 0;
-}
-
-/** Is every element of `value` a non-empty string, with at least one element? */
-function isNonEmptyStringList(value: unknown): boolean {
-  return Array.isArray(value) && value.length > 0 && value.every(isNonEmptyString);
-}
-
-/**
- * Which hops actually resolve something for this row — the fact the
- * `not-applicable` arm is checked against, read from the ROW rather than
- * restated. Mirrors {@link hopsFor}'s own applicability rules exactly.
- */
-function applicableHops(row: AuthorityTopologyRow): Readonly<Record<CensusHop, boolean>> {
-  return {
-    authority: true,
-    binding: bindingSubjects(row).length > 0,
-    enforcement: row.enforceFrom.kind === 'already-enforced',
-  };
-}
-
-/**
- * Returns the findings for one evidence cell.
- * An entry must name the boundary and hop of its own slot, so no row inherits the evidence of another.
- */
-function evidenceCellFindings(
-  boundary: string,
-  hop: string,
-  cell: unknown,
-  instruments: readonly EnforcementInstrument[],
-): readonly EvidenceFinding[] {
-  const findings: EvidenceFinding[] = [];
-  if (!isRecord(cell)) {
-    return [
-      {
-        boundary,
-        hop,
-        kind: 'missing',
-        message:
-          `evidence for (${boundary}, ${hop}) is absent. A hop with no stated evidence class is a ` +
-          'hop whose assurance a reader must guess at — which is how a row-derived verdict comes ' +
-          'to be read as a live one.',
-      },
-    ];
-  }
-
-  if (cell['boundary'] !== boundary) {
-    findings.push({
-      boundary,
-      hop,
-      kind: 'stale-exception',
-      message:
-        `evidence filed under boundary "${boundary}" names boundary ${JSON.stringify(cell['boundary'])}. ` +
-        'An evidence entry belongs to exactly one row and cannot be inherited from another — a row ' +
-        'with no measurement of its own does not acquire one by carrying a copy of a row that has.',
-    });
-  }
-  if (cell['hop'] !== hop) {
-    findings.push({
-      boundary,
-      hop,
-      kind: 'stale-exception',
-      message:
-        `evidence filed under hop "${hop}" of boundary "${boundary}" names hop ` +
-        `${JSON.stringify(cell['hop'])}. Evidence for one hop is not evidence for another.`,
-    });
-  }
-  if (!isNonEmptyString(cell['why'])) {
-    findings.push({
-      boundary,
-      hop,
-      kind: 'missing',
-      message:
-        `evidence for (${boundary}, ${hop}) states no reason. The class alone is a label; the ` +
-        'reason is what a reviewer checks it against.',
-    });
-  }
-
-  const klass = cell['evidence'];
-  if (!isEvidenceClass(klass)) {
-    findings.push({
-      boundary,
-      hop,
-      kind: 'missing',
-      message:
-        `evidence for (${boundary}, ${hop}) carries ${JSON.stringify(klass)}, which is not one of ` +
-        `[${EVIDENCE_CLASSES.join(' | ')}].`,
-    });
-    return findings;
-  }
-
-  if (klass === 'registered-instrument') {
-    const id = cell['instrument'];
-    if (!instruments.some((i) => i.id === id)) {
-      findings.push({
-        boundary,
-        hop,
-        kind: 'missing',
-        message:
-          `(${boundary}, ${hop}) claims evidence from instrument ${JSON.stringify(id)}, which is ` +
-          'not registered in ENFORCEMENT_INSTRUMENTS. An unregistered instrument is a name, not a ' +
-          'module a reviewer can go and read.',
-      });
-    }
-  }
-
-  if (klass === 'live-measurement') {
-    const oracle = cell['oracle'];
-    const ok =
-      isRecord(oracle) &&
-      isNonEmptyString(oracle['module']) &&
-      isNonEmptyString(oracle['entrypoint']) &&
-      isNonEmptyStringList(oracle['subjects']);
-    if (!ok) {
-      findings.push({
-        boundary,
-        hop,
-        kind: 'missing',
-        message:
-          `(${boundary}, ${hop}) claims a LIVE MEASUREMENT without a complete witness: it must name ` +
-          'a module, an exported entrypoint, and at least one tree path the measurement reads. A ' +
-          'live claim with an empty subject list is a measurement over nothing.',
-      });
-    }
-  }
-
-  return findings;
-}
-
-/**
- * Audits an evidence table against the boundary rows. It is pure and total, and fails closed on an empty subject.
- * `ok` needs non-empty boundary, entry and row populations, and zero findings.
- * The applicability check is two-way. A hop that resolves nothing must claim `not-applicable`,
- * and a hop that claims it must resolve nothing.
- *
- * @param table - `unknown` so a table the TYPE forbids can be fed in from a
- *   fixture or a JSON round trip, exactly as `checkTopologyTotality` takes rows.
- */
-export function auditRowEvidence(
-  table: unknown = BOUNDARY_HOP_EVIDENCE,
-  rows: readonly unknown[] = topologyRows(),
-  instruments: readonly EnforcementInstrument[] = ENFORCEMENT_INSTRUMENTS,
-): RowEvidenceReport {
-  const findings: EvidenceFinding[] = [];
-  const byClass: Record<EvidenceClass, number> = {
-    'declared-row': 0,
-    'registered-instrument': 0,
-    'live-measurement': 0,
-    'not-applicable': 0,
-  };
-  const liveMeasured: string[] = [];
-  const declaredOnly: string[] = [];
-  let rowCount = 0;
-  let entryCount = 0;
-
-  if (!isRecord(table)) {
-    const notATable: EvidenceFinding = {
-      boundary: '(table)',
-      hop: '(table)',
-      kind: 'missing',
-      message:
-        'the evidence table is not an object. A census that cannot read its own evidence map ' +
-        'reports no findings and passes — the instrument dying green.',
-    };
-    return Object.freeze({
-      ok: false,
-      rowCount: 0,
-      entryCount: 0,
-      checkedRows: 0,
-      byClass: Object.freeze(byClass),
-      liveMeasured: Object.freeze([]),
-      declaredOnly: Object.freeze([]),
-      findings: Object.freeze([notATable]),
-    });
-  }
-
-  for (const key of Object.keys(table)) {
-    if (!CONTRACT_BOUNDARIES.some((b) => b === key)) {
-      findings.push({
-        boundary: key,
-        hop: '(row)',
-        kind: 'stale-exception',
-        message:
-          `the evidence table carries a row for "${key}", which is not a boundary the census ranges ` +
-          'over. Evidence for a boundary that does not exist is evidence for nothing.',
-      });
-    }
-  }
-
-  for (const boundary of CONTRACT_BOUNDARIES) {
-    const entry = table[boundary];
-    if (!isRecord(entry)) {
-      findings.push({
-        boundary,
-        hop: '(row)',
-        kind: 'missing',
-        message:
-          `boundary "${boundary}" has no evidence entry. The table is total over the boundaries by ` +
-          'construction; a gap here means it was assembled somewhere the compiler could not see.',
-      });
-      continue;
-    }
-    rowCount += 1;
-
-    for (const key of Object.keys(entry)) {
-      if (!CENSUS_HOPS.some((h) => h === key)) {
-        findings.push({
-          boundary,
-          hop: key,
-          kind: 'stale-exception',
-          message:
-            `boundary "${boundary}" declares evidence for hop "${key}", which the census does not ` +
-            'run. Evidence for an unrun hop overstates what the census covers.',
-        });
-      }
-    }
-
-    let live = false;
-    for (const hop of CENSUS_HOPS) {
-      const cell = entry[hop];
-      findings.push(...evidenceCellFindings(boundary, hop, cell, instruments));
-      if (!isRecord(cell)) continue;
-      entryCount += 1;
-      const klass = cell['evidence'];
-      if (isEvidenceClass(klass)) {
-        byClass[klass] += 1;
-        if (klass === 'live-measurement') live = true;
-      }
-    }
-    (live ? liveMeasured : declaredOnly).push(boundary);
-  }
-
-  let checkedRows = 0;
-  for (const value of rows) {
-    if (!isAuthorityTopologyRow(value)) continue;
-    checkedRows += 1;
-    const entry = table[value.boundary];
-    if (!isRecord(entry)) continue;
-    const applicable = applicableHops(value);
-    for (const hop of CENSUS_HOPS) {
-      const cell = entry[hop];
-      if (!isRecord(cell)) continue;
-      const claimsNotApplicable = cell['evidence'] === 'not-applicable';
-      if (applicable[hop] && claimsNotApplicable) {
-        findings.push({
-          boundary: value.boundary,
-          hop,
-          kind: 'stale-exception',
-          message:
-            `(${value.boundary}, ${hop}) claims the hop is NOT APPLICABLE, but the row makes it ` +
-            'applicable — so the census resolves that hop and the table says it has no evidence to ' +
-            'resolve it against. Stale, in the STALE_ADAPTER_OWNER sense.',
-        });
-      }
-      if (!applicable[hop] && !claimsNotApplicable) {
-        findings.push({
-          boundary: value.boundary,
-          hop,
-          kind: 'stale-exception',
-          message:
-            `(${value.boundary}, ${hop}) claims evidence of class ${JSON.stringify(cell['evidence'])}, ` +
-            'but the row makes that hop resolve NOTHING — an empty population, or an enforcement ' +
-            'claim the row does not make. Evidence for a hop that never runs is an over-claim.',
-        });
-      }
-    }
-  }
-
-  if (checkedRows === 0) {
-    findings.push({
-      boundary: '(rows)',
-      hop: '(rows)',
-      kind: 'missing',
-      message:
-        'the applicability cross-check ranged over ZERO rows, so every `not-applicable` claim in ' +
-        'the table went unchecked. A hop that ranges over nothing proves nothing by staying silent.',
-    });
-  }
-  if (entryCount === 0) {
-    findings.push({
-      boundary: '(table)',
-      hop: '(table)',
-      kind: 'missing',
-      message:
-        'the evidence table covers ZERO (hop, row) entries. An empty evidence map reports no ' +
-        'findings and would otherwise pass clean.',
-    });
-  }
-
-  return Object.freeze({
-    ok: findings.length === 0 && rowCount > 0 && entryCount > 0 && checkedRows > 0,
-    rowCount,
-    entryCount,
-    checkedRows,
-    byClass: Object.freeze(byClass),
-    liveMeasured: Object.freeze(liveMeasured),
-    declaredOnly: Object.freeze(declaredOnly),
-    findings: Object.freeze(findings),
-  });
-}
 type Expect<T extends true> = T;
 type Assignable<A, B> = [A] extends [B] ? true : false;
 type NotAssignable<A, B> = [A] extends [B] ? false : true;
 
-/**
- * The census finding kinds equal the reachability diagnostic kinds, in both directions.
- * The compiler, not a test, holds the `Census_ErrorVocabulary_MatchesExistingSeams` requirement.
- * @proof
- */
-export type _CensusKindsAreReachabilityKinds = Expect<
-  Assignable<CensusFindingKind, ClosureDiagnostic['kind']>
->;
-
-/**
- * …and nothing in the reachability vocabulary is missing here.
- * @proof
- */
-export type _ReachabilityKindsAreCensusKinds = Expect<
-  Assignable<ClosureDiagnostic['kind'], CensusFindingKind>
->;
-
-/**
- * The hop statuses are those of the reachability census, not a parallel union.
- * @proof
- */
-export type _CensusHopStatusIsReachabilityHopStatus = Expect<
-  Assignable<CensusHopResolution['status'], HopStatus>
->;
-
-/**
- * **The evidence-totality proof.** {@link BOUNDARY_HOP_EVIDENCE} is total over
- * `ContractBoundaryId × CensusHop`, so a ninth boundary or a fourth hop is a
- * COMPILE error until its evidence is stated for every pair. P05-05's
- * `HOP_AUTHORITIES` totality, lifted from per-hop to per-(hop, row): neither a
- * hop nor a boundary can join the census without declaring what resolves it.
- @proof
- * */
+/** Each contract boundary declares evidence. @proof */
 export type _EveryBoundaryDeclaresItsEvidence = Expect<
   Assignable<ContractBoundaryId, keyof typeof BOUNDARY_HOP_EVIDENCE>
 >;

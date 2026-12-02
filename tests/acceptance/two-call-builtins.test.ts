@@ -39,7 +39,7 @@ afterEach(async () => {
 /** The dispatch context of the fixture: a trusted caller with the capabilities that prepare, settle and the segment leaves need. */
 function fixtureWiring(stateDir: string, eventStore: EventStore): DispatchContext {
   return { stateDir, eventStore, enableTelemetry: true, callerIdentity: deriveMcpCallerIdentity({ sessionId: 'two-call-builtins' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence']) };
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit', 'admission:issue-gate-evidence']) };
 }
 
 /** The canonical path of the Git executable of the fixture. */
@@ -199,7 +199,7 @@ async function settleEveryClaim(prepared: Awaited<ReturnType<typeof preparedCase
       fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) }),
     ...(entry.critic === undefined ? {} : { critic: approvedCritic(capsule, entry.critic, tip) }),
     ...(entry.documents === undefined ? {} : { documents: entry.documents.map(document => ({ ...document, head: tip })) }) },
-  stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
+  stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'verb') }));
 }
 
 const CASES: readonly BuiltInCase[] = [
@@ -331,7 +331,7 @@ describe('the two-call built-in workflows', () => {
       ...(claims ? { claims: [...trees.keys()].map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}` }, evidence: [] })) } : {}),
       critic: approvedCritic(capsule, 'overhaul-review', tip),
       documents: [{ stageId: 'overhaul-update-docs', paths: ['docs/notes.md'], head: tip }] },
-    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
+    stateDir, fixtureWiring(stateDir, events), { execute: productionExecuteDeps(ACTION_HANDLERS, 'verb') }));
 
     const first = await settle('all', await git(scope.checkout, 'rev-parse', 'HEAD'), true);
     expect(first.success, JSON.stringify(first)).toBe(true);

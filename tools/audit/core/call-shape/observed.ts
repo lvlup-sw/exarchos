@@ -19,7 +19,6 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, realpathSync, statSync, type Dirent } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { RETIRED_ACTIONS } from '../../../../src/registry/retired-actions.js';
 import { extractToolCalls } from '../../../../src/projections/session/transcript-parser.js';
 import type { AgentSpecId } from '../../../../src/runtime/agents/types.js';
 import { roleOf, type CallRole } from './census.js';
@@ -162,7 +161,7 @@ const AGENT_SPEC_CALLER: Record<AgentSpecId, 'worker' | 'reviewer'> = {
 const AGENT_SPEC_TYPE = /^(?:remit:)?remit-(.+)$/;
 
 /** One Remit `tool_use` block, with the id and the name of the block read together. */
-const TOOL_USE_PATTERN = /"type":"tool_use","id":"(toolu_[A-Za-z0-9_]+)","name":"mcp__[^"]*__remit_[a-z_]+"/g;
+const TOOL_USE_PATTERN = /"type":"tool_use","id":"(toolu_[A-Za-z0-9_]+)","name":"mcp__[^"]*__remit(?:_[a-z_]+)?"/g;
 
 /** The callers whose calls are a finding, with the reason of each. */
 const FINDING_REASONS: readonly { readonly caller: Caller; readonly reason: string }[] = [
@@ -310,15 +309,24 @@ function readMeta(absoluteJsonl: string): SubagentMeta {
   return { hasMeta: true, agentType: stringField(parsed, 'agentType'), workflowPhase: stringField(parsed, 'workflowPhase') };
 }
 
+/** Composite tool names that old transcripts still use. Their calls stay retired. */
+const RETIRED_TOOL_NAMES: ReadonlySet<string> = new Set([
+  'remit_workflow',
+  'remit_orchestrate',
+  'remit_view',
+  'remit_event',
+]);
+
 /** Maps a raw tool name to the registry tool named by the text after its last `__`. */
 function registryToolOf(registry: RegistrySnapshot, name: string, file: string): RegistryTool {
   const at = name.lastIndexOf('__');
   const toolName = at === -1 ? name : name.slice(at + 2);
   const tool = registry.tools.find((candidate) => candidate.name === toolName);
-  if (tool === undefined) {
-    throw new ObservedCallCountError('UNKNOWN_REMIT_TOOL', `${file}: ${name} maps to no registry tool`);
+  if (tool !== undefined) return tool;
+  if (RETIRED_TOOL_NAMES.has(toolName)) {
+    return { name: toolName, hidden: true, actions: [] };
   }
-  return tool;
+  throw new ObservedCallCountError('UNKNOWN_REMIT_TOOL', `${file}: ${name} maps to no registry tool`);
 }
 
 /** Reads one file of the tree. It counts each nonblank line that does not parse, and it keeps the Remit call events. */
@@ -383,7 +391,9 @@ function callerOf(file: ParsedFile): { readonly caller: Caller; readonly rule: C
   const spec = AGENT_SPEC_TYPE.exec(file.meta.agentType ?? '')?.[1];
   if (spec !== undefined && isAgentSpecId(spec)) return { caller: AGENT_SPEC_CALLER[spec], rule: 2 };
   const governs = file.events.some(
-    (event) => event.tool.name === 'remit_orchestrate' && (event.action === 'prepare' || event.action === 'settle'),
+    (event) =>
+      (event.tool.name === 'remit' || event.tool.name === 'remit_orchestrate') &&
+      (event.action === 'prepare' || event.action === 'settle'),
   );
   if (governs) return { caller: 'coordinator', rule: 3 };
   if (!file.meta.hasMeta || file.meta.agentType === null) return { caller: 'unknown', rule: 4 };
@@ -398,7 +408,131 @@ function isAgentSpecId(value: string): value is AgentSpecId {
  * The tool and action of each retired row. A recorded call of a retired action names an action that was registered when the
  * session ran. Historical action names stay readable as data, so the counter does not count such a call as unregistered.
  */
-const RETIRED_CALLS: ReadonlySet<string> = new Set(RETIRED_ACTIONS.map((row) => `${row.tool}.${row.action}`));
+const RETIRED_CALLS: ReadonlySet<string> = new Set([
+  'remit_orchestrate.mutation-adequacy',
+  'remit_orchestrate.check_test_adequacy',
+  'remit_orchestrate.create_pr',
+  'remit_orchestrate.merge_pr',
+  'remit_orchestrate.add_pr_comment',
+  'remit_orchestrate.create_issue',
+  'remit_orchestrate.check_ci',
+  'remit_orchestrate.list_prs',
+  'remit_orchestrate.get_pr_comments',
+  'remit_orchestrate.check_pr_comments',
+  'remit_orchestrate.check_coderabbit',
+  'remit_orchestrate.validate_pr_stack',
+  'remit_orchestrate.assess_stack',
+  'remit_orchestrate.setup_worktree',
+  'remit_orchestrate.prune_worktrees',
+  'remit_orchestrate.merge_orchestrate',
+  'remit_orchestrate.serialize_merge',
+  'remit_orchestrate.acquire_worktree',
+  'remit_orchestrate.release_worktree',
+  'remit_orchestrate.reconcile_worktrees',
+  'remit_orchestrate.check_contract_drift',
+  'remit_orchestrate.check_mock_boundary',
+  'remit_orchestrate.check_integration_suite',
+  'remit_orchestrate.check_static_analysis',
+  'remit_orchestrate.task_complete',
+  'remit_orchestrate.check_security_scan',
+  'remit_orchestrate.check_invariant_conformance',
+  'remit_orchestrate.check_review_verdict',
+  'remit_orchestrate.check_task_decomposition',
+  'remit_orchestrate.check_plan_coverage',
+  'remit_orchestrate.spec_coverage_check',
+  'remit_orchestrate.check_provenance_chain',
+  'remit_orchestrate.generate_traceability',
+  'remit_orchestrate.check_exploration_depth',
+  'remit_orchestrate.check_context_economy',
+  'remit_orchestrate.check_operational_resilience',
+  'remit_orchestrate.check_workflow_determinism',
+  'remit_orchestrate.check_convergence',
+  'remit_orchestrate.check_design_completeness',
+  'remit_orchestrate.check_post_merge',
+  'remit_orchestrate.check_event_emissions',
+  'remit_orchestrate.check_coverage_thresholds',
+  'remit_orchestrate.check_polish_scope',
+  'remit_orchestrate.review_diff',
+  'remit_orchestrate.verify_worktree',
+  'remit_orchestrate.validate_pr_body',
+  'remit_orchestrate.debug_review_gate',
+  'remit_orchestrate.classify_review_items',
+  'remit_orchestrate.verify_worktree_baseline',
+  'remit_orchestrate.verify_delegation_saga',
+  'remit_orchestrate.post_delegation_check',
+  'remit_orchestrate.pre_synthesis_check',
+  'remit_orchestrate.needs_schema_sync',
+  'remit_orchestrate.verify_doc_links',
+  'remit_orchestrate.verify_review_triage',
+  'remit_orchestrate.prepare_delegation',
+  'remit_orchestrate.prepare_review',
+  'remit_orchestrate.extract_task',
+  'remit_orchestrate.task_claim',
+  'remit_orchestrate.runbook',
+  'remit_orchestrate.discover_bridge',
+  'remit_orchestrate.request_synthesize',
+  'remit_orchestrate.cutover_readiness',
+  'remit_orchestrate.cutover_decide',
+  'remit_orchestrate.execute_intent',
+  'remit_orchestrate.task_fail',
+  'remit_orchestrate.extract_fix_tasks',
+  'remit_orchestrate.prepare_synthesis',
+  'remit_orchestrate.finalize_oneshot',
+  'remit_orchestrate.reconcile_state',
+  'remit_orchestrate.review_triage',
+  'remit_orchestrate.select_debug_track',
+  'remit_orchestrate.investigation_timer',
+  'remit_orchestrate.assess_refactor_scope',
+  'remit_orchestrate.invariants_add',
+  'remit_orchestrate.invariants_amend',
+  'remit_orchestrate.invariants_scaffold',
+  'remit_orchestrate.agent_spec',
+  'remit_orchestrate.stack_place',
+  'remit_orchestrate.prune_stale_workflows',
+  'remit_workflow.init',
+  'remit_workflow.update',
+  'remit_workflow.transition',
+  'remit_workflow.get',
+  'remit_workflow.rehydrate',
+  'remit_workflow.reconcile',
+  'remit_workflow.cancel',
+  'remit_workflow.cleanup',
+  'remit_workflow.checkpoint',
+  'remit_workflow.topology',
+  'remit_event.append',
+  'remit_event.batch_append',
+  'remit_event.query',
+  'remit_view.code_quality',
+  'remit_view.convergence',
+  'remit_view.eval_results',
+  'remit_view.gate_reliability',
+  'remit_view.provenance',
+  'remit_view.quality_attribution',
+  'remit_view.quality_correlation',
+  'remit_view.quality_hints',
+  'remit_view.session_provenance',
+  'remit_view.team_performance',
+  'remit_view.telemetry',
+  'remit_view.delegation_readiness',
+  'remit_view.delegation_timeline',
+  'remit_view.invariants_effective',
+  'remit_view.shepherd_status',
+  'remit_view.stack_status',
+  'remit_view.synthesis_readiness',
+  'remit_view.tasks',
+  'remit_view.workflow_status',
+  'remit_view.pipeline',
+  'remit_view.ps',
+  'remit_view.wait',
+  'remit_view.worktrees',
+  'remit_sync.now',
+  'remit_orchestrate.prepare',
+  'remit_orchestrate.settle',
+  'remit_orchestrate.read_prepared_capsule',
+  'remit_orchestrate.describe',
+  'remit_workflow.describe',
+  'remit_view.export',
+]);
 
 /**
  * The count of a call. The first rule that matches decides: no action, then unregistered, then failed, then the role.

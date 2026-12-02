@@ -29,7 +29,7 @@ const RENAME_NAMES: ReadonlySet<string> = new Set(['rename', 'renameSync']);
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
 
 /** Lower bound on seam bindings in src/. A count of zero means that the binding matcher is dead. */
-const MIN_SEAM_BINDINGS = 9;
+const MIN_SEAM_BINDINGS = 8;
 
 interface Exemption {
   /** Why these renames are not a file replace that the primitive must own. */
@@ -40,10 +40,6 @@ interface Exemption {
 
 /** Renames that move a path rather than publish a staged file over a target. */
 const EXEMPTIONS: Readonly<Record<string, Exemption>> = {
-  'src/storage/legacy-state.ts': {
-    reason: 'Moves a closed SQLite store directory with its evidence in one rename.',
-    uses: 1,
-  },
   'src/install/operations/symlink.ts': {
     reason:
       'Moves an existing directory aside to a unique, timestamped backup path before it ' +

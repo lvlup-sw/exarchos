@@ -436,7 +436,7 @@ describe('judgeSettlement — the cited evidence', () => {
 
 const STREAM = 'feat-settlement-reads';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 
 /** The live handler of one leaf of the orchestrate table. */
 function liveHandler(action: string): LeafHandler {
@@ -502,7 +502,7 @@ describe('settle — the read after the segments', () => {
     const run = (batchId: string, taskId: string, handlers = ACTION_HANDLERS): Promise<ToolResult> =>
       runWithDispatchContext(correlation(), () => handleSettle({
         featureId: STREAM, capsuleVersion: 7, batchId, claims: [claim(taskId)],
-      }, stateDir, wiring(), { execute: productionExecuteDeps(handlers, 'remit_orchestrate') }));
+      }, stateDir, wiring(), { execute: productionExecuteDeps(handlers, 'verb') }));
     const completesTheSecondTask: LeafHandler = async (args, leafStateDir, leafCtx) => {
       const completed = await run('completes-second', SECOND);
       expect(completed).toMatchObject({ success: true, data: { acceptedTasks: [SECOND] } });

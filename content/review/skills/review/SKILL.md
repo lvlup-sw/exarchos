@@ -4,7 +4,6 @@ description: "Single adversarial review pass over the integrated diff at the tip
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: review
 ---

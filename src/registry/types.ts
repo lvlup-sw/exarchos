@@ -21,7 +21,7 @@ export interface ToolAction {
   readonly actionContract?: ActionContract;
   /**
    * Advisory dispatch metadata. It is not under `cli`, because the CLI and MCP facades share the dispatch core.
-   * `remit_view describe` shows it, so clients can list task-suitable actions.
+   * `remit describe` shows it, so clients can list task-suitable actions.
    */
   readonly dispatch?: DispatchHints;
   /**
@@ -52,7 +52,7 @@ export interface ToolAction {
    */
   readonly outputSchema: RegisteredOutputSchema;
   /**
-   * Marks the worktree surface actions, which span `remit_view` and `remit_orchestrate`.
+   * Marks the worktree surface actions, which span `remit` and `remit`.
    * A conformance harness finds the surface with this filter instead of a list of names.
    */
   readonly surface?: 'worktree';

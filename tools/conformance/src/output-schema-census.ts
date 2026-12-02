@@ -81,7 +81,7 @@ export interface OutputSchemaRecord {
   readonly tool: string;
   /** Action name within that tool, for example `telemetry`. */
   readonly action: string;
-  /** Stable identifier `${tool}.${action}` — the ratchet's unit of record. */
+  /** Stable identifier `${tool}.${action}`. The ratchet records one id per action. */
   readonly id: string;
   readonly classification: VacuityClass;
   readonly reason: VacuityReason;

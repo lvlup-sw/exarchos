@@ -128,7 +128,7 @@ function worktreeOf(taskId: string): string {
   return path.posix.join(repository.root, `worktree-${taskId}`);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 const INTEGRATION_REF = 'feature/capsule-corpus';
 
 let stateDir: string;
@@ -165,7 +165,7 @@ function liveHandler(action: string): LeafHandler {
 }
 
 function executeDeps(overrides: Readonly<Record<string, LeafHandler>> = {}): ExecuteIntentDeps {
-  return productionExecuteDeps({ ...ACTION_HANDLERS, ...overrides }, 'remit_orchestrate');
+  return productionExecuteDeps({ ...ACTION_HANDLERS, ...overrides }, 'verb');
 }
 
 async function materializeTask(taskId: string): Promise<void> {
@@ -5318,7 +5318,7 @@ describe('settle — the receipts that the MCP output gate admits', () => {
   function throughTheGate(result: ToolResult): void {
     const envelope = toEnvelope(result);
     expect(envelope.success, JSON.stringify(envelope)).toBe(true);
-    expect(validateAgainstActionSchema('remit_orchestrate', [settleAction()], { action: 'settle' }, envelope)).toBe(
+    expect(validateAgainstActionSchema(settleAction(), envelope)).toBe(
       envelope,
     );
   }

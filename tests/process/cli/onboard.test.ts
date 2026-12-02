@@ -1,6 +1,6 @@
 /**
  * Process tests for `remit onboard --runtime claude`, run as the installed binary.
- * They assert only the stable results: the exit code and the retired hook binding counts in `<home>/.claude/settings.json`.
+ * Onboard writes the on-ramp block. It writes no MCP registration and no hook file.
  * The list of applied steps changes with the doctor state of the host, so the tests do not read it.
  * `withHermeticEnv` gives each test a temporary `HOME` and a new git repository.
  * Thus `onboard` does not read or write the real home directory or the real repository.
@@ -39,37 +39,10 @@ async function runOnboard(homeDir: string, cwd: string): Promise<OnboardProbeRes
   };
 }
 
-/**
- * Counts the `event` hooks in `<home>/.claude/settings.json` whose command contains `marker`.
- * An absent file gives 0.
- */
-async function bindingCount(homeDir: string, event: string, marker: string): Promise<number> {
-  const settingsPath = path.join(homeDir, '.claude', 'settings.json');
-  let raw: string;
-  try {
-    raw = await fs.readFile(settingsPath, 'utf8');
-  } catch {
-    return 0;
-  }
-  const parsed = JSON.parse(raw) as {
-    hooks?: Record<string, { hooks?: { command?: string }[] }[]>;
-  };
-  const groups = parsed.hooks?.[event] ?? [];
-  let count = 0;
-  for (const group of groups) {
-    for (const hook of group.hooks ?? []) {
-      if (typeof hook.command === 'string' && hook.command.includes(marker)) {
-        count += 1;
-      }
-    }
-  }
-  return count;
+/** Assert that the path is absent. */
+async function absent(file: string): Promise<void> {
+  await expect(fs.stat(file)).rejects.toMatchObject({ code: 'ENOENT' });
 }
-
-const sessionStartBindingCount = (homeDir: string): Promise<number> =>
-  bindingCount(homeDir, 'SessionStart', 'remit session-start');
-const subagentStopBindingCount = (homeDir: string): Promise<number> =>
-  bindingCount(homeDir, 'SubagentStop', 'remit subagent-stop');
 
 describe('remit onboard --runtime claude (process-fidelity smoke)', () => {
   /** A first run succeeds without creating a Claude Code hook file. */
@@ -81,44 +54,39 @@ describe('remit onboard --runtime claude (process-fidelity smoke)', () => {
 
         expect(
           result.exitCode,
-          `onboard should exit 0 (drive the repo green); stderr=${result.stderr.slice(0, 800)}`,
+          `onboard exit ${result.exitCode}; stderr=${result.stderr.slice(0, 800)}`,
         ).toBe(0);
 
-        await expect(fs.stat(path.join(env.homeDir, '.claude', 'settings.json')))
-          .rejects.toMatchObject({ code: 'ENOENT' });
+        await absent(path.join(env.homeDir, '.claude', 'settings.json'));
+        await absent(path.join(env.homeDir, '.claude.json'));
+        await absent(path.join(env.gitDir, '.mcp.json'));
+        expect(await fs.readFile(path.join(env.gitDir, 'AGENTS.md'), 'utf8')).toContain('remit prepare');
       });
     },
     ONBOARD_TIMEOUT_MS + 10_000,
   );
 
-  /** Repeating onboarding keeps both old hook bindings removed. */
+  /** A second run stays at exit 0 and still writes no hook file and no MCP server file. */
   it(
-    'onboard_idempotent_retiresSessionStartAndSubagentStop',
+    'onboard_secondRun_writesNoHookFileAndNoMcpServer',
     async () => {
       await withHermeticEnv(async (env) => {
-        const settingsPath = path.join(env.homeDir, '.claude', 'settings.json');
-        await fs.mkdir(path.dirname(settingsPath), { recursive: true });
-        await fs.writeFile(settingsPath, JSON.stringify({
-          hooks: {
-            SessionStart: [{ hooks: [{ command: 'remit session-start' }] }],
-            SubagentStop: [{ hooks: [{ command: 'remit subagent-stop' }] }],
-          },
-        }));
-
         const first = await runOnboard(env.homeDir, env.gitDir);
         expect(
           first.exitCode,
-          `first onboard should exit 0; stderr=${first.stderr.slice(0, 800)}`,
+          `first onboard exit ${first.exitCode}; stderr=${first.stderr.slice(0, 800)}`,
         ).toBe(0);
 
         const second = await runOnboard(env.homeDir, env.gitDir);
         expect(
           second.exitCode,
-          `second onboard should exit 0; stderr=${second.stderr.slice(0, 800)}`,
+          `second onboard exit ${second.exitCode}; stderr=${second.stderr.slice(0, 800)}`,
         ).toBe(0);
 
-        expect(await sessionStartBindingCount(env.homeDir)).toBe(0);
-        expect(await subagentStopBindingCount(env.homeDir)).toBe(0);
+        await absent(path.join(env.homeDir, '.claude', 'settings.json'));
+        await absent(path.join(env.homeDir, '.claude.json'));
+        await absent(path.join(env.gitDir, '.mcp.json'));
+        expect(await fs.readFile(path.join(env.gitDir, 'AGENTS.md'), 'utf8')).toContain('remit prepare');
       });
     },
     ONBOARD_TIMEOUT_MS * 2 + 10_000,

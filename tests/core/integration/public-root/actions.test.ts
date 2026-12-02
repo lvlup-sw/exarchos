@@ -44,31 +44,28 @@ import { TOOL_REGISTRY, type CompositeTool, type ToolAction } from '../../../../
  * The analytic views and the sync tool took it to 24. The workflow views took it to 12.
  * Raise the floor when the surface grows. A lower floor needs a review.
  */
-const ACTION_COVERAGE_FLOOR = 12;
+const ACTION_COVERAGE_FLOOR = 9;
 
 /**
  * The floor for actions whose outcome comes from the composite handler when
  * it receives a valid schema payload. An outcome is a success, or a failure outside the
  * `protocol` and `authorization` layers that run before the handler.
  */
-const HANDLER_ENTRY_FLOOR = 10;
+const HANDLER_ENTRY_FLOOR = 9;
 
 /** The sweep uses valid inputs so the production handlers can answer. */
 function sweepInputs(workspaceDir: string): Readonly<Record<string, Record<string, unknown>>> {
   const streamId = 'public-root-sweep';
   return {
-    'remit_event.describe': { eventTypes: ['task.completed'] },
-    'remit_orchestrate.describe': { actions: ['doctor'] },
-    'remit_orchestrate.doctor': {},
-    'remit_orchestrate.onboard': { dryRun: true },
-    'remit_orchestrate.prepare': { streamId, repoRoot: workspaceDir },
-    'remit_orchestrate.read_prepared_capsule': { streamId, capsuleVersion: 1 },
-    'remit_orchestrate.settle': { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
-    'remit_view.describe': { actions: ['inspect'] },
-    'remit_view.export': { featureId: streamId },
-    'remit_view.inspect': { featureId: streamId },
-    'remit_workflow.describe': { actions: ['feedback'] },
-    'remit_workflow.feedback': { message: 'Public root sweep' },
+    describe: { actions: ['doctor'] },
+    doctor: {},
+    onboard: { dryRun: true },
+    prepare: { streamId, repoRoot: workspaceDir },
+    read_prepared_capsule: { streamId, capsuleVersion: 1 },
+    settle: { streamId, capsuleVersion: 1, batchId: 'public-root-sweep' },
+    export: { featureId: streamId },
+    inspect: { featureId: streamId },
+    feedback: { message: 'Public root sweep' },
   };
 }
 
@@ -265,7 +262,7 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
     ).toEqual([]);
 
     expect(SWEEP.controls.length).toBe(SWEEP.observations.length);
-    expect(SWEEP.controls.every((c) => c.rejection === 'unknown-action')).toBe(true);
+    expect(SWEEP.controls.every((c) => c.rejection === 'unknown-tool')).toBe(true);
   });
 
   /**
@@ -275,13 +272,8 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
    * vacuous pass on an empty cache.
    */
   it('PublicRoot_CompositeHandlers_AreTheRealModuleExports', () => {
-    expect(SWEEP.verifiedRealHandlers.length).toBeGreaterThanOrEqual(4);
-    expect([...SWEEP.verifiedRealHandlers].sort()).toEqual([
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-      'remit_workflow',
-    ]);
+    expect(SWEEP.verifiedRealHandlers.length).toBeGreaterThanOrEqual(1);
+    expect([...SWEEP.verifiedRealHandlers].sort()).toEqual(['verb']);
   });
 
   /**
@@ -300,7 +292,7 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
 
     const grown = packagedActionDenominator(seededRegistry());
     expect(grown.length).toBe(packagedActionDenominator().length + 1);
-    expect(grown).toContain('remit_event.t36_unexercised_seed');
+    expect(grown).toContain('t36_unexercised_seed');
 
     const report = computeCoverage(derivePackagedDenominators(seededRegistry()), {
       actions: SWEEP.reached,
@@ -311,7 +303,7 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
       cancellationPaths: [],
     });
     expect(coverageFor(report, 'actions').missing).toEqual([
-      'remit_event.t36_unexercised_seed',
+      't36_unexercised_seed',
     ]);
   });
 
@@ -369,9 +361,9 @@ describe('DR-27 — the T1 tier cannot be vacuous', () => {
 /** `TOOL_REGISTRY` plus one extra, never-exercised action on `remit_event`. */
 function seededRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY.map((tool) => {
-    if (tool.name !== 'remit_event') return tool;
+    if (tool.name !== 'remit') return tool;
     const template = tool.actions[0];
-    if (template === undefined) throw new Error('test setup: remit_event has no actions');
+    if (template === undefined) throw new Error('test setup: remit has no actions');
     const seeded: ToolAction = { ...template, name: 't36_unexercised_seed' };
     return { ...tool, actions: [...tool.actions, seeded] };
   });

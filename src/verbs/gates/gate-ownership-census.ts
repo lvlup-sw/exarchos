@@ -95,7 +95,6 @@ export const ACKNOWLEDGED_UNRESOLVED_MODULES: ReadonlySet<string> = Object.freez
   new Set([
     'dispatch/core/onboarding/event-ctx.ts',
     'events/store.ts',
-    'projections/task-store/event-sourced-task-store.ts',
   ]),
 );
 
@@ -370,7 +369,7 @@ export async function scanEvidenceEmitterSites(
  */
 export function collectEnforceableGates(): readonly EnforceableGate[] {
   const orchestrate = withInternalSteps(TOOL_REGISTRY).find(
-    (tool) => tool.name === 'remit_orchestrate',
+    (tool) => tool.name === 'remit',
   );
   if (orchestrate === undefined) return Object.freeze([]);
   const gates: EnforceableGate[] = [];
@@ -394,7 +393,7 @@ function witnessDispatchContext(sessionId: string): ReturnType<typeof mintDispat
       'fs:write',
       'shell:exec',
       'isolation:worktree',
-      'mcp:remit',
+      'remit',
     ]),
     () => WITNESS_TIME,
   );

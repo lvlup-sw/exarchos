@@ -46,7 +46,6 @@ import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type ScopedRepository } from '../helpers/scoped-repository.js';
-import { retiredActionOf } from '../../src/registry/retired-actions.js';
 import { approvedPlanIntent, task as designTask } from '../helpers/capsule/prepared-authority.js';
 
 vi.mock('../../src/registry.js', async (importOriginal) =>
@@ -106,7 +105,7 @@ function callerContext(options: { readonly telemetry?: boolean } = {}): Dispatch
     eventStore,
     enableTelemetry: options.telemetry ?? false,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec', 'subagent:spawn']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'remit', 'shell:exec', 'subagent:spawn']),
   };
 }
 
@@ -201,10 +200,7 @@ async function completedClaims(taskIds: readonly string[] = TASKS.map((task) => 
  */
 function expectRetiredGenericWrite(result: { readonly success: boolean; readonly error?: { readonly code?: string } }): void {
   expect(result.success).toBe(false);
-  expect(result.error?.code).toBe('INVALID_INPUT');
-  for (const [tool, action] of [['remit_event', 'append'], ['remit_event', 'batch_append'], ['remit_workflow', 'update']] as const) {
-    expect(retiredActionOf(tool, { action })?.code, `${tool} ${action}`).toBe('ACTION_RETIRED');
-  }
+  expect(result.error?.code).toBe('UNKNOWN_TOOL');
 }
 
 /** The task list of the stream, as remit describe reads it. */

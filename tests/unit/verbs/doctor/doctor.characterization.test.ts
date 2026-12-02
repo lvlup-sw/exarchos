@@ -43,15 +43,12 @@ const PINNED_CHECKS: ReadonlyArray<{
   { category: 'env', name: 'variables' },
   { category: 'vcs', name: 'git-available' },
   { category: 'agent', name: 'agent-config-valid' },
-  { category: 'agent', name: 'retired-mcp-present' },
   { category: 'agent', name: 'onramp-block-drift' },
-  { category: 'agent', name: 'retired-hooks-present' },
   { category: 'plugin', name: 'stale-skill-dirs' },
   { category: 'plugin', name: 'plugin-skill-hash-sync' },
   { category: 'plugin', name: 'plugin-version-match' },
   { category: 'plugin', name: 'install-freshness' },
   { category: 'invariants', name: 'invariants-catalog' },
-  { category: 'invariants', name: 'action-contract-closure' },
   { category: 'verification', name: 'verification-toolchain' },
 ];
 
@@ -107,8 +104,8 @@ describe('doctor characterization (DR-9 baseline)', () => {
     const output: DoctorOutput = DoctorOutputSchema.parse(result.data);
     const { checks, summary } = output;
 
-    expect(ALL_CHECKS).toHaveLength(18);
-    expect(checks).toHaveLength(18);
+    expect(ALL_CHECKS).toHaveLength(15);
+    expect(checks).toHaveLength(15);
 
     const observedIdentity = checks.map((c) => ({
       category: c.category,
@@ -117,7 +114,7 @@ describe('doctor characterization (DR-9 baseline)', () => {
     expect(observedIdentity).toEqual(PINNED_CHECKS);
 
     const observedNames = new Set(checks.map((c) => c.name));
-    expect(observedNames.size).toBe(18);
+    expect(observedNames.size).toBe(15);
     for (const { name } of PINNED_CHECKS) {
       expect(observedNames.has(name)).toBe(true);
     }
@@ -174,7 +171,7 @@ describe('doctor characterization (DR-9 baseline)', () => {
     const payload = DiagnosticExecutedDataSchema.parse(event.data);
 
     expect(payload.checkCount).toBe(checks.length);
-    expect(payload.checkCount).toBe(18);
+    expect(payload.checkCount).toBe(15);
     expect(payload.summary).toEqual(summary);
     expect(payload.failedCheckNames).toEqual(
       checks.filter((c) => c.status === 'Fail').map((c) => c.name),

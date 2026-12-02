@@ -102,13 +102,12 @@ describe('handleOrchestrate', () => {
   });
 
   describe('describe routing', () => {
-    /** describe refuses a retired orchestrate name with the code and the message of its row. */
-    it('HandleOrchestrate_DescribeOfARetiredCheck_RefusesWithItsRow', async () => {
+    /** describe refuses a name that the registry does not hold. */
+    it('HandleOrchestrate_DescribeOfAnUnknownCheck_Refuses', async () => {
       const result = await handleOrchestrate({ action: 'describe', actions: ['check_static_analysis'] }, CTX);
 
       expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('ACTION_RETIRED');
-      expect(result.error?.message).toContain('Settle runs it as an internal step');
+      expect(result.error?.code).toBe('UNKNOWN_ACTION');
     });
 
     /** The file does not mock `describe`. It reads the schemas from the live registry. */
@@ -146,7 +145,7 @@ describe('handleOrchestrate', () => {
 
     /** Dispatch validation reads the orchestrate action registry, so `doctor` must be in it to pass the schema check. */
     it('OrchestrateRegistry_ActionList_IncludesDoctor', () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit');
       expect(orchestrate).toBeDefined();
 
       const actionNames = orchestrate!.actions.map((a) => a.name);
@@ -157,7 +156,7 @@ describe('handleOrchestrate', () => {
   describe('VCS actions', () => {
     /** The provider reads and writes are retired, so the orchestrate registry and the router hold none of them. */
     it('OrchestrateRegistry_ActionList_ExcludesRetiredVcsActions', () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit');
       expect(orchestrate).toBeDefined();
       const actionNames = orchestrate?.actions.map((a) => a.name) ?? [];
       for (const retired of ['check_ci', 'list_prs', 'get_pr_comments', 'assess_stack', 'create_pr', 'merge_pr', 'add_pr_comment', 'create_issue']) {
@@ -169,7 +168,7 @@ describe('handleOrchestrate', () => {
   describe('init routing', () => {
     /** The registry lists `onboard` and not `init`. The `onboard` action produces the `init` outputs through the GENERATE writers. */
     it('OrchestrateRegistry_ActionList_SwapsInitForOnboard', () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit');
       expect(orchestrate).toBeDefined();
       const actionNames = orchestrate!.actions.map((a) => a.name);
       expect(actionNames).not.toContain('init');
@@ -183,7 +182,7 @@ describe('handleOrchestrate', () => {
      * The adapters refuse a call of either one before dispatch, from the closed retired-action table.
      */
     it('OrchestrateRegistry_ActionList_ExcludesRetiredMergeActions', async () => {
-      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
+      const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit');
       expect(orchestrate).toBeDefined();
       const actionNames = orchestrate!.actions.map((a) => a.name);
       for (const retired of ['merge_orchestrate', 'serialize_merge']) {

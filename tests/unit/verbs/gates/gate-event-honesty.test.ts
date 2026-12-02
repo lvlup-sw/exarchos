@@ -86,7 +86,7 @@ describe('gate.executed append failure — durable evidence honesty', () => {
         'fs:write',
         'shell:exec',
         'isolation:worktree',
-        'mcp:remit',
+        'remit',
       ]),
       () => FIXED_TIME,
     );

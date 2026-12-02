@@ -94,7 +94,7 @@ function deps(): ExecuteIntentDeps {
     findAction: findStepOrAction,
     argSchemas: { [SUBSET_INTENT]: schema },
     handlers: ACTION_HANDLERS,
-    handlerTool: 'remit_orchestrate',
+    handlerTool: 'verb',
   };
 }
 
@@ -332,7 +332,7 @@ function terminalDeps(): ExecuteIntentDeps {
     findAction: findStepOrAction,
     argSchemas: { [TERMINAL_INTENT]: schema },
     handlers: ACTION_HANDLERS,
-    handlerTool: 'remit_orchestrate',
+    handlerTool: 'verb',
   };
 }
 

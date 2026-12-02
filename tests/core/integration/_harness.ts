@@ -60,7 +60,7 @@ export function registeredActions(
   for (const tool of registry) {
     for (const action of tool.actions) {
       out.push({
-        actionId: `${tool.name}.${action.name}`,
+        actionId: action.name,
         toolName: tool.name,
         actionName: action.name,
         outputSchema: action.outputSchema as RegisteredAction['outputSchema'],
@@ -283,7 +283,7 @@ export async function createPublicRootHarness(
     args: Record<string, unknown>,
     timeoutMs: number,
   ): Promise<DispatchObservation> {
-    const actionId = `${toolName}.${actionName}`;
+    const actionId = actionName;
     const started = Date.now();
 
     let timer: NodeJS.Timeout | undefined;

@@ -1,7 +1,7 @@
 /**
  * Guard tests for `initializeBackend`. SQLite is the only event-store backend.
  * When neither `better-sqlite3` nor `bun:sqlite` loads, the function must throw.
- * It must throw for a v2.10 state directory, which holds `*.events.jsonl` files and no SQLite database.
+ * It must throw for a state directory that holds `*.events.jsonl` files and no SQLite database.
  * It must never import those JSONL events into the SQLite database.
  */
 
@@ -87,8 +87,8 @@ describe('initializeBackend (Phase 4 hardening)', () => {
   });
 
   /**
-   * A `*.events.jsonl` file with no SQLite database marks a v2.10 state directory.
-   * The error must name v2.10 and one way out: wipe the state, or stay on v2.10.
+   * A `*.events.jsonl` file with no SQLite database is an older store.
+   * The error is the one removal message.
    */
   it('initializeBackend_LegacyJsonlStateDir_ThrowsOperatorActionable', async () => {
     const jsonlPath = join(tempDir, 'feat-001.events.jsonl');
@@ -96,17 +96,8 @@ describe('initializeBackend (Phase 4 hardening)', () => {
 
     const { initializeBackend } = await import('../../src/index.js');
 
-    await expect(initializeBackend(tempDir)).rejects.toThrowError(/v2\.10/);
-
-    let captured: unknown;
-    try {
-      await initializeBackend(tempDir);
-    } catch (err) {
-      captured = err;
-    }
-    expect(captured).toBeInstanceOf(Error);
-    const msg = (captured as Error).message;
-    expect(msg).toMatch(/v2\.10/);
-    expect(msg).toMatch(/wipe|delete|stay/i);
+    await expect(initializeBackend(tempDir)).rejects.toThrowError(
+      'This state directory is from an older Remit. Remove it and start again.',
+    );
   });
 });

@@ -1,19 +1,16 @@
 {
-  "capturedAt": "2026-11-28",
-  "tree": "3d8fe7a550aebfb3eed519295c9311c33d70d217",
-  "count": 12,
+  "capturedAt": "2026-12-01",
+  "tree": "lean-v3/2-CD",
+  "count": 9,
   "actionIds": [
-    "remit_event.describe",
-    "remit_orchestrate.describe",
-    "remit_orchestrate.doctor",
-    "remit_orchestrate.onboard",
-    "remit_orchestrate.prepare",
-    "remit_orchestrate.read_prepared_capsule",
-    "remit_orchestrate.settle",
-    "remit_view.describe",
-    "remit_view.export",
-    "remit_view.inspect",
-    "remit_workflow.describe",
-    "remit_workflow.feedback"
+    "describe",
+    "doctor",
+    "export",
+    "feedback",
+    "inspect",
+    "onboard",
+    "prepare",
+    "read_prepared_capsule",
+    "settle"
   ]
 }

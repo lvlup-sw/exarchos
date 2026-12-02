@@ -175,7 +175,7 @@ async function normalPath(f: RaceRepository, launch: Launch): Promise<void> {
   const settled = await launch(settleArgs(capsuleVersion, [{ taskId: id, fields: { worktreePath, files: [`src/${id}.js`] }, evidence: [] }], 'boundary'));
   expect(settled.exitCode, JSON.stringify(settled.envelope)).toBe(0);
   expect(data(settled.envelope)).toMatchObject({ outcome: 'settled', acceptedTasks: [id] });
-  const feedback = await launch(['wf', 'feedback', '--message', 'governor boundary report']);
+  const feedback = await launch(['feedback', '--message', 'governor boundary report']);
   expect(feedback.exitCode, JSON.stringify(feedback.envelope)).toBe(0);
   expect(data(feedback.envelope)).toMatchObject({ recorded: true, upstreamConfigured: false, configuredEndpoint: null, upstreamDelivered: false });
 }
@@ -273,9 +273,10 @@ describe('packaged CLI-only governor boundary', () => {
 
       const retired = await runCli({ args: ['mcp', '--json'], env, timeout: 5_000 });
       expect(retired.exitCode).toBe(1);
+      expect(retired.stderr).toContain('unknown command');
       expect(JSON.parse(retired.stdout)).toMatchObject({
         success: false,
-        error: { code: 'INVALID_INPUT', message: expect.stringContaining('unknown command') },
+        error: { code: 'UNKNOWN_TOOL', message: expect.stringContaining('unknown command') },
       });
     });
   }, CASE_TIMEOUT_MS);

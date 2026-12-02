@@ -4,7 +4,6 @@ description: "Git worktree management for parallel agent team development. Trigg
 metadata:
   author: remit
   version: 1.0.0
-  mcp-server: remit
   category: utility
   phase-affinity: delegate
 ---

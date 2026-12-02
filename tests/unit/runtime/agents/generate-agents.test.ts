@@ -165,7 +165,7 @@ describe('generateAgents', () => {
           'fs:read',
           'fs:write',
           'shell:exec',
-          'mcp:remit',
+          'remit',
           'isolation:worktree',
           'session:resume',
           'team:agent-teams',

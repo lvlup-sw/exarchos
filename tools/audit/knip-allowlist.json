@@ -1,12 +1,5 @@
 [
   {
-    "symbol": "V1",
-    "file": "src/contract/sdk/brand.ts",
-    "owner": "@reedsalus",
-    "expires": "2027-02-28",
-    "rationale": "DR-26 rung-2 kill-fixture consumer, invisible to static analysis by construction: sdk/seam.test.ts writes CROSS_GENERATION_FIXTURE to a temp file and compiles it with a SUBPROCESS tsc, and that fixture imports V1 to brand a synthetic other-generation transport. A real consumer reached by path - remedy 3's stated case. Deleting V1 makes the rung-2 guarantee unprovable now that v1 is no longer installed."
-  },
-  {
     "symbol": "getEmbeddedRuntime",
     "file": "src/install/runtimes/embedded.ts",
     "owner": "@reedsalus",

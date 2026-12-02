@@ -30,7 +30,7 @@ const MetaDeprecationConstraint = z.object({
 }).passthrough();
 
 /**
- * The `outputSchema` of the `remit_workflow.set` action, which the registry does not declare.
+ * The `outputSchema` of the `set` action, which the registry does not declare.
  * No registry action uses this constant.
  *
  * @deprecated Use `EnvelopeSchema(dataSchema)` from `contract/schemas/envelope.ts`. The removal
@@ -41,7 +41,7 @@ export const WorkflowSetOutputSchema = EnvelopeSchema(z.unknown()).and(
 );
 
 /**
- * The old `outputSchema` of `remit_workflow.transition`: the envelope plus the typed
+ * The old `outputSchema` of `transition`: the envelope plus the typed
  * `_meta.deprecation` constraint. No registry action uses this constant. The action now declares
  * {@link WorkflowStateWriteOutputSchema}.
  *
@@ -53,7 +53,7 @@ export const WorkflowTransitionOutputSchema = EnvelopeSchema(z.unknown()).and(
 );
 
 /**
- * The old `outputSchema` of `remit_workflow.update`: the envelope without the
+ * The old `outputSchema` of `update`: the envelope without the
  * `_meta.deprecation` constraint. No registry action uses this constant. The action now declares
  * {@link WorkflowStateWriteOutputSchema}.
  *
@@ -63,7 +63,7 @@ export const WorkflowTransitionOutputSchema = EnvelopeSchema(z.unknown()).and(
 export const WorkflowUpdateOutputSchema = EnvelopeSchema(z.unknown());
 
 /**
- * The success data of `remit_workflow.feedback`: the recorded event. The upstream fields of older
+ * The success data of `feedback`: the recorded event. The upstream fields of older
  * releases stay with their no-endpoint values: `upstreamConfigured` false, `configuredEndpoint` null and `upstreamDelivered` false.
  */
 const WorkflowFeedbackDataSchema = z
@@ -78,7 +78,7 @@ const WorkflowFeedbackDataSchema = z
   })
   .passthrough();
 
-/** The `outputSchema` of `remit_workflow.feedback`. */
+/** The `outputSchema` of `feedback`. */
 export const WorkflowFeedbackOutputSchema = EnvelopeSchema(WorkflowFeedbackDataSchema);
 
 export { CappedDataSchema, withCappedShape } from '../output-schema-declaration.js';

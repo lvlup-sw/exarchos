@@ -94,7 +94,7 @@ async function setup(blockers: string[] = []) {
   const execute = productionExecuteDeps({ ...ACTION_HANDLERS,
     check_static_analysis: async (...args: Parameters<NonNullable<typeof ACTION_HANDLERS.check_static_analysis>>) => {
       calls++; return ACTION_HANDLERS.check_static_analysis!(...args);
-    } }, 'remit_orchestrate');
+    } }, 'verb');
   const backend = events.getAppender().ensureSqliteBackendSync();
   const run = (fork?: string, options: { tree?: string; branch?: string; observer?: TreeObserver; batch?: string } = {}) =>
     runWithDispatchContext(fixtureCorrelation(), () => handleSettle({ featureId: streamId, capsuleVersion: capsule.identity.capsuleVersion,

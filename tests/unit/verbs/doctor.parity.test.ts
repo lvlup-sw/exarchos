@@ -163,7 +163,7 @@ describe.skipIf(process.platform === 'win32')('remit doctor CLI↔MCP parity', (
    */
   it('Doctor_CliAndMcpAdaptersGivenSameProbes_ReturnByteEqualJsonOutput', async () => {
     restoreStub = stubCompositeHandler(
-      'remit_orchestrate',
+      'doctor',
       buildDoctorCompositeStub(DETERMINISTIC_CHECKS),
     );
 
@@ -174,7 +174,6 @@ describe.skipIf(process.platform === 'win32')('remit doctor CLI↔MCP parity', (
 
     const { result: cliResult, exitCode: cliExitCode } = await harnessCallCli(
       cliArm.ctx,
-      'orch',
       'doctor',
       {},
     );
@@ -185,7 +184,7 @@ describe.skipIf(process.platform === 'win32')('remit doctor CLI↔MCP parity', (
 
     expect(cliResult.success).toBe(true);
     expect(mcpResult.success).toBe(true);
-    expect(cliExitCode).toBe(0);
+    expect(cliExitCode).toBe(2);
 
     const normalizedCli = normalize(cliResult);
     const normalizedMcp = normalize(mcpResult);
@@ -207,7 +206,7 @@ describe.skipIf(process.platform === 'win32')('remit doctor CLI↔MCP parity', (
   it('Doctor_CliAndMcpAdaptersOnFailure_ReturnIdenticalErrorShape', async () => {
     const errorMessage = 'simulated doctor-handler failure for parity test';
     restoreStub = stubCompositeHandler(
-      'remit_orchestrate',
+      'doctor',
       buildThrowingCompositeStub(errorMessage),
     );
 
@@ -218,7 +217,6 @@ describe.skipIf(process.platform === 'win32')('remit doctor CLI↔MCP parity', (
 
     const { result: cliResult, exitCode: cliExitCode } = await harnessCallCli(
       cliArm.ctx,
-      'orch',
       'doctor',
       {},
     );

@@ -1,264 +1,60 @@
 // @oracle-sources: the packaged remit binary on PATH, a PATH Git shim log, marker files, the state directory and the MCP tools/list reply
 /**
- * Prove through the packaged binary that a retired action gets its closed refusal before any claim, configuration read, event append or process start.
- * Each run gets a scratch HOME and state directory. A PATH Git shim logs each Git start, and marker files show that no configured command ran.
- * The CLI refuses before it opens the state, so the state directory stays empty and no configuration warning reaches stderr.
- * The MCP server refuses before schema validation and dispatch, so an argument that the schema rejects still gets the refusal.
+ * Prove that an old group command is unknown before Git or configuration runs.
+ * The packaged binary exits 1 with UNKNOWN_TOOL.
+ * Stderr contains the words unknown command.
+ * Git does not start. The configuration file does not run. The commands append no events.
  */
 import { constants } from 'node:fs';
-import { access, mkdir, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import Database from 'better-sqlite3';
 import { delimiter, join, resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { runCli } from '../helpers/cli-runner.js';
-import { record } from '../helpers/capsule/s6-process-race.js';
-import { storedRows } from '../helpers/replay/stored-rows.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
-/** The refusal of a mutation-adequacy call. */
-const MUTATION_REFUSAL = {
-  success: false,
-  error: {
-    code: 'MUTATION_TESTING_RETIRED',
-    message: 'Remit retires mutation testing. A provisioned verifier runs no mutation adequacy check, and no local Stryker run replaces it.',
-  },
-};
-
-/** The refusal of a retired provider write. One closed code and one message name the harness for all four writers. */
-const PROVIDER_WRITE_REFUSAL = {
-  success: false,
-  error: {
-    code: 'PROVIDER_WRITE_RETIRED',
-    message: 'Remit retires pull request and issue writes. The harness opens, merges and comments on pull requests and opens issues with its own tools.',
-  },
-};
-
-/** Each retired provider writer with arguments that its old schema accepted. */
-const PROVIDER_WRITERS: readonly { readonly action: string; readonly cli: readonly string[]; readonly mcp: Record<string, unknown> }[] = [
-  { action: 'create_pr', cli: ['--title', 't', '--body', 'b', '--base', 'main', '--head', 'feat/x'], mcp: { title: 't', body: 'b', base: 'main', head: 'feat/x' } },
-  { action: 'merge_pr', cli: ['--pr-id', '42', '--strategy', 'squash'], mcp: { prId: '42', strategy: 'squash' } },
-  { action: 'add_pr_comment', cli: ['--pr-id', '42', '--body', 'b'], mcp: { prId: '42', body: 'b' } },
-  { action: 'create_issue', cli: ['--title', 't', '--body', 'b'], mcp: { title: 't', body: 'b' } },
+/** Old commands that the flat CLI does not recognize. Each argv must refuse before Git or configuration. */
+const UNKNOWN_COMMANDS: readonly (readonly string[])[] = [
+  ['orch', 'mutation-adequacy', '--feature-id', 'retired-mutation', '--base', 'main', '--json'],
+  ['orchestrate', 'mutation-adequacy', '--feature-id', 'retired-mutation', '--json'],
+  ['orch', 'create_pr', '--title', 't', '--body', 'b', '--base', 'main', '--head', 'feat/x', '--json'],
+  ['orchestrate', 'merge_pr', '--pr-id', '42', '--strategy', 'squash', '--json'],
+  ['orch', 'check_ci', '--pr-id', '42', '--json'],
+  ['orchestrate', 'list_prs', '--state', 'open', '--json'],
+  ['orch', 'setup_worktree', '--repo-root', '.', '--task-id', 'T1', '--json'],
+  ['orchestrate', 'serialize_merge', '--feature-id', 'retired-mutation', '--source-branch', 'feat/x', '--json'],
+  ['merge-orchestrate', '--feature-id', 'retired-mutation', '--source-branch', 'feat/x', '--target-branch', 'main', '--strategy', 'squash', '--json'],
+  ['check_static_analysis', '--feature-id', 'retired-check', '--json'],
+  ['execute_intent', '--feature-id', 'retired-check', '--json'],
+  ['check_plan_coverage', '--json'],
+  ['prepare_delegation', '--json'],
+  ['reconcile_state', '--json'],
+  ['wf', 'init', '--feature-id', 'retired-writer', '--json'],
+  ['workflow', 'status', '--feature-id', 'retired-writer', '--json'],
+  ['event', 'append', '--json'],
+  ['ev', 'query', '--json'],
+  ['view', 'telemetry', '--json'],
+  ['vw', 'provenance', '--json'],
+  ['sync', 'now', '--json'],
+  ['sy', 'now', '--json'],
 ];
 
-/** The refusal of a retired provider read. One closed code and one message name the harness for all seven reads. */
-const PROVIDER_READ_REFUSAL = {
-  success: false,
-  error: {
-    code: 'PROVIDER_READ_RETIRED',
-    message: 'Remit retires pull request, CI and review comment reads. The harness reads pull requests, CI checks and review comments with its own tools.',
-  },
-};
-
-/** Each retired provider read with arguments that its old schema accepted. */
-const PROVIDER_READS: readonly { readonly action: string; readonly cli: readonly string[]; readonly mcp: Record<string, unknown> }[] = [
-  { action: 'check_ci', cli: ['--pr-id', '42'], mcp: { prId: '42' } },
-  { action: 'list_prs', cli: ['--state', 'open'], mcp: { state: 'open' } },
-  { action: 'get_pr_comments', cli: ['--pr-id', '42', '--limit', '5'], mcp: { prId: '42', limit: 5 } },
-  { action: 'check_pr_comments', cli: ['--pr', '42', '--repo', 'acme/app'], mcp: { pr: 42, repo: 'acme/app' } },
-  { action: 'check_coderabbit', cli: ['--owner', 'acme', '--repo', 'app', '--pr-numbers', '1,2'], mcp: { owner: 'acme', repo: 'app', prNumbers: [1, 2] } },
-  { action: 'validate_pr_stack', cli: ['--feature-id', 'retired-stack', '--base-branch', 'main'], mcp: { featureId: 'retired-stack', baseBranch: 'main' } },
-  { action: 'assess_stack', cli: ['--feature-id', 'retired-stack', '--pr-numbers', '1,2'], mcp: { featureId: 'retired-stack', prNumbers: [1, 2] } },
+/** The same commands with no JSON flag. Stdout stays empty and stderr names the unknown command. */
+const PLAIN_COMMANDS: readonly (readonly string[])[] = [
+  ['orch', 'mutation-adequacy', '--unknown-flag'],
+  ['orchestrate', 'create_issue', '--unknown-flag'],
+  ['merge-orchestrate', '--unknown-flag'],
+  ['wf', 'append', '--unknown-flag'],
+  ['execute_intent', '--unknown-flag'],
 ];
 
-/** The refusal of a retired worktree provisioning action. It keeps the closed code of the provider writers, and its message names the harness. */
-const WORKTREE_PROVISIONING_REFUSAL = {
-  success: false,
-  error: {
-    code: 'PROVIDER_WRITE_RETIRED',
-    message: 'Remit retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.',
-  },
-};
-
-/** Each retired worktree provisioning action with arguments that its old schema accepted. */
-const WORKTREE_PROVISIONERS: readonly { readonly action: string; readonly cli: readonly string[]; readonly mcp: Record<string, unknown> }[] = [
-  { action: 'setup_worktree', cli: ['--repo-root', '.', '--task-id', 'T1', '--task-name', 'retired'], mcp: { repoRoot: '.', taskId: 'T1', taskName: 'retired' } },
-  { action: 'prune_worktrees', cli: ['--repo-root', '.', '--dry-run', 'false'], mcp: { repoRoot: '.', dryRun: false } },
-  { action: 'acquire_worktree', cli: ['--repo-root', '.', '--worktree-id', 'W1'], mcp: { repoRoot: '.', worktreeId: 'W1' } },
-  { action: 'release_worktree', cli: ['--worktree-id', 'W1'], mcp: { worktreeId: 'W1' } },
-  { action: 'reconcile_worktrees', cli: [], mcp: {} },
-];
-
-/** The refusal of a retired local merge action. It keeps the closed code of the provider writers, and its message names the harness landing. */
-const MERGE_LANDING_REFUSAL = {
-  success: false,
-  error: {
-    code: 'PROVIDER_WRITE_RETIRED',
-    message: 'Remit retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
-  },
-};
-
-/** The flags of a `merge_orchestrate` call that its old schema accepted. The `merge-orchestrate` top-level verb took the same flags. */
-const MERGE_ORCHESTRATE_CLI: readonly string[] = ['--feature-id', 'retired-mutation', '--source-branch', 'feat/x', '--target-branch', 'main', '--strategy', 'squash'];
-
-/** Each retired local merge action with arguments that its old schema accepted. */
-const MERGERS: readonly { readonly action: string; readonly cli: readonly string[]; readonly mcp: Record<string, unknown> }[] = [
-  { action: 'merge_orchestrate', cli: MERGE_ORCHESTRATE_CLI, mcp: { sourceBranch: 'feat/x', targetBranch: 'main', strategy: 'squash' } },
-  { action: 'serialize_merge', cli: ['--feature-id', 'retired-mutation', '--integration-ref', 'main', '--source-branch', 'feat/x', '--strategy', 'squash', '--dry-run', 'false'], mcp: { integrationRef: 'main', sourceBranch: 'feat/x', strategy: 'squash', dryRun: false } },
-];
-
-/** The refusal of a check that settle runs as an internal step of its segments. */
-const SETTLE_STEP_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this check as a command. Settle runs it as an internal step of the task-completion, task-fix or critic segment. Submit the claim with remit settle.',
-  },
-};
-
-/** The refusal of a plan check that prepare runs on the typed plan. */
-const PREPARE_CHECK_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this plan check as a command. Prepare runs the typed plan check when it compiles the typed plan. Run remit prepare.',
-  },
-};
-
-/** The refusal of a check or review helper whose judgement the skills hold as text. */
-const SKILL_TEXT_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this action as a command. The skill holds its judgement as text, and the agent applies it with its own tools.',
-  },
-};
-
-/** The refusal of a coordination action whose work prepare compiles into the capsule. */
-const PREPARE_COMPILED_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this action as a command. Prepare compiles the tasks, their steps and the workflow block of the typed plan into one capsule. Run remit prepare.',
-  },
-};
-
-/** The refusal of a coordination action whose work settle judges. */
-const SETTLE_JUDGED_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this action as a command. Settle judges the claims of a batch, runs their steps and records each outcome. Submit the claims with remit settle.',
-  },
-};
-
-/** The refusal of a helper that only read the stored workflow. */
-const DESCRIBE_READ_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this action as a command. Read the stored state of a workflow with remit describe.',
-  },
-};
-
-/** The refusal of an action whose work the harness owns. */
-const HARNESS_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this action as a command. The harness owns this work and does it with its own tools.',
-  },
-};
-
-/** The refusal of the generic event read. The stored events stay readable as data through export. */
-const EXPORT_READ_REFUSAL = {
-  success: false,
-  error: {
-    code: 'ACTION_RETIRED',
-    message: 'Remit retires this action as a command. Read the stored events of a workflow with remit export.',
-  },
-};
-
-/** The checks that settle runs as internal steps. */
-const SETTLE_STEPS: readonly string[] = [
-  'check_contract_drift',
-  'check_mock_boundary',
-  'check_integration_suite',
-  'check_static_analysis',
-  'task_complete',
-  'check_security_scan',
-  'check_invariant_conformance',
-  'check_review_verdict',
-];
-
-/** The plan checks that prepare runs on the typed plan. */
-const PREPARE_CHECKS: readonly string[] = [
-  'check_task_decomposition',
-  'check_plan_coverage',
-  'spec_coverage_check',
-  'check_provenance_chain',
-  'generate_traceability',
-  'check_exploration_depth',
-];
-
-/** The checks and review helpers that retire with their handlers. */
-const SKILL_TEXT_CHECKS: readonly string[] = [
-  'check_context_economy',
-  'check_operational_resilience',
-  'check_workflow_determinism',
-  'check_convergence',
-  'check_design_completeness',
-  'check_post_merge',
-  'check_event_emissions',
-  'check_coverage_thresholds',
-  'check_polish_scope',
-  'review_diff',
-  'verify_worktree',
-  'validate_pr_body',
-  'debug_review_gate',
-  'classify_review_items',
-  'verify_worktree_baseline',
-  'verify_delegation_saga',
-  'post_delegation_check',
-  'pre_synthesis_check',
-  'needs_schema_sync',
-  'verify_doc_links',
-  'verify_review_triage',
-];
-
-/** The coordination and helper actions that the two-verb cut retires, with the refusal of each successor. */
-const COORDINATION_ROWS: readonly { readonly action: string; readonly refusal: typeof SETTLE_STEP_REFUSAL }[] = [
-  ...['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide']
-    .map((action) => ({ action, refusal: PREPARE_COMPILED_REFUSAL })),
-  ...['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot'].map((action) => ({ action, refusal: SETTLE_JUDGED_REFUSAL })),
-  { action: 'reconcile_state', refusal: DESCRIBE_READ_REFUSAL },
-  ...['review_triage', 'select_debug_track', 'investigation_timer', 'assess_refactor_scope', 'invariants_add', 'invariants_amend', 'invariants_scaffold']
-    .map((action) => ({ action, refusal: SKILL_TEXT_REFUSAL })),
-  ...['agent_spec', 'stack_place', 'prune_stale_workflows'].map((action) => ({ action, refusal: HARNESS_REFUSAL })),
-];
-
-/** Each row of the two-verb cut with its refusal: the check rows and the coordination rows. */
-const CHECK_ROWS: readonly { readonly action: string; readonly refusal: typeof SETTLE_STEP_REFUSAL }[] = [
-  ...SETTLE_STEPS.map((action) => ({ action, refusal: SETTLE_STEP_REFUSAL })),
-  ...PREPARE_CHECKS.map((action) => ({ action, refusal: PREPARE_CHECK_REFUSAL })),
-  ...SKILL_TEXT_CHECKS.map((action) => ({ action, refusal: SKILL_TEXT_REFUSAL })),
-  ...COORDINATION_ROWS,
-];
-
-/** The retired workflow, event and view rows: the composite tool, its CLI group alias, its full group name, the action and its refusal. */
-const WRITER_ROWS: readonly {
-  readonly tool: string;
-  readonly alias: string;
-  readonly group: string;
-  readonly action: string;
-  readonly refusal: typeof SETTLE_STEP_REFUSAL;
-}[] = [
-  ...['init', 'update'].map((action) => ({ tool: 'remit_workflow', alias: 'wf', group: 'workflow', action, refusal: PREPARE_COMPILED_REFUSAL })),
-  { tool: 'remit_workflow', alias: 'wf', group: 'workflow', action: 'transition', refusal: SETTLE_JUDGED_REFUSAL },
-  ...['get', 'rehydrate', 'reconcile'].map((action) => ({ tool: 'remit_workflow', alias: 'wf', group: 'workflow', action, refusal: DESCRIBE_READ_REFUSAL })),
-  ...['cancel', 'cleanup', 'checkpoint'].map((action) => ({ tool: 'remit_workflow', alias: 'wf', group: 'workflow', action, refusal: HARNESS_REFUSAL })),
-  ...['append', 'batch_append'].map((action) => ({ tool: 'remit_event', alias: 'ev', group: 'event', action, refusal: SETTLE_JUDGED_REFUSAL })),
-  { tool: 'remit_event', alias: 'ev', group: 'event', action: 'query', refusal: EXPORT_READ_REFUSAL },
-  ...[
-    'code_quality', 'convergence', 'eval_results', 'gate_reliability', 'provenance', 'quality_attribution',
-    'quality_correlation', 'quality_hints', 'session_provenance', 'team_performance', 'telemetry',
-  ].map((action) => ({ tool: 'remit_view', alias: 'vw', group: 'view', action, refusal: EXPORT_READ_REFUSAL })),
-];
-
-/** One row of each successor class. The full group name and the bare call run for these rows only, to bound the process count. */
-const CLASS_SAMPLES: readonly string[] = [
-  'check_static_analysis', 'check_plan_coverage', 'pre_synthesis_check',
-  'prepare_delegation', 'execute_intent', 'reconcile_state', 'invariants_add', 'agent_spec',
-];
+/** Refusal codes the flat CLI does not emit for an unknown command. */
+const RETIRED_CODES = [
+  'MUTATION_TESTING_RETIRED',
+  'PROVIDER_WRITE_RETIRED',
+  'PROVIDER_READ_RETIRED',
+  'ACTION_RETIRED',
+] as const;
 
 /** Resolve one executable from the PATH of the test process, before any shim directory goes first. */
 async function onPath(name: string): Promise<string> {
@@ -276,7 +72,7 @@ async function exists(path: string): Promise<boolean> {
 
 /**
  * A scratch HOME, an empty state directory, a PATH Git shim that logs each call, and a checkout whose configuration runs marker scripts.
- * `cli` runs the packaged binary in the checkout, and `mcp` opens one session of the packaged MCP server.
+ * `cli` runs the packaged binary in the checkout.
  */
 async function retiredFixture() {
   const root = makeTempDir('1928-retired-actions-');
@@ -305,124 +101,39 @@ async function retiredFixture() {
 it.runIf(process.platform === 'linux')('RetiredAction_PackagedCli_RefusesBeforeStateConfigurationOrProcess', async () => {
   const f = await retiredFixture();
   try {
-    for (const group of ['orch', 'orchestrate']) {
-      const json = await f.cli([group, 'mutation-adequacy', '--feature-id', 'retired-mutation', '--base', 'main', '--json']);
-      expect(json.exitCode, json.stderr).toBe(2);
-      expect(JSON.parse(json.stdout)).toMatchObject(MUTATION_REFUSAL);
-      expect(json.stderr).not.toContain('executable-configuration-retired');
+    for (const args of UNKNOWN_COMMANDS) {
+      const refused = await f.cli([...args]);
+      const label = args.join(' ');
+      expect(refused.exitCode, `${label} ${refused.stderr}`).toBe(1);
+      expect(refused.stderr, label).toContain('unknown command');
+      for (const code of RETIRED_CODES) expect(refused.stderr, label).not.toContain(code);
+      expect(JSON.parse(refused.stdout), label).toMatchObject({
+        success: false,
+        error: { code: 'UNKNOWN_TOOL', message: expect.stringContaining('unknown command') },
+      });
     }
-    const plain = await f.cli(['orch', 'mutation-adequacy', '--unknown-flag']);
-    expect(plain.exitCode).toBe(2);
-    expect(plain.stdout).toBe('');
-    expect(plain.stderr).toContain(`Error [MUTATION_TESTING_RETIRED]: ${MUTATION_REFUSAL.error.message}`);
-    for (const writer of PROVIDER_WRITERS) {
-      for (const group of ['orch', 'orchestrate']) {
-        const refused = await f.cli([group, writer.action, ...writer.cli, '--json']);
-        expect(refused.exitCode, `${writer.action} ${refused.stderr}`).toBe(2);
-        expect(JSON.parse(refused.stdout)).toMatchObject(PROVIDER_WRITE_REFUSAL);
-        expect(refused.stderr).not.toContain('executable-configuration-retired');
-      }
-      const bare = await f.cli(['orch', writer.action, '--unknown-flag']);
-      expect(bare.exitCode, writer.action).toBe(2);
-      expect(bare.stdout).toBe('');
-      expect(bare.stderr).toContain(`Error [PROVIDER_WRITE_RETIRED]: ${PROVIDER_WRITE_REFUSAL.error.message}`);
+    for (const args of PLAIN_COMMANDS) {
+      const refused = await f.cli([...args]);
+      const label = args.join(' ');
+      expect(refused.exitCode, `${label} ${refused.stderr}`).toBe(1);
+      expect(refused.stdout, label).toBe('');
+      expect(refused.stderr, label).toContain('unknown command');
+      expect(refused.stderr, label).toContain('UNKNOWN_TOOL');
+      for (const code of RETIRED_CODES) expect(refused.stderr, label).not.toContain(code);
     }
-    for (const read of PROVIDER_READS) {
-      for (const group of ['orch', 'orchestrate']) {
-        const refused = await f.cli([group, read.action, ...read.cli, '--json']);
-        expect(refused.exitCode, `${read.action} ${refused.stderr}`).toBe(2);
-        expect(JSON.parse(refused.stdout)).toMatchObject(PROVIDER_READ_REFUSAL);
-        expect(refused.stderr).not.toContain('executable-configuration-retired');
-      }
-      const bare = await f.cli(['orch', read.action, '--unknown-flag']);
-      expect(bare.exitCode, read.action).toBe(2);
-      expect(bare.stdout).toBe('');
-      expect(bare.stderr).toContain(`Error [PROVIDER_READ_RETIRED]: ${PROVIDER_READ_REFUSAL.error.message}`);
+    const database = new Database(join(f.stateDir, 'remit.db'), { readonly: true });
+    try {
+      expect(database.prepare('SELECT COUNT(*) AS n FROM events').get()).toEqual({ n: 0 });
+    } finally {
+      database.close();
     }
-    for (const provisioner of WORKTREE_PROVISIONERS) {
-      for (const group of ['orch', 'orchestrate']) {
-        const refused = await f.cli([group, provisioner.action, ...provisioner.cli, '--json']);
-        expect(refused.exitCode, `${provisioner.action} ${refused.stderr}`).toBe(2);
-        expect(JSON.parse(refused.stdout)).toMatchObject(WORKTREE_PROVISIONING_REFUSAL);
-        expect(refused.stderr).not.toContain('executable-configuration-retired');
-      }
-      const bare = await f.cli(['orch', provisioner.action, '--unknown-flag']);
-      expect(bare.exitCode, provisioner.action).toBe(2);
-      expect(bare.stdout).toBe('');
-      expect(bare.stderr).toContain(`Error [PROVIDER_WRITE_RETIRED]: ${WORKTREE_PROVISIONING_REFUSAL.error.message}`);
-    }
-    for (const merger of MERGERS) {
-      for (const group of ['orch', 'orchestrate']) {
-        const refused = await f.cli([group, merger.action, ...merger.cli, '--json']);
-        expect(refused.exitCode, `${merger.action} ${refused.stderr}`).toBe(2);
-        expect(JSON.parse(refused.stdout)).toMatchObject(MERGE_LANDING_REFUSAL);
-        expect(refused.stderr).not.toContain('executable-configuration-retired');
-      }
-      const bare = await f.cli(['orch', merger.action, '--unknown-flag']);
-      expect(bare.exitCode, merger.action).toBe(2);
-      expect(bare.stdout).toBe('');
-      expect(bare.stderr).toContain(`Error [PROVIDER_WRITE_RETIRED]: ${MERGE_LANDING_REFUSAL.error.message}`);
-    }
-    const topLevel = await f.cli(['merge-orchestrate', ...MERGE_ORCHESTRATE_CLI, '--json']);
-    expect(topLevel.exitCode, topLevel.stderr).toBe(2);
-    expect(JSON.parse(topLevel.stdout)).toMatchObject(MERGE_LANDING_REFUSAL);
-    const topLevelBare = await f.cli(['merge-orchestrate', '--unknown-flag']);
-    expect(topLevelBare.exitCode).toBe(2);
-    expect(topLevelBare.stdout).toBe('');
-    expect(topLevelBare.stderr).toContain(`Error [PROVIDER_WRITE_RETIRED]: ${MERGE_LANDING_REFUSAL.error.message}`);
-    expect(CHECK_ROWS).toHaveLength(60);
-    for (const row of CHECK_ROWS) {
-      const refused = await f.cli(['orch', row.action, '--feature-id', 'retired-check', '--json']);
-      expect(refused.exitCode, `${row.action} ${refused.stderr}`).toBe(2);
-      expect(JSON.parse(refused.stdout), row.action).toMatchObject(row.refusal);
-      expect(refused.stderr).not.toContain('executable-configuration-retired');
-    }
-    for (const action of CLASS_SAMPLES) {
-      const row = CHECK_ROWS.find((candidate) => candidate.action === action);
-      const full = await f.cli(['orchestrate', action, '--feature-id', 'retired-check', '--json']);
-      expect(full.exitCode, `${action} ${full.stderr}`).toBe(2);
-      expect(JSON.parse(full.stdout), action).toMatchObject(row?.refusal ?? {});
-      const bare = await f.cli(['orch', action, '--unknown-flag']);
-      expect(bare.exitCode, action).toBe(2);
-      expect(bare.stdout).toBe('');
-      expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
-    }
-    expect(WRITER_ROWS).toHaveLength(23);
-    for (const row of WRITER_ROWS) {
-      for (const group of [row.alias, row.group]) {
-        const refused = await f.cli([group, row.action, '--feature-id', 'retired-writer', '--json']);
-        expect(refused.exitCode, `${group} ${row.action} ${refused.stderr}`).toBe(2);
-        expect(JSON.parse(refused.stdout), `${group} ${row.action}`).toMatchObject(row.refusal);
-        expect(refused.stderr).not.toContain('executable-configuration-retired');
-      }
-    }
-    for (const action of ['init', 'append']) {
-      const row = WRITER_ROWS.find((candidate) => candidate.action === action);
-      const bare = await f.cli([row?.alias ?? '', action, '--unknown-flag']);
-      expect(bare.exitCode, action).toBe(2);
-      expect(bare.stdout).toBe('');
-      expect(bare.stderr).toContain(`Error [ACTION_RETIRED]: ${row?.refusal.error.message ?? ''}`);
-    }
-    for (const group of ['sy', 'sync']) {
-      const sync = await f.cli([group, 'now', '--json']);
-      expect(sync.exitCode, `${group} now ${sync.stderr}`).toBe(2);
-      expect(JSON.parse(sync.stdout), `${group} now`).toMatchObject(HARNESS_REFUSAL);
-    }
-    for (const group of ['wf', 'workflow']) {
-      const status = await f.cli([group, 'status', '--feature-id', 'retired-writer', '--json']);
-      expect(status.exitCode, `${group} status ${status.stderr}`).toBe(2);
-      expect(JSON.parse(status.stdout), `${group} status`).toMatchObject(DESCRIBE_READ_REFUSAL);
-    }
-    expect(await readdir(f.stateDir)).toEqual([]);
     expect(await f.gitCalls()).toEqual([]);
     expect(await exists(f.marker('config'))).toBe(false);
     expect(await exists(f.marker('mutation'))).toBe(false);
 
-    const live = await f.cli(['orch', 'read_prepared_capsule', '--json']);
-    expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'MUTATION_TESTING_RETIRED' } });
-    expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_WRITE_RETIRED' } });
-    expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'PROVIDER_READ_RETIRED' } });
-    expect(JSON.parse(live.stdout)).not.toMatchObject({ error: { code: 'ACTION_RETIRED' } });
+    const live = await f.cli(['read_prepared_capsule', '--json']);
+    const liveEnvelope = JSON.parse(live.stdout) as { error?: { code?: string } };
+    expect(RETIRED_CODES).not.toContain(liveEnvelope.error?.code);
   } finally {
     await f.close();
   }

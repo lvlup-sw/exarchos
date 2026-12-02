@@ -3,7 +3,7 @@
  * bytes pins each authority whose identity is its content.
  *
  * The hash runs on text with normalized line endings. Thus a CRLF checkout and an LF checkout
- * give the same digest. This module is pure. The collector (`authority-collector.ts`) supplies the bytes.
+ * give the same digest. This module is pure. A caller supplies the bytes.
  */
 
 import { createHash } from 'node:crypto';

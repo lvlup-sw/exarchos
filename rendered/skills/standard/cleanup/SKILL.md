@@ -4,7 +4,6 @@ description: "Post-merge harness cleanup. Verifies that the PRs merged with the 
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---

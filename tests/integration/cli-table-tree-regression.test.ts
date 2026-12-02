@@ -78,7 +78,7 @@ describe('F.7 — CLI table/tree pretty-print regression (Wave 0 §7)', () => {
    * The snapshot pins the branch that `prettyPrint` infers for that shape.
    */
   it('CliRender_VwInspect_TreeOrJsonPath_StableSnapshot', async () => {
-    const { stdout, stderr } = await captureCli(ctx, ['vw', 'inspect', '--feature-id', 'cold-render-feature']);
+    const { stdout, stderr } = await captureCli(ctx, ['inspect', '--feature-id', 'cold-render-feature']);
     expect({ stdout, stderr: stripPerfFooter(stderr) }).toMatchSnapshot();
   });
 
@@ -89,7 +89,6 @@ describe('F.7 — CLI table/tree pretty-print regression (Wave 0 §7)', () => {
    */
   it('CliRender_WfDescribeActionFeedback_TreeOrInferredPath_StableSnapshot', async () => {
     const { stdout, stderr } = await captureCli(ctx, [
-      'wf',
       'describe',
       '--actions',
       'feedback',

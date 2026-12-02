@@ -29,7 +29,7 @@ export const TASK_COMPLETION = literalRunbook({
      * resolves, it gives an advisory pass, so `stop` halts only on breaking drift.
      * `baseBranch: '<baseRef>'` measures the diff from the task base.
      */
-    { tool: 'remit_orchestrate', action: 'check_contract_drift', onFail: 'stop',
+    { tool: 'verb', action: 'check_contract_drift', onFail: 'stop',
       params: { repoRoot: 'auto', worktreePath: '<worktreePath>',
         riskTier: '<riskTier>', boundaryTouching: '<boundaryTouching>', baseBranch: '<baseRef>' },
       note: 'contract gate: codegen → typecheck → breaking-diff vs merge-base; advisory-skips when no contract tool resolves' },
@@ -39,7 +39,7 @@ export const TASK_COMPLETION = literalRunbook({
      * not block. The policy runs it only for a boundary-touching medium or high task.
      * `baseBranch: '<baseRef>'` takes the new test hunks from the task base, not from `main`.
      */
-    { tool: 'remit_orchestrate', action: 'check_mock_boundary', onFail: 'continue',
+    { tool: 'verb', action: 'check_mock_boundary', onFail: 'continue',
       params: { repoRoot: 'auto', worktreePath: '<worktreePath>',
         riskTier: '<riskTier>', boundaryTouching: '<boundaryTouching>', baseBranch: '<baseRef>' },
       note: 'ADVISORY (SIV-4 #1530): flags unowned mocks in new test hunks; steers toward hermetic fixtures' },
@@ -49,7 +49,7 @@ export const TASK_COMPLETION = literalRunbook({
      * high-tier task, and each other tier records a skip. Static analysis stays last, because
      * `task_complete` and the trace read its row.
      */
-    { tool: 'remit_orchestrate', action: 'check_integration_suite', onFail: 'stop',
+    { tool: 'verb', action: 'check_integration_suite', onFail: 'stop',
       params: { repoRoot: 'auto', worktreePath: '<worktreePath>',
         riskTier: '<riskTier>', boundaryTouching: '<boundaryTouching>', baseBranch: '<baseRef>' },
       note: 'high-tier leaf: runs the pinned suite and judges its exit code; any other tier skips by policy' },
@@ -59,13 +59,13 @@ export const TASK_COMPLETION = literalRunbook({
      * `<taskId>` variable binds the gate record to the task. `task_complete`
      * accepts only a passing gate runner record for that task.
      */
-    { tool: 'remit_orchestrate', action: 'check_static_analysis', onFail: 'stop',
+    { tool: 'verb', action: 'check_static_analysis', onFail: 'stop',
       params: STATIC_ANALYSIS_STEP_PARAMS,
       note: '#1330: run against the agent worktree via repoRoot:auto + worktreePath template var. Run it per task with taskId: task_complete reads only the run for that task' },
     /**
      * Terminal step. All blocking per-task gates must pass before it.
      */
-    { tool: 'remit_orchestrate', action: 'task_complete', onFail: 'stop',
+    { tool: 'verb', action: 'task_complete', onFail: 'stop',
       note: 'WFQ-004: terminal step — no blocking per-task gate may follow it' },
   ],
   templateVars: ['taskId', 'featureId', 'streamId', 'branch', 'worktreePath',
@@ -90,16 +90,16 @@ export const CRITIC_STAGE = literalRunbook({
   description: 'Judge the critic claim of a batch at the observed integration tip.',
   steps: [
     /** Advisory security scan of the added lines of the diff. Its findings do not stop the segment. */
-    { tool: 'remit_orchestrate', action: 'check_security_scan', onFail: 'continue',
+    { tool: 'verb', action: 'check_security_scan', onFail: 'continue',
       note: 'advisory: scans the added lines of the capsule-base-to-tip diff' },
     /**
      * Invariant-conformance leaf. It evaluates the check-mode trees of the pinned review invariants on the diff from the capsule base to the tip.
      * A blocking violation gives a HIGH finding, so the leaf fails.
      */
-    { tool: 'remit_orchestrate', action: 'check_invariant_conformance', onFail: 'stop',
+    { tool: 'verb', action: 'check_invariant_conformance', onFail: 'stop',
       note: 'check-mode trees of the pinned invariants on the settle-computed diff; audit-mode entries stay with the reviewer' },
     /** The review verdict of the critic claim counts. Each verdict other than APPROVED fails the leaf. */
-    { tool: 'remit_orchestrate', action: 'check_review_verdict', onFail: 'stop',
+    { tool: 'verb', action: 'check_review_verdict', onFail: 'stop',
       note: 'computeVerdict on the critic claim counts' },
   ],
   templateVars: ['featureId', 'stageId', 'reviewedTip', 'high', 'medium', 'low'],
@@ -121,10 +121,10 @@ export const TASK_FIX: RunbookDefinition = {
      * Static-analysis gate, as in `TASK_COMPLETION`. It runs in the agent worktree
      * and binds its record to the task, so `task_complete` can accept the fix.
      */
-    { tool: 'remit_orchestrate', action: 'check_static_analysis', onFail: 'stop',
+    { tool: 'verb', action: 'check_static_analysis', onFail: 'stop',
       params: STATIC_ANALYSIS_STEP_PARAMS,
       note: 'run per task with taskId in the agent worktree: task_complete reads only the run for that task' },
-    { tool: 'remit_orchestrate', action: 'task_complete', onFail: 'stop' },
+    { tool: 'verb', action: 'task_complete', onFail: 'stop' },
   ],
   templateVars: ['taskId', 'featureId', 'streamId', 'branch', 'agentId', 'failureContext', 'worktreePath'],
   /** The gate goes through the durable gate runner. See `TASK_COMPLETION.autoEmits`. */

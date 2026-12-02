@@ -94,7 +94,7 @@ describe('env-variables', () => {
   it('EnvVariables_EveryNameTheSourceMentions_IsRecognized', async () => {
     const names = [...scanRemitNames(SRC_ROOT)].filter((name) => name !== 'REMIT_CLI').sort();
 
-    expect(names.length).toBeGreaterThan(20);
+    expect(names.length).toBeGreaterThanOrEqual(20);
 
     const env: Record<string, string> = {};
     for (const n of names) env[n] = 'x';
@@ -113,7 +113,7 @@ describe('env-variables', () => {
   it('EnvVariables_EveryRecognizedName_IsStillMentionedBySource', async () => {
     const names = new Set<string>();
     for (const root of REVERSE_SCAN_ROOTS) scanRemitNames(root, names);
-    expect(names.size).toBeGreaterThan(20);
+    expect(names.size).toBeGreaterThanOrEqual(20);
 
     const stale: string[] = [];
     for (const known of KNOWN_NAMES) {

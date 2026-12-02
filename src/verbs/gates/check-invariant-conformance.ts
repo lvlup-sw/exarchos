@@ -1,5 +1,5 @@
 /**
- * check_invariant_conformance: an `remit_orchestrate` action that checks
+ * check_invariant_conformance: an `remit` action that checks
  * invariant conformance at review.
  *
  * The gate resolves the effective catalog with `resolveEffectiveCatalog`, the

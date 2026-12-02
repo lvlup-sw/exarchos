@@ -45,7 +45,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-scope';
 const INTEGRATION_BRANCH = 'feature/prepare-scope';
 const COMPILED_AT = '2026-10-24T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit'];
 /** The commit that each seam resolves for the base. */
 const BASE_COMMIT = '9'.repeat(40);
 

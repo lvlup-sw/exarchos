@@ -4,7 +4,6 @@ description: "Review failed Remit CLI calls from the current session, diagnose r
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: remit
   category: utility
 ---
 

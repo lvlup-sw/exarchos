@@ -19,10 +19,10 @@ describe('the feature call shape', () => {
     expect(fallback?.counts.remit).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
     expect(fallback?.through).toBeNull();
     expect(workflow.normal.calls.filter((entry) => entry.role === 'work').map((entry) => entry.call)).toEqual([
-      'remit_orchestrate.prepare',
-      'remit_orchestrate.settle',
+      'remit.prepare',
+      'remit.settle',
     ]);
-    expect(fallback?.extraCalls.map((entry) => entry.call)).toEqual(['remit_orchestrate.settle']);
+    expect(fallback?.extraCalls.map((entry) => entry.call)).toEqual(['remit.settle']);
   });
 
   /** The normal path is prepare then settle at any task count. */
@@ -36,8 +36,8 @@ describe('the feature call shape', () => {
     expect(workflow.normal.calls.filter((entry) => entry.call === 'native:Bash').map((entry) => entry.per)).toEqual(['perTask']);
     const corrective = workflow.exceptions.find((entry) => entry.id === 'corrective-capsule');
     expect(corrective?.counts.remit).toEqual({ fixed: 3, perTask: 0, perPr: 0, formula: '3', atUnit: 3 });
-    expect(corrective?.extraCalls.filter((entry) => entry.call.startsWith('remit_')).map((entry) => entry.call)).toEqual([
-      'remit_orchestrate.settle',
+    expect(corrective?.extraCalls.filter((entry) => entry.call.startsWith('remit.')).map((entry) => entry.call)).toEqual([
+      'remit.settle',
     ]);
   });
 });

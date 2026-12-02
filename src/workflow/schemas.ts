@@ -521,7 +521,7 @@ export const ErrorCode = {
 
 /**
  * The keys that `applyDotPath` rejects with `ErrorCode.RESERVED_FIELD`, and the alternate write path for each.
- * `remit_workflow.describe` and the `data` block of a `RESERVED_FIELD` error show it to the caller.
+ * `describe` and the `data` block of a `RESERVED_FIELD` error show it to the caller.
  * `isReservedField` takes its top-level set from `topLevelImmutable`, so the descriptor and the guard cannot drift.
  * `resolveAlternateWritePath` in `state-mutation.ts` matches the `alternateWritePaths` keys. All underscore paths share the `^_.*` key.
  */

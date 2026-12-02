@@ -3,7 +3,7 @@ import { handleDescribe } from '../../../src/describe/handler.js';
 import { DEFAULTS, resolveConfig } from '../../../src/config/resolve.js';
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 
-const workflowActions = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!.actions;
+const workflowActions = TOOL_REGISTRY.find(t => t.name === 'remit')!.actions;
 
 describe('handleDescribe — config wiring (R8)', () => {
   it('describe_ConfigTrue_ReturnsAnnotatedConfig', async () => {

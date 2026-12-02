@@ -21,7 +21,7 @@ describe('Release binary CLI', () => {
   }, 30_000);
 
   it('responds to a workflow inspection in a clean store', async () => {
-    const result = await runCli({ command: binaryPath, args: ['describe', '-f', 'unstarted', '--json'] });
+    const result = await runCli({ command: binaryPath, args: ['inspect', '--feature-id', 'unstarted', '--json'] });
     expect(result.exitCode, result.stderr).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({
       success: true,

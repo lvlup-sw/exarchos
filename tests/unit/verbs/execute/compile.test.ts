@@ -457,7 +457,7 @@ describe('compileIntent over the live registry', () => {
 describe('fixture leaf declarations are the real thing', () => {
   it('FixtureAction_CarriesANormalizedContract', () => {
     expect(passing.actionContract?.executionAuthority).toEqual({ kind: 'local' });
-    expect(passing.actionContract?.needs).toEqual({ kind: 'declared', values: ['mcp:remit'] });
+    expect(passing.actionContract?.needs).toEqual({ kind: 'declared', values: ['remit'] });
   });
 
   it('FixtureTool_IsTheOnlyToolTheFixtureLookupAnswersFor', () => {

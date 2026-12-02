@@ -51,12 +51,6 @@
       "why": "#1342 — event-store access goes through the composition root, not ad-hoc opens."
     },
     {
-      "id": "query-upcast-choke-point",
-      "command": "node",
-      "args": ["tools/audit/gates/check-query-upcast-choke-point.mjs"],
-      "why": "#1556 — migrateEvents stays the single read-seam upcast choke point."
-    },
-    {
       "id": "no-state-json",
       "command": "node",
       "args": ["tools/audit/gates/check-no-state-json.mjs"],

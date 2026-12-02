@@ -183,23 +183,6 @@ export const INERT_DEPENDENCIES: ReadonlySet<string> = new Set([
    * holds no `node:` builtin, `fetch` or socket.
    */
   '@lvlup-sw/strategos-contracts',
-  /**
-   * The v2 MCP client. `contract/sdk/seam.ts` takes only `Client` and the stdio
-   * transport, not the HTTP transports or the OAuth helpers. An import of one of
-   * those needs an `EFFECT_OWNERSHIP` rule.
-   */
-  '@modelcontextprotocol/client',
-  /**
-   * `contract/sdk/seam.ts` takes only `TaskStatusSchema`, a Zod enum. A wider
-   * import needs an `EFFECT_OWNERSHIP` rule.
-   */
-  '@modelcontextprotocol/core',
-  /**
-   * The v2 MCP server, reached only through `contract/sdk/seam.ts`. The seam does
-   * not take the HTTP transports or the auth helpers. An import of one of those
-   * needs an `EFFECT_OWNERSHIP` rule.
-   */
-  '@modelcontextprotocol/server',
   /** Embedded SQLite driver. The `storage/` rule owns its filesystem effect. */
   'better-sqlite3',
   /** Argument parser. It works on strings only. */

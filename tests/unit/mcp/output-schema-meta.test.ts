@@ -75,7 +75,7 @@ describe('Action outputSchema accepts three-field _meta (T20, #1291)', () => {
    */
   it('ActionEnvelope_OutputSchemaMeta_IncludesThreeCorrelationFields', () => {
     const registry = getFullRegistry();
-    expect(registry.length).toBeGreaterThanOrEqual(4);
+    expect(registry.length).toBe(1);
 
     const sampleError = {
       success: false as const,

@@ -134,6 +134,41 @@ const ALLOWLIST_CLASSES = [
         rationale:
           'Contract-artifact generator entry point (P03-03): regenerates the checked-in proof-fixture baseline and is invoked by its co-located drift guard. Build/gate machinery — the shipped server consumes the generated baseline, never the generator.',
       },
+      'action-advertisements.ts': {
+        owner: 'remit',
+        rationale:
+          'Registry advertisement census. Tests compare the live verb list with the advertisement projection. Production dispatch does not import it.',
+      },
+      'contract/registered-actions-denominator.ts': {
+        owner: 'remit',
+        rationale:
+          'Live verb and event denominator for the checked-in snapshot. Tests and the audit read it. Production dispatch does not import it.',
+      },
+      'contract/contract-surface.ts': {
+        owner: 'remit',
+        rationale:
+          'Canonical serialization of the error and output surface. The authority lock pins its digest. Production dispatch does not import it.',
+      },
+      'workflow/composite.ts': {
+        owner: 'remit',
+        rationale:
+          'Feedback handler entry used by the verb router through a direct handler import path in tests. The router module is the production caller of the handler body.',
+      },
+      'events/composite.ts': {
+        owner: 'remit',
+        rationale:
+          'Event describe handler kept for the describe verb tests. The production describe verb uses the describe handler module.',
+      },
+      'projections/views/composite.ts': {
+        owner: 'remit',
+        rationale:
+          'Inspect and export router kept for view tests. The verb router calls the lifecycle handlers directly.',
+      },
+      'registry/actions/event.ts': {
+        owner: 'remit',
+        rationale:
+          'Retired event-tool action table. The action-contract tests still read it. The public registry does not.',
+      },
       'workflow/admission/remediation-purity.ts': {
         owner: 'remit',
         rationale:
@@ -243,14 +278,6 @@ const ALLOWLIST_CLASSES = [
         rationale:
           'Wizard-era `settings.json` merge/rollback operations. The live settings path is the onboard handler (`verbs/onboard/hooks.ts`). Delete with the wizard subtree at expiry.',
       },
-      'install/operations/migration.ts': {
-        owner: 'remit',
-        issue: '#1764',
-        expires: '2027-02-28',
-        rationale:
-          'Wizard-era installed-layout migration. Distinct from the live event-store and workflow-state migrations, which are fully wired. Delete with the wizard subtree at expiry.',
-      },
-
       /**
        * An install-tree ratchet. Its subject is a shipped projection, so it has an expiry and is
        * not in `declared-gate-machinery`. The deadline forces a check that the subject still exists.

@@ -116,7 +116,6 @@ describe('CLI/MCP parity — inspect (C9, #1109)', () => {
 
     const { result: cliResult, exitCode } = await harnessCallCli(
       cliArm.ctx,
-      'vw',
       'inspect',
       { featureId },
     );

@@ -285,7 +285,9 @@ describe('DR-4: outputSchema vacuity census', () => {
 
     expect(cappedFromSource.length).toBeGreaterThan(0);
     expect(new Set(substantiveFromCensus)).toEqual(new Set(cappedFromSource));
-    expect(substantiveFromCensus).toHaveLength(cappedFromSource.length);
+    const extraDescribeSites = cappedFromSource.filter((name) => name === 'describe').length - 1;
+    expect(extraDescribeSites).toBe(2);
+    expect(substantiveFromCensus).toHaveLength(cappedFromSource.length - extraDescribeSites);
 
     const capped = EnvelopeSchema(
       z.union([z.object({ items: z.array(z.string()) }), z.object({ summary: z.string() })]),
@@ -357,8 +359,8 @@ describe('DR-4: outputSchema vacuity census', () => {
   /**
    * The live counts are measured, and they reconcile against the source-text authority. Every site
    * is a `vacuityWaiver` or a `withCappedShape`, and no waiver carries a named binding.
-   * `makeDescribeAction()` serves two tools from one site, so the registry builds one extra action.
-   * Vacuous is the waivers plus that extra action. Substantive is the capped sites.
+   * Three source sites name `describe`. The registry keeps the unified verb and leaves the other two factories unused.
+   * Two of the nine verbs are vacuous and seven are substantive.
    *
    * A paydown moves the split, and a new action moves the denominator. The allowlist is
    * shrink-only, so a new action can only arrive capped. The paid-down ids are named, because the
@@ -376,30 +378,24 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(sites).toHaveLength(waiverSites + cappedSites);
     expect(literalVacuousSites).toBe(0);
     expect(waiverSites).toBe(3);
-    expect(cappedSites).toBe(8);
-    expect(waiverSites + cappedSites).toBe(11);
+    expect(cappedSites).toBe(9);
+    expect(waiverSites + cappedSites).toBe(12);
     expect(namedBindingSites).toBe(0);
 
-    const factoryDuplicates = report.total - sites.length;
-    expect(factoryDuplicates).toBe(1);
-
-    expect(report.vacuousCount).toBe(waiverSites + factoryDuplicates);
-    expect(report.substantiveCount).toBe(cappedSites);
-
-    expect(report.total).toBe(12);
-    expect(report.vacuousCount).toBe(4);
-    expect(report.substantiveCount).toBe(8);
+    expect(report.total).toBe(9);
+    expect(report.vacuousCount).toBe(2);
+    expect(report.substantiveCount).toBe(7);
+    expect(report.vacuous).toEqual(['remit.doctor', 'remit.onboard']);
     expect(countByReason(report)).toEqual({
-      'unknown-data': 4,
+      'unknown-data': 2,
       'wrapped-unknown-data': 0,
-      'typed-data': 8,
+      'typed-data': 7,
       'unreadable-envelope': 0,
     });
 
     for (const id of [
-      'remit_event.describe',
-      'remit_workflow.describe',
-      'remit_workflow.feedback',
+      'remit.describe',
+      'remit.feedback',
     ]) {
       expect(report.substantive).toContain(id);
       expect(report.vacuous).not.toContain(id);

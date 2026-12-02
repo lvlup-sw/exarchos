@@ -39,7 +39,7 @@ export const onboardingActions: readonly BuiltinToolAction[] = [
       }),
       phases: ALL_PHASES,
       roles: ROLE_ANY,
-      outputSchema: vacuityWaiver('remit_orchestrate.onboard'),
+      outputSchema: vacuityWaiver('remit.onboard'),
       annotations: LOCAL_MUTATION,
     },
     {

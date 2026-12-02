@@ -56,7 +56,7 @@ const LATER_BASE_COMMIT = 'f'.repeat(40);
 const CAPSULE_VERSION = scopedValidCapsule().identity.capsuleVersion;
 
 /** The capabilities of the caller that records a capsule. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit'];
 
 let stateDir: string;
 let store: EventStore;

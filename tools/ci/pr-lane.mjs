@@ -222,7 +222,7 @@ export function selectSelfTests(manifest, mode, changed) {
  * @returns {string[]}
  */
 export function forcedCoreFiles(manifest, cwd = REPO_ROOT) {
-  const tracked = git(['ls-files'], cwd).split('\n').filter((line) => line.length > 0);
+  const tracked = git(['ls-files'], cwd).split('\n').filter((line) => line.length > 0 && existsSync(path.join(cwd, line)));
   const trackedSet = new Set(tracked);
   const { forcedCore, coreTestGlobs, repoReaderPattern } = manifest.tests;
   const reader = new RegExp(repoReaderPattern);

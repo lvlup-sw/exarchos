@@ -149,9 +149,8 @@ describe('doctor end-to-end acceptance (task 022)', () => {
 
     const byName = new Map(output.checks.map((c) => [c.name, c]));
     const configCheck = byName.get('agent-config-valid');
-    const mcpCheck = byName.get('retired-mcp-present');
     expect(configCheck?.status).toBe('Pass');
-    expect(mcpCheck?.status).toBe('Warning');
+    expect(byName.has('retired-mcp-present')).toBe(false);
 
     if (process.platform !== 'win32') {
       expect(output.summary.passed).toBeGreaterThan(output.checks.length / 2);

@@ -3,7 +3,7 @@ import { resolveSchemaRef, listSchemas, resolveEmissionCatalog } from '../../../
 
 describe('resolveSchemaRef', () => {
   it('ResolveSchemaRef_ValidRef_ReturnsJsonSchema', () => {
-    const jsonSchema = resolveSchemaRef('workflow.feedback');
+    const jsonSchema = resolveSchemaRef('feedback');
 
     expect(jsonSchema).toBeDefined();
     expect(jsonSchema.type).toBe('object');
@@ -15,25 +15,19 @@ describe('resolveSchemaRef', () => {
   });
 
   it('ResolveSchemaRef_InvalidRef_ThrowsError', () => {
-    expect(() => resolveSchemaRef('workflow.nonexistent')).toThrow(
-      /Action "nonexistent" not found/,
+    expect(() => resolveSchemaRef('nonexistent')).toThrow(
+      /Verb "nonexistent" not found/,
     );
   });
 
-  it('ResolveSchemaRef_InvalidTool_ThrowsError', () => {
-    expect(() => resolveSchemaRef('bogus.init')).toThrow(
-      /Tool "remit_bogus" not found/,
+  it('ResolveSchemaRef_UnknownVerb_ThrowsError', () => {
+    expect(() => resolveSchemaRef('bogus')).toThrow(
+      /Verb "bogus" not found/,
     );
   });
 
-  it('ResolveSchemaRef_InvalidFormat_ThrowsError', () => {
-    expect(() => resolveSchemaRef('invalid')).toThrow(
-      /Invalid schema ref format/,
-    );
-  });
-
-  it('ResolveSchemaRef_EventDescribe_ReturnsJsonSchema', () => {
-    const jsonSchema = resolveSchemaRef('event.describe');
+  it('ResolveSchemaRef_Describe_ReturnsJsonSchema', () => {
+    const jsonSchema = resolveSchemaRef('describe');
 
     expect(jsonSchema).toBeDefined();
     expect(jsonSchema.type).toBe('object');
@@ -44,7 +38,7 @@ describe('resolveSchemaRef', () => {
   });
 
   it('ResolveSchemaRef_RetiredEventAppend_ThrowsError', () => {
-    expect(() => resolveSchemaRef('event.append')).toThrow(/Action "append" not found/);
+    expect(() => resolveSchemaRef('append')).toThrow(/Verb "append" not found/);
   });
 });
 
@@ -53,18 +47,17 @@ describe('listSchemas', () => {
   it('ListSchemas_ReturnsAllToolsAndActions', () => {
     const schemas = listSchemas();
 
-    expect(schemas).toHaveLength(4);
+    expect(schemas).toHaveLength(1);
 
     const toolNames = schemas.map((s) => s.tool);
-    expect(toolNames).toContain('remit_workflow');
-    expect(toolNames).toContain('remit_event');
-    expect(toolNames).toContain('remit_orchestrate');
-    expect(toolNames).toContain('remit_view');
-    expect(toolNames).not.toContain('remit_sync');
+    expect(toolNames).toEqual(['remit']);
 
-    const workflow = schemas.find((s) => s.tool === 'remit_workflow')!;
+    const workflow = schemas[0]!;
     const actionNames = workflow.actions.map((a) => a.name);
-    expect(actionNames).toEqual(['feedback', 'describe']);
+    expect(actionNames).toEqual([
+      'doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle',
+      'feedback', 'inspect', 'export', 'describe',
+    ]);
 
     for (const tool of schemas) {
       for (const action of tool.actions) {
@@ -83,12 +76,7 @@ describe('listSchemas', () => {
 
     expect(schemas.filter((s) => s.hidden)).toEqual([]);
 
-    for (const visibleName of [
-      'remit_workflow',
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-    ]) {
+    for (const visibleName of ['remit']) {
       const tool = schemas.find((s) => s.tool === visibleName);
       expect(tool, `${visibleName} must be present in CLI listSchemas()`).toBeDefined();
       expect(tool!.hidden).toBe(false);

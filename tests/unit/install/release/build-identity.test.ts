@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
+  AUTHORITY_IDS,
   buildSourceIdentity,
   contractIdentityFromLock,
   CommitShaSchema,
+  type AuthorityLock,
+  type AuthorityPin,
   type RawSourceInputs,
 } from '../../../../src/install/release/build-identity.js';
-import { AUTHORITY_IDS, type AuthorityLock, type AuthorityPin } from '../../../../src/contract/authority-pin.js';
 
 const COMMIT = 'a'.repeat(40);
 

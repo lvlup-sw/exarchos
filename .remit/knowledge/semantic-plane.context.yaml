@@ -17,7 +17,7 @@
 packet:
   id: remit-semantic-plane
   version: 2
-  as_of: 2026-11-28
+  as_of: 2026-12-01
   main_at: d5064c3a
   owner_issue: 1875            # the decision record and build-order log
   roadmap_issue: 1599
@@ -1262,6 +1262,18 @@ decisions:
       resolver finds the active store through a symlink. Capped settlement receipts include the typed
       export reference when the full phase detail remains in the stored bundle.
     status: "Built on twoverb/s11-phase-machine-delete. S8 through S12 of #1927 are built. Re-judgement remains open."
+
+  - date: "2026-12-01"
+    source: "lean v3 store stamp"
+    decision: >-
+      A fresh store is the one DDL. The stamp is 8. The DDL holds writer_epoch, the two history triggers, streams and the correlation indexes. It has no outbox. A store whose stamp is not 8, a JSONL store and an events.db store are refused with one message: remove the state directory and start again. No migration runs. The only compiler is remit-prepare-10, and a typed plan is mandatory. Import, legacy state, retired action rows and the upgrade-from-2-15 proof are gone. Stored shapes are unchanged, and the new version decision is the 2026-12-01 entry of storedShapes.
+    status: "Built on lean-v3/1-A."
+
+  - date: "2026-12-01"
+    source: "lean v3 slice 2"
+    decision: >-
+      The CLI calls handleActionRequest directly. There is no MCP server and no MCP SDK. Action ids are plain verbs: doctor, onboard, prepare, read_prepared_capsule, settle, feedback, inspect, export and describe.
+    status: "Built on lean-v3/2-CD."
 
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"

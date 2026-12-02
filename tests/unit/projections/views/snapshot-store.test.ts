@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as path from 'node:path';
 import { mkdtemp, readFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { EVENT_SCHEMA_VERSION } from '../../../../src/events/event-migration.js';
+const EVENT_SCHEMA_VERSION = '1.0';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 /** The `writeFile` calls that the mock records. */

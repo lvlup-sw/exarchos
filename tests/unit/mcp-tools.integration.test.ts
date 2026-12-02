@@ -16,7 +16,6 @@ import { deriveRepoKey } from '../../src/utils/paths.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { ACTION_RETIRED, retiredActionOf } from '../../src/registry/retired-actions.js';
 import { seedEvents, seedWorkflow, seedWorkflowStart } from '../helpers/seed-workflow.js';
 
 function makeCtx(stateDir: string): DispatchContext {
@@ -74,23 +73,18 @@ describe('Unknown actions and kept composite reads', () => {
  * Describe of a retired name refuses with the row of that name, as the adapters do.
  * Each composite passes its tool name, so the three tools act the same.
  */
-describe('Describe_RetiredName_RefusesWithItsRow', () => {
+describe('Describe_UnknownName_Refuses', () => {
   it.each([
-    ['remit_workflow', 'init', 'remit prepare'],
-    ['remit_workflow', 'transition', 'remit settle'],
-    ['remit_event', 'append', 'remit settle'],
-    ['remit_orchestrate', 'task_claim', 'remit prepare'],
-    ['remit_view', 'telemetry', 'remit export'],
-  ] as const)('%s describe of %s refuses with ACTION_RETIRED and the %s successor', async (tool, action, successor) => {
-    const row = retiredActionOf(tool, { action });
-    expect(row?.code).toBe(ACTION_RETIRED);
-    expect(row?.successor).toBe(successor);
+    ['remit_workflow', 'init'],
+    ['remit_workflow', 'transition'],
+    ['remit_event', 'append'],
+    ['remit_orchestrate', 'task_claim'],
+    ['remit_view', 'telemetry'],
+  ] as const)('%s describe of %s refuses an unknown action', async (tool, action) => {
     const handler = tool === 'remit_workflow' ? handleWorkflow : tool === 'remit_event' ? handleEvent : tool === 'remit_view' ? handleView : handleOrchestrate;
-
     const result = await handler({ action: 'describe', actions: [action] }, ctx());
-
     expect(result.success).toBe(false);
-    expect(result.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
+    expect(result.error && 'code' in result.error ? result.error.code : undefined).toBe('UNKNOWN_ACTION');
   });
 });
 

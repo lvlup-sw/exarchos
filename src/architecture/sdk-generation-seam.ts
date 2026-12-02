@@ -1,21 +1,13 @@
 /**
  * The MCP SDK generation lint and the SDK import-site census.
- *
- * The v1 SDK is `@modelcontextprotocol/sdk` and its subpaths. The v2 SDK is
- * `@modelcontextprotocol/core`, `…/server` and `…/client`. The packages have different names, so
- * both can resolve. TypeScript accepts a mix of the two, because both declare a structural
- * `Transport`. A cross-generation linked pair compiles, then exchanges no messages.
- *
- * The lint fails a module that imports both generations. The seam module `contract/sdk/seam.ts` is
- * exempt, because its generation brands reject a handle of one generation where the other is
- * expected. The brand cannot see a module that bypasses the seam, and the lint cannot see a mixed
- * pair, so both checks stay. The module re-exports `SdkGeneration` from the brand, so the brand and
- * the lint agree on what a generation is.
+ * The v1 package is `@modelcontextprotocol/sdk`. The v2 packages are core, server, and client.
+ * The lint fails a module that imports both generations.
+ * A tree with no installed SDK and no SDK import is clean.
  */
 import type { PluginFinding } from '../review/check-catalog.js';
-import type { SdkGeneration } from '../contract/sdk/brand.js';
 
-export type { SdkGeneration };
+/** The two MCP SDK package generations. */
+export type SdkGeneration = 'v1' | 'v2';
 
 /** The v1 package root. Every `@modelcontextprotocol/sdk/...` subpath is v1. */
 const V1_PACKAGE = '@modelcontextprotocol/sdk';
@@ -240,20 +232,17 @@ export function collectSdkImportSites(
 }
 
 /**
- * Returns the verdict over a collected scan. The census counts the sites outside the seam, but
- * `SDK_SEAM_BOUNDARY` in `layer-boundaries-seam.ts` is the rule that rejects them.
- *
- * - `EMPTY_MODULE_POPULATION`: the walk visited no modules.
- * - `EMPTY_SDK_IMPORT_DENOMINATOR`: no visited module imports an SDK generation.
- * - `SDK_SEAM_MODULE_MISSING`: the seam module does not exist.
- * - `SEAM_IMPORTS_NO_SDK`: the seam imports no SDK package.
- * - `NO_SDK_GENERATION_INSTALLED`: the installed list is empty, so the coverage check is vacuous.
- * - `SEAM_GENERATION_UNCOVERED`: the seam imports nothing from an installed generation.
+ * Returns the verdict over a collected scan.
+ * A tree with no installed SDK and no SDK import is clean.
+ * An installed SDK still needs the seam module and a seam import of each generation.
+ * An empty module walk is a failure.
  */
 export function runSdkSeamCensus(scan: SdkSeamScan): SdkSeamCensusResult {
   const diagnostics: SdkSeamDiagnostic[] = [];
   const seamSites = scan.sites.filter((site) => site.throughSeam);
   const bypassSites = scan.sites.filter((site) => !site.throughSeam);
+  const sdkInstalled = scan.installedGenerations.length > 0;
+  const noSdkSurface = !sdkInstalled && scan.sites.length === 0;
 
   if (scan.moduleCount <= 0) {
     diagnostics.push({
@@ -267,7 +256,7 @@ export function runSdkSeamCensus(scan: SdkSeamScan): SdkSeamCensusResult {
     });
   }
 
-  if (scan.sites.length === 0) {
+  if (!noSdkSurface && scan.sites.length === 0) {
     diagnostics.push({
       code: 'EMPTY_SDK_IMPORT_DENOMINATOR',
       message:
@@ -279,7 +268,7 @@ export function runSdkSeamCensus(scan: SdkSeamScan): SdkSeamCensusResult {
     });
   }
 
-  if (!scan.seamModulePresent) {
+  if (!noSdkSurface && !scan.seamModulePresent) {
     diagnostics.push({
       code: 'SDK_SEAM_MODULE_MISSING',
       module: SDK_SEAM_MODULE,
@@ -289,7 +278,7 @@ export function runSdkSeamCensus(scan: SdkSeamScan): SdkSeamCensusResult {
         `rung-2 guarantee covers nothing. Re-point SDK_SEAM_MODULE if the seam ` +
         `moved deliberately.`,
     });
-  } else if (seamSites.length === 0) {
+  } else if (!noSdkSurface && seamSites.length === 0) {
     diagnostics.push({
       code: 'SEAM_IMPORTS_NO_SDK',
       module: SDK_SEAM_MODULE,
@@ -298,7 +287,7 @@ export function runSdkSeamCensus(scan: SdkSeamScan): SdkSeamCensusResult {
         `that draws from neither generation brands nothing — it is a seam in ` +
         `name only, and every consumer of it is unprotected.`,
     });
-  } else if (scan.installedGenerations.length === 0) {
+  } else if (!noSdkSurface && scan.installedGenerations.length === 0) {
     diagnostics.push({
       code: 'NO_SDK_GENERATION_INSTALLED',
       message:
@@ -307,7 +296,7 @@ export function runSdkSeamCensus(scan: SdkSeamScan): SdkSeamCensusResult {
         'at all is not a migrated tree — it is an unreadable manifest or a ' +
         'broken reader.',
     });
-  } else {
+  } else if (!noSdkSurface) {
     for (const generation of scan.installedGenerations) {
       if (seamSites.some((site) => site.generation === generation)) continue;
       diagnostics.push({

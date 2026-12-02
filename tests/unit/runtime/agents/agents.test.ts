@@ -144,7 +144,7 @@ describe('Agent Spec Definitions', () => {
     expect(implementerCaps.has('fs:read')).toBe(true);
     expect(implementerCaps.has('fs:write')).toBe(true);
     expect(implementerCaps.has('shell:exec')).toBe(true);
-    expect(implementerCaps.has('mcp:remit')).toBe(false);
+    expect(implementerCaps.has('remit')).toBe(false);
     expect(implementerCaps.has('isolation:worktree')).toBe(true);
     expect(implementerCaps.has('session:resume')).toBe(true);
     expect(IMPLEMENTER.disallowedTools).toContain('Agent');
@@ -169,12 +169,12 @@ describe('Agent Spec Definitions', () => {
     expect(fixerCaps.has('fs:read')).toBe(true);
     expect(fixerCaps.has('fs:write')).toBe(true);
     expect(fixerCaps.has('shell:exec')).toBe(true);
-    expect(fixerCaps.has('mcp:remit')).toBe(false);
+    expect(fixerCaps.has('remit')).toBe(false);
     expect(FIXER.mcpServers).toBeUndefined();
   });
 
   /**
-   * The reviewer keeps MCP access for read-only views through the `mcp:remit:readonly` tier.
+   * The reviewer keeps MCP access for read-only views through the `remit:readonly` tier.
    * The capability tier and the dispatch-layer action allowlist enforce the trust boundary, so the prompt has no "Forbidden MCP Actions" block.
    */
   it('ReviewerSpec_HasReadOnlyTools_NoWriteEdit', () => {
@@ -183,8 +183,8 @@ describe('Agent Spec Definitions', () => {
     expect(REVIEWER.resumable).toBe(false);
     const reviewerCaps = resolveCapabilities(REVIEWER.posture, REVIEWER.id);
     expect(reviewerCaps.has('fs:read')).toBe(true);
-    expect(reviewerCaps.has('mcp:remit:readonly')).toBe(false);
-    expect(reviewerCaps.has('mcp:remit')).toBe(false);
+    expect(reviewerCaps.has('remit:readonly')).toBe(false);
+    expect(reviewerCaps.has('remit')).toBe(false);
     expect(reviewerCaps.has('shell:exec')).toBe(false);
     expect(reviewerCaps.has('fs:write')).toBe(false);
     expect(REVIEWER.disallowedTools).toContain('Write');
@@ -212,7 +212,7 @@ describe('Agent Spec Definitions', () => {
     expect(scaffolderCaps.has('fs:read')).toBe(true);
     expect(scaffolderCaps.has('fs:write')).toBe(true);
     expect(scaffolderCaps.has('shell:exec')).toBe(true);
-    expect(scaffolderCaps.has('mcp:remit')).toBe(false);
+    expect(scaffolderCaps.has('remit')).toBe(false);
 
     expect(SCAFFOLDER.disallowedTools).toContain('Agent');
 
@@ -239,7 +239,7 @@ describe('Agent Spec Definitions', () => {
     const KNOWN_CAPS = new Set([
       'fs:read', 'fs:write', 'shell:exec',
       'subagent:spawn', 'subagent:completion-signal', 'subagent:start-signal',
-      'mcp:remit', 'mcp:remit:readonly',
+      'remit', 'remit:readonly',
       'isolation:worktree', 'team:agent-teams', 'session:resume',
     ]);
     const KNOWN_DISALLOWED = new Set(['Read', 'Write', 'Edit', 'Bash', 'Grep', 'Glob', 'Agent', 'WebFetch', 'WebSearch']);

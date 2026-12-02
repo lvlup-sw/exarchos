@@ -1,19 +1,17 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { Database } from 'bun:sqlite';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
-import { SqliteBackend, SchemaVersionTooNewError, SCHEMA_VERSION } from '../../../src/storage/sqlite-backend.js';
+import { SqliteBackend, OlderRemitStateError, SCHEMA_VERSION } from '../../../src/storage/sqlite-backend.js';
+import { SCHEMA_DDL, STORE_REMOVAL_MESSAGE } from '../../../src/storage/sqlite/schema.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 /**
- * A binary must not open a store with a schema version newer than its own.
- * Without the guard, the binary stamps its lower version and runs against a
- * schema that it does not know. The backend migrates an older store, opens an
- * equal store, and refuses a newer store.
+ * A binary opens a fresh store from the DDL and accepts only the v3 stamp.
+ * Any other stamp is refused with one message. The refused handle is closed.
  *
- * `stampSchemaVersion` rewrites the ledger through the live driver handle, to
- * give the store the version of a different binary.
+ * `stampSchemaVersion` rewrites the ledger through the live driver handle.
  */
 describe('SqliteBackend schema-identity freshness (P05-04)', () => {
   const dirs: string[] = [];
@@ -39,8 +37,30 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
   it('FreshStore_OpensWithoutError', async () => {
     const dbPath = await tempDbPath('schema-fresh-');
     const backend = new SqliteBackend(dbPath);
-    expect(() => backend.initialize()).not.toThrow();
-    backend.close();
+    const interrupt = new Error('Interrupted before stamping the schema');
+    const exec = Database.prototype.exec;
+    const spy = vi.spyOn(Database.prototype, 'exec').mockImplementation(function (this: Database, sql) {
+      const result = exec.call(this, sql);
+      if (sql === SCHEMA_DDL) throw interrupt;
+      return result;
+    });
+    try {
+      expect(() => backend.initialize()).toThrow(interrupt);
+    } finally {
+      spy.mockRestore();
+    }
+
+    const observer = new Database(dbPath, { readonly: true });
+    try {
+      expect(observer.prepare("SELECT name FROM sqlite_master WHERE name IN ('events', 'schema_version')").all()).toEqual([]);
+    } finally {
+      observer.close();
+    }
+    try {
+      expect(() => backend.initialize()).not.toThrow();
+    } finally {
+      backend.close();
+    }
   });
 
   /** The first `initialize()` stamps `SCHEMA_VERSION` in the ledger. */
@@ -55,52 +75,23 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
     reopened.close();
   });
 
-  /** Keep a real old connection and its previously prepared statements open across cutover. */
-  it('Upgrade_PreservesOldBytesAndFencesAnAlreadyOpenOldWriter', async () => {
-    const dbPath = await tempDbPath('schema-older-');
-    const first = new SqliteBackend(dbPath);
-    first.initialize();
-    first.close();
-
-    const old = new Database(dbPath);
-    const timestamp = '2026-11-01T00:00:00.000Z';
-    const original = { streamId: 'archived', sequence: 1, type: 'team.spawned', timestamp, schemaVersion: '1.0' };
-    const payload = JSON.stringify(original, null, 1);
+  /** A fresh store has the v3 tables and no outbox. */
+  it('FreshStore_HasV3DdlAndNoOutbox', async () => {
+    const dbPath = await tempDbPath('schema-ddl-');
+    const backend = new SqliteBackend(dbPath);
+    backend.initialize();
+    const db = new Database(dbPath, { readonly: true });
     try {
-      old.exec(`
-        DROP TRIGGER require_event_writer_epoch;
-        DROP TRIGGER preserve_event_history;
-        ALTER TABLE events DROP COLUMN writer_epoch;
-        DELETE FROM schema_version WHERE version = 7;
-      `);
-      const legacyInsert = old.prepare('INSERT OR IGNORE INTO events (streamId, sequence, type, timestamp, payload) VALUES (?, ?, ?, ?, ?)');
-      const legacyPrune = old.prepare('DELETE FROM events WHERE streamId = ? AND timestamp < ?');
-      legacyInsert.run('archived', 1, original.type, timestamp, payload);
-      old.exec(`
-        CREATE TRIGGER fail_cutover BEFORE INSERT ON schema_version WHEN NEW.version = 7
-        BEGIN SELECT RAISE(ABORT, 'interrupted cutover'); END;
-      `);
-      const interrupted = new SqliteBackend(dbPath);
-      expect(() => interrupted.initialize()).toThrow('interrupted cutover');
-      expect(old.prepare('PRAGMA table_info(events)').all()).not.toContainEqual(expect.objectContaining({ name: 'writer_epoch' }));
-      expect(old.prepare('SELECT MAX(version) AS version FROM schema_version').get()).toEqual({ version: 6 });
-      old.exec('DROP TRIGGER fail_cutover');
-
-      const current = interrupted;
-      current.initialize();
-      try {
-        expect(old.prepare('SELECT payload FROM events WHERE streamId = ?').get('archived')).toEqual({ payload });
-        expect(current.queryEvents('archived')).toEqual([original]);
-        expect(() => legacyInsert.run('archived', 2, 'team.spawned', timestamp, payload)).toThrow('requires a Remit v3 writer');
-        expect(() => legacyPrune.run('archived', '2026-12-01T00:00:00.000Z')).toThrow('preserves event history');
-        expect(current.queryEvents('archived')).toEqual([original]);
-        current.appendEvent('archived', { ...original, sequence: 2, type: 'workflow.transition' });
-        expect(current.queryEvents('archived')).toHaveLength(2);
-      } finally {
-        current.close();
-      }
+      const names = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as { name: string }[]).map((row) => row.name);
+      expect(names).toContain('streams');
+      expect(names).toContain('events');
+      expect(names).not.toContain('outbox');
+      const columns = db.prepare('PRAGMA table_info(events)').all() as { name: string }[];
+      expect(columns).toContainEqual(expect.objectContaining({ name: 'writer_epoch' }));
+      expect(db.prepare('SELECT version FROM schema_version').get()).toEqual({ version: SCHEMA_VERSION });
     } finally {
-      old.close();
+      db.close();
+      backend.close();
     }
   });
 
@@ -122,13 +113,11 @@ describe('SqliteBackend schema-identity freshness (P05-04)', () => {
     } catch (err) {
       caught = err;
     }
-    expect(caught).toBeInstanceOf(SchemaVersionTooNewError);
-    const typed = caught as SchemaVersionTooNewError;
-    expect(typed.code).toBe('SCHEMA_VERSION_TOO_NEW');
-    expect(typed.storeVersion).toBe(SCHEMA_VERSION + 1);
-    expect(typed.binaryVersion).toBe(SCHEMA_VERSION);
-    expect(typed.message).toContain('newer Remit release');
+    expect(caught).toBeInstanceOf(OlderRemitStateError);
+    const typed = caught as OlderRemitStateError;
+    expect(typed.code).toBe('STORE_REMOVAL');
+    expect(typed.message).toBe(STORE_REMOVAL_MESSAGE);
     const retry = new SqliteBackend(dbPath);
-    expect(() => retry.initialize()).toThrow(SchemaVersionTooNewError);
+    expect(() => retry.initialize()).toThrow(OlderRemitStateError);
   });
 });

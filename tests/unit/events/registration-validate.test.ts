@@ -1,6 +1,6 @@
 // Tests for the boot-time weld resolution gate in `src/events/registration-validate.ts`.
 //
-// @oracle-sources: ../../../src/contract/reachability/providers.ts, the tier and provider annotation measured from the emission sites
+// @oracle-sources: ../../../src/events/providers.ts, the tier and provider annotation measured from the emission sites
 /**
  * The two oracles are independent. `providers.ts` holds the effect-provider map and knows nothing
  * about events. The annotations come from which code appends each event and which fold consumes it.
@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import {
   EFFECT_PROVIDERS,
   type EffectProvider,
-} from '../../../src/contract/reachability/providers.js';
+} from '../../../src/events/providers.js';
 import {
   EFFECT_OWNERSHIP,
   type EffectOwnershipRule,
@@ -171,15 +171,16 @@ function conformingEmissionEdgesFor(
 const CONFORMING_EMISSIONS = conformingEmissionEdgesFor(EVENT_ANNOTATIONS);
 
 /**
- * One emission edge that disagrees: a live capability event, declared on a composite tool that is
- * not the provider of its registration. The event and the provider come from the annotation table,
- * and the tool comes from the effect-provider map. The function throws when the catalog can supply
- * no such edge, so a seed cannot become empty silently.
+ * One emission edge that disagrees with its registration.
+ * The event and the provider come from the live catalog.
+ * The edge uses another provider from the map when one exists.
+ * When the map names only that provider, the edge uses the tool name other.
+ * The function throws when the catalog has no capability registration.
  */
 function disagreeingEmissionEdge(): EmissionEdge {
   for (const { eventType, provider } of liveCapabilityRegistrations()) {
-    const other = EFFECT_PROVIDERS.map((p) => p.tool).find((tool) => tool !== provider);
-    if (other === undefined) continue;
+    const other = EFFECT_PROVIDERS.map((p) => p.tool).find((tool) => tool !== provider) ?? 'other';
+    if (other === provider) continue;
     return { event: eventType, action: 'seeded_emitter', declaringTool: other };
   }
   throw new Error('no live capability registration can seed a provider disagreement');

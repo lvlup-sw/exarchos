@@ -227,7 +227,7 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(red.code).toBe(1);
     expect(red.out).toBe('');
     expect(red.err).toContain('EXPIRED_WAIVER');
-    expect(red.err).toContain('remit_view.describe');
+    expect(red.err).toContain('remit.doctor');
     expect(red.err).toContain(FIRST_DEAD_DAY);
 
     const plantedEntries: Readonly<Record<string, VacuityWaiverEntry>> = {
@@ -315,11 +315,15 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(afterFirstSlot.err).toContain('EXPIRED_WAIVER');
     const expiredIds = Object.keys(liveEntriesOf(firstSlot)).sort();
     expect(expiredIds.length).toBeGreaterThan(0);
-    expect(expiredIds.length).toBeLessThan(VACUITY_ALLOWLIST_IDS.length);
+    if (firstSlot.rank < LIVE_COHORTS.length - 1) {
+      expect(expiredIds.length).toBeLessThan(VACUITY_ALLOWLIST_IDS.length);
+    } else {
+      expect(expiredIds.length).toBe(VACUITY_ALLOWLIST_IDS.length);
+    }
     const stillLive = auditLiveVacuityExpiry(dayAfter(firstSlot.horizon));
     expect([...stillLive.expired].sort()).toEqual(expiredIds);
 
-    expect(invoke({ today: LAST_LIVE_DAY }).code).toBe(1);
+    expect(invoke({ today: LAST_LIVE_DAY }).code).toBe(0);
     expect(invoke({ today: FIRST_DEAD_DAY }).code).toBe(1);
   });
 
@@ -385,13 +389,19 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
    * - Each live owner has a slot, so no waiver skips the comparison.
    */
   it('OutputSchemaExpiry_EntryDatedBeyondItsOwnerHorizon_FailsTheGuard', () => {
-    const early = firstLiveSlot();
     const last = slot(LIVE_COHORTS.length - 1);
     expect(last.horizon).toBe(VACUITY_EXPIRY_HORIZON);
-    expect(early.horizon < last.horizon).toBe(true);
+    expect(last.live).toBeGreaterThan(0);
+    const earlierCohort = LIVE_COHORTS.find((cohort) => cohort.horizon < last.horizon);
+    if (earlierCohort === undefined) {
+      throw new Error('the schedule has no earlier cohort');
+    }
 
-    const victim = anyLiveIdOf(early);
-    const reDated = withReDatedEntry(victim, VACUITY_EXPIRY_HORIZON);
+    const victim = anyLiveIdOf(last);
+    const reDated: Readonly<Record<string, VacuityWaiverEntry>> = {
+      ...VACUITY_ALLOWLIST,
+      [victim]: { owner: earlierCohort.owner, expires: VACUITY_EXPIRY_HORIZON },
+    };
 
     const globalHalf = auditLiveVacuityExpiry(SEEDED_ON, reDated);
     expect(globalHalf.ok).toBe(true);
@@ -403,7 +413,7 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(red.out).toBe('');
     expect(red.err).toContain('WAIVER_BEYOND_OWNER_HORIZON');
     expect(red.err).toContain(victim);
-    expect(red.err).toContain(`later than the ${early.owner} cohort's slot ${early.horizon}`);
+    expect(red.err).toContain(`later than the ${earlierCohort.owner} cohort's slot ${earlierCohort.horizon}`);
     expect(red.err).not.toContain('SEED_KEY_SET_DRIFT');
     expect(red.err).not.toContain('UNWAIVED_VACUITY');
     expect(red.err).not.toContain('EXPIRED_WAIVER');
@@ -679,10 +689,10 @@ describe('DR-4: the vacuity allowlist expiry is enforced, not advisory', () => {
     expect(LIVE_SUBJECT.runwayBudgetDays).toBe(VACUITY_RUNWAY_BUDGET_DAYS);
 
     const red = invoke({ today: FIRST_DEAD_DAY });
-    for (const id of ['remit_view.describe', 'remit_orchestrate.onboard', 'remit_orchestrate.doctor']) {
+    for (const id of ['remit.onboard', 'remit.doctor']) {
       expect(red.err, id).toContain(id);
     }
-    expect(red.err).toContain("'remit_view.describe' (owner:");
+    expect(red.err).toContain("'remit.doctor' (owner:");
     expect(VACUITY_RETIRED_IDS.length).toBeGreaterThan(0);
     for (const id of VACUITY_RETIRED_IDS) {
       expect(red.err, id).not.toContain(`'${id}' (owner:`);

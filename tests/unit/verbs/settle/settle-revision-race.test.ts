@@ -64,7 +64,7 @@ function worktreeOf(taskId: string): string {
   return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 const MATERIAL: ProposedDeviation = {
   deviationKind: 'invalidated-assumption',
   statement: 'the store was not SQLite',
@@ -173,7 +173,7 @@ function completionLeaf(): CompletionLeaf {
 
 /** The collaborators of the executor, with the gate leaf and the completion leaf of the call. */
 function executeDeps(gate: LeafHandler, completion: LeafHandler): ExecuteIntentDeps {
-  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate, task_complete: completion }, 'remit_orchestrate');
+  return productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate, task_complete: completion }, 'verb');
 }
 
 /** A claim that its task is complete, with the result fields of the task. */

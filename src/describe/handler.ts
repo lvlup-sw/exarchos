@@ -4,8 +4,6 @@ import {
   contractEmissionsOf,
   normalizeActionContract,
   resolveEconomyBudget,
-  retiredActionOf,
-  retiredActionResult,
   type ActionContract,
   type ActionEmission,
   type DeclaredSet,
@@ -201,8 +199,6 @@ export async function handleDescribe(
   if (args.actions && args.actions.length > 0) {
     for (const actionName of args.actions) {
       const action = toolActions.find(a => a.name === actionName);
-      const retired = action === undefined && options?.tool !== undefined ? retiredActionOf(options.tool, { action: actionName }) : undefined;
-      if (retired !== undefined) return retiredActionResult(retired);
       if (!action) {
         return {
           success: false,
@@ -310,7 +306,7 @@ export async function handleEventDescribe(
   const results: Record<string, unknown> = {};
 
   if (args.actions && args.actions.length > 0) {
-    const actionResult = await handleDescribe({ actions: args.actions }, toolActions, { tool: 'remit_event' });
+    const actionResult = await handleDescribe({ actions: args.actions }, toolActions);
     if (!actionResult.success) return actionResult;
     Object.assign(results, { actions: actionResult.data });
   }
@@ -326,4 +322,19 @@ export async function handleEventDescribe(
   }
 
   return { success: true, data: results };
+}
+
+/**
+ * The one describe verb. Event fields use the event catalog path. Other requests use the action and config path.
+ */
+export async function handleUnifiedDescribe(
+  args: { actions?: string[]; config?: boolean; eventTypes?: string[]; emissionGuide?: boolean },
+  toolActions: readonly ToolAction[],
+  projectConfig?: ResolvedProjectConfig,
+): Promise<ToolResult> {
+  const wantsEvents = (args.eventTypes !== undefined && args.eventTypes.length > 0) || args.emissionGuide === true;
+  if (wantsEvents) {
+    return handleEventDescribe(args, toolActions);
+  }
+  return handleDescribe(args, toolActions, { includeStateSchema: true, projectConfig });
 }

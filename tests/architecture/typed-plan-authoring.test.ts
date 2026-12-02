@@ -37,7 +37,7 @@ const DESIGN_REF = 'docs/specs/2026-02-28-add-email-validation.md';
 
 const READ_ONLY_CITATION = /^(?:https?:|#|\.?\/?(?:docs|\.remit)\/)/;
 const PROSE_RECIPE = /\b(?:ask|assign|delegate|dispatch|have|call|run|invoke|execute|use)\b[^.!?\n]{0,160}\b(?:(?:remit[_ -])?workflow[_ .:-]+(?:init|get|update|checkpoint|transition|describe)|(?:initialize|init|update|checkpoint|transition|start)\b[^.!?\n]{0,40}\b(?:the\s+)?(?:remit\s+)?(?:workflow|stream|phase)|check_[a-z_]+)\b/i;
-const CLI_RECIPE = /\bremit\s+(?:workflow|orchestrate|event|view|prepare|settle)\b/;
+const CLI_RECIPE = /\bremit\s+(?:workflow|orchestrate|event|view)\b/;
 const MCP_METADATA = /^\s*mcp-server:\s*remit\s*$/m;
 const LEGACY_TASK_KEYS = 'testingStrategy|exampleTests|propertyTests|benchmarks|characterizationRequired|properties|performanceSLAs|acceptanceTestRef';
 const LEGACY_TASK_ASSIGNMENT = new RegExp(

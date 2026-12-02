@@ -108,7 +108,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   const ctx = fixtureWiring(stateDir, events);
   const invoke = (payload: Record<string, unknown>, batchId = 'batch', handlers = ACTION_HANDLERS) => runAsTrustedCaller(stateDir, () => handleSettle({
     featureId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion, batchId, ...payload }, stateDir, ctx,
-    { execute: productionExecuteDeps(handlers, 'remit_orchestrate') }));
+    { execute: productionExecuteDeps(handlers, 'verb') }));
   const call = (claims: readonly SettlementClaim[], batchId = 'batch', handlers = ACTION_HANDLERS) => invoke({ claims }, batchId, handlers);
   const rows = () => events.query(capsule.identity.workflowId);
   const commands = async (): Promise<{cwd:string;args:string[];head:string}[]> => (await readFile(journal, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
@@ -475,7 +475,7 @@ describe('partial DAG settlement', () => {
       import { fixtureWiring } from ${JSON.stringify(new URL('../unit/verbs/execute/fixtures.ts', import.meta.url).href)};
       import { runAsTrustedCaller } from ${JSON.stringify(new URL('../../tools/test-helpers/trusted-context.ts', import.meta.url).href)};
       const stateDir=${JSON.stringify(f.stateDir)}; const events=new EventStore(stateDir); await events.initialize();
-      try { const result=await runAsTrustedCaller(stateDir,()=>handleSettle(${JSON.stringify({ featureId: f.capsule.identity.workflowId, capsuleVersion: f.capsule.identity.capsuleVersion, batchId: 'batch', claims })}, stateDir,fixtureWiring(stateDir,events),{execute:productionExecuteDeps(ACTION_HANDLERS,'remit_orchestrate')})); console.log('WINNER:'+JSON.stringify(result)); }
+      try { const result=await runAsTrustedCaller(stateDir,()=>handleSettle(${JSON.stringify({ featureId: f.capsule.identity.workflowId, capsuleVersion: f.capsule.identity.capsuleVersion, batchId: 'batch', claims })}, stateDir,fixtureWiring(stateDir,events),{execute:productionExecuteDeps(ACTION_HANDLERS,'verb')})); console.log('WINNER:'+JSON.stringify(result)); }
       finally { events.close(); }`;
     const pause = vi.spyOn(f.events, 'query').mockImplementation(async (...args) => {
       const rows = await query(...args);

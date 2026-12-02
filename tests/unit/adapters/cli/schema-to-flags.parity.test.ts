@@ -61,7 +61,6 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
   it('MalformedArgs_MissingRequired_BothFacades_RejectWithSameErrorCode', async () => {
     const { result: cliResult, exitCode: cliExitCode } = await callCli(
       fixture.cliCtx,
-      'vw',
       'inspect',
       {},
       { captureCommanderErrors: true },
@@ -94,7 +93,6 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
   it('MalformedArgs_WrongType_BothFacades_RejectWithSameErrorCode', async () => {
     const { result: cliResult, exitCode: cliExitCode } = await callCli(
       fixture.cliCtx,
-      'vw',
       'inspect',
       { featureId: 'BAD_ID_WITH_UPPERCASE' },
       { captureCommanderErrors: true },
@@ -139,7 +137,7 @@ describe('CLI/MCP argument coercion failure parity (DR-5)', () => {
 
     expect(errorCode(cliResult)).toBe(errorCode(mcpResult));
 
-    expect(errorCode(cliResult)).toBe('INVALID_INPUT');
+    expect(errorCode(cliResult)).toBe('UNKNOWN_TOOL');
 
     expect(cliExitCode).toBe(1);
   });
@@ -289,7 +287,7 @@ describe.each(TOOL_FIXTURES)(
       expect(cliResult.success).toBe(false);
       expect(mcpResult.success).toBe(false);
       expect(errorCode(cliResult)).toBe(errorCode(mcpResult));
-      expect(errorCode(cliResult)).toBe('INVALID_INPUT');
+      expect(errorCode(cliResult)).toBe('UNKNOWN_TOOL');
       expect(cliExitCode).toBe(1);
     });
   },

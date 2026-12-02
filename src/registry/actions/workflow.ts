@@ -1,5 +1,5 @@
 /**
- * The actions of the `remit_workflow` composite tool: `feedback` and `describe`.
+ * The actions of the `remit` composite tool: `feedback` and `describe`.
  *
  * The workflow writers (init, update, transition, cancel, cleanup, checkpoint) and the workflow reads
  * (get, rehydrate, reconcile) are retired. The retired-action table refuses each of them.

@@ -1,7 +1,9 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import { EVENT_SCHEMA_VERSION } from '../../events/event-migration.js';
 import { atomicReplace } from '../../utils/atomic-write.js';
+
+/** The schema version stored on a view snapshot. */
+const EVENT_SCHEMA_VERSION = '1.0';
 
 export interface SnapshotData<T = unknown> {
   readonly view: T;

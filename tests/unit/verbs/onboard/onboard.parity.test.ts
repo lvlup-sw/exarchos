@@ -29,8 +29,6 @@ import { normalize as harnessNormalize } from '../../parity-harness.js';
 import { handleOnboard, type HandleOnboardArgs, type OnboardDeps } from '../../../../src/verbs/onboard/index.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../../src/verbs/onboard/block-drift.js';
-import { RETIRED_HOOKS_CHECK_NAME } from '../../../../src/verbs/onboard/hooks.js';
-
 const ADVISORY_SURFACE = 'any' as const;
 
 function asAdvisorySurface<T extends Record<string, unknown>>(args: T) {
@@ -113,16 +111,6 @@ const BLOCK_WRITE_DRIFT: CheckResult = {
   status: 'Warning',
   message: 'AGENTS.md on-ramp block drifted',
   fix: 'run remit onboard to re-write the on-ramp block',
-  durationMs: 0,
-};
-
-/** Retired hooks present → a `hook` removal PlanStep. */
-const RETIRED_HOOKS_DRIFT: CheckResult = {
-  category: 'agent',
-  name: RETIRED_HOOKS_CHECK_NAME,
-  status: 'Warning',
-  message: 'retired lifecycle hooks still installed',
-  fix: 'run remit onboard to remove the retired lifecycle hooks',
   durationMs: 0,
 };
 
@@ -274,7 +262,7 @@ describe('remit onboard CLI/MCP parity (DR-6)', () => {
     const cliFx = await createFixture('onboard-retired-cli-');
     const mcpFx = await createFixture('onboard-retired-mcp-');
     try {
-      const before = [BLOCK_WRITE_DRIFT, RETIRED_HOOKS_DRIFT];
+      const before = [BLOCK_WRITE_DRIFT];
       const cliInstall = vi.fn().mockResolvedValue(undefined);
       const mcpInstall = vi.fn().mockResolvedValue(undefined);
       const cliDeps = makeDeps(cliFx, twoPhaseChecks(before, [GREEN]), cliInstall);
@@ -296,9 +284,6 @@ describe('remit onboard CLI/MCP parity (DR-6)', () => {
       const cliData = cliResult.data as { plan: { steps: { key: string }[] } };
       const keys = cliData.plan.steps.map((s) => s.key);
       expect(keys.indexOf(BLOCK_DRIFT_CHECK_NAME)).toBeGreaterThanOrEqual(0);
-      expect(keys.indexOf(BLOCK_DRIFT_CHECK_NAME)).toBeLessThan(
-        keys.indexOf(RETIRED_HOOKS_CHECK_NAME),
-      );
     } finally {
       await cleanup(cliFx);
       await cleanup(mcpFx);

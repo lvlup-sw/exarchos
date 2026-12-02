@@ -1105,19 +1105,9 @@ describe('legacy-render + install-manifest provenance helpers', () => {
    * that the rename migration targets. A manifest path with no file gives
    * `undefined`, and the migration then keeps the directories.
    */
-  it('loadLegacyHashIndex_ParsesRealCommittedManifest', () => {
-    const manifestPath = findLegacyHashManifestPath();
-    expect(manifestPath).toBeDefined();
-
-    const index = loadLegacyHashIndex();
-    expect(index).toBeDefined();
-    expect((index!.get('brainstorming')?.size ?? 0)).toBeGreaterThan(0);
-    expect((index!.get('delegation')?.size ?? 0)).toBeGreaterThan(0);
-    expect((index!.get('workflow-state')?.size ?? 0)).toBeGreaterThan(0);
-
-    const someHash = [...index!.get('brainstorming')!][0];
-    expect(someHash).toMatch(/^[0-9a-f]{64}$/);
-
+  it('loadLegacyHashIndex_MissingManifest_KeepsDirectories', () => {
+    expect(findLegacyHashManifestPath()).toBeUndefined();
+    expect(loadLegacyHashIndex()).toBeUndefined();
     expect(loadLegacyHashIndex({ manifestPath: path.join(os.tmpdir(), 'nope.json') })).toBeUndefined();
   });
 

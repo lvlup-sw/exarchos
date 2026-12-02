@@ -55,7 +55,7 @@
       "fs:read",
       "fs:write",
       "shell:exec",
-      "mcp:remit",
+      "remit",
       "subagent:spawn"
     ]
   },

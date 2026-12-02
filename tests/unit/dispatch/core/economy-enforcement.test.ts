@@ -467,7 +467,7 @@ describe('response-economy enforcement (DR-1, Task 003)', () => {
         expect(action.economy.detailRead?.trim(), id).toBeTruthy();
       }
     }
-    expect(summarized).toEqual(expect.arrayContaining(['remit_orchestrate.prepare', 'remit_orchestrate.settle']));
+    expect(summarized).toEqual(expect.arrayContaining(['remit.prepare', 'remit.settle']));
   });
 
   /**

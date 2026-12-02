@@ -4,7 +4,6 @@ description: "Bug investigation and fix workflow. Triggers: 'debug', 'fix bug', 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity:
     - triage

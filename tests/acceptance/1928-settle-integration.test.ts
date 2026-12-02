@@ -59,7 +59,7 @@ const cleanup: (() => Promise<void> | void)[] = [];
 /** The dispatch context of the fixture: a trusted caller with the capabilities that prepare, settle and the segment leaves need. */
 function fixtureWiring(stateDir: string, eventStore: EventStore): DispatchContext {
   return { stateDir, eventStore, enableTelemetry: true, callerIdentity: deriveMcpCallerIdentity({ sessionId: '1928-settle-integration' }),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence']) };
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit', 'admission:issue-gate-evidence']) };
 }
 afterEach(async () => {
   crash.afterSuite = false;
@@ -148,7 +148,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, optio
       claims: ids.map(taskId => ({ taskId, fields: { worktreePath: trees.get(taskId), branch: `task/${taskId}`,
         ...((edges[taskId]?.length ?? 0) > 0 ? { forkCommit: forks.get(taskId) } : {}) }, evidence: [] })) },
     stateDir, fixtureWiring(stateDir, events),
-    { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
+    { execute: productionExecuteDeps(ACTION_HANDLERS, 'verb') }));
   const land = async (...ids: string[]) => {
     for (const id of ids) await git(scope.checkout, 'merge', '--no-edit', `task/${id}`);
     return git(scope.checkout, 'rev-parse', 'HEAD');

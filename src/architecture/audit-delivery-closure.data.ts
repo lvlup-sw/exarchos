@@ -98,7 +98,7 @@ export const AUDIT_DELIVERY_OBLIGATIONS: readonly AuditDeliveryObligation[] =
       reentry: {
         action: 'settle',
         parameter: 'critic',
-        declarationId: 'remit_orchestrate.settle',
+        declarationId: 'remit.settle',
         claimField: 'dimensionResults',
       },
       readers: ['content/review/skills/review/SKILL.md'],

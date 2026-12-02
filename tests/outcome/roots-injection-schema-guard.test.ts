@@ -79,7 +79,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
   it('RootsInference_ActionOmittingFeatureId_IsNeverEligibleForInjection', () => {
     const { declaring, omitting } = partitionRegistry();
 
-    expect(omitting.length).toBeGreaterThanOrEqual(8);
+    expect(omitting.length).toBeGreaterThanOrEqual(5);
     expect(declaring.length).toBeGreaterThanOrEqual(4);
     expect(omitting.length + declaring.length).toBe(
       TOOL_REGISTRY.reduce((n, t) => n + t.actions.length, 0),
@@ -106,11 +106,11 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
    */
   it('RootsInference_NamedRegressionVictims_AreIneligible', () => {
     const victims: readonly ActionRef[] = [
-      { tool: 'remit_event', action: 'describe' },
-      { tool: 'remit_workflow', action: 'describe' },
-      { tool: 'remit_orchestrate', action: 'doctor' },
-      { tool: 'remit_orchestrate', action: 'read_prepared_capsule' },
-      { tool: 'remit_workflow', action: 'feedback' },
+      { tool: 'remit', action: 'describe' },
+      { tool: 'remit', action: 'doctor' },
+      { tool: 'remit', action: 'onboard' },
+      { tool: 'remit', action: 'read_prepared_capsule' },
+      { tool: 'remit', action: 'feedback' },
     ];
     for (const v of victims) {
       const action = TOOL_REGISTRY.find((t) => t.name === v.tool)?.actions.find(
@@ -123,7 +123,7 @@ describe('Roots featureId inference is gated on the receiving schema (#1838)', (
       ).toBe(false);
     }
 
-    const beneficiary = TOOL_REGISTRY.find((t) => t.name === 'remit_view')?.actions.find(
+    const beneficiary = TOOL_REGISTRY.find((t) => t.name === 'remit')?.actions.find(
       (a) => a.name === 'inspect',
     );
     expect(beneficiary).toBeDefined();

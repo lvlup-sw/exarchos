@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { handleDescribe, handleEventTypeDescribe, handleEventDescribe } from '../../../src/describe/handler.js';
+import { makeEventDescribeAction } from '../../../src/registry/describe-actions.js';
 import { EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS, INTERNAL_STEPS, TOOL_REGISTRY, resolveEconomyBudget } from '../../../src/registry.js';
 import type { ToolAction } from '../../../src/registry.js';
 import { getValidEventTypes } from '../../../src/events/schemas.js';
@@ -9,8 +10,9 @@ import { toEnvelope, type ToolResult } from '../../../src/format.js';
 import { estimateOutputTokens } from '../../../src/dispatch/core/economy.js';
 import { enforceResponseEconomy } from '../../../src/dispatch/core/response-economy.js';
 
-const workflowTool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
-const eventTool = TOOL_REGISTRY.find(t => t.name === 'remit_event')!;
+const workflowTool = TOOL_REGISTRY.find(t => t.name === 'remit')!;
+const eventDescribeAction = makeEventDescribeAction();
+const eventTool = { name: 'remit', actions: [eventDescribeAction] };
 const workflowActions = workflowTool.actions;
 
 describe('handleDescribe', () => {
@@ -290,9 +292,7 @@ describe('handleEventDescribe emissionGuide', () => {
  * the composite and the MCP adapter apply. It returns `ok`, or the issues as JSON.
  */
 function eventDescribeVerdict(result: ToolResult): string {
-  const action = eventTool.actions.find((candidate) => candidate.name === 'describe');
-  if (action === undefined) throw new Error('remit_event.describe is not registered');
-  const parsed = action.outputSchema.safeParse(toEnvelope(envelopeWrap(result, Date.now())));
+  const parsed = eventDescribeAction.outputSchema.safeParse(toEnvelope(envelopeWrap(result, Date.now())));
   return parsed.success ? 'ok' : JSON.stringify(parsed.error.issues);
 }
 

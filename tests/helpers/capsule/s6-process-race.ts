@@ -223,7 +223,7 @@ export async function prepareRequest(
   const bytes = await readFile(path.join(repoRoot, PLAN));
   const intent = { mode, workflowType, baseRef: BASE, designRef: PLAN, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repoRoot), designDigest: digest(bytes) } };
   return { bytes, intent, mcp: { action: 'prepare', featureId: stream, repoRoot, intent },
-    cli: ['orchestrate', 'prepare', '--feature-id', stream, '--repo-root', repoRoot, '--intent', JSON.stringify(intent)] };
+    cli: ['prepare', '--feature-id', stream, '--repo-root', repoRoot, '--intent', JSON.stringify(intent)] };
 }
 
 export function prepareRows(rows: readonly LedgerRow[]) {
@@ -231,5 +231,5 @@ export function prepareRows(rows: readonly LedgerRow[]) {
 }
 
 export function settleArgs(capsuleVersion: unknown, claims: readonly RecordValue[], batchId = 'race') {
-  return ['orchestrate', 'settle', '--feature-id', STREAM, '--capsule-version', String(capsuleVersion), '--batch-id', batchId, '--claims', JSON.stringify(claims)];
+  return ['settle', '--feature-id', STREAM, '--capsule-version', String(capsuleVersion), '--batch-id', batchId, '--claims', JSON.stringify(claims)];
 }

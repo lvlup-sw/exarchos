@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
-import { retiredActionOf, TOOL_REGISTRY } from '../../src/registry.js';
+import { TOOL_REGISTRY } from '../../src/registry.js';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -299,11 +299,9 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
   });
 
   it('TaskCompletionTextCensus_LiveGuidance_RoutesCompletionThroughSettle', () => {
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit');
     const settle = orchestrate?.actions.find((action) => action.name === 'settle');
     expect(completionDescriptionProblems(settle?.description ?? '')).toEqual([]);
-    expect(retiredActionOf('remit_orchestrate', { action: 'task_complete' })?.successor).toBe('settle internal step');
-    expect(retiredActionOf('remit_workflow', { action: 'update' })?.code).toBe('ACTION_RETIRED');
 
     const delegation = readFileSync(join(REPO_ROOT, CONTENT_ROOT, 'delivery/skills/delegate/SKILL.md'), 'utf8');
     expect(delegation).toContain('remit settle --input settle-request.json');

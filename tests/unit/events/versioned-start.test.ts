@@ -11,7 +11,6 @@ import { promisify } from 'node:util';
 import { z } from 'zod';
 import { WorkflowEventBase, WorkflowStartedData, WorkflowStartedV11Data, EVENT_DATA_SCHEMAS } from '../../../src/events/schemas.js';
 import { recordedInitialPhaseOf, validateEventData, validateEventRowData } from '../../../src/events/event-validation.js';
-import { migrateEvents } from '../../../src/events/event-migration.js';
 import { buildValidatedEvent } from '../../../src/events/event-factory.js';
 import { workflowStateProjection } from '../../../src/projections/views/workflow-state-projection.js';
 import { EventStore } from '../../../src/events/store.js';
@@ -103,10 +102,8 @@ describe('versioned start contract', () => {
     await expect(resolveWorkflowState({ featureId: 'cold-user', eventStore: store })).resolves.toMatchObject({ state: { phase: 'triage' } });
   });
 
-  it('Migration_OldStartsNeverUpcast_AndLegacyMissingDataKeepsFallback', () => {
-    const rows = [row(undefined,{...startData,initialPhase:7}),row('1.0',{...startData,initialPhase:'entry'})];
-    expect(migrateEvents(rows)).toEqual(rows);
-    const missing = row('1.0',undefined);
+  it('LegacyMissingData_KeepsFallback', () => {
+    const missing = row('1.0', undefined);
     expect(foldedPhase(missing)).toBe('plan');
   });
 

@@ -9,8 +9,8 @@
 
 import type { CensusModel, ExceptionModel, SiteRef, WorkflowModel } from './census.js';
 
-const O = 'remit_orchestrate';
-const V = 'remit_view';
+const O = 'remit';
+const V = 'remit';
 
 function at(source: string, call: string, needle: string): SiteRef {
   return { source, call, at: needle };
@@ -182,7 +182,7 @@ const FEATURE: WorkflowModel = {
       label: 'context compacts mid-delegation, so the workflow is read before continuing',
       trigger: { source: 'delegate', needle: 'If context compaction occurs during delegation:' },
       through: null,
-      extra: [{ kind: 'site', ref: at('delegate', `${V}.inspect`, '1. Read the workflow with `remit describe'), why: 'one read of the stored workflow' }],
+      extra: [{ kind: 'site', ref: at('delegate', `${O}.describe`, '1. Read the workflow with `remit describe'), why: 'one read of the stored workflow' }],
       reentersNormalPath: false,
       why: 'Counted as a recovery read added to a workflow that otherwise completes. Listing the worktrees is an unfenced shell step and is not counted.',
     },
@@ -196,7 +196,7 @@ const FEATURE: WorkflowModel = {
     },
     {
       kind: 'site',
-      ref: at('delegate', `${V}.inspect`, 'Read the stream with `remit describe -f <featureId>`, and report the phase'),
+      ref: at('delegate', `${O}.describe`, 'Read the stream with `remit describe -f <featureId>`, and report the phase'),
       why: 'a read of the stream after a PHASE_NOT_PREPARABLE refusal',
     },
   ],
@@ -211,7 +211,7 @@ const FEATURE: WorkflowModel = {
     },
     { ref: at('delegate', 'native:load-skill:synthesize', 'Load `@skills/synthesize/SKILL.md`'), kind: 'beyond-boundary', why: 'invokes the synthesize skill after the settle that completes the workflow' },
     {
-      ref: at('synthesize', `${V}.inspect`, 'remit describe -f <featureId> --json'),
+      ref: at('synthesize', `${O}.describe`, 'remit describe -f <featureId> --json'),
       kind: 'beyond-boundary',
       why: 'a read of the completed workflow when the coordinator does not hold the last settle receipt',
     },
@@ -274,10 +274,10 @@ const DEBUG: WorkflowModel = {
   conditional: [
     {
       kind: 'site',
-      ref: at('debug', `${V}.inspect`, 'and `remit describe -f <featureId>` shows it'),
+      ref: at('debug', `${O}.describe`, 'and `remit describe -f <featureId>` shows it'),
       why: 'a read of an abandoned workflow, which gets no later settlement',
     },
-    { kind: 'site', ref: at('debug', `${V}.inspect`, 'It reads the workflow with `remit describe`'), why: 'a recovery read after a context break' },
+    { kind: 'site', ref: at('debug', `${O}.describe`, 'It reads the workflow with `remit describe`'), why: 'a recovery read after a context break' },
     {
       kind: 'site',
       ref: at('debug', `${O}.read_prepared_capsule`, 'the capsule with `remit capsule`'),

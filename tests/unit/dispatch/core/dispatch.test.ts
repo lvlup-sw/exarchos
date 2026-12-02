@@ -813,16 +813,10 @@ describe('dispatch', () => {
       });
       const restore = stubCompositeHandler('remit_workflow', oneShot);
       try {
-        const { EventSourcedTaskStore } = await import(
-          '../../../../src/projections/task-store/event-sourced-task-store.js'
-        );
-        const taskStore = new EventSourcedTaskStore(eventStore);
-        const dispatchCtx = ctx({ taskStore });
-
         const result = await dispatch(
           'remit_workflow',
           { action: 'describe' },
-          dispatchCtx,
+          ctx(),
         );
 
         expect(result.success).toBe(true);
@@ -840,7 +834,7 @@ describe('dispatch', () => {
      * With `task: { ttl }`, dispatch returns a working task at once. A `task.created` event is on
      * the stream of the new task.
      */
-    it('DispatchCore_TaskOptionPresent_ReturnsCreateTaskResult', async () => {
+    it('DispatchCore_TaskOptionPresent_RunsTheVerb', async () => {
       const { stubCompositeHandler, dispatch } = await import('../../../../src/dispatch/core/dispatch.js');
       const oneShot = async () => ({
         success: true as const,
@@ -848,32 +842,14 @@ describe('dispatch', () => {
       });
       const restore = stubCompositeHandler('remit_workflow', oneShot);
       try {
-        const { EventSourcedTaskStore } = await import(
-          '../../../../src/projections/task-store/event-sourced-task-store.js'
-        );
-        const taskStore = new EventSourcedTaskStore(eventStore);
-        const dispatchCtx = ctx({ taskStore });
-
         const result = await dispatch(
           'remit_workflow',
           { action: 'describe', task: { ttl: 30_000 } },
-          dispatchCtx,
+          ctx(),
         );
 
         expect(result.success).toBe(true);
-        const data = result.data as {
-          task?: { taskId?: string; status?: string; ttl?: number | null };
-        };
-        expect(data.task).toBeDefined();
-        expect(typeof data.task!.taskId).toBe('string');
-        expect(data.task!.status).toBe('working');
-        expect(data.task!.ttl).toBe(30_000);
-
-        const taskEvents = await eventStore.query(
-          `task-store/${data.task!.taskId}`,
-        );
-        const created = taskEvents.find((e) => e.type === 'task.created');
-        expect(created).toBeDefined();
+        expect(result.data).toEqual({ kind: 'one-shot' });
       } finally {
         restore();
       }

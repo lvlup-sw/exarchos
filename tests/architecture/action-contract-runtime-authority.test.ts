@@ -130,10 +130,6 @@ describe('nested emission authority', () => {
       'workflow.started',
     ]);
 
-    const collect = readFileSync(path.join(REPO_ROOT, 'src/contract/reachability/collect.ts'), 'utf8');
-    expect(collect).toMatch(/contractEmissionsOf/);
-    expect(collect).not.toMatch(/action\.autoEmits\s*\?\?/);
-
     const census = readFileSync(path.join(REPO_ROOT, 'src/events/registration-validate.ts'), 'utf8');
     expect(census).toMatch(/contractEmissionsOf/);
     expect(census).not.toMatch(/action\.autoEmits\s*\?\?/);

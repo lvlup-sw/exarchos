@@ -200,7 +200,7 @@ export type _OutputSchemaBareZodTypeIsNotDeclared = Expect<
  * @proof
  */
 export type _OutputSchemaUnseededIdCannotBeWaived = Expect<
-  IsNotAssignable<'remit_workflow.a_brand_new_action', VacuityWaiverId>
+  IsNotAssignable<'a_brand_new_action', VacuityWaiverId>
 >;
 /**
  * The out-of-registry escape has a different brand, so it cannot satisfy

@@ -188,7 +188,7 @@ describe('audit-delivery closure — live proof (DR-4/DR-24, task 069)', () => {
       reentry: {
         action: 'settle',
         parameter: 'critic',
-        declarationId: 'remit_orchestrate.settle',
+        declarationId: 'remit.settle',
         claimField: 'dimensionResults',
       },
     });

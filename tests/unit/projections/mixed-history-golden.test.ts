@@ -14,7 +14,6 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { migrateEvents } from '../../../src/events/event-migration.js';
 import {
   EVENT_DATA_SCHEMAS,
   EventTypes,
@@ -88,7 +87,7 @@ function dataSchemaOf(type: string): z.ZodType | undefined {
 function foldRowByRow(rows: readonly WorkflowEvent[]): { steps: PhaseAfterRow[]; last: WorkflowStateView } {
   const steps: PhaseAfterRow[] = [];
   let view = workflowStateProjection.init();
-  for (const row of migrateEvents(rows)) {
+  for (const row of rows) {
     view = workflowStateProjection.apply(view, row);
     steps.push({ sequence: row.sequence, type: row.type, phase: view.phase });
   }

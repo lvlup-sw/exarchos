@@ -22,7 +22,7 @@ export const PREPARE_ECONOMY_BUDGET_TOKENS = 8000;
  */
 export const PREPARE_DETAIL_READ =
   'The capsule in custody under bundleRefs holds each task and its verification terms. ' +
-  'remit capsule (remit_orchestrate read_prepared_capsule) returns each page of the capsule.';
+  'remit capsule (remit read_prepared_capsule) returns each page of the capsule.';
 
 /** The list limit of a summary that no trim cut. */
 const WHOLE_LIST = Number.POSITIVE_INFINITY;
@@ -184,14 +184,13 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
 
 /** The exact read invocation carries no mutable checkout input. */
 export interface PreparedDetailInvocation {
-  readonly tool: 'remit_orchestrate';
   readonly action: 'read_prepared_capsule';
   readonly arguments: { readonly streamId: string; readonly capsuleVersion: number; readonly offset: number; readonly limit: number };
 }
 
 /** Returns the named historical read, including its next page coordinates. */
 export function preparedDetailInvocation(streamId: string, capsuleVersion: number, offset: number, limit: number): PreparedDetailInvocation {
-  return { tool: 'remit_orchestrate', action: 'read_prepared_capsule', arguments: { streamId, capsuleVersion, offset, limit } };
+  return { action: 'read_prepared_capsule', arguments: { streamId, capsuleVersion, offset, limit } };
 }
 
 /** Each item retains the full context and its authoritative result contract. */

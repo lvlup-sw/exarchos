@@ -4,7 +4,6 @@
  */
 import fc from 'fast-check';
 import { Database } from 'bun:sqlite';
-import { EventSourcedTaskStore } from '../../src/projections/task-store/event-sourced-task-store.js';
 import { EventStore } from '../../src/events/store.js';
 import { PreparedDetailOutputSchema } from '../../src/registry/output-schemas.js';
 import { ReadPreparedCapsuleArguments } from '../../src/verbs/prepare/schemas.js';
@@ -90,7 +89,7 @@ async function cli(ctx: DispatchContext, args: Record<string, unknown>) {
   try {
     const program = buildCli(ctx); program.exitOverride();
     const argv = Object.entries(args).flatMap(([key, value]) => [`--${key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`)}`, String(value)]);
-    await program.parseAsync(['node', 'remit', 'orchestrate', 'read_prepared_capsule', ...argv, '--json']);
+    await program.parseAsync(['node', 'remit', 'read_prepared_capsule', ...argv, '--json']);
   } finally { spy.mockRestore(); }
   return JSON.parse(chunks.join(''));
 }
@@ -157,24 +156,23 @@ describe('prepared detail public dispatch', () => {
     const f = await setup();
     await f.events.append(f.args.streamId, { type: 'workflow.rehydrated', data: {
       projectionSequence: 1, deliveryPath: 'direct', tokenEstimate: 100, phaseHasPlaybook: false, phasePlaybookComposed: false } });
-    const resolver = createInMemoryResolver(['mcp:remit:readonly']);
+    const resolver = createInMemoryResolver(['remit:readonly']);
     resolver.snapshot({ capabilities: { elicitation: {}, tasks: {} } });
     const elicit = vi.fn(async () => ({ value: f.args.streamId }));
-    const ctx: DispatchContext = { ...f.ctx, callerIdentity: deriveMcpCallerIdentity({ sessionId: 'prepared-detail-readonly' }), capabilityResolver: resolver, taskStore: new EventSourcedTaskStore(f.events), elicitationClient: { create: elicit } };
+    const ctx: DispatchContext = { ...f.ctx, callerIdentity: deriveMcpCallerIdentity({ sessionId: 'prepared-detail-readonly' }), capabilityResolver: resolver, elicitationClient: { create: elicit } };
     const before = f.snapshot();
-    const read = (args: Record<string, unknown>) => dispatch('remit_orchestrate', { action: 'read_prepared_capsule', ...args }, ctx);
+    const read = (args: Record<string, unknown>) => dispatch('read_prepared_capsule', args, ctx);
     page(await read(f.args)); page(await read(f.args));
-    for (const args of [{ capsuleVersion: 1 }, { ...f.args, capsuleVersion: 999 }, { ...f.args, task: {} }, { ...f.args, featureId: f.args.streamId }, { ...f.args, limit: 11 }]) {
+    for (const args of [{ capsuleVersion: 1 }, { ...f.args, capsuleVersion: 999 }, { ...f.args, featureId: f.args.streamId }, { ...f.args, limit: 11 }]) {
       expect((await read(args)).success).toBe(false);
     }
-    expect((await dispatch('remit_orchestrate', { action: 'read_prepared_capsule', ...f.args, task: {} }, f.ctx)).success).toBe(false);
-    expect((await dispatch('remit_orchestrate', { action: 'prepare', streamId: f.args.streamId, repoRoot: '/isolated/repository' }, ctx)).error?.code).toBe('CAPABILITY_DENIED');
+    expect((await dispatch('prepare', { streamId: f.args.streamId, repoRoot: '/isolated/repository' }, ctx)).error?.code).toBe('CAPABILITY_DENIED');
     expect(elicit).not.toHaveBeenCalled(); expect(f.snapshot()).toEqual(before);
     const rows = await f.events.query(f.args.streamId); const ref = WorkflowPreparedData.parse(rows[0]?.data).bundleRefs[0];
     if (!ref) throw new Error('Missing ref');
     await rm(join(f.events.bundleStore.root, 'sha256', ref.digest.value.slice(0, 2), ref.digest.value.slice(2)));
     expect((await read(f.args)).error?.code).toBe('PREPARED_DETAIL_UNAVAILABLE'); expect(f.snapshot()).toEqual(before);
-    await dispatch('remit_view', { action: 'inspect', featureId: f.args.streamId }, f.ctx);
+    await dispatch('inspect', { featureId: f.args.streamId }, f.ctx);
     expect(f.snapshot().events.length).toBeGreaterThan(before.events.length);
   });
 
@@ -203,7 +201,7 @@ describe('prepared detail public dispatch', () => {
     const plugin = join(home, '.claude', 'workflow-state'); await mkdir(plugin, { recursive: true }); await writeFile(join(plugin, 'remit.db'), '');
     const before = f.snapshot();
     const result = page(await f.call({ _meta: { correlationId: '界'.repeat(3000), causationId: 'quoted"'.repeat(50) } }));
-    expect(result.warnings).toHaveLength(1); expect(result.warnings?.[0]).toContain('Event-store divergence');
+    expect(result.warnings).toHaveLength(1); expect(result.warnings?.[0]).toContain('This state directory is from an older Remit.');
     expect(result.data.count).toBeGreaterThan(0); expect(result.data.count).toBeLessThan(10);
     expect(result._meta.correlationId).toBe('界'.repeat(3000));
     expect(estimateOutputTokens(result)).toBeLessThanOrEqual(8000);

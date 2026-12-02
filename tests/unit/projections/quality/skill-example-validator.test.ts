@@ -132,25 +132,25 @@ describe('validateExample against the LIVE registry — seeded drift FAILS', () 
   const oracle = buildOracleFromRegistry(TOOL_REGISTRY);
 
   it('flags a retired action name (validate_pr_stack)', () => {
-    const md = fence('remit_orchestrate({ action: "validate_pr_stack", featureId: "f", baseBranch: "main" })');
+    const md = fence('remit({ action: "validate_pr_stack", featureId: "f", baseBranch: "main" })');
     const issues = validateMarkdown(md, 'seed.md', oracle);
     expect(issues.some((i) => i.code === 'UNKNOWN_ACTION')).toBe(true);
   });
 
   it('flags an unknown param on a real action', () => {
-    const md = fence('remit_workflow({ action: "feedback", message: "the hint named a retired action", bogusParam: 1 })');
+    const md = fence('remit({ action: "feedback", message: "the hint named a retired action", bogusParam: 1 })');
     const issues = validateMarkdown(md, 'seed.md', oracle);
     expect(issues.some((i) => i.code === 'UNKNOWN_PARAM' && i.param === 'bogusParam')).toBe(true);
   });
 
   it('flags a capsule version under its minimum of 1 (real bounded param)', () => {
-    const md = fence('remit_orchestrate({ action: "settle", featureId: "f", capsuleVersion: 0 })');
+    const md = fence('remit({ action: "settle", featureId: "f", capsuleVersion: 0 })');
     const issues = validateMarkdown(md, 'seed.md', oracle);
     expect(issues.some((i) => i.code === 'RANGE_MISMATCH' && i.param === 'capsuleVersion')).toBe(true);
   });
 
   it('flags a value outside a real enum (doctor format)', () => {
-    const md = fence('remit_orchestrate({ action: "doctor", format: "yaml" })');
+    const md = fence('remit({ action: "doctor", format: "yaml" })');
     const issues = validateMarkdown(md, 'seed.md', oracle);
     expect(issues.some((i) => i.code === 'ENUM_MISMATCH' && i.param === 'format')).toBe(true);
   });

@@ -28,7 +28,7 @@ const DRAFT_07_URIS = new Set<string>([
 
 describe('EmittedSchemas_Use2020_12ForAllCallSites_PerFile', () => {
   it('describe/handler.ts emits 2020-12 $schema (no explicit target)', async () => {
-    const workflowTool = TOOL_REGISTRY.find((t) => t.name === 'remit_workflow');
+    const workflowTool = TOOL_REGISTRY.find((t) => t.name === 'remit');
     expect(workflowTool, 'workflow tool present in registry').toBeDefined();
 
     const result = await handleDescribe(
@@ -44,7 +44,7 @@ describe('EmittedSchemas_Use2020_12ForAllCallSites_PerFile', () => {
   });
 
   it('adapters/schema-introspection.ts emits 2020-12 $schema via resolveSchemaRef (no explicit target)', () => {
-    const schema = resolveSchemaRef('workflow.feedback');
+    const schema = resolveSchemaRef('feedback');
     expect(schema.$schema).toBe(JSON_SCHEMA_2020_12_URI);
   });
 

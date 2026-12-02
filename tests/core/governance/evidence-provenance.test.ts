@@ -361,10 +361,8 @@ describe('T2 governance — evidence provenance (DR-2, DR-3, DR-4, DR-10)', () =
       await h.probe('remit_event', { action: 'describe', eventTypes: ['task.completed'] });
 
       const verified = await assertNoStubbedCompositeHandlers();
-      expect(verified).toContain('remit_workflow');
-      expect(verified).toContain('remit_orchestrate');
-      expect(verified).toContain('remit_event');
-      expect(h.reachedActionIds()).toContain('remit_orchestrate.describe');
+      expect(verified).toContain('verb');
+      expect(h.reachedActionIds()).toContain('describe');
     });
   }, 120_000);
 });

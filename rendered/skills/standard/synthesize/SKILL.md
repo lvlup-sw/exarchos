@@ -4,7 +4,6 @@ description: "Create pull requests from a completed workflow with harness tools,
 metadata:
   author: remit
   version: 3.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---

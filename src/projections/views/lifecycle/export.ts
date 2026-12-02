@@ -382,7 +382,7 @@ export async function handleViewExport(
         code: 'INVALID_OUTPUT_PATH',
         message: `export: invalid output path "${outputPath}" — ${validation.reason}`,
         suggestedFix: {
-          tool: 'remit_view',
+          tool: 'export',
           params: { action: 'export', featureId, output: validation.suggestion },
         },
       },

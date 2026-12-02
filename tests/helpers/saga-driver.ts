@@ -1,6 +1,9 @@
-import type { SpawnedMcpClient } from './mcp-client.js';
+/** The call surface `driveSaga` uses. A test stub can implement only this method. */
+interface ToolCallClient {
+  callTool(request: { name: string; arguments: Record<string, unknown> }): Promise<unknown>;
+}
 
-/** One MCP tool call in a saga script. */
+/** One tool call in a saga script. */
 export interface SagaCall {
   /** The MCP tool name, for example `remit_workflow`. */
   readonly tool: string;
@@ -25,10 +28,10 @@ export interface SagaTranscript {
 
 /**
  * The part of the client that `driveSaga` uses. A test can pass a stub that
- * has only `callTool`, with no cast to the full `SpawnedMcpClient`.
+ * has only `callTool`.
  */
 export interface SagaToolClient {
-  readonly client: Pick<SpawnedMcpClient['client'], 'callTool'>;
+  readonly client: ToolCallClient;
 }
 
 /**

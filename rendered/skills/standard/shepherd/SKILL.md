@@ -4,7 +4,6 @@ description: "Shepherd PRs through CI and reviews to merge readiness, after the 
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: synthesize
 ---

@@ -365,34 +365,13 @@ export const LAYER_ALLOWED_IMPORTS: readonly LayerAllowance[] = Object.freeze([
   ),
   allowance(
     'contract',
-    [
-      ROOT_LAYER, 'adapters/cli', 'architecture', 'describe', 'dispatch', 'events',
-      'registry', 'runtime', 'utils', 'workflow',
-    ],
-    'The contract layer reaches its own generators and the dispatch core, plus the schema-conversion ' +
-      'leaf every compiler stage uses. The adapters edge is the CLI presentation client ' +
-      '(`cli-contract-seam` loads `adapters/cli`), not the IO facade parent. The `events` edge is ' +
-      'the reachability census resolving its `event` hop: that census exists to read AUTHORITIES ' +
-      'across the tree — it already reaches `architecture` for the effect ledger and `runtime` for ' +
-      'the wiring — and the event catalog is one more. It is deliberately NOT resolved from the ' +
-      'compiled contract, because a hop re-derived from the pass that supplies the denominator is ' +
-      'tautological by construction; reaching the independently-authored table is what gives the ' +
-      'hop teeth, and this row is the cost of that independence. `registry` is the same relationship ' +
-      'one level down: an action contract is DECLARED once under `registry/` and the compiler stages ' +
-      'here are projections of that declaration, so the edge points at the authority instead of ' +
-      'copying it. `workflow` is the admission decision — the closure census asks whether an ActionId ' +
-      'would be ADMITTED, and admission is the HSM\'s judgement to make, not a fact the contract layer ' +
-      'may re-derive from its own compiled output.',
+    [ROOT_LAYER, 'dispatch', 'events', 'runtime', 'utils', 'workflow'],
+    'The contract layer reaches dispatch, the event catalog, runtime wiring, shared utils and workflow admission.',
   ),
   allowance(
     'lifecycle',
     ['config', 'runtime'],
     'Runtime version and verification command entry points.',
-  ),
-  allowance(
-    'mcp',
-    ['cli', 'contract', 'events', 'ndjson', 'projections'],
-    'Local task request handling and its progress projection.',
   ),
   allowance(
     ROOT_LAYER,
@@ -1040,7 +1019,7 @@ export function runSdkSeamBoundaryCensus(
     });
   }
 
-  if (!scan.seamModulePresent) {
+  if (!scan.seamModulePresent && scan.usages.length > 0) {
     diagnostics.push({
       code: 'SDK_SEAM_MODULE_ABSENT',
       module: rule.seamModule,
@@ -1150,29 +1129,6 @@ export async function auditSdkSeamBoundary(
 export const SDK_SEAM_BOUNDARY: SdkSeamBoundaryRule = Object.freeze({
   seamModule: SDK_SEAM_MODULE,
 
-  /**
-   * No production module has a licence. These entries are test harnesses that
-   * drive a real MCP server over stdio, so they need a real client. A root test
-   * fixture must not import the production seam.
-   */
-  exemptions: Object.freeze([
-    {
-      module: 'tests/helpers/mcp-client.ts',
-      owner: 'remit-core',
-      expires: '2027-02-28',
-      reason:
-        'Root-package process fixture: spawns the shipped binary over stdio and drives it ' +
-        'with a real client. Cannot route through the MCP package’s production seam without ' +
-        'the root test tree importing server internals. Migrated v1 → v2 (DR-0/DR-26).',
-    },
-    {
-      module: 'tests/helpers/__helpers__/mock-mcp-server.mjs',
-      owner: 'remit-core',
-      expires: '2027-02-28',
-      reason:
-        'The mock stdio SERVER the fixture above connects to; both ends must be the same ' +
-        'generation or the pair hangs rather than erroring. Same rationale as its client.',
-    },
-
-  ]),
+  /** No module imports an MCP SDK package. The tree installs none, so the list is empty. */
+  exemptions: Object.freeze([]),
 });

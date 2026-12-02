@@ -109,7 +109,9 @@ describe('Runbook executability (DR-8 / #1756): required fields are reachable', 
 
     for (const runbook of ALL_RUNBOOKS) {
       for (const step of runbook.steps) {
-        const tool = withInternalSteps(TOOL_REGISTRY).find((t) => t.name === step.tool);
+        const tools = withInternalSteps(TOOL_REGISTRY);
+        const tool = tools.find((t) => t.name === step.tool)
+          ?? tools.find((t) => t.actions.some((a) => a.name === step.action));
         const action = tool?.actions.find((a) => a.name === step.action);
         if (action === undefined) continue;
 

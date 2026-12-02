@@ -83,12 +83,10 @@ function messageOf(fn: () => unknown): string {
  * the guard still rejects such a call.
  */
 const EXPECTED_HAND_WRITTEN_LITERALS: readonly string[] = [
-  'doctor',
   'emissions',
   'feedback',
   'init',
   'install-skills',
-  'onboard',
   'schema',
   'version',
 ];
@@ -108,10 +106,10 @@ const KILL_FIXTURE_SOURCE = [
 ].join('\n');
 
 /**
- * The argument expressions of the two derived sites. Each site takes its name from a registry
+ * The argument expression of the derived site. The site takes its name from a registry
  * declaration.
  */
-const EXPECTED_DERIVED_EXPRESSIONS: readonly string[] = ['cliName', 'commandName'];
+const EXPECTED_DERIVED_EXPRESSIONS: readonly string[] = ['commandName'];
 
 function governedSourcePath(): string {
   const rel = GOVERNED_SOURCES[0];

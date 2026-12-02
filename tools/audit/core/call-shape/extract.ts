@@ -54,14 +54,16 @@ export interface Site {
  * The top-level verbs of the remit CLI, each with the registry action that the verb hoists.
  */
 const CLI_VERBS: Readonly<Record<string, string>> = {
-  prepare: 'remit_orchestrate.prepare',
-  settle: 'remit_orchestrate.settle',
-  capsule: 'remit_orchestrate.read_prepared_capsule',
-  describe: 'remit_view.inspect',
-  export: 'remit_view.export',
-  doctor: 'remit_orchestrate.doctor',
-  onboard: 'remit_orchestrate.onboard',
-  feedback: 'remit_workflow.feedback',
+  prepare: 'remit.prepare',
+  settle: 'remit.settle',
+  capsule: 'remit.read_prepared_capsule',
+  read_prepared_capsule: 'remit.read_prepared_capsule',
+  describe: 'remit.describe',
+  inspect: 'remit.inspect',
+  export: 'remit.export',
+  doctor: 'remit.doctor',
+  onboard: 'remit.onboard',
+  feedback: 'remit.feedback',
 };
 
 /** A CLI call at the start of a command line or inline code span. */
@@ -157,11 +159,11 @@ export function extractSites(text: string, registry: RegistrySnapshot): Site[] {
     throw new Error('registry snapshot names no tools; every call would read as unrecognised');
   }
   const starts = lineStarts(text);
-  const toolAlternation = registry.tools
+  const proseToolNames = registry.tools
     .map((t) => t.name)
-    .sort((a, b) => b.length - a.length)
-    .map(escapeRegExp)
-    .join('|');
+    .filter((name) => name !== 'remit')
+    .sort((a, b) => b.length - a.length);
+  const toolAlternation = proseToolNames.length === 0 ? '(?!)' : proseToolNames.map(escapeRegExp).join('|');
   const consumedActionKeys = new Set<number>();
   const raw: RawSite[] = [];
 

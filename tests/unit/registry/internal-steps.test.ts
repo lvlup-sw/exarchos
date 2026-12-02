@@ -8,17 +8,14 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { evaluateActionContractClosure } from '../../../src/contract/action-contract-closure.js';
 import { declaredEmissionEdges } from '../../../src/events/registration-validate.js';
 import {
   INTERNAL_STEPS,
   INTERNAL_STEP_TOOL,
-  RETIRED_ACTIONS,
   TOOL_REGISTRY,
   buildRegistrationSchema,
   findInternalStep,
   findStepOrAction,
-  normalizeActionContract,
   withInternalSteps,
 } from '../../../src/registry.js';
 import { CRITIC_STAGE, TASK_COMPLETION, TASK_FIX } from '../../../src/runbooks/definitions.js';
@@ -41,8 +38,8 @@ const SETTLE_STEPS = [
 
 /** The orchestrate actions of the registry, as the MCP adapter and the CLI read them. */
 function orchestrateActions() {
-  const tool = TOOL_REGISTRY.find((candidate) => candidate.name === INTERNAL_STEP_TOOL);
-  if (tool === undefined) throw new Error('the registry has no orchestrate tool');
+  const tool = TOOL_REGISTRY.find((candidate) => candidate.name === 'remit');
+  if (tool === undefined) throw new Error('the registry has no remit tool');
   return tool.actions;
 }
 
@@ -55,12 +52,10 @@ describe('the internal step table', () => {
     for (const name of SETTLE_STEPS) {
       expect(registered.has(name), name).toBe(false);
       expect(registration.safeParse({ action: name }).success, name).toBe(false);
-      const row = RETIRED_ACTIONS.find((entry) => entry.tool === INTERNAL_STEP_TOOL && entry.action === name);
-      expect(row?.code, name).toBe('ACTION_RETIRED');
-      expect(row?.successor, name).toBe('settle internal step');
     }
-    expect(findInternalStep('remit_view', 'check_static_analysis')).toBeUndefined();
-    expect(findInternalStep(INTERNAL_STEP_TOOL, 'task_claim')).toBeUndefined();
+    expect(orchestrateActions().some((action) => action.name === 'check_static_analysis')).toBe(false);
+    expect(findInternalStep('check_static_analysis')).toBeDefined();
+    expect(findInternalStep('task_claim')).toBeUndefined();
   });
 
   /** Every orchestrate step of the task-completion, task-fix and critic-stage segments resolves to a step, and the handler table runs it. */
@@ -104,38 +99,15 @@ describe('the internal step table', () => {
   it('InternalSteps_EmissionWalkers_KeepTheOwnerOfEachDeclaredAppend', () => {
     const edges = declaredEmissionEdges();
     const owned = (action: string, event: string) =>
-      edges.some((edge) => edge.action === action && edge.event === event && edge.declaringTool === INTERNAL_STEP_TOOL);
+      edges.some((edge) => edge.action === action && edge.event === event && edge.declaringTool === 'remit');
     expect(owned('check_static_analysis', 'admission.evidence-recorded')).toBe(true);
     expect(owned('check_integration_suite', 'gate.executed')).toBe(true);
     expect(owned('task_complete', 'task.completed')).toBe(true);
     const bare = declaredEmissionEdges(TOOL_REGISTRY);
     expect(bare.some((edge) => SETTLE_STEPS.includes(edge.action))).toBe(false);
-    const merged = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === INTERNAL_STEP_TOOL);
+    const merged = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === 'remit');
     expect(merged?.actions.length).toBe(orchestrateActions().length + INTERNAL_STEPS.length);
   });
 
-  /**
-   * Settle admission still evaluates the contract of each step, so each step contract stays closed.
-   * Every dimension is present or carries a reason, and every event and capability that it names is live.
-   * The live closure walks only the registry, so this case covers the steps. A step that names an unknown event fails.
-   */
-  it('InternalSteps_EachStepContract_IsClosed', () => {
-    const subjects = INTERNAL_STEPS.map((step) => ({
-      actionId: `${INTERNAL_STEP_TOOL}.${step.name}`,
-      contract: normalizeActionContract(step.actionContract, { annotations: step.annotations }),
-    }));
-    const result = evaluateActionContractClosure({ subjects });
-    expect(result.subjectCount).toBe(SETTLE_STEPS.length);
-    expect(result.findings).toEqual([]);
-    expect(result.closed).toBe(true);
-
-    const [first, ...rest] = subjects;
-    const broken = { ...first!, contract: { ...(first!.contract as Record<string, unknown>), emissions: { kind: 'declared',
-      values: [{ event: 'no.such-event', condition: 'always', owner: 'orchestrate', role: 'primary' }] } } };
-    const refused = evaluateActionContractClosure({ subjects: [broken, ...rest] });
-    expect(refused.closed).toBe(false);
-    expect(refused.findings.map((f) => f.dimension)).toEqual(['emissions']);
-    expect(refused.findings[0]?.message).toContain('no.such-event');
-  });
 });
 

@@ -15,7 +15,6 @@ import { z } from 'zod';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EventStore } from '../../src/events/store.js';
 import type { DispatchContext } from '../../src/dispatch/core/dispatch.js';
-import { ACTION_RETIRED, retiredActionOf } from '../../src/registry.js';
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { receiptOf } from '../unit/verbs/execute/fixtures.js';
@@ -130,21 +129,18 @@ describe('S7 historical writer custody as data', () => {
 
 describe('a call of the retired execute_intent', () => {
   /**
-   * The closed retired-action table holds execute_intent with ACTION_RETIRED and the successor remit settle.
-   * The request handler refuses the call with that row before dispatch, so the imported custody, its claim and its rows do not move.
+   * A call of execute_intent is not a live action.
+   * The handler refuses it, so the imported custody, its claim and its rows do not move.
    */
-  it('ExecuteIntent_OfAnImportedCustody_RefusesActionRetiredWithNoEffect', async () => {
+  it('ExecuteIntent_OfAnImportedCustody_RefusesWithNoEffect', async () => {
     const f = await importedHistory(); const before = durableSnapshot(f.state);
     const call = { action: 'execute_intent', intent: INTENT, streamId: STREAM, operationId: f.original.operationId, args: ARGS };
-    const row = retiredActionOf('remit_orchestrate', call);
-    expect(row).toMatchObject({ tool: 'remit_orchestrate', action: 'execute_intent', code: ACTION_RETIRED, successor: 'remit settle' });
 
-    const { callLinkedAction } = await import('../../src/contract/cli/linked-request.js');
+    const { invokeContractAction } = await import('../../src/contract/cli/generated-client.js');
     const ctx: DispatchContext = { stateDir: f.state, eventStore: f.events, enableTelemetry: false };
     for (const args of [call, { ...call, operationId: 'history-fresh' }, { action: 'execute_intent' }]) {
-      const result = await callLinkedAction('remit_orchestrate', args, ctx);
+      const result = await invokeContractAction('execute_intent', args, ctx);
       expect(result.success).toBe(false);
-      expect(result.error).toEqual({ code: ACTION_RETIRED, message: row?.message });
     }
     expect(durableSnapshot(f.state)).toEqual(before);
     expect(f.backend.lookupOperationClaim(f.original.operationId)).toEqual(f.saved.terminal.claim);

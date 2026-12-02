@@ -37,22 +37,16 @@ import { runBundleIntegrity } from './checks/run-bundle-integrity.js';
 import { envVariables } from './checks/env-variables.js';
 import { vcsGitAvailable } from './checks/vcs-git-available.js';
 import { agentConfigValid } from './checks/agent-config-valid.js';
-import { retiredMcpPresent } from './checks/retired-mcp-present.js';
-import { cleanupLegacyWiring } from '../onboard/legacy-wiring.js';
 import { onrampBlockDrift } from './checks/onramp-block-drift.js';
-import { retiredHooksPresent } from './checks/retired-hooks-present.js';
 import { staleSkillDirs } from './checks/stale-skill-dirs.js';
 import { pluginSkillHashSync } from './checks/plugin-skill-hash-sync.js';
 import { pluginVersionMatch } from './checks/plugin-version-match.js';
 import { installFreshness } from './checks/install-freshness.js';
-import { actionContractClosure } from './checks/action-contract-closure.js';
 import { invariantsCatalog } from './checks/invariants-catalog.js';
 import { verificationToolchain } from './checks/verification-toolchain.js';
 
 /**
- * Every doctor check, in output order. `onramp-block-drift` comes before
- * `retired-hooks-present`, so the block-write step comes before the hook
- * removal step. The reconciler also enforces this order.
+ * Every doctor check, in output order.
  */
 export const ALL_CHECKS: ReadonlyArray<CheckFn> = [
   runtimeNodeVersion,
@@ -63,15 +57,12 @@ export const ALL_CHECKS: ReadonlyArray<CheckFn> = [
   envVariables,
   vcsGitAvailable,
   agentConfigValid,
-  retiredMcpPresent,
   onrampBlockDrift,
-  retiredHooksPresent,
   staleSkillDirs,
   pluginSkillHashSync,
   pluginVersionMatch,
   installFreshness,
   invariantsCatalog,
-  actionContractClosure,
   verificationToolchain,
 ];
 
@@ -330,7 +321,6 @@ export function defaultDoctorFixDeps(ctx: DispatchContext): DoctorFixDeps {
     runDoctorChecks: (repoRoot) => runChecksOnly(ctx, repoRoot),
     writerDeps: buildWriterDeps(),
     writers: getAllWriters(),
-    installHook: cleanupLegacyWiring,
   };
 }
 

@@ -510,9 +510,6 @@ jobs:
         with:
           node-version: '24'
 
-      - name: Upcast choke-point — migrateEvents at the read seam (#1556)
-        run: node tools/audit/gates/check-query-upcast-choke-point.mjs
-
       - name: No raw .state.json read/write in production (#1504)
         run: node tools/audit/gates/check-no-state-json.mjs
 

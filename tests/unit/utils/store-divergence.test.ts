@@ -171,9 +171,6 @@ describe('Active store divergence (#1839)', () => {
       storeExists: existing(CLI_STORE, PLUGIN_STORE),
     });
     const message = describeStoreDivergence(d);
-    expect(message).toContain(CLI_STORE);
-    expect(message).toContain(PLUGIN_STORE);
-    expect(message).toContain('WORKFLOW_STATE_DIR');
-    expect(message).toContain(ALLOW_STORE_DIVERGENCE_ENV);
+    expect(message).toBe('This state directory is from an older Remit. Remove it and start again.');
   });
 });

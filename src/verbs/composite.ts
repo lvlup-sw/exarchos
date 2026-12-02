@@ -1,5 +1,5 @@
 /**
- * Composite handler for the `remit_orchestrate` tool. It routes the `action` field to the matching handler.
+ * The verb router. It routes the `action` field to the matching handler.
  */
 
 import { canonicalJson } from '../contract/request-context.js';
@@ -8,12 +8,15 @@ import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import type { EventType } from '../events/schemas.js';
 import type { EventStore } from '../events/store.js';
-import { handleDescribe } from '../describe/handler.js';
-import { INTERNAL_STEPS, TOOL_REGISTRY, isInternalStep, type ToolAction } from '../registry.js';
+import { handleUnifiedDescribe } from '../describe/handler.js';
+import { getActions, INTERNAL_STEPS, isInternalStep, type ToolAction } from '../registry.js';
+import { handleFeedback } from '../workflow/feedback.js';
+import { handleViewExport } from '../projections/views/lifecycle/export.js';
+import { handleViewInspect } from '../projections/views/lifecycle/inspect.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 import { orchestrateLogger } from '../logger.js';
 
-const orchestrateActions = TOOL_REGISTRY.find(t => t.name === 'remit_orchestrate')!.actions;
+const orchestrateActions = getActions();
 
 import { handleContractDrift } from './gates/contract-drift-handler.js';
 import { handleMockBoundary } from './gates/mock-boundary-handler.js';
@@ -221,9 +224,9 @@ function withSeverityOfEachGate(
 
 /**
  * The tool that owns `ACTION_HANDLERS`.
- * The executor uses it to refuse a leaf whose tool differs from this owner. It does not assume that every key belongs to `remit_orchestrate`.
+ * The executor uses it to refuse a leaf whose tool differs from this owner.
  */
-const ACTION_HANDLERS_TOOL = 'remit_orchestrate';
+const ACTION_HANDLERS_TOOL = 'verb';
 
 /**
  * The routing table and the segment table. The bounded action executor calls a compiled leaf through the same entry that this composite routes to.
@@ -311,17 +314,22 @@ export async function handleOrchestrate(
   const { action, ...rest } = args;
 
   if (action === 'describe') {
-    if (!Array.isArray(rest.actions) || !rest.actions.every(a => typeof a === 'string')) {
-      return {
-        success: false,
-        error: {
-          code: 'INVALID_INPUT',
-          message: 'describe requires actions: string[]',
-          expectedShape: { actions: ['action_name_1', 'action_name_2'] },
-        },
-      };
-    }
-    return envelopeWrap(await handleDescribe(rest as { actions: string[] }, orchestrateActions, { tool: 'remit_orchestrate' }), startedAt);
+    return envelopeWrap(
+      await handleUnifiedDescribe(rest, getActions(), ctx.projectConfig),
+      startedAt,
+    );
+  }
+
+  if (action === 'feedback') {
+    return envelopeWrap(await handleFeedback(rest as Parameters<typeof handleFeedback>[0], stateDir, ctx.eventStore), startedAt);
+  }
+
+  if (action === 'inspect') {
+    return envelopeWrap(await handleViewInspect(rest, ctx), startedAt);
+  }
+
+  if (action === 'export') {
+    return envelopeWrap(await handleViewExport(rest, ctx), startedAt);
   }
 
   if (action === 'doctor') {

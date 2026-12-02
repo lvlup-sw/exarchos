@@ -33,9 +33,10 @@ workflow needs is in one place.
 `rules/*.md` carry it; a file under `references/` must not. A reference with
 frontmatter is treated as an entry point by every runtime that scans this tree.
 
-**A skill that calls Remit tools must declare it.** Set
-`metadata.mcp-server: remit` in the frontmatter. Utility and standards
-skills that invoke nothing are exempt.
+**A skill that calls Remit names the verbs in the body.** The verbs are
+`prepare`, `settle`, `describe`, `export`, `doctor`, `onboard`, and
+`feedback`. There is no MCP server field in the frontmatter. Utility and
+standards skills that invoke nothing name no verb.
 
 After editing, run `npm run build:skills` and commit BOTH the source here and
 the regenerated tree.

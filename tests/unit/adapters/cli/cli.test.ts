@@ -23,11 +23,10 @@ vi.mock('../../../../src/contract/action-request.js', async (importOriginal) => 
   return {
     ...original,
     handleActionRequest: async (
-      tool: string,
-      _actions: unknown,
+      action: string,
       args: Record<string, unknown>,
       ctx: DispatchContext,
-    ) => toEnvelope(await dispatch(tool, args, ctx)),
+    ) => toEnvelope(await dispatch(action, args, ctx)),
   };
 });
 
@@ -77,21 +76,6 @@ import type { CompositeTool } from '../../../../src/registry.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { CommanderError } from 'commander';
 import {
-  auditCliContract,
-  collectDeviationAnnotations,
-  compileForCli,
-  deriveCliSurface,
-  runDeviationLedgerCensus,
-  scanDispatchSites,
-  AUTHORIZED_DISPATCH_PROJECTIONS,
-  CLI_CONTRACT_DEVIATIONS,
-  CONTRACT_PROJECTIONS,
-  type CliCommand,
-  type ContractDeviation,
-  type DeviationAnnotationSite,
-  type DispatchSite,
-} from '../../../../src/contract/cli/cli-contract-seam.js';
-import {
   contractActionIds,
   invokeContractAction,
   UnknownContractActionError,
@@ -120,22 +104,22 @@ describe('buildCli', () => {
     const program = buildCli(ctx);
     const commandNames = program.commands.map((c) => c.name());
 
-    expect(commandNames).toContain('wf');
-    expect(commandNames).toContain('ev');
-    expect(commandNames).toContain('orch');
-    expect(commandNames).toContain('vw');
-    expect(commandNames).not.toContain('sy');
+    for (const verb of ['doctor', 'onboard', 'prepare', 'settle', 'feedback', 'inspect', 'export', 'describe']) {
+      expect(commandNames).toContain(verb);
+    }
+    expect(commandNames).not.toContain('wf');
+    expect(commandNames).not.toContain('orch');
+    expect(commandNames).not.toContain('vw');
   });
 
   /** The workflow tool keeps `feedback` and `describe`. The retired actions get no subcommand. */
   it('BuildCli_GeneratesActionSubcommands', () => {
     const program = buildCli(ctx);
-    const workflowCmd = program.commands.find((c) => c.name() === 'wf');
-    const actionNames = workflowCmd?.commands.map((c) => c.name()) ?? [];
+    const actionNames = program.commands.map((c) => c.name());
 
     expect(actionNames).toContain('feedback');
     expect(actionNames).toContain('describe');
-    for (const retired of ['init', 'status', 'transition', 'cancel', 'cleanup', 'reconcile']) {
+    for (const retired of ['status', 'transition', 'cancel', 'cleanup', 'reconcile']) {
       expect(actionNames).not.toContain(retired);
     }
     expect(actionNames).not.toContain('set');
@@ -147,8 +131,9 @@ describe('buildCli', () => {
     const commandNames = program.commands.map((c) => c.name());
 
     for (const tool of TOOL_REGISTRY) {
-      const expectedName = tool.cli?.alias ?? tool.name.replace(/^remit_/, '');
-      expect(commandNames).toContain(expectedName);
+      for (const action of tool.actions) {
+        expect(commandNames).toContain(action.name);
+      }
     }
   });
 
@@ -160,16 +145,14 @@ describe('buildCli', () => {
     await program.parseAsync([
       'node',
       'remit',
-      'wf',
       'feedback',
       '--message',
       'test-feature',
     ]);
 
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_workflow',
+      'feedback',
       expect.objectContaining({
-        action: 'feedback',
         message: 'test-feature',
       }),
       expect.objectContaining({
@@ -210,7 +193,6 @@ describe('buildCli', () => {
     await program.parseAsync([
       'node',
       'remit',
-      'wf',
       'feedback',
       '--message',
       'test-feature',
@@ -227,10 +209,8 @@ describe('buildCli', () => {
   /** `inspect` takes `--follow` from its schema. It tails the raw event stream of one workflow. */
   it('BuildCli_InspectFollow_RegistersFollowFlag', () => {
     const program = buildCli(ctx);
-    const viewCmd = program.commands.find((c) => c.name() === 'vw');
-    expect(viewCmd, 'remit vw tool group not registered').toBeDefined();
-    const inspectCmd = viewCmd?.commands.find((c) => c.name() === 'inspect');
-    expect(inspectCmd, 'remit vw inspect subcommand not registered').toBeDefined();
+    const inspectCmd = program.commands.find((c) => c.name() === 'inspect');
+    expect(inspectCmd, 'remit inspect not registered').toBeDefined();
     const optionFlags = inspectCmd?.options.map((o) => o.flags) ?? [];
     expect(optionFlags.some((f) => f.includes('--follow'))).toBe(true);
   });
@@ -238,9 +218,8 @@ describe('buildCli', () => {
   /** Negative control: `vw export` is a one-shot read, so it must not register `--follow`. */
   it('BuildCli_ViewFollow_NonFollowAction_DoesNotRegisterFollowFlag', () => {
     const program = buildCli(ctx);
-    const viewCmd = program.commands.find((c) => c.name() === 'vw');
-    const exportCmd = viewCmd?.commands.find((c) => c.name() === 'export');
-    expect(exportCmd, 'remit vw export subcommand not registered').toBeDefined();
+    const exportCmd = program.commands.find((c) => c.name() === 'export');
+    expect(exportCmd, 'remit export not registered').toBeDefined();
     const optionFlags = exportCmd?.options.map((o) => o.flags) ?? [];
     expect(optionFlags.some((f) => f.includes('--follow'))).toBe(false);
   });
@@ -552,7 +531,6 @@ describe('CLI exit-code mapping (DR-3)', () => {
     await program.parseAsync([
       'node',
       'remit',
-      'wf',
       'feedback',
       '--message',
       'test-feature',
@@ -579,7 +557,6 @@ describe('CLI exit-code mapping (DR-3)', () => {
     await program.parseAsync([
       'node',
       'remit',
-      'vw',
       'inspect',
       '--feature-id',
       'BOGUS_UPPERCASE_ID',
@@ -617,7 +594,6 @@ describe('CLI exit-code mapping (DR-3)', () => {
     await program.parseAsync([
       'node',
       'remit',
-      'wf',
       'feedback',
       '--message',
       'test-feature',
@@ -650,7 +626,6 @@ describe('CLI exit-code mapping (DR-3)', () => {
     await program.parseAsync([
       'node',
       'remit',
-      'wf',
       'feedback',
       '--message',
       'test-feature',
@@ -683,12 +658,19 @@ describe('commanderErrorToResult mapping table (F-024-CMDR)', () => {
     'commander.missingArgument',
     'commander.optionMissingArgument',
     'commander.invalidArgument',
-    'commander.unknownCommand',
     'commander.unknownOption',
     'commander.excessArguments',
     'commander.invalidOptionArgument',
     'commander.conflictingOption',
   ];
+
+  it('CommanderErrorMapping_commander.unknownCommand_MapsToUnknownTool', () => {
+    const err = new CommanderError(1, 'commander.unknownCommand', 'synthetic error for commander.unknownCommand');
+    const { result, exitCode } = commanderErrorToResult(err);
+    expect(result.success).toBe(false);
+    expect(result.error?.code).toBe('UNKNOWN_TOOL');
+    expect(exitCode).toBe(CLI_EXIT_CODES.INVALID_INPUT);
+  });
 
   for (const code of invalidInputCodes) {
     /** The result keeps the Commander message, so the user sees which option or command failed. */
@@ -733,7 +715,6 @@ describe('commanderErrorToResult mapping table (F-024-CMDR)', () => {
     await runCli(program, [
       'node',
       'remit',
-      'wf',
       'feedback',
       '--message',
       'test-feature',
@@ -905,35 +886,23 @@ describe('CLI top-level promotion (DR-7)', () => {
   }
 
   /**
-   * Promotes the real `remit_workflow` `feedback` action to a top-level `fb`. The hoisted command
-   * has the same flags as `wf feedback` and dispatches the same tool and action. `--message` is the
-   * witness for a schema-derived flag.
+   * A `cli.topLevel` stamp on `inspect` is an alias of the verb. The alias dispatches `inspect`.
    */
   it('Promotion_TopLevelStamp_CommandRegisteredAndDispatches', async () => {
-    const registry = registryWithTopLevel('remit_workflow', 'feedback', 'fb');
+    const registry = registryWithTopLevel('remit', 'inspect', 'fb');
     const program = buildCli(ctx, { registry });
 
-    const topLevelNames = program.commands.map((c) => c.name());
-    expect(topLevelNames).toContain('fb');
-
-    const topLevelFb = program.commands.find((c) => c.name() === 'fb');
-    const wfFeedback = program.commands
-      .find((c) => c.name() === 'wf')
-      ?.commands.find((c) => c.name() === 'feedback');
-    expect(topLevelFb, 'top-level fb not registered').toBeDefined();
-    expect(wfFeedback, 'wf feedback subcommand not registered').toBeDefined();
-    const topLevelFlags = (topLevelFb?.options ?? []).map((o) => o.flags).sort();
-    const subFlags = (wfFeedback?.options ?? []).map((o) => o.flags).sort();
-    expect(topLevelFlags).toEqual(subFlags);
-    expect(topLevelFlags.some((f) => f.includes('--message'))).toBe(true);
+    const inspect = program.commands.find((c) => c.name() === 'inspect');
+    expect(inspect, 'inspect verb not registered').toBeDefined();
+    expect(inspect?.aliases()).toContain('fb');
 
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'remit', 'fb', '--message', 'hoisted']);
+    await program.parseAsync(['node', 'remit', 'fb', '--feature-id', 'hoisted']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_workflow',
-      expect.objectContaining({ action: 'feedback' }),
+      'inspect',
+      expect.objectContaining({ featureId: 'hoisted' }),
       expect.objectContaining({
         ...ctx,
         callerIdentity: expect.objectContaining({ kind: 'local-operator' }),
@@ -942,43 +911,34 @@ describe('CLI top-level promotion (DR-7)', () => {
   });
 
   /**
-   * A `topLevel` name that collides with a top-level command makes `buildCli` throw, before any
-   * argv parse or command action. `wf` is the name of the workflow group and `workflow` is its alias.
-   * A name with no collision must not throw, so the guard rejects only collisions.
+   * A `topLevel` name that matches an existing verb makes `buildCli` throw.
+   * A free name does not throw.
    */
   it('Promotion_CollidingName_FailsRegistrationNotRuntime', () => {
-    const collideName = registryWithTopLevel('remit_workflow', 'feedback', 'wf');
-    expect(() => buildCli(ctx, { registry: collideName })).toThrow(
-      /topLevel 'wf'.*collides with the existing top-level command 'wf'/,
-    );
+    const collideName = registryWithTopLevel('remit', 'inspect', 'doctor');
+    expect(() => buildCli(ctx, { registry: collideName })).toThrow(/doctor/);
 
-    const collideAlias = registryWithTopLevel('remit_workflow', 'feedback', 'workflow');
-    expect(() => buildCli(ctx, { registry: collideAlias })).toThrow(
-      /topLevel 'workflow'.*collides with the existing top-level command/,
-    );
-
-    const noCollide = registryWithTopLevel('remit_workflow', 'feedback', 'fb');
+    const noCollide = registryWithTopLevel('remit', 'inspect', 'fb');
     expect(() => buildCli(ctx, { registry: noCollide })).not.toThrow();
 
     expect(dispatch).not.toHaveBeenCalled();
   });
 
-  /** A promotion must not change the `<tool> <action>` form: `wf feedback` still registers and dispatches. */
+  /** The verb command still dispatches after an alias is added. */
   it('Promotion_SubcommandForm_StillWorks', async () => {
-    const registry = registryWithTopLevel('remit_workflow', 'feedback', 'fb');
+    const registry = registryWithTopLevel('remit', 'inspect', 'fb');
     const program = buildCli(ctx, { registry });
 
-    const wfCmd = program.commands.find((c) => c.name() === 'wf');
-    const wfFeedback = wfCmd?.commands.find((c) => c.name() === 'feedback');
-    expect(wfFeedback, 'wf feedback subcommand missing after promotion').toBeDefined();
+    const inspect = program.commands.find((c) => c.name() === 'inspect');
+    expect(inspect, 'inspect verb missing after promotion').toBeDefined();
 
     const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
-    await program.parseAsync(['node', 'remit', 'wf', 'feedback', '--message', 'nested']);
+    await program.parseAsync(['node', 'remit', 'inspect', '--feature-id', 'nested']);
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_workflow',
-      expect.objectContaining({ action: 'feedback' }),
+      'inspect',
+      expect.objectContaining({ featureId: 'nested' }),
       expect.objectContaining({
         ...ctx,
         callerIdentity: expect.objectContaining({ kind: 'local-operator' }),
@@ -1016,10 +976,9 @@ describe('CLI verbs prepare, settle and capsule', () => {
   it('Verbs_TopLevelHoist_RegistersPrepareSettleAndCapsule', () => {
     const program = buildCli(ctx);
     const names = program.commands.map((c) => c.name());
-    expect(names).toEqual(expect.arrayContaining(['prepare', 'settle', 'capsule']));
-    const orch = program.commands.find((c) => c.name() === 'orch');
-    const orchNames = orch?.commands.map((c) => c.name()) ?? [];
-    expect(orchNames).toEqual(expect.arrayContaining(['prepare', 'settle', 'read_prepared_capsule']));
+    expect(names).toEqual(expect.arrayContaining(['prepare', 'settle', 'read_prepared_capsule']));
+    const capsule = program.commands.find((c) => c.name() === 'read_prepared_capsule');
+    expect(capsule?.aliases()).toContain('capsule');
   });
 
   /** Only the hoisted prepare and settle take `--input`. The capsule read and the subcommand forms do not. */
@@ -1028,14 +987,9 @@ describe('CLI verbs prepare, settle and capsule', () => {
     const flagsOf = (cmd: { options: readonly { flags: string }[] } | undefined): string[] =>
       (cmd?.options ?? []).map((o) => o.flags);
     const top = (name: string) => program.commands.find((c) => c.name() === name);
-    const orch = program.commands.find((c) => c.name() === 'orch');
-    const sub = (name: string) => orch?.commands.find((c) => c.name() === name);
-
     expect(flagsOf(top('prepare'))).toContain('--input <path|->');
     expect(flagsOf(top('settle'))).toContain('--input <path|->');
-    expect(flagsOf(top('capsule'))).not.toContain('--input <path|->');
-    expect(flagsOf(sub('prepare'))).not.toContain('--input <path|->');
-    expect(flagsOf(sub('settle'))).not.toContain('--input <path|->');
+    expect(flagsOf(top('read_prepared_capsule'))).not.toContain('--input <path|->');
   });
 
   /** A settle request file dispatches its keys, with object and array values intact. */
@@ -1052,9 +1006,8 @@ describe('CLI verbs prepare, settle and capsule', () => {
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_orchestrate',
+      'settle',
       expect.objectContaining({
-        action: 'settle',
         featureId: 'feat-a',
         capsuleVersion: 3,
         batchId: 'batch-1',
@@ -1078,8 +1031,8 @@ describe('CLI verbs prepare, settle and capsule', () => {
     stdoutSpy.mockRestore();
 
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_orchestrate',
-      expect.objectContaining({ action: 'settle', batchId: 'from-flag', capsuleVersion: 3 }),
+      'settle',
+      expect.objectContaining({ batchId: 'from-flag', capsuleVersion: 3 }),
       expect.anything(),
     );
   });
@@ -1102,8 +1055,8 @@ describe('CLI verbs prepare, settle and capsule', () => {
     }
 
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_orchestrate',
-      expect.objectContaining({ action: 'prepare', featureId: 'feat-b', repoRoot: '/abs/repo' }),
+      'prepare',
+      expect.objectContaining({ featureId: 'feat-b', repoRoot: '/abs/repo' }),
       expect.anything(),
     );
   });
@@ -1144,264 +1097,38 @@ describe('CLI verbs prepare, settle and capsule', () => {
   });
 });
 
-/** A synthetic deviating module for the ledger kill arms (no live counterpart). */
-const FIXTURE_DEVIANT_MODULE = 'cli-commands/fixture-direct-dispatch.ts';
-
 /**
- * A fully governed synthetic ledger row. The live ledger is empty, so the kill arms run the census
- * against this row. Thus the arms stay active for the next candidate deviation.
+ * The client addresses a verb by name. An unknown name returns UNKNOWN_ACTION and dispatches nothing.
  */
-function fixtureDeviation(): ContractDeviation {
-  return {
-    id: 'fixture-direct-dispatch',
-    module: FIXTURE_DEVIANT_MODULE,
-    invariant: 'INV-2',
-    kind: 'direct-dispatch-path',
-    owner: 'remit',
-    rationale:
-      'Synthetic kill-arm fixture: a hypothetical module importing the runtime dispatch value.',
-    retirement: 'The fixture module stops importing the runtime dispatch value.',
-    tracking: 'DR-25 · adapters/cli.test.ts kill-arm fixture',
-    expires: '2099-12-31',
-  };
-}
-
-/** The fixture row with the fields of `patch` overridden, for the kill arms. */
-function mutateDeviation(patch: Partial<ContractDeviation>): ContractDeviation[] {
-  return [{ ...fixtureDeviation(), ...patch }];
-}
-
-/** The live projection sites PLUS the fixture's synthetic dispatch site. */
-function fixtureSites(): DispatchSite[] {
-  return [...CONTRACT_PROJECTIONS.map((module) => ({ module })), { module: FIXTURE_DEVIANT_MODULE }];
-}
-
-/** The acknowledgement that the synthetic module exports. It agrees with the fixture row. */
-function fixtureAnnotations(): DeviationAnnotationSite[] {
-  const row = fixtureDeviation();
-  return [
-    {
-      module: FIXTURE_DEVIANT_MODULE,
-      annotation: {
-        invariant: row.invariant,
-        module: row.module,
-        owner: row.owner,
-        expires: row.expires,
-      },
-    },
-  ];
-}
-
-/**
- * The CLI is a generated client of the compiled contract, so it equals the MCP surface by
- * construction. The CLI adapter does not import the runtime `dispatch`. The only CLI-side
- * dispatch site is `contract/cli/generated-client.ts`, a contract projection.
- * The deviation ledger is empty, so the ledger kill arms run against a synthetic fixture row.
- */
-describe('DR-25: CLI api-action dispatch path is generated, and the deviation is retired', () => {
-  /**
-   * Every live dispatch site is a contract projection, and the generated client is the only
-   * CLI-side site. No deviation admits a site: the live ledger is empty, no module exports an
-   * acknowledgement, and the full live census reports nothing.
-   */
-  it('Cli_ApiAction_HasNoDirectDispatchPath', async () => {
-    const sites = await scanDispatchSites();
-    const moduleNames = sites.map((s) => s.module);
-    expect(moduleNames).not.toContain('adapters/cli.ts');
-    expect(moduleNames).toContain('contract/action-request.ts');
-    expect([...moduleNames].sort()).toEqual([...AUTHORIZED_DISPATCH_PROJECTIONS].sort());
-    expect(CONTRACT_PROJECTIONS).toContain('contract/action-request.ts');
-
-    expect(CLI_CONTRACT_DEVIATIONS).toEqual([]);
-    const annotations = await collectDeviationAnnotations();
-    expect(annotations).toEqual([]);
-    expect(runDeviationLedgerCensus(sites, CLI_CONTRACT_DEVIATIONS, annotations)).toEqual([]);
-
-    const audit = await auditCliContract();
-    expect(audit.diagnostics).toEqual([]);
-    expect(audit.ok).toBe(true);
-  });
-
-  /**
-   * The ledger holds no row, and the adapter has no dispatch site.
-   * A new row for the module path `adapters/cli.ts` covers no live site, so the census reports
-   * `STALE_DEVIATION`. Thus the ledger cannot admit the direct path again unless the import returns.
-   */
-  it('CliDeviation_LedgerIsEmpty_AndTheRetiredRowCannotQuietlyReturn', async () => {
-    expect(CLI_CONTRACT_DEVIATIONS).toEqual([]);
-    const sites = await scanDispatchSites();
-    expect(sites.map((s) => s.module)).not.toContain('adapters/cli.ts');
-
-    const resurrected = runDeviationLedgerCensus(
-      sites,
-      mutateDeviation({ id: 'cli-direct-dispatch', module: 'adapters/cli.ts' }),
-      fixtureAnnotations(),
-    );
-    expect(resurrected.map((d) => d.code)).toContain('STALE_DEVIATION');
-  });
-
-  /**
-   * Every arm runs against the synthetic fixture row and fabricated sites. The baseline passes
-   * first, so each failing arm comes from its one mutation.
-   * The arms cover a missing row, a second bypass, a past or malformed expiry, and a blank owner
-   * or rationale. They also cover a stale row, a missing or different site acknowledgement, and a
-   * module in both lists.
-   * A ledger row governs one named module, so the second bypass stays unacknowledged.
-   */
-  it('CliDeviation_EveryWayTheRecordCouldRot_FailsClosed', () => {
-    const sites = fixtureSites();
-    const annotations = fixtureAnnotations();
-    const codes = (diags: readonly { readonly code: string }[]): string[] =>
-      diags.map((d) => d.code);
-    expect(runDeviationLedgerCensus(sites, [fixtureDeviation()], annotations)).toEqual([]);
-
-    const unrecorded = runDeviationLedgerCensus(sites, [], annotations);
-    expect(unrecorded).toContainEqual(
-      expect.objectContaining({
-        code: 'UNACKNOWLEDGED_INV2_DEVIATION',
-        module: FIXTURE_DEVIANT_MODULE,
-      }),
-    );
-
-    const planted = runDeviationLedgerCensus(
-      [...sites, { module: 'cli-commands/rogue-direct-dispatch.ts' }],
-      [fixtureDeviation()],
-      annotations,
-    );
-    expect(planted).toContainEqual(
-      expect.objectContaining({
-        code: 'UNACKNOWLEDGED_INV2_DEVIATION',
-        module: 'cli-commands/rogue-direct-dispatch.ts',
-      }),
-    );
-
-    expect(
-      codes(runDeviationLedgerCensus(sites, mutateDeviation({ expires: '2020-01-01' }), annotations)),
-    ).toContain('EXPIRED_DEVIATION');
-
-    expect(
-      codes(runDeviationLedgerCensus(sites, mutateDeviation({ expires: 'when-generated' }), annotations)),
-    ).toContain('UNGOVERNED_DEVIATION');
-
-    expect(
-      runDeviationLedgerCensus(sites, mutateDeviation({ owner: '  ' }), annotations),
-    ).toContainEqual(expect.objectContaining({ code: 'UNGOVERNED_DEVIATION', field: 'owner' }));
-
-    expect(
-      runDeviationLedgerCensus(sites, mutateDeviation({ rationale: '' }), annotations),
-    ).toContainEqual(expect.objectContaining({ code: 'UNGOVERNED_DEVIATION', field: 'rationale' }));
-
-    expect(
-      codes(
-        runDeviationLedgerCensus(
-          sites.filter((s) => s.module !== FIXTURE_DEVIANT_MODULE),
-          [fixtureDeviation()],
-          annotations,
-        ),
-      ),
-    ).toContain('STALE_DEVIATION');
-
-    const unannotated: DeviationAnnotationSite[] = [
-      { module: FIXTURE_DEVIANT_MODULE, annotation: undefined },
-    ];
-    expect(
-      codes(runDeviationLedgerCensus(sites, [fixtureDeviation()], unannotated)),
-    ).toContain('DEVIATION_ANNOTATION_MISMATCH');
-
-    const [agreeing] = fixtureAnnotations();
-    const drifted: DeviationAnnotationSite[] = [
-      {
-        module: FIXTURE_DEVIANT_MODULE,
-        annotation: { ...agreeing!.annotation!, expires: '2098-01-01' },
-      },
-    ];
-    expect(
-      codes(runDeviationLedgerCensus(sites, [fixtureDeviation()], drifted)),
-    ).toContain('DEVIATION_ANNOTATION_MISMATCH');
-
-    expect(
-      codes(
-        runDeviationLedgerCensus(sites, [fixtureDeviation()], annotations, new Date(), [
-          ...CONTRACT_PROJECTIONS,
-          FIXTURE_DEVIANT_MODULE,
-        ]),
-      ),
-    ).toContain('CONFLICTING_DEVIATION');
-  });
-});
-
-/**
- * An ActionId is dispatchable only when the compiled contract holds it. These tests run over the
- * file-wide mocked `dispatch`. They pin how the seam addresses an action: it verifies the id,
- * splits it, and builds the dispatch payload.
- * The real-handler block at the end of the file covers handler behavior.
- */
-describe('DR-25: generated client addresses only compiled contract actions', () => {
+describe('generated client addresses registry verbs', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  /**
-   * The loop reads the promoted ids from `CLI_PROMOTED_ACTION_IDS`, so the test holds no count.
-   * Each `<tool>.<action>` id of the registry must also be in the compiled surface. Thus a renamed
-   * or removed action fails here, and not at runtime as an `UNKNOWN_ACTION` error.
-   * The id set of the production seam must equal the derived surface.
-   */
   it('Cli_EveryAddressedActionId_ExistsInDerivedSurface', async () => {
-    const surfaceIds = new Set(
-      deriveCliSurface(compileForCli()).commands.map((c) => c.actionId),
-    );
-
+    const known = await contractActionIds();
     for (const actionId of Object.values(CLI_PROMOTED_ACTION_IDS)) {
-      expect(surfaceIds.has(actionId), `${actionId} missing from the derived surface`).toBe(true);
+      expect(known.has(actionId), `${actionId} missing from the verb set`).toBe(true);
     }
-
-    for (const tool of getFullRegistry()) {
-      for (const action of tool.actions) {
-        const actionId = `${tool.name}.${action.name}`;
-        expect(
-          surfaceIds.has(actionId),
-          `${actionId} is registered on the CLI but the contract does not compile it`,
-        ).toBe(true);
-      }
-    }
-
-    expect([...(await contractActionIds())].sort()).toEqual([...surfaceIds].sort());
+    const names = getFullRegistry().flatMap((tool) => tool.actions.map((action) => action.name));
+    expect([...known].sort()).toEqual([...names].sort());
   });
 
-  /**
-   * An unknown id gives a typed error envelope with the stable code `UNKNOWN_ACTION`, and no throw.
-   * An escaped exception ends the compiled binary with exit 3. The dispatch core gives the same
-   * code for an action that it cannot route, and `exitCodeForError` maps the code to HANDLER_ERROR.
-   * The message names the id, because the cause is build drift and not user input. Nothing dispatches.
-   */
   it('GeneratedClient_UnknownActionId_FailsLoud_WithoutDispatching', async () => {
-    const result = await invokeContractAction(
-      'remit_workflow.no_such_action',
-      {},
-      createTestContext(),
-    );
+    const result = await invokeContractAction('no_such_action', {}, createTestContext());
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('UNKNOWN_ACTION');
-    expect(result.error?.message).toContain('remit_workflow.no_such_action');
-    expect(result.error?.message).toContain('compiled contract surface');
-    expect(new UnknownContractActionError('remit_workflow.no_such_action').message).toBe(
-      result.error?.message,
-    );
+    expect(result.error?.message).toContain('no_such_action');
+    expect(new UnknownContractActionError('no_such_action').message).toBe(result.error?.message);
     expect(exitCodeForError(result.error?.code)).toBe(CONTRACT_EXIT_CODES.HANDLER_ERROR);
     expect(dispatch).not.toHaveBeenCalled();
   });
 
-  /** The tool and the action come from the verified id. The payload has the shape `{ action, ...args }` that the shared handler expects. */
-  it('GeneratedClient_SplitsVerifiedActionId_AndDispatchesTheContractPayload', async () => {
+  it('GeneratedClient_DispatchesTheVerb', async () => {
     const ctx = createTestContext();
-    const result = await invokeContractAction('remit_view.inspect', { featureId: 'wcfix' }, ctx);
+    const result = await invokeContractAction('inspect', { featureId: 'wcfix' }, ctx);
     expect(dispatch).toHaveBeenCalledTimes(1);
-    expect(dispatch).toHaveBeenCalledWith(
-      'remit_view',
-      { action: 'inspect', featureId: 'wcfix' },
-      ctx,
-    );
+    expect(dispatch).toHaveBeenCalledWith('inspect', { featureId: 'wcfix' }, ctx);
     expect(result).toMatchObject({ success: true, data: { mocked: true } });
   });
 });

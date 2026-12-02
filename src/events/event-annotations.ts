@@ -105,15 +105,6 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'elicitation.requested': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
   'elicitation.fulfilled': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
   'elicitation.declined': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  /**
-   * The `EventSourcedTaskStore` appends these events to back the projection that it serves. Its
-   * reads project from the event stream alone.
-   */
-  'task.created': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  'task.polled': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  'task.result': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-  'task.cancelled': { lifecycle: 'active', tier: 'substrate', rationale: 'append-path' },
-
   /** Retired with workflow checkpoint. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'workflow.checkpoint': { lifecycle: 'retired', tier: 'substrate', rationale: 'session-lifecycle' },
   'workflow.checkpoint_requested': {
@@ -471,20 +462,20 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'task.assigned': {
     lifecycle: 'active',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'task.completed': {
     lifecycle: 'active',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `task_fail`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'task.failed': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /**
@@ -495,14 +486,14 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'gate.executed': {
     lifecycle: 'active',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `stack_place`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'stack.position-filled': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** No code appends this event, and the synthesis-readiness view that folded it is deleted, so it is an operation record. */
@@ -511,7 +502,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'review.routed': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /**
@@ -528,14 +519,14 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'merge.preflight': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `merge_orchestrate`. The schema, the readers and the projections stay so that old logs replay the same, but no code writes this event. */
   'merge.recovered': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /**
@@ -545,7 +536,7 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'merge.rollback': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /**
@@ -555,77 +546,77 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   'worktree.remove.executed': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `acquire_worktree`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'worktree.adopted': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `acquire_worktree`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'worktree.reserved': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `release_worktree` and `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'worktree.released': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'worktree.orphan_detected': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `serialize_merge`. The schema, the reader and the projection stay so that old logs replay the same, but no code writes this event. */
   'worktree.merge_requested': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `serialize_merge` and `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'worktree.merge_executed': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with the launcher liveness module. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'launch.executing_started': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with the launcher liveness module and `reconcile_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'launch.executed': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `prune_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'prune.executing_started': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Retired with `prune_worktrees`. The schema, the readers and the projection stay so that old logs replay the same, but no code writes this event. */
   'prune.executed': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['worktrees@v1'],
   },
   /** Preserve historical tool results and budget measurements after retiring the dispatch telemetry emitter. */
@@ -653,81 +644,81 @@ export const EVENT_ANNOTATIONS: Readonly<Record<string, EventRegistration>> = Ob
   /**
    * `workflow-state@v1` folds all twelve admission events. The `planned` ones have no admission
    * action. `verbs/gates/gate-runner.ts` appends this event and `gate.executed` in one body, so
-   * both name `remit_orchestrate`.
+   * both name the verb router.
    */
   'admission.evidence-recorded': {
     lifecycle: 'active',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.shadow-attempt': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** Retired with the typed disposition writer. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'admission.disagreement-disposition': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `cutover_decide`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'admission.rollout-decision': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /** Retired with `cutover_decide`. The schema and the readers stay so that old logs replay the same, but no code writes this event. */
   'admission.enforcement-enabled': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_orchestrate',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.cutover-ready': {
     lifecycle: 'retired',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.requirement-resolved': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.transition-decided': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.waiver-recorded': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.contradiction-recorded': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.reassessment-requested': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   'admission.reassessment-completed': {
     lifecycle: 'planned',
     tier: 'capability',
-    provider: 'remit_workflow',
+    provider: 'remit',
     consumedBy: ['workflow-state@v1'],
   },
   /**

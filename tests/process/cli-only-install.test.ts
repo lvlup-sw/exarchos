@@ -36,11 +36,8 @@ async function repair(env: HermeticEnv, args: string[]): Promise<void> {
 async function checkRetirement(env: HermeticEnv): Promise<void> {
   const diagnostic = await cli(env, ['doctor', '--json']);
   expect(diagnostic.exitCode, diagnostic.stdout + diagnostic.stderr).toBe(0);
-  expect(JSON.parse(diagnostic.stdout).data.checks).toEqual(expect.arrayContaining(
-    ['retired-mcp-present', 'retired-hooks-present', 'onramp-block-drift'].map(
-      (name) => expect.objectContaining({ name, status: 'Pass' }),
-    ),
-  ));
+  const checks = JSON.parse(diagnostic.stdout).data.checks as { name: string; status: string }[];
+  expect(checks).toContainEqual(expect.objectContaining({ name: 'onramp-block-drift', status: 'Pass' }));
 }
 
 async function seed(file: string, value: unknown): Promise<void> {
@@ -108,7 +105,7 @@ describe('CLI-only installed behavior', () => {
 
       const diagnostic = await cli(env, ['doctor', '--json']);
       expect(JSON.parse(diagnostic.stdout).data.checks).toContainEqual(expect.objectContaining({
-        name: 'retired-mcp-present', status: 'Warning',
+        name: 'onramp-block-drift', status: 'Warning',
       }));
 
       await repair(env, ['doctor', '--fix']);
@@ -124,8 +121,18 @@ describe('CLI-only installed behavior', () => {
             [otherProject]: { mcpServers: shared },
           },
         },
-        { hooks: { SubagentStop: [{ matcher: '*', hooks: [OTHER_HOOK] }] } },
-        { hooks: { PostToolUse: [{ hooks: [OTHER_HOOK] }] } },
+        {
+          hooks: {
+            SessionStart: [{ hooks: [{ type: 'command', command: 'remit session-start' }] }],
+            SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'remit subagent-stop' }, OTHER_HOOK] }],
+          },
+        },
+        {
+          hooks: {
+            PreToolUse: [{ hooks: [{ type: 'command', command: 'remit verify-worktree-boundary' }] }],
+            PostToolUse: [{ hooks: [{ type: 'command', command: 'remit run-tests' }, OTHER_HOOK] }],
+          },
+        },
         { mcpServers: { other: OTHER_SERVER } },
         { mcpServers: custom },
         { servers: { other: OTHER_SERVER } },

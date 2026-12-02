@@ -10,6 +10,6 @@ describe('CLI adapter direction', () => {
 
     expect(existsSync(new URL('adapters/mcp/', SOURCE))).toBe(false);
     expect(cli).toMatch(/from ['"]\.\.\/\.\.\/contract\/cli\/generated-client\.js['"]/);
-    expect(generatedClient).toMatch(/import\(['"]\.\/linked-request\.js['"]\)/);
+    expect(generatedClient).toMatch(/from ['"]\.\.\/action-request\.js['"]/);
   });
 });

@@ -20,8 +20,6 @@ import type { DesiredState } from '../../../../../src/dispatch/core/onboarding/t
 import { ReconcilePlanSchema } from '../../../../../src/dispatch/core/onboarding/types.js';
 import type { CheckResult } from '../../../../../src/verbs/doctor/schema.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../../../src/verbs/onboard/block-drift.js';
-import { RETIRED_HOOKS_CHECK_NAME } from '../../../../../src/verbs/onboard/hooks.js';
-
 const DESIRED: DesiredState = {
   runtimes: ['claude-code'],
   vcs: 'git',
@@ -74,7 +72,7 @@ describe('diff', () => {
     const actual: CheckResult[] = [
       pass('runtime', 'node-version'),
       remediable('storage', 'state-dir'),
-      remediable('agent', 'retired-mcp-present'),
+      remediable('agent', 'agent-config-valid'),
       remediable('plugin', 'plugin-skill-hash-sync'),
       skipped('plugin', 'plugin-version-match'),
     ];
@@ -87,16 +85,16 @@ describe('diff', () => {
 
     const byKey = new Map(plan.steps.map((s) => [s.key, s]));
     expect([...byKey.keys()].sort()).toEqual(
-      ['retired-mcp-present', 'plugin-skill-hash-sync', 'state-dir'].sort(),
+      ['agent-config-valid', 'plugin-skill-hash-sync', 'state-dir'].sort(),
     );
 
     expect(byKey.get('state-dir')!.kind).toBe('config');
-    expect(byKey.get('retired-mcp-present')!.kind).toBe('hook');
+    expect(byKey.get('agent-config-valid')!.kind).toBe('generate');
     expect(byKey.get('plugin-skill-hash-sync')!.kind).toBe('install');
 
     expect(byKey.get('plugin-skill-hash-sync')!.surface).toBe('cli-only');
     expect(byKey.get('state-dir')!.surface).toBe('any');
-    expect(byKey.get('retired-mcp-present')!.surface).toBe('any');
+    expect(byKey.get('agent-config-valid')!.surface).toBe('any');
 
     for (const step of plan.steps) {
       expect(step.description.length).toBeGreaterThan(0);
@@ -235,62 +233,6 @@ describe('diff', () => {
     });
   });
 
-  /**
-   * The on-ramp block-write step must come before the retired-hooks removal step. With the gate in
-   * `apply`, a failed block write then keeps the hooks, so a consumer always has at least one of
-   * the two.
-   */
-  describe('DR-7 block-write-before-hook-removal ordering', () => {
-    /** The input gives the removal check first, and the plan still puts the block write first. */
-    it('reconcile_BlockWriteOrderedBeforeHookRemoval', () => {
-      const actual: CheckResult[] = [
-        remediable('agent', RETIRED_HOOKS_CHECK_NAME),
-        remediable('agent', BLOCK_DRIFT_CHECK_NAME),
-      ];
-
-      const plan = diff(DESIRED, actual);
-      const keys = plan.steps.map((s) => s.key);
-
-      const blockIdx = keys.indexOf(BLOCK_DRIFT_CHECK_NAME);
-      const removalIdx = keys.indexOf(RETIRED_HOOKS_CHECK_NAME);
-      expect(blockIdx).toBeGreaterThanOrEqual(0);
-      expect(removalIdx).toBeGreaterThanOrEqual(0);
-      expect(blockIdx).toBeLessThan(removalIdx);
-
-      const byKey = new Map(plan.steps.map((s) => [s.key, s]));
-      expect(byKey.get(BLOCK_DRIFT_CHECK_NAME)!.kind).toBe('generate');
-      expect(byKey.get(RETIRED_HOOKS_CHECK_NAME)!.kind).toBe('hook');
-    });
-
-    /** With the two steps already in order, every step keeps its input position. */
-    it('Reconcile_AlreadyOrdered_PreservesOtherStepOrder', () => {
-      const actual: CheckResult[] = [
-        remediable('storage', 'state-dir'),
-        remediable('agent', BLOCK_DRIFT_CHECK_NAME),
-        remediable('agent', RETIRED_HOOKS_CHECK_NAME),
-        remediable('plugin', 'plugin-skill-hash-sync'),
-      ];
-
-      const plan = diff(DESIRED, actual);
-      const keys = plan.steps.map((s) => s.key);
-
-      expect(keys).toEqual([
-        'state-dir',
-        BLOCK_DRIFT_CHECK_NAME,
-        RETIRED_HOOKS_CHECK_NAME,
-        'plugin-skill-hash-sync',
-      ]);
-    });
-
-    /** A plan has no block-write step when the block already matches. The removal step stays. */
-    it('Reconcile_RemovalWithoutBlockWrite_LeavesRemovalStep', () => {
-      const actual: CheckResult[] = [remediable('agent', RETIRED_HOOKS_CHECK_NAME)];
-
-      const plan = diff(DESIRED, actual);
-      const keys = plan.steps.map((s) => s.key);
-      expect(keys).toEqual([RETIRED_HOOKS_CHECK_NAME]);
-    });
-  });
 });
 
 describe('roster placement', () => {
@@ -318,9 +260,7 @@ describe('roster placement', () => {
       storageSqliteHealth: 'storage-sqlite-health',
       storePathDivergence: 'store-path-divergence',
       agentConfigValid: 'agent-config-valid',
-      retiredMcpPresent: 'retired-mcp-present',
       onrampBlockDrift: BLOCK_DRIFT_CHECK_NAME,
-      retiredHooksPresent: RETIRED_HOOKS_CHECK_NAME,
       staleSkillDirs: 'stale-skill-dirs',
       pluginSkillHashSync: 'plugin-skill-hash-sync',
       pluginVersionMatch: 'plugin-version-match',

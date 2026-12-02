@@ -148,25 +148,11 @@ describe('MCP SDK pin policy (#1292, DR-0)', () => {
    * packages are one generation and must have one version. A tree with `core@2.0.0` and
    * `server@2.1.0` gives a structural type mismatch with no package identity to explain it.
    */
-  it('SdkPinPolicy_V2Packages_AreExactPinned', () => {
-    const deps = readDependencies();
-
+  it('SdkPinPolicy_V2Packages_AreAbsent', () => {
+    const deps = readAllDeclaredDeps(packageJsonPath);
     for (const name of V2_PACKAGES) {
-      expect(deps[name], `${name} must be a declared dependency (DR-0)`).toBeTypeOf(
-        'string',
-      );
+      expect(deps[name], `${name} is not a dependency`).toBeUndefined();
     }
-
-    for (const name of V2_PACKAGES) {
-      expectExactPin(name, deps[name]!);
-    }
-
-    const versions = new Set(V2_PACKAGES.map((name) => deps[name]!));
-    expect(
-      [...versions],
-      'The v2 packages must be pinned to ONE version — they are a single ' +
-        'generation and the seam draws handles across all three.',
-    ).toHaveLength(1);
   });
 
   /**

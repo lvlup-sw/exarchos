@@ -60,15 +60,15 @@ describe('action contract process grant', () => {
   });
 
   /**
-   * The `mcp:remit` family has tiers, and the grant names only the full
+   * The `remit` family has tiers, and the grant names only the full
    * tier. Admission must still allow an action that needs only read access.
    * The grant and those contracts use different literals.
    */
   it('ProcessGrant_FullMcpTier_SubsumesTheReadonlyNeed', () => {
     const held = new Set(defaultProcessCapabilityIds());
-    expect(held.has('mcp:remit')).toBe(true);
-    expect(held.has('mcp:remit:readonly')).toBe(false);
-    expect(capabilityNeedSatisfied(held, 'mcp:remit:readonly')).toBe(true);
+    expect(held.has('remit')).toBe(true);
+    expect(held.has('remit:readonly')).toBe(false);
+    expect(capabilityNeedSatisfied(held, 'remit:readonly')).toBe(true);
   });
 
   /** Proves that the predicate can deny. Without this, the tests above prove nothing. */

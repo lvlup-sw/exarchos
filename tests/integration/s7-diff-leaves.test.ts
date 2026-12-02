@@ -158,7 +158,7 @@ describe('immutable diff leaves', () => {
     await writeFile(hook, '#!/bin/sh\nprintf invoked > "$0.invoked"\nprintf "token\\0"\n'); await chmod(hook, 0o700);
     await git(f.tree, 'config', 'core.fsmonitor', hook);
     const refs = await git(f.tree, 'show-ref');
-    const execute = productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate');
+    const execute = productionExecuteDeps(ACTION_HANDLERS, 'verb');
     const result = await runAsTrustedCaller(f.stateDir, () => handleSettle({ featureId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion,
       batchId: 'bound', claims: [{ taskId: 'target', fields: { worktreePath: f.tree }, evidence: [] }] }, f.stateDir, fixtureWiring(f.stateDir, f.events), { execute }));
     expect(result.success, JSON.stringify(result)).toBe(true);

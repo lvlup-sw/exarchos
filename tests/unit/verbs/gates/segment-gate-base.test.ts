@@ -71,7 +71,7 @@ const MEASURED_GATES: readonly (readonly [string, 'contract-drift' | 'mock-bound
 /** The integration branch that the task forked from. `main` is one commit behind it. */
 const BASE = 'feature/wave';
 
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit'];
 
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
@@ -242,7 +242,7 @@ describe('the base of the diff gates in the task-completion segment', () => {
         },
         stateDir,
         ctx,
-        productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
+        productionExecuteDeps(ACTION_HANDLERS, 'verb'),
       ),
     );
 

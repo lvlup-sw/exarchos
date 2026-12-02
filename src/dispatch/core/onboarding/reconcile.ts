@@ -18,8 +18,6 @@ import * as path from 'node:path';
 import { resolveVerificationRuntime } from '../../../config/test-runtime-resolver.js';
 import { loadRemitConfig } from '../../../config/load-remit-config.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../verbs/onboard/block-drift.js';
-import { RETIRED_HOOKS_CHECK_NAME } from '../../../verbs/onboard/hooks.js';
-import { RETIRED_MCP_CHECK_NAME } from '../../../verbs/onboard/legacy-wiring.js';
 import {
   detectAgentEnvironments,
   type AgentRuntimeName,
@@ -177,14 +175,8 @@ const CHECK_CLASSIFICATION: Readonly<Record<string, StepClassification>> = {
   variables: { kind: 'config', surface: 'any' },
   'git-available': { kind: 'install', surface: 'cli-only' },
   'agent-config-valid': { kind: 'generate', surface: 'any' },
-  [RETIRED_MCP_CHECK_NAME]: { kind: 'hook', surface: 'any' },
-  /**
-   * The on-ramp block write. The writer writes `AGENTS.md` and the `CLAUDE.md` shim. `diff` puts
-   * this step before the retired-hooks removal, so a failed block write keeps the hooks.
-   */
+  /** The on-ramp block write. The writer writes `AGENTS.md` and the `CLAUDE.md` shim. */
   [BLOCK_DRIFT_CHECK_NAME]: { kind: 'generate', surface: 'any' },
-  /** The removal of the retired lifecycle hooks, which the session launcher replaces. */
-  [RETIRED_HOOKS_CHECK_NAME]: { kind: 'hook', surface: 'any' },
   'plugin-skill-hash-sync': { kind: 'install', surface: 'cli-only' },
   'plugin-version-match': { kind: 'install', surface: 'cli-only' },
   'invariants-catalog': { kind: 'config', surface: 'any' },
@@ -322,27 +314,6 @@ function verificationCommandSteps(
   return steps;
 }
 
-/**
- * Moves the on-ramp block-write step to just before the retired-hooks removal step. The other
- * steps keep their order. Nothing moves when either step is absent or the order is already correct.
- *
- * With the gate in `apply`, this order writes the replacement on-ramp before it removes the hooks
- * that the on-ramp replaces. The roster order is already correct, so this pass guards against a
- * caller that supplies the checks in another order.
- */
-function orderBlockWriteBeforeHookRemoval(steps: readonly PlanStep[]): PlanStep[] {
-  const removalIdx = steps.findIndex((s) => s.key === RETIRED_HOOKS_CHECK_NAME);
-  const blockIdx = steps.findIndex((s) => s.key === BLOCK_DRIFT_CHECK_NAME);
-  if (removalIdx === -1 || blockIdx === -1 || blockIdx < removalIdx) {
-    return [...steps];
-  }
-  const reordered = [...steps];
-  const [blockStep] = reordered.splice(blockIdx, 1);
-  if (blockStep === undefined) return [...steps];
-  const newRemovalIdx = reordered.findIndex((s) => s.key === RETIRED_HOOKS_CHECK_NAME);
-  reordered.splice(newRemovalIdx, 0, blockStep);
-  return reordered;
-}
 
 /**
  * Turns doctor check results into an executable {@link ReconcilePlan}. Each remediable check gives
@@ -360,7 +331,7 @@ export function diff(
 ): ReconcilePlan {
   const checkSteps = actual.filter(isRemediable).map(toPlanStep);
   const seedSteps = verificationCommandSteps(desired, declared);
-  const ordered = orderBlockWriteBeforeHookRemoval([...checkSteps, ...seedSteps]);
+  const ordered = [...checkSteps, ...seedSteps];
   return { steps: ordered };
 }
 
@@ -563,27 +534,12 @@ async function applyInstallStep(
 /**
  * Routes a `hook` step through {@link ApplyCtx.installHook}. A thrown error does not stop `apply`.
  * The step stays `residual` with an advisory, and the steps that already ran stay applied.
- *
- * If the block write failed in this run, the retired-hooks removal step does not run. It stays
- * `residual` with an advisory, so the consumer keeps the hooks until a re-run writes the block.
  */
 async function applyHookStep(
   step: PlanStep,
   ctx: ApplyCtx,
   acc: ResultAcc,
 ): Promise<void> {
-  if (step.key === RETIRED_HOOKS_CHECK_NAME && acc.blockWriteFailed) {
-    acc.residual.push(step);
-    acc.advisories.push({
-      surface: step.surface,
-      message:
-        `${step.description} was deferred: the on-ramp block write did not succeed, ` +
-        `so the retired lifecycle hooks were KEPT to avoid leaving this consumer with ` +
-        `neither the on-ramp block nor the hooks. Re-run once the block write succeeds.`,
-    });
-    return;
-  }
-
   const installHook = ctx.installHook ?? (async () => undefined);
   try {
     await installHook(step, ctx);

@@ -18,8 +18,8 @@ import { DELEGATE_PHASES, REVIEW_PHASES, ROLE_LEAD, ROLE_TEAMMATE, STACK_PHASES 
 import { TOOL_REGISTRY } from './tools.js';
 import type { CompositeTool, ContractedToolAction, ToolAction } from './types.js';
 
-/** The tool that owns each internal step. The leaves of a segment name this tool, and the handler table of settle belongs to it. */
-export const INTERNAL_STEP_TOOL = 'remit_orchestrate';
+/** The owner token of the internal step table. Leaves and the settle handler table share it. */
+export const INTERNAL_STEP_TOOL = 'verb';
 
 /** A step declaration before its contract is attached. */
 type InternalStepDraft = Omit<ContractedToolAction, 'actionContract'>;
@@ -105,7 +105,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:remit', 'shell:exec'),
+    needs: declared('fs:read', 'remit', 'shell:exec'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -153,7 +153,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:remit', 'shell:exec'),
+    needs: declared('fs:read', 'remit', 'shell:exec'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -182,7 +182,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('mcp:remit'),
+    needs: declared('remit'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
@@ -224,7 +224,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'durable-evidence', when: 'always', evidenceType: 'gate' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('mcp:remit'),
+    needs: declared('remit'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'gate.executed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
@@ -270,7 +270,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:remit', 'shell:exec'),
+    needs: declared('fs:read', 'remit', 'shell:exec'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -331,7 +331,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       { source: 'event-append', when: 'always', event: 'admission.evidence-recorded' },
       { source: 'event-append', when: 'always', event: 'gate.executed' },
     ),
-    needs: declared('fs:read', 'mcp:remit'),
+    needs: declared('fs:read', 'remit'),
     resources: declared(
       { kind: 'stream', selector: 'featureId' },
       { kind: 'path', selector: 'repoRoot' },
@@ -382,7 +382,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
   }, {
     ensures: declared({ source: 'event-append', when: 'success', event: 'task.completed' }),
     /** The tree rule spawns git to observe the tree that the completion names. */
-    needs: declared('mcp:remit', 'shell:exec'),
+    needs: declared('remit', 'shell:exec'),
     resources: declared({ kind: 'stream', selector: 'featureId' }),
     replay: { kind: 'claim-required', scope: 'stream-subject-request' },
     emissions: declared({ event: 'task.completed', condition: 'always', owner: 'orchestrate', role: 'primary' }),
@@ -450,15 +450,16 @@ for (const step of INTERNAL_STEPS) {
   validateAction(step, INTERNAL_STEP_TOOL, 'load');
 }
 
-/** The internal step that `tool` and `action` name, or undefined. */
-export function findInternalStep(tool: string, action: string): ContractedToolAction | undefined {
-  if (tool !== INTERNAL_STEP_TOOL) return undefined;
-  return INTERNAL_STEPS.find((step) => step.name === action);
+/** The internal step `name`, or the step named by the second argument when a caller still passes an owner token. */
+export function findInternalStep(toolOrName: string, action?: string): ContractedToolAction | undefined {
+  const name = action ?? toolOrName;
+  return INTERNAL_STEPS.find((step) => step.name === name);
 }
 
-/** The internal step that `tool` and `action` name, or else the registered action, or undefined. The segment compiler reads it. */
-export function findStepOrAction(tool: string, action: string): ToolAction | undefined {
-  return findInternalStep(tool, action) ?? TOOL_REGISTRY.find((t) => t.name === tool)?.actions.find((a) => a.name === action);
+/** The internal step or public verb named by the action argument. The segment compiler reads it. */
+export function findStepOrAction(tool: string, action?: string): ToolAction | undefined {
+  const name = action ?? tool;
+  return findInternalStep(name) ?? TOOL_REGISTRY.flatMap((entry) => entry.actions).find((entry) => entry.name === name);
 }
 
 /** True when `action` names an internal step. */
@@ -467,10 +468,11 @@ export function isInternalStep(action: string): boolean {
 }
 
 /**
- * The registry with the internal steps added to the actions of their tool.
- * A walker that needs owners, emissions, effects or gate classes reads this view, so a declared append keeps its owner.
- * A tool that holds no step stays the same object.
+ * The registry with the internal steps appended to the first group.
+ * Walkers that need gate metadata read this view.
  */
 export function withInternalSteps(registry: readonly CompositeTool[]): readonly CompositeTool[] {
-  return registry.map((tool) => (tool.name === INTERNAL_STEP_TOOL ? { ...tool, actions: [...tool.actions, ...INTERNAL_STEPS] } : tool));
+  const [first, ...rest] = registry;
+  if (first === undefined) return registry;
+  return [{ ...first, actions: [...first.actions, ...INTERNAL_STEPS] }, ...rest];
 }

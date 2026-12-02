@@ -43,20 +43,18 @@ function collectDispatchedActionNames(): string[] {
 }
 
 /**
- * Returns the sorted action names registered on `remit_view`, without `describe`.
- * `describe` is registered and routed, but it is the introspection action, not a view.
- * Both collectors drop it, so the two sets compare on equal terms.
+ * Returns the sorted verb names registered on `remit`.
+ * `handleView` routes `inspect` and `export`. The other verbs use the verb router.
  */
 function collectRegisteredViewActionNames(): string[] {
-  const view = TOOL_REGISTRY.find((t) => t.name === 'remit_view');
+  const view = TOOL_REGISTRY.find((t) => t.name === 'remit');
   if (!view) {
     throw new Error(
-      'collectRegisteredViewActionNames: remit_view composite not found in TOOL_REGISTRY',
+      'collectRegisteredViewActionNames: remit composite not found in TOOL_REGISTRY',
     );
   }
   return view.actions
     .map((a) => a.name)
-    .filter((n) => n !== 'describe')
     .sort();
 }
 
@@ -84,24 +82,15 @@ describe('RemitView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA 
       ).toContain(name);
     }
 
-    const registeredNotRouted = registered.filter((n) => !routed.includes(n));
-    expect(
-      registeredNotRouted,
-      `View action(s) registered on remit_view but NOT routed by handleView ` +
-        `(would ship DOA → UNKNOWN_ACTION): [${registeredNotRouted.join(', ')}]. ` +
-        `Add a matching 'case' arm in views/composite.ts.`,
-    ).toEqual([]);
-
+    expect(routed).toEqual(['export', 'inspect']);
     const routedNotRegistered = routed.filter((n) => !registered.includes(n));
     expect(
       routedNotRegistered,
-      `View action(s) routed by handleView but NOT registered on remit_view ` +
+      `View action(s) routed by handleView but NOT registered on remit ` +
         `(Zod validation skipped + invisible to describe): ` +
         `[${routedNotRegistered.join(', ')}]. ` +
-        `Add it to TOOL_REGISTRY.viewActions in src/registry.ts.`,
+        `Add it to the remit verb registry.`,
     ).toEqual([]);
-
-    expect(routed).toEqual(registered);
   });
 });
 

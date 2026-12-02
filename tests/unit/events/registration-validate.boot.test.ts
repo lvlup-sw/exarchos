@@ -152,7 +152,7 @@ describe('DR-2 boot gate — initializeContext refuses to start on an unresolvab
     vi.doUnmock('../../../src/events/event-annotations.js');
 
     const { EVENT_ANNOTATIONS } = await import('../../../src/events/event-annotations.js');
-    const { EFFECT_PROVIDERS } = await import('../../../src/contract/reachability/providers.js');
+    const { EFFECT_PROVIDERS } = await import('../../../src/events/providers.js');
     const { EFFECT_OWNERSHIP } = await import('../../../src/architecture/effect-ledger.js');
     const {
       DIAGNOSTIC_SEVERITY_POLICY,
@@ -234,7 +234,7 @@ describe('DR-2 boot gate — initializeContext refuses to start on an unresolvab
           'seeded.stale.cover': {
             lifecycle: 'active',
             tier: 'capability',
-            provider: 'remit_workflow',
+            provider: 'remit',
             consumedBy: ['workflow-state@v1'],
           } satisfies EventRegistration,
         }),

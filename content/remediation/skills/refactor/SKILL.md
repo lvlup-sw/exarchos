@@ -4,7 +4,6 @@ description: "Code improvement workflow with polish and overhaul tracks. Trigger
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity:
     - explore

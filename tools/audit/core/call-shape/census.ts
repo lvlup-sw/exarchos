@@ -276,7 +276,7 @@ function sha256(text: string): string {
 /** The role of a call. The observed counter reads historical transcripts with the same roles, so the two totals agree on a role. */
 export function roleOf(call: string): CallRole {
   if (call.startsWith('native:')) return 'native';
-  if (call.endsWith('.describe') || call === 'remit_view.inspect') return 'describe';
+  if (call.endsWith('.describe') || call === 'remit.inspect' || call === 'remit_view.inspect') return 'describe';
   if (call === 'remit_orchestrate.runbook') return 'runbook-fetch';
   return 'work';
 }

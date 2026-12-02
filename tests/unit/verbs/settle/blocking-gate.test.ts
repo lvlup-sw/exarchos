@@ -62,7 +62,7 @@ function baseValidCapsule() {
   return { ...capsule, identity: { ...capsule.identity, workflowId: STREAM } };
 }
 const CAPSULE_VERSION = 9;
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
 
@@ -134,7 +134,7 @@ async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
 async function settle(raw: Record<string, unknown>): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle(raw, stateDir, wiring(), {
-      execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
+      execute: productionExecuteDeps(ACTION_HANDLERS, 'verb'),
     }),
   );
 }

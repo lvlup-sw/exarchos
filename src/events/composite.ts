@@ -1,20 +1,19 @@
 /**
- * The composite `remit_event` handler. It routes the one kept action, `describe`, and wraps a success in the `Envelope<T>`.
- * The generic writers (append, batch_append) and the generic read (query) are retired, and the adapters refuse them first.
+ * Routes `describe` and wraps a success in the envelope.
  * An in-process caller that names another action gets `UNKNOWN_ACTION`.
  */
 import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import { handleEventDescribe } from '../describe/handler.js';
-import { TOOL_REGISTRY } from '../registry.js';
+import { getActions } from '../registry.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 
 const VALID_ACTIONS = ['describe'] as const;
 type EventAction = (typeof VALID_ACTIONS)[number];
 
-const eventActions = TOOL_REGISTRY.find(t => t.name === 'remit_event')!.actions;
+const eventActions = getActions();
 
-/** Routes one `remit_event` call. The context is part of the composite handler signature. */
+/** Routes one `remit` call. The context is part of the composite handler signature. */
 export async function handleEvent(
   args: Record<string, unknown>,
   _ctx: DispatchContext,

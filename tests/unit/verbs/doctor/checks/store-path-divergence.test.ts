@@ -23,7 +23,7 @@ describe('store-path-divergence (DR-11 B-5)', () => {
     expect(result.status).toBe('Warning');
     expect(result.message).toContain('.remit/state');
     expect(result.message).toContain('.claude/workflow-state');
-    expect(result.fix).toContain('WORKFLOW_STATE_DIR');
+    expect(result.fix).toBe('This state directory is from an older Remit. Remove it and start again.');
     expect(CheckResultSchema.safeParse(result).success).toBe(true);
   });
 

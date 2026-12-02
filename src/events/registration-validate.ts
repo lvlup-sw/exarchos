@@ -18,7 +18,7 @@ import {
   ruleBacksProvider,
   validateEffectProviders,
   type EffectProvider,
-} from '../contract/reachability/providers.js';
+} from './providers.js';
 import { EFFECT_OWNERSHIP, type EffectOwnershipRule } from '../architecture/effect-ledger.js';
 import { TOOL_REGISTRY, contractEmissionsOf, withInternalSteps, type CompositeTool } from '../registry.js';
 
@@ -556,7 +556,7 @@ export function validateRegistrationWelds(
       message:
         `[${drift.code}] ${drift.message} A weld cannot be resolved against a provider map that ` +
         `has drifted from the effect ledger — reconcile ` +
-        `contract/reachability/providers.ts with architecture/effect-ledger.ts.`,
+        `events/providers.ts with architecture/effect-ledger.ts.`,
     });
   }
 
@@ -601,7 +601,7 @@ export function validateRegistrationWelds(
         `event '${weld.eventType}' is registered tier 'capability' with provider '${weld.ref}', ` +
         `which names no live effect provider. Resolvable ids: [${resolvable.join(', ')}]. ` +
         'Either the weld names a provider that never existed, or the provider it named was ' +
-        'renamed/removed from contract/reachability/providers.ts.',
+        'renamed or removed from events/providers.ts.',
     });
   }
 

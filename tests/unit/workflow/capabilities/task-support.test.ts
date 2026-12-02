@@ -12,7 +12,6 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
 import { EventStore } from '../../../../src/events/store.js';
-import { EventSourcedTaskStore } from '../../../../src/projections/task-store/event-sourced-task-store.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
 import { dispatch } from '../../../../src/dispatch/core/dispatch.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -21,13 +20,11 @@ import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 describe('Task-support capability gating (#1273 / T32)', () => {
   let stateDir: string;
   let eventStore: EventStore;
-  let taskStore: EventSourcedTaskStore;
 
   beforeEach(async () => {
     stateDir = await mkdtemp(path.join(tmpdir(), 'task-support-'));
     eventStore = new EventStore(stateDir);
     await eventStore.initialize();
-    taskStore = new EventSourcedTaskStore(eventStore);
   });
 
   afterEach(async () => {
@@ -57,13 +54,12 @@ describe('Task-support capability gating (#1273 / T32)', () => {
       stateDir,
       eventStore,
       enableTelemetry: false,
-      taskStore,
       capabilityResolver: resolver,
     };
 
     const result = await dispatch(
-      'remit_view',
-      { action: 'inspect', featureId: 'nonexistent', task: { ttl: 60_000 } },
+      'inspect',
+      { featureId: 'nonexistent', task: { ttl: 60_000 } },
       ctx,
     );
 

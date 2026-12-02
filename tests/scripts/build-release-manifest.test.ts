@@ -33,7 +33,7 @@ import {
   renderSourceStateReport,
   type EmbeddedBuildIdentity,
 } from '../../tools/release/build-release-manifest.js';
-import { AUTHORITY_IDS } from '../../src/contract/authority-pin.js';
+import { AUTHORITY_IDS } from '../../src/install/release/build-identity.js';
 import { digestTree } from '../../src/install/install-identity.js';
 import {
   parseSignedManifest,
