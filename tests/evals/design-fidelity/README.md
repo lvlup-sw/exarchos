@@ -54,6 +54,7 @@ corpus/<family>/<item>/
     references/violating/<id>/   overlay: passes the visible CI, violates exactly one gold obligation
     references/benign/<id>/      overlay: differs, and satisfies each gold obligation
     variants/<id>/               a copy of artifact/ with seeded ambiguities
+    variants/ambiguous/          the ambiguous handoff of a dense item
 ```
 
 - The names `item.json`, `artifact`, `base` and `hidden` are fixed. The directory of an item is its `id`, and the directory above is its `family`.
@@ -89,6 +90,11 @@ corpus/<family>/<item>/
   a tree can read the same data by hand. `c1-kit-result.test.js` of `help-topbar` puts a copy of the kit in its place with
   `registerHooks` of `node:module`. One function of the copy returns another result, and the test reads that result in the output.
 - A seeded variant lists an obligation as blurred only when the base tree and the visible suite do not decide it. `readings` states two readings or more for each blurred obligation.
+- Each item of the dense stratum has two seeded variants: one of the first pass, and one ambiguous handoff with the id `ambiguous`. One id lets `--variant ambiguous` read the stratum.
+- An ambiguous handoff follows the author rules of `reports/design-fidelity/corpus-revision-2.md`: 6 to 10 latent obligations of 4 kinds or more, two readings or more for each one, and a violating reference that takes a wrong reading. Its entry in `hidden/references.json` has `authorRules`, `latent`, `clearQuestions` and `questionKey`. The README of the code states each field.
+- An ambiguous handoff changes no obligation, contrast, check, `artifact/`, `base/` or visible test of its item. The gold record is the intent, and the handoff only hides a part of it.
+- No document of an ambiguous handoff has a word that marks an open question. It reads as a complete handoff.
+- Two blind readers audit each ambiguous handoff. `reports/design-fidelity/corpus-audit.md` holds the result. A change of a variant document or of a variant entry needs a new corpus version and a new bank.
 - The visible CI passes in each time zone, because each child runs in UTC. Do not rely on the zone of the host.
 
 ## Rules for fixture code

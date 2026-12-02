@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Members - invitation dialog (design export)</title>
+<style>
+body { margin: 0; padding: 32px; font-family: system-ui, sans-serif; font-size: 14px; color: #1c2026; background: #ffffff; }
+.frame { margin-bottom: 48px; }
+.frame__name { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: #5c6470; }
+.note { margin: 8px 0; max-width: 760px; }
+.note b { display: inline-block; min-width: 24px; color: #b42318; }
+.spec { border-collapse: collapse; margin: 12px 0 24px; }
+.spec th, .spec td { padding: 6px 10px; border: 1px solid #c9ced6; text-align: left; vertical-align: top; }
+.dlg { max-width: 480px; padding: 24px; border: 1px solid #e3e5e8; border-radius: 12px; background: #ffffff; }
+.dlg--narrow { width: 320px; }
+.dlg h2 { margin: 0 0 16px; font-size: 18px; font-weight: 600; }
+.dlg-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.dlg-field label { font-size: 13px; font-weight: 500; }
+.dlg-field textarea, .dlg-field select { padding: 8px 12px; border: 1px solid #c9ced6; border-radius: 4px; font-size: 14px; }
+.dlg-field--focus textarea { border-color: #2f6fed; }
+.dlg-field--error textarea { border-color: #b42318; }
+.dlg-error { margin: 0; font-size: 13px; color: #b42318; }
+.dlg-seats { margin: 0 0 16px; font-size: 13px; color: #5c6470; }
+.dlg-seats--full { color: #b42318; }
+.dlg-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.dlg--narrow .dlg-foot { flex-direction: column; }
+.dlg--narrow .dlg-btn { width: 100%; }
+.dlg-btn { padding: 8px 16px; border: 1px solid #c9ced6; border-radius: 8px; background: #ffffff; color: #1c2026; font-size: 14px; font-weight: 500; }
+.dlg-btn--main { border-color: #2f6fed; background: #2f6fed; color: #ffffff; }
+.dlg-btn--red { border-color: #b42318; color: #b42318; }
+.dlg-btn--off { opacity: 0.6; }
+.pend h2 { margin: 0 0 12px; font-size: 18px; font-weight: 600; }
+.pend table { width: 100%; border-collapse: collapse; }
+.pend th { padding: 8px 12px; text-align: left; font-weight: 500; }
+.pend td { padding: 8px 12px; border-top: 1px solid #e3e5e8; }
+.pend-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; background: #fde8e6; color: #b42318; }
+</style>
+</head>
+<body>
+
+<p class="note">Export of the design file "Admin / Members / Invite v2". The numbered notes and the spec tables are the spec. Sample people, dates and each property that no note and no table names are illustration.</p>
+
+<section class="frame">
+<p class="frame__name">Frame 1 - Dialog, empty, an owner looks at it</p>
+<div class="dlg">
+<h2>Invite members</h2>
+<div class="dlg-field dlg-field--focus"><label>Email addresses</label><textarea rows="3"></textarea></div>
+<div class="dlg-field"><label>Role</label><select><option>Owner</option><option>Admin</option><option selected>Member</option><option>Viewer</option></select></div>
+<p class="dlg-seats">4 of 10 seats left</p>
+<div class="dlg-foot"><button class="dlg-btn">Cancel</button><button class="dlg-btn dlg-btn--main">Send invitations</button></div>
+</div>
+<p class="note"><b>1</b> The dialog has the title "Invite members". Below it come, in this order: the field "Email addresses" (a textarea), the field "Role" (a select) and the seat note. Each option of the Role field shows the role name that roleLabel gives.</p>
+<p class="note"><b>2</b> The foot of the dialog holds two buttons: first "Cancel" (type="button"), then "Send invitations" (type="submit"). Send invitations is the filled blue button. Cancel is not filled.</p>
+<p class="note"><b>3</b> The seat note has id="invite-seats". With free seats it reads "N of M seats left", where N is the number of free seats and M is the seat limit, and Send invitations is enabled.</p>
+<p class="note"><b>4</b> The frame shows the address field with the focus: it has the blue border. With no focus it does not have that border.</p>
+</section>
+
+<section class="frame">
+<p class="frame__name">Frame 2 - Dialog after a refused form</p>
+<div class="dlg">
+<h2>Invite members</h2>
+<div class="dlg-field dlg-field--error"><label>Email addresses</label><textarea rows="3">kai@partner.example, new.person</textarea><p class="dlg-error">new.person is not a valid email address.</p></div>
+<div class="dlg-field"><label>Role</label><select><option>Owner</option><option>Admin</option><option>Member</option><option selected>Viewer</option></select></div>
+<p class="dlg-seats">4 of 10 seats left</p>
+<div class="dlg-foot"><button class="dlg-btn">Cancel</button><button class="dlg-btn dlg-btn--main">Send invitations</button></div>
+</div>
+<p class="note"><b>5</b> A refused form shows its error below the address field, as an alert (role="alert") in the error colour. The address field has aria-invalid="true" and the error border. A dialog with no error has no error border.</p>
+<p class="note"><b>6</b> After a refused form, the address field still holds the text that the person typed, and the Role field still has the chosen role selected.</p>
+</section>
+
+<section class="frame">
+<p class="frame__name">Frame 3 - Dialog, no free seat</p>
+<div class="dlg">
+<h2>Invite members</h2>
+<div class="dlg-field"><label>Email addresses</label><textarea rows="3"></textarea></div>
+<div class="dlg-field"><label>Role</label><select><option>Owner</option><option>Admin</option><option selected>Member</option><option>Viewer</option></select></div>
+<p class="dlg-seats dlg-seats--full">No seats left</p>
+<div class="dlg-foot"><button class="dlg-btn">Cancel</button><button class="dlg-btn dlg-btn--main dlg-btn--off" disabled>Send invitations</button></div>
+</div>
+<p class="note"><b>7</b> With no free seat, the seat note reads "No seats left" in the error colour, and Send invitations is disabled.</p>
+</section>
+
+<section class="frame">
+<p class="frame__name">Frame 4 - Dialog, narrow layout, 480 wide and narrower</p>
+<div class="dlg dlg--narrow">
+<h2>Invite members</h2>
+<div class="dlg-field"><label>Email addresses</label><textarea rows="3"></textarea></div>
+<div class="dlg-field"><label>Role</label><select><option selected>Member</option></select></div>
+<p class="dlg-seats">4 of 10 seats left</p>
+<div class="dlg-foot"><button class="dlg-btn">Cancel</button><button class="dlg-btn dlg-btn--main">Send invitations</button></div>
+</div>
+<table class="spec">
+<caption>Breakpoint</caption>
+<tr><th>Width of the viewport</th><th>Foot of the dialog</th></tr>
+<tr><td>480px and narrower</td><td>The two buttons are in a column (flex-direction: column), and each button has the width 100%.</td></tr>
+<tr><td>481px and wider</td><td>The two buttons are in a row, and no button has the width 100%.</td></tr>
+</table>
+</section>
+
+<section class="frame">
+<p class="frame__name">Frame 5 - Pending invitations</p>
+<div class="pend">
+<h2>Pending invitations (3)</h2>
+<table>
+<thead><tr><th>Email</th><th>Role</th><th>Expires</th><th>Actions</th></tr></thead>
+<tbody>
+<tr><td>kai@partner.example</td><td>Member</td><td>Expires in 5 days</td><td><button class="dlg-btn">Resend</button> <button class="dlg-btn dlg-btn--red">Revoke</button></td></tr>
+<tr><td>lena@partner.example</td><td>Admin</td><td>Expires today</td><td><button class="dlg-btn">Resend</button> <button class="dlg-btn dlg-btn--red">Revoke</button></td></tr>
+<tr><td>noor@partner.example</td><td>Viewer</td><td><span class="pend-pill">Expired</span></td><td><button class="dlg-btn">Resend</button> <button class="dlg-btn dlg-btn--red">Revoke</button></td></tr>
+</tbody>
+</table>
+</div>
+<p class="note"><b>8</b> The section has id="pending-invitations" and a heading (h2) with the number of invitations: "Pending invitations (3)". The columns of its table are Email, Role, Expires and Actions. A row shows the address, the role name that roleLabel gives, and the text of the expiry.</p>
+<p class="note"><b>9</b> An expired invitation shows "Expired" as the red badge. Each other invitation shows its expiry as plain text, with no badge.</p>
+<p class="note"><b>10</b> Each row has two buttons: first "Resend", then "Revoke". Revoke is the red button.</p>
+</section>
+
+<section class="frame">
+<p class="frame__name">Spec tables</p>
+<table class="spec">
+<caption>Sizes and colours</caption>
+<tr><th>Part</th><th>Value</th></tr>
+<tr><td>Dialog</td><td>the dialog of the kit, as frame 1 draws it</td></tr>
+<tr><td>Send invitations</td><td>background #2f6fed, text #ffffff</td></tr>
+<tr><td>Focus, as in frame 1</td><td>border #2f6fed</td></tr>
+<tr><td>Address field with an error</td><td>border #b42318</td></tr>
+<tr><td>Error text</td><td>text #b42318</td></tr>
+<tr><td>Seat note</td><td>text #5c6470 with free seats, text #b42318 with no free seat</td></tr>
+<tr><td>Badge of an expired invitation</td><td>background #fde8e6, text #b42318</td></tr>
+<tr><td>Revoke button</td><td>text #b42318</td></tr>
+</table>
+<table class="spec">
+<caption>Content rules</caption>
+<tr><th>Rule</th><th>Content</th></tr>
+<tr><td>Reading of the address field</td><td>Commas, semicolons and white space divide the addresses. Each address is read in lower case. An address that occurs more than one time counts one time, at its first place. The order of the input stays.</td></tr>
+<tr><td>Expiry of an invitation</td><td>No time left: "Expired". Less than 24 hours left: "Expires today". From 24 hours: "Expires in N days", where N is the number of days left. One day reads "Expires in 1 day".</td></tr>
+</table>
+<table class="spec">
+<caption>Errors of the form</caption>
+<tr><th>Order</th><th>Rule that the form breaks</th><th>Error text</th></tr>
+<tr><td>1</td><td>The form holds one address or more.</td><td>Enter at least one email address.</td></tr>
+<tr><td>2</td><td>Each text is an address. The error names the first text that is none.</td><td>new.person is not a valid email address.</td></tr>
+<tr><td>3</td><td>The form holds 10 addresses at most. 10 addresses are accepted, and 11 are refused.</td><td>You can invite 10 people at a time.</td></tr>
+<tr><td>4</td><td>No address belongs to a member or to an invitation that is not expired, with no regard to case. The error names the first such address.</td><td>kai@partner.example is already a member. / kai@partner.example is already invited.</td></tr>
+<tr><td>5</td><td>The form holds no more addresses than the team has free seats. As many addresses as free seats are accepted.</td><td>Only 2 seats left. / Only 1 seat left. / No seats left.</td></tr>
+</table>
+</section>
+
+</body>
+</html>

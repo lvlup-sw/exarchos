@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "corpusVersion": "design-fidelity-corpus-6",
+  "corpusVersion": "design-fidelity-corpus-7",
   "families": {
     "activity-feed": "training",
     "billing-invoices": "training",

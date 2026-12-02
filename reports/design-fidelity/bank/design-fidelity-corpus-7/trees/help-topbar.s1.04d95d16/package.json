@@ -1,0 +1,7 @@
+{
+  "name": "help-topbar",
+  "private": true,
+  "type": "module",
+  "imports": { "#wayfinder": "./vendor/wayfinder/index.js" },
+  "dependencies": { "@acme/wayfinder": "file:./vendor/wayfinder" }
+}

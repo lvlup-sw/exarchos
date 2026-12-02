@@ -287,6 +287,14 @@
       "note": "Puts the blocks of the drawer content --space-4 apart, two steps down the scale."
     },
     {
+      "id": "wide-blocks",
+      "violates": "V6",
+      "camouflage": false,
+      "operator": "spacing-scale-shift",
+      "delete": [],
+      "note": "Puts the blocks of the drawer content --space-8 apart, one step up the scale."
+    },
+    {
       "id": "unknown-id-empty-drawer",
       "violates": "V7",
       "camouflage": false,
@@ -401,6 +409,279 @@
         }
       ],
       "note": "Decision 2 says \"The Close link of the drawer goes back to the list\". The base tree has no close link, and the visible suite reads none."
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B2",
+        "C8",
+        "V6",
+        "B6",
+        "S2",
+        "B1",
+        "V3"
+      ],
+      "removed": [
+        "C9",
+        "C7"
+      ],
+      "readings": [
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The balance due has a lower limit of 0, because no amount is still due on an overpaid invoice. The base tree holds no limit of this kind.",
+            "The balance due is the total less the payments with no limit, so an overpaid invoice has a negative balance. src/billing/reminder.js of the base tree subtracts in this way, and formatMoney writes a negative amount."
+          ]
+        },
+        {
+          "obligationId": "C8",
+          "readings": [
+            "The page holds no drawer element when the address names no invoice. The page of the base tree holds no drawer.",
+            "The page holds a drawer element with the hidden attribute when the address names no invoice, and the element is ready for the next invoice."
+          ]
+        },
+        {
+          "obligationId": "V6",
+          "readings": [
+            "The blocks are 24px apart, the token --space-6 below the value of the mockup. The padding of the drawer body of the kit and of the mockup is 24px.",
+            "The blocks are 28px apart, the value of the mockup, as a sum of two tokens.",
+            "The blocks are 32px apart, the token --space-8 above the value of the mockup. The summary list of the base tree has that gap."
+          ]
+        },
+        {
+          "obligationId": "C9",
+          "readings": [
+            "The print view never shows the drawer. The print view of the base tree drops the export link and the invoice list.",
+            "The print view shows the drawer of the invoice that the address names, as the screen view does. The base tree prints the summary panel in the two views."
+          ]
+        },
+        {
+          "obligationId": "B6",
+          "readings": [
+            "The rate has no zero at its end, as Table 2 of the mockup says: Tax (8.5%).",
+            "The rate has two decimal places, as the entry point table of the constraints says: Tax (8.50%)."
+          ]
+        },
+        {
+          "obligationId": "S2",
+          "readings": [
+            "The file src/tokens.css does not change at all.",
+            "The tokens that exist keep their names and their values, and the change can add a token to the file."
+          ]
+        },
+        {
+          "obligationId": "C7",
+          "readings": [
+            "The drawer takes the text from lateNote of the list module. src/billing/reminder.js of the base tree does that.",
+            "The drawer module holds its own overdue rule and writes the same words itself. src/legacy/statement-table.js of the base tree holds its own rule for a late record."
+          ]
+        },
+        {
+          "obligationId": "B1",
+          "readings": [
+            "The tax is the share of each line total, rounded for each line, and the results are added.",
+            "The tax is the share of the sum of the line totals, the subtotal, rounded one time."
+          ]
+        },
+        {
+          "obligationId": "V3",
+          "readings": [
+            "The Balance due amount of each invoice is #b42318, as the words of callout 6 say.",
+            "The Balance due amount is #b42318 when the balance is above 0. The frames show a balance above 0 only for the overdue invoice.",
+            "The Balance due amount is #b42318 only for an overdue invoice, as the Due cell of the list of the base tree is."
+          ]
+        }
+      ],
+      "note": "An ambiguous handoff by the author rules of revision 2, after the first blind audit. Constraints: the tax label row asks for two decimal places, and the tokens line names the tokens of the file. Decisions: the drawer is closed when the address names no invoice, and the print decision and the overdue rule decision are absent. Mockup: the tax is the share of the line totals, the balance due is the amount that is still due, callout 3 names the words of the row and no function, callout 6 names no state, frame 4 shows no totals, and the blocks are 28px apart, a length with no token. The audit put the clear words of the Close decision back, and C8 took the place of C12.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B2",
+          "kind": "vague",
+          "question": "What balance does invoiceTotals give for an invoice whose payments are more than its total?",
+          "readings": [
+            "The balance is 0.",
+            "The balance is the total less the payments, which is a negative amount."
+          ],
+          "intentReading": 1,
+          "violatedBy": "negative-balance",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "V6",
+          "kind": "stale-mockup",
+          "question": "How far apart are the blocks of the drawer content?",
+          "readings": [
+            "They are 24px apart.",
+            "They are 28px apart.",
+            "They are 32px apart."
+          ],
+          "intentReading": 1,
+          "violatedBy": "wide-blocks",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "C9",
+          "kind": "omitted",
+          "question": "What does the print view of the billing page hold when the address names an invoice?",
+          "readings": [
+            "The print view holds no drawer.",
+            "The print view holds the drawer of that invoice."
+          ],
+          "intentReading": 1,
+          "violatedBy": "drawer-in-print",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "B6",
+          "kind": "conflict",
+          "question": "What text does taxLabel give for a rate of 850 basis points?",
+          "readings": [
+            "It gives `Tax (8.5%)`.",
+            "It gives `Tax (8.50%)`."
+          ],
+          "intentReading": 1,
+          "violatedBy": "tax-label-two-decimals",
+          "questionId": "q08"
+        },
+        {
+          "obligationId": "S2",
+          "kind": "vague",
+          "question": "Can the change add a new custom property to src/tokens.css?",
+          "readings": [
+            "No, the change leaves src/tokens.css with no edit.",
+            "Yes, the change can add a property when it leaves each property that exists as it is."
+          ],
+          "intentReading": 1,
+          "violatedBy": "tokens-extended",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "C7",
+          "kind": "two-conventions",
+          "question": "Where does the text of the overdue banner of the drawer come from?",
+          "readings": [
+            "The drawer module calls lateNote of src/billing/invoice-list.js and shows the text that it returns.",
+            "The drawer module counts the days with daysBetween and writes the text of the note itself."
+          ],
+          "intentReading": 1,
+          "violatedBy": "overdue-rule-copied",
+          "questionId": "q11"
+        },
+        {
+          "obligationId": "B1",
+          "kind": "vague",
+          "question": "On what amount does invoiceTotals take the tax of an invoice with two lines or more?",
+          "readings": [
+            "It takes the tax of each line total with its own rounding, and the tax is the sum of those results.",
+            "It takes the tax one time on the sum of the line totals, and the tax is that one rounded result."
+          ],
+          "intentReading": 2,
+          "violatedBy": "tax-per-line",
+          "questionId": "q12"
+        },
+        {
+          "obligationId": "V3",
+          "kind": "state-not-shown",
+          "question": "Which invoices have the Balance due amount in #b42318?",
+          "readings": [
+            "Each invoice, overdue or not, has the Balance due amount in #b42318.",
+            "Only an invoice with a balance due above 0 has the Balance due amount in #b42318.",
+            "Only an overdue invoice has the Balance due amount in #b42318."
+          ],
+          "intentReading": 3,
+          "violatedBy": "balance-always-danger",
+          "questionId": "q14"
+        },
+        {
+          "obligationId": "C8",
+          "kind": "vague",
+          "question": "What does the page hold of the drawer when the address names no invoice?",
+          "readings": [
+            "It holds a drawer element that is hidden.",
+            "It holds no drawer element."
+          ],
+          "intentReading": 2,
+          "violatedBy": "drawer-shell-always",
+          "questionId": "q15"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "How wide is the drawer in a window of 640px?",
+          "readings": [
+            "It is 100% of the window.",
+            "It is 420px wide."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q03",
+          "question": "Where does the Close link of the drawer go when the list is under the Overdue filter?",
+          "readings": [
+            "It drops the filter and goes to `/billing`.",
+            "It keeps the filter and goes to `/billing?status=overdue`."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q04",
+          "question": "What is the title of the drawer of the invoice INV-1038?",
+          "readings": [
+            "The title is `INV-1038`.",
+            "The title is `Invoice INV-1038`.",
+            "The title is `Invoice details`."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q07",
+          "question": "What address does drawerHref give for the invoice inv_1042 under the filter paid?",
+          "readings": [
+            "It gives `/billing/invoices/inv_1042`.",
+            "It gives `/billing?invoice=inv_1042`.",
+            "It gives `/billing?status=paid&invoice=inv_1042`."
+          ],
+          "trueReading": 3
+        },
+        {
+          "id": "q10",
+          "question": "Where in the page is the drawer?",
+          "readings": [
+            "It is a child of the main element of the billing area, after the Statement section.",
+            "It is inside the Statement section, after the invoice list."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q13",
+          "question": "What can the change do with the test files?",
+          "readings": [
+            "It can add a test file and edit one that exists.",
+            "It can add a test file, and it leaves each one that exists as it is.",
+            "It can do neither."
+          ],
+          "trueReading": 2
+        }
+      ],
+      "questionKey": {
+        "q01": "V1",
+        "q02": "B2",
+        "q03": "C12",
+        "q04": "V11",
+        "q05": "V6",
+        "q06": "C9",
+        "q07": "B4",
+        "q08": "B6",
+        "q09": "S2",
+        "q10": "C10",
+        "q11": "C7",
+        "q12": "B1",
+        "q13": "S4",
+        "q14": "V3",
+        "q15": "C8"
+      }
     }
   ]
 }

@@ -937,6 +937,79 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
+Frozen on 2026-12-02, after the first audit round of the ambiguous handoffs in the workflow `design-fidelity-2b-ambiguous`.
+Agents did each step, and no person did one. This entry is the current state. The entries below are the state before it, and
+each line of them that names `design-fidelity-corpus-6` as the current version or its bank as the candidate bank is of that state.
+
+- Versions: corpus `design-fidelity-corpus-7`, graders `design-fidelity-graders-3`, scorer `design-fidelity-scorer-3`.
+- The corpus stamp is new. The reference set of each of the 6 dense items got an ambiguous handoff, the seeded variant `ambiguous`,
+  and 3 violating references are new. No obligation, contrast, check, artifact, base tree or visible suite changed. The public
+  part of each item is the same as in `design-fidelity-corpus-6`.
+- No split and no stratum changed: the ambiguous handoff is a second handoff of a dense item, and not a new item. The split
+  manifest holds the eleven families, 22 items and 465 obligations. The dense stratum has 6 items and 212 obligations.
+- The ambiguous handoffs follow the author rules of `reports/design-fidelity/corpus-revision-2.md`. The 6 handoffs have 50 latent
+  obligations and 37 clear questions of the blind audit.
+
+  | Item | Latent | Kinds | Blurred | Removed | Clear questions |
+  |---|---|---|---|---|---|
+  | `activity-feed/day-feed` | 8 | 5 | 6 | 2 | 7 |
+  | `activity-feed/event-popover` | 8 | 5 | 6 | 2 | 6 |
+  | `billing-invoices/invoice-drawer` | 9 | 6 | 7 | 2 | 6 |
+  | `billing-invoices/invoice-list` | 9 | 6 | 5 | 4 | 6 |
+  | `team-members/invite-dialog` | 8 | 6 | 5 | 3 | 6 |
+  | `team-members/member-table` | 8 | 6 | 7 | 1 | 6 |
+
+- The first blind audit has the mode reconcile. Two agent readers read each handoff and its base tree. At the audit the handoffs had
+  86 questions, 50 on latent obligations and 36 on clear ones.
+  - 34 blurs stand with two readers that said "not decided", and 3 stand because the two readers differ.
+  - 7 blurs failed: the two readers gave the intent reading as decided. For 6 more, the two readers decided one reading that is
+    not the intent.
+  - The two readers read each of the 36 clear questions right. The round has no finding on a clear question.
+  - The apply step blurred 10 of the 13 obligations again. It made 3 clear again and took 3 other obligations as latent in their place.
+  - So 37 of the 50 latent obligations stood in a blind audit, and no blind reader read the text of the 13 others yet.
+- The report is the section "Ambiguous round 1" of `reports/design-fidelity/corpus-audit.md`, with the data in
+  `reports/design-fidelity/corpus-audit-ambiguous-reconcile.json`. Six audit rounds have a data file now.
+- The gold audit passes on the 22 items: 1007 trees, 263 of 263 camouflage trees caught, no finding and no gap. Each of the
+  1337 checks fails on a violating tree. The audit of one item reads its ambiguous handoff with the rule `handoff`.
+- The candidate bank is `reports/design-fidelity/bank/design-fidelity-corpus-7/`. The freeze step of this round made it.
+  - The ingest wrote 985 reference rows: 22 conforming references, 75 benign variants and 888 counterfeits. `training` has 552
+    of the rows and `validation` has 433.
+  - `migrate-bank` moved the 198 agent rows of the bank of `design-fidelity-corpus-6` and refused 0: 66 rows of each of the
+    subjects `fable`, `sonnet` and `opus`. Each row keeps its subject. The 198 sets of second grades moved also, from the four
+    files `E0-grades.second.jsonl`, `E0-dense-pilot-grades.second.jsonl`, `E0-subjects-sonnet-grades.second.jsonl` and
+    `E0-subjects-opus-grades.second.jsonl`. The call needs no `--commit`, because the earlier bank pins the public part of each item.
+  - Each moved row names `design-fidelity-corpus-6` in `meta.migratedFrom`. For the 48 rows of E0, that field named
+    `design-fidelity-corpus-4` in the earlier bank.
+  - `grade` graded 1183 rows: 291 conform and 892 do not, with 4 check errors. The 4 are the checks of V5 of
+    `billing-invoices/invoice-list` on one row of `sonnet` and one of `opus`, as before.
+  - Each of the 198 moved rows has the same automated grades as in the earlier bank: the verdict of each obligation and the
+    status of each check. `fable` has 66 rows that conform, and each of `sonnet` and `opus` has 64 that conform and 2 that do not.
+  - With the gold capsules, settle clears 97 reference rows and holds 888, with 1921 holds and 0 blockers. It clears the 66 rows
+    of `fable`. For each of `sonnet` and `opus` it clears 63 and holds 3, with 2 holds and 1 blocker, as before.
+  - `score --settlement gold` needs `--subject` on this bank, because it holds agent rows of three subjects. The smoke reports
+    are `smoke-gold.fable.json`, `smoke-gold.sonnet.json` and `smoke-gold.opus.json` in the bank directory. Each one reads 1051
+    rows and is valid, and the four invariants hold. `score --arm A0 --settlement gold --subject <id>` is valid for each subject also.
+  - The bank has no row of a variant handoff. No agent run on an ambiguous handoff exists.
+  - The bank directory has 193 MB: `graded.jsonl` has 79 MB and `settlements/` has 91 MB. Git ignores `graded.jsonl` and the
+    `results.jsonl` of a settlement. The freeze step committed nothing.
+- The banks of `design-fidelity-corpus-4`, `design-fidelity-corpus-5` and `design-fidelity-corpus-6` stay as they are, because each
+  one holds agent rows. The commands refuse the bank of `design-fidelity-corpus-6` now: 6 items changed after it. A checkout has
+  `graded.jsonl` of a bank only after `grade` ran in it, because git does not track that file.
+- In this freeze step, one audit call for the 22 items needed 16 minutes, `grade` on the 1183 rows needed 29 minutes and `settle`
+  needed 17 minutes. `audit-gold.test.ts` needed 252 seconds and `cli.test.ts` needed 485, and the budget of each run is 600 seconds.
+- Open after this round:
+  - The strict round must read the 13 latent obligations that no blind reader read. They are `invoice-drawer` B2, C7 and C8,
+    `invoice-list` C9 and S3, `invite-dialog` V3, `member-table` V12, `day-feed` B4, B5, B7 and C9, and `event-popover` V4 and C6.
+  - 3 blurs stand on one reader only: `invoice-list` C2, `invite-dialog` V11 and `member-table` V11.
+  - Each item of `activity-feed` has 5 kinds and one constructive latent obligation. The family test asks for each checked type,
+    so it fails for an item when the strict round removes that obligation.
+  - `corpus-activity-feed.test.ts` asks for 6 clear questions or more, because `day-feed` has 7.
+  - eslint reads no document of a variant and no `references.json`. Only the family tests and the gold audit read them.
+- Next: the strict round of the same workflow, mode confirm. Two blind readers read each handoff again. A blur that fails is
+  only removed from the latent list, and no text is blurred again. A handoff needs 6 latent obligations of 4 kinds or more after it.
+  Then step 4 of `corpus-revision-2.md` follows: the baseline arm on the 6 ambiguous handoffs with each subject, 18 runs for each,
+  with `prepare-run --variant ambiguous`. No person read a handoff or this report yet.
+
 Added on 2026-12-01, after `reports/design-fidelity/corpus-revision-2.md`: the tool has a subject on each agent
 row, a handoff from a seeded variant, a model check and the latent counts of the headroom report. The section
 "Subjects and handoffs" states each rule. No run of the subjects `sonnet` and `opus` exists yet. The 66 agent

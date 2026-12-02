@@ -1,0 +1,6 @@
+{
+  "name": "@acme/icon-kit",
+  "version": "3.2.0",
+  "type": "module",
+  "exports": "./index.js"
+}

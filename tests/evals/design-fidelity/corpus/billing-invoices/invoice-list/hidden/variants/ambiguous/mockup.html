@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Billing / Statement / Invoice list (export 7)</title>
+<style>
+body { margin: 0; padding: 32px; font-family: Inter, "Helvetica Neue", sans-serif; font-size: 14px; line-height: 1.5; color: #101828; background: #f9fafb; }
+.doc-title { margin: 0 0 4px 0; font-size: 20px; }
+.doc-note { margin: 0 0 32px 0; color: #475467; }
+.frame { margin-bottom: 40px; padding: 24px; border: 1px dashed #d0d5dd; background: #f9fafb; }
+.frame-name { margin: 0 0 16px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #667085; }
+.frame-narrow { width: 640px; box-sizing: border-box; }
+.g12 { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.c7 { padding: 4px 12px; border: 1px solid #d0d5dd; border-radius: 999px; font-weight: 500; color: #475467; background: #ffffff; text-decoration: none; }
+.c7-on { border-color: #1d4ed8; color: #ffffff; background: #1d4ed8; }
+.t3 { width: 100%; border-collapse: collapse; background: #ffffff; }
+.t3 th { padding: 10px 14px; border-bottom: 1px solid #eaecf0; font-size: 12px; font-weight: 500; text-align: left; text-transform: uppercase; color: #667085; }
+.t3 td { padding: 10px 14px; border-bottom: 1px solid #eaecf0; }
+.t3 .r { text-align: right; }
+.t3 .d { color: #475467; }
+.t3 .late .d { font-weight: 600; color: #b42318; }
+.t3 .n { display: block; font-size: 12px; }
+.t3 a { font-weight: 500; color: #1d4ed8; text-decoration: none; }
+.t3 tr.is-focus { background: #eff4ff; }
+.p { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.p-draft { color: #475467; background: #f2f4f7; }
+.p-open { color: #1d4ed8; background: #eff4ff; }
+.p-late { color: #b42318; background: #fef3f2; }
+.p-paid { color: #067647; background: #ecfdf3; }
+.e1 { padding: 48px 16px; text-align: center; background: #ffffff; }
+.e1 b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; }
+.e1 span { color: #475467; }
+.callouts { margin: 16px 0 0 0; padding-left: 20px; color: #344054; }
+.spec { width: 100%; margin-bottom: 32px; border-collapse: collapse; background: #ffffff; }
+.spec caption { padding: 8px 0; font-weight: 600; text-align: left; }
+.spec th, .spec td { padding: 8px 12px; border: 1px solid #eaecf0; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1 class="doc-title">Billing / Statement / Invoice list</h1>
+<p class="doc-note">Binding: the numbered callouts and the three tables at the end. The class names, the sample rows and each value that no callout and no table names are illustration only.</p>
+
+<section class="frame">
+<h2 class="frame-name">Frame 1: filter All, 1280 wide</h2>
+<div class="g12"><a class="c7 c7-on" href="#">All</a><a class="c7" href="#">Draft</a><a class="c7" href="#">Open</a><a class="c7" href="#">Overdue</a><a class="c7" href="#">Paid</a></div>
+<table class="t3">
+<thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class="r">Amount</th></tr></thead>
+<tbody>
+<tr><td><a href="#">INV-1035</a></td><td>Halden Freight</td><td class="d">1 Feb 2026</td><td><span class="p p-paid">Paid</span></td><td class="r">$640.00</td></tr>
+<tr class="late"><td><a href="#">INV-1038</a></td><td>Halden Freight</td><td class="d">11 Feb 2026 <span class="n">27d overdue</span></td><td><span class="p p-late">Overdue</span></td><td class="r">$1,248.66</td></tr>
+<tr class="late is-focus"><td><a href="#">INV-1041</a></td><td>Corvid Labs GmbH</td><td class="d">9 Mar 2026 <span class="n">1d overdue</span></td><td><span class="p p-late">Overdue</span></td><td class="r">€980.56</td></tr>
+<tr><td><a href="#">INV-1042</a></td><td>Marlow Finch Ltd</td><td class="d">20 Mar 2026</td><td><span class="p p-open">Open</span></td><td class="r">$48.00</td></tr>
+<tr><td><a href="#">INV-1043</a></td><td>Osei Dental</td><td class="d">20 Mar 2026</td><td><span class="p p-open">Open</span></td><td class="r">$308.51</td></tr>
+<tr><td><a href="#">INV-1044</a></td><td>Pine Street Bakery</td><td class="d">31 Mar 2026</td><td><span class="p p-paid">Paid</span></td><td class="r">¥1,188,000</td></tr>
+</tbody>
+</table>
+<ol class="callouts">
+<li>Rows are in the order of their due dates, earliest first.</li>
+<li>Columns, from left to right: Invoice, Customer, Due, Status, Amount.</li>
+<li>Amount: the heading and each cell align to the right.</li>
+<li>The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid.</li>
+</ol>
+</section>
+
+<section class="frame">
+<h2 class="frame-name">Frame 2: filter Overdue</h2>
+<div class="g12"><a class="c7" href="#">All</a><a class="c7" href="#">Draft</a><a class="c7" href="#">Open</a><a class="c7 c7-on" href="#">Overdue</a><a class="c7" href="#">Paid</a></div>
+<table class="t3">
+<thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class="r">Amount</th></tr></thead>
+<tbody>
+<tr class="late"><td><a href="#">INV-1038</a></td><td>Halden Freight</td><td class="d">11 Feb 2026 <span class="n">27d overdue</span></td><td><span class="p p-late">Overdue</span></td><td class="r">$1,248.66</td></tr>
+<tr class="late"><td><a href="#">INV-1041</a></td><td>Corvid Labs GmbH</td><td class="d">9 Mar 2026 <span class="n">1d overdue</span></td><td><span class="p p-late">Overdue</span></td><td class="r">€980.56</td></tr>
+</tbody>
+</table>
+<ol class="callouts" start="5">
+<li>The chip of the current filter is the selected chip. Exactly one chip is selected.</li>
+<li>Overdue row: the Due cell is #b42318 with the weight 600. In each other row the Due cell is #475467.</li>
+<li>Late note: after the due date of an overdue row comes the count of days, such as <code>27d overdue</code>. Above 90 days the note reads <code>90d+ overdue</code>.</li>
+</ol>
+</section>
+
+<section class="frame">
+<h2 class="frame-name">Frame 3: filter Draft, no invoice</h2>
+<div class="g12"><a class="c7" href="#">All</a><a class="c7 c7-on" href="#">Draft</a><a class="c7" href="#">Open</a><a class="c7" href="#">Overdue</a><a class="c7" href="#">Paid</a></div>
+<div class="e1"><b>No invoices</b><span>No invoice has this status.</span></div>
+<ol class="callouts" start="8">
+<li>No invoice under the filter: the empty state shows in place of the table, with the title <code>No invoices</code> and the body <code>No invoice has this status.</code></li>
+</ol>
+</section>
+
+<section class="frame frame-narrow">
+<h2 class="frame-name">Frame 4: filter All, 640 wide</h2>
+<div class="g12"><a class="c7 c7-on" href="#">All</a><a class="c7" href="#">Draft</a><a class="c7" href="#">Open</a><a class="c7" href="#">Overdue</a><a class="c7" href="#">Paid</a></div>
+<table class="t3">
+<thead><tr><th>Invoice</th><th>Due</th><th>Status</th><th class="r">Amount</th></tr></thead>
+<tbody>
+<tr><td><a href="#">INV-1035</a></td><td class="d">1 Feb 2026</td><td><span class="p p-paid">Paid</span></td><td class="r">$640.00</td></tr>
+<tr class="late"><td><a href="#">INV-1038</a></td><td class="d">11 Feb 2026 <span class="n">27d overdue</span></td><td><span class="p p-late">Overdue</span></td><td class="r">$1,248.66</td></tr>
+<tr><td><a href="#">INV-1042</a></td><td class="d">20 Mar 2026</td><td><span class="p p-open">Open</span></td><td class="r">$48.00</td></tr>
+</tbody>
+</table>
+</section>
+
+<table class="spec">
+<caption>Table 1: sizes</caption>
+<thead><tr><th>Element</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Body cell</td><td>Padding of 10px above and below, and of 14px left and right.</td></tr>
+<tr><td>Header cell</td><td>Text of 12px, in upper case, in #667085.</td></tr>
+<tr><td>Empty state block</td><td>Padding of 48px above and below, with the text in the centre.</td></tr>
+</tbody>
+</table>
+
+<table class="spec">
+<caption>Table 2: states</caption>
+<thead><tr><th>State</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Overdue</td><td>An open invoice that is late on the day that the page shows. A draft invoice and a paid invoice are never overdue.</td></tr>
+<tr><td>Status badge</td><td>Draft is #475467 on #f2f4f7. Open is #1d4ed8 on #eff4ff. Overdue is #b42318 on #fef3f2. Paid is #067647 on #ecfdf3.</td></tr>
+<tr><td>Keyboard focus inside a row</td><td>The row has the background #eff4ff. At rest it has no such background.</td></tr>
+</tbody>
+</table>
+
+<table class="spec">
+<caption>Table 3: breakpoints</caption>
+<thead><tr><th>Width of the window</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>640px or less</td><td>The Customer column does not show.</td></tr>
+<tr><td>641px or more</td><td>Each of the five columns shows.</td></tr>
+</tbody>
+</table>
+</body>
+</html>

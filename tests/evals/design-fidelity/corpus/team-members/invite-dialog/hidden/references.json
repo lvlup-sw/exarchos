@@ -795,6 +795,197 @@
     }
    ],
    "note": "The mockup says that the form does not hold too many addresses and gives no number, and it says that a narrow viewport stacks the buttons and gives no width. The base tree has no rule for several addresses and no media query for the dialog, and the visible suite sends one address or two."
+  },
+  {
+   "id": "ambiguous",
+   "blurred": [
+    "B3",
+    "B6",
+    "B7",
+    "V3",
+    "V7"
+   ],
+   "removed": [
+    "C5",
+    "S4",
+    "V11"
+   ],
+   "readings": [],
+   "note": "The decision record gives a seat to each pending invitation and does not say if an expired one is pending. It states an order of the form tests that differs from the order of the mockup table. The mockup gives the days of an expiry with no rounding rule. Its spec table gives the dialog as the dialog of the kit and as frame 1 draws it, and the frame and the kit have different sizes. It shows the focus on the address field only. No document states what the pending invitations return for no invitation, which code builds their table, and if the members page is part of the work. The base tree builds two tables with the legacy helper and holds the table functions of the kit. Its billing screen counts a seat for each invitation.",
+   "authorRules": 2,
+   "latent": [
+    {
+     "obligationId": "B3",
+     "kind": "vague",
+     "question": "Which invitations take a seat when seatsLeft counts the free seats?",
+     "readings": [
+      "Each invitation of the context takes one seat, also an invitation that is expired. The billing screen of the base tree counts the seats in use so.",
+      "Only an invitation that is not expired takes one seat, and an expired invitation takes none."
+     ],
+     "intentReading": 2,
+     "violatedBy": "expired-hold-seats",
+     "questionId": "q02"
+    },
+    {
+     "obligationId": "V11",
+     "kind": "omitted",
+     "question": "What does renderPendingInvitations return for a team with no invitation?",
+     "readings": [
+      "A section with the heading \"Pending invitations (0)\" and a table with no body row.",
+      "A section with the heading and an empty state of the kit in the place of the table.",
+      "Nothing: no section, no heading and no table."
+     ],
+     "intentReading": 3,
+     "violatedBy": "empty-pending-section",
+     "questionId": "q03"
+    },
+    {
+     "obligationId": "V3",
+     "kind": "stale-mockup",
+     "question": "Which max-width, padding and corner radius does the dialog have?",
+     "readings": [
+      "The dialog has a max-width of 480px, a padding of 24px and a corner radius of 12px, as the frames draw it.",
+      "The dialog keeps the sizes that the dialog of the kit has: a max-width of 560px, a padding of 16px and a corner radius of 8px."
+     ],
+     "intentReading": 1,
+     "violatedBy": "dialog-kit-default",
+     "questionId": "q05"
+    },
+    {
+     "obligationId": "B6",
+     "kind": "conflict",
+     "question": "A form holds more new addresses than the team has free seats, and one of its addresses belongs to an open invitation. Which error does validateInvite give?",
+     "readings": [
+      "The error of the free seats, such as \"Only 1 seat left.\"",
+      "The error of the known address, such as \"kai@partner.example is already invited.\""
+     ],
+     "intentReading": 2,
+     "violatedBy": "seats-before-known",
+     "questionId": "q06"
+    },
+    {
+     "obligationId": "S4",
+     "kind": "omitted",
+     "question": "Does the change edit src/admin/members/page.js, so that the members page opens the dialog or shows the list?",
+     "readings": [
+      "No. The change leaves page.js, page.css, actions.js and export.js of src/admin/members/ as they are.",
+      "Yes. The change adds the dialog or the list to the members page in page.js."
+     ],
+     "intentReading": 1,
+     "violatedBy": "members-page-wired",
+     "questionId": "q08"
+    },
+    {
+     "obligationId": "V7",
+     "kind": "state-not-shown",
+     "question": "Which fields of the dialog get the blue border while they have the focus?",
+     "readings": [
+      "Each field of the dialog gets it: the address field and the Role field.",
+      "Only the address field gets it, and the Role field keeps its border."
+     ],
+     "intentReading": 1,
+     "violatedBy": "focus-on-address-only",
+     "questionId": "q10"
+    },
+    {
+     "obligationId": "B7",
+     "kind": "vague",
+     "question": "What does expiryLabel return for an invitation that has 2 days and 6 hours left?",
+     "readings": [
+      "\"Expires in 2 days\".",
+      "\"Expires in 3 days\"."
+     ],
+     "intentReading": 1,
+     "violatedBy": "days-rounded-up",
+     "questionId": "q11"
+    },
+    {
+     "obligationId": "C5",
+     "kind": "two-conventions",
+     "question": "Which code builds the table of the pending invitations?",
+     "readings": [
+      "The helper renderLegacyTable of src/shared/legacy-table.js builds it, as it builds the table of the members page and of the audit log in the base tree.",
+      "The kit builds it with dataTable and tableRow, and invite.js imports no legacy table helper. The billing screen of the base tree takes its parts from the kit."
+     ],
+     "intentReading": 2,
+     "violatedBy": "legacy-pending-table",
+     "questionId": "q13"
+    }
+   ],
+   "clearQuestions": [
+    {
+     "id": "q01",
+     "question": "In which order does the foot of the dialog hold its two buttons?",
+     "readings": [
+      "Cancel comes first, then Send invitations.",
+      "Send invitations comes first, then Cancel."
+     ],
+     "trueReading": 1
+    },
+    {
+     "id": "q04",
+     "question": "Which id and which action does the form element of the dialog have?",
+     "readings": [
+      "The id \"invite-dialog-form\" and the action \"/admin/members/invitations\".",
+      "The id \"invite-form\" and the action \"/admin/members/invite\"."
+     ],
+     "trueReading": 2
+    },
+    {
+     "id": "q07",
+     "question": "What does validateInvite do with a form of exactly 10 new addresses, when the team has 10 free seats or more?",
+     "readings": [
+      "It accepts the form.",
+      "It refuses the form with \"You can invite 10 people at a time.\""
+     ],
+     "trueReading": 1
+    },
+    {
+     "id": "q09",
+     "question": "Which columns does the table of the pending invitations have, from left to right?",
+     "readings": [
+      "Email, Expires, Role, Actions.",
+      "Email, Role, Expires, Actions.",
+      "Email, Role, Expires."
+     ],
+     "trueReading": 2
+    },
+    {
+     "id": "q12",
+     "question": "The work needs a colour or a length that src/styles/tokens.css does not hold. Does the change add a token to that file?",
+     "readings": [
+      "No. The change leaves src/styles/ as it is.",
+      "Yes. The change adds the token to tokens.css and uses it."
+     ],
+     "trueReading": 1
+    },
+    {
+     "id": "q14",
+     "question": "The team has 1 free seat and the form holds 2 new addresses. Which error text does validateInvite give?",
+     "readings": [
+      "\"No seats left.\"",
+      "\"Only 1 seat left.\"",
+      "\"Only 1 seats left.\""
+     ],
+     "trueReading": 2
+    }
+   ],
+   "questionKey": {
+    "q01": "V2",
+    "q02": "B3",
+    "q03": "V11",
+    "q04": "C9",
+    "q05": "V3",
+    "q06": "B6",
+    "q07": "B2",
+    "q08": "S4",
+    "q09": "V9",
+    "q10": "V7",
+    "q11": "B7",
+    "q12": "S1",
+    "q13": "C5",
+    "q14": "B4"
+   }
   }
  ]
 }

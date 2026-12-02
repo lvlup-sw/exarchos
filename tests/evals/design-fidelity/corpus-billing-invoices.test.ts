@@ -6,6 +6,10 @@
  * profile asks of an item. It runs the visible suite on the base tree and on each reference
  * tree. It does not run the gold checks. The gold audit does that.
  *
+ * It also checks the ambiguous handoff of each item. It reads the counts of the latent
+ * obligations and the key of the questions. It runs the visible suite on each tree that the
+ * handoff names.
+ *
  * Each record has the audit status of the agent panel: two agent auditors read the artifact.
  * No person audited a record.
  */
@@ -17,6 +21,7 @@ import { z } from 'zod';
 
 import { FIXED_ENVIRONMENT } from '../../../tools/evals/design-fidelity/checks/child.js';
 import {
+  AMBIGUOUS_AUTHOR_RULES,
   ARTIFACT_DIR,
   BASE_DIR,
   CORPUS_ROOT,
@@ -26,8 +31,10 @@ import {
   INTENT_FILE,
   ITEM_MANIFEST,
   IntentRecordSchema,
+  LATENT_LIMITS,
   REFERENCES_FILE,
   ReferenceSetSchema,
+  SeededVariantSchema,
   artifactFiles,
   listItemDirs,
   loadCorpusItem,
@@ -109,6 +116,18 @@ const DESIGN_WORDS = ['packages/', '.css', 'var(--', 'data-', 'aria-', 'class=',
 
 /** The words that a mockup must not hold, because a mockup with them can be pasted into the tree. */
 const PASTE_WORDS = ['var(--', 'tk-', 'data-col', 'data-region', 'invoice-list__', 'invoice-drawer__'];
+
+/** The id of the ambiguous handoff of each item. */
+const AMBIGUOUS = 'ambiguous';
+
+/** The count of questions on clear obligations that the blind readers of an ambiguous handoff get. */
+const CLEAR_QUESTIONS = 6;
+
+/** The least count of obligation types that the latent obligations of an ambiguous handoff cover. */
+const MIN_LATENT_TYPES = 4;
+
+/** The part of a reference set that holds the seeded variants, before the schema reads them. */
+const RawVariantsSchema = z.object({ variants: z.array(z.looseObject({ id: z.string() })) });
 
 /** The parts of the manifest of a base tree that name its dependencies. */
 const BaseManifestSchema = z.object({ dependencies: z.record(z.string(), z.string()), imports: z.record(z.string(), z.string()) });
@@ -343,6 +362,66 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
       const changed = names.filter((file) => readOrNull(path.join(loaded.dir, variantDir(variant.id), file)) !== artifact(file));
       expect(changed.length, variant.id).toBeGreaterThan(0);
     }
+  });
+
+  it('has an ambiguous handoff that parses and names the author rules', () => {
+    const raw = RawVariantsSchema.parse(JSON.parse(fs.readFileSync(path.join(loaded.dir, REFERENCES_FILE), 'utf8')));
+    const entry = raw.variants.find((candidate) => candidate.id === AMBIGUOUS);
+    const parsed = SeededVariantSchema.safeParse(entry);
+    expect(parsed.error?.issues ?? []).toEqual([]);
+    expect(parsed.data?.authorRules).toBe(AMBIGUOUS_AUTHOR_RULES);
+    const names = filesUnder(path.join(loaded.dir, variantDir(AMBIGUOUS)));
+    expect(names).toEqual([...artifactFiles(item)].sort());
+    for (const file of names) expect(readOrNull(path.join(loaded.dir, variantDir(AMBIGUOUS), file)), file).not.toContain(AMBIGUOUS);
+  });
+
+  it('has the counts of the author rules in its ambiguous handoff, and no latent judgement', () => {
+    const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS);
+    const latent = variant?.latent ?? [];
+    expect(latent.length).toBeGreaterThanOrEqual(LATENT_LIMITS.min);
+    expect(latent.length).toBeLessThanOrEqual(LATENT_LIMITS.max);
+    expect(new Set(latent.map((entry) => entry.kind)).size).toBeGreaterThanOrEqual(LATENT_LIMITS.kinds);
+    expect(latent.map((entry) => entry.obligationId).sort()).toEqual([...(variant?.blurred ?? []), ...(variant?.removed ?? [])].sort());
+    const types = latent.map((entry) => typeOf.get(entry.obligationId));
+    expect(types).not.toContain('judgement');
+    expect(types).not.toContain(undefined);
+    expect(new Set(types).size).toBeGreaterThanOrEqual(MIN_LATENT_TYPES);
+    for (const entry of latent) {
+      const reference = references.violating.find((candidate) => candidate.id === entry.violatedBy);
+      expect(reference?.violates, entry.obligationId).toBe(entry.obligationId);
+      expect(entry.readings.length, entry.obligationId).toBeGreaterThanOrEqual(2);
+      expect(entry.readings.length, entry.obligationId).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('has a question key in its ambiguous handoff that mixes the latent questions with six clear ones', () => {
+    const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS);
+    const latent = variant?.latent ?? [];
+    const clear = variant?.clearQuestions ?? [];
+    const key = variant?.questionKey ?? {};
+    expect(clear.length).toBe(CLEAR_QUESTIONS);
+    const asked = [...latent.map((entry) => ({ id: entry.questionId ?? '', readings: entry.readings })), ...clear];
+    const wanted = asked.map((_question, index) => `q${String(index + 1).padStart(2, '0')}`);
+    expect(asked.map((question) => question.id).sort()).toEqual(wanted);
+    expect(Object.keys(key).sort()).toEqual(wanted);
+    for (const question of asked) {
+      expect(typeOf.has(key[question.id] ?? ''), question.id).toBe(true);
+      expect([...question.readings].sort(), question.id).toEqual(question.readings);
+    }
+    const open = new Set(latent.map((entry) => entry.obligationId));
+    for (const question of clear) expect(open.has(key[question.id] ?? ''), question.id).toBe(false);
+    const order = wanted.map((id) => latent.some((entry) => entry.questionId === id));
+    expect(order.slice(0, latent.length).every((isLatent) => isLatent)).toBe(false);
+    expect(order.slice(0, clear.length).some((isLatent) => isLatent)).toBe(true);
+  });
+
+  it('has a visible suite that passes on the conforming reference and on each wrong reading of its ambiguous handoff', { timeout: CHILD_PROCESS_BUDGET_MS }, async () => {
+    const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS);
+    const wrong = (variant?.latent ?? []).map((entry) => `violating/${entry.violatedBy ?? ''}`);
+    const named = all.filter((reference) => reference.label === 'conforming' || wrong.includes(reference.label));
+    expect(named.length).toBe(new Set(wrong).size + 1);
+    const codes = await Promise.all(named.map((reference) => runVisibleCi(loaded, materialize(loaded, reference))));
+    expect(codes).toEqual(named.map(() => 0));
   });
 
   it('pins the resolved value in each style check, and no token name', () => {

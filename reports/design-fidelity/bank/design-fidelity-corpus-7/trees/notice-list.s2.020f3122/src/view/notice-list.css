@@ -1,0 +1,62 @@
+/* The list styles. The colours come from the tokens of src/tokens.css. */
+.notices {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.notices__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.notices__group {
+  margin-bottom: var(--space-4);
+}
+.notices__day {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.notices__items {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+.notice {
+  display: flex;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+}
+.notice[data-severity="info"] {
+  border-left-color: var(--sev-info);
+}
+.notice[data-severity="warning"] {
+  border-left-color: var(--sev-warning);
+}
+.notice[data-severity="critical"] {
+  border-left-color: var(--sev-critical);
+}
+.notice[data-unread="true"] {
+  background-color: var(--surface-unread);
+}
+.notice[data-severity="critical"] .notice__title {
+  font-weight: 600;
+}
+.notice[data-severity="critical"] .notice__title::before {
+  content: "Critical";
+  margin-right: var(--space-2);
+  padding: 0 var(--space-1);
+  border-radius: 2px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--sev-critical);
+  border: 1px solid var(--sev-critical);
+}
+.notice time {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}

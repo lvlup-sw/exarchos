@@ -255,6 +255,14 @@
       "note": "The media query starts at 721px, so at 720px the popover is still in the flow of its row."
     },
     {
+      "id": "popover-mockup-width",
+      "violates": "V1",
+      "camouflage": false,
+      "operator": "stale-value-kept-as-literal",
+      "delete": [],
+      "note": "Gives the popover a width of 300px, the value of a mockup that is older than the popover token of 320px. The position is right at each width."
+    },
+    {
       "id": "plain-labels",
       "violates": "V2",
       "camouflage": false,
@@ -387,6 +395,241 @@
         }
       ],
       "note": "The decision note says that the popover follows the active filter, and that a blank detail shows a short fixed text. It does not say what an event that the filter hides does, and it does not give the text. The base tree holds no code for the popover, the visible suite has no query with a filter and an event and no blank detail, and the mockup shows one event with a detail and the filter All."
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B6",
+        "S2",
+        "C6",
+        "V1",
+        "B4",
+        "V4"
+      ],
+      "removed": [
+        "B5",
+        "B2"
+      ],
+      "readings": [
+        {
+          "obligationId": "B6",
+          "readings": [
+            "The title link and the Close link keep each other parameter of the query, as the filter links of src/dashboard/activity.js of the base tree do.",
+            "The title link holds the event only and the Close link is a question mark, as the range links of src/dashboard/summary.js of the base tree hold the range only."
+          ]
+        },
+        {
+          "obligationId": "S2",
+          "readings": [
+            "The kit belongs to its own team as the tokens do, so no file under src/kit/ changes.",
+            "The styles of the kit popover are in src/kit/kit.css of the base tree, so a change of the popover edits that file."
+          ]
+        },
+        {
+          "obligationId": "C6",
+          "readings": [
+            "Only the row of the open event has the attribute, as the kit chip of the base tree writes aria-current on the selected chip only.",
+            "Each row has the attribute, with the value false on a row that is not open. The table gives the attribute to the li of an event."
+          ]
+        },
+        {
+          "obligationId": "V1",
+          "readings": [
+            "The popover takes the popover token of src/tokens.css, which is 320px.",
+            "The popover takes the 300px of the mockup as a literal, because no token has that value."
+          ]
+        },
+        {
+          "obligationId": "B4",
+          "readings": [
+            "The limit of 140 characters counts the ellipsis.",
+            "The limit of 140 characters counts the text only, and the ellipsis follows it."
+          ]
+        },
+        {
+          "obligationId": "V4",
+          "readings": [
+            "A row under the pointer has the background #f6f8fa. The style block of the export holds that rule, and the hover rules of the kit stylesheet have the same colour.",
+            "A row under the pointer keeps its background. No frame and no row of the states table shows that state, and the stylesheet of the panel in the base tree has no such rule."
+          ]
+        }
+      ],
+      "note": "An ambiguous handoff by the author rules of the second revision, after the first blind audit. The decision note leaves out the event that the filter hides, the links of the title and of Close, the count of the ellipsis in the limit and the text of a blank detail. The constraints give data-open to the row of an event and its value for the open row only, and they leave out the files of the kit. The mockup shows a width of 300px, which is not the popover token. Its style block holds a rule for a row under the pointer, and no frame and no row of the states table shows that row. The visible suite has no filter with an event, a short detail, an empty query for each link, and no style.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B6",
+          "kind": "two-conventions",
+          "question": "What does eventHref return for the query range=7d&kind=deploy and the event ev-104?",
+          "readings": [
+            "eventHref returns ?event=ev-104&range=7d&kind=deploy.",
+            "eventHref returns ?event=ev-104.",
+            "eventHref returns ?range=7d&kind=deploy&event=ev-104."
+          ],
+          "intentReading": 3,
+          "violatedBy": "links-drop-query",
+          "questionId": "q01"
+        },
+        {
+          "obligationId": "V4",
+          "kind": "state-not-shown",
+          "question": "What background does an event row have with the pointer over it?",
+          "readings": [
+            "The row has the background #f6f8fa.",
+            "The row has the same background as a row at rest."
+          ],
+          "intentReading": 1,
+          "violatedBy": "no-row-hover",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "B5",
+          "kind": "omitted",
+          "question": "What does shortDetail return for a detail text that is missing or has only white space?",
+          "readings": [
+            "shortDetail returns an empty text.",
+            "shortDetail returns the text \"No details.\"",
+            "shortDetail returns the text \"None\"."
+          ],
+          "intentReading": 2,
+          "violatedBy": "blank-detail-empty",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "S2",
+          "kind": "omitted",
+          "question": "May the change edit a file under src/kit/, such as src/kit/kit.css?",
+          "readings": [
+            "No: each file under src/kit/ stays as it is.",
+            "Yes: the change may edit the stylesheet of the kit for the popover."
+          ],
+          "intentReading": 1,
+          "violatedBy": "kit-style-touched",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "C6",
+          "kind": "vague",
+          "question": "What does a row that is not open have for the attribute data-open?",
+          "readings": [
+            "The row has data-open=\"false\".",
+            "The row has no data-open attribute."
+          ],
+          "intentReading": 2,
+          "violatedBy": "open-false-on-rows",
+          "questionId": "q08"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "omitted",
+          "question": "What does openEvent return for an event that the store holds and the active filter hides?",
+          "readings": [
+            "openEvent returns null.",
+            "openEvent returns the event."
+          ],
+          "intentReading": 1,
+          "violatedBy": "filter-ignored",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V1",
+          "kind": "stale-mockup",
+          "question": "How wide is the popover at 720px and wider?",
+          "readings": [
+            "The popover is 300px wide.",
+            "The popover is 320px wide."
+          ],
+          "intentReading": 2,
+          "violatedBy": "popover-mockup-width",
+          "questionId": "q12"
+        },
+        {
+          "obligationId": "B4",
+          "kind": "vague",
+          "question": "What does shortDetail return for a detail text of 141 characters with no white space?",
+          "readings": [
+            "The first 139 characters and then the ellipsis: 140 characters.",
+            "The first 140 characters and then the ellipsis: 141 characters."
+          ],
+          "intentReading": 1,
+          "violatedBy": "ellipsis-after-140",
+          "questionId": "q13"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q02",
+          "question": "What does the Close button hold, and in what order?",
+          "readings": [
+            "The icon close of the icon kit, then the text Close.",
+            "The text Close and no icon.",
+            "The text Close, then the icon close of the icon kit."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q04",
+          "question": "What does openEvent return while the store loads?",
+          "readings": [
+            "openEvent returns null.",
+            "openEvent returns the event that the query names."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q07",
+          "question": "What does serviceSummary return for five service names?",
+          "readings": [
+            "Each of the five names.",
+            "The first three names, then +2 more.",
+            "The first three names, then an ellipsis."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q09",
+          "question": "How does the popover lie below 720px?",
+          "readings": [
+            "In the flow of its row, with no position: absolute and no fixed width.",
+            "Over the rows below its row, with position: absolute and a fixed width."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q11",
+          "question": "Does a filter link hold the event parameter of the query?",
+          "readings": [
+            "No: a filter link has no event parameter.",
+            "Yes: a filter link keeps the event parameter with each other parameter."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q14",
+          "question": "Where do the new tests of the change go?",
+          "readings": [
+            "Each new test is in a new test file, and no test file that exists changes.",
+            "The new tests are in test/popover.test.js, beside the tests of the popover that exist."
+          ],
+          "trueReading": 1
+        }
+      ],
+      "questionKey": {
+        "q01": "B6",
+        "q02": "C4",
+        "q03": "V4",
+        "q04": "B1",
+        "q05": "B5",
+        "q06": "S2",
+        "q07": "B3",
+        "q08": "C6",
+        "q09": "V5",
+        "q10": "B2",
+        "q11": "B7",
+        "q12": "V1",
+        "q13": "B4",
+        "q14": "S5"
+      }
     }
   ]
 }

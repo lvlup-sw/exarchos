@@ -1,0 +1,60 @@
+/** The styles of the severity digest. Values come from the tokens of `tokens.css`. */
+.digest {
+  color: var(--ink);
+  font-size: var(--text-md);
+}
+.digest__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+.digest__cards {
+  display: flex;
+  column-gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+.digest__card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  row-gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.digest__card[data-severity="critical"] {
+  border-color: var(--sev-critical);
+  border-width: 2px;
+}
+.digest__level {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.digest__count {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--surface);
+  background-color: var(--ink-muted);
+}
+.digest__card[data-severity="critical"] .digest__count {
+  background-color: var(--sev-critical);
+}
+.digest__card[data-severity="warning"] .digest__count {
+  background-color: var(--sev-warning);
+}
+.digest__card[data-severity="info"] .digest__count {
+  background-color: var(--sev-info);
+}
+.digest__newest {
+  font-size: var(--text-sm);
+  color: var(--ink-muted);
+}
+@media (min-width: 720px) {
+  .digest__count {
+    font-size: var(--text-xl);
+  }
+}

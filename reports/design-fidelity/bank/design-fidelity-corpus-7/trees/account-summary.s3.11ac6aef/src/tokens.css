@@ -1,0 +1,15 @@
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --text-sm: 12px;
+  --text-md: 14px;
+  --text-xl: 24px;
+  --radius-md: 8px;
+  --ink: #111827;
+  --ink-muted: #6b7280;
+  --line: #e5e7eb;
+  --surface: #ffffff;
+}

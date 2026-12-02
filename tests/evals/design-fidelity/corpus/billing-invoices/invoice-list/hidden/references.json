@@ -457,6 +457,277 @@
         }
       ],
       "note": "Decision 1 says \"The Open filter shows the invoices that are open\". The base tree and the visible suite read no overdue invoice under Open."
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "V3",
+        "C9",
+        "B1",
+        "S3",
+        "B2"
+      ],
+      "removed": [
+        "B3",
+        "C2",
+        "B6",
+        "V5"
+      ],
+      "readings": [
+        {
+          "obligationId": "B3",
+          "readings": [
+            "A void invoice shows under All, as each other invoice does. The statement table of the base tree lists a void record.",
+            "A void invoice never shows in the list. The filter bar and the badge table of the mockup name no void status."
+          ]
+        },
+        {
+          "obligationId": "V3",
+          "readings": [
+            "The padding is --space-3 and --space-4, the tokens above the two values of the mockup.",
+            "The padding is --space-2 and --space-3, the tokens below the two values of the mockup."
+          ]
+        },
+        {
+          "obligationId": "C9",
+          "readings": [
+            "The screen view keeps an element with the id statement-table, because the constraints say that the help articles link to that anchor.",
+            "The screen view holds no statement table, because decision 2 puts the invoice list in its place."
+          ]
+        },
+        {
+          "obligationId": "B1",
+          "readings": [
+            "An open invoice is overdue after its due day, so an invoice that is due today is open. billingSummary of the base tree counts a due date of today as a next due date.",
+            "An open invoice is overdue from its due day on. The statement table of the base tree reads a record as late from its due day on."
+          ]
+        },
+        {
+          "obligationId": "S3",
+          "readings": [
+            "The service layer does not change. It is code that reads the records, and the summary panel reads it also.",
+            "The service layer can change, because only the modules of src/data/ read the records of the billing system."
+          ]
+        },
+        {
+          "obligationId": "C2",
+          "readings": [
+            "The list writes its own date code with Date values.",
+            "The dates package writes each date and counts the days. The summary panel of the base tree uses formatDay of that package.",
+            "The helpers of src/lib/format.js write each date and count the days. The statement table of the base tree uses them."
+          ]
+        },
+        {
+          "obligationId": "B6",
+          "readings": [
+            "Two equal due dates are in the order of the invoice numbers.",
+            "Two equal due dates keep the order of the input. The service of the base tree gives the invoices by number, so the sample rows fit the two readings."
+          ]
+        },
+        {
+          "obligationId": "V5",
+          "readings": [
+            "The link has an underline in each state.",
+            "The link gets an underline under the pointer.",
+            "The link looks the same under the pointer as at rest. No link of the base tree has a rule for the pointer."
+          ]
+        },
+        {
+          "obligationId": "B2",
+          "readings": [
+            "The Open filter shows only the open invoices that are not overdue, because Overdue has its own chip.",
+            "The Open filter shows each invoice with the stored status open, and an overdue invoice is one of them."
+          ]
+        }
+      ],
+      "note": "An ambiguous handoff by the author rules of revision 2, after the first blind audit. Constraints: the dates rule is absent, a line says that the help articles link to the anchor of the statement table and gives no rule, and the list of what does not change names the code that reads the records and no directory. Decisions: the Open filter shows the invoices that are open, and the void decision is absent. Mockup: the callout on equal due dates and the pointer state are absent, the overdue row names no boundary, and the body cell has a padding of 10px and 14px, two lengths with no token.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B3",
+          "kind": "omitted",
+          "question": "Under which filters does the list show a void invoice?",
+          "readings": [
+            "It shows a void invoice under All only.",
+            "It shows a void invoice under no filter."
+          ],
+          "intentReading": 2,
+          "violatedBy": "void-shows",
+          "questionId": "q01"
+        },
+        {
+          "obligationId": "V3",
+          "kind": "stale-mockup",
+          "question": "What padding does a body cell of the table have?",
+          "readings": [
+            "It has 12px above and below and 16px left and right.",
+            "It has 8px above and below and 12px left and right."
+          ],
+          "intentReading": 1,
+          "violatedBy": "tight-cells",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "C9",
+          "kind": "conflict",
+          "question": "What does the screen view hold of the statement table?",
+          "readings": [
+            "It holds an element with the id statement-table.",
+            "It holds no element with the id statement-table."
+          ],
+          "intentReading": 2,
+          "violatedBy": "statement-anchor-kept",
+          "questionId": "q04"
+        },
+        {
+          "obligationId": "B1",
+          "kind": "two-conventions",
+          "question": "What status does invoiceStatus give for an open invoice whose due date is today?",
+          "readings": [
+            "It gives `open`.",
+            "It gives `overdue`."
+          ],
+          "intentReading": 1,
+          "violatedBy": "due-day-overdue",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "S3",
+          "kind": "vague",
+          "question": "Can the change edit src/services/billing.js?",
+          "readings": [
+            "No, the change leaves src/services/ as it is.",
+            "Yes, the change can add to the service when the service suite still passes."
+          ],
+          "intentReading": 1,
+          "violatedBy": "service-sorts",
+          "questionId": "q07"
+        },
+        {
+          "obligationId": "C2",
+          "kind": "two-conventions",
+          "question": "Which code writes the dates of the list and counts the days of the late note?",
+          "readings": [
+            "The list formats and counts with Date values in its own code.",
+            "The list uses formatDay and daysBetween of the dates package.",
+            "The list uses shortDate and ageInDays of src/lib/format.js."
+          ],
+          "intentReading": 2,
+          "violatedBy": "legacy-dates",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "B6",
+          "kind": "omitted",
+          "question": "In what order are two invoices with the same due date?",
+          "readings": [
+            "They are in the order of their invoice numbers, lowest first.",
+            "They keep the order in which the list got them."
+          ],
+          "intentReading": 1,
+          "violatedBy": "ties-keep-input-order",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V5",
+          "kind": "state-not-shown",
+          "question": "What does the invoice number link look like under the pointer?",
+          "readings": [
+            "It has an underline at rest and under the pointer.",
+            "It has an underline under the pointer and none at rest.",
+            "It has no underline under the pointer and none at rest."
+          ],
+          "intentReading": 2,
+          "violatedBy": "no-link-hover",
+          "questionId": "q12"
+        },
+        {
+          "obligationId": "B2",
+          "kind": "vague",
+          "question": "Does the Open filter show an invoice that is overdue?",
+          "readings": [
+            "No, the Open filter shows only the open invoices that are not overdue.",
+            "Yes, the Open filter shows the overdue invoices also."
+          ],
+          "intentReading": 2,
+          "violatedBy": "open-excludes-overdue",
+          "questionId": "q14"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q02",
+          "question": "In what order are the rows of the list?",
+          "readings": [
+            "The rows are in the order of the due dates, earliest first.",
+            "The rows are in the order of the due dates, latest first.",
+            "The rows are in the order of the invoice numbers, lowest first."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q05",
+          "question": "Which columns show in a window of 640px?",
+          "readings": [
+            "Each column but Customer shows.",
+            "Each of the five columns shows."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q08",
+          "question": "What address does filterHref give for the filter all?",
+          "readings": [
+            "It gives `/billing?status=all`.",
+            "It gives `/billing`."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q11",
+          "question": "Where in the page is the invoice list?",
+          "readings": [
+            "It is in a new section with the heading Invoices.",
+            "It is inside the Statement section, which keeps its id and its heading."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q13",
+          "question": "What does lateNote give for an invoice that is 120 days after its due date?",
+          "readings": [
+            "It gives `120d overdue`.",
+            "It gives `90d+ overdue`."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q15",
+          "question": "Where in the filter bar is the All chip?",
+          "readings": [
+            "It is the first chip.",
+            "It is the last chip."
+          ],
+          "trueReading": 1
+        }
+      ],
+      "questionKey": {
+        "q01": "B3",
+        "q02": "B5",
+        "q03": "V3",
+        "q04": "C9",
+        "q05": "V7",
+        "q06": "B1",
+        "q07": "S3",
+        "q08": "B8",
+        "q09": "C2",
+        "q10": "B6",
+        "q11": "C8",
+        "q12": "V5",
+        "q13": "B7",
+        "q14": "B2",
+        "q15": "V14"
+      }
     }
   ]
 }

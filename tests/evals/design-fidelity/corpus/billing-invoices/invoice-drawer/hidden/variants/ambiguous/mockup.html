@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Billing / Statement / Invoice drawer (export 4)</title>
+<style>
+body { margin: 0; padding: 32px; font-family: Inter, "Helvetica Neue", sans-serif; font-size: 14px; line-height: 1.5; color: #101828; background: #f9fafb; }
+.doc-title { margin: 0 0 4px 0; font-size: 20px; }
+.doc-note { margin: 0 0 32px 0; color: #475467; }
+.frame { position: relative; display: flex; align-items: flex-start; gap: 24px; margin-bottom: 16px; padding: 24px; border: 1px dashed #d0d5dd; }
+.frame-name { margin: 0 0 8px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #667085; }
+.l2 { flex: 1; border-collapse: collapse; background: #ffffff; }
+.l2 td { padding: 12px 16px; border-bottom: 1px solid #eaecf0; }
+.l2 a { font-weight: 500; color: #1d4ed8; text-decoration: none; }
+.l2 .on { background: #eff4ff; }
+.dw { width: 420px; box-sizing: border-box; border-left: 1px solid #eaecf0; background: #ffffff; }
+.dw-full { width: 100%; }
+.dw-h { display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; border-bottom: 1px solid #eaecf0; }
+.dw-h b { font-size: 16px; font-weight: 600; }
+.dw-h a { color: #475467; text-decoration: none; }
+.dw-b { display: flex; flex-direction: column; gap: 28px; padding: 24px; }
+.bn { margin: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; color: #b42318; background: #fef3f2; }
+.mt { display: flex; gap: 24px; margin: 0; }
+.mt dt { font-size: 12px; color: #667085; }
+.mt dd { margin: 0; }
+.ln { width: 100%; border-collapse: collapse; }
+.ln th, .ln td { padding: 8px 0; border-bottom: 1px solid #eaecf0; text-align: left; }
+.ln th { font-size: 12px; font-weight: 500; color: #667085; }
+.ln .r { text-align: right; }
+.tt { margin: 0; }
+.tt div { display: flex; justify-content: space-between; padding: 4px 0; }
+.tt dd { margin: 0; }
+.tt .bal { margin-top: 8px; padding-top: 8px; border-top: 1px solid #d0d5dd; font-weight: 600; }
+.tt .bal .due { color: #b42318; }
+.dw-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px; border-top: 1px solid #eaecf0; }
+.b1 { padding: 8px 16px; border: 1px solid #d0d5dd; border-radius: 8px; font-weight: 500; color: #101828; background: #ffffff; }
+.b1-p { border-color: #1d4ed8; color: #ffffff; background: #1d4ed8; }
+.b1-off { opacity: 0.5; }
+.nf { margin: 0; color: #475467; }
+.callouts { margin: 0 0 40px 0; padding-left: 20px; color: #344054; }
+.spec { width: 100%; margin-bottom: 32px; border-collapse: collapse; background: #ffffff; }
+.spec caption { padding: 8px 0; font-weight: 600; text-align: left; }
+.spec th, .spec td { padding: 8px 12px; border: 1px solid #eaecf0; text-align: left; vertical-align: top; }
+</style>
+</head>
+<body>
+<h1 class="doc-title">Billing / Statement / Invoice drawer</h1>
+<p class="doc-note">Binding: the numbered callouts and the three tables at the end. The class names, the sample rows and each value that no callout and no table names are illustration only.</p>
+
+<h2 class="frame-name">Frame 1: the drawer of an overdue invoice, 1280 wide</h2>
+<section class="frame">
+<table class="l2"><tbody>
+<tr><td><a href="#">INV-1035</a></td><td>Halden Freight</td><td>1 Feb 2026</td><td>$640.00</td></tr>
+<tr class="on"><td><a href="#">INV-1038</a></td><td>Halden Freight</td><td>11 Feb 2026</td><td>$1,248.66</td></tr>
+<tr><td><a href="#">INV-1041</a></td><td>Corvid Labs GmbH</td><td>9 Mar 2026</td><td>€980.56</td></tr>
+</tbody></table>
+<div class="dw">
+<div class="dw-h"><b>Invoice INV-1038</b><a href="#">Close</a></div>
+<div class="dw-b">
+<p class="bn">27d overdue</p>
+<dl class="mt"><div><dt>Customer</dt><dd>Halden Freight</dd></div><div><dt>Issued</dt><dd>12 Jan 2026</dd></div><div><dt>Due</dt><dd>11 Feb 2026</dd></div></dl>
+<table class="ln">
+<thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Total</th></tr></thead>
+<tbody>
+<tr><td>Pallet storage, February</td><td class="r">4</td><td class="r">$160.00</td><td class="r">$640.00</td></tr>
+<tr><td>Cross-dock handling</td><td class="r">13</td><td class="r">$39.50</td><td class="r">$513.50</td></tr>
+</tbody>
+</table>
+<dl class="tt">
+<div><dt>Subtotal</dt><dd>$1,153.50</dd></div>
+<div><dt>Tax (8.25%)</dt><dd>$95.16</dd></div>
+<div><dt>Total</dt><dd>$1,248.66</dd></div>
+<div><dt>Paid</dt><dd>$0.00</dd></div>
+<div class="bal"><dt>Balance due</dt><dd class="due">$1,248.66</dd></div>
+</dl>
+</div>
+<div class="dw-f"><span class="b1">Download PDF</span><span class="b1 b1-p">Record payment</span></div>
+</div>
+</section>
+<ol class="callouts">
+<li>The row of the open invoice has the background #eff4ff. No other row has it.</li>
+<li>Title of the drawer: the word Invoice and the invoice number, such as <code>Invoice INV-1038</code>.</li>
+<li>Overdue invoice: a banner in #b42318 on #fef3f2 shows how many days the invoice is overdue, in the same words as its row of the list, above the details. An invoice that is not overdue has no banner.</li>
+<li>Line table: the Qty, Unit price and Total columns align to the right, in the header and in each row.</li>
+<li>Balance due row: the weight 600, with a solid line of 1px in #d0d5dd above it.</li>
+<li>Balance due amount: #b42318.</li>
+<li>Footer: the secondary button <code>Download PDF</code> first, then the primary button <code>Record payment</code>.</li>
+</ol>
+
+<h2 class="frame-name">Frame 2: the drawer of a paid invoice</h2>
+<section class="frame">
+<div class="dw">
+<div class="dw-h"><b>Invoice INV-1035</b><a href="#">Close</a></div>
+<div class="dw-b">
+<dl class="mt"><div><dt>Customer</dt><dd>Halden Freight</dd></div><div><dt>Issued</dt><dd>2 Jan 2026</dd></div><div><dt>Due</dt><dd>1 Feb 2026</dd></div></dl>
+<table class="ln">
+<thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Total</th></tr></thead>
+<tbody><tr><td>Pallet storage, January</td><td class="r">4</td><td class="r">$160.00</td><td class="r">$640.00</td></tr></tbody>
+</table>
+<dl class="tt">
+<div><dt>Subtotal</dt><dd>$640.00</dd></div>
+<div><dt>Tax (0%)</dt><dd>$0.00</dd></div>
+<div><dt>Total</dt><dd>$640.00</dd></div>
+<div><dt>Paid</dt><dd>$640.00</dd></div>
+<div class="bal"><dt>Balance due</dt><dd>$0.00</dd></div>
+</dl>
+</div>
+<div class="dw-f"><span class="b1">Download PDF</span><span class="b1 b1-p b1-off">Record payment</span></div>
+</div>
+</section>
+
+<h2 class="frame-name">Frame 3: the address names an id of no invoice</h2>
+<section class="frame">
+<div class="dw">
+<div class="dw-h"><b>Invoice not found</b><a href="#">Close</a></div>
+<div class="dw-b"><p class="nf">This invoice does not exist.</p></div>
+</div>
+</section>
+<ol class="callouts" start="8">
+<li>An id of no invoice: the drawer has the title <code>Invoice not found</code> and the text <code>This invoice does not exist.</code> It has no table and no button.</li>
+</ol>
+
+<h2 class="frame-name">Frame 4: the drawer in a window of 640</h2>
+<section class="frame">
+<div class="dw dw-full">
+<div class="dw-h"><b>Invoice INV-1042</b><a href="#">Close</a></div>
+<div class="dw-b">
+<dl class="mt"><div><dt>Customer</dt><dd>Marlow Finch Ltd</dd></div><div><dt>Issued</dt><dd>18 Feb 2026</dd></div><div><dt>Due</dt><dd>20 Mar 2026</dd></div></dl>
+</div>
+<div class="dw-f"><span class="b1">Download PDF</span><span class="b1 b1-p">Record payment</span></div>
+</div>
+</section>
+
+<table class="spec">
+<caption>Table 1: sizes</caption>
+<thead><tr><th>Element</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Blocks of the drawer content</td><td>The banner, the details, the line table and the totals are 28px apart.</td></tr>
+</tbody>
+</table>
+
+<table class="spec">
+<caption>Table 2: amounts and states</caption>
+<thead><tr><th>Part</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>Tax</td><td>The share of the line totals for the tax rate. A half of a minor unit rounds up.</td></tr>
+<tr><td>Balance due</td><td>The amount that is still due after the payments.</td></tr>
+<tr><td>Tax label</td><td>The rate has no zero at its end: <code>Tax (8.25%)</code>, <code>Tax (8.5%)</code>, <code>Tax (19%)</code>.</td></tr>
+<tr><td>Record payment</td><td>The button is enabled only for an open invoice with a balance due above 0. For each other invoice it is disabled.</td></tr>
+</tbody>
+</table>
+
+<table class="spec">
+<caption>Table 3: breakpoints</caption>
+<thead><tr><th>Width of the window</th><th>Rule</th></tr></thead>
+<tbody>
+<tr><td>640px or less</td><td>The drawer is as wide as the window: 100%.</td></tr>
+<tr><td>641px or more</td><td>The drawer is 420px wide.</td></tr>
+</tbody>
+</table>
+</body>
+</html>

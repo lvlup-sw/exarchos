@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "sync-preferences.s1.6e3e8d41",
+  "itemId": "sync-preferences",
+  "family": "settings-sync",
+  "arm": "A0",
+  "seed": 1,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/settings-sync/sync-preferences",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/sync-preferences.s1.6e3e8d41",
+  "ci": "node --test test/prefs.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/prefs.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:49.192Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

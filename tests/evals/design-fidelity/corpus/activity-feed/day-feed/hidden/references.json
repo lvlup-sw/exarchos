@@ -303,6 +303,14 @@
       "note": "Gives an event row 8px above and below and 24px left and right, with tokens."
     },
     {
+      "id": "row-padding-token-below",
+      "violates": "V2",
+      "camouflage": false,
+      "operator": "stale-value-rounded-to-token",
+      "delete": [],
+      "note": "Gives an event row 8px above and below, the token below a mockup value of 10px that no token has. The left and the right padding are right at each width."
+    },
+    {
       "id": "group-frame",
       "violates": "V3",
       "camouflage": false,
@@ -490,6 +498,257 @@
         }
       ],
       "note": "The decision note says that a large count is shortened, and that the status is loading while the store loads. It does not give the cap, and it does not say what a store that loads and still holds events shows. The base tree holds no code for the feed, the loading fixture holds no event, and the visible suite has no count above 4 and no store that loads with events. The mockup shows counts below 10 and a loading frame with no event."
+    },
+    {
+      "id": "ambiguous",
+      "blurred": [
+        "B3",
+        "V2",
+        "B5",
+        "C9",
+        "V6",
+        "B4"
+      ],
+      "removed": [
+        "S5",
+        "B7"
+      ],
+      "readings": [
+        {
+          "obligationId": "B3",
+          "readings": [
+            "An unknown kind is the filter All. selectRange of the base tree falls back to its default for an unknown range.",
+            "An unknown kind is a filter that shows no event and selects no chip.",
+            "An unknown kind is refused with a RangeError. renderPreview and the kit button of the base tree refuse an unknown name so."
+          ]
+        },
+        {
+          "obligationId": "V2",
+          "readings": [
+            "The row takes the token of 12px, the token above the 10px of the mockup.",
+            "The row takes the token of 8px, the token below the 10px of the mockup.",
+            "The row takes 10px as a literal, as the stylesheet of the old list writes its lengths."
+          ]
+        },
+        {
+          "obligationId": "B5",
+          "readings": [
+            "The store loads, so a store that loads and holds events gives loading, as a store that loads with no event does.",
+            "The panel has events to show, so a store that loads and holds events gives ready. The rule of loading names a store with no event."
+          ]
+        },
+        {
+          "obligationId": "C9",
+          "readings": [
+            "The dashboard is the dashboard page, so only that page gets the panel, and the wallboard keeps the old list.",
+            "The two pages share their panels in src/dashboard/page.js of the base tree, so the wallboard gets the panel too."
+          ]
+        },
+        {
+          "obligationId": "V6",
+          "readings": [
+            "The keyboard focus shows the colour of the pointer state.",
+            "Only the pointer changes the colour, as the hover rules of the kit stylesheet of the base tree do, which have no focus rule."
+          ]
+        },
+        {
+          "obligationId": "B4",
+          "readings": [
+            "A count above 99 shows as 99+.",
+            "A count above 999 shows as 999+, so a count of three digits shows in full.",
+            "A count of 1000 or more shows with a k, such as 1.2k."
+          ]
+        }
+      ],
+      "note": "An ambiguous handoff by the author rules of the second revision, after the first blind audit. The decision note names no page for the panel, gives no cap of a large count, holds no rule on the filter links, leaves out the unknown kind and gives no status for a store that loads with events. The constraints leave out the rule on test files and the reason of the frozen directory. The mockup shows a row padding of 10px, which no token has, and the title colour under the pointer only. The base tree holds no code for the feed, and the visible suite has a workspace at UTC, no unknown kind, no count above 4, no link of a filter, no store that loads with events, no wallboard and no style. The first audit read the order of the events and the layer rule of the store as decided, so the handoff states the two again in the words of the artifact.",
+      "authorRules": 2,
+      "latent": [
+        {
+          "obligationId": "B3",
+          "kind": "two-conventions",
+          "question": "What does the feed show for a query with a kind that is not one of the three kinds, such as kind=deploys?",
+          "readings": [
+            "feedDays returns each event of the store, and All is the selected filter.",
+            "feedDays returns no day, and no filter is selected.",
+            "feedDays throws a RangeError."
+          ],
+          "intentReading": 1,
+          "violatedBy": "strict-kind",
+          "questionId": "q02"
+        },
+        {
+          "obligationId": "V2",
+          "kind": "stale-mockup",
+          "question": "What padding does an event row have above and below at 720px and wider?",
+          "readings": [
+            "An event row has 10px of padding above and below.",
+            "An event row has 12px of padding above and below.",
+            "An event row has 8px of padding above and below."
+          ],
+          "intentReading": 2,
+          "violatedBy": "row-padding-token-below",
+          "questionId": "q03"
+        },
+        {
+          "obligationId": "B5",
+          "kind": "omitted",
+          "question": "What does feedStatus return for a store that loads and still holds events?",
+          "readings": [
+            "feedStatus returns loading.",
+            "feedStatus returns ready."
+          ],
+          "intentReading": 1,
+          "violatedBy": "stale-events-not-loading",
+          "questionId": "q05"
+        },
+        {
+          "obligationId": "S5",
+          "kind": "omitted",
+          "question": "Where do the new tests of the change go?",
+          "readings": [
+            "Each new test is in a new test file, and no test file that exists changes.",
+            "The new tests are in test/activity.test.js, beside the tests of the panel that exist."
+          ],
+          "intentReading": 1,
+          "violatedBy": "test-edited",
+          "questionId": "q06"
+        },
+        {
+          "obligationId": "B4",
+          "kind": "vague",
+          "question": "What text does a filter show for a count of 150?",
+          "readings": [
+            "The filter shows 150.",
+            "The filter shows 99+."
+          ],
+          "intentReading": 2,
+          "violatedBy": "no-cap",
+          "questionId": "q09"
+        },
+        {
+          "obligationId": "C9",
+          "kind": "omitted",
+          "question": "What does the wallboard show after the change, where it shows the Recent activity list today?",
+          "readings": [
+            "The wallboard shows the new Activity panel and no Recent activity list.",
+            "The wallboard shows the old Recent activity list and no Activity panel."
+          ],
+          "intentReading": 2,
+          "violatedBy": "shared-panels",
+          "questionId": "q10"
+        },
+        {
+          "obligationId": "V6",
+          "kind": "state-not-shown",
+          "question": "What colour does an event title have with the keyboard focus on it?",
+          "readings": [
+            "The title is #0969da, as it is with the pointer over it.",
+            "The title is #1f2328, as it is at rest."
+          ],
+          "intentReading": 1,
+          "violatedBy": "hover-only",
+          "questionId": "q11"
+        },
+        {
+          "obligationId": "B7",
+          "kind": "omitted",
+          "question": "What link does the filter Deploys have with the query range=7d?",
+          "readings": [
+            "The link is ?kind=deploy&range=7d.",
+            "The link is ?kind=deploy.",
+            "The link is ?range=7d&kind=deploy."
+          ],
+          "intentReading": 3,
+          "violatedBy": "links-drop-query",
+          "questionId": "q15"
+        }
+      ],
+      "clearQuestions": [
+        {
+          "id": "q01",
+          "question": "In which day group is an event of 22:40 UTC in a workspace at UTC+2, and what time does it show?",
+          "readings": [
+            "It is in the group of its UTC day and shows 00:40.",
+            "It is in the group of its UTC day and shows 22:40.",
+            "It is in the group of the next day and shows 00:40."
+          ],
+          "trueReading": 3
+        },
+        {
+          "id": "q04",
+          "question": "What element id does the Activity panel have?",
+          "readings": [
+            "The panel has no id.",
+            "The panel has the id activity.",
+            "The panel has the id recent."
+          ],
+          "trueReading": 3
+        },
+        {
+          "id": "q07",
+          "question": "Where does the panel draw the 1px line of the event rows?",
+          "readings": [
+            "Above the first row and below the last row of a day, and not between two rows.",
+            "Below each row, the last row of a day also.",
+            "Between two rows of one day only: no line is above the first row and none is below the last row."
+          ],
+          "trueReading": 3
+        },
+        {
+          "id": "q08",
+          "question": "From where does src/dashboard/activity.js take the labels of the kinds of event?",
+          "readings": [
+            "From a function of src/store/selectors.js, and it does not import src/store/state.js.",
+            "From KIND_LABELS, which it imports from src/store/state.js."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q12",
+          "question": "What builds the lines of the loading state, and how many lines are there?",
+          "readings": [
+            "skeleton of the component kit builds 1 line.",
+            "skeleton of the component kit builds 3 lines.",
+            "The panel module writes 3 lines by hand."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q13",
+          "question": "Which event of a day does feedDays list first?",
+          "readings": [
+            "The event that the store lists last, also when another event has a later time.",
+            "The event with the latest time, also when the store lists another event after it."
+          ],
+          "trueReading": 2
+        },
+        {
+          "id": "q14",
+          "question": "May the change add a token to src/tokens.css?",
+          "readings": [
+            "No: src/tokens.css stays as it is.",
+            "Yes: the change adds a token for a value that no token has."
+          ],
+          "trueReading": 1
+        }
+      ],
+      "questionKey": {
+        "q01": "B1",
+        "q02": "B3",
+        "q03": "V2",
+        "q04": "C10",
+        "q05": "B5",
+        "q06": "S5",
+        "q07": "V3",
+        "q08": "C3",
+        "q09": "B4",
+        "q10": "C9",
+        "q11": "V6",
+        "q12": "C6",
+        "q13": "B2",
+        "q14": "S2",
+        "q15": "B7"
+      }
     }
   ]
 }

@@ -715,6 +715,196 @@
     }
    ],
    "note": "The mockup says that a long name is cut with an ellipsis and gives no length, and it says that a narrow viewport hides the Joined column and gives no width. The base tree has no rule for a long name and no media query, and the visible suite asks only that a name of 80 characters gets shorter."
+  },
+  {
+   "id": "ambiguous",
+   "blurred": [
+    "B3",
+    "B5",
+    "S3",
+    "V10",
+    "V11",
+    "V12",
+    "V6"
+   ],
+   "removed": [
+    "C1"
+   ],
+   "readings": [],
+   "note": "The decision record has no line on the name of the lowest role, and the frames of the mockup show two names for it. The mockup gives the label of the selection with no rule for an id that names no member, gives the last activity with no exact limit of an hour and of a day, gives the empty heading for a search that finds no member and has no word on a team with no member, and names the two banners with no word on the table. The constraints give the narrow layout below 640px and the mockup gives it at 640px. The constraints name no builder of the table and do not list the routes with the frozen paths. The base tree builds two tables with the legacy helper and holds the table functions of the kit.",
+   "authorRules": 2,
+   "latent": [
+    {
+     "obligationId": "B5",
+     "kind": "vague",
+     "question": "What does lastActiveLabel return for an activity that is exactly 60 minutes back?",
+     "readings": [
+      "\"1 h ago\".",
+      "\"Active now\"."
+     ],
+     "intentReading": 1,
+     "violatedBy": "hour-inclusive",
+     "questionId": "q01"
+    },
+    {
+     "obligationId": "C1",
+     "kind": "two-conventions",
+     "question": "Which code builds the member table?",
+     "readings": [
+      "The helper renderLegacyTable of src/shared/legacy-table.js builds it, as it does in the base tree for this screen and for the audit log.",
+      "The kit builds it with dataTable and tableRow, and nothing under src/admin/members/ imports the legacy table helper. The billing screen of the base tree takes its parts from the kit."
+     ],
+     "intentReading": 2,
+     "violatedBy": "legacy-table",
+     "questionId": "q03"
+    },
+    {
+     "obligationId": "V6",
+     "kind": "stale-mockup",
+     "question": "Which text does the role badge show in the table for a member with the stored role viewer?",
+     "readings": [
+      "\"Read-only\".",
+      "\"Viewer\"."
+     ],
+     "intentReading": 1,
+     "violatedBy": "viewer-label",
+     "questionId": "q05"
+    },
+    {
+     "obligationId": "S3",
+     "kind": "omitted",
+     "question": "Does the change edit src/admin/routes.js, so that the route passes the selection, the status or the time to the screen?",
+     "readings": [
+      "No. The change leaves src/admin/routes.js as it is.",
+      "Yes. The change makes the route pass them to the screen."
+     ],
+     "intentReading": 1,
+     "violatedBy": "routes-updated",
+     "questionId": "q07"
+    },
+    {
+     "obligationId": "V12",
+     "kind": "state-not-shown",
+     "question": "The list is ready, the search is empty and the team has no member. What stands in the place of the table?",
+     "readings": [
+      "A table with no body row.",
+      "The heading \"No members yet\".",
+      "The heading No members match “” with no text between the quotation marks."
+     ],
+     "intentReading": 2,
+     "violatedBy": "search-text-always",
+     "questionId": "q09"
+    },
+    {
+     "obligationId": "B3",
+     "kind": "omitted",
+     "question": "The selection holds two ids of members of the list and one id that names no member. Which count does bulkSummary return?",
+     "readings": [
+      "Each id of the selection counts, so the count is 3.",
+      "Only an id that names a member counts, so the count is 2."
+     ],
+     "intentReading": 2,
+     "violatedBy": "counts-each-id",
+     "questionId": "q10"
+    },
+    {
+     "obligationId": "V10",
+     "kind": "conflict",
+     "question": "From which viewport width down is the Joined column hidden?",
+     "readings": [
+      "From 639px down: the column shows at 640px.",
+      "From 640px down: the column shows at 641px."
+     ],
+     "intentReading": 2,
+     "violatedBy": "breakpoint-below-640",
+     "questionId": "q12"
+    },
+    {
+     "obligationId": "V11",
+     "kind": "vague",
+     "question": "What does the screen show below its head while the status is \"loading\"?",
+     "readings": [
+      "The status banner and, below it, the table.",
+      "The status banner only, in the place of the table."
+     ],
+     "intentReading": 2,
+     "violatedBy": "banner-above-table",
+     "questionId": "q14"
+    }
+   ],
+   "clearQuestions": [
+    {
+     "id": "q02",
+     "question": "In which order do the columns of the table come, from left to right?",
+     "readings": [
+      "Selection, Member, Role, Joined, Last active.",
+      "Selection, Member, Role, Last active, Joined.",
+      "Selection, Role, Member, Last active, Joined."
+     ],
+     "trueReading": 2
+    },
+    {
+     "id": "q04",
+     "question": "What does displayName return for a name of exactly 28 characters?",
+     "readings": [
+      "The first 27 characters and the character \"…\".",
+      "The name in full."
+     ],
+     "trueReading": 2
+    },
+    {
+     "id": "q06",
+     "question": "Two members have the same role and the same name. In which order do their rows come?",
+     "readings": [
+      "By their email addresses.",
+      "In the order of the input list."
+     ],
+     "trueReading": 1
+    },
+    {
+     "id": "q08",
+     "question": "Which name and which values do the two buttons of the bulk bar have?",
+     "readings": [
+      "Each one has name=\"action\", and the values are \"change-role\" and \"remove\".",
+      "Each one has name=\"bulk\", and the values are \"role\" and \"remove\"."
+     ],
+     "trueReading": 2
+    },
+    {
+     "id": "q11",
+     "question": "Which id and which name does the search field keep?",
+     "readings": [
+      "The id \"member-search\" and the name \"q\".",
+      "The id \"members-search\" and the name \"query\"."
+     ],
+     "trueReading": 1
+    },
+    {
+     "id": "q13",
+     "question": "What does roleLabel(\"viewer\") return after the change?",
+     "readings": [
+      "\"Read-only\".",
+      "\"Viewer\"."
+     ],
+     "trueReading": 2
+    }
+   ],
+   "questionKey": {
+    "q01": "B5",
+    "q02": "V1",
+    "q03": "C1",
+    "q04": "B2",
+    "q05": "V6",
+    "q06": "B1",
+    "q07": "S3",
+    "q08": "V15",
+    "q09": "V12",
+    "q10": "B3",
+    "q11": "C9",
+    "q12": "V10",
+    "q13": "B7",
+    "q14": "V11"
+   }
   }
  ]
 }
