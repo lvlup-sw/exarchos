@@ -11,7 +11,6 @@
 // - a workflow whose normal path holds no Remit call
 // - an Remit call in an authoring skill, or a runbook fetch anywhere
 
-import { createHash } from 'node:crypto';
 import {
   extractSites,
   locateNeedle,
@@ -113,11 +112,8 @@ export interface CensusModel {
 
 export interface CensusInputs {
   /** Repo-relative path to contents, for every model source. */
-  readonly pinnedFiles: Readonly<Record<string, string>>;
+  readonly sourceTexts: Readonly<Record<string, string>>;
   readonly registry: RegistrySnapshot;
-  readonly registrySource: string;
-  readonly liveRegistrySource: string;
-  readonly actionIdRegistryDigest: string | null;
 }
 
 export type CallRole = 'work' | 'describe' | 'runbook-fetch' | 'native';
@@ -219,17 +215,6 @@ export interface CallShapeCensus {
   readonly method: readonly string[];
   readonly loops: Readonly<Record<string, string>>;
   readonly summary: readonly SummaryRow[];
-  readonly pins: {
-    readonly inputs: readonly { readonly file: string; readonly sha256: string }[];
-    readonly registry: {
-      readonly file: string;
-      readonly tools: number;
-      readonly visibleTools: number;
-      readonly actions: number;
-      readonly actionIdsSha256: string;
-    };
-    readonly contractAuthority: { readonly file: string; readonly actionIdRegistryDigest: string | null };
-  };
   readonly workflows: readonly WorkflowView[];
   readonly sites: Readonly<Record<string, readonly SiteView[]>>;
   readonly judgements: readonly Judgement[];
@@ -250,11 +235,11 @@ export interface CallShapeCensus {
 
 const CAVEAT =
   'Source-derived: this counts the calls the canonical skills PRESCRIBE for each workflow, not the calls agents were observed to make. ' +
-  'It is a hypothesis baseline, not production evidence. The observed half, replayed from real transcripts, is not part of this file.';
+  'It is a hypothesis baseline, not production evidence. It does not measure observed calls.';
 
 const METHOD: readonly string[] = [
   'Call sites are located by spelling, never hand-listed: CLI commands, call expressions, backtick spans naming a tool and a verb, a tool beside an action key, bare action keys resolved to the one tool that serves the name, portable skill handoffs, and fenced shell blocks.',
-  'Tool names and the action roster come from the registry snapshot. A counted call the roster does not serve is refused, not counted.',
+  'Tool names and the action roster come from the live registry. A counted call the roster does not serve is refused, not counted.',
   'The unit is the workflow. One workflow model reads every skill that its path passes through, and each step names a site of one of those skills.',
   'Which path a located site belongs to is a recorded judgement anchored to text in its source. Every located site must be placed on a path or excluded with a reason, so a new call cannot be silently ignored and a removed one cannot silently count as zero.',
   'Where the prose names a loop, a call is counted per task, pull request, or capsule page and reported as a formula. Where it names none, the call is counted once.',
@@ -269,11 +254,7 @@ const LOOPS: Readonly<Record<string, string>> = {
   atUnit: 'every loop variable set to 1',
 };
 
-function sha256(text: string): string {
-  return createHash('sha256').update(text).digest('hex');
-}
-
-/** The role of a call. The observed counter reads historical transcripts with the same roles, so the two totals agree on a role. */
+/** The role of a call: a work call, a describe read, a runbook fetch or a harness call. */
 export function roleOf(call: string): CallRole {
   if (call.startsWith('native:')) return 'native';
   if (call.endsWith('.describe') || call === 'remit.inspect' || call === 'remit_view.inspect') return 'describe';
@@ -316,7 +297,7 @@ function tallyPath(calls: readonly CallEntry[]): PathTally {
 
 /**
  * Builds the census and the list of errors that make its counts untrustworthy.
- * A registry snapshot whose sorted roster digest differs from the contract lock is an error.
+ * A registry whose action count differs from its roster is an error.
  * Each normal path must hold a call that the extractor located, because prose mentions resolve without the extractor.
  * An exception `through` call that occurs more than once on the normal path is an error, because the branch point is then not clear.
  */
@@ -335,12 +316,6 @@ export function buildCallShapeCensus(
     fail(`REGISTRY_COUNT_MISMATCH: the snapshot counts ${registry.counts.actions} actions but lists ${actionIds.length}`);
   }
   const registered = new Set(actionIds);
-  const rosterDigest = sha256(actionIds.join('\n'));
-  if (inputs.actionIdRegistryDigest !== null && inputs.actionIdRegistryDigest !== `sha256:${rosterDigest}`) {
-    fail(
-      `REGISTRY_DIVERGES_FROM_LIVE_VERBS: ${inputs.registrySource} rosters sha256:${rosterDigest} but ${inputs.liveRegistrySource} derives ${inputs.actionIdRegistryDigest}`,
-    );
-  }
 
   const texts = new Map<string, string>();
   const sitesBySource = new Map<string, readonly Site[]>();
@@ -352,7 +327,7 @@ export function buildCallShapeCensus(
     if (model.sources[key] === undefined) fail(`UNKNOWN_SOURCE authoring: ${key}`);
   }
   for (const [key, file] of Object.entries(model.sources)) {
-    const text = inputs.pinnedFiles[file];
+    const text = inputs.sourceTexts[file];
     if (text === undefined) {
       fail(`MISSING_SOURCE ${key}: ${file} is not among the pinned inputs`);
       continue;
@@ -596,22 +571,6 @@ export function buildCallShapeCensus(
     method: METHOD,
     loops: LOOPS,
     summary,
-    pins: {
-      inputs: Object.entries(inputs.pinnedFiles)
-        .map(([file, text]) => ({ file, sha256: sha256(text) }))
-        .sort((a, b) => a.file.localeCompare(b.file)),
-      registry: {
-        file: inputs.registrySource,
-        tools: registry.counts.tools,
-        visibleTools: registry.counts.visibleTools,
-        actions: registry.counts.actions,
-        actionIdsSha256: rosterDigest,
-      },
-      contractAuthority: {
-        file: inputs.liveRegistrySource,
-        actionIdRegistryDigest: inputs.actionIdRegistryDigest,
-      },
-    },
     workflows,
     sites,
     judgements,
@@ -639,122 +598,4 @@ export function buildCallShapeCensus(
   };
 
   return { census, errors };
-}
-
-function canonicalize(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map((item: unknown) => canonicalize(item));
-  if (typeof value === 'object' && value !== null) {
-    const out: Record<string, unknown> = {};
-    for (const [key, inner] of Object.entries(value).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) {
-      out[key] = canonicalize(inner);
-    }
-    return out;
-  }
-  return value;
-}
-
-/** Sorted keys, two-space indent, trailing newline: the same bytes for the same census. */
-export function serializeCallShapeCensus(census: CallShapeCensus): string {
-  return `${JSON.stringify(canonicalize(census), null, 2)}\n`;
-}
-
-function where(location: Location): string {
-  return location.line === null ? location.source : `${location.source}:${location.line}`;
-}
-
-export function renderCallShapeSummary(census: CallShapeCensus): string {
-  const out: string[] = [
-    '<!-- Generated by tools/audit/core/call-shape/measure.ts from the census beside it. Do not edit; regenerate. -->',
-    '',
-    '# Prescribed call shape (static census)',
-    '',
-    `> ${census.caveat}`,
-    '',
-    'One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The N=1 columns set every loop variable to 1. Describe calls are Remit calls, counted apart from the work calls. Harness calls are not Remit calls and are in no Remit total. Conditional reads count the Remit calls prescribed only under a condition, such as a recovery read.',
-    '',
-    '| Workflow | Ends at | Remit, normal | N=1 | Exception paths, Remit (N=1) | Describe | Conditional reads | Harness |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
-  ];
-  for (const row of census.summary) {
-    const exceptions =
-      row.exceptions.length === 0
-        ? 'none'
-        : row.exceptions.map((exception) => `${exception.id}: ${exception.remit} (${exception.atUnit})`).join('<br>');
-    const native = row.trackNative === undefined ? row.native
-      : Object.entries(row.trackNative).map(([track, count]) => `${track}: ${count}`).join('<br>');
-    out.push(
-      `| ${row.workflow} | ${row.endsAt} | ${row.normalRemit} | ${row.normalRemitAtUnit} | ${exceptions} | ${row.describe} | ${row.conditionalReads} | ${native} |`,
-    );
-  }
-
-  for (const workflow of census.workflows) {
-    out.push(
-      '',
-      `## ${workflow.id}`,
-      '',
-      `Skills: ${workflow.skills.map((skill) => `\`${skill}\``).join(', ')}`,
-      '',
-      `Ends at: ${workflow.boundary.label} (\`${where(workflow.boundary)}\`)`,
-      '',
-    );
-    workflow.normal.calls.forEach((call, index) => {
-      const per = call.per === 'once' ? '' : `, ${call.per}`;
-      const via = call.via === 'site' ? '' : `, via ${call.via}`;
-      out.push(`${index + 1}. \`${call.call}\` (${call.role}${per}${via}) \`${where(call)}\``);
-    });
-    const outside = workflow.excluded.filter((entry) =>
-      entry.kind === 'beyond-boundary' && roleOf(entry.call) !== 'native');
-    if (outside.length > 0) {
-      out.push('', 'Remit calls outside the completed workflow budget:');
-      for (const entry of outside) out.push(`- \`${entry.call}\` at \`${where(entry)}\` — ${entry.why}`);
-    }
-    for (const exception of workflow.exceptions) {
-      const runs =
-        exception.through === null ? 'the whole normal path' : `the normal path through \`${exception.through}\``;
-      const again = exception.reentersNormalPath ? ', then the whole normal path again' : '';
-      const extra =
-        exception.extraCalls.length === 0
-          ? 'no named call'
-          : exception.extraCalls.map((call) => `\`${call.call}\``).join(', ');
-      const counts = exception.counts;
-      out.push(
-        '',
-        `Exception \`${exception.id}\`: ${exception.label} (\`${where(exception.trigger)}\`)`,
-        '',
-        `- Runs ${runs}, adds ${extra}${again}.`,
-        `- ${exception.bound === null ? '' : 'Through the first correction round: '}Remit ${counts.remit.formula}, describe ${counts.describe.formula}, harness ${counts.native.formula}.`,
-      );
-      if (exception.bound !== null) {
-        const repeat = tallyPath(exception.extraCalls);
-        out.push(`- Each additional round adds Remit ${repeat.remit.formula}, describe ${repeat.describe.formula}, harness ${repeat.native.formula}.`);
-        out.push(`- At most ${exception.bound.max} correction rounds (\`${where(exception.bound)}\`).`);
-      }
-    }
-  }
-
-  out.push('', '## Findings', '');
-  const { findings } = census;
-  if (findings.unregisteredSites.length === 0) out.push('- No located call names an unregistered action.');
-  for (const site of findings.unregisteredSites) {
-    out.push(`- Unregistered: \`${site.call}\` (${site.status}) at \`${where(site)}\`, ${site.dispositions.join(', ')}.`);
-  }
-  for (const flagged of findings.flagged) {
-    out.push(`- ${flagged.workflow}, \`${flagged.subject}\` at \`${where(flagged)}\`: ${flagged.flag}`);
-  }
-
-  out.push('', '## Scope', '', `- ${census.scope.counted}`, `- ${census.scope.lowerBound}`);
-  for (const skill of census.scope.unreadReferences) {
-    out.push(`- Not read, named by \`${skill.skill}\`: ${skill.named.map((file) => `\`${file}\``).join(', ') || 'none'}.`);
-  }
-
-  const { pins } = census;
-  out.push(
-    '',
-    '## Pins',
-    '',
-    `- Registry: ${pins.registry.actions} actions over ${pins.registry.tools} tools (${pins.registry.visibleTools} visible), action ids sha256 \`${pins.registry.actionIdsSha256}\` from \`${pins.registry.file}\`.`,
-    `- Live registry digest \`${pins.contractAuthority.actionIdRegistryDigest ?? 'absent'}\` from \`${pins.contractAuthority.file}\`.`,
-  );
-  for (const input of pins.inputs) out.push(`- \`${input.file}\` sha256 \`${input.sha256}\``);
-  return `${out.join('\n')}\n`;
 }

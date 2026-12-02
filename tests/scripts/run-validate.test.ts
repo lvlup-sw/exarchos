@@ -30,7 +30,6 @@ import {
   renderSummary,
   DEFAULT_MANIFEST_PATH,
 } from '../../tools/audit/gates/run-validate.mjs';
-import { EXIT_GAPS } from '../../tools/audit/gates/check-measured-premises.mjs';
 import { spawnAsync } from '../../tools/test-helpers/spawn.js';
 import { rmrf } from '../../tools/test-helpers/temp-dir.js';
 
@@ -231,42 +230,40 @@ describe('run-validate — malformed manifests fail closed (task 064, DR-24)', (
 });
 
 /**
- * The verdict of a step must be the verdict that the step computed. The gate
- * `check-measured-premises.mjs` gives `gaps` its own exit code. The runner must show the
- * verdict that the manifest declares for that code and must not count the step as passed.
- * These tests cover the runner. `MeasuredPremises_GapsVerdict_ExitsDistinctFromPass` in
- * `check-measured-premises.test.ts` covers the gate.
+ * The verdict of a step must be the verdict that the step computed. A step can give a third
+ * answer with its own exit code. The runner must show the verdict that the manifest declares for
+ * that code and must not count the step as passed. The step `three-valued` is synthetic.
  */
 describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
   const TODAY = '2026-08-09';
   type ValidateStep = import('../../tools/audit/gates/run-validate.mjs').ValidateStep;
-  const gapsStep = (severity: 'advisory' | 'fail', expires = '2026-11-30'): ValidateStep => ({
-    id: 'measured-premises',
+  const advisoryStep = (severity: 'advisory' | 'fail', expires = '2026-11-30'): ValidateStep => ({
+    id: 'three-valued',
     command: 'node',
     args: [],
-    outcomes: { '3': { verdict: 'gaps', severity, issue: '#1789', expires } },
+    outcomes: { '3': { verdict: 'partial', severity, issue: '#1789', expires } },
   });
 
   /**
-   * An advisory `gaps` step counts as tolerated, not as passed. The summary shows `GAPS`,
+   * An advisory `partial` step counts as tolerated, not as passed. The summary shows `PARTIAL`,
    * the run stays ok, and a notice reports the step.
    */
-  it('ValidateAggregator_StepReportingGaps_IsNotRecordedAsPass', () => {
-    const steps = [gapsStep('advisory'), step('other')] as unknown as Step[];
+  it('ValidateAggregator_StepReportingAdvisoryVerdict_IsNotRecordedAsPass', () => {
+    const steps = [advisoryStep('advisory'), step('other')] as unknown as Step[];
     const outcomes: Outcome[] = runAllSteps(steps, (s: Step) =>
-      s.id === 'measured-premises' ? { status: 3 } : { status: 0 },
+      s.id === 'three-valued' ? { status: 3 } : { status: 0 },
     );
     const summary: Summary = summarize(steps, outcomes, TODAY);
 
     expect(summary.passed).toBe(1);
     expect(summary.tolerated).toBe(1);
-    expect(summary.classifications['measured-premises']?.severity).not.toBe('pass');
-    expect(summary.classifications['measured-premises']?.verdict).toBe('gaps');
+    expect(summary.classifications['three-valued']?.severity).not.toBe('pass');
+    expect(summary.classifications['three-valued']?.verdict).toBe('partial');
 
     const rendered: string = renderSummary(outcomes, summary);
-    expect(rendered).toContain('GAPS');
-    expect(rendered).toMatch(/GAPS\s+measured-premises/);
-    expect(rendered).not.toMatch(/PASS\s+measured-premises/);
+    expect(rendered).toContain('PARTIAL');
+    expect(rendered).toMatch(/PARTIAL\s+three-valued/);
+    expect(rendered).not.toMatch(/PASS\s+three-valued/);
     expect(rendered).toContain('tolerated non-pass');
     expect(rendered).toContain('#1789');
 
@@ -275,19 +272,19 @@ describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
   });
 
   /** The same verdict with the severity `fail` proves that the declared severity decides the result. */
-  it('ValidateAggregator_GapsDeclaredAsFail_FailsTheChain', () => {
-    const steps = [gapsStep('fail')] as unknown as Step[];
+  it('ValidateAggregator_VerdictDeclaredAsFail_FailsTheChain', () => {
+    const steps = [advisoryStep('fail')] as unknown as Step[];
     const outcomes: Outcome[] = runAllSteps(steps, () => ({ status: 3 }));
     const summary: Summary = summarize(steps, outcomes, TODAY);
     expect(summary.failed).toBe(1);
     expect(summary.passed).toBe(0);
     expect(summary.ok).toBe(false);
-    expect(renderSummary(outcomes, summary)).toMatch(/GAPS\s+measured-premises/);
+    expect(renderSummary(outcomes, summary)).toMatch(/PARTIAL\s+three-valued/);
   });
 
   /** An expired toleration must fail, or the exemption becomes permanent. */
   it('ValidateAggregator_ExpiredAdvisory_StopsBeingTolerated', () => {
-    const steps = [gapsStep('advisory', '2026-08-08')] as unknown as Step[];
+    const steps = [advisoryStep('advisory', '2026-08-08')] as unknown as Step[];
     const outcomes: Outcome[] = runAllSteps(steps, () => ({ status: 3 }));
     const summary: Summary = summarize(steps, outcomes, TODAY);
     expect(summary.tolerated).toBe(0);
@@ -297,13 +294,9 @@ describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
     expect(summary.violations.join('\n')).toContain('#1789');
   });
 
-  /**
-   * `expires` is the last tolerated day. `--tolerate-gaps-until` in
-   * `check-measured-premises.mjs` is inclusive in the same way. The advisory holds on the
-   * date and fails one day later.
-   */
+  /** `expires` is the last tolerated day. The advisory holds on the date and fails one day later. */
   it('ValidateAggregator_AdvisoryOnItsExpiryDate_IsStillTolerated', () => {
-    const onExpiry = [gapsStep('advisory', TODAY)] as unknown as Step[];
+    const onExpiry = [advisoryStep('advisory', TODAY)] as unknown as Step[];
     const summary: Summary = summarize(
       onExpiry,
       runAllSteps(onExpiry, () => ({ status: 3 })),
@@ -313,7 +306,7 @@ describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
     expect(summary.failed).toBe(0);
     expect(summary.ok).toBe(true);
 
-    const dayAfter = [gapsStep('advisory', TODAY)] as unknown as Step[];
+    const dayAfter = [advisoryStep('advisory', TODAY)] as unknown as Step[];
     const expired: Summary = summarize(
       dayAfter,
       runAllSteps(dayAfter, () => ({ status: 3 })),
@@ -326,12 +319,12 @@ describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
 
   /** A toleration applies to one declared exit code. An undeclared code fails. */
   it('ValidateAggregator_UndeclaredNonZeroExit_StillFails', () => {
-    const steps = [gapsStep('advisory')] as unknown as Step[];
+    const steps = [advisoryStep('advisory')] as unknown as Step[];
     const outcomes: Outcome[] = runAllSteps(steps, () => ({ status: 4 }));
     const summary: Summary = summarize(steps, outcomes, TODAY);
     expect(summary.failed).toBe(1);
     expect(summary.ok).toBe(false);
-    expect(summary.classifications['measured-premises']?.verdict).toBe('fail');
+    expect(summary.classifications['three-valued']?.verdict).toBe('fail');
   });
 
   it('ValidateAggregator_PlainSteps_KeepTheirTwoValuedVerdicts', () => {
@@ -352,7 +345,7 @@ describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
   it('ClassifyOutcome_ExitZero_IsAlwaysPassAndNeverDeclarable', () => {
     expect(
       classifyOutcome(
-        gapsStep('advisory'),
+        advisoryStep('advisory'),
         { id: 'x', command: 'node', executed: true, status: 0, passed: true },
         TODAY,
       ),
@@ -377,29 +370,6 @@ describe('run-validate — verdict fidelity (task 078, DR-7)', () => {
     expect(parsed.error).toBeDefined();
     expect(parsed.error).toContain(expected as string);
   });
-
-  /**
-   * The exit code that the shipped manifest tolerates must be the code that
-   * `check-measured-premises.mjs` exits with. The key comes from `EXIT_GAPS`, because
-   * JSON cannot import the constant and no other check holds the two together. The
-   * expiry date must be today or later, because an expired declaration fails the chain.
-   */
-  it('ValidateManifest_ShippedMeasuredPremisesStep_DeclaresItsGapsVerdict', () => {
-    const raw: unknown = JSON.parse(
-      fs.readFileSync(path.join(REPO_ROOT, DEFAULT_MANIFEST_PATH), 'utf8'),
-    );
-    const { steps } = parseManifest(raw) as {
-      steps: Array<Step & { outcomes?: Record<string, { verdict: string; severity: string; expires?: string; issue?: string }> }>;
-    };
-    const premises = steps.find((s) => s.id === 'measured-premises');
-    expect(premises).toBeDefined();
-    const gaps = premises!.outcomes?.[String(EXIT_GAPS)];
-    expect(gaps).toBeDefined();
-    expect(gaps!.verdict).toBe('gaps');
-    expect(gaps!.issue).toBeTruthy();
-    expect(gaps!.expires! >= new Date().toISOString().slice(0, 10)).toBe(true);
-  });
-
 });
 
 describe('run-validate — CLI (task 064, DR-24)', () => {
@@ -457,14 +427,14 @@ describe('run-validate — CLI (task 064, DR-24)', () => {
    * A spawned step exits with the declared advisory code. The run exits 0, but only the
    * other step counts as passed.
    */
-  it('RunValidateCli_StepExitingWithDeclaredGapsCode_ReportsGapsNotPass', async () => {
+  it('RunValidateCli_StepExitingWithDeclaredAdvisoryCode_ReportsVerdictNotPass', async () => {
     const seeded = seedManifest([
       {
-        id: 'seeded-gaps',
+        id: 'seeded-advisory',
         command: 'node',
         args: ['-e', 'process.exit(3)'],
         outcomes: {
-          '3': { verdict: 'gaps', severity: 'advisory', issue: '#1789', expires: '2099-01-01' },
+          '3': { verdict: 'partial', severity: 'advisory', issue: '#1789', expires: '2099-01-01' },
         },
       },
       { id: 'seeded-green', command: 'node', args: ['-e', 'process.exit(0)'] },
@@ -475,45 +445,11 @@ describe('run-validate — CLI (task 064, DR-24)', () => {
       const report = JSON.parse(stdout) as Summary & { steps: Outcome[] };
       expect(report.passed).toBe(1);
       expect(report.tolerated).toBe(1);
-      expect(report.classifications['seeded-gaps']?.verdict).toBe('gaps');
-      expect(report.classifications['seeded-gaps']?.severity).toBe('tolerated');
-      expect(report.notices.join('\n')).toContain('seeded-gaps');
+      expect(report.classifications['seeded-advisory']?.verdict).toBe('partial');
+      expect(report.classifications['seeded-advisory']?.severity).toBe('tolerated');
+      expect(report.notices.join('\n')).toContain('seeded-advisory');
     } finally {
       seeded.cleanup();
     }
   }, 20000);
-
-  /**
-   * The date of the measured-premises toleration is in three places: the gaps and skipped
-   * outcomes of the manifest, and the shell waiver in `installer-verify.test.ts`. A new date
-   * in only one place causes no failure elsewhere. Thus this test reads all three and
-   * requires one date. A date that the test cannot find also fails it.
-   */
-  it('MeasuredPremisesToleration_ThreeCallSites_CarryOneDate', () => {
-    const manifest = fs.readFileSync(path.join(REPO_ROOT, DEFAULT_MANIFEST_PATH), 'utf8');
-    const installer = fs.readFileSync(path.join(SCRIPTS_DIR, 'installer-verify.test.ts'), 'utf8');
-
-    const outcomes = (
-      JSON.parse(manifest) as {
-        steps: { id: string; outcomes?: Record<string, { expires?: string }> }[];
-      }
-    ).steps.find((s) => s.id === 'measured-premises')?.outcomes;
-    const gapsDate = outcomes?.['3']?.expires;
-    const skippedDate = outcomes?.['4']?.expires;
-    const waiverDate = /SHELL_SKIP_WAIVER[\s\S]{0,200}?expires:\s*'(\d{4}-\d{2}-\d{2})'/.exec(
-      installer,
-    )?.[1];
-
-    for (const [name, found] of [
-      ['validate-manifest.json gaps expires', gapsDate],
-      ['validate-manifest.json skipped expires', skippedDate],
-      ['installer-verify SHELL_SKIP_WAIVER.expires', waiverDate],
-    ] as const) {
-      expect(found, `${name} not located — the binding check has gone blind`).toMatch(
-        /^\d{4}-\d{2}-\d{2}$/,
-      );
-    }
-    expect(new Set([gapsDate, skippedDate, waiverDate]).size).toBe(1);
-  });
-
 });

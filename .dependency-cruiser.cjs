@@ -14,17 +14,17 @@ module.exports = {
     /**
      * Runtime import cycles. The severity is `warn`, so the rule names cycles and the gate
      * stays green. `runBoundaryLint` fails only when `summary.error` of the JSON report is
-     * above 0, and a `warn` violation does not count there. The blocking ratchet is
-     * tools/audit/cycle-gate.ts.
+     * above 0, and a `warn` violation does not count there. The blocking check is
+     * tools/conformance/src/import-cycles.test.ts, which fails on any runtime cycle.
      * With the default `tsPreCompilationDeps: false`, depcruise drops `import type`
      * edges and keeps dynamic `import()` edges.
      */
     {
       name: 'no-circular',
       comment:
-        'Runtime import cycles are forbidden (DR-4). `warn` here so the dogfooded ' +
-        'runBoundaryLint (`depcruise --validate`) stays green; the blocking ratchet ' +
-        'is tools/audit/cycle-gate.ts over the depcruise JSON graph.',
+        'Runtime import cycles are forbidden. `warn` here so the dogfooded ' +
+        'runBoundaryLint (`depcruise --validate`) stays green. The blocking check ' +
+        'is tools/conformance/src/import-cycles.test.ts over the depcruise JSON graph.',
       severity: 'warn',
       from: {},
       to: {

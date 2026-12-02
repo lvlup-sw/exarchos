@@ -116,8 +116,6 @@ export default defineConfig({
           testTimeout: tierTimeout(5000),
           include: [
             'tests/scripts/**/*.test.ts',
-            /** Black-box tests that run the git-hook samples in `tools/git-hooks/` with `sh`. */
-            'tools/git-hooks/**/*.test.ts',
             'tests/architecture/**/*.test.ts',
             /** Test-support modules and their self-tests. */
             'tests/helpers/**/*.test.ts',

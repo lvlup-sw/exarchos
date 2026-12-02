@@ -15,7 +15,6 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { pathFilterKeys } from '../../tools/audit/gates/guard-inventory.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -89,6 +88,26 @@ function loadWorkflow(filePath: string): Workflow {
     throw new Error(`${filePath}: parsed workflow has no top-level "jobs" map`);
   }
   return doc;
+}
+
+/**
+ * The lane keys that the `if:` text of a job gates on. It reads the canonical
+ * `fromJSON(needs.plan.outputs.lanes).<lane>` form and the `needs.changes.outputs.<key>` form.
+ * Lane `always` matches every path, so it is not a filter.
+ */
+function pathFilterKeys(job: WorkflowJob | undefined): string[] {
+  const ifText = job?.if ?? '';
+  const keys = new Set<string>();
+  for (const pattern of [
+    /fromJSON\(\s*needs\.plan\.outputs\.lanes\s*\)\.([A-Za-z0-9_]+)/g,
+    /needs\.changes\.outputs\.([A-Za-z0-9_-]+)/g,
+  ]) {
+    for (const match of ifText.matchAll(pattern)) {
+      const key = match[1];
+      if (key !== undefined && key !== 'always') keys.add(key);
+    }
+  }
+  return [...keys].sort();
 }
 
 /**

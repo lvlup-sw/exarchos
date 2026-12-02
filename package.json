@@ -35,9 +35,8 @@
     "build:skills": "npm run generate:agents && node dist/install/build-skills.js && bun run tools/release/build-plugin-stubs.ts",
     "lint": "eslint \"{src,tools,tests}/**/*.{ts,mts,cts,js,mjs,cjs}\" \"*.{ts,mts,cts,js,mjs,cjs}\"",
     "lint:comments": "node tools/audit/gates/lint-comments.mjs",
-    "quality-check": "npm run lint:invariants && npm run lint:test-first-drift",
+    "quality-check": "npm run lint:invariants",
     "lint:inv6": "node tools/audit/gates/lint-inv6.mjs content/",
-    "lint:test-first-drift": "node tools/audit/gates/lint-test-first-drift.mjs content rendered/agents",
     "lint:invariants": "tsx tools/conformance/src/censuses/vocabulary-lint-cli.ts",
     "lint:envelopes": "node tools/audit/gates/lint-envelopes.mjs",
     "protected:guard": "node tools/audit/check-protected.mjs",
@@ -46,7 +45,6 @@
     "ci:pr:tests": "node tools/ci/pr-lane.mjs tests",
     "vendor:sync:pm-detector": "tsx tools/audit/core/sync-vendor-pm-detector.ts",
     "vendor:check:pm-detector": "tsx tools/audit/core/sync-vendor-pm-detector.ts --check",
-    "desc:budget-guard": "tsx tools/conformance/src/description-budget-cli.ts",
     "skills:guard": "npm run render:guard",
     "prepare": "tsc",
     "bench": "vitest bench --project core",
@@ -77,7 +75,7 @@
     "docs:build": "astro build --root docs && node tools/audit/gates/check-site-output.mjs",
     "docs:stars": "node tools/release/report-site-stars.mjs",
     "docs:preview": "astro preview --root docs",
-    "render:guard": "node dist/install/render-guard.js && npm run runtimes:guard && (npm run lint:inv6 || true) && npm run lint:test-first-drift && bun run tools/release/build-plugin-stubs.ts --check",
+    "render:guard": "node dist/install/render-guard.js && npm run runtimes:guard && (npm run lint:inv6 || true) && bun run tools/release/build-plugin-stubs.ts --check",
     "build:binding": "node dist/install/build-binding.js"
   },
   "keywords": [

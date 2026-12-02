@@ -249,7 +249,7 @@ set -e
 check "real repo is clean" 0 "$repo_exit"
 
 # ── CI-tooling exemption ────────────────────────────────────────────────────
-# The audit gates under tools/audit (knip-diff.ts, cycle-gate.ts) call a raw
+# The audit gates under tools/audit, such as knip-diff.ts, call a raw
 # `spawnSync` with a variable bin, which is the shape of rule 4. They run only
 # in CI and fail closed on a spawn error, so rule 4 skips tools/audit/. The
 # live tools/audit tree must scan clean. Without the exemption, those gates

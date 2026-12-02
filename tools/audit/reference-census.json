@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-12-02",
-  "trackedFiles": 2438,
-  "scannedFiles": 2290,
+  "trackedFiles": 2355,
+  "scannedFiles": 2214,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -12,16 +12,16 @@
     "docs/designs": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 19,
+      "externalReferrers": 16,
       "referrersByKind": {
-        "code": 11,
+        "code": 8,
         "config": 0,
         "snapshot": 0,
         "markdownLive": 6,
         "markdownArchival": 1,
         "other": 1
       },
-      "liveReferrers": 18,
+      "liveReferrers": 15,
       "sampleReferrers": [
         ".remit/invariants.md",
         "CHANGELOG.md",
@@ -29,22 +29,22 @@
         "content/design/skills/plan/references/plan-document-template.md",
         "docs/README.md",
         "rendered/skills/standard/discover/SKILL.md",
-        "src/config/artifacts.ts",
-        "tests/architecture/artifact-dir-literals.test.ts",
         "tests/scripts/lib/comment-classifier.test.ts",
         "tests/scripts/validate-no-legacy.test.sh",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
-        "tests/unit/architecture/vocabulary-lint.test.ts"
+        "tests/unit/architecture/vocabulary-lint.test.ts",
+        "tests/unit/events/schemas.legacy.test.ts",
+        "tests/unit/projections/rebuild.test.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/config/artifacts.ts",
-        "tests/architecture/artifact-dir-literals.test.ts",
         "tests/scripts/lib/comment-classifier.test.ts",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tests/unit/config/artifact-dir-symlink.test.ts",
-        "tests/unit/config/artifacts.test.ts",
-        "tests/unit/events/schemas.legacy.test.ts"
+        "tests/unit/events/schemas.legacy.test.ts",
+        "tests/unit/projections/rebuild.test.ts",
+        "tests/unit/verbs/prepare/handler.test.ts",
+        "tests/unit/verbs/resolve-state.test.ts",
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/plans": {
@@ -81,16 +81,16 @@
     "docs/research": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 12,
+      "externalReferrers": 10,
       "referrersByKind": {
         "code": 3,
         "config": 0,
         "snapshot": 0,
-        "markdownLive": 9,
+        "markdownLive": 7,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 12,
+      "liveReferrers": 10,
       "sampleReferrers": [
         ".remit/invariants.md",
         "CHANGELOG.md",
@@ -101,8 +101,6 @@
         "rendered/skills/standard/plan/references/spec-template.md",
         "src/workflow/design-record/exploration-depth.ts",
         "tests/integration/bootstrap-source-gates.test.ts",
-        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md",
-        "tools/audit/test-fixtures/measured-premises/rev3-internal-mechanics-overhaul.md",
         "tools/conformance/src/censuses/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
@@ -151,29 +149,29 @@
     "docs/rca": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 21,
+      "externalReferrers": 20,
       "referrersByKind": {
         "code": 3,
         "config": 4,
         "snapshot": 0,
-        "markdownLive": 11,
+        "markdownLive": 10,
         "markdownArchival": 0,
         "other": 3
       },
-      "liveReferrers": 21,
+      "liveReferrers": 20,
       "sampleReferrers": [
         ".claude/scripts/workflow-state.sh",
         ".github/workflows/benchmark-gate.yml",
         ".github/workflows/ci.yml",
         ".github/workflows/eval-gate.yml",
         ".github/workflows/release.yml",
-        "CLAUDE.md",
         "content/design/skills/plan/references/spec-template.md",
         "content/remediation/skills/debug/SKILL.md",
         "content/remediation/skills/debug/references/investigation-checklist.md",
         "content/remediation/skills/debug/references/rca-template.md",
         "content/remediation/skills/debug/references/thorough-track.md",
-        "rendered/skills/standard/debug/SKILL.md"
+        "rendered/skills/standard/debug/SKILL.md",
+        "rendered/skills/standard/debug/references/investigation-checklist.md"
       ],
       "sampleLiveCodeReferrers": [
         "tests/unit/event-store/single-composition-root.test.ts",
@@ -184,16 +182,16 @@
     "docs/guides": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 12,
+      "externalReferrers": 9,
       "referrersByKind": {
-        "code": 6,
+        "code": 4,
         "config": 1,
         "snapshot": 0,
-        "markdownLive": 5,
+        "markdownLive": 4,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 12,
+      "liveReferrers": 9,
       "sampleReferrers": [
         ".github/workflows/ci.yml",
         ".remit/invariants.md",
@@ -203,18 +201,13 @@
         "tests/evals/receipt_inspection.md",
         "tests/scripts/ci-topology.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
-        "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tools/audit/gates/check-measured-premises.mjs",
-        "tools/audit/gates/guard-inventory/audit.ts",
-        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
+        "tests/unit/architecture/vocabulary-lint.test.ts"
       ],
       "sampleLiveCodeReferrers": [
         "src/verbs/init/seed-remit-config.ts",
         "tests/scripts/ci-topology.test.ts",
         "tests/unit/architecture/invariants-loader.test.ts",
-        "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tools/audit/gates/check-measured-premises.mjs",
-        "tools/audit/gates/guard-inventory/audit.ts"
+        "tests/unit/architecture/vocabulary-lint.test.ts"
       ]
     },
     "docs/references": {
@@ -367,22 +360,21 @@
     "docs/migrations": {
       "disposition": "delete",
       "ownFiles": 1,
-      "externalReferrers": 5,
+      "externalReferrers": 4,
       "referrersByKind": {
         "code": 3,
         "config": 0,
         "snapshot": 0,
-        "markdownLive": 2,
+        "markdownLive": 1,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 5,
+      "liveReferrers": 4,
       "sampleReferrers": [
         "tests/scripts/migration-followups.test.ts",
         "tests/unit/events/event-name.test.ts",
         "tools/audit/comment-quality/audit.md",
-        "tools/audit/prose-manifest.ts",
-        "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
+        "tools/audit/prose-manifest.ts"
       ],
       "sampleLiveCodeReferrers": [
         "tests/scripts/migration-followups.test.ts",
@@ -393,40 +385,38 @@
     "docs/evals": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 2,
+      "externalReferrers": 1,
       "referrersByKind": {
         "code": 1,
-        "config": 1,
+        "config": 0,
         "snapshot": 0,
         "markdownLive": 0,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 2,
+      "liveReferrers": 1,
       "sampleReferrers": [
-        "tests/architecture/test-inventory.test.ts",
-        "tools/audit/test-inventory-baseline.json"
+        "tests/architecture/test-tree-contract.test.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "tests/architecture/test-inventory.test.ts"
+        "tests/architecture/test-tree-contract.test.ts"
       ]
     },
     "docs/schemas": {
       "disposition": "re-home",
       "ownFiles": 0,
-      "externalReferrers": 2,
+      "externalReferrers": 1,
       "referrersByKind": {
         "code": 0,
-        "config": 1,
+        "config": 0,
         "snapshot": 0,
         "markdownLive": 1,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 2,
+      "liveReferrers": 1,
       "sampleReferrers": [
-        "CHANGELOG.md",
-        "tools/audit/test-inventory-baseline.json"
+        "CHANGELOG.md"
       ],
       "sampleLiveCodeReferrers": []
     },

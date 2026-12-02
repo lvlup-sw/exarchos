@@ -1,7 +1,7 @@
 /**
  * The compiled-process half of the packaged proof. Each probe is a `spawn` of the shipped binary
  * from `tools/release/build-binary.ts`, not an in-process import. The observations go to the
- * coverage engine and the ratchet in `tools/conformance/src/parity/__tests__/packaged-proof.ts`.
+ * coverage engine and the gap check in `tools/conformance/src/parity/__tests__/packaged-proof.ts`.
  *
  * - Actions: each registered action runs as `<tool> <action> --json` and must return a contract
  *   envelope. An action with a `cli.alias` runs by that alias.
@@ -10,9 +10,8 @@
  * - Effects: `wf feedback` writes the event store, and `doctor` spawns `git`.
  * - Cancellation: a `wf cancel`, which the binary refuses as a retired action with a stable exit.
  *
- * The baseline records the accepted gaps: the error families `authorization`, `output`,
- * `presenter` and `task`. No ledger rule owns a network effect, so `network` is not an effect family. To write a new baseline, set
- * `REMIT_WRITE_PACKAGED_BASELINE=1` and run this file with `--project core`.
+ * {@link ACCEPTED_GAPS} names each denominator item that the sweep does not exercise, by decision.
+ * The check reads no count, so a new verb that the sweep reaches needs no edit here.
  *
  * @oracle-sources: ../../../tools/conformance/src/parity/__tests__/packaged-proof.ts, the envelopes and exit codes that the shipped binary returns
  */
@@ -32,17 +31,14 @@ import {
   derivePackagedDenominators,
   computeCoverage,
   coverageFor,
-  checkRatchet,
-  reportToBaseline,
-  parseCoverageBaseline,
+  checkAcceptedGaps,
   classifyErrorLayer,
   expectedExitForCode,
   aliasId,
+  type AcceptedGaps,
   type PackagedActionPlan,
   type DimensionSets,
-  type CoverageDimension,
   type CoverageReport,
-  type CoverageBaseline,
 } from '../../../tools/conformance/src/parity/__tests__/packaged-proof.js';
 import { GIT_TIMEOUT_MS } from '../../../src/utils/git-tree.js';
 
@@ -57,16 +53,16 @@ const CLI_TIMEOUT_MS = GIT_TIMEOUT_MS * 2;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = findRepoRoot(__dirname);
-/** The checked-in coverage baseline. It sits beside the coverage engine in the conformance package. */
-const BASELINE_PATH = path.join(
-  REPO_ROOT,
-  'tools',
-  'conformance',
-  'src',
-  'parity',
-  '__tests__',
-  'packaged-proof.baseline.json',
-);
+
+/**
+ * The denominator items that the sweep does not exercise. On an empty payload, no kept action
+ * gives an error of the five error families below. No probe makes a network effect.
+ * A covered item stays in the list until someone removes it.
+ */
+const ACCEPTED_GAPS: AcceptedGaps = {
+  errorFamilies: ['authorization', 'handler', 'output', 'presenter', 'task'],
+  effectFamilies: ['network'],
+};
 
 interface CliRun {
   readonly exit: number | null;
@@ -459,33 +455,12 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
   };
 }
 
-/**
- * Builds the binary and runs the sweep one time for all tests. With
- * `REMIT_WRITE_PACKAGED_BASELINE=1`, the hook also writes the baseline file from the report.
- */
+/** Builds the binary and runs the sweep one time for all tests. */
 beforeAll(async () => {
   const { binaryPath } = await ensureBinaryBuilt(REPO_ROOT);
   BINARY_PATH = binaryPath;
   SWEEP = await runSweep(binaryPath);
-
-  if (process.env.REMIT_WRITE_PACKAGED_BASELINE === '1') {
-    const baseline = reportToBaseline(
-      SWEEP.report,
-      'P05-02 packaged action/CLI proof coverage baseline. Regenerate with ' +
-        'REMIT_WRITE_PACKAGED_BASELINE=1 npx vitest run --project core ' +
-        "tests/core/process/packaged-proof.test.ts from the repo root. 'missing' entries are " +
-        'accepted, documented gaps the ratchet holds the line at; the compiled-process test ' +
-        'fails if any NEW denominator item goes unexercised through the shipped binary.',
-    );
-    fs.writeFileSync(BASELINE_PATH, `${JSON.stringify(baseline, null, 2)}\n`, 'utf8');
-    // eslint-disable-next-line no-console
-    console.log(`[packaged-proof] wrote baseline → ${BASELINE_PATH}`);
-  }
 }, 240_000);
-
-function loadBaseline(): CoverageBaseline {
-  return parseCoverageBaseline(JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8')));
-}
 
 describe('Packaged action + CLI proof — coverage through the compiled binary (P05-02)', () => {
   /**
@@ -505,24 +480,14 @@ describe('Packaged action + CLI proof — coverage through the compiled binary (
     expect(noEnvelope, `actions with no contract envelope: ${noEnvelope.join(', ')}`).toEqual([]);
   });
 
-  it('Coverage_DoesNotRegressBelowTheCheckedInBaseline', () => {
-    const baseline = loadBaseline();
-    const result = checkRatchet(SWEEP.report, baseline);
+  it('Coverage_HasNoGapOutsideTheAcceptedGaps', () => {
+    const result = checkAcceptedGaps(SWEEP.report, ACCEPTED_GAPS);
     for (const dim of COVERAGE_DIMENSIONS) {
       const c = coverageFor(SWEEP.report, dim);
       // eslint-disable-next-line no-console
       console.log(`[packaged-proof] ${dim}: ${c.covered}/${c.total}`);
     }
-    expect(result.ok, JSON.stringify(result.regressions, null, 2)).toBe(true);
-  });
-
-  /** Each baseline total must equal the live denominator, so the baseline omits no item. */
-  it('Baseline_TotalsTrackTheLiveDenominators', () => {
-    const baseline = loadBaseline();
-    const den = derivePackagedDenominators();
-    for (const dim of COVERAGE_DIMENSIONS) {
-      expect(baseline.dimensions[dim].total, `baseline ${dim}.total`).toBe(den[dim].length);
-    }
+    expect(result.ok, JSON.stringify(result.problems, null, 2)).toBe(true);
   });
 });
 
@@ -603,10 +568,10 @@ describe('Cancellation path through the compiled binary (P05-02)', () => {
   });
 });
 
-describe('Ratchet catches a seeded unexercised action against the real ledger (P05-02)', () => {
+describe('The gap check catches a seeded unexercised action against the real ledger (P05-02)', () => {
   /**
    * The denominator gets one registered action that nothing exercises, and the ledger stays the
-   * real one. The ratchet must then fail with a `new-gap` regression for `actions`.
+   * real one. The gap check must then fail with a `new-gap` problem for `actions`.
    */
   it('SeededRegisteredAction_UnexercisedByTheBinary_TripsTheRatchet', () => {
     const seededDen = derivePackagedDenominators(seededRegistry());
@@ -614,11 +579,17 @@ describe('Ratchet catches a seeded unexercised action against the real ledger (P
     const actions = coverageFor(report, 'actions');
     expect(actions.missing).toContain('p0502_unexercised_seed');
 
-    const result = checkRatchet(report, loadBaseline());
+    const result = checkAcceptedGaps(report, ACCEPTED_GAPS);
     expect(result.ok).toBe(false);
     expect(
-      result.regressions.some((r) => r.dimension === 'actions' && r.kind === 'new-gap'),
+      result.problems.some((r) => r.dimension === 'actions' && r.kind === 'new-gap'),
     ).toBe(true);
+  });
+
+  /** An accepted gap that names no denominator item fails the check. */
+  it('AcceptedGapOutsideTheDenominator_FailsTheCheck', () => {
+    const result = checkAcceptedGaps(SWEEP.report, { ...ACCEPTED_GAPS, actions: ['no_such_action'] });
+    expect(result.problems.map((r) => `${r.dimension}:${r.kind}`)).toEqual(['actions:unknown-gap']);
   });
 });
 

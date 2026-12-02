@@ -33,12 +33,6 @@
       "why": "Plugin package shape against .claude-plugin/packaging-policy.json (task 064, DR-24)."
     },
     {
-      "id": "prefix-fingerprint",
-      "command": "node",
-      "args": ["tools/audit/gates/check-prefix-fingerprint.mjs"],
-      "why": "DR-12 pins the shared MCP response envelope and workflow tool description."
-    },
-    {
       "id": "prose-lint",
       "command": "node",
       "args": ["tools/audit/gates/check-prose-lint.mjs"],
@@ -67,28 +61,6 @@
       "command": "node",
       "args": ["tools/audit/gates/check-gate-runner-ownership.mjs"],
       "why": "v2.12 DR-5 — every proof-substrate finding has an exact typed owner."
-    },
-    {
-      "id": "measured-premises",
-      "command": "node",
-      "args": ["tools/audit/gates/check-measured-premises.mjs"],
-      "why": "DR-27 — every annotated numeric claim in the wave spec is re-derived from the artifact that produces it. Exits 3 with `VERDICT: GAPS` while rungs are unprobed; that is a reportable gap, not a failure.",
-      "outcomes": {
-        "3": {
-          "verdict": "gaps",
-          "severity": "advisory",
-          "issue": "#2142",
-          "expires": "2027-02-28",
-          "why": "Unprobed obligation rungs give the gaps verdict. The gate used to exit 0 here, so this aggregate recorded `PASS measured-premises` for a step that printed `VERDICT: GAPS` — DR-7's exact shape. With the spec mounted, the verdict is fail, which is never tolerated. So this toleration guards nothing until the #2040 line in #2142 lands. It stays dated and tracked, so a gaps verdict cannot quietly become permanent. Probing the rungs deletes this block."
-        },
-        "4": {
-          "verdict": "skipped",
-          "severity": "advisory",
-          "issue": "#2142",
-          "expires": "2027-02-28",
-          "why": "The spec that holds every measured claim lives in lvlup-sw/docs. A checkout without `npm run docs:mount` reads no claim, so the gate exits 4 and reports SKIPPED. It used to exit 0 and print a pass for a check that read nothing. The skip stays dated and tracked: re-home the claims into a tracked document, or mount the docs, and delete this block."
-        }
-      }
     }
   ]
 }

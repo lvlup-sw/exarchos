@@ -1,6 +1,14 @@
-import { existsSync, readFileSync } from 'node:fs';
+/**
+ * The registered-actions snapshot: the one checked-in pin of the verb set and the event types.
+ *
+ * The snapshot is a projection of `src/registry/` and the event annotations. One acceptance test
+ * compares it with the live registry. To regenerate it after a deliberate change, run
+ * `npx tsx tools/audit/registered-actions-denominator.ts`. The script keeps the hand-recorded
+ * `note` and `storedShapes` fields.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { EVENT_ANNOTATIONS } from '../../src/events/event-annotations.js';
 import { TOOL_REGISTRY } from '../../src/registry.js';
 
@@ -93,6 +101,35 @@ export function snapshotMatchesLiveRegistry(
   );
 }
 
+/** The text of the snapshot file for the live registry, with the recorded fields of `previous` kept. */
+function renderRegisteredActionsSnapshot(previous: unknown, capturedAt: string): string {
+  const live = measureLiveRegisteredActions();
+  const recorded = typeof previous === 'object' && previous !== null ? previous : {};
+  const snapshot = {
+    note: Reflect.get(recorded, 'note'),
+    capturedAt,
+    counts: live.counts,
+    tools: live.tools,
+    eventTypes: live.eventTypes,
+    storedShapes: Reflect.get(recorded, 'storedShapes'),
+  };
+  return `${JSON.stringify(snapshot, null, 2)}\n`;
+}
+
+/** Writes the snapshot from the live registry. It changes the capture date only when the content changes. */
+function regenerate(snapshotFile: string = REGISTERED_ACTIONS_SNAPSHOT_FILE): void {
+  const before = readFileSync(snapshotFile, 'utf8');
+  const previous: unknown = JSON.parse(before);
+  const previousDate = Reflect.get(typeof previous === 'object' && previous !== null ? previous : {}, 'capturedAt');
+  const kept = renderRegisteredActionsSnapshot(previous, typeof previousDate === 'string' ? previousDate : '');
+  if (kept === before) {
+    console.log(`${path.relative(REPO_ROOT, snapshotFile)} already matches the live registry`);
+    return;
+  }
+  writeFileSync(snapshotFile, renderRegisteredActionsSnapshot(previous, new Date().toISOString().slice(0, 10)));
+  console.log(`wrote ${path.relative(REPO_ROOT, snapshotFile)}`);
+}
+
 /**
  * The compiled CLI surface and the proof fixtures are gone.
  * The check is true when those generated files stay absent.
@@ -104,4 +141,9 @@ export function generatedProjectionsMatchLive(): boolean {
     !existsSync(path.join(generatedDir, 'cli-surface.json')) &&
     !existsSync(path.join(compilerDir, 'proof-fixtures.json'))
   );
+}
+
+const invokedAs = process.argv[1];
+if (invokedAs !== undefined && import.meta.url === pathToFileURL(path.resolve(invokedAs)).href) {
+  regenerate();
 }

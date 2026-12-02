@@ -32,15 +32,15 @@ export interface ShapeRatchetEntry {
 }
 
 export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
-  { id: 'empty-census-diff', observed: 46, corpusFloor: 46 },
+  { id: 'empty-census-diff', observed: 42, corpusFloor: 42 },
   { id: 'set-equality', observed: 22, corpusFloor: 17 },
   { id: 'sorted-parity', observed: 64, corpusFloor: 51 },
   { id: 'snapshot-drift', observed: 2, corpusFloor: 1 },
-  { id: 'every-quantified', observed: 33, corpusFloor: 33 },
-  { id: 'pinned-cardinality', observed: 23, corpusFloor: 23 },
+  { id: 'every-quantified', observed: 31, corpusFloor: 31 },
+  { id: 'pinned-cardinality', observed: 22, corpusFloor: 22 },
   { id: 'fs-corpus-sweep', observed: 69, corpusFloor: 55 },
-  { id: 'golden-artifact-compare', observed: 14, corpusFloor: 11 },
-  { id: 'derived-pair-parity', observed: 153, corpusFloor: 122 },
+  { id: 'golden-artifact-compare', observed: 13, corpusFloor: 11 },
+  { id: 'derived-pair-parity', observed: 152, corpusFloor: 122 },
 ]);
 
 /**

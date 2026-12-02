@@ -15,14 +15,11 @@
   },
   "include": [
     "src/**/*",
-    // `bindings/registry.ts` binds the LIVE registry by design, and the registry
+    // The `bindings/` modules bind the LIVE subject by design, and the subject
     // transitively reaches the SQLite backend, whose `bun:sqlite` import is typed
     // only by this ambient shim. The subject's own tsconfig picks it up through
     // its `src/**/*`; this project has to name it.
-    "../../src/storage/__shims__/bun-sqlite.d.ts",
-    // NodeNext will not attach a sibling `.d.ts` to a `.mjs` import across
-    // this package boundary. The `.d.mts` sidecar is the matching declaration.
-    "../audit/lib/codeowners-match.d.mts"
+    "../../src/storage/__shims__/bun-sqlite.d.ts"
   ],
   "exclude": ["node_modules", "**/*.test.ts"]
 }

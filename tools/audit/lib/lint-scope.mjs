@@ -2,8 +2,8 @@
 /**
  * @fileoverview The files that the shared ESLint run reads.
  *
- * Three consumers use this scope: the `files` key in `eslint.config.js`, the `lint` script in
- * `package.json`, and the guard-liveness measurer. A test compares the script with these globs.
+ * Two consumers use this scope: the `files` key in `eslint.config.js` and the `lint` script in
+ * `package.json`. A test compares the script with these globs.
  * The globs use brace sets, so `globsMatch` expands them before it compares a path.
  */
 
