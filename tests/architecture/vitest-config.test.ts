@@ -275,7 +275,7 @@ describe('vitest.config', () => {
       .filter(sharesAProcess)
       .map((block) => block['name']);
 
-    expect(shared).toEqual(expect.arrayContaining(['core', 'outcome']));
+    expect(shared).toEqual(expect.arrayContaining(['core', 'outcome', 'acceptance']));
   });
 
   /** A project that skips either rule appears by name. Its compliant twin does not. */
