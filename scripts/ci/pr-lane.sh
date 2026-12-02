@@ -9,12 +9,14 @@
 # installs from the lockfile with no package scripts, then runs
 # `npm run ci:pr:<suite>` offline. tools/ci/pr-lane.mjs owns what each suite runs.
 #
-# Only the static suite builds better-sqlite3 from source. It builds in the
-# background while the compile steps run, and pr-lane.mjs waits for it before
-# any step that can load it. The static suite then uploads the module as a
-# build artifact. Its name holds the package version, the Node ABI, the
-# platform and the CPU. The tests suite downloads that artifact and loads it
-# once. When either action fails, the tests suite builds the module again.
+# Each suite first looks for a better-sqlite3 module that the CI image built.
+# Its path holds the lockfile version, the Node ABI, the platform and the CPU.
+# The suite copies that module and loads it once. When the image has no such
+# module, the static suite builds it from source in the background while the
+# compile steps run. pr-lane.mjs waits for that build before any step that can
+# load the module. The static suite then uploads the module as a build
+# artifact, and the tests suite downloads it and loads it once. When the
+# download or the load fails, the tests suite builds the module from source.
 #
 # The credential-free lane installs only from the public npm registry.
 set -euo pipefail
@@ -112,10 +114,14 @@ export npm_config_userconfig="$work/user.npmrc" npm_config_globalconfig="$work/g
 phase "Installing"
 npm ci --ignore-scripts
 
-native_name="$(node -p '["better-sqlite3", require("./node_modules/better-sqlite3/package.json").version, "abi" + process.versions.modules, process.platform, process.arch].join("-") + ".node"')"
-if [[ ! "$native_name" =~ ^better-sqlite3-[0-9A-Za-z.+-]+-abi[0-9]+-[a-z0-9]+-[a-z0-9]+\.node$ ]]; then
-  fail "unexpected native module name: ${native_name}"
+native_version="$(jq -r '.packages["node_modules/better-sqlite3"].version // empty' package-lock.json)"
+native_abi="$(node -p 'process.versions.modules')"
+native_target="$(node -p 'process.platform + "-" + process.arch')"
+if [[ ! "$native_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ! "$native_abi" =~ ^[0-9]+$ || ! "$native_target" =~ ^[a-z0-9]+-[a-z0-9]+$ ]]; then
+  fail "unexpected better-sqlite3 key: version '${native_version}', ABI '${native_abi}', target '${native_target}'"
 fi
+native_name="better-sqlite3-${native_version}-abi${native_abi}-${native_target}.node"
+native_baked="/opt/prebuilt/better-sqlite3/${native_version}/node-v${native_abi}-${native_target}/better_sqlite3.node"
 native_module=node_modules/better-sqlite3/build/Release/better_sqlite3.node
 
 native_check() {
@@ -139,6 +145,13 @@ native_build_and_share() {
   mv "$work/native.status.tmp" "$work/native.status"
 }
 
+native_use_baked() {
+  [[ -f "$native_baked" && ! -L "$native_baked" ]] || return 1
+  mkdir -p "$(dirname "$native_module")"
+  cp "$native_baked" "$native_module"
+  native_check
+}
+
 native_restore() {
   command -v buildkite-agent >/dev/null || return 1
   mkdir -p "$work/native-in"
@@ -150,7 +163,11 @@ native_restore() {
 }
 
 native_pid=""
-if [[ "$suite" == static ]]; then
+phase "Looking for ${native_baked} in the CI image"
+if native_use_baked; then
+  echo "using the better-sqlite3 module that the CI image built"
+elif [[ "$suite" == static ]]; then
+  rm -f "$native_module"
   phase "Building ${native_name} in the background"
   native_build_and_share >"$work/native.log" 2>&1 &
   native_pid=$!
