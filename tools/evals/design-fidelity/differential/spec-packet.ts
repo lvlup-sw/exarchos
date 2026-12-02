@@ -1,6 +1,6 @@
 /**
- * The packet of a spec extractor: the work directory that a subject agent gets, with a list of
- * anchors and the render targets of the item.
+ * The packet of a spec extractor. It is the work directory that a subject agent gets. A list of
+ * anchors and the render targets of the item go beside it.
  *
  * The packet holds no gold record, no reference and no variant id. The anchor list and the render
  * list go to the extractor in its prompt, so no file of the work directory changes.
