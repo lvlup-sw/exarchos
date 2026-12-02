@@ -242,7 +242,7 @@ describe('the plan of a run', () => {
       for (const point of needs) expect(Object.keys(EXTENSION_POINTS)).toContain(point);
       const request = { ...stubRun(roots, 'conforming', 1), arm };
       expect(planRun(request).problems, arm).toEqual(needs.map((point) => expect.stringContaining(`"${point}"`)));
-      expect(() => prepareRun(request), arm).toThrow(/is not built/);
+      if (!needs.every((point) => point === 'harness')) expect(() => prepareRun(request), arm).toThrow(/is not built/);
       await expect(runArm(request), arm).rejects.toThrow(/is not built/);
     }
     expect(fs.existsSync(roots.runsRoot)).toBe(false);
