@@ -15,7 +15,7 @@
   },
   "include": [
     "src/**/*",
-    // `bindings/registry.ts` binds the LIVE registry by design, and the registry
+    // The `bindings/` modules bind the LIVE subject by design, and the subject
     // transitively reaches the SQLite backend, whose `bun:sqlite` import is typed
     // only by this ambient shim. The subject's own tsconfig picks it up through
     // its `src/**/*`; this project has to name it.

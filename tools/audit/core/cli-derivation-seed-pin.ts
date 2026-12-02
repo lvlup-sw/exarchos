@@ -11,8 +11,7 @@
 // If `auditCliDerivationSeedIntegrity()` fails, the key set changed, and no such
 // change is legal. When the allowlist reaches zero entries, delete this file.
 //
-// `tools/conformance/src/output-schema-seed-pin.ts` and
-// `tools/conformance/src/report-coupling-seed-pin.ts` use the same waiver-ledger idiom.
+// `tools/conformance/src/report-coupling-seed-pin.ts` uses the same waiver-ledger idiom.
 
 /**
  * `sha256` over the sorted names of the ten hand-written top-level CLI verbs.
@@ -32,8 +31,8 @@ export const CLI_DERIVATION_SEED_DIGEST_ALGORITHM = 'sha256';
 
 /**
  * The one deadline for each CLI-derivation waiver, the uniform horizon of the ten
- * seed entries on 2026-08-07. It is the same date as `VACUITY_EXPIRY_HORIZON` and
- * `REPORT_COUPLING_EXPIRY_HORIZON`, so one program debt has one renewal decision.
+ * seed entries on 2026-08-07. It is the same date as `REPORT_COUPLING_EXPIRY_HORIZON`,
+ * so one program debt has one renewal decision.
  *
  * A waiver cannot name its own deadline. An entry whose `expires` is later than this
  * date fails with `WAIVER_BEYOND_HORIZON`, so a renewal must edit this one line.

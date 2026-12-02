@@ -17,7 +17,6 @@
         "src/install/install-skills.ts",
         "src/install/skills-guard.ts",
         "src/projections/index.ts",
-        "tools/audit/gates/prefix-fingerprint/fingerprint-cli.ts",
         "tools/audit/gates/prose-lint/prose-lint-cli.ts",
         "tools/audit/knip-diff.ts",
         "tests/**/*.test.ts",

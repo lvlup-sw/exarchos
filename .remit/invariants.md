@@ -906,12 +906,9 @@ invariants:
         Report each vacuous declaration by action + file:line. The live baseline
         is enumerated by
         `tools/conformance/src/output-schema-census.ts` — read
-        it rather than quoting a count — and pinned shrink-only by the allowlist
-        in `src/output-schema-vacuity-allowlist.ts`, whose
-        key set is frozen in
-        `tools/conformance/src/output-schema-seed-pin.ts`. A diff adding a
-        vacuous declaration, or moving an allowlist entry sideways rather than
-        off, is a violation.
+        it rather than quoting a count — and held shrink-only by
+        `VACUITY_WAIVERS` in `src/output-schema-declaration.ts`. A diff adding a
+        vacuous declaration, or adding a waiver id, is a violation.
     severity:
       default: advisory
     integrity-class: substrate

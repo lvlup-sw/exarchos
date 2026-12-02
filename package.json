@@ -45,7 +45,6 @@
     "ci:pr:tests": "node tools/ci/pr-lane.mjs tests",
     "vendor:sync:pm-detector": "tsx tools/audit/core/sync-vendor-pm-detector.ts",
     "vendor:check:pm-detector": "tsx tools/audit/core/sync-vendor-pm-detector.ts --check",
-    "desc:budget-guard": "tsx tools/conformance/src/description-budget-cli.ts",
     "skills:guard": "npm run render:guard",
     "prepare": "tsc",
     "bench": "vitest bench --project core",

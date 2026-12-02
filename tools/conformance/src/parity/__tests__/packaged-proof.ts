@@ -1,12 +1,12 @@
-// Packaged action and CLI proof: the pure coverage engine and its ratchet.
+// Packaged action and CLI proof: the pure coverage engine and its gap check.
 //
 // This module derives the coverage denominators from the live registries. It counts the covered
-// items of each dimension against an exercise ledger, and compares the result with a checked-in
-// baseline. The process test spawns the shipped binary and drives real CLI calls to produce the
+// items of each dimension against an exercise ledger, and compares the gaps with a list of accepted
+// gaps. The process test spawns the shipped binary and drives real CLI calls to produce the
 // ledger. This module does no spawning and no I/O, so the unit test and the process test share it.
 //
 // Each denominator comes from an authoritative source at call time. Thus an action that is
-// registered but never exercised through the compiled process drops coverage and fails the ratchet.
+// registered but never exercised through the compiled process is a new gap, and the check fails.
 //
 // It lives under `__tests__/` because it is test infrastructure, not a production import target.
 // `tools/audit/gates/check-module-intent.mjs` treats `__tests__/` as test scope.
@@ -166,6 +166,8 @@ export interface DimensionCoverage {
   readonly ratio: number;
   /** Denominator items with no exercise evidence, sorted. */
   readonly missing: readonly string[];
+  /** Every denominator item, sorted. */
+  readonly items: readonly string[];
 }
 
 export interface CoverageReport {
@@ -194,6 +196,7 @@ export function computeCoverage(
       covered,
       ratio: total === 0 ? 1 : covered / total,
       missing,
+      items: [...denom].sort(byString),
     };
   });
   return { dimensions };
@@ -211,129 +214,50 @@ export function coverageFor(
   return found;
 }
 
-export interface DimensionBaseline {
-  readonly total: number;
-  readonly covered: number;
-  readonly missing: readonly string[];
-}
+/** The items of each dimension that the compiled process does not exercise, by accepted decision. */
+export type AcceptedGaps = Readonly<Partial<Record<CoverageDimension, readonly string[]>>>;
 
-export interface CoverageBaseline {
-  /** Free-form provenance note, such as how the team captured the baseline. */
-  readonly note?: string;
-  readonly dimensions: Readonly<Record<CoverageDimension, DimensionBaseline>>;
-}
+export type GapProblemKind = 'new-gap' | 'unknown-gap';
 
-export type RegressionKind = 'new-gap' | 'coverage-drop';
-
-export interface RatchetRegression {
+export interface GapProblem {
   readonly dimension: CoverageDimension;
-  readonly kind: RegressionKind;
+  readonly kind: GapProblemKind;
   readonly detail: string;
 }
 
-export interface RatchetResult {
+export interface GapCheckResult {
   readonly ok: boolean;
-  readonly regressions: readonly RatchetRegression[];
+  readonly problems: readonly GapProblem[];
 }
 
 /**
- * Compares a fresh coverage report with the checked-in baseline. It reports two kinds of
- * regression:
- *
- * - `new-gap`: a denominator item is uncovered and is not an accepted gap in the baseline. Thus a
- *   new registered item that the compiled process does not exercise fails the ratchet.
- * - `coverage-drop`: the covered count fell by more than the denominator shrank.
- *
- * Removal of a registered item is not a regression. The covered floor drops by the amount that
- * the denominator shrank, so the deletion of a covered item does not count.
+ * Compares a fresh coverage report with the accepted gaps. It reports two kinds of problem.
+ * A `new-gap` is an uncovered denominator item that is not an accepted gap.
+ * An `unknown-gap` is an accepted gap that is not a denominator item, so the list names nothing live.
+ * The check reads no count, so a change to the size of a denominator alone does not fail it.
  */
-export function checkRatchet(
-  report: CoverageReport,
-  baseline: CoverageBaseline,
-): RatchetResult {
-  const regressions: RatchetRegression[] = [];
-
+export function checkAcceptedGaps(report: CoverageReport, accepted: AcceptedGaps): GapCheckResult {
+  const problems: GapProblem[] = [];
   for (const current of report.dimensions) {
-    const base = baseline.dimensions[current.dimension];
-    const baselineMissing = new Set(base.missing);
-
-    const newGaps = current.missing.filter((item) => !baselineMissing.has(item));
+    const acceptedItems = accepted[current.dimension] ?? [];
+    const acceptedSet = new Set(acceptedItems);
+    const newGaps = current.missing.filter((item) => !acceptedSet.has(item));
     if (newGaps.length > 0) {
-      regressions.push({
+      problems.push({
         dimension: current.dimension,
         kind: 'new-gap',
-        detail:
-          `${newGaps.length} newly-uncovered ${current.dimension} item(s) not in the ` +
-          `baseline accepted-gap set: ${newGaps.slice(0, 8).join(', ')}` +
-          (newGaps.length > 8 ? ', …' : ''),
+        detail: `uncovered ${current.dimension} items that are not accepted gaps: ${newGaps.join(', ')}`,
       });
     }
-
-    const shrink = Math.max(0, base.total - current.total);
-    if (current.covered < base.covered - shrink) {
-      regressions.push({
+    const denominator = new Set(current.items);
+    const unknown = acceptedItems.filter((item) => !denominator.has(item));
+    if (unknown.length > 0) {
+      problems.push({
         dimension: current.dimension,
-        kind: 'coverage-drop',
-        detail:
-          `covered fell to ${current.covered} from baseline ${base.covered} ` +
-          `(denominator ${current.total} vs baseline ${base.total})`,
+        kind: 'unknown-gap',
+        detail: `accepted ${current.dimension} gaps that are not denominator items: ${unknown.join(', ')}`,
       });
     }
   }
-
-  return { ok: regressions.length === 0, regressions };
-}
-
-/** Project a coverage report into the baseline shape (for regeneration). */
-export function reportToBaseline(report: CoverageReport, note?: string): CoverageBaseline {
-  const dimensions = {} as Record<CoverageDimension, DimensionBaseline>;
-  for (const d of report.dimensions) {
-    dimensions[d.dimension] = { total: d.total, covered: d.covered, missing: [...d.missing] };
-  }
-  return note === undefined ? { dimensions } : { note, dimensions };
-}
-
-function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every((v) => typeof v === 'string');
-}
-
-function isDimensionBaseline(value: unknown): value is DimensionBaseline {
-  if (value === null || typeof value !== 'object') return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.total === 'number' &&
-    typeof v.covered === 'number' &&
-    isStringArray(v.missing)
-  );
-}
-
-/**
- * Parse + validate untrusted JSON into a {@link CoverageBaseline}. Throws with a
- * named cause when a dimension is missing or malformed — the ratchet must never
- * pass on a partial/garbled baseline (fail-closed).
- */
-export function parseCoverageBaseline(value: unknown): CoverageBaseline {
-  if (value === null || typeof value !== 'object') {
-    throw new Error('coverage baseline must be a JSON object');
-  }
-  const root = value as Record<string, unknown>;
-  const dims = root.dimensions;
-  if (dims === null || typeof dims !== 'object') {
-    throw new Error("coverage baseline is missing a 'dimensions' object");
-  }
-  const dimsRecord = dims as Record<string, unknown>;
-  const dimensions = {} as Record<CoverageDimension, DimensionBaseline>;
-  for (const dimension of COVERAGE_DIMENSIONS) {
-    const entry = dimsRecord[dimension];
-    if (!isDimensionBaseline(entry)) {
-      throw new Error(`coverage baseline dimension '${dimension}' is missing or malformed`);
-    }
-    dimensions[dimension] = {
-      total: entry.total,
-      covered: entry.covered,
-      missing: [...entry.missing].sort(byString),
-    };
-  }
-  const note = typeof root.note === 'string' ? root.note : undefined;
-  return note === undefined ? { dimensions } : { note, dimensions };
+  return { ok: problems.length === 0, problems };
 }

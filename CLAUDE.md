@@ -131,10 +131,10 @@ them locally.
   `.remit/comment-policy.json`. `npm run lint:comments` enforces all three rules. Existing
   violations sit in `tools/audit/comment-quality/baseline.tsv`, which only shrinks: an edited
   comment must pass.
-- **Pinned counts are regenerated, not hand-edited** — a new verb moves the action snapshot,
-  the verb-registration baseline, the call-shape census, the packaged-proof baseline and the
-  prefix fingerprint. Regenerate each with its own script and record the prefix fingerprint in
-  its own commit.
+- **Pinned counts are regenerated, not hand-edited** — the verb set has one checked-in pin,
+  `tools/audit/registered-actions-snapshot.json`. A new verb moves only that file. Regenerate it
+  with `npx tsx tools/audit/registered-actions-denominator.ts`.
+  `tests/acceptance/action-contract-projections.test.ts` compares it with `src/registry/`.
 
 ## Workflow Dispatch
 

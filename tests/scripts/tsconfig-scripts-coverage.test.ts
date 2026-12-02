@@ -51,7 +51,6 @@ const REQUIRED_MEMBERS: readonly string[] = [
   'tools/audit/core/cli-derivation-guard.ts',
   'tools/audit/core/cli-vocab-guard.ts',
   'tools/audit/tsconfig-strictness/count-casts.ts',
-  'tools/audit/cycle-gate.ts',
   'tools/audit/knip-diff.ts',
   'tools/audit/register-entry-schema.ts',
   'tools/audit/check-base-substrate.ts',

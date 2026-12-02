@@ -35,7 +35,6 @@ export const LEGACY_SHAPE_DEBT: readonly string[] = Object.freeze([
   'tests/unit/runtime/agents/plugin-manifest.test.ts',
   'tests/unit/architecture/catalog-sources.test.ts',
   'tests/unit/architecture/check-evaluator.test.ts',
-  'tools/conformance/src/description-budget.test.ts',
   'tests/unit/architecture/dev-catalog-content.test.ts',
   'tests/unit/architecture/dev-catalog-ref-paths.test.ts',
   'tests/unit/architecture/effect-ledger.test.ts',

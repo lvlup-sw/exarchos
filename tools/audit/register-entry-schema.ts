@@ -1,7 +1,7 @@
 /**
  * The shared validator for register entries. A register is a hand-kept allowlist
- * that exempts an item from an automated gate. Examples are the knip dead-export
- * allowlist in `knip-diff.ts` and the cycle baseline in `cycle-gate.ts`.
+ * that exempts an item from an automated gate. An example is the knip dead-export
+ * allowlist in `knip-diff.ts`.
  *
  * Each entry has an owner, a rationale, and exactly one of `expires` or `permanent`.
  * The key fields differ per register. A new register passes its key fields to
@@ -97,21 +97,3 @@ export function isEntryExpired(entry: RegisterEntryBase, now: Date): boolean {
   const endOfDeadline = new Date(`${entry.expires}T23:59:59.999Z`);
   return now.getTime() > endOfDeadline.getTime();
 }
-
-/**
- * The entry schema of `cycle-baseline.json`. It keys each accepted import cycle on its
- * back-edge (`from`, `to`), the flagging `rule`, and the tracking `issue`.
- * `tools/audit/cycle-gate.ts` checks each baseline entry against it and throws on a mismatch.
- */
-export const edgeRegisterSchema = makeRegisterSchema({
-  /** Repo-relative source module of the accepted cycle back-edge. */
-  from: z.string().min(1, '`from` is required (repo-relative back-edge source module)'),
-  /** Repo-relative target module of the accepted cycle back-edge. */
-  to: z.string().min(1, '`to` is required (repo-relative back-edge target module)'),
-  /** The depcruise rule that flags the edge, for example `no-circular`. */
-  rule: z.string().min(1, '`rule` is required (the depcruise rule, e.g. no-circular)'),
-  /** Tracking issue for retiring the edge. */
-  issue: z.string().min(1, '`issue` is required (tracking issue for the fix)'),
-});
-/** A validated `cycle-baseline.json` entry. */
-export type EdgeRegisterEntry = z.infer<typeof edgeRegisterSchema>;

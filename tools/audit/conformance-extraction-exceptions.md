@@ -137,7 +137,7 @@ mapping rather than here.
 | `audit-delivery-closure.ts` | `registry`, `verbs/worktree/schemas` (`extractEnvelopeDataSchema`) | Accept the registry and the extractor as a port. |
 | `event-grammar-census.ts` | `events/schemas`, `events/event-name` (`classifyEventName`) | `classifyEventName` is pure and grammar-owned; prefer relocating it into the package over threading it. |
 | `report-coupling-census.ts` | `events/schemas`, `events/event-annotations`, `events/event-registration` | Accept the annotation table and the emission-source resolver. |
-| `output-schema-census.ts` | `registry`, `verbs/worktree/schemas`, `contract/schemas/schema-totality`, `output-schema-vacuity-allowlist`, `output-schema-seed-pin` | Heaviest module in the set. The two `output-schema-*` files are conformance data and migrate WITH the package rather than being threaded. |
+| `output-schema-census.ts` | `registry`, `verbs/worktree/schemas`, `contract/schemas/schema-totality` | Heaviest module in the set. The vacuity allowlist and its seed pin are deleted. The waiver ids are `VACUITY_WAIVERS` in `src/output-schema-declaration.ts`. |
 
 ### Stated exception — stays in the subject tree (1)
 
@@ -223,7 +223,7 @@ their having moved. The rules moved to a second table
 
 Every inversion is applied and green. **No movable module carries an uninverted
 edge into the subject any more** — re-run `measure-conformance-extraction.mjs`
-and the only VALUE rows left are the five `bindings/*` composition-root modules
+and the only VALUE rows left are the four `bindings/*` composition-root modules
 (by design), plus the two stayers and the stated-exception fixture.
 
 The move itself was executed end-to-end and then **deliberately reverted**. It is

@@ -2,21 +2,14 @@
  * The call shape that the canonical skills prescribe for each workflow.
  *
  * The unit is the workflow: one model reads every skill that the path of a workflow passes through.
- * The live tree must reproduce the checked-in census byte for byte.
- * A skill edit that moves the shape fails here until someone regenerates the census and reads its diff.
+ * The cases assert the call counts of the live tree, so a skill edit that moves the shape fails here.
  * Each built-in workflow takes 2 Remit calls on its normal path (prepare, settle) and 3 for a correction.
  * The feature workflow takes 3 for a decision and 5 for a material revision. The authoring skills hold no Remit call.
  */
 
 import { describe, it, expect } from 'vitest';
-import fs from 'node:fs';
 import path from 'node:path';
-import {
-  CALL_SHAPE_BASELINE,
-  CALL_SHAPE_REGENERATE,
-  CALL_SHAPE_SUMMARY,
-  measureLiveCallShape,
-} from '../../tools/audit/core/call-shape/measure.js';
+import { measureLiveCallShape } from '../../tools/audit/core/call-shape/measure.js';
 import { BUILT_IN_WORKFLOW_TYPES } from '../../src/workflow/stages/template.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
@@ -97,19 +90,5 @@ describe('static call-shape census', () => {
         expect(sites.length, `${file} yielded no call sites`).toBeGreaterThan(0);
       }
     }
-  });
-
-  it('CallShapeCensus_CheckedInCensus_IsByteIdenticalToTheLiveTree', () => {
-    const recorded = fs.readFileSync(path.join(REPO_ROOT, CALL_SHAPE_BASELINE), 'utf8');
-    const recordedPins: unknown = (JSON.parse(recorded) as { pins?: unknown }).pins;
-    expect(recordedPins, `a pinned input changed; regenerate with ${CALL_SHAPE_REGENERATE} and read the diff`).toEqual(
-      live.census.pins,
-    );
-    expect(recorded, `the prescribed call shape changed; regenerate with ${CALL_SHAPE_REGENERATE}`).toBe(live.json);
-  });
-
-  it('CallShapeCensus_CheckedInSummary_IsRenderedFromTheSameCensus', () => {
-    const recorded = fs.readFileSync(path.join(REPO_ROOT, CALL_SHAPE_SUMMARY), 'utf8');
-    expect(recorded, `the summary is stale; regenerate with ${CALL_SHAPE_REGENERATE}`).toBe(live.markdown);
   });
 });

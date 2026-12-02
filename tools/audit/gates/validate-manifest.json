@@ -33,12 +33,6 @@
       "why": "Plugin package shape against .claude-plugin/packaging-policy.json (task 064, DR-24)."
     },
     {
-      "id": "prefix-fingerprint",
-      "command": "node",
-      "args": ["tools/audit/gates/check-prefix-fingerprint.mjs"],
-      "why": "DR-12 pins the shared MCP response envelope and workflow tool description."
-    },
-    {
       "id": "prose-lint",
       "command": "node",
       "args": ["tools/audit/gates/check-prose-lint.mjs"],

@@ -27,7 +27,6 @@ const OWNER_CATEGORIES = new Set([
   'merged-durable-producer',
   'provider-registry',
   'gate-taxonomy',
-  'legacy-v3-reservation',
 ]);
 
 const diagnosticRationale =
@@ -80,21 +79,6 @@ const DISPOSITIONS = Object.freeze([
   { file: 'src/verbs/gates/gate-provider-registry.ts', kind: 'provider-registration', count: 4, owner: 'orchestrate/gate-provider-registry', rationale: 'The exhaustive typed registry assigns exactly one action owner to every supported GateClass.', category: 'provider-registry' },
   { file: 'src/verbs/gates/gate-provider-registry.ts', kind: 'gate-class-definition', count: 3, owner: 'orchestrate/gate-provider-registry', rationale: 'Local phase classes extend the shared taxonomy only at the exhaustive provider registry. THREE definitions, not two: `MechanicalGateClass`, `PhaseGateClass`, and the union alias `SupportedGateClass = MechanicalGateClass | PhaseGateClass`. The alias is not a third AUTHORITY — it introduces no class of its own and changes meaning only when one of its two members changes — but the detector matches `type \\w*GateClass =` textually and cannot tell a union alias from a new taxonomy. Counted here rather than routed around: the alias arrived in 500cc832e (which moved the mechanical vocabulary out of the eval corpus) without this row being updated, so the census was reporting a real, unrecorded third definition. Recording it keeps the both-ways tooth intact — a genuinely new class in this file still trips the count.', category: 'provider-registry' },
   { file: 'tools/evals/evals/benchmarks/seeded-defects/corpus.ts', kind: 'gate-class-definition', count: 1, owner: 'seeded-defect-corpus', rationale: 'This closed benchmark taxonomy is the shared mechanical GateClass source consumed by the provider registry.', category: 'gate-taxonomy' },
-
-  /**
-   * Reserved transition-shell topology, not new approvals. The v3.0 retirement
-   * owns deletion, and the census rejects each new location.
-   */
-  ...[
-    ['src/config/define.ts', 'guard-definition', 1],
-  ].map(([file, kind, count]) => ({
-    file,
-    kind,
-    count,
-    owner: 'workflow-builder-v3-migration',
-    rationale: 'Reserved legacy custom-shell transition guard retained for the v3.0 migration; no new guard path is permitted.',
-    category: 'legacy-v3-reservation',
-  })),
 
   /**
    * Typed exact-file exemptions for observations that cannot enforce. The

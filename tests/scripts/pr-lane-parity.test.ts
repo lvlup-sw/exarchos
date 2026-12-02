@@ -153,11 +153,11 @@ describe('pull request lane parity with ci.yml', () => {
     const seeded = structuredClone(MANIFEST);
     delete seeded.ciCoverage['grep-gates: node tools/audit/gates/check-no-state-json.mjs'];
     seeded.ciCoverage['grep-gates: node tools/audit/gates/check-removed.mjs'] = 'static:no-state-json';
-    seeded.ciCoverage['test-root: npm run desc:budget-guard'] = 'static:no-such-step';
+    seeded.ciCoverage['test-root: npm run render:guard'] = 'static:no-such-step';
     const problems = parityProblems(CI_TEXT, seeded);
     expect(problems).toContain('unmapped ci.yml step: grep-gates: node tools/audit/gates/check-no-state-json.mjs');
     expect(problems).toContain('stale manifest entry: grep-gates: node tools/audit/gates/check-removed.mjs');
-    expect(problems).toContain('unknown lane target static:no-such-step for test-root: npm run desc:budget-guard');
+    expect(problems).toContain('unknown lane target static:no-such-step for test-root: npm run render:guard');
   });
 
   it('reports a self-test that maps to a lane step that runs another command', () => {
