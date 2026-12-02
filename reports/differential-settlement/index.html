@@ -403,7 +403,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <thead><tr><th>#</th><th>Step</th><th>Actor</th><th>Output</th><th>Discipline and its source</th></tr></thead>
     <tbody>
       <tr><td class="k">1</td><td><strong>Decompose and freeze.</strong> Adapters give anchors. A model proposes the surface and the obligations. Remit checks each quote, derives the probes and pins the spec.</td><td>Harness, Remit</td><td>Design spec digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
-      <tr><td class="k">2</td><td><strong>Sample.</strong> <em>k</em> blind runs of the task.</td><td>Harness</td><td><em>k</em> trees</td><td>No correctness signal reaches a worker (NFV).</td></tr>
+      <tr><td class="k">2</td><td><strong>Sample.</strong> <em>k</em> blind runs of the task. The sequential schedule starts with one run and adds blind readers before more runs.</td><td>Harness</td><td><em>k</em> trees</td><td>No correctness signal reaches a worker (NFV).</td></tr>
       <tr><td class="k">3</td><td><strong>Observe.</strong> Run the probes on the base tree and on each candidate.</td><td>Remit</td><td>Fact tables</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
       <tr><td class="k">4</td><td><strong>Diverge.</strong> Find live facts, partitions and questions. Rank by <span class="mono">d</span>.</td><td>Remit</td><td>Ranked questions</td><td>Ask at the points that split the pool (TiCoder). The pool finds questions and never answers them (SpecFix).</td></tr>
       <tr><td class="k">5</td><td><strong>Decide.</strong> The operator sees the observed exemplars of each class, up to a budget K.</td><td>Operator</td><td>Answers</td><td>People catch 49% of wrong assertions from rule text. Concrete cases doubled correct evaluation (TiCoder study).</td></tr>
@@ -458,9 +458,45 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </table>
   </div>
   <ul>
-    <li><strong>The tool does not pay for itself in tokens.</strong> A deviation that is found late costs about one more run. The tool costs two to three more runs on each task at k=3. The return must come from deviations that do not ship and from operator time, and D4 measures the two.</li>
-    <li><strong>Three levers lower the cost.</strong> A pool of two costs 2.2 to 2.3 times one run and finds a 50/50 ambiguity half of the time. Gating skips the pool where the spec is decided, and it gives up the ambiguity that the spec did not mark. A spec that persists carries its decisions to later tasks on the same surface.</li>
+    <li><strong>At a fixed pool size the tool does not pay for itself in tokens.</strong> A deviation that is found late costs about one more run, and a pool of three costs two to three more runs on each task. The sequential schedule below removes most of that cost.</li>
     <li><strong>Limits of the projection.</strong> About 86% of the tokens of a measured run are cache reads, so the price of a run is lower than its token count suggests. The repair share and the share <em>p</em> are not measured. The figures come from small tasks.</li>
+  </ul>
+
+  <h3 id="sequential">The sequential schedule: when the tool pays for itself</h3>
+  <p>A fixed pool buys every sample before it knows that the sample is needed. The schedule below buys a sample only when a cheaper signal asks for it. The row rule and the ledger do not change.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>#</th><th>Change</th><th>Effect on tokens</th><th>Prior art</th></tr></thead>
+    <tbody>
+      <tr><td class="k">S1</td><td>The first candidate is the work. It is the run that happens without the tool.</td><td>The first sample costs no extra token.</td><td>&mdash;</td></tr>
+      <tr><td class="k">S2</td><td>Cheap sensors come first. Two blind readers predict the value of each fact that the spec marks <code>open</code> or <code>conflict</code>, and of each live fact with no obligation. A reader is a pool member with a predicted fact table.</td><td>About 0.2 M for a flagged task, in place of 0.6 to 1.1 M for two more candidates.</td><td>Cascades: <a href="https://arxiv.org/abs/2305.05176">FrugalGPT</a> matched the best model at up to 98% lower cost. TiCoder splits code with predicted tests.</td></tr>
+      <tr><td class="k">S3</td><td>A second full candidate runs only for a fact that a reader cannot predict in the value space of its probe, such as a rendered layout.</td><td>One run on a share &pi;<sub>e</sub> of tasks.</td><td>Value of information (Howard 1966).</td></tr>
+      <tr><td class="k">S4</td><td>Sampling stops at the first split, because a question needs two exemplars, so the pool has no fixed size.</td><td>The schedule buys no sample after the answer is known.</td><td>Sequential tests (Wald 1945). <a href="https://arxiv.org/abs/2305.11860">Adaptive-Consistency</a> cut the sample budget up to 7.9 times with an accuracy loss below 0.1%.</td></tr>
+      <tr><td class="k">S5</td><td>The ledger persists with the spec. A later task gets each decided clause in its capsule and at its settle.</td><td>A decision costs tokens one time, and its enforcement is free.</td><td>Approved tests persist as regression tests (TiCoder).</td></tr>
+      <tr><td class="k">S6</td><td>A row that a clause decides gets no model review.</td><td>Saves one review, about 0.1 M.</td><td><a href="https://arxiv.org/html/2611.05094">Workflow audit</a>: re-reviews used 75.3% of reviewer tokens.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>Break-even rule.</strong> Let <span class="mono">q</span> be the rate of deviations at done, <span class="mono">s</span> the share that the tool catches, <span class="mono">L</span> the tokens to find and fix a deviation late, <span class="mono">F</span> the tokens to fix it before done, <span class="mono">O</span> the overhead of the tool on one task and <span class="mono">&rho;</span> the review tokens that it saves. The tool pays for itself in tokens exactly when</p>
+  <p class="mono">q &middot; s &middot; (L &minus; F) + &rho; &gt; O, &nbsp; with &nbsp; O = e + &pi;<sub>f</sub> &middot; 0.2 M + &pi;<sub>e</sub> &middot; T.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Dense task, T = 0.53 M</th><th>Overhead O</th><th>Against one run</th><th>Break-even q at L = 2T</th><th>at L = 3T</th><th>at L = 5T</th></tr></thead>
+    <tbody>
+      <tr><td>Fixed pool, k=3 (for comparison)</td><td>1.16 M</td><td>3.2&times;</td><td>never</td><td>never</td><td>never</td></tr>
+      <tr><td>Flagged task: spec and two readers</td><td>0.30 M</td><td>1.6&times;</td><td>never</td><td>57%</td><td>28%</td></tr>
+      <tr><td>Flagged task, one model review replaced</td><td>0.20 M net</td><td>1.4&times;</td><td>75%</td><td>38%</td><td>19%</td></tr>
+      <tr><td>Task with no flag: spec only</td><td>0.10 M</td><td>1.2&times;</td><td>38%</td><td>19%</td><td>9%</td></tr>
+      <tr><td>Later task on a decided surface</td><td>about 0</td><td>1.0&times;</td><td colspan="3">pays at each rate above 0</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">The table takes <span class="mono">s = 0.5</span> and <span class="mono">F = T</span>. A small task has the same overhead in tokens, so its break-even rates are 1.7 times higher. For scale, agent-written contracts in the Google study cost 1.38 times the tokens of the baseline.</p>
+  <ul>
+    <li><strong>On one task the tool pays only when a late deviation is expensive.</strong> The measured deviation rate on clear handoffs is 3 of 66 Sonnet runs, which is below each break-even rate of a first task. The rate on ambiguous handoffs is not measured.</li>
+    <li><strong>Across tasks it pays through the persistent ledger.</strong> Deciding the facts of one task costs about 0.3 M one time. A decided clause then catches each repeat for no token. With a repeat rate <span class="mono">v</span>, the cost returns after <span class="mono">0.3 M / (v &middot; (L &minus; F))</span> later tasks. The avatar deviation recurred in 3 of 6 runs, so <span class="mono">v = 0.5</span> gives 2 tasks at L = 2T and 6 tasks if a late deviation costs only one reading agent more than an early one.</li>
+    <li><strong>What is measured and what is assumed.</strong> <span class="mono">T</span> is measured. The reader cost and the spec cost rest on one measurement of reading agents. <span class="mono">q</span> is measured on clear handoffs only. <span class="mono">s</span>, <span class="mono">L</span>, <span class="mono">&pi;<sub>f</sub></span>, <span class="mono">&pi;<sub>e</sub></span> and <span class="mono">v</span> are not measured, and <span class="mono">v = 0.5</span> comes from six runs of one item. D6 measures them.</li>
+    <li><strong>Effect on the guarantees.</strong> G2 to G4 hold as proved, because a pool member in the Lean model is anything with a fact table. For G1, the rejected exemplar of a clause can be a prediction and not a tree, and the receipt says which. Reader questions are noisier than splits of real candidates: direct detection had a precision near 50% in Orchid. A noisy question costs operator time but adds no token.</li>
   </ul>
 </section>
 
@@ -524,6 +560,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td><a href="https://arxiv.org/abs/2603.17150">Intent formalization</a>, <a href="https://arxiv.org/abs/2406.09757">FMCAD&rsquo;24</a></td><td>Score a specification before an implementation exists: sound on accepted cases, complete against mutated outputs.</td><td>Mutation is on fact values, so completeness is the coverage number on the receipt and needs no code mutant.</td></tr>
       <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>A vote never accepts a class, and D2 subtracts the split rate of clear obligations.</td></tr>
       <tr><td><a href="https://arxiv.org/html/2607.08885">Assertion study</a>, <a href="https://arxiv.org/abs/2507.13290">Astrogator</a></td><td>People catch 49% of wrong assertions. 68 of 70 false accepts came from behaviour that the query did not cover.</td><td>The operator approves exemplars, not rule text. The receipt lists the uncovered remainder.</td></tr>
+      <tr><td>Wald 1945, <a href="https://arxiv.org/abs/2305.11860">Adaptive-Consistency</a>, <a href="https://arxiv.org/abs/2305.05176">FrugalGPT</a></td><td>Buy a sample only when the samples so far do not decide. Ask a cheap model first and escalate on doubt.</td><td>The cheap sensor is a blind reader of the design, the costly one is a full candidate, and the stopping point is the first split.</td></tr>
       <tr><td>Angluin 1987, Mitchell 1982</td><td>Exact learning from membership queries. Version spaces.</td><td>The accepted and rejected sets are the two boundaries. The region between them is the unresolved outcome.</td></tr>
     </tbody>
   </table>
@@ -543,11 +580,12 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
       <tr><td class="k">D2</td><td>Do clear obligations stay quiet?</td><td>The runs of D1.</td><td>Split rate of 10% or less on obligations that are not latent.</td><td>Merge facts further, or raise the threshold on <span class="mono">d</span>.</td></tr>
       <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of D4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
       <tr><td class="k">D4</td><td>Do fewer unfaithful changes reach done?</td><td>Ambiguous stratum. Arms: agent with CI; the same agent with K questions in its own words; best of <em>k</em> by CI; differential settlement.</td><td>Lower than each control by 10 points or more, with K questions or fewer. Tokens are reported for each arm.</td><td>No gain over the asking agent means the value is the answers. Ship the questions only.</td></tr>
+      <tr><td class="k">D6</td><td>Does the sequential schedule pay for itself in tokens?</td><td>A sequence of 5 tasks or more on one design surface. Arms: agent with CI and late repair; sequential schedule. Each arm runs until its change is faithful.</td><td>Cumulative tokens of the schedule are at or below the control by the fifth task. The run reports q, s, L, &pi;<sub>f</sub>, &pi;<sub>e</sub> and v.</td><td>The claim of a return in tokens ends. The tool then rests on deviations that do not ship.</td></tr>
       <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>D4 with a simulated answer error of 0%, 10% and 25%.</td><td>The result is a curve with no pass margin.</td><td>&mdash;</td></tr>
     </tbody>
   </table>
   </div>
-  <p class="note">Order: D0, then D1 with D2, then D3 to D5. D0 costs no agent run. D1 at k=5 is 30 Sonnet runs, about 16 million tokens at the measured dense cost of 0.53 million for each run.</p>
+  <p class="note">Order: D0, then D1 with D2, then D3 to D6. D0 costs no agent run. D1 at k=5 is 30 Sonnet runs, about 16 million tokens at the measured dense cost of 0.53 million for each run.</p>
 </section>
 
 <section id="limits">
@@ -557,7 +595,7 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
     <li><strong>The probes are the trusted base.</strong> A probe that is too coarse merges values that the operator would separate. Judgement obligations have no probe.</li>
     <li><strong>The operator is the only oracle.</strong> A wrong answer freezes a wrong clause. D5 measures the damage and does not remove it.</li>
     <li><strong>The spec extractor is a model.</strong> A surface entry that it misses is a fact that no probe reads. In one study a model-derived rule list detected 47% of the bugs, and a hand-written list detected each one.</li>
-    <li><strong>Cost scales with <em>k</em>.</strong> The cost figures come from small tasks.</li>
+    <li><strong>The return in tokens is conditional.</strong> The break-even rule holds by arithmetic. Its inputs are mostly not measured, and D6 can refute the claim.</li>
     <li><strong>Evidence.</strong> No experiment of section 8 ran. The motive rests on 3 sites in a benchmark that no person validated.</li>
   </ul>
 </section>
