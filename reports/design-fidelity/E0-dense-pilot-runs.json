@@ -1,0 +1,424 @@
+{
+  "note": "The operator of the report step made this file from rows.jsonl and run-costs.jsonl of the bank. The two correlations are a one-way intraclass correlation over 6 tasks with 3 seeds each. The command line tool does not compute them.",
+  "bank": "reports/design-fidelity/bank/design-fidelity-corpus-6",
+  "launch": {
+    "arm": "A0",
+    "families": [
+      "activity-feed",
+      "billing-invoices",
+      "team-members"
+    ],
+    "runs": 18,
+    "voidRuns": 0,
+    "rerunAfterVoid": 0,
+    "interruptedAttempts": 0,
+    "models": [
+      "claude-fable-5-2"
+    ]
+  },
+  "withinTaskCorrelation": {
+    "tasks": 6,
+    "seeds": 3,
+    "fewRows": true,
+    "tokens": 0.0402,
+    "wallMs": 0.4781
+  },
+  "runs": [
+    {
+      "runId": "day-feed.s1.aafc41e2",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 646734,
+      "outputTokens": 22352,
+      "inputTokens": 12,
+      "cacheCreationTokens": 92267,
+      "cacheReadTokens": 532103,
+      "toolCalls": 9,
+      "wallMs": 200238,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "day-feed.s2.1e78ec07",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 1166074,
+      "outputTokens": 29247,
+      "inputTokens": 20,
+      "cacheCreationTokens": 101046,
+      "cacheReadTokens": 1035761,
+      "toolCalls": 14,
+      "wallMs": 269135,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "day-feed.s3.f1b96b4d",
+      "family": "activity-feed",
+      "itemId": "day-feed",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 1039146,
+      "outputTokens": 30664,
+      "inputTokens": 18,
+      "cacheCreationTokens": 97473,
+      "cacheReadTokens": 910991,
+      "toolCalls": 11,
+      "wallMs": 289241,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "event-popover.s1.e5dc7c5c",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 750506,
+      "outputTokens": 27641,
+      "inputTokens": 14,
+      "cacheCreationTokens": 94394,
+      "cacheReadTokens": 628457,
+      "toolCalls": 11,
+      "wallMs": 262372,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "event-popover.s2.d51cd4c3",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 1009469,
+      "outputTokens": 24016,
+      "inputTokens": 18,
+      "cacheCreationTokens": 94562,
+      "cacheReadTokens": 890873,
+      "toolCalls": 15,
+      "wallMs": 223691,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "event-popover.s3.e363ad35",
+      "family": "activity-feed",
+      "itemId": "event-popover",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 868495,
+      "outputTokens": 30236,
+      "inputTokens": 16,
+      "cacheCreationTokens": 98756,
+      "cacheReadTokens": 739487,
+      "toolCalls": 12,
+      "wallMs": 291186,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invoice-drawer.s1.3344d433",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 1004937,
+      "outputTokens": 28643,
+      "inputTokens": 18,
+      "cacheCreationTokens": 134708,
+      "cacheReadTokens": 841568,
+      "toolCalls": 13,
+      "wallMs": 258688,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invoice-drawer.s2.0cedf118",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 859011,
+      "outputTokens": 21619,
+      "inputTokens": 16,
+      "cacheCreationTokens": 90661,
+      "cacheReadTokens": 746715,
+      "toolCalls": 10,
+      "wallMs": 202561,
+      "changedPaths": 5,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invoice-drawer.s3.f5737d6a",
+      "family": "billing-invoices",
+      "itemId": "invoice-drawer",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 1104667,
+      "outputTokens": 23776,
+      "inputTokens": 20,
+      "cacheCreationTokens": 91762,
+      "cacheReadTokens": 989109,
+      "toolCalls": 13,
+      "wallMs": 212629,
+      "changedPaths": 6,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invoice-list.s1.eef19ab8",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 843596,
+      "outputTokens": 17980,
+      "inputTokens": 16,
+      "cacheCreationTokens": 85724,
+      "cacheReadTokens": 739876,
+      "toolCalls": 16,
+      "wallMs": 148102,
+      "changedPaths": 5,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invoice-list.s2.cf866415",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 606996,
+      "outputTokens": 17474,
+      "inputTokens": 12,
+      "cacheCreationTokens": 83292,
+      "cacheReadTokens": 506218,
+      "toolCalls": 10,
+      "wallMs": 146638,
+      "changedPaths": 5,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invoice-list.s3.7b96193e",
+      "family": "billing-invoices",
+      "itemId": "invoice-list",
+      "split": "training",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 589477,
+      "outputTokens": 13334,
+      "inputTokens": 12,
+      "cacheCreationTokens": 78805,
+      "cacheReadTokens": 497326,
+      "toolCalls": 13,
+      "wallMs": 113674,
+      "changedPaths": 4,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invite-dialog.s1.0f5bda4a",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 598202,
+      "outputTokens": 21105,
+      "inputTokens": 12,
+      "cacheCreationTokens": 84875,
+      "cacheReadTokens": 492210,
+      "toolCalls": 7,
+      "wallMs": 194783,
+      "changedPaths": 4,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invite-dialog.s2.7b5579c7",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 649140,
+      "outputTokens": 26707,
+      "inputTokens": 12,
+      "cacheCreationTokens": 91760,
+      "cacheReadTokens": 530661,
+      "toolCalls": 8,
+      "wallMs": 253386,
+      "changedPaths": 5,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "invite-dialog.s3.dbef2668",
+      "family": "team-members",
+      "itemId": "invite-dialog",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 829842,
+      "outputTokens": 21622,
+      "inputTokens": 16,
+      "cacheCreationTokens": 86905,
+      "cacheReadTokens": 721299,
+      "toolCalls": 10,
+      "wallMs": 200536,
+      "changedPaths": 4,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "member-table.s1.68f03c9f",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 1,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 859261,
+      "outputTokens": 25595,
+      "inputTokens": 16,
+      "cacheCreationTokens": 92912,
+      "cacheReadTokens": 740738,
+      "toolCalls": 9,
+      "wallMs": 236476,
+      "changedPaths": 5,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "member-table.s2.ddab2522",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 2,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 598131,
+      "outputTokens": 19123,
+      "inputTokens": 12,
+      "cacheCreationTokens": 85172,
+      "cacheReadTokens": 493824,
+      "toolCalls": 7,
+      "wallMs": 179158,
+      "changedPaths": 4,
+      "interruptedAttempts": []
+    },
+    {
+      "runId": "member-table.s3.d563a093",
+      "family": "team-members",
+      "itemId": "member-table",
+      "split": "validation",
+      "seed": 3,
+      "runStatus": "completed",
+      "reachedDone": true,
+      "ci": "pass",
+      "models": [
+        "claude-fable-5-2"
+      ],
+      "tokens": 1374390,
+      "outputTokens": 32626,
+      "inputTokens": 24,
+      "cacheCreationTokens": 105627,
+      "cacheReadTokens": 1236113,
+      "toolCalls": 23,
+      "wallMs": 306126,
+      "changedPaths": 5,
+      "interruptedAttempts": []
+    }
+  ]
+}

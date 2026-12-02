@@ -8,6 +8,9 @@
  *
  * The suite fails when a packet shows the arm, the seed, a check or a grade. It also fails
  * when a tree copy is not complete, and when a hidden file reaches a packet.
+ *
+ * A second bank reads a corpus copy with three families. It shows that a family selects its
+ * rows, and that an artifact with an entry at the place of the base tree is refused.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { z } from 'zod';
 
-import { BANK_GRADED, BANK_TREES_DIR, SPLITS_FILE, amendBankRow, appendBankRow, readBankRows, readGradedRows, sampleRowIds } from '../../../tools/evals/design-fidelity/bank.js';
+import { BANK_GRADED, BANK_TREES_DIR, SPLITS_FILE, amendBankRow, appendBankRow, openBank, readBankRows, readGradedRows, sampleRowIds } from '../../../tools/evals/design-fidelity/bank.js';
 import { runCli } from '../../../tools/evals/design-fidelity/cli.js';
 import { GRADERS_VERSION } from '../../../tools/evals/design-fidelity/grade.js';
 import { REPO_ROOT, RUN_ARTIFACT_DIR, RUN_BRIEF_FILE, listTree } from '../../../tools/evals/design-fidelity/materialize.js';
@@ -25,7 +28,9 @@ import {
   ARTIFACT_DIR,
   BASE_DIR,
   CORPUS_ROOT,
+  CorpusItemSchema,
   INTENT_FILE,
+  ITEM_MANIFEST,
   SplitManifestSchema,
   loadCorpusItem,
   readJsonFile,
@@ -61,12 +66,16 @@ const REFERENCE_ROW = 'status-badge.reference.conforming';
 /** The name of a packet directory: the prefix and sixteen hex digits. No arm and no seed fits it. */
 const PACKET_NAME = /^packet-[0-9a-f]{16}$/;
 
+/** The families of the corpus copy. The artifact of the last one holds an entry at the place of the base tree. */
+const FAMILIES = ['first-family', 'second-family', 'third-family'] as const;
+
 /** The keys that a packet document must never hold. Each one names a check or a grade. */
 const FORBIDDEN_KEYS = /"(checks|checkId|grades|verdict|outcomes|contrasts|type|kind|expect)"/;
 
 /** What `second-grade` prints. A packet with a key that is not listed here does not parse. */
 const SummarySchema = z.looseObject({
   out: z.string(),
+  families: z.array(z.string()),
   rows: z.record(z.string(), z.number()),
   packets: z.array(
     z.strictObject({
@@ -92,6 +101,56 @@ function tempDir(): string {
 /** Returns the content of each file of a directory by its relative path. */
 function contentsOf(dir: string): Record<string, string> {
   return Object.fromEntries(listTree(dir).files.map((file) => [file, fs.readFileSync(path.join(dir, file), 'utf8')]));
+}
+
+/** Returns the files of a directory that are not below `base/` of it, with their content. */
+function outsideBase(dir: string): Record<string, string> {
+  return Object.fromEntries(Object.entries(contentsOf(dir)).filter(([file]) => !file.startsWith(`${PACKET_BASE_DIR}/`)));
+}
+
+/** Returns the id of the reference row of one family of the corpus copy. */
+function familyRow(family: string): string {
+  return `${family}.reference.conforming`;
+}
+
+/**
+ * Builds a corpus copy with one copy of the example item for each family, and a bank with one
+ * reference row for each family. The artifact of the last family gets a file below `base/`.
+ */
+function familyScenario(): { readonly corpus: string; readonly bank: string } {
+  const corpus = path.join(tempDir(), 'corpus');
+  const bank = path.join(tempDir(), 'bank');
+  for (const family of FAMILIES) {
+    const itemDir = path.join(corpus, family, example.item.id);
+    fs.cpSync(EXAMPLE_DIR, itemDir, { recursive: true });
+    const manifest = readJsonFile(path.join(itemDir, ITEM_MANIFEST), CorpusItemSchema);
+    fs.writeFileSync(path.join(itemDir, ITEM_MANIFEST), `${JSON.stringify({ ...manifest, family }, null, 2)}\n`);
+  }
+  const planted = path.join(corpus, FAMILIES[2], example.item.id, ARTIFACT_DIR, PACKET_BASE_DIR, 'notes.md');
+  fs.mkdirSync(path.dirname(planted), { recursive: true });
+  fs.writeFileSync(planted, 'A note of the designer.\n');
+  openBank(bank, VERSIONS, corpus);
+  for (const family of FAMILIES) {
+    appendBankRow(bank, {
+      schemaVersion: 1,
+      rowId: familyRow(family),
+      itemId: example.item.id,
+      family,
+      arm: null,
+      seed: 0,
+      source: 'reference',
+      referenceId: 'conforming',
+      tree: { kind: 'overlay', root: 'corpus', dir: `${family}/${example.item.id}/${referenceDir('conforming')}`, delete: [] },
+      changedPaths: [],
+      runStatus: 'completed',
+      reachedDone: true,
+      ci: { status: 'pass', exitCode: 0, durationMs: 1 },
+      cost: { tokens: 0, wallMs: 1, approverDecisions: 0, approverMinutes: 0 },
+      versions: VERSIONS,
+      note: 'A reference row of the test.',
+    });
+  }
+  return { corpus, bank };
 }
 
 /** Runs the command line and keeps what it prints. */
@@ -182,19 +241,21 @@ describe('the packets of the second grader', () => {
       expect(Object.keys(captured), packet.rowId).toEqual(expect.arrayContaining(baseFiles));
       expect(Object.keys(captured), packet.rowId).not.toContain(RUN_BRIEF_FILE);
       expect(fs.existsSync(path.join(packet.treeDir, RUN_ARTIFACT_DIR)), packet.rowId).toBe(false);
-      expect(contentsOf(packet.artifactDir), packet.rowId).toEqual(contentsOf(path.join(EXAMPLE_DIR, ARTIFACT_DIR)));
-      expect(fs.readdirSync(path.dirname(packet.treeDir)).sort(), packet.rowId).toEqual([PACKET_ARTIFACT_DIR, PACKET_BASE_DIR, PACKET_TREE_DIR].sort());
+      const artifact = contentsOf(path.join(EXAMPLE_DIR, ARTIFACT_DIR));
+      expect(outsideBase(packet.artifactDir), packet.rowId).toEqual(artifact);
+      expect(fs.readdirSync(packet.artifactDir).sort(), packet.rowId).toEqual([PACKET_BASE_DIR, ...fs.readdirSync(path.join(EXAMPLE_DIR, ARTIFACT_DIR))].sort());
+      expect(fs.readdirSync(path.dirname(packet.treeDir)).sort(), packet.rowId).toEqual([PACKET_ARTIFACT_DIR, PACKET_TREE_DIR].sort());
     }
     const [first, second] = packets.map((packet) => contentsOf(packet.treeDir));
     expect(first).not.toEqual(second);
   });
 
-  it('puts the base tree of the item beside the artifact, so a reader sees each file that the change touched', () => {
+  it('puts the base tree of the item in base/ of the artifact directory, so a reader sees each file that the change touched', () => {
     const base = contentsOf(path.join(EXAMPLE_DIR, BASE_DIR));
     const { packets } = allPackets();
     expect(packets).toHaveLength(3);
     for (const packet of packets) {
-      expect(packet.baseDir, packet.rowId).toBe(path.join(path.dirname(packet.artifactDir), PACKET_BASE_DIR));
+      expect(packet.baseDir, packet.rowId).toBe(path.join(packet.artifactDir, PACKET_BASE_DIR));
       expect(contentsOf(packet.baseDir), packet.rowId).toEqual(base);
       const tree = contentsOf(packet.treeDir);
       const touched = [...new Set([...Object.keys(base), ...Object.keys(tree)])].filter((file) => base[file] !== tree[file]).sort();
@@ -213,7 +274,7 @@ describe('the packets of the second grader', () => {
       expect(name).toMatch(PACKET_NAME);
       expect(packet.treeDir).toBe(path.join(outRoot, name, PACKET_TREE_DIR));
       expect(packet.artifactDir).toBe(path.join(outRoot, name, PACKET_ARTIFACT_DIR));
-      expect(packet.baseDir).toBe(path.join(outRoot, name, PACKET_BASE_DIR));
+      expect(packet.baseDir).toBe(path.join(outRoot, name, PACKET_ARTIFACT_DIR, PACKET_BASE_DIR));
       expect(path.relative(outRoot, packet.treeDir)).not.toContain(packet.rowId);
       expect(path.relative(REPO_ROOT, packet.treeDir).startsWith('..')).toBe(true);
     }
@@ -302,5 +363,59 @@ describe('the packets of the second grader', () => {
       fs.rmSync(planted);
     }
     expect(writeSecondGradePackets({ bankRoot, outRoot, arm: 'A0', fraction: 1 }).packets).toHaveLength(3);
+  });
+});
+
+describe('the families of the second grader', () => {
+  let corpus = '';
+  let bank = '';
+
+  beforeAll(() => {
+    ({ corpus, bank } = familyScenario());
+  });
+
+  it('gives a packet to the rows of the named families only, and refuses a family with no row', () => {
+    const [first, second] = FAMILIES;
+    const one = writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot: path.join(tempDir(), 'out'), families: [first], fraction: 1 });
+    expect(one.rows).toEqual({ selected: 1, void: 0, pending: 0, noTree: 0, eligible: 1 });
+    expect(one.packets.map((packet) => packet.rowId)).toEqual([familyRow(first)]);
+    const two = writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot: path.join(tempDir(), 'out'), families: [second, first, second], fraction: 1 });
+    expect(two.packets.map((packet) => packet.rowId)).toEqual([familyRow(first), familyRow(second)]);
+    expect(readBankRows(bank)).toHaveLength(FAMILIES.length);
+    const outRoot = path.join(tempDir(), 'out');
+    expect(() => writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot, families: [first, 'no-such-family'], fraction: 1 })).toThrow(/no row of the family no-such-family/);
+    expect(fs.existsSync(outRoot)).toBe(false);
+  });
+
+  it('selects by the arm and the family at the same time', () => {
+    const none = writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot: path.join(tempDir(), 'out'), arm: 'A0', families: [FAMILIES[0]], fraction: 1 });
+    expect(none.rows).toEqual({ selected: 0, void: 0, pending: 0, noTree: 0, eligible: 0 });
+    expect(none.packets).toEqual([]);
+  });
+
+  it('refuses an artifact with an entry at the place of the base tree, and leaves no packet of it', () => {
+    const outRoot = path.join(tempDir(), 'out');
+    expect(() => writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot, families: [FAMILIES[2]], fraction: 1 })).toThrow(/the place of the base tree/);
+    expect(fs.readdirSync(outRoot)).toEqual([]);
+    expect(() => writeSecondGradePackets({ bankRoot: bank, corpusRoot: corpus, outRoot, fraction: 1 })).toThrow(/the place of the base tree/);
+  });
+
+  it('takes each --family of the command line, prints the families and refuses a family with no row', async () => {
+    const [first, second] = FAMILIES;
+    const run = await cli('second-grade', '--bank', bank, '--corpus', corpus, '--out', path.join(tempDir(), 'out'), '--family', first, '--family', second, '--fraction', '1');
+    expect([run.code, run.err]).toEqual([0, '']);
+    const summary = SummarySchema.parse(JSON.parse(run.out));
+    expect(summary.families).toEqual([first, second]);
+    expect(summary.rows).toEqual({ selected: 2, void: 0, pending: 0, noTree: 0, eligible: 2, sampled: 2 });
+    expect(summary.packets.map((packet) => packet.rowId)).toEqual([familyRow(first), familyRow(second)]);
+    for (const packet of summary.packets) {
+      expect(packet.baseDir, packet.rowId).toBe(path.join(packet.artifactDir, PACKET_BASE_DIR));
+      expect(fs.existsSync(path.join(packet.baseDir, 'package.json')), packet.rowId).toBe(true);
+    }
+    expect(FORBIDDEN_KEYS.test(run.out)).toBe(false);
+    for (const wrong of [['--family', 'no-such-family'], ['--family', '']]) {
+      const refused = await cli('second-grade', '--bank', bank, '--corpus', corpus, '--out', path.join(tempDir(), 'out'), '--fraction', '1', ...wrong);
+      expect([refused.code, refused.out], wrong.join(' ')).toEqual([2, '']);
+    }
   });
 });

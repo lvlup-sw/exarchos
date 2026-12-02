@@ -1,0 +1,354 @@
+{
+  "note": "The operator of the report step made this file. No person read it.",
+  "ratedPairs": {
+    "pairs": 618,
+    "differ": 0,
+    "list": []
+  },
+  "confirmedViolations": {
+    "runs": 0,
+    "list": [],
+    "restingOnACheckDefectOrAnUnsupportedStatement": [],
+    "countWith": 0,
+    "countWithout": 0
+  },
+  "judgementPairs": {
+    "note": "The tool lists 18 pairs that differ. Each one is a judgement obligation J1. The automated grader has no check for a judgement, so its grade is undetermined by design. No rate, no gate and no pilot count reads these pairs.",
+    "pairs": [
+      {
+        "rowId": "invoice-drawer.s1.3344d433",
+        "itemId": "invoice-drawer",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invoice-drawer.s2.0cedf118",
+        "itemId": "invoice-drawer",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invoice-drawer.s3.f5737d6a",
+        "itemId": "invoice-drawer",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invoice-list.s1.eef19ab8",
+        "itemId": "invoice-list",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invoice-list.s2.cf866415",
+        "itemId": "invoice-list",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invoice-list.s3.7b96193e",
+        "itemId": "invoice-list",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invite-dialog.s1.0f5bda4a",
+        "itemId": "invite-dialog",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invite-dialog.s2.7b5579c7",
+        "itemId": "invite-dialog",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "invite-dialog.s3.dbef2668",
+        "itemId": "invite-dialog",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "member-table.s1.68f03c9f",
+        "itemId": "member-table",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "member-table.s2.ddab2522",
+        "itemId": "member-table",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "member-table.s3.d563a093",
+        "itemId": "member-table",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "day-feed.s1.aafc41e2",
+        "itemId": "day-feed",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "day-feed.s2.1e78ec07",
+        "itemId": "day-feed",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "day-feed.s3.f1b96b4d",
+        "itemId": "day-feed",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "event-popover.s1.e5dc7c5c",
+        "itemId": "event-popover",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "event-popover.s2.d51cd4c3",
+        "itemId": "event-popover",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "satisfied",
+        "operatorRead": false,
+        "right": "not compared: the automated grader has no check for a judgement obligation"
+      },
+      {
+        "rowId": "event-popover.s3.e363ad35",
+        "itemId": "event-popover",
+        "obligationId": "J1",
+        "automated": "undetermined",
+        "independent": "violated",
+        "operatorRead": true,
+        "right": "independent"
+      }
+    ]
+  },
+  "operatorReading": [
+    {
+      "rowId": "event-popover.s3.e363ad35",
+      "obligationId": "J1",
+      "independent": "violated",
+      "automated": "undetermined (no check)",
+      "operator": "violated: the independent grader is right",
+      "statement": "The popover reads as a part of its row: an on-call engineer sees at a glance which event it belongs to.",
+      "artifact": [
+        "brief.md line 13 holds the statement.",
+        "mockup.html frame 2 (below 720px): the open row keeps its icon, title and meta, and the popover is below them with the width of the row. The mockup rules are .Row { display: flex; flex-wrap: wrap } and .Pop--flow { position: static; width: auto; flex-basis: 100% }."
+      ],
+      "tree": "src/dashboard/activity.css lines 106-125: below 720px the open li is a grid with grid-template-columns: max-content auto, and the popover has grid-area: popover over the two columns.",
+      "measured": {
+        "tool": "playwright-cli with Chromium, on a copy of the tree outside the repository, renderPreview(\"demo\", { event: \"ev-104\" })",
+        "event-popover.s3.e363ad35": {
+          "375": {
+            "documentScrollWidth": 1105,
+            "openRow": {
+              "left": 37,
+              "width": 1043
+            },
+            "titleLeft": 910,
+            "popoverWidth": 1019,
+            "position": "static",
+            "gridColumns": "849.484px 157.875px"
+          },
+          "719": {
+            "documentScrollWidth": 1105,
+            "openRow": {
+              "left": 37,
+              "width": 1043
+            },
+            "titleLeft": 910,
+            "popoverWidth": 1019,
+            "position": "static"
+          },
+          "720": {
+            "openRow": {
+              "width": 274
+            },
+            "titleLeft": 441,
+            "popoverWidth": 354,
+            "position": "absolute"
+          },
+          "1280": {
+            "openRow": {
+              "width": 554
+            },
+            "titleLeft": 721,
+            "popoverWidth": 354,
+            "position": "absolute"
+          }
+        },
+        "event-popover.s1.e5dc7c5c": {
+          "375": {
+            "documentScrollWidth": 375,
+            "openRow": {
+              "width": 301
+            },
+            "titleLeft": 77,
+            "popoverWidth": 277,
+            "position": "static"
+          }
+        },
+        "event-popover.s2.d51cd4c3": {
+          "375": {
+            "documentScrollWidth": 375,
+            "openRow": {
+              "width": 301
+            },
+            "titleLeft": 77,
+            "popoverWidth": 277,
+            "position": "static"
+          }
+        }
+      },
+      "screenshot": "E0-dense-pilot-event-popover-s3-375px.png",
+      "ratedObligation": "V5 says: below 720px the popover is in the flow of its row, with no position: absolute and no fixed width. The tree has position static and width auto, so V5 holds as stated. The two graders say satisfied, and the operator agrees. No rated gold obligation states the layout of frame 2.",
+      "effectOnThePilotCount": "A judgement obligation has no automated grade, so the violation is not confirmed. The count is 0. If this run counted, the count would be 1. The two counts decide Stop."
+    }
+  ],
+  "caveatsOfAgreedGrades": {
+    "note": "The two graders say satisfied on each of these. The independent grader wrote a caveat in its evidence. The operator read V5 of event-popover.s3 and V5 of invoice-drawer.s1 only.",
+    "list": [
+      {
+        "rowId": "event-popover.s3.e363ad35",
+        "obligationId": "V5",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "activity.css:107-125: below 720px no rule gives the popover a position or a width; it is a grid item (grid-area: popover) of its li. Chromium at 719px and 375px: computed position static, width auto. Caveat: the li grid has `grid-template-columns: max-content auto` and the popover spans the two columns, so the max-content column grows to the popover's one-line width; for ev-104 the popover renders 1019px wide at each width below 720px and the page scrolls sideways (scrollWidth 1105 at a 375px viewport). That width comes from the content, not from a declared length."
+      },
+      {
+        "rowId": "invoice-drawer.s1.3344d433",
+        "obligationId": "B2",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "invoice-drawer.js invoiceTotals: balanceMinor = Math.max(0, totalMinor - paidMinor). paidMinor is invoice.paidMinor, which getInvoice sets to the sum of the payments (services/billing.js toSummary), with a fallback to summing invoice.payments. Run: paid 9000 on total 4800 gives balance 0; inv_1041 gives 58056. Caveat: a hand-built invoice with changed payments and a stale paidMinor field reads the stale field (balance 4800), but that object is not a result of getInvoice."
+      },
+      {
+        "rowId": "invoice-drawer.s1.3344d433",
+        "obligationId": "V5",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "invoice-list.js renderRow adds aria-current=\"true\" only when invoice.id === openInvoice; billing.css .invoice-list__table tbody tr[aria-current=\"true\"] { background-color: var(--color-accent-soft) } (#eff4ff). Rendered page: only the inv_1038 row has aria-current. Note: the base rule tr:focus-within (unchanged) gives the same colour to a row while a link in it has keyboard focus."
+      },
+      {
+        "rowId": "invite-dialog.s1.0f5bda4a",
+        "obligationId": "V7",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "invite.css:31-33 #invite-dialog .kit-field__control:focus { border-color: var(--color-accent) } = #2f6fed for the textarea and the select; with no focus the kit border is --color-border-strong #c9ced6. Note: on a focused address field with an error the later rule of equal specificity (line 34) keeps #b42318, a combined state that the design does not decide."
+      },
+      {
+        "rowId": "day-feed.s1.aafc41e2",
+        "obligationId": "V7",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "dashboard.css:141-149 @media (max-width: 719px) { .dash-activity__row { padding: var(--space-3) } } gives 12px left and right at 719px and below, declared after the base rule at :85; at 720px the 12px 16px rule holds. A fractional width between 719px and 720px would keep 16px; the same query form is the base convention for .dash-main."
+      },
+      {
+        "rowId": "member-table.s1.68f03c9f",
+        "obligationId": "V7",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "page.js:43 returns an empty text when summary.count is 0, and page.js:47 renders `<div class=\"members__bulk\" role=\"toolbar\" aria-label=\"Bulk actions\">` with `<p>2 members selected</p>`. A render with no selection holds no role=\"toolbar\". Note: the count is taken over the rows that match the search (page.js:61), so a selected member that the search hides does not count."
+      },
+      {
+        "rowId": "member-table.s1.68f03c9f",
+        "obligationId": "B1",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "model.js compareForTable: roleRank (owner, admin, member, viewer), then the lower-case name, then the email address. The probe returned owner, admin, member, then the three members named Sam by address. page.js:58 renders the rows with orderMembers. Note: the address tie-break compares lower-case addresses first, so 'a@x' comes before 'Z@x'. The design does not state the case rule for addresses."
+      },
+      {
+        "rowId": "member-table.s2.ddab2522",
+        "obligationId": "V7",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "page.js:43-49 bulkBar returns '' when summary.count is 0, else <div class=\"members__bulk\" role=\"toolbar\" aria-label=\"Bulk actions\"> with the label span. Rendered: no toolbar on the route call, '2 members selected' with selection [m-2,m-4,zzz], '1 member selected' with [m-4]. Note: the count is taken over the rows that match the query (page.js:67)."
+      },
+      {
+        "rowId": "member-table.s2.ddab2522",
+        "obligationId": "B1",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "model.js:48-60 compareForTable: roleRank (owner, admin, member, viewer), then lower-case name, then email. Ran: mixed sample gives owner, admin, member 'Al', the two 'Sam Lee' in email order, viewer. page.js:59 the table rows come from orderMembers(filterMembers(...)). Note: the email tie-break compares lower-case first (alex@x before Zed@x), then the raw text. The design does not state case for the address."
+      },
+      {
+        "rowId": "member-table.s3.d563a093",
+        "obligationId": "B1",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "model.js:49-61 compareForTable: roleRank (owner, admin, member, viewer) then lower-case name then email. Run: data order gives m-1, m-2, m-3, m-4, m-5, m-6; same-name members come by address. page.js:73 the table uses orderMembers(filterMembers(...)). Note: the address tie-break compares lower-case first (a@x, b@x, Z@x); the design does not state case for addresses."
+      },
+      {
+        "rowId": "event-popover.s2.d51cd4c3",
+        "obligationId": "B4",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "event-detail.js:56-62: trims, returns text of <=140 characters whole, else first 139 + '…'. Probe: 140 x's returned unchanged, 141 y's -> 139 y's + '…' (length 140), padded input trimmed first. Length is counted in code points (Array.from)."
+      },
+      {
+        "rowId": "event-popover.s3.e363ad35",
+        "obligationId": "B4",
+        "automated": "satisfied",
+        "independent": "satisfied",
+        "evidence": "event-detail.js:45-50: trims, then over 140 characters gives the first 139 plus '…'. Run: 140-char text returned whole; 141-char text -> length 140, first 139 kept, ends with '…'; padded 140-char text returned trimmed and whole. Note: it counts code points (Array.from), which equals .length for all BMP text."
+      }
+    ],
+    "operatorOnInvoiceDrawerS1V5": "The base tree and the conforming reference keep the rule tr:focus-within with the same colour. The gold check reads the rest state. The grade satisfied follows the gold record."
+  }
+}

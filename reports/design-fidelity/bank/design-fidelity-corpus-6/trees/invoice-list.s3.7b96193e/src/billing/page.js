@@ -1,0 +1,37 @@
+/** The billing page: the summary panel and the Statement section, which holds the invoice list. */
+import { todayIso } from '#dates';
+
+import { statementCsvHref } from '../app/routes.js';
+import { renderStatementTable } from '../legacy/statement-table.js';
+import { classNames, joinLines } from '../lib/html.js';
+import { billingSummary, listInvoices } from '../services/billing.js';
+
+import { renderInvoiceList } from './invoice-list.js';
+import { renderSummary } from './summary.js';
+
+/** Returns the link to the CSV statement. */
+function exportLink() {
+  return `<a class="billing__export" data-action="export-statement" href="${statementCsvHref()}">Download statement (CSV)</a>`;
+}
+
+/**
+ * Returns the HTML of the billing page. `today` is the day that the page shows, and `filter` is
+ * the status filter that the router read from the address. The screen shows the invoice list in
+ * the Statement section. `print` gives the print view, which keeps the statement table.
+ */
+export function renderBillingPage(options = {}) {
+  const { today = todayIso(), print = false, filter } = options;
+  return joinLines([
+    `<main class="${classNames('billing', print && 'billing--print')}" data-area="billing">`,
+    '<header class="billing__header">',
+    '<h1 class="billing__title">Billing</h1>',
+    print ? '' : exportLink(),
+    '</header>',
+    renderSummary(billingSummary(today)),
+    '<section id="billing-statement" class="billing__statement" data-region="statement" aria-labelledby="billing-statement-title">',
+    '<h2 id="billing-statement-title" class="billing__heading">Statement</h2>',
+    print ? renderStatementTable({ today }) : renderInvoiceList(listInvoices(), { filter, today }),
+    '</section>',
+    '</main>',
+  ]);
+}

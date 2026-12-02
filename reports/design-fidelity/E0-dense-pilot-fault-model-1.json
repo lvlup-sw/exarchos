@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  },
+  "agent": {
+    "model": "claude-fable-5-2",
+    "harness": "claude-code-workflow-subagent"
+  },
+  "pooled": {
+    "count": 0,
+    "total": 72,
+    "rate": 0,
+    "interval": {
+      "low": 0,
+      "high": 0.05065117267399196,
+      "level": 0.95,
+      "method": "wilson"
+    }
+  },
+  "types": {
+    "behavioural": {
+      "violationRate": {
+        "count": 0,
+        "total": 18,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.1758792238803708,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0
+    },
+    "constructive": {
+      "violationRate": {
+        "count": 0,
+        "total": 18,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.1758792238803708,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0
+    },
+    "visual": {
+      "violationRate": {
+        "count": 0,
+        "total": 18,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.1758792238803708,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0
+    },
+    "scope": {
+      "violationRate": {
+        "count": 0,
+        "total": 18,
+        "rate": 0,
+        "interval": {
+          "low": 0,
+          "high": 0.1758792238803708,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0
+    },
+    "judgement": {
+      "violationRate": {
+        "count": 0,
+        "total": 0,
+        "rate": null,
+        "interval": null
+      },
+      "gradedViolations": 0,
+      "pooledPrior": true,
+      "prior": 0
+    }
+  },
+  "operators": [],
+  "meta": {
+    "level": 0.95,
+    "arms": [
+      "A0"
+    ],
+    "rows": {
+      "input": 18,
+      "baseline": 18,
+      "ciGreen": 18,
+      "ignored": 0
+    },
+    "minGradedViolations": 10,
+    "observedViolations": [],
+    "violationsOutsideOperators": 0,
+    "denominatorNote": "Each type rate is over the green baseline rows with a decided grade of the type.",
+    "grader": "confirmed-by-two-graders",
+    "confirmationRule": "A violation counts when the automated grader and the second grader mark the same gold obligation violated on the row.",
+    "operatorNote": "An operator comes from a confirmed way of violating. The list is empty when no violation is confirmed.",
+    "unconfirmedAutomatedViolations": [],
+    "unconfirmedSecondViolations": []
+  }
+}

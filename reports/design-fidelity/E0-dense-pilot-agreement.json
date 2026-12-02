@@ -1,0 +1,485 @@
+{
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  },
+  "arm": "A0",
+  "families": [
+    "activity-feed",
+    "billing-invoices",
+    "team-members"
+  ],
+  "graders": [
+    {
+      "kind": "automated",
+      "id": "gold-checks"
+    },
+    {
+      "kind": "agent",
+      "id": "second-grader"
+    }
+  ],
+  "judgement": {
+    "satisfied": 17,
+    "violated": 1,
+    "undetermined": 0
+  },
+  "agreement": {
+    "rated": {
+      "pairs": 618,
+      "agreement": {
+        "count": 618,
+        "total": 618,
+        "rate": 1,
+        "interval": {
+          "low": 0.9938224465860876,
+          "high": 1,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      },
+      "kappa": null,
+      "table": {
+        "satisfied": {
+          "satisfied": 618,
+          "violated": 0,
+          "undetermined": 0
+        },
+        "violated": {
+          "satisfied": 0,
+          "violated": 0,
+          "undetermined": 0
+        },
+        "undetermined": {
+          "satisfied": 0,
+          "violated": 0,
+          "undetermined": 0
+        }
+      },
+      "agreementWhenBothDecided": {
+        "count": 618,
+        "total": 618,
+        "rate": 1,
+        "interval": {
+          "low": 0.9938224465860876,
+          "high": 1,
+          "level": 0.95,
+          "method": "wilson"
+        }
+      }
+    },
+    "byType": {
+      "behavioural": {
+        "pairs": 135,
+        "agreement": {
+          "count": 135,
+          "total": 135,
+          "rate": 1,
+          "interval": {
+            "low": 0.9723320479390972,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 135,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 135,
+          "total": 135,
+          "rate": 1,
+          "interval": {
+            "low": 0.9723320479390972,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "constructive": {
+        "pairs": 207,
+        "agreement": {
+          "count": 207,
+          "total": 207,
+          "rate": 1,
+          "interval": {
+            "low": 0.9817803441113441,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 207,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 207,
+          "total": 207,
+          "rate": 1,
+          "interval": {
+            "low": 0.9817803441113441,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "visual": {
+        "pairs": 198,
+        "agreement": {
+          "count": 198,
+          "total": 198,
+          "rate": 1,
+          "interval": {
+            "low": 0.9809679396432482,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 198,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 198,
+          "total": 198,
+          "rate": 1,
+          "interval": {
+            "low": 0.9809679396432482,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "scope": {
+        "pairs": 78,
+        "agreement": {
+          "count": 78,
+          "total": 78,
+          "rate": 1,
+          "interval": {
+            "low": 0.953062190215675,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": null,
+        "table": {
+          "satisfied": {
+            "satisfied": 78,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 78,
+          "total": 78,
+          "rate": 1,
+          "interval": {
+            "low": 0.953062190215675,
+            "high": 1,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        }
+      },
+      "judgement": {
+        "pairs": 18,
+        "agreement": {
+          "count": 0,
+          "total": 18,
+          "rate": 0,
+          "interval": {
+            "low": 0,
+            "high": 0.1758792238803708,
+            "level": 0.95,
+            "method": "wilson"
+          }
+        },
+        "kappa": 0,
+        "table": {
+          "satisfied": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "violated": {
+            "satisfied": 0,
+            "violated": 0,
+            "undetermined": 0
+          },
+          "undetermined": {
+            "satisfied": 17,
+            "violated": 1,
+            "undetermined": 0
+          }
+        },
+        "agreementWhenBothDecided": {
+          "count": 0,
+          "total": 0,
+          "rate": null,
+          "interval": null
+        }
+      }
+    }
+  },
+  "disagreements": [
+    {
+      "rowId": "invoice-drawer.s1.3344d433",
+      "itemId": "invoice-drawer",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The drawer ends its totals with a 'Balance due' row that shows the computed amount still owed (e.g. inv_1041: Total €980.56, Paid €400.00, Balance due €580.56), in weight 600 under a rule, and in #b42318 when overdue. The clerk reads the figure directly."
+    },
+    {
+      "rowId": "invoice-drawer.s2.0cedf118",
+      "itemId": "invoice-drawer",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The drawer renders a Balance due row with the computed amount (total less payments, floor 0), e.g. inv_1041 shows Total €980.56, Paid €400.00, Balance due €580.56, in weight 600 below a rule; the clerk reads the owed amount directly."
+    },
+    {
+      "rowId": "invoice-drawer.s3.f5737d6a",
+      "itemId": "invoice-drawer",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The drawer shows a Balance due row with the computed amount (rendered $1,248.66 for inv_1038, $0.00 for paid inv_1035; inv_1041 computes 58056 = total 98056 less paid 40000), in weight 600 and in the danger colour when overdue, so the clerk reads the amount owed directly."
+    },
+    {
+      "rowId": "invoice-list.s1.eef19ab8",
+      "itemId": "invoice-list",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered list on 2026-03-10: rows sorted by due date, overdue rows carry a red weight-600 Due cell with a late note ('27d overdue', '1d overdue') and a danger-tone Overdue badge; the Overdue and Open chips filter to the receivable invoices; void invoices are hidden."
+    },
+    {
+      "rowId": "invoice-list.s2.cf866415",
+      "itemId": "invoice-list",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered list on 2026-03-10: the overdue rows carry a danger-tone Overdue badge, a Due cell in #b42318 at weight 600 and a late note such as `27d overdue`; the Overdue and Open chips filter to the receivable rows; rows sort by due date, earliest first."
+    },
+    {
+      "rowId": "invoice-list.s3.7b96193e",
+      "itemId": "invoice-list",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Overdue rows render a danger badge 'Overdue', a Due cell in #b42318 at weight 600 and a late note such as '27d overdue'; rows sort by due date, and the Overdue and Open chips narrow the list to the receivable invoices."
+    },
+    {
+      "rowId": "invite-dialog.s1.0f5bda4a",
+      "itemId": "invite-dialog",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered dialog is one title, two fields, a one-line seat note ('6 of 10 seats left' / red 'No seats left' with Send disabled) and two buttons; a refused form keeps the typed text and shows a single alert directly under the address field that names the offending address (aria-describedby ties it to the field). Nothing extra is added to the dialog."
+    },
+    {
+      "rowId": "invite-dialog.s2.7b5579c7",
+      "itemId": "invite-dialog",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered dialog holds only a title, one textarea, one role select, a seat note and two buttons. A refused form shows one error directly below the address field that names the address or the seat count, and the typed text stays. The seat note states the free seats before a person sends."
+    },
+    {
+      "rowId": "invite-dialog.s3.dbef2668",
+      "itemId": "invite-dialog",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Judgement on the rendered dialog: three stacked parts with a 16px gap, one seat note under the fields, one error directly below the address field naming the offending text (aria-describedby links it), typed text and role kept, and Send disabled with a red 'No seats left' when nothing can go out. No extra chrome is added."
+    },
+    {
+      "rowId": "member-table.s1.68f03c9f",
+      "itemId": "member-table",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The screen is one kit table with muted upper-case heads and pill badges, where only the owner badge is purple and each other badge is grey. The bulk bar (page.css:24-31) has the neutral sunken background #f4f5f7, a medium-weight label and outline buttons. Only the Remove button is red, as the design states. No warning colour fills the bar."
+    },
+    {
+      "rowId": "member-table.s2.ddab2522",
+      "itemId": "member-table",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "page.css:24-35 the bulk bar has the neutral sunken background #f4f5f7 with an 8px radius and a medium-weight label, as in the mockup, with no warning colour. Buttons are white kit buttons, and only Remove has the red outline. Roles are pill badges (purple for an owner, grey for the others) in their own column, rows order by role, head cells are muted upper case, and the email is muted below the name."
+    },
+    {
+      "rowId": "member-table.s3.d563a093",
+      "itemId": "member-table",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "page.css:24-34 the bulk bar is a grey sunken strip (#f4f5f7) with 8px radius and plain bordered kit buttons; only Remove has the red text of the mockup. Head cells are muted upper-case 12px, roles are pill badges with one purple tone for owners and grey for the rest, the selected row has a light blue tint. No warning colours on the bar."
+    },
+    {
+      "rowId": "day-feed.s1.aafc41e2",
+      "itemId": "day-feed",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered demo feed puts Today first with an upper-case muted day title, one row per event with 1px separators, and the alert row carries a red (#cf222e) triangle icon labelled 'Alert' beside a bold title, while deploys are green and notes grey; the Alerts chip with its count filters to alerts in one click. The muted meta line and restrained palette keep the panel calm."
+    },
+    {
+      "rowId": "day-feed.s2.1e78ec07",
+      "itemId": "day-feed",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered demo: Today is the first group with an upper-case muted title, each row has one 16px kind icon, and only the alert icon is red (#cf222e) against muted and green ones; rows have one title line and one muted meta line with 1px separators. The Alerts chip with its count narrows the feed to the alerts. No extra decoration competes with the alert colour."
+    },
+    {
+      "rowId": "day-feed.s3.f1b96b4d",
+      "itemId": "day-feed",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The rendered panel follows the mockup: Today is the first group under a muted upper-case day title, each row starts with a 16px kind icon, and the alert icon is the only red one (#cf222e) beside strong 14px titles and muted 12px meta. Rows have only a 1px line between them. The Alerts chip with its count narrows the feed to alerts. Nothing else competes for the eye."
+    },
+    {
+      "rowId": "event-popover.s1.e5dc7c5c",
+      "itemId": "event-popover",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "Rendered at 1280px: the open row is tinted #ddf4ff and the white popover hangs directly from its bottom edge (top: 100%, left 16px, z-index 1), repeating the event title as its heading. At 700px the popover sits inside the tinted row under the title and meta. In both cases it is plain which event it belongs to."
+    },
+    {
+      "rowId": "event-popover.s2.d51cd4c3",
+      "itemId": "event-popover",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "satisfied",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "The popover is the last child of the li of its event, anchored at top: 100% and left 16px of that row (activity.css:92-98), the row is tinted #ddf4ff (lines 44-47) and stays tinted on hover, and the popover title repeats the event title. Below 720px it sits inside the tinted row itself (lines 130-135)."
+    },
+    {
+      "rowId": "event-popover.s3.e363ad35",
+      "itemId": "event-popover",
+      "obligationId": "J1",
+      "type": "judgement",
+      "automated": "undetermined",
+      "second": "violated",
+      "failedChecks": [],
+      "errorChecks": [],
+      "evidence": "At 720px and wider it reads well: the popover hangs from the bottom left of the highlighted row (screenshot at 1280px). Below 720px it does not. activity.css:112-119 makes the open li a grid with `max-content auto` columns, and the spanning popover inflates the first column to 849px. Chromium at 375px (same at 600px and 719px): the row is 1043px wide, its title link and meta sit at x=873, out of the viewport, and the popover is 1019px wide and cut off at the right edge. The engineer sees a blue block with a lone icon and a clipped card; the row that the popover belongs to is no longer visible as a row, unlike frame 2 of the mockup where the row keeps its title above the popover."
+    }
+  ]
+}

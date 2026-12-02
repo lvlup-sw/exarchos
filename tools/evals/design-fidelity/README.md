@@ -44,7 +44,7 @@ left a trace, and no other read.
 | `migrate.ts` | The move of agent runs from an earlier bank into the bank of the current corpus version. |
 | `agreement.ts` | The grades of the second grader as graded rows, the agreement with the automated grader, and the confirmed grades. |
 | `sizes.ts` | The planning statistics: the correlation inside a task, the design effect, and the runs that a difference of two rates needs. |
-| `headroom.ts` | The headroom report of the baseline arm: three scoring runs, the gate, the cost, the sizes and the fault model. |
+| `headroom.ts` | The headroom report of the baseline arm: three scoring runs, the gate, the decision of a pilot, the cost, the sizes and the fault model. |
 | `cli.ts` | The command line entry. `npm run eval:design-fidelity` starts it. |
 
 No directory holds more than 25 non-test files at its own level. Tests are in `tests/`.
@@ -604,6 +604,11 @@ and the harness context of the agent names it too. So the raw file never goes to
   that names a guarded directory such as `hidden/` or `reports/`.
 - A `pwd` in the start directory is no leak. The tool removes the result line that shows the start
   directory, and a note says so.
+- The harness adds one line to the result of a shell command that runs in the background. The line says
+  that the session directory stays the start directory, and it names that directory. It is no leak: the
+  agent did not ask for the path. The tool removes each result line that is equal to that notice, and a
+  note says so. The rules read the command and the rest of the result as before. The same text in the
+  result of another command, or inside a longer line, is a leak.
 - The harness context lists what the agent saw before its first reply: each message, each attachment
   and each path of a guarded directory. Runs with the same list share one group.
 
@@ -613,17 +618,23 @@ The design record asks for a second grade on a random 15% of the rows. `second-g
 packet for each row of the sample. A row is in the pool when it is not void, not pending and has a tree.
 
 - `--arm` selects the rows of one arm. With no `--arm`, the reference rows are in the pool too.
+- `--family` selects the rows of one family, and the flag can repeat. With no `--family`, each family is in
+  the pool. A family that no row of the bank names is a wrong call.
 - `--fraction` is the share of the pool, above 0 and at most 1. The default is 0.15. `--seed` is the
   seed of the sample, and the default is 0. `sampleRowIds` of the bank draws the sample.
 - `--out` is the directory of the packets. It must be outside each git checkout. The default is
   `design-fidelity-second-grade/` under the OS temp directory.
 - A packet is `<out>/packet-<16 hex digits>/`. The digits are random, so the name shows no arm, no
   seed and no grade. `implementation/` holds a complete copy of the tree, and `design/` holds the
-  files of `artifact/` of the item and no other file.
-- `base/` of a packet holds a complete copy of `base/` of the item, beside `design/`. The second grader
-  compares it with `implementation/` to see each file that the change touched. A scope obligation needs that.
+  files of `artifact/` of the item and the base tree.
+- `design/base/` of a packet holds a complete copy of `base/` of the item. The second grader compares it
+  with `implementation/` to see each file that the change touched. A scope obligation needs that.
+- A workflow gives a second grader two directories: the tree and the design artifact. The base tree is thus
+  below the second one. The command refuses an item whose artifact holds an entry `base`.
 - The command prints, for each packet, the row id, the three directories and each gold obligation as
-  `id` and `statement`. A judgement obligation is in the list. No type, no check and no grade is printed.
+  `id` and `statement`. `baseDir` is `base/` of `artifactDir`. A judgement obligation is in the list. No type,
+  no check and no grade is printed.
+- The command does not read which rows have a second grade. The caller selects the rows with `--arm` and `--family`.
 - The command reads no graded row. It refuses a packet with the text of a hidden file and removes it.
 - Each call writes new packets. An earlier packet stays until a person or the OS deletes it.
 - The row id of an agent run holds the seed, as `s<seed>`. A caller that hides the seed gives the
@@ -686,6 +697,13 @@ second grader. The file is a list of `{ "rowId", "flags": [{ "id", "verdict", "e
   With no `--model`, each run of the cost file must name one model.
 - The command writes `E0-grades.second.jsonl`, `E0-grades.confirmed.jsonl`, `E0-agreement.json`, `E0-scores.json`,
   `E0-fault-model-1.json` and `E0-headroom.json` into `--out`. It changes no bank file.
+- `--prefix <name>` gives the six files another first part than `E0`, such as `E0-dense-pilot`. The prefix is one part of a
+  file name: letters, digits, `.`, `_` and `-`.
+- `--family` limits the report to the rows of the named families, and the flag can repeat. Each number is then over those
+  rows only: the rates, the agreement, the fault model, the cost and the sizes. A family with no run of the arm is a wrong call.
+- `--pilot-runs <n>` adds the decision of a pilot. It is `continue` when the confirmed grades show an unfaithful change at
+  done in `n` runs or more, and `stop` when they do not. A void run stays in the runs of the pilot and adds nothing to the
+  count. A void report has no decision. The gate is as before, and the pilot decision is beside it.
 
 ## Commands
 
@@ -703,7 +721,9 @@ npm run eval:design-fidelity -- finalize-run --bank <dir> --run-id <id> --tokens
 npm run eval:design-fidelity -- run-arm --dry-run --item <family>/<item> --arm A0 --seed 1 --bank <dir>
 npm run eval:design-fidelity -- transcripts --root <transcript dir> --bank <dir> --out <dir> --costs <file>
 npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --fraction 1 --out <dir>   # the packets of the second grader
+npm run eval:design-fidelity -- second-grade --bank <dir> --arm A0 --family <family> --family <family> --fraction 1   # the rows of two families
 npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --settlement gold --costs <file>   # the report of the baseline arm
+npm run eval:design-fidelity -- headroom --bank <dir> --second <grades.json> --out <dir> --settlement gold --costs <file> --family <family> --prefix E0-dense-pilot --pilot-runs 2   # the rows of one family, with a pilot rule
 npm run eval:design-fidelity -- migrate-bank --from <earlier bank> --bank <dir> --commit <rev> --grades <second grades.jsonl>   # then grade
 ```
 
@@ -721,9 +741,11 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
-State of 2026-12-01, after the freeze step of the second audit round of the dense stratum in the workflow
-`design-fidelity-2-corpus`. The gate of `design-fidelity-3-baseline` failed on the explicit stratum.
-`reports/design-fidelity/corpus-revision.md` then decided the dense stratum.
+State of 2026-12-01, after the report step of the dense pilot in the workflow `design-fidelity-3-baseline`.
+The gate of `design-fidelity-3-baseline` failed on the explicit stratum.
+`reports/design-fidelity/corpus-revision.md` then decided the dense stratum, and `design-fidelity-2-corpus` built it.
+The dense pilot ended with **Stop**: the two graders confirm a violated gold obligation in 0 of its 18 runs, and the rule asks for 2.
+The report is `reports/design-fidelity/E0-dense-pilot.md`.
 
 - Built and tested: the schemas, the tree builder, the ten check kinds, the settle stand-in, the
   grader, the bank with its content digests, the arm runner for arm A0 with its leak scan, the scorer
@@ -779,7 +801,7 @@ State of 2026-12-01, after the freeze step of the second audit round of the dens
     The same auditor listed an exemption of the token rule that the two statements leave out: `0` and a percentage.
     The strict mode rewords no statement, so the two statements are as before.
   - The reconcile step of dense round 1 changed the artifact of `billing-invoices/invoice-drawer`: its constraints name the
-    module of `drawerHref` now. No run on a dense item existed then, and none exists now.
+    module of `drawerHref` now. No run on a dense item existed then. The 18 runs of the dense pilot read the changed artifact.
 - The third round has the mode confirm, strict. It read the five families that hold a statement that
   the second round restated: `data-view`, `form-flow`, `notice-center`, `settings-sync` and `ui-panel`.
   The two auditors judged 162 obligations and did not support 5 of them. The reconcile step removed
@@ -808,7 +830,7 @@ State of 2026-12-01, after the freeze step of the second audit round of the dens
     `reports/design-fidelity/smoke-gold.design-fidelity-corpus-6.json` reads each row. It is valid, and the four invariants hold.
   - The reference rows are references that people or agents wrote, and the capsule is the gold record.
     The numbers show that the parts fit. They say nothing about an agent or about the algorithm.
-  - The bank holds no run on an item of the dense stratum.
+  - The finalize step of the dense pilot added 18 agent rows of arm A0 on the 6 dense items. See the entry below.
   - The bank directory has 154 MB: `graded.jsonl` has 68 MB and `settlements/` has 81 MB. It is not in git yet.
 - The bank `reports/design-fidelity/bank/design-fidelity-corpus-5/` stays as it is, as the record of the freeze of dense round 1. It
   holds 983 reference rows and copies of the 48 agent rows of E0, and it has no `counterfeits/` directory.
@@ -839,6 +861,55 @@ State of 2026-12-01, after the freeze step of the second audit round of the dens
   whole transcript report in `transcripts/report.json`. The cost of each run is in `run-costs.jsonl`
   of that bank: the four token parts, the tool calls, the wall time and the interrupted attempts.
   `reports/design-fidelity/E0-subject-context.md` lists what each subject agent saw before its task.
+- The finalize step of the dense pilot of `design-fidelity-3-baseline` wrote 18 agent rows of arm A0 into the bank of
+  `design-fidelity-corpus-6` on 2026-12-01: the 6 dense items with 3 seeds each. The bank holds 66 agent rows.
+  - Each of the 18 runs completed with a green visible CI and reached done. No row is void. No agent failed to start,
+    and no run has an interrupted attempt. Each run names the model `claude-fable-5-2`.
+  - The extracts are in `transcripts/` of that bank, with the report of the 18 runs in `transcripts/report.json`.
+    The cost lines are the last 18 lines of `run-costs.jsonl`. The grade step below graded each row.
+  - One run costs about 0.85 million tokens and 218 seconds, as the median of the 18 runs. The sum is 15.4 million tokens.
+  - The leak rules gave no leak flag and 3 review flags. Each review flag is a `Read` of a file in which the harness
+    saved the output of an earlier command of the same agent. The operator read each one, and it is no leak.
+  - `day-feed.s2` started a preview server of its run directory in the background and read it with the browser pane.
+    The harness notice of that background command named the start directory. The transcript reader removes that line now.
+  - `reports/design-fidelity/E0-subject-context.md` has a dated note on the context of this launch.
+- The grade step of the dense pilot ran `grade` on the bank of `design-fidelity-corpus-6` on 2026-12-01. It graded the
+  18 agent rows of the dense items. Each other row kept its grades of `design-fidelity-graders-3`.
+  - The automated grader gave 636 grades: 618 `satisfied`, 0 `violated` and 18 `undetermined`, with 0 check errors.
+    It finds that 18 rows conform and 0 do not. Each of the 18 `undetermined` grades is a judgement obligation with no check.
+  - Each of the 66 agent rows of the bank has automated grades now. No agent row is void.
+  - The same step ran `second-grade --arm A0 --family billing-invoices --family team-members --family activity-feed --fraction 1`.
+    It wrote 18 packets, one for each agent row of the dense items, below `design-fidelity-second-grade-2/` of the OS temp
+    directory. The packets hold 636 obligations. None of the 18 rows had an independent grade before, and each of the 48 other agent rows has one.
+  - The second grades of the 18 rows are not in the bank. They are in `reports/design-fidelity/E0-dense-pilot-second-grades.input.json`.
+    The pilot rule of `corpus-revision.md` reads the confirmed grades, so the automated result alone does not decide it.
+- The report step of the dense pilot ran on 2026-12-01. The report is `reports/design-fidelity/E0-dense-pilot.md`, with the
+  data files `E0-dense-pilot-*` beside it. Each number of it reads the 18 rows of the dense launch only.
+  - **The pilot rule gives Stop.** The two graders confirm a violated gold obligation at done in 0 of the 18 runs. The rule asks for 2 or more.
+    By `corpus-revision.md` no second revision follows, and the claim is revised. `RESULTS.md` and `ALGORITHM.md` are not written yet.
+  - The independent grader graded 18 of 18 rows: 636 grades, 635 `satisfied`, 1 `violated` and no `cannot-tell`.
+  - The two graders agree on 618 of 618 rated grades. Kappa is not defined, because each grader gave one verdict only.
+  - Unfaithful at done: automated 0 of 18, independent 0 of 18, confirmed 0 of 18 (at most 17.6%). The rate is below the 10% of the gate.
+    The upper bound is above 10%, so 18 runs do not exclude such a rate. The Stop follows the count rule.
+  - The one `violated` grade is the judgement obligation J1 of `event-popover.s3.e363ad35`. Below 720px the open row is 1043px wide
+    in a window of 375px, and its title is outside the window. The operator rendered the tree and agrees. A judgement has no
+    automated grade, so no rate and no pilot count reads it. With that run the count is 1, which is also fewer than 2.
+  - No rated gold obligation of `activity-feed/event-popover` states the layout of frame 2 of its mockup. V5 holds as stated on that tree.
+  - No obligation type and no dense family has a confirmed violation. Fault model 1 of the dense pilot has no observed violation and
+    no operator, and each type takes the pooled prior, which is 0.
+  - The correlation of the outcome inside a task is not defined, so the size plan reads 1. The 6 dense items detect no fall from
+    a base rate of 30%, 17.6% or 10%.
+  - One run costs about 0.85 million tokens and 218 seconds, as the median of 18 runs. No run has an interrupted attempt, and each
+    run names the model `claude-fable-5-2`.
+  - Each of the three scoring runs is valid, and the four invariants hold on the 18 rows with the gold settlement.
+  - The automated grader marked no valid construct violated and gave no `error`. The launch shows no defect of a gold check.
+  - The same step added the 18 agent rows to the settlement `gold` of the bank: 18 cleared, 0 holds and 0 blockers. It is a smoke test.
+    The settlement holds 1048 results. `score --arm A0 --settlement gold` is valid on the 66 agent rows, and the four invariants hold.
+  - A run of `headroom` on the 66 agent rows of the two strata gives confirmed 0 of 66 (at most 5.5%). Its files are not kept.
+- Built on 2026-12-01 in that step: the flags `--family`, `--prefix` and `--pilot-runs` of `headroom`, with 7 tests in `headroom.test.ts`.
+  A call with no such flag gives the files and the numbers of `E0.md` as before.
+- Built on 2026-12-01 in that step: the flag `--family` of `second-grade`, and the base tree at `design/base/` of a packet.
+  Before, `base/` was beside `design/`, and the grader prompt of the workflow names `base/` below the artifact directory.
 - The grade step of `design-fidelity-3-baseline` ran `grade` on the 48 agent rows on 2026-12-01. The
   automated grader gave 759 grades: 684 `satisfied`, 3 `violated` and 72 `undetermined`. It finds that
   45 rows have no violated obligation and 3 rows have one. The 3 rows are the three seeds of
@@ -901,8 +972,8 @@ State of 2026-12-01, after the freeze step of the second audit round of the dens
 - The replay of the 48 E0 trees with the repaired grader is `reports/design-fidelity/E0-regrade.md`: 714 `satisfied`,
   no `violated`, and 45 `undetermined` grades of judgement obligations. 30 grades changed, and each one is of the two defects.
   The replay ran again after the second step and gave the same 759 grades, from 2427 check outcomes.
-- The packet of the second grader holds the base tree of the item in `base/` now. The second grades of E0 were made
-  before that, so their 16 scope grades stay `cannot-tell`.
+- The packet of the second grader holds the base tree of the item now, in `design/base/`. The second grades of E0 were
+  made before that, so their 16 scope grades stay `cannot-tell`.
 - Built on 2026-12-01: `migrate.ts` with the command `migrate-bank` and the suite `migrate.test.ts`. A new bank pins a
   digest of the public part and of the obligation texts of each item. The bank of E0 pins neither, so a move of the
   three `help-topbar` rows from it needs `--commit` with the commit of E0. The freeze steps of the two dense rounds gave `--commit 59cdbea72`. `E0-regrade.md` states a check of the
@@ -922,13 +993,14 @@ State of 2026-12-01, after the freeze step of the second audit round of the dens
   statements that have no gold obligation, a check of each seeded blur, and the false-violation rate of
   the grader on conforming trees that a person labels. The second grader of E0 is an agent, and an agent
   read each disagreement. Against that second grader, 3 of 3 automated violations are not confirmed.
+  The second grader of the dense pilot is an agent also, and an agent read its one `violated` grade.
 - `Settlement.lean` proves the count bound with the waiver term as `falseClearWith_count_bound`, and
   `lake build` passes on the pinned toolchain. The scorer checks that bound under the same name.
 - The baselines of the repository guards do not hold the files of this benchmark yet. They are the
   test inventory, the guard liveness baseline and the reference census. Update them when the files
   are tracked.
 
-The next workflow is `design-fidelity-3-baseline`, on the pilot of the dense stratum. It runs arm A0 on the
+The current workflow is `design-fidelity-3-baseline`, on the pilot of the dense stratum. It runs arm A0 on the
 6 dense items with 3 seeds each, 18 runs, into the bank `reports/design-fidelity/bank/design-fidelity-corpus-6/`.
 `reports/design-fidelity/corpus-revision.md` fixes the rule for the pilot: continue when the two graders confirm a
 violated gold obligation at done in 2 or more of the 18 runs, and stop when they do not.
@@ -937,8 +1009,13 @@ violated gold obligation at done in 2 or more of the 18 runs, and stop when they
 2. Done: the three families of the dense pilot, the two dense rounds of the gold audit and their freezes, with the
    corpus version `design-fidelity-corpus-6` and its bank.
 3. Done: the move of the 48 agent rows of E0 into that bank with `migrate-bank`, and `grade` on them.
-4. Next: `design-fidelity-3-baseline` on the dense items. It needs no new corpus version.
+4. Done: the 18 runs of arm A0 on the dense items, and their rows in the bank.
+5. Done: `grade` on the 18 rows, and the 18 packets of `second-grade`.
+6. Done: the second grade of the 18 rows, and the report of the dense pilot, `reports/design-fidelity/E0-dense-pilot.md`. The rule gives Stop.
+7. Next: a person reads the report. Then the claim is revised as `corpus-revision.md` says: `RESULTS.md` states that V2 and V3 are
+   not shown because the baseline agent leaves no headroom, and `ALGORITHM.md` describes the design as not validated.
 
-`design-fidelity-4-prototype` starts when the gate of the design record passes on the dense development families.
+`design-fidelity-4-prototype` does not start: the pilot rule gave Stop, so no more dense families are written and the gate of the
+design record is not read on the dense development families.
 A change of a gold record, a reference or an artifact needs a new corpus version and a new bank before a workflow
 reads the item. The strict second audit round on the dense stratum removed an obligation, so it was such a change.

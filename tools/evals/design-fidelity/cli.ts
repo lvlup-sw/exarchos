@@ -54,8 +54,9 @@ const USAGE = [
   '  grade    --bank <dir>',
   '  settle   --bank <dir> --name <settlement> (--gold | --capsules <dir>)',
   '  score    --bank <dir> [--settlement <name>] [--experiment E0..E5] [--split <split>] [--arm <arm>] [--out <file>]',
-  '  second-grade --bank <dir> [--out <dir>] [--arm <arm>] [--fraction <0..1>] [--seed <n>]',
+  '  second-grade --bank <dir> [--out <dir>] [--arm <arm>] [--family <family>]... [--fraction <0..1>] [--seed <n>]',
   '  headroom --bank <dir> --second <grades.json> --out <dir> [--arm <arm>] [--settlement <name>] [--costs <file>] [--model <id>] [--harness <name>]',
+  '           [--family <family>]... [--prefix <name>] [--pilot-runs <n>]',
   '  migrate-bank --from <earlier bank> --bank <dir> [--commit <rev>] [--grades <file>]... [--costs <file>] [--transcripts <dir>]',
   '  prepare-run  --item <family/item> --arm A0 --seed <n> --bank <dir>',
   '  finalize-run --bank <dir> --run-id <id> [--agent-status completed|error|timeout] [--tokens <n>] [--wall-ms <n>] [--transcript <file>]...',
@@ -66,6 +67,8 @@ const USAGE = [
   '--capsules <dir> reads <dir>/<itemId>/capsule.json and alignment.json.',
   'second-grade writes one packet for each sampled row outside the repository. It prints no check and no grade.',
   'headroom scores the baseline rows with the automated grades, the second grades and the confirmed grades.',
+  'headroom --family reads the rows of the named families only. --prefix names the data files, and the default is E0.',
+  'headroom --pilot-runs <n> adds the decision of a pilot: continue when n runs or more are unfaithful with the confirmed grades.',
   'migrate-bank moves each agent row whose item has the same public part as in the earlier bank. Run grade after it.',
 ].join('\n');
 
@@ -84,6 +87,7 @@ const FLAGS = {
   experiment: { type: 'string' },
   split: { type: 'string' },
   arm: { type: 'string' },
+  family: { type: 'string', multiple: true },
   out: { type: 'string' },
   fraction: { type: 'string' },
   seed: { type: 'string' },
@@ -95,6 +99,8 @@ const FLAGS = {
   costs: { type: 'string' },
   model: { type: 'string' },
   harness: { type: 'string' },
+  prefix: { type: 'string' },
+  'pilot-runs': { type: 'string' },
   'corpus-version': { type: 'string' },
   'graders-version': { type: 'string' },
   'scorer-version': { type: 'string' },
@@ -264,6 +270,7 @@ function numberOf(flags: Flags, name: 'fraction' | 'seed', fallback: number): nu
 /**
  * Writes the packets of the second grader for a sample of the rows of a bank. It prints the
  * directories and the obligations of each packet, and no check and no automated grade.
+ * `--family` limits the rows to the named families.
  */
 function secondGradeCommand(flags: Flags): CommandResult {
   const bankRoot = required(flags, 'bank');
@@ -271,15 +278,18 @@ function secondGradeCommand(flags: Flags): CommandResult {
   const fraction = numberOf(flags, 'fraction', DEFAULT_SECOND_GRADE_FRACTION);
   const seed = numberOf(flags, 'seed', 0);
   if (!Number.isInteger(seed) || seed < 0) throw new Error('--seed is a whole number that is not negative');
+  const families = flags.family ?? [];
+  if (families.some((family) => family === '')) throw new Error('--family is empty');
   const result = writeSecondGradePackets({
     bankRoot,
     arm,
+    families,
     fraction,
     seed,
     corpusRoot: corpusRootOf(flags),
     ...(flags.out === undefined ? {} : { outRoot: flags.out }),
   });
-  return json({ bank: path.resolve(bankRoot), out: result.outRoot, arm, fraction, seed, rows: { ...result.rows, sampled: result.packets.length }, packets: result.packets });
+  return json({ bank: path.resolve(bankRoot), out: result.outRoot, arm, families, fraction, seed, rows: { ...result.rows, sampled: result.packets.length }, packets: result.packets });
 }
 
 /**
@@ -324,6 +334,9 @@ async function runCommand(command: string, flags: Flags): Promise<CommandResult>
       costs: flags.costs,
       model: flags.model,
       harness: flags.harness,
+      families: flags.family ?? [],
+      prefix: flags.prefix,
+      pilotRuns: flags['pilot-runs'],
     });
   }
   throw new Error(`unknown command ${command}`);

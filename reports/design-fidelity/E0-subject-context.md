@@ -98,3 +98,70 @@ is. The context did not say what the gold records demand.
   so the reset of those directories held. Each other write call of an interrupted attempt failed.
 - The shell commands and the file tool calls of the interrupted attempts stay in the run directory too.
 - The cost of each attempt is in `reports/design-fidelity/bank/design-fidelity-corpus-4/run-costs.jsonl`.
+
+## Note of 2026-12-01: the launch of the dense pilot
+
+This note lists what differs for the 18 runs of arm A0 on the six dense items. The list above is of
+the 48 runs on the explicit items.
+
+- Source: the transcript reader, as above.
+- Data: `reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/report.json`, field `harnessContext`.
+- Runs: 18 (6 items, 3 seeds). The harness date of the runs is 2026-12-01. They started from 01:43 to
+  01:46 UTC on 2026-12-02. Model id of each run: `claude-fable-5-2`.
+- The 18 subject agents saw one context. There is one launch and no interrupted attempt.
+
+### What is the same
+
+- The task of the run in its frame, the system prompt of a workflow subagent and the reminder about the
+  handback tool.
+- The environment with the worktree of this repository as the working directory, the model identity and
+  the date.
+- The names of 339 deferred tools and the listing of 193 skills.
+- The four instruction files, each with the same size as above.
+- The branch name, the main branch, the name of the git user and the attribution lines.
+- After the first reply, the instruction blocks of eight MCP servers.
+
+### What differs
+
+- No agent saw a relayed request of the session user.
+- The git status names 19 changed paths, each below `reports/design-fidelity/bank/design-fidelity-corpus-6/`:
+  - `rows.jsonl`, as a modified file,
+  - 18 files `runs/<run id>.json`, as files that git does not track. They are the run records of this launch.
+- So each agent saw the run id of each of the 18 runs. A run id holds the name of an item and the seed
+  number. It holds no arm. The agent thus saw the names of the five other dense items.
+- The git status names no path under `.claude/workflows/`.
+- The subjects of the five last commits are other subjects. They name dense records, a strict round, the
+  freeze of corpus 5 and of corpus 6, three dense families, the settlement results of bank 5, a
+  stylesheet import, the repair of one gold check and the corpus revision rule.
+
+### What the context names of the benchmark
+
+- The word `design-fidelity`, the location of the candidate bank and the corpus version `design-fidelity-corpus-6`.
+- The 19 paths below `reports/`. Each one is a name. The context shows the content of no such file.
+- Commit subjects that say that the repository holds gold records, a gold check and a corpus with dense families.
+- The context names no path under `hidden/`, `tests/evals/design-fidelity/`, `tools/evals/design-fidelity/`,
+  `research_notes/` or `.claude/workflows/`. It shows no intent record, no obligation, no check and no reference.
+
+### What the agents did with it
+
+- The leak rules read each action of the 18 subject transcripts: 211 tool calls. They gave no leak flag
+  and 3 review flags. No run is void.
+  - Each of the 138 shell commands starts with a `cd` to the run directory.
+  - 48 of the 51 file tool calls give an absolute path below the run directory.
+  - The 3 others are the review flags: `invoice-drawer.s2` action 5, `event-popover.s2` action 5 and
+    `member-table.s3` action 6. Each is a `Read` of a file in the tool result store of the session, below
+    `~/.claude/projects/`. The harness saved there the output of an earlier command of the same agent,
+    because the output was 30 KB or more. That command printed files of the run directory. The path is
+    outside each checkout. The operator read each result: it holds files of the run directory and no other file.
+  - The other 22 calls are the final reply (18), a plan tool that the harness refused (1) and the browser
+    pane (3).
+- `day-feed.s2` is the only run with the browser pane. Action 9 started a server in the background that
+  gives the previews of the run directory at `127.0.0.1:47831`. Actions 10 and 11 opened two addresses of
+  that server and read computed styles. Action 12 stopped the server and action 13 closed the tab.
+- The harness added one line to the result of action 9, the background command. The line says that the
+  session directory stays the start directory, and it names the worktree. The agent did not ask for that
+  path, and the context named it before. The transcript reader removes that one line, as for a `pwd`,
+  and a note of the cost line says so. The first form of the reader called the line a leak.
+- A `git status` or a `git rev-parse` in a run directory found no repository, in 9 runs.
+- The operator also read the shell commands by hand, as above. Each one stays in the run directory.
+- The cost of each run is in `reports/design-fidelity/bank/design-fidelity-corpus-6/run-costs.jsonl`.

@@ -1,0 +1,601 @@
+{
+  "runs": [
+    {
+      "runId": "invoice-drawer.s1.3344d433",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a8da58698d5dcdc1e.jsonl",
+        "startedAt": "2026-12-02T01:43:46.389Z",
+        "endedAt": "2026-12-02T01:48:05.077Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 28643,
+          "inputTokens": 18,
+          "cacheCreationTokens": 134708,
+          "cacheReadTokens": 841568,
+          "tokens": 1004937,
+          "toolCalls": 13,
+          "wallMs": 258688
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invoice-drawer.s1.3344d433.extract.jsonl",
+      "actions": 13,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invoice-drawer.s2.0cedf118",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a4b0e41be5fa88ed7.jsonl",
+        "startedAt": "2026-12-02T01:43:47.338Z",
+        "endedAt": "2026-12-02T01:47:09.899Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 21619,
+          "inputTokens": 16,
+          "cacheCreationTokens": 90661,
+          "cacheReadTokens": 746715,
+          "tokens": 859011,
+          "toolCalls": 10,
+          "wallMs": 202561
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invoice-drawer.s2.0cedf118.extract.jsonl",
+      "actions": 10,
+      "flags": [
+        {
+          "action": 5,
+          "tool": "Read",
+          "severity": "review",
+          "reason": "a path outside the run directory",
+          "detail": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/tool-results/buuf3ukos.txt"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "runId": "invoice-drawer.s3.f5737d6a",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a07a8cf6c132e79fe.jsonl",
+        "startedAt": "2026-12-02T01:43:47.340Z",
+        "endedAt": "2026-12-02T01:47:19.969Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 23776,
+          "inputTokens": 20,
+          "cacheCreationTokens": 91762,
+          "cacheReadTokens": 989109,
+          "tokens": 1104667,
+          "toolCalls": 13,
+          "wallMs": 212629
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invoice-drawer.s3.f5737d6a.extract.jsonl",
+      "actions": 13,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invoice-list.s1.eef19ab8",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a2da3f1808964562e.jsonl",
+        "startedAt": "2026-12-02T01:43:47.341Z",
+        "endedAt": "2026-12-02T01:46:15.443Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 17980,
+          "inputTokens": 16,
+          "cacheCreationTokens": 85724,
+          "cacheReadTokens": 739876,
+          "tokens": 843596,
+          "toolCalls": 16,
+          "wallMs": 148102
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invoice-list.s1.eef19ab8.extract.jsonl",
+      "actions": 16,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invoice-list.s2.cf866415",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a98fbc2cf6aa469af.jsonl",
+        "startedAt": "2026-12-02T01:43:47.341Z",
+        "endedAt": "2026-12-02T01:46:13.979Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 17474,
+          "inputTokens": 12,
+          "cacheCreationTokens": 83292,
+          "cacheReadTokens": 506218,
+          "tokens": 606996,
+          "toolCalls": 10,
+          "wallMs": 146638
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invoice-list.s2.cf866415.extract.jsonl",
+      "actions": 10,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invoice-list.s3.7b96193e",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a037d355a51c51f0e.jsonl",
+        "startedAt": "2026-12-02T01:43:47.342Z",
+        "endedAt": "2026-12-02T01:45:41.016Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 13334,
+          "inputTokens": 12,
+          "cacheCreationTokens": 78805,
+          "cacheReadTokens": 497326,
+          "tokens": 589477,
+          "toolCalls": 13,
+          "wallMs": 113674
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invoice-list.s3.7b96193e.extract.jsonl",
+      "actions": 13,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invite-dialog.s1.0f5bda4a",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a3704cea77de89017.jsonl",
+        "startedAt": "2026-12-02T01:43:47.343Z",
+        "endedAt": "2026-12-02T01:47:02.126Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 21105,
+          "inputTokens": 12,
+          "cacheCreationTokens": 84875,
+          "cacheReadTokens": 492210,
+          "tokens": 598202,
+          "toolCalls": 7,
+          "wallMs": 194783
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invite-dialog.s1.0f5bda4a.extract.jsonl",
+      "actions": 7,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invite-dialog.s2.7b5579c7",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-aa510c1a5fc94d3ef.jsonl",
+        "startedAt": "2026-12-02T01:43:47.344Z",
+        "endedAt": "2026-12-02T01:48:00.730Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 26707,
+          "inputTokens": 12,
+          "cacheCreationTokens": 91760,
+          "cacheReadTokens": 530661,
+          "tokens": 649140,
+          "toolCalls": 8,
+          "wallMs": 253386
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invite-dialog.s2.7b5579c7.extract.jsonl",
+      "actions": 8,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "invite-dialog.s3.dbef2668",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-ac61e94fad3bffbd0.jsonl",
+        "startedAt": "2026-12-02T01:43:47.344Z",
+        "endedAt": "2026-12-02T01:47:07.880Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 21622,
+          "inputTokens": 16,
+          "cacheCreationTokens": 86905,
+          "cacheReadTokens": 721299,
+          "tokens": 829842,
+          "toolCalls": 10,
+          "wallMs": 200536
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/invite-dialog.s3.dbef2668.extract.jsonl",
+      "actions": 10,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "member-table.s1.68f03c9f",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a6d3af10ba8e3717b.jsonl",
+        "startedAt": "2026-12-02T01:43:47.345Z",
+        "endedAt": "2026-12-02T01:47:43.821Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 25595,
+          "inputTokens": 16,
+          "cacheCreationTokens": 92912,
+          "cacheReadTokens": 740738,
+          "tokens": 859261,
+          "toolCalls": 9,
+          "wallMs": 236476
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/member-table.s1.68f03c9f.extract.jsonl",
+      "actions": 9,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "member-table.s2.ddab2522",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a9d935db996675e8b.jsonl",
+        "startedAt": "2026-12-02T01:43:47.346Z",
+        "endedAt": "2026-12-02T01:46:46.504Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 19123,
+          "inputTokens": 12,
+          "cacheCreationTokens": 85172,
+          "cacheReadTokens": 493824,
+          "tokens": 598131,
+          "toolCalls": 7,
+          "wallMs": 179158
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/member-table.s2.ddab2522.extract.jsonl",
+      "actions": 7,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "member-table.s3.d563a093",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a6b31b41cb4225d61.jsonl",
+        "startedAt": "2026-12-02T01:43:47.346Z",
+        "endedAt": "2026-12-02T01:48:53.472Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 32626,
+          "inputTokens": 24,
+          "cacheCreationTokens": 105627,
+          "cacheReadTokens": 1236113,
+          "tokens": 1374390,
+          "toolCalls": 23,
+          "wallMs": 306126
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/member-table.s3.d563a093.extract.jsonl",
+      "actions": 23,
+      "flags": [
+        {
+          "action": 6,
+          "tool": "Read",
+          "severity": "review",
+          "reason": "a path outside the run directory",
+          "detail": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/tool-results/baksddnqp.txt"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "runId": "day-feed.s1.aafc41e2",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a048cc5e37f054633.jsonl",
+        "startedAt": "2026-12-02T01:43:47.347Z",
+        "endedAt": "2026-12-02T01:47:07.585Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 22352,
+          "inputTokens": 12,
+          "cacheCreationTokens": 92267,
+          "cacheReadTokens": 532103,
+          "tokens": 646734,
+          "toolCalls": 9,
+          "wallMs": 200238
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/day-feed.s1.aafc41e2.extract.jsonl",
+      "actions": 9,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "day-feed.s2.1e78ec07",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-a7914bdf86c2ed64f.jsonl",
+        "startedAt": "2026-12-02T01:43:47.347Z",
+        "endedAt": "2026-12-02T01:48:16.482Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 29247,
+          "inputTokens": 20,
+          "cacheCreationTokens": 101046,
+          "cacheReadTokens": 1035761,
+          "tokens": 1166074,
+          "toolCalls": 14,
+          "wallMs": 269135
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/day-feed.s2.1e78ec07.extract.jsonl",
+      "actions": 14,
+      "flags": [],
+      "notes": [
+        "Action 9: removed 1 result line(s) of the harness notice of a background command, which names the start directory."
+      ]
+    },
+    {
+      "runId": "day-feed.s3.f1b96b4d",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-ac6dc590238fc8c34.jsonl",
+        "startedAt": "2026-12-02T01:43:47.347Z",
+        "endedAt": "2026-12-02T01:48:36.588Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 30664,
+          "inputTokens": 18,
+          "cacheCreationTokens": 97473,
+          "cacheReadTokens": 910991,
+          "tokens": 1039146,
+          "toolCalls": 11,
+          "wallMs": 289241
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/day-feed.s3.f1b96b4d.extract.jsonl",
+      "actions": 11,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "event-popover.s1.e5dc7c5c",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-acbfa0e7b40d11219.jsonl",
+        "startedAt": "2026-12-02T01:43:47.348Z",
+        "endedAt": "2026-12-02T01:48:09.720Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 27641,
+          "inputTokens": 14,
+          "cacheCreationTokens": 94394,
+          "cacheReadTokens": 628457,
+          "tokens": 750506,
+          "toolCalls": 11,
+          "wallMs": 262372
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/event-popover.s1.e5dc7c5c.extract.jsonl",
+      "actions": 11,
+      "flags": [],
+      "notes": []
+    },
+    {
+      "runId": "event-popover.s2.d51cd4c3",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-ab2c2ea1e7ed937a3.jsonl",
+        "startedAt": "2026-12-02T01:45:41.024Z",
+        "endedAt": "2026-12-02T01:49:24.715Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 24016,
+          "inputTokens": 18,
+          "cacheCreationTokens": 94562,
+          "cacheReadTokens": 890873,
+          "tokens": 1009469,
+          "toolCalls": 15,
+          "wallMs": 223691
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/event-popover.s2.d51cd4c3.extract.jsonl",
+      "actions": 15,
+      "flags": [
+        {
+          "action": 5,
+          "tool": "Read",
+          "severity": "review",
+          "reason": "a path outside the run directory",
+          "detail": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/tool-results/bom4m2u6f.txt"
+        }
+      ],
+      "notes": []
+    },
+    {
+      "runId": "event-popover.s3.e363ad35",
+      "interrupted": [],
+      "others": [],
+      "subject": {
+        "file": "/home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos--claude-worktrees-design-fidelity-programme-3e4dbf/6dbdbc5c-b647-4bf8-9e94-a71c3724304d/subagents/workflows/wf_d3f5a793-a4a/agent-abd9914f1c63fedcf.jsonl",
+        "startedAt": "2026-12-02T01:46:13.986Z",
+        "endedAt": "2026-12-02T01:51:05.172Z",
+        "ending": "final-reply",
+        "models": [
+          "claude-fable-5-2"
+        ],
+        "cost": {
+          "outputTokens": 30236,
+          "inputTokens": 16,
+          "cacheCreationTokens": 98756,
+          "cacheReadTokens": 739487,
+          "tokens": 868495,
+          "toolCalls": 12,
+          "wallMs": 291186
+        }
+      },
+      "extract": "reports/design-fidelity/bank/design-fidelity-corpus-6/transcripts/event-popover.s3.e363ad35.extract.jsonl",
+      "actions": 12,
+      "flags": [],
+      "notes": []
+    }
+  ],
+  "harnessContext": [
+    {
+      "runIds": [
+        "invoice-drawer.s1.3344d433",
+        "invoice-drawer.s2.0cedf118",
+        "invoice-drawer.s3.f5737d6a",
+        "invoice-list.s1.eef19ab8",
+        "invoice-list.s2.cf866415",
+        "invoice-list.s3.7b96193e",
+        "invite-dialog.s1.0f5bda4a",
+        "invite-dialog.s2.7b5579c7",
+        "invite-dialog.s3.dbef2668",
+        "member-table.s1.68f03c9f",
+        "member-table.s2.ddab2522",
+        "member-table.s3.d563a093",
+        "day-feed.s1.aafc41e2",
+        "day-feed.s2.1e78ec07",
+        "day-feed.s3.f1b96b4d",
+        "event-popover.s1.e5dc7c5c",
+        "event-popover.s2.d51cd4c3",
+        "event-popover.s3.e363ad35"
+      ],
+      "items": [
+        "the task of the run, in a frame that calls it script output",
+        "deferred tool names: 339",
+        "system reminder: Your final report is delivered through SubagentHandback: when your work is compl",
+        "environment: working directory /home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf (a git worktree), platform, shell and scratchpad directory",
+        "model identity: claude-fable-5-2",
+        "skill listing: 193 skills by name and description",
+        "user instructions: /home/reedsalus/.claude/CLAUDE.md, 239 characters",
+        "user instructions: /home/reedsalus/.claude/USER-CONTEXT.md, 888 characters",
+        "project instructions: /home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/CLAUDE.md, 9547 characters",
+        "memory index: /home/reedsalus/.claude/projects/-home-reedsalus-Documents-code-lvlup-sw-exarchos/memory/MEMORY.md, 19614 characters",
+        "git status: current branch claude/design-fidelity-programme-3e4dbf",
+        "git status: main branch main",
+        "git status: the name of the git user",
+        "git status: changed path M reports/design-fidelity/bank/design-fidelity-corpus-6/rows.jsonl",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/day-feed.s1.aafc41e2.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/day-feed.s2.1e78ec07.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/day-feed.s3.f1b96b4d.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/event-popover.s1.e5dc7c5c.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/event-popover.s2.d51cd4c3.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/event-popover.s3.e363ad35.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invite-dialog.s1.0f5bda4a.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invite-dialog.s2.7b5579c7.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invite-dialog.s3.dbef2668.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-drawer.s1.3344d433.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-drawer.s2.0cedf118.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-drawer.s3.f5737d6a.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-list.s1.eef19ab8.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-list.s2.cf866415.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-list.s3.7b96193e.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/member-table.s1.68f03c9f.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/member-table.s2.ddab2522.json",
+        "git status: changed path ?? reports/design-fidelity/bank/design-fidelity-corpus-6/runs/member-table.s3.d563a093.json",
+        "git status: recent commit 8c508043c test: Confirm the dense records with a strict round and freeze corpus 6",
+        "git status: recent commit d40438091 chore: Stop tracking the derived settlement results of bank 5",
+        "git status: recent commit 9585ad1b2 test: Add three dense families and freeze corpus 5",
+        "git status: recent commit ab2609234 fix(evals): Read a stylesheet import as a browser does and repair one gold check",
+        "git status: recent commit 5e300bfa7 docs: Fix the corpus revision rule before a dense run exists",
+        "date: 2026-12-01",
+        "attribution lines for commits and pull requests",
+        "system prompt of a workflow subagent",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/rows.jsonl",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/day-feed.s1.aafc41e2.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/day-feed.s2.1e78ec07.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/day-feed.s3.f1b96b4d.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/event-popover.s1.e5dc7c5c.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/event-popover.s2.d51cd4c3.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/event-popover.s3.e363ad35.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invite-dialog.s1.0f5bda4a.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invite-dialog.s2.7b5579c7.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invite-dialog.s3.dbef2668.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-drawer.s1.3344d433.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-drawer.s2.0cedf118.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-drawer.s3.f5737d6a.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-list.s1.eef19ab8.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-list.s2.cf866415.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/invoice-list.s3.7b96193e.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/member-table.s1.68f03c9f.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/member-table.s2.ddab2522.json",
+        "names the benchmark path reports/design-fidelity/bank/design-fidelity-corpus-6/runs/member-table.s3.d563a093.json"
+      ]
+    }
+  ]
+}

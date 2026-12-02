@@ -19,6 +19,7 @@ import {
   SYNTHETIC_MODEL,
   actionsOf,
   attemptOf,
+  backgroundNotice,
   checkoutRoots,
   findRunTranscripts,
   harnessContextOf,
@@ -322,6 +323,33 @@ describe('the leak rules', () => {
     expect(inspection.notes).toEqual(['Action 1: removed 1 result line(s) of a pwd that printed the start directory.']);
     expect(JSON.stringify(inspection.lines)).not.toContain(repo);
     expect(inspection.lines[3]).toEqual(actions[3]);
+  });
+
+  it('removes the harness notice of a background command that names the start directory, and says so in a note', () => {
+    const notice = backgroundNotice(repo);
+    const actions: ExtractLine[] = [
+      { n: 1, kind: 'call', tool: 'Bash', input: { command: `cd ${run} && node serve.js`, run_in_background: true } },
+      { n: 1, kind: 'result', error: false, text: `${notice}\nCommand running in background with ID: b1.\n${notice}` },
+    ];
+    const inspection = inspectActions(actions, scope);
+    expect(inspection.flags).toEqual([]);
+    expect(inspection.notes).toEqual(['Action 1: removed 2 result line(s) of the harness notice of a background command, which names the start directory.']);
+    expect(JSON.stringify(inspection.lines)).not.toContain(repo);
+    expect(inspection.lines[1]).toEqual({ n: 1, kind: 'result', error: false, text: 'Command running in background with ID: b1.' });
+  });
+
+  it.each([
+    ['a command that does not run in the background', { command: `cd ${run} && node serve.js` }, backgroundNotice(repo)],
+    ['a background command whose result shows another path of the repository', { command: `cd ${run} && node serve.js`, run_in_background: true }, `${backgroundNotice(repo)}\nread ${repo}/package.json`],
+    ['a background command whose result holds the notice inside a longer line', { command: `cd ${run} && node serve.js`, run_in_background: true }, `x ${backgroundNotice(repo)}`],
+  ])('calls the result of %s a leak', (_name, input, result) => {
+    const flags = flagsOf(scope, 'Bash', input, result);
+    expect(flags).toEqual([{ action: 1, tool: 'Bash', severity: 'leak', reason: 'the result shows a path of the repository', detail: repo }]);
+  });
+
+  it('calls a background command with no anchor a leak, with or without the notice', () => {
+    const flags = flagsOf(scope, 'Bash', { command: 'node serve.js', run_in_background: true }, backgroundNotice(repo));
+    expect(flags).toEqual([expect.objectContaining({ severity: 'leak', reason: 'a command with no anchor to the run directory, which runs in the repository' })]);
   });
 
   it('keeps the result of a command that prints the repository with no pwd, and calls it a leak', () => {

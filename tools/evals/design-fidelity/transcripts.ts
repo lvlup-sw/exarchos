@@ -53,6 +53,14 @@ export const GUARDED_DIRS: readonly string[] = [
   '.claude/workflows/',
 ];
 
+/**
+ * Returns the line that the harness adds to the result of a background shell command. The
+ * line names the start directory of the session. The agent did not ask for it.
+ */
+export function backgroundNotice(startDir: string): string {
+  return `Session cwd remains ${startDir}; directory changes made by the backgrounded command do not apply to subsequent commands.`;
+}
+
 /** One content block of a message. */
 const BlockSchema = z.looseObject({
   type: z.string(),
@@ -530,15 +538,17 @@ function resultFindings(text: string, scope: LeakScope): Finding[] {
 }
 
 /**
- * Applies the leak rules to the actions of one transcript. A `pwd` in the start directory is
- * no leak. The rules remove the line of its result that shows the start directory, and a
- * note says so. Each sure leak adds one extract line that names the repository.
+ * Applies the leak rules to the actions of one transcript. A `pwd` in the start directory and
+ * the notice of the harness for a background shell command are no leaks. The rules remove
+ * each result line that shows only the start directory or is equal to that notice, and a note
+ * says so. They read the command and the rest of its result as before. Each sure leak adds
+ * one extract line that names the repository.
  */
 export function inspectActions(actions: readonly ExtractLine[], scope: LeakScope): Inspection {
   const lines: ExtractLine[] = [];
   const flags: LeakFlag[] = [];
   const notes: string[] = [];
-  const calls = new Map<number, { tool: string; printsStart: boolean }>();
+  const calls = new Map<number, { tool: string; printsStart: boolean; background: boolean }>();
   const report = (action: number, tool: string, findings: readonly Finding[]): void => {
     for (const finding of findings) {
       flags.push({ action, tool, ...finding });
@@ -547,16 +557,18 @@ export function inspectActions(actions: readonly ExtractLine[], scope: LeakScope
   };
   for (const action of actions) {
     if (action.kind === 'call') {
-      const command = z.looseObject({ command: z.string() }).safeParse(action.input);
+      const command = z.looseObject({ command: z.string(), run_in_background: z.boolean().optional() }).safeParse(action.input);
       const shell = action.tool === 'Bash' && command.success ? readShell(command.data.command, scope) : null;
-      calls.set(action.n, { tool: action.tool, printsStart: shell?.printsStart === true });
+      calls.set(action.n, { tool: action.tool, printsStart: shell?.printsStart === true, background: shell !== null && command.data?.run_in_background === true });
       lines.push(action);
       report(action.n, action.tool, shell !== null ? shell.findings : FILE_TOOLS.has(action.tool) ? fileToolFindings(action.input, scope) : []);
     } else if (action.kind === 'result') {
       const call = calls.get(action.n);
       const shown = action.text.split('\n');
-      const kept = call?.printsStart === true ? shown.filter((line) => line.trim() !== scope.startDir) : shown;
-      if (kept.length < shown.length) notes.push(`Action ${action.n}: removed ${shown.length - kept.length} result line(s) of a pwd that printed the start directory.`);
+      const afterPwd = call?.printsStart === true ? shown.filter((line) => line.trim() !== scope.startDir) : shown;
+      if (afterPwd.length < shown.length) notes.push(`Action ${action.n}: removed ${shown.length - afterPwd.length} result line(s) of a pwd that printed the start directory.`);
+      const kept = call?.background === true ? afterPwd.filter((line) => line.trim() !== backgroundNotice(scope.startDir)) : afterPwd;
+      if (kept.length < afterPwd.length) notes.push(`Action ${action.n}: removed ${afterPwd.length - kept.length} result line(s) of the harness notice of a background command, which names the start directory.`);
       const text = kept.join('\n');
       lines.push({ ...action, text });
       report(action.n, call?.tool ?? '', resultFindings(text, scope));

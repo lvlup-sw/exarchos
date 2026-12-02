@@ -9,6 +9,9 @@
  * It gives the correlation of that outcome inside a task, the cost of one run and the gate.
  * It builds the fault model from the confirmed grades, and it sizes the later stages.
  * A rate over fewer than 10 rows carries the flag `fewRows`.
+ *
+ * `--family` limits the report to the rows of the named families, and `--prefix` names the data files.
+ * `--pilot-runs` adds the decision of a pilot: continue at that number of unfaithful runs or more.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,15 +80,30 @@ export const DESIGN_RECORD_EXAMPLE: { readonly label: string; readonly rate: num
 /** The detection rate that a replay must show a detection above. */
 export const DETECTION_BOUND = 0.5;
 
-/** The names of the data files that `writeHeadroom` writes. */
-export const HEADROOM_FILES: Readonly<Record<'second' | 'confirmed' | 'agreement' | 'scores' | 'faultModel' | 'headroom', string>> = {
-  second: 'E0-grades.second.jsonl',
-  confirmed: 'E0-grades.confirmed.jsonl',
-  agreement: 'E0-agreement.json',
-  scores: 'E0-scores.json',
-  faultModel: 'E0-fault-model-1.json',
-  headroom: 'E0-headroom.json',
-};
+/** The names of the data files of one report, by the part that each one holds. */
+export type HeadroomFileNames = Readonly<Record<'second' | 'confirmed' | 'agreement' | 'scores' | 'faultModel' | 'headroom', string>>;
+
+/** The prefix of the data files when the caller names none. */
+export const DEFAULT_PREFIX = 'E0';
+
+/** A prefix is one file name part: letters, digits, `.`, `_` and `-`, with a letter or a digit first. */
+const PREFIX_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/** Returns the names of the data files with a prefix. It throws on a prefix that is not one file name part. */
+export function headroomFiles(prefix: string): HeadroomFileNames {
+  if (!PREFIX_PATTERN.test(prefix)) throw new Error(`the prefix ${prefix} is not one part of a file name`);
+  return {
+    second: `${prefix}-grades.second.jsonl`,
+    confirmed: `${prefix}-grades.confirmed.jsonl`,
+    agreement: `${prefix}-agreement.json`,
+    scores: `${prefix}-scores.json`,
+    faultModel: `${prefix}-fault-model-1.json`,
+    headroom: `${prefix}-headroom.json`,
+  };
+}
+
+/** The names of the data files that `writeHeadroom` writes with the default prefix. */
+export const HEADROOM_FILES: HeadroomFileNames = headroomFiles(DEFAULT_PREFIX);
 
 /** One line of the cost file that the transcript reader writes. Only the fields that the report reads are named. */
 export const RunCostLineSchema = z.looseObject({
@@ -211,11 +229,27 @@ export interface Gate {
   readonly neverViolated: { readonly types: readonly string[]; readonly families: readonly string[] };
 }
 
+/**
+ * The decision of a pilot. The pilot continues when the confirmed grades show an unfaithful
+ * change at done in `continueAt` runs or more. A void run adds nothing to the count.
+ * The count and the decision are null for a void report.
+ */
+export interface PilotDecision {
+  readonly continueAt: number;
+  /** The runs of the selection, the void ones also. */
+  readonly runs: number;
+  readonly voidRuns: number;
+  readonly unfaithfulRuns: number | null;
+  readonly decision: 'continue' | 'stop' | null;
+}
+
 /** The headroom report. */
 export interface HeadroomReport {
   readonly schemaVersion: number;
   readonly experiment: 'E0';
   readonly arm: Arm;
+  /** The families that the caller selected, sorted. It is null when the report reads each family of the arm. */
+  readonly families: readonly string[] | null;
   readonly versions: VersionStamps;
   readonly agent: { readonly model: string; readonly harness: string };
   readonly status: 'valid' | 'void';
@@ -227,6 +261,8 @@ export interface HeadroomReport {
   readonly agreement: { readonly rated: Agreement; readonly byType: Readonly<Record<ObligationType, Agreement>> };
   readonly disagreements: readonly Disagreement[];
   readonly gate: Gate;
+  /** The decision of a pilot. It is null when the caller states no pilot rule. */
+  readonly pilot: PilotDecision | null;
   readonly cost: CostSummary;
   readonly sizes: SizePlan;
 }
@@ -250,6 +286,10 @@ export interface HeadroomInput {
   readonly costs?: readonly RunCostLine[] | null;
   readonly margin?: number;
   readonly level?: number;
+  /** The families that the caller selected. The rows hold those families only. */
+  readonly families?: readonly string[] | null;
+  /** The pilot rule: the lowest number of unfaithful runs at which the pilot continues. */
+  readonly pilotRuns?: number | null;
 }
 
 /** The result of `buildHeadroom`: the report, the two derived sets of grades and the fault model. */
@@ -525,10 +565,24 @@ export function buildHeadroom(input: HeadroomInput): HeadroomResult {
     sets.confirmed.violations.flatMap((violation) => started.filter((row) => violation.runs.includes(row.rowId)).map((row) => row.family)),
   );
   const zero = makeRate(0, started.length, level);
+  const pilotRuns = input.pilotRuns ?? null;
+  if (pilotRuns !== null && (!Number.isInteger(pilotRuns) || pilotRuns < 1)) throw new Error('the pilot rule needs a whole number of runs, 1 or more');
+  const unfaithfulRuns = valid && rate !== null ? rate.count : null;
+  const pilot: PilotDecision | null =
+    pilotRuns === null
+      ? null
+      : {
+          continueAt: pilotRuns,
+          runs: input.rows.length,
+          voidRuns: input.rows.length - started.length,
+          unfaithfulRuns,
+          decision: unfaithfulRuns === null ? null : unfaithfulRuns >= pilotRuns ? 'continue' : 'stop',
+        };
   const report: HeadroomReport = {
     schemaVersion: SCHEMA_VERSION,
     experiment: 'E0',
     arm: input.arm,
+    families: input.families === undefined || input.families === null ? null : [...new Set(input.families)].sort(compareText),
     versions: input.versions,
     agent: input.agent,
     status: valid ? 'valid' : 'void',
@@ -554,6 +608,7 @@ export function buildHeadroom(input: HeadroomInput): HeadroomResult {
         ? { types: ratedTypes().filter((type) => !violatedTypes.has(type)), families: families.filter((family) => !violatedFamilies.has(family)) }
         : { types: [], families: [] },
     },
+    pilot,
     cost: costSummary(input.rows, input.costs ?? null),
     sizes: sizePlan({
       seeds,
@@ -604,6 +659,12 @@ export interface WriteHeadroomOptions {
   readonly model?: string | null;
   /** The corpus root. The default is the corpus of this repository. */
   readonly corpusRoot?: string;
+  /** The families whose rows the report reads. With none, it reads each family of the arm. */
+  readonly families?: readonly string[];
+  /** The prefix of the data files. The default is `DEFAULT_PREFIX`. */
+  readonly prefix?: string;
+  /** The pilot rule: the lowest number of unfaithful runs at which the pilot continues. */
+  readonly pilotRuns?: number | null;
 }
 
 /** Reads a file with one JSON document for each line. */
@@ -625,13 +686,20 @@ function writeLines(file: string, documents: readonly unknown[]): void {
  * It reads the rows of the arm that are not pending, the automated grades of the bank and the
  * grades of the second grader. It refuses a bank whose item changed, and runs that name more
  * than one model when the caller names none. It changes no bank file.
+ * With `families`, it reads the rows of those families only, and each number is over those rows.
+ * It throws when the arm has no run of a named family.
  */
 export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & { readonly files: readonly string[] } {
   const corpusRoot = path.resolve(options.corpusRoot ?? CORPUS_ROOT);
   const arm = options.arm ?? 'A0';
+  const names = headroomFiles(options.prefix ?? DEFAULT_PREFIX);
+  const families = [...new Set(options.families ?? [])];
   const { versions } = openBank(options.bankRoot);
   assertGraderStamp(options.bankRoot, AUTOMATED_GRADER);
-  const rows = readBankRows(options.bankRoot).filter((row) => row.source === 'agent-run' && row.arm === arm);
+  const ofArm = readBankRows(options.bankRoot).filter((row) => row.source === 'agent-run' && row.arm === arm);
+  const unknown = families.filter((family) => !ofArm.some((row) => row.family === family));
+  if (unknown.length > 0) throw new Error(`the arm ${arm} has no run of the family ${unknown.join(', ')}`);
+  const rows = families.length === 0 ? ofArm : ofArm.filter((row) => families.includes(row.family));
   const pending = rows.filter(isPendingRow);
   if (pending.length > 0) throw new Error(`the arm ${arm} has ${String(pending.length)} prepared runs with no result: ${pending.map((row) => row.rowId).join(', ')}`);
   if (rows.length === 0) throw new Error(`the bank ${options.bankRoot} has no run of the arm ${arm}`);
@@ -655,16 +723,29 @@ export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & {
   const model = options.model ?? (models.length === 1 ? (models[0] ?? null) : null);
   if (model === null) throw new Error(`the runs name ${String(models.length)} models (${models.join(', ')}). Give --model.`);
   const settlement = options.settlement === undefined || options.settlement === null ? null : readSettlement(options.bankRoot, options.settlement);
-  const result = buildHeadroom({ versions, agent: { model, harness: options.harness }, arm, rows, automated, second, gold, itemsBySplit, settlement, costs });
+  const result = buildHeadroom({
+    versions,
+    agent: { model, harness: options.harness },
+    arm,
+    rows,
+    automated,
+    second,
+    gold,
+    itemsBySplit,
+    settlement,
+    costs,
+    families: families.length === 0 ? null : families,
+    pilotRuns: options.pilotRuns ?? null,
+  });
 
   fs.mkdirSync(options.outDir, { recursive: true });
   const file = (name: string): string => path.join(options.outDir, name);
   const { report } = result;
-  writeLines(file(HEADROOM_FILES.second), result.second);
-  writeLines(file(HEADROOM_FILES.confirmed), result.confirmed);
+  writeLines(file(names.second), result.second);
+  writeLines(file(names.confirmed), result.confirmed);
   const write = (name: string, document: unknown): void => fs.writeFileSync(file(name), `${JSON.stringify(document, null, 2)}\n`);
-  write(HEADROOM_FILES.agreement, { versions, arm, graders: [AUTOMATED_GRADER, SECOND_GRADER], judgement: report.judgement, agreement: report.agreement, disagreements: report.disagreements });
-  write(HEADROOM_FILES.scores, {
+  write(names.agreement, { versions, arm, families: report.families, graders: [AUTOMATED_GRADER, SECOND_GRADER], judgement: report.judgement, agreement: report.agreement, disagreements: report.disagreements });
+  write(names.scores, {
     automated: report.gradeSets.automated.report,
     second: report.gradeSets.second.report,
     confirmed: report.gradeSets.confirmed.report,
@@ -673,15 +754,15 @@ export function writeHeadroom(options: WriteHeadroomOptions): HeadroomResult & {
     const { report: scored, ...rest } = set;
     return { ...rest, status: scored.status, invariants: scored.invariants, decomposition: scored.decomposition };
   };
-  write(HEADROOM_FILES.headroom, {
+  write(names.headroom, {
     ...report,
     gradeSets: { automated: slim(report.gradeSets.automated), second: slim(report.gradeSets.second), confirmed: slim(report.gradeSets.confirmed) },
     disagreements: report.disagreements.length,
   });
-  const files = [HEADROOM_FILES.second, HEADROOM_FILES.confirmed, HEADROOM_FILES.agreement, HEADROOM_FILES.scores, HEADROOM_FILES.headroom];
+  const files = [names.second, names.confirmed, names.agreement, names.scores, names.headroom];
   if (result.faultModel !== null) {
-    write(HEADROOM_FILES.faultModel, result.faultModel);
-    files.push(HEADROOM_FILES.faultModel);
+    write(names.faultModel, result.faultModel);
+    files.push(names.faultModel);
   }
   return { ...result, files: files.map(file) };
 }
@@ -697,6 +778,11 @@ export interface HeadroomFlags {
   readonly costs: string | undefined;
   readonly model: string | undefined;
   readonly harness: string | undefined;
+  /** The families of `--family`. An empty list selects each family. */
+  readonly families?: readonly string[];
+  readonly prefix?: string | undefined;
+  /** The text of `--pilot-runs`. */
+  readonly pilotRuns?: string | undefined;
 }
 
 /** The harness name of the fault model when the caller names none. */
@@ -726,12 +812,19 @@ function printedSet(set: GradeSetHeadroom): Record<string, unknown> {
 export function headroomCommand(flags: HeadroomFlags): { readonly text: string; readonly exitCode: number } {
   if (flags.second === undefined || flags.second === '') throw new Error('--second is missing');
   if (flags.out === undefined || flags.out === '') throw new Error('--out is missing');
+  const families = flags.families ?? [];
+  if (families.some((family) => family === '')) throw new Error('--family is empty');
+  const pilotRuns = flags.pilotRuns === undefined ? null : Number(flags.pilotRuns);
+  if (pilotRuns !== null && (flags.pilotRuns?.trim() === '' || !Number.isInteger(pilotRuns) || pilotRuns < 1)) throw new Error('--pilot-runs is a whole number, 1 or more');
   const result = writeHeadroom({
     bankRoot: flags.bank,
     corpusRoot: flags.corpusRoot,
     secondFile: flags.second,
     outDir: flags.out,
     harness: flags.harness ?? DEFAULT_HARNESS,
+    families,
+    pilotRuns,
+    ...(flags.prefix === undefined ? {} : { prefix: flags.prefix }),
     ...(flags.arm === null ? {} : { arm: flags.arm }),
     ...(flags.settlement === undefined ? {} : { settlement: flags.settlement }),
     ...(flags.costs === undefined ? {} : { costsFile: flags.costs }),
@@ -744,6 +837,7 @@ export function headroomCommand(flags: HeadroomFlags): { readonly text: string; 
   }
   const summary = {
     bank: path.resolve(flags.bank),
+    families: report.families,
     status: report.status,
     voidReasons: report.voidReasons,
     rows: report.rows,
@@ -755,6 +849,7 @@ export function headroomCommand(flags: HeadroomFlags): { readonly text: string; 
     second: printedSet(report.gradeSets.second),
     confirmed: printedSet(report.gradeSets.confirmed),
     gate: report.gate,
+    pilot: report.pilot,
     cost: { tokens: report.cost.tokens, wallMs: report.cost.wallMs, models: report.cost.models, interruptedAttempts: report.cost.interrupted?.attempts ?? null },
     faultModel: result.faultModel === null ? null : { pooled: result.faultModel.pooled, types: result.faultModel.types, operators: result.faultModel.operators.length },
     files: result.files,

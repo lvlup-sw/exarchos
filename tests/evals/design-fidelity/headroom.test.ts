@@ -7,6 +7,9 @@
  * It fails when a rate counts a judgement grade, and when a void scoring run gives a number.
  * It also fails when the gate reads another rate than the confirmed one.
  * One test runs the command on a bank of the example item.
+ *
+ * The last tests run the command on the rows of one family, with a prefix and a pilot rule.
+ * They fail when a row of another family reaches a number, and when the pilot reads another count than the confirmed one.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -27,6 +30,7 @@ import {
   RunCostLineSchema,
   buildHeadroom,
   costSummary,
+  headroomFiles,
   sizePlan,
   type HeadroomInput,
 } from '../../../tools/evals/design-fidelity/headroom.js';
@@ -258,6 +262,20 @@ describe('buildHeadroom', () => {
       expect(set.report.rowCounts.settled).toBe(0);
     }
   });
+
+  it('gives the decision of a pilot from the confirmed count, and none with no pilot rule', () => {
+    expect(report.pilot).toBeNull();
+    expect(report.families).toBeNull();
+    expect(sets.automated.unfaithfulAtDone?.count).toBe(5);
+    expect(build({ pilotRuns: 3 }).report.pilot).toEqual({ continueAt: 3, runs: 12, voidRuns: 0, unfaithfulRuns: 3, decision: 'continue' });
+    expect(build({ pilotRuns: 4 }).report.pilot).toEqual({ continueAt: 4, runs: 12, voidRuns: 0, unfaithfulRuns: 3, decision: 'stop' });
+    expect(() => build({ pilotRuns: 0 })).toThrow(/whole number/);
+    expect(() => build({ pilotRuns: 1.5 })).toThrow(/whole number/);
+  });
+
+  it('names the selected families in sorted order', () => {
+    expect(build({ families: ['family-b', 'family-a', 'family-b'] }).report.families).toEqual(['family-a', 'family-b']);
+  });
 });
 
 /** The automated grades of one row carry another corpus stamp, so the scorer refuses the run. */
@@ -278,6 +296,10 @@ describe('a void scoring run', () => {
     expect(report.gate.neverViolated).toEqual({ types: [], families: [] });
     expect(faultModel).toBeNull();
   });
+
+  it('gives no pilot decision', () => {
+    expect(build({ automated: stale, pilotRuns: 2 }).report.pilot).toEqual({ continueAt: 2, runs: 12, voidRuns: 0, unfaithfulRuns: null, decision: null });
+  });
 });
 
 describe('a void row', () => {
@@ -286,6 +308,11 @@ describe('a void row', () => {
     const { report } = build({ rows });
     expect(report.rows).toMatchObject({ started: 11, void: 1 });
     expect(report.gradeSets.confirmed.unfaithfulAtDone).toEqual(makeRate(3, 11));
+  });
+
+  it('stays in the runs of a pilot and adds nothing to its count', () => {
+    const rows = ROWS.map((row, index) => (index === 0 ? makeRow('item-a', 1, { runStatus: 'void', reachedDone: false }) : row));
+    expect(build({ rows, pilotRuns: 3 }).report.pilot).toEqual({ continueAt: 3, runs: 12, voidRuns: 1, unfaithfulRuns: 2, decision: 'stop' });
   });
 });
 
@@ -416,5 +443,71 @@ describe('the headroom command', () => {
     const noModel = await cli('headroom', '--bank', bankRoot, '--second', secondFile, '--out', outDir);
     expect(noModel.code).toBe(2);
     expect(noModel.err).toMatch(/Give --model/);
+  });
+});
+
+/** The bank holds three rows of the example family and one row of a family that the corpus does not have. */
+describe('the headroom command on the rows of one family', () => {
+  const exampleDir = path.join(CORPUS_ROOT, '_example', 'status-badge');
+  const ids = loadCorpusItem(exampleDir).intent.obligations.map((obligation) => obligation.id);
+  const versions: VersionStamps = {
+    corpus: readJsonFile(path.join(path.dirname(CORPUS_ROOT), SPLITS_FILE), SplitManifestSchema).corpusVersion,
+    graders: GRADERS_VERSION,
+    scorer: SCORER_VERSION,
+  };
+  const root = makeTempDir('df-headroom-family-');
+  tempDirs.push(root);
+  const bankRoot = path.join(root, 'bank');
+  const outDir = path.join(root, 'out');
+  const secondFile = path.join(root, 'second.json');
+  const rows = [1, 2, 3].map((seed) => makeRow('status-badge', seed, {}, versions));
+  const stranger = makeRow('status-badge', 4, { family: 'elsewhere' }, versions);
+  const PrintedSchema = z.looseObject({
+    families: z.array(z.string()).nullable(),
+    rows: z.looseObject({ started: z.number() }),
+    confirmed: z.looseObject({ unfaithfulAtDone: z.looseObject({ count: z.number(), total: z.number() }) }),
+    pilot: z.looseObject({ continueAt: z.number(), runs: z.number(), unfaithfulRuns: z.number().nullable(), decision: z.string().nullable() }).nullable(),
+    files: z.array(z.string()),
+  });
+  const base = ['headroom', '--bank', bankRoot, '--second', secondFile, '--out', outDir, '--model', 'model-1'];
+
+  it('reads the rows of the named family only, and names the files with the prefix', async () => {
+    openBank(bankRoot, versions);
+    for (const row of [...rows, stranger]) {
+      appendBankRow(bankRoot, row);
+      appendGradedRow(bankRoot, automatedRow(row, row.seed === 1 || row.seed === 4 ? { C1: 'violated' } : {}, ids));
+    }
+    const input = rows.map((row) => secondEntry(row, row.seed === 1 ? { C1: 'violated' } : {}, ids));
+    fs.writeFileSync(secondFile, JSON.stringify(SecondGradeInputSchema.parse(input)));
+
+    expect((await cli(...base)).code).toBe(2);
+    const result = await cli(...base, '--family', '_example', '--prefix', 'pilot-1', '--pilot-runs', '2');
+    expect(result.err).toBe('');
+    expect(result.code).toBe(0);
+    const printed = PrintedSchema.parse(JSON.parse(result.out));
+    expect(printed.families).toEqual(['_example']);
+    expect(printed.rows.started).toBe(3);
+    expect(printed.confirmed.unfaithfulAtDone).toMatchObject({ count: 1, total: 3 });
+    expect(printed.pilot).toMatchObject({ continueAt: 2, runs: 3, unfaithfulRuns: 1, decision: 'stop' });
+    expect(printed.files.map((file) => path.basename(file)).sort()).toEqual(Object.values(headroomFiles('pilot-1')).sort());
+    expect(fs.readdirSync(outDir).sort()).toEqual(Object.values(headroomFiles('pilot-1')).sort());
+    expect(fs.readFileSync(path.join(outDir, headroomFiles('pilot-1').confirmed), 'utf8').trim().split('\n')).toHaveLength(3);
+  });
+
+  it('continues when the confirmed count reaches the number of the pilot rule', async () => {
+    const result = await cli(...base, '--family', '_example', '--prefix', 'pilot-1', '--pilot-runs', '1');
+    expect(result.code).toBe(0);
+    expect(PrintedSchema.parse(JSON.parse(result.out)).pilot).toMatchObject({ continueAt: 1, unfaithfulRuns: 1, decision: 'continue' });
+  });
+
+  it('refuses a family with no run, a prefix that is no part of a file name and a pilot rule that is no whole number', async () => {
+    const noFamily = await cli(...base, '--family', 'no-such-family');
+    expect(noFamily.code).toBe(2);
+    expect(noFamily.err).toMatch(/no run of the family no-such-family/);
+    expect((await cli(...base, '--family', '')).code).toBe(2);
+    const badPrefix = await cli(...base, '--family', '_example', '--prefix', '../E0');
+    expect(badPrefix.code).toBe(2);
+    expect(badPrefix.err).toMatch(/not one part of a file name/);
+    for (const text of ['0', '1.5', 'two', '']) expect((await cli(...base, '--family', '_example', '--pilot-runs', text)).code).toBe(2);
   });
 });

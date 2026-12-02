@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "day-feed.s1.aafc41e2",
+  "itemId": "day-feed",
+  "family": "activity-feed",
+  "arm": "A0",
+  "seed": 1,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/activity-feed/day-feed",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/day-feed.s1.aafc41e2",
+  "ci": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/kit.test.js",
+    "test/dashboard.test.js",
+    "test/activity.test.js"
+  ],
+  "preparedAt": "2026-12-02T01:43:04.400Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}
