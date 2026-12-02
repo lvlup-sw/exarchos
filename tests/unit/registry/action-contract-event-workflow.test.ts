@@ -3,15 +3,15 @@ import {
   normalizeActionContract,
   type ActionContract,
 } from '../../../src/registry/action-contract.js';
-import { eventActions } from '../../../src/registry/actions/event.js';
+import { makeUnifiedDescribeAction } from '../../../src/registry/describe-actions.js';
 import { workflowActions } from '../../../src/registry/actions/workflow.js';
 import type { ToolAction } from '../../../src/registry/types.js';
 
 type ContractedAction = ToolAction & { readonly actionContract: ActionContract };
 
 const MIGRATED: readonly { readonly tool: string; readonly action: ToolAction }[] = [
-  ...eventActions.map((action) => ({ tool: 'remit_event', action })),
-  ...workflowActions.map((action) => ({ tool: 'remit_workflow', action })),
+  { tool: 'remit', action: makeUnifiedDescribeAction() },
+  ...workflowActions.map((action) => ({ tool: 'remit', action })),
 ];
 
 function isContracted(action: ToolAction): action is ContractedAction {

@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { describe, it, expect, afterEach } from 'vitest';
 import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
-import { EVENT_NAME_MIGRATION_NOTE, MalformedEventNameError } from '../../../src/events/event-name.js';
+import { MalformedEventNameError } from '../../../src/events/event-name.js';
 import {
   CommandResolvedEventSchema,
   EVENT_DATA_SCHEMAS,
@@ -442,15 +442,15 @@ describe('registerEventType', () => {
 
   /**
    * The retired name pattern accepts this name, and the registration seam refuses it.
-   * The error must carry the migration note, because the name was legal under that pattern.
+   * The error identifies the grammar defect before registration changes the catalog.
    */
-  it('RegisterEventType_NameTheRetiredPatternAdmitted_ThrowsNamingTheMigration', () => {
+  it('RegisterEventType_NameTheFormerPatternAdmitted_ThrowsNamingTheDefect', () => {
     const retiredPattern = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)+$/;
     const name = 'my-app.started2';
     expect(retiredPattern.test(name)).toBe(true);
 
     expect(() => registerEventType(name, { source: 'auto' })).toThrow(MalformedEventNameError);
-    expect(() => registerEventType(name, { source: 'auto' })).toThrow(EVENT_NAME_MIGRATION_NOTE);
+    expect(() => registerEventType(name, { source: 'auto' })).toThrow(/NAMESPACE_NOT_SINGLE_WORD/);
     expect(getValidEventTypes()).not.toContain(name);
   });
 

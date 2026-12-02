@@ -18,6 +18,9 @@ import { RETIRED_STAGE_TESTS } from '../helpers/retired/retired-stage-tests.js';
 import {
   RETIRED_EVENT_MODULE_TESTS, RETIRED_EVENT_TYPE_TESTS, liveRetiredEventTypes,
 } from '../helpers/retired/retired-event-tests.js';
+import {
+  acceptsModuleReservations, RETIRED_IMPORTER_MODULE_TESTS, RETIRED_RESERVED_IMPORTER_TEST,
+} from '../helpers/retired/retired-importer-tests.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
@@ -661,6 +664,7 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tests/unit/install/placeholder-lint.test.ts', subject: 'src/install/placeholder-lint.ts' },
   ...RETIRED_STAGE_TESTS,
   ...RETIRED_EVENT_MODULE_TESTS,
+  ...RETIRED_IMPORTER_MODULE_TESTS,
 ];
 
 describe('test inventory', () => {
@@ -685,7 +689,7 @@ describe('test inventory', () => {
   it('TestInventory_MissingFile_NamesTheMissingSource', async () => {
     const dropped = unaccountedFor(
       Object.keys(inventory.files),
-      new Set([...await trackedTestFiles(), ...RETIRED_TEST_FILES.map((entry) => entry.path), ...RETIRED_EVENT_TYPE_TESTS.map((entry) => entry.path)]),
+      new Set([...await trackedTestFiles(), ...RETIRED_TEST_FILES.map((entry) => entry.path), ...RETIRED_EVENT_TYPE_TESTS.map((entry) => entry.path), RETIRED_RESERVED_IMPORTER_TEST.path]),
       inventory.relocations,
     );
 
@@ -745,7 +749,9 @@ describe('test inventory', () => {
   it('TestInventory_AfterFullConsolidation_ReconcilesAgainstBaseline', async () => {
     const current = new Set(await trackedTestFiles());
     const tracked = await trackedTestFiles();
-    const retired = [...RETIRED_TEST_FILES, ...RETIRED_EVENT_TYPE_TESTS].map((r) => r.path);
+    const retired = [
+      ...RETIRED_TEST_FILES, ...RETIRED_EVENT_TYPE_TESTS, RETIRED_RESERVED_IMPORTER_TEST,
+    ].map((r) => r.path);
     expect(retired.filter((p) => current.has(p)), 'a retired test file is tracked again').toEqual([]);
     expect(
       RETIRED_TEST_FILES.filter((r) => fs.existsSync(path.join(REPO_ROOT, r.subject))).map((r) => r.subject),
@@ -754,6 +760,9 @@ describe('test inventory', () => {
     for (const { path, events } of RETIRED_EVENT_TYPE_TESTS) {
       expect(liveRetiredEventTypes(events), path).toEqual([]);
     }
+    expect(acceptsModuleReservations(
+      fs.readFileSync(path.join(REPO_ROOT, RETIRED_RESERVED_IMPORTER_TEST.subject), 'utf8'),
+    ), RETIRED_RESERVED_IMPORTER_TEST.path).toBe(false);
     const accounted = new Set([...current, ...retired]);
 
     for (const { prefix, task } of FORMER_TEST_ROOTS) {

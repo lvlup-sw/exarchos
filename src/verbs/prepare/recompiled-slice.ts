@@ -75,15 +75,15 @@ export interface RecompiledSlice {
  * The recompiled slice of a plan. `seeds` are the tasks that the pending revision names, and
  * `plan` is the task list of the workflow state.
  *
- * The slice starts from the unfinished seeds. A task that waits on a task in the slice joins it,
+ * The slice starts from the seeds present in the plan. A task that waits on a task in the slice joins it,
  * breadth first. The visited set ends a walk through tasks that wait on each other.
- * Legacy walks enter only unfinished tasks. Complete-graph walks also traverse and invalidate finished tasks.
+ * The walk includes finished tasks, so a downstream task sees when its accepted blocker changes.
  *
  * The plan reader of the partition gives the standing of each task, so the slice and the capsule
  * of one prepare agree. An entry that the reader refuses is not a task of the plan. For an id
  * that the plan holds twice, the first entry counts.
  */
-export function recompiledSliceOf(seeds: readonly string[], plan: readonly unknown[], traverseCompleted = false): RecompiledSlice {
+export function recompiledSliceOf(seeds: readonly string[], plan: readonly unknown[]): RecompiledSlice {
   const tasks = new Map<string, PlannedTask>();
   for (const [index, entry] of plan.entries()) {
     const read = readPlannedTask(entry, index);
@@ -96,14 +96,13 @@ export function recompiledSliceOf(seeds: readonly string[], plan: readonly unkno
       waiting.set(blocker, [...(waiting.get(blocker) ?? []), task.id]);
     }
   }
-  const unfinished = (id: string): boolean => tasks.get(id)?.complete === false;
 
   const declared = [...new Set(seeds)].sort();
-  const queue = declared.filter(id => traverseCompleted ? tasks.has(id) : unfinished(id));
+  const queue = declared.filter(id => tasks.has(id));
   const visited = new Set(queue);
   for (const current of queue) {
     for (const dependent of waiting.get(current) ?? []) {
-      if (visited.has(dependent) || (!traverseCompleted && !unfinished(dependent))) continue;
+      if (visited.has(dependent)) continue;
       visited.add(dependent);
       queue.push(dependent);
     }

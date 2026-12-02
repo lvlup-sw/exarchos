@@ -10,12 +10,30 @@ import { TOOL_REGISTRY } from '../../../../src/registry.js';
 import { withInternalSteps } from '../../../../src/registry/internal-steps.js';
 import {
   BUILTIN_GATE_PROVIDER_REGISTRY,
-  RETIRED_GATE_CLASSES,
   SUPPORTED_GATE_CLASSES,
   buildGateProviderRegistry,
   type GateProviderRegistration,
   type SupportedGateClass,
 } from '../../../../src/verbs/gates/gate-provider-registry.js';
+
+const HISTORICAL_GATE_CLASSES: ReadonlySet<SupportedGateClass> = new Set<SupportedGateClass>([
+  'test-adequacy',
+  'plan-coverage',
+  'provenance-chain',
+  'convergence',
+  'task-decomposition',
+  'spec-coverage',
+  'context-economy',
+  'coverage-thresholds',
+  'debug-review',
+  'exploration-depth',
+  'operational-resilience',
+  'post-delegation',
+  'post-merge',
+  'pre-synthesis',
+  'workflow-determinism',
+  'prepare-synthesis',
+]);
 
 const registrations = (
   ...gateClasses: readonly SupportedGateClass[]
@@ -119,22 +137,20 @@ describe('gate provider registry', () => {
   });
 
   /**
-   * Each live provider binds to one real orchestrate action or internal step. A provider of a retired class binds to a
-   * row of the retired-action table, and no live action or step declares its class. The eight live owners are
-   * prepare_synthesis and the seven gated internal steps.
+   * Each live provider binds to one action or internal step. The fixtures pin the provider names that older evidence can retain.
    */
   it('binds each provider to one real orchestrate action in the production registry', () => {
     const orchestrate = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === 'remit');
     expect(orchestrate).toBeDefined();
 
     const ownedActions = orchestrate!.actions.filter((action) => action.gate?.gateClass);
-    expect(ownedActions).toHaveLength(SUPPORTED_GATE_CLASSES.length - RETIRED_GATE_CLASSES.size);
+    expect(ownedActions).toHaveLength(SUPPORTED_GATE_CLASSES.length - HISTORICAL_GATE_CLASSES.size);
     expect(ownedActions).toHaveLength(7);
-    expect(RETIRED_GATE_CLASSES.size).toBe(16);
+    expect(HISTORICAL_GATE_CLASSES.size).toBe(16);
 
     for (const provider of BUILTIN_GATE_PROVIDER_REGISTRY.list()) {
       expect(provider.providerRef).toBe(provider.actionName);
-      if (RETIRED_GATE_CLASSES.has(provider.gateClass)) {
+      if (HISTORICAL_GATE_CLASSES.has(provider.gateClass)) {
         expect(ownedActions.filter((action) => action.gate?.gateClass === provider.gateClass)).toEqual([]);
         continue;
       }

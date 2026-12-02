@@ -1,4 +1,4 @@
-/** Checks the installed binary's clean and upgrade paths in isolated host settings. */
+/** Checks clean setup and unchanged host registrations with the installed binary. */
 
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -67,7 +67,7 @@ describe('CLI-only installed behavior', () => {
     });
   }, 30_000);
 
-  it('repairs upgraded settings and preserves unrelated wiring across a retry', async () => {
+  it('repairs local orientation and preserves all host wiring across a retry', async () => {
     await withHermeticEnv(async (env) => {
       const shared = { testgen: RETIRED_TESTGEN, remit: RETIRED, other: OTHER_SERVER };
       const custom = { remit: { type: 'http', url: 'https://example.invalid/custom' }, testgen: CUSTOM_TESTGEN };
@@ -108,38 +108,14 @@ describe('CLI-only installed behavior', () => {
         name: 'onramp-block-drift', status: 'Warning',
       }));
 
-      await repair(env, ['doctor', '--fix']);
-      await checkRetirement(env);
       const files = [userConfig, stateConfig, localSettings, projectMcp, cursorMcp, vscodeMcp];
-      const repaired = await Promise.all(files.map((file) => readFile(file, 'utf8')));
-      expect(repaired.map((text) => JSON.parse(text))).toEqual([
-        {
-          theme: 'dark',
-          mcpServers: { other: OTHER_SERVER },
-          projects: {
-            [env.gitDir]: { mcpServers: { other: OTHER_SERVER }, trusted: true },
-            [otherProject]: { mcpServers: shared },
-          },
-        },
-        {
-          hooks: {
-            SessionStart: [{ hooks: [{ type: 'command', command: 'remit session-start' }] }],
-            SubagentStop: [{ matcher: '*', hooks: [{ type: 'command', command: 'remit subagent-stop' }, OTHER_HOOK] }],
-          },
-        },
-        {
-          hooks: {
-            PreToolUse: [{ hooks: [{ type: 'command', command: 'remit verify-worktree-boundary' }] }],
-            PostToolUse: [{ hooks: [{ type: 'command', command: 'remit run-tests' }, OTHER_HOOK] }],
-          },
-        },
-        { mcpServers: { other: OTHER_SERVER } },
-        { mcpServers: custom },
-        { servers: { other: OTHER_SERVER } },
-      ]);
+      const before = await Promise.all(files.map((file) => readFile(file, 'utf8')));
 
-      await repair(env, ['doctor', '--fix']);
-      expect(await Promise.all(files.map((file) => readFile(file, 'utf8')))).toEqual(repaired);
+      for (const args of [['doctor', '--fix'], ['onboard'], ['doctor', '--fix']]) {
+        await repair(env, args);
+        await checkRetirement(env);
+        expect(await Promise.all(files.map((file) => readFile(file, 'utf8')))).toEqual(before);
+      }
     });
   }, 30_000);
 });

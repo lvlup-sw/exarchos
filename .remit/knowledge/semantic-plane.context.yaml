@@ -1287,6 +1287,24 @@ decisions:
       The event catalog contains the 36 types with live writers. Settle records task.failed for an unresolved task whose verification segment reports a gate failure. It records workflow.fix-cycle when it uses a stage rework allowance. The eval harness writes four eval types, including judge calibration. Prepare and verification use Git ancestry and explicit checkout coordinates for task custody. Removed event types can remain as raw data in a stored stream, and the workflow projection ignores them. The event envelope keeps agentId and drops agentRole, tenantId and organizationId. The writer and reader scans run in conformance tooling.
     status: "Built on lean-v3/4-B."
 
+  - date: "2026-12-01"
+    source: "lean v3 slice 5"
+    decision: >-
+      Prepare pins deterministic policy rules from the effective catalog. The shipped catalog checks integration-suite evidence bound to the reviewed tip and added conflict markers in the reviewed diff. Settlement reports one row per pinned rule with passed, failed, unresolved or not_applicable. A rule that did not run is unresolved. Failed or unresolved blocking rules can hold the verdict. The settlement bundle records the complete result.
+    status: "Built on lean-v3/5-FG."
+
+  - date: "2026-12-01"
+    source: "lean v3 slice 5"
+    decision: >-
+      Inspect can read the projection at a sequence or UTC timestamp, diff two bounds and return the earliest event whose projection matches a path and value. Diffs escape literal dots in path segments and use ids for arrays of uniquely identified objects. The first-match query folds event rows once and stops at the first match. Repository censuses live under tools/conformance. The effect ledger stays in source to supply effect classifications to event registration.
+    status: "Built on lean-v3/5-FG."
+
+  - date: "2026-12-01"
+    source: "lean v3 closeout for #2348"
+    decision: >-
+      Prepare compiles approved typed plans with remit-prepare-10 and validates capsule custody before writing it. Settle refuses a stream with unsupported prepared custody and directs the operator to start a new workflow from an approved typed plan. The release build derives its contract digest from the action registry and its request, response and error contracts and records the digest in the release manifest.
+    status: "Built for the review stack through slice 5."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:

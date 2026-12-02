@@ -177,10 +177,10 @@ Verify a known workflow and export a receipt before resuming work. Keep the orig
 
 - **`settle` runs the segments under the config of the checkout.**
   - When a batch needs a segment, `settle` computes the digest of the config files at `scope.checkout` once for each call. A digest that differs from `scope.configDigest` refuses the call with `CAPSULE_UNRESOLVED`, and no gate runs. A digest that matches runs the segments under the config of the checkout, so a gate that this config disables is skipped.
-  - The verifier preserves historical receipts for reading and exact replay. Capsules that use a retired verification policy refuse new claims and decisions with `CAPSULE_UNRESOLVED`.
+  - The verifier preserves historical receipts for reading and exact replay. Capsules that use an unsupported compiler refuse new claims and decisions with `CAPSULE_UNRESOLVED`.
   - Recovery: when `settle` refuses `CAPSULE_UNRESOLVED` because the config of the checkout changed after `prepare`, prepare again with the same `repoRoot`, then claim the tasks in a new batch under the new capsule version.
   - Recovery: on a decision round under a changed config, put the config files of the checkout back to the bytes that `prepare` read, then send the same decision again. Or decide by rejecting, then prepare again and propose the deviation again in a new batch under the next capsule.
-  - Recovery: when a capsule uses a retired verification policy, prepare an approved typed plan before settling new results. Claim the tasks and propose any outstanding deviations in a new batch.
+  - Recovery: when a capsule uses an unsupported compiler, start a new workflow from an approved typed plan. Claim the tasks and propose any outstanding deviations in a new batch.
 
 - **`task_complete` accepts only the static-analysis verdict that the gate runner recorded for that task.** This is a change of behavior. The handler reads the latest `gate.executed` row that the gate runner wrote for the task at `details.taskId`, under the runner key `gate.executed:<evidenceId>`. That row must pass. The evidence record that the row cites must be an active passing static-analysis record for the same task. A record is not active when a later record supersedes it. Any other active record of the task that does not pass refuses the completion. A later failing run thus wins over an earlier pass, also when the runner did not write the row of the later run.
   - These rows no longer complete a task:

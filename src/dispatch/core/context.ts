@@ -15,11 +15,11 @@ import type { ResolvedProjectConfig } from '../../config/resolve.js';
 const EXECUTABLE_CONFIG_FILES: readonly string[] = ['remit.config.ts', 'remit.config.js'];
 
 /**
- * The migration finding of a project that still holds executable configuration or configured event hooks.
+ * The diagnostic for executable configuration or configured event hooks.
  * Startup checks only that a configuration file exists. It never imports the file and never runs a hook.
  * The finding is one warning on the startup logger, and it appends no event.
  */
-function warnRetiredExecutableConfiguration(projectRoot: string, projectConfig: ResolvedProjectConfig): void {
+function warnUnsupportedExecutableConfiguration(projectRoot: string, projectConfig: ResolvedProjectConfig): void {
   const files = EXECUTABLE_CONFIG_FILES.filter((name) => fs.existsSync(path.join(projectRoot, name)));
   const hookEvents = Object.keys(projectConfig.hooks.on);
   if (files.length === 0 && hookEvents.length === 0) return;
@@ -91,6 +91,6 @@ export async function initializeContext(
   ]);
   const projectConfig = resolveConfig(loadProjectConfig(projectRoot));
   eventStore.setStorageDurability(projectConfig.storage.synchronous);
-  warnRetiredExecutableConfiguration(projectRoot, projectConfig);
+  warnUnsupportedExecutableConfiguration(projectRoot, projectConfig);
   return { ...base, config: {}, projectConfig };
 }

@@ -2,7 +2,7 @@
  * The actions of the `remit` composite tool: `feedback` and `describe`.
  *
  * The workflow writers (init, update, transition, cancel, cleanup, checkpoint) and the workflow reads
- * (get, rehydrate, reconcile) are retired. The retired-action table refuses each of them.
+ * (get, rehydrate, reconcile) are absent from the public action registry.
  * Every emission here names `owner: 'workflow'`, because this file is the whole `workflow` area.
  */
 import { withCappedShape } from '../../output-schema-declaration.js';

@@ -1,15 +1,19 @@
-/** Hand-authored records bind a one-frontier capsule to a complete plan. */
-import { fixtureStageKernel } from './stage-kernel.js';
+/** Hand-authored records bind the current capsule to an approved plan. */
+import { settlementFixture, task, textOf } from './settlement-fixture.js';
+import { nodeTestProfile } from '../verification-profile.js';
+import { readDesignRecord } from '../../../src/workflow/design-record/read.js';
+
+export { task, textOf } from './settlement-fixture.js';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { loadRemitConfigOutcome } from '../../../src/config/load-remit-config.js';
 import { resolveVerificationProfile } from '../../../src/config/verification-profile.js';
 import { capsuleDigest, contentDigest } from '../../../src/contract/capsule/capsule-digest.js';
-import { baseValidCapsule } from '../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from './remit-capsule-fixtures.js';
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { WorkflowPreparedData, type WorkflowEvent } from '../../../src/events/schemas.js';
-import type { DesignTask } from '../../../src/workflow/design-record/schema.js';
+import { DesignTaskSchema, type DesignTask } from '../../../src/workflow/design-record/schema.js';
 
 /** Approve the profile resolved from a controlled fixture checkout. */
 export function approvedProfileDigest(checkout: string): string {
@@ -33,22 +37,21 @@ export async function approvedPlanIntent(checkout: string, tasks: DesignTask[], 
   };
 }
 
-export function task(id: string, patch: Partial<DesignTask> = {}): DesignTask {
-  return { id, title: id, implements: ['DR-1'], blockedBy: [], files: [`${id}.ts`], testFiles: [], riskTier: 'low',
-    boundaryTouching: false, testLayer: 'unit', acceptance: ['Works.'], instructions: 'Build it.', parallelizable: false, ...patch };
-}
-export function textOf(tasks = [task('task-compile'), task('task-verify', { blockedBy: ['task-compile'] }), task('later')]): string {
-  return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify({ version: 1, requirements: ['DR-1'], tasks })}\n\`\`\`\n`;
-}
 export function fixture(text = textOf(), typed = true): PreparedBundleV1 {
-  const definition = fixtureStageKernel().definition;
+  const designRecord = { reference: 'unavailable/plan.md', text };
+  const source = readDesignRecord(Buffer.from(text), designRecord.reference);
   const capsule = structuredClone(baseValidCapsule());
-  return { definition, capsule: { ...capsule, identity: { ...capsule.identity, definitionVersion: contentDigest(definition) },
-    provenance: { ...capsule.provenance, compilerVersion: 'remit-prepare-7', sources: [
-      { sourceId: 'workflow-definition', digest: contentDigest(definition) },
-      { sourceId: 'design-record', digest: createHash('sha256').update(text).digest('hex') },
-    ] }, settlementContract: { ...capsule.settlementContract, skipPhases: [] } },
-    ...(typed ? { designRecord: { reference: 'unavailable/plan.md', text } } : {}) };
+  const baseRef = 'feature/capsule-corpus';
+  const complete = settlementFixture({
+    capsule,
+    scope: { repository: '/fixture/.git', checkout: '/fixture', configDigest: 'a'.repeat(64) },
+    baseRef,
+    baseCommit: 'b'.repeat(40),
+    profile: nodeTestProfile(),
+    tasks: source.kind === 'typed' ? source.snapshot.tasks.map(({ span: _span, ...entry }) => DesignTaskSchema.parse(entry)) : [task('task-verify')],
+    ...(source.kind === 'typed' ? { designRecord } : {}),
+  });
+  return { capsule: complete.capsule, definition: complete.definition, ...(typed ? { designRecord } : {}) };
 }
 export function row(sequence: number, type: string, data: Record<string, unknown>): WorkflowEvent {
   return { streamId: 'wf-capsule-corpus', sequence, timestamp: '2026-11-13T00:00:00.000Z', type, schemaVersion: '1.0', data };

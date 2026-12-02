@@ -5,8 +5,6 @@ import {
   digestParts,
   digestIdentifierSet,
   isWellFormedDigest,
-  isFloatingVersionSpec,
-  isExactVersionPin,
   DIGEST_RE,
 } from '../../../src/contract/authority-digest.js';
 
@@ -33,7 +31,6 @@ describe('digestText — determinism + line-ending normalization', () => {
 
   /**
    * The CRLF, CR and LF forms of the same content must give the same hash on every machine.
-   * The freeze depends on that.
    */
   it('Digest_IsLineEndingIndependent', () => {
     const lf = digestText('line1\nline2\nline3');
@@ -73,36 +70,5 @@ describe('digestParts / digestIdentifierSet', () => {
 
   it('DigestIdentifierSet_ReactsToMembershipChange', () => {
     expect(digestIdentifierSet(['a', 'b'])).not.toBe(digestIdentifierSet(['a', 'b', 'c']));
-  });
-});
-
-describe('isFloatingVersionSpec — floating detection', () => {
-  it('Floating_ExactPinsAreNotFloating', () => {
-    for (const exact of ['1.29.0', '2.12.0-preview.3', '2025-11-25', '0.0.1', 'v1.2.3']) {
-      expect(isFloatingVersionSpec(exact)).toBe(false);
-      expect(isExactVersionPin(exact)).toBe(true);
-    }
-  });
-
-  it('Floating_RangesAndTagsAreFloating', () => {
-    for (const floating of [
-      '',
-      '   ',
-      '^1.29.0',
-      '~1.29.0',
-      '>=1.2.0',
-      '<2.0.0',
-      '1.2.0 || 2.0.0',
-      '1.2.0 - 1.3.0',
-      '1.x',
-      '1.2.*',
-      '*',
-      'x',
-      'latest',
-      'next',
-    ]) {
-      expect(isFloatingVersionSpec(floating)).toBe(true);
-      expect(isExactVersionPin(floating)).toBe(false);
-    }
   });
 });

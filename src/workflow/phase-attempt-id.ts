@@ -27,7 +27,7 @@ export function readPhaseAttemptId(state: unknown): string | undefined {
  *
  * The persisted active attempt is the predecessor in the attempt chain.
  * Concurrent callers deciding the same edge converge on one ID, while every
- * legal re-entry has a different predecessor. The legacy version fallback is
+ * legal re-entry has a different predecessor. The fallback version for unstamped rows is
  * used only for pre-v2.12 states that do not yet carry an active attempt.
  */
 export function allocatePhaseAttemptId(
@@ -35,12 +35,12 @@ export function allocatePhaseAttemptId(
   from: string,
   to: string,
   predecessorPhaseAttemptId: unknown,
-  legacyVersion: number,
+  streamVersion: number,
 ): PhaseAttemptId {
   const predecessor =
     typeof predecessorPhaseAttemptId === 'string'
       ? `attempt:${predecessorPhaseAttemptId}`
-      : `legacy-version:${legacyVersion}`;
+      : `legacy-version:${streamVersion}`;
   const digest = createHash('sha256')
     .update(`${featureId}\0${predecessor}\0${from}\0${to}`)
     .digest('hex');

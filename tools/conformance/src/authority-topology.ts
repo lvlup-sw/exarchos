@@ -14,8 +14,8 @@ import type {
   AuthorityId,
   DeclarationKind,
   RepresentationId,
-} from '../../../src/contract/declaration.js';
-import type { SdkGeneration } from '../../../src/architecture/sdk-generation-seam.js';
+} from './contract/declaration.js';
+import type { SdkGeneration } from './censuses/sdk-generation-seam.js';
 
 /**
  * Every contract boundary that G5 governs, in alphabetical order for a stable diff. The order has
@@ -220,7 +220,7 @@ export function boundaryDerivations(
   }),
   Object.freeze({
     id: 'sdk-generations',
-    sourceModule: 'architecture/sdk-generation-seam.ts',
+    sourceModule: 'tools/conformance/src/censuses/sdk-generation-seam.ts',
     domain: 'SdkGeneration',
     members: Object.freeze(Object.keys(SDK_GENERATION_REPRESENTATIONS)),
     requires: SDK_GENERATION_REQUIRED,

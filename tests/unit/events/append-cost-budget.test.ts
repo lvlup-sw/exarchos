@@ -22,7 +22,7 @@ import {
   startSqliteWorkMeter,
   stopSqliteWorkMeter,
   type SqliteWorkMeter,
-} from '../../../src/storage/__shims__/bun-sqlite-node.js';
+} from '../../helpers/fixtures/bun-sqlite-node.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 const STREAM = 'cost-budget';

@@ -545,7 +545,7 @@ export type _EventRegistration_LifecycleAxis_IsDisjointFromTheTierAxis = Expect<
 
 /**
  * {@link SUBSTRATE_RATIONALES} is exactly {@link SubstrateRationale}. These data-form proofs keep
- * the runtime guard in `event-declarations.ts` exactly as wide as the types.
+ * the event vocabulary consistent with its types.
  * @proof
  */
 export type _EventRegistration_SubstrateRationaleData_MatchesTheUnion = Expect<

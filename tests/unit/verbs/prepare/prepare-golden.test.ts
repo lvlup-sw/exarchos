@@ -23,7 +23,7 @@ import { WorkflowPreparedData, type WorkflowPrepared } from '../../../../src/eve
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import type { CatalogInvariant } from '../../../../src/verbs/prepare/bind-authority.js';
-import { WORKFLOW_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-policy.js';
+import { PREPARE_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-version.js';
 import { handlePrepare } from '../../../../src/verbs/prepare/handler.js';
 import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import {
@@ -216,7 +216,7 @@ describe('prepare against recorded feature terms', () => {
   it('PrepareGolden_AnApprovedPlan_BindsTheFullGoldenGraph', async () => {
     const { receipt, prepared } = await capture();
     const capsule = RemitCapsuleV1Schema.parse(receipt.capsule);
-    expect(capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
+    expect(capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
     expect(capsule.graph.tasks.map(({ taskId, title }) => ({ taskId, title }))).toEqual([
       { taskId: 'T-1', title: 'title of T-1' }, { taskId: 'T-2', title: 'title of T-2' },
       { taskId: 'T-3', title: 'title of T-3' }, { taskId: 'T-4', title: 'title of T-4' },
@@ -253,17 +253,16 @@ describe('prepare against recorded feature terms', () => {
     expect(definition).toEqual(pinned.definition);
     expect(prepared.definitionVersion).toBe(pinned.definitionVersion);
     expect(prepared.definitionVersion).toBe(contentDigest(definition));
-    expect(prepared.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
+    expect(prepared.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
   });
 
-  /** A new untyped invocation cannot replace the original capsule in custody. */
-  it('PrepareGolden_TheArchivedClaim_RemainsReadableAfterAnUntypedRefusal', async () => {
+  it('PrepareGolden_TheArchivedFixture_RetainsItsDigestAndCannotBeRepublished', async () => {
     const tail = await seed();
     const capsule = RemitCapsuleV1Schema.parse(GOLDEN.capsule);
     const definition = WorkflowDefinitionV1Schema.parse(GOLDEN.definition);
     expect(capsuleDigest(capsule)).toBe(textAt(GOLDEN.capsuleDigest, 'capsuleDigest'));
 
-    const recorded = await runWithDispatchContext(correlation(), () =>
+    await expect(runWithDispatchContext(correlation(), () =>
       commitPreparedCapsule(wiring(), {
         streamId: STREAM,
         operationId: textAt(GOLDEN.operationId, 'operationId'),
@@ -274,7 +273,7 @@ describe('prepare against recorded feature terms', () => {
         expectedSequence: tail,
         announce: capsule.graph.tasks.map((task) => ({ taskId: task.taskId, title: task.title })),
       }),
-    );
+    )).rejects.toThrow(/compiler/i);
 
     const untyped = await runWithDispatchContext(correlation(), () =>
       handlePrepare({ featureId: STREAM, repoRoot: REPO_ROOT }, stateDir, wiring(), {
@@ -284,11 +283,7 @@ describe('prepare against recorded feature terms', () => {
       }),
     );
     expect(untyped).toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
-    const original = await findPreparedCapsule(wiring(), STREAM, 1);
-    expect(original).toMatchObject({ found: true, capsule, definition });
-    expect((await preparedRows()).map((row) => [row.operationId, row.compilerVersion])).toEqual([
-      [recorded.operationId, 'remit-prepare-5'],
-    ]);
+    expect(await preparedRows()).toEqual([]);
   });
 
   /**

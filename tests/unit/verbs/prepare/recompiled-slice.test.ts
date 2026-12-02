@@ -112,11 +112,6 @@ const generatedPlanArb: fc.Arbitrary<GeneratedPlan> = fc
     return fc.record({ plan: fc.constant(plan), seeds: fc.subarray([...ids, ABSENT_ID]) });
   });
 
-/** The unfinished tasks of a plan, by id. */
-function unfinishedIds(plan: readonly PlanEntry[]): Set<string> {
-  return new Set(plan.filter((entry) => entry.status !== 'complete').map((entry) => entry.id));
-}
-
 describe('the recompiled slice of a plan', () => {
   /**
    * The plan lists the far dependent first and the seed last. The walk finds the tasks in the
@@ -152,58 +147,38 @@ describe('the recompiled slice of a plan', () => {
     expect(recompiledSliceOf(['task-seed'], plan).invalidated).toEqual(['task-seed', 'task-dependent']);
   });
 
-  /** A finished task waits on the seed in each row. Both spellings of the finished status count. */
-  it('Slice_AFinishedTask_IsNeverInvalidated', () => {
-    for (const finished of ['complete', 'completed']) {
-      const plan = [
-        task('task-seed', 'pending'),
-        task('task-shipped', finished, ['task-seed']),
-        task('task-open', 'in-progress', ['task-seed']),
-      ];
+  it('Slice_AFinishedTask_IsInvalidatedWithItsChangedAncestor', () => {
+    const plan = [
+      task('task-seed', 'pending'),
+      task('task-shipped', 'complete', ['task-seed']),
+      task('task-open', 'in-progress', ['task-seed']),
+    ];
 
-      expect(recompiledSliceOf(['task-seed', 'task-shipped'], plan), finished).toStrictEqual({
-        declared: ['task-seed', 'task-shipped'],
-        invalidated: ['task-seed', 'task-open'],
-      });
-    }
+    expect(recompiledSliceOf(['task-seed', 'task-shipped'], plan)).toStrictEqual({
+      declared: ['task-seed', 'task-shipped'],
+      invalidated: ['task-seed', 'task-shipped', 'task-open'],
+    });
   });
 
-  /**
-   * The only path from the seed to the last task goes through a finished task, so the walk does
-   * not reach it. The control adds a direct edge from the same task to the seed, and the walk
-   * then reaches it.
-   */
-  it('Slice_ATaskBehindAFinishedTask_IsNotInvalidated', () => {
-    const behind = [
+  it('Slice_ADependentBehindAFinishedTask_IsInvalidated', () => {
+    const plan = [
       task('task-seed', 'pending'),
       task('task-shipped', 'complete', ['task-seed']),
       task('task-behind', 'pending', ['task-shipped']),
     ];
-    expect(recompiledSliceOf(['task-seed'], behind).invalidated).toEqual(['task-seed']);
-
-    const alsoDirect = [
-      task('task-seed', 'pending'),
-      task('task-shipped', 'complete', ['task-seed']),
-      task('task-behind', 'pending', ['task-shipped', 'task-seed']),
-    ];
-    expect(recompiledSliceOf(['task-seed'], alsoDirect).invalidated).toEqual(['task-seed', 'task-behind']);
+    expect(recompiledSliceOf(['task-seed'], plan).invalidated).toEqual(['task-seed', 'task-shipped', 'task-behind']);
   });
 
-  /**
-   * One seed is in no entry of the plan, one is finished, and one is unfinished. A seed that the
-   * caller repeats is declared once. The task that waits on the finished seed stays out.
-   */
-  it('Slice_ASeedThePlanLacksOrThatHasFinished_IsDeclaredButNotInvalidated', () => {
+  it('Slice_ASeedThePlanLacks_IsDeclaredButNotInvalidated', () => {
     const plan = [
       task('task-shipped', 'complete'),
       task('task-open', 'pending'),
       task('task-after-shipped', 'pending', ['task-shipped']),
     ];
     const seeds = ['task-open', 'task-removed', 'task-shipped', 'task-open'];
-
     expect(recompiledSliceOf(seeds, plan)).toStrictEqual({
       declared: ['task-open', 'task-removed', 'task-shipped'],
-      invalidated: ['task-open'],
+      invalidated: ['task-shipped', 'task-open', 'task-after-shipped'],
     });
     expect(recompiledSliceOf(['task-removed'], plan).invalidated).toEqual([]);
     expect(recompiledSliceOf([], plan)).toStrictEqual({ declared: [], invalidated: [] });
@@ -219,21 +194,19 @@ describe('the recompiled slice of a plan', () => {
   });
 
   /**
-   * Each task of the slice is an unfinished task of the plan. It is a seed, or it waits on a task
+   * Each task of the slice is a task of the plan. It is a seed, or it waits on a task
    * of the slice. The slice is in plan order and holds no task twice.
    * The counter shows that some generated plan put a task in the slice through an edge.
    */
-  it('Slice_EveryInvalidatedTask_IsAnUnfinishedSeedOrDirectlyDependsOnOne', () => {
+  it('Slice_EveryInvalidatedTask_IsASeedOrDirectlyDependsOnOne', () => {
     let reachedThroughAnEdge = 0;
     fc.assert(
       fc.property(generatedPlanArb, ({ plan, seeds }) => {
         const { invalidated } = recompiledSliceOf(seeds, plan);
         const slice = new Set(invalidated);
-        const unfinished = unfinishedIds(plan);
 
         expect(invalidated).toEqual(plan.map((entry) => entry.id).filter((id) => slice.has(id)));
         for (const entry of plan.filter((candidate) => slice.has(candidate.id))) {
-          expect(unfinished.has(entry.id), entry.id).toBe(true);
           const isSeed = seeds.includes(entry.id);
           const waitsOnTheSlice = entry.blockedBy.some((blocker) => slice.has(blocker));
           expect(isSeed || waitsOnTheSlice, entry.id).toBe(true);
@@ -246,23 +219,22 @@ describe('the recompiled slice of a plan', () => {
   });
 
   /**
-   * The slice holds each unfinished seed, and each unfinished task that waits on a task of the
+   * The slice holds each seed in the plan and each task that waits on a task of the
    * slice. The counter shows that some generated plan held such a dependent.
    */
-  it('Slice_EveryUnfinishedDirectDependentOfTheSlice_IsInTheSlice', () => {
+  it('Slice_EveryDirectDependentOfTheSlice_IsInTheSlice', () => {
     let dependentsChecked = 0;
     fc.assert(
       fc.property(generatedPlanArb, ({ plan, seeds }) => {
         const { declared, invalidated } = recompiledSliceOf(seeds, plan);
         const slice = new Set(invalidated);
-        const unfinished = unfinishedIds(plan);
 
         expect(declared).toEqual([...new Set(seeds)].sort());
-        for (const seed of seeds.filter((id) => unfinished.has(id))) {
+        for (const seed of seeds.filter((id) => plan.some((entry) => entry.id === id))) {
           expect(slice.has(seed), seed).toBe(true);
         }
         for (const entry of plan) {
-          if (!unfinished.has(entry.id) || !entry.blockedBy.some((blocker) => slice.has(blocker))) continue;
+          if (!entry.blockedBy.some((blocker) => slice.has(blocker))) continue;
           expect(slice.has(entry.id), entry.id).toBe(true);
           dependentsChecked += 1;
         }

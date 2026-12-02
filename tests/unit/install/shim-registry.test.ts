@@ -22,7 +22,7 @@ import {
   type ShimEntry,
   type DiscoveredShim,
   type ShimDiscoveryFs,
-} from '../../../src/install/shim-registry.js';
+} from '../../../tools/conformance/src/install/shim-registry.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');

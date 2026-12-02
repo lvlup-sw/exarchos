@@ -22,7 +22,7 @@ import { allocatePhaseAttemptId } from '../../../../src/workflow/phase-attempt-i
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../../../tools/test-helpers/spawn.js';
 import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
-import { profiledValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { profiledValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import {
   runAsTrustedCaller,
   seedActivePhaseAttempt,

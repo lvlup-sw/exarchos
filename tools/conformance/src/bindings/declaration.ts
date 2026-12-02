@@ -4,7 +4,7 @@
  * This module imports a contract module. The declaration-seam rule then forbids an
  * import of a declaration store (`registry.ts`, `events/schemas.ts`).
  */
-import { DECLARATION_KINDS } from '../../../../src/contract/declaration.js';
+import { DECLARATION_KINDS } from '../contract/declaration.js';
 import { boundaryDerivations } from '../authority-topology.js';
 import type { BoundaryDerivation } from '../authority-topology.js';
 

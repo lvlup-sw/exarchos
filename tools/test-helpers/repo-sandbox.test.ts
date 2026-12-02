@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { Database } from '../../src/storage/__shims__/bun-sqlite-node.js';
+import { Database } from '../../tests/helpers/fixtures/bun-sqlite-node.js';
 import { LIVE_CHECKOUT_ROOT, makeRepoSandbox } from './repo-sandbox.js';
 import { LeakedHandleError, rmrf } from './temp-dir.js';
 

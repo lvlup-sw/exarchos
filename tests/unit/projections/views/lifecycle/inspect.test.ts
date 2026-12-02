@@ -1,9 +1,4 @@
-// Tests for the `inspect` lifecycle verb. The handler tests use a real
-// `EventStore`, and the last test reads only the tool registry. An unknown
-// featureId gives a success result with `workflowExists: false` and appends no
-// event. `inspect` is an action of `remit_view`, not a visible tool.
-
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as path from 'node:path';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -12,7 +7,7 @@ import { EventStore } from '../../../../../src/events/store.js';
 import { rmrfAsync } from '../../../../../tools/test-helpers/temp-dir.js';
 import type { DispatchContext } from '../../../../../src/dispatch/core/dispatch.js';
 import { handleViewInspect, InspectOutputSchema } from '../../../../../src/projections/views/lifecycle/inspect.js';
-import { handleView } from '../../../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../../../src/verbs/composite.js';
 import { TOOL_REGISTRY, buildToolDescription } from '../../../../../src/registry.js';
 import { prepared } from '../../../../helpers/capsule/prepared-authority.js';
 
@@ -101,12 +96,12 @@ describe('inspect (DR-4 single-workflow projection)', () => {
     expect(otherAfter).toBe(otherBefore);
   });
 
-  /** The call goes through `handleView`, so the schema parses the result in the real envelope. */
+  /** The call goes through the verb router, so the schema parses the result in the real envelope. */
   it('Inspect_KnownWorkflow_ReturnsStateEventsArtifacts', async () => {
     const streamId = 'shipped-feature';
     await seedWorkflow(streamId);
 
-    const res = await handleView({ action: 'inspect', featureId: streamId }, ctx);
+    const res = await handleOrchestrate({ action: 'inspect', featureId: streamId }, ctx);
     expect(res.success).toBe(true);
     expect(
       InspectOutputSchema.safeParse(res).success,
@@ -173,7 +168,7 @@ describe('inspect (DR-4 single-workflow projection)', () => {
     await eventStore.append(streamId, { type: 'task.assigned', data: { taskId: 't3', title: 'Verify' } });
     const before = await eventStore.query(streamId);
 
-    const res = await handleView({ action: 'inspect', featureId: streamId, limit: 2 }, ctx);
+    const res = await handleOrchestrate({ action: 'inspect', featureId: streamId, limit: 2 }, ctx);
     expect(res.success).toBe(true);
     const data = (res as { data: Record<string, unknown> }).data;
     const recentEvents = data.recentEvents as Array<{ sequence: number }>;
@@ -190,6 +185,119 @@ describe('inspect (DR-4 single-workflow projection)', () => {
     });
     expect(InspectOutputSchema.safeParse(res).success).toBe(true);
     expect(await eventStore.query(streamId)).toEqual(before);
+  });
+
+  it('Inspect_AtSequence_FoldsOnlyTheRequestedHistory', async () => {
+    const featureId = 'as-of-sequence';
+    await seedWorkflow(featureId);
+    const query = vi.spyOn(eventStore, 'query');
+    const result = await handleOrchestrate({ action: 'inspect', featureId, at: '4', limit: 2 }, ctx);
+    expect(query).toHaveBeenCalledTimes(1);
+    query.mockRestore();
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        at: { untilSequence: 4 },
+        state: { phase: 'delegate' },
+        taskProgress: { total: 1, tasks: [{ id: 't1', status: 'pending' }] },
+        eventCount: 4,
+        recentEvents: [{ sequence: 3 }, { sequence: 4 }],
+      },
+    });
+    expect(result.data).not.toHaveProperty('correlation');
+    expect(InspectOutputSchema.safeParse(result).success).toBe(true);
+  });
+
+  it('Inspect_AtTimestamp_UsesTheSameBoundForDataAndEventTail', async () => {
+    const featureId = 'as-of-timestamp';
+    const start = await eventStore.append(featureId, {
+      type: 'workflow.started',
+      timestamp: '2026-06-20T00:00:00.000Z',
+      data: { featureId, workflowType: 'feature' },
+    });
+    await eventStore.append(featureId, {
+      type: 'workflow.transition',
+      timestamp: '2026-06-20T00:00:01.000Z',
+      data: { to: 'delegate' },
+    });
+
+    const result = await handleOrchestrate({ action: 'inspect', featureId, at: start.timestamp }, ctx);
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        at: { untilTimestamp: start.timestamp },
+        state: { phase: 'plan' },
+        eventCount: 1,
+        recentEvents: [{ sequence: 1 }],
+      },
+    });
+  });
+
+  it('Inspect_Diff_UsesTheSameHistoryForBothBounds', async () => {
+    const featureId = 'history-diff';
+    await seedWorkflow(featureId);
+    const query = vi.spyOn(eventStore, 'query');
+    const result = await handleOrchestrate({ action: 'inspect', featureId, diff: '4..6' }, ctx);
+    expect(query).toHaveBeenCalledTimes(1);
+    query.mockRestore();
+
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        diff: {
+          from: { untilSequence: 4 },
+          to: { untilSequence: 6 },
+          added: { 'tasks.t2.id': 't2' },
+          changed: { 'tasks.t1.status': { from: 'pending', to: 'complete' } },
+        },
+        eventCount: 6,
+      },
+    });
+    expect(InspectOutputSchema.safeParse(result).success).toBe(true);
+  });
+
+  it('Inspect_FirstWhen_FindsATransientMatchByTaskIdAndEscapedPath', async () => {
+    const featureId = 'first-when';
+    await seedWorkflow(featureId);
+    await eventStore.append(featureId, { type: 'task.assigned', data: { taskId: 't.3', title: 'Transient task' } });
+    await eventStore.append(featureId, { type: 'task.completed', data: { taskId: 't.3' } });
+
+    const result = await handleOrchestrate({
+      action: 'inspect', featureId, firstWhen: 'tasks.t\\.3.status=pending', limit: 1,
+    }, ctx);
+    expect(result).toMatchObject({
+      success: true,
+      data: {
+        firstWhen: { path: 'tasks.t\\.3.status', equals: 'pending', match: { sequence: 7 } },
+        taskProgress: { tasks: [
+          { id: 't1', status: 'complete' },
+          { id: 't2', status: 'pending' },
+          { id: 't.3', status: 'pending' },
+        ] },
+        eventCount: 7,
+        recentEvents: [{ sequence: 7 }],
+      },
+    });
+    expect(InspectOutputSchema.safeParse(result).success).toBe(true);
+
+    const miss = await handleOrchestrate({ action: 'inspect', featureId, firstWhen: 'phase=never' }, ctx);
+    expect(miss).toMatchObject({ success: true, data: { firstWhen: { match: null }, eventCount: 8 } });
+    expect(miss.data).not.toHaveProperty('state');
+  });
+
+  it.each([
+    { at: 'not-a-bound' },
+    { at: '2026-13-37T00:00:00.000Z' },
+    { diff: '1..2..3' },
+    { firstWhen: 'phase' },
+    { at: '1', follow: true },
+  ])('Inspect_InvalidHistoricalFlags_ReturnInvalidInputWithoutQuerying', async (params) => {
+    const query = vi.spyOn(eventStore, 'query');
+    const result = await handleViewInspect({ featureId: 'unread', ...params }, ctx);
+    expect(result).toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
+    expect(query).not.toHaveBeenCalled();
+    query.mockRestore();
   });
 
   it('Inspect_UnknownFeatureId_MissingFeatureId_ReturnsInvalidInput', async () => {

@@ -7,7 +7,6 @@ import { afterEach, describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
@@ -60,7 +59,6 @@ async function setup(blockers: string[] = []) {
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (read.kind !== 'typed') throw new Error('Invalid fixture plan');
   const located = await observeRepository(tree); if (located.kind !== 'repository') throw new Error('Missing repository');
-  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
       taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [],
@@ -82,7 +80,7 @@ async function setup(blockers: string[] = []) {
   profile.integration.command = command;
   profile.contract = { codegen: command, typecheck: command, diff: { ...command, argv: [...command.argv, '@baseCommit@', '@headCommit@'] } };
   await seedActivePhaseAttempt(events, streamId);
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [], verificationProfile: profile, verificationProfileApproval: contentDigest(profile),
+  capsule.settlementContract = { ...capsule.settlementContract, integration: { ref: 'refs/heads/integration' }, requiredResults: ['target'], skipPhases: [], verificationProfile: profile, verificationProfileApproval: contentDigest(profile),
     verificationMode: 'immutable-task-diff-v1', scope: { repository: located.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries([...blockers, 'target'].map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
   const digest = await events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);

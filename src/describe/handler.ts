@@ -149,7 +149,6 @@ function describedActionContractFields(action: ToolAction): Record<string, unkno
  *
  * It returns the project config on request.
  * `options.includeStateSchema` has no effect.
- * With `options.tool`, a retired action name of that tool gets the refusal of its row in the retired-action table.
  */
 export async function handleDescribe(
   args: { actions?: string[]; config?: boolean },

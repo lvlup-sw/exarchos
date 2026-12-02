@@ -1,5 +1,6 @@
 // @oracle-sources: real Git ancestry, persisted SQLite operation claims and original run custody, independent dependency-position model
 /** Whole-DAG settlement authenticates predecessors and retains original verification coordinates. */
+import { PREPARE_COMPILER_VERSION } from '../../src/contract/capsule/compiler-version.js';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -31,7 +32,6 @@ import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
 import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { approvedProfileDigest, fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
@@ -59,7 +59,7 @@ function referenceOrder(tasks: readonly string[], edges: readonly { from: string
 }
 
 /** Publishes an approved typed graph whose real task heads contain their direct predecessors. */
-async function fixture(dependencies: Readonly<Record<string, readonly string[]>> = { a: [], b: [], c: ['a', 'b'], d: ['c'] }, compilerVersion = 'remit-prepare-8') {
+async function fixture(dependencies: Readonly<Record<string, readonly string[]>> = { a: [], b: [], c: ['a', 'b'], d: ['c'] }, compilerVersion: string = PREPARE_COMPILER_VERSION) {
   const stateDir = makeTempDir('s7-dag-');
   const journal = join(stateDir, 'commands.jsonl');
   const command = `const fs=require('node:fs'),cp=require('node:child_process');fs.appendFileSync(${JSON.stringify(journal)},JSON.stringify({cwd:process.cwd(),args:process.argv.slice(2),head:cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()})+'\\n');process.exit(fs.existsSync('FAIL')?1:0);`;
@@ -76,6 +76,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
     await repo.commitIn(id, { [`${id}.ts`]: `export const ${id} = true;\n` });
     heads.set(id, await git(tree, 'rev-parse', 'HEAD'));
   }
+  for (const id of heads.keys()) await repo.land(id);
   const text = textOf(Object.entries(dependencies).map(([id, blockedBy]) => task(id, { blockedBy: [...blockedBy] })));
   const bundle = preparedFixture(text); const capsule = bundle.capsule;
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
@@ -99,12 +100,15 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   capsule.contracts.taskInputs = {};
   capsule.contracts.taskResults = Object.fromEntries(Object.entries(dependencies).map(([id, parents]) => [id,
     [{ name: 'worktreePath', type: 'string', required: true }, ...(parents.length ? [{ name: 'forkCommit', type: 'string', required: true }] : [])]]));
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: Object.keys(dependencies), skipPhases: [],
+  capsule.settlementContract = { ...capsule.settlementContract, integration: { ref: 'refs/heads/integration' }, requiredResults: Object.keys(dependencies), skipPhases: [],
     verificationProfile: profile, verificationProfileApproval: contentDigest(profile), verificationMode: 'immutable-task-diff-v1',
     scope: { repository: repository.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries(Object.keys(dependencies).map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
   await seedActivePhaseAttempt(events, capsule.identity.workflowId);
   await events.append(capsule.identity.workflowId, { type: 'workflow.transition', data: { from: 'plan-review', to: 'delegate' } });
+  await events.append(capsule.identity.workflowId, { type: 'state.patched', data: {
+    patch: { synthesis: { integrationBranch: 'integration' } },
+  } });
   const digest = await events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);
   await events.append(capsule.identity.workflowId, { type: 'workflow.prepared', schemaVersion: '1.0', data: {
     ...initial.data, capsuleDigest: capsuleDigest(capsule), bundleRefs: [{ artifactId: 'run-bundle:prepared', digest }] } });
@@ -201,9 +205,11 @@ async function compiledFixture(dependencies: Readonly<Record<string, readonly st
   await writeFile(join(f.repo.checkout, '.remit.yml'), JSON.stringify({ verification: { staticAnalysis: { lint: `${command} static` },
     integration: { command: `${command} integration` } }, contract: { codegen: `${command} codegen`, diff: `${command} diff @baseCommit@ @headCommit@` }, typecheck: `${command} types` }));
   await writeFile(join(f.repo.checkout, 'plan.md'), f.text);
+  await git(f.repo.checkout, 'add', '.remit.yml', 'plan.md');
+  await git(f.repo.checkout, 'commit', '-m', 'Pin approved fixture configuration and design');
   const prepare = () => runAsTrustedCaller(f.stateDir, () => handlePrepare({ featureId: f.capsule.identity.workflowId, repoRoot: f.repo.checkout,
     intent: { mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(f.repo.checkout), designDigest: createHash('sha256').update(f.text).digest('hex') } } },
-    f.stateDir, f.ctx, { compilerVersion: 'remit-prepare-8', catalogInvariants: () => [] }));
+    f.stateDir, f.ctx, { catalogInvariants: () => [] }));
   const result = await prepare(); expect(result.success, JSON.stringify(result)).toBe(true);
   const receipt = PreparedCapsuleReceiptData.parse(result.data); Object.assign(f.capsule, RemitCapsuleV1Schema.parse(receipt.capsule));
   return { ...f, prepare };
@@ -486,23 +492,22 @@ describe('standing transaction fences', () => {
       const before = await f.rows();
       expect(before).toContainEqual(expect.objectContaining({ type: 'task.completed', data: { taskId: 'a' } }));
       expect(await f.call([f.claim('a')])).toMatchObject({ success: false, error: {
-        code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy'),
+        code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('Unsupported prepared capsule compiler'),
       } });
       expect(await f.rows()).toEqual(before);
     }
   });
 
-  /** Full-graph reachability crosses completed intermediates while legacy traversal still stops there. */
+  /** Full-graph reachability crosses completed intermediates. */
   it('Recompile_DescendantsOnly', () => {
     const plan = [{ id: 'root', title: 'root', status: 'pending', blockedBy: [] },
       { id: 'middle', title: 'middle', status: 'complete', blockedBy: ['root'] },
       { id: 'leaf', title: 'leaf', status: 'pending', blockedBy: ['middle'] },
       { id: 'other', title: 'other', status: 'complete', blockedBy: [] }];
-    expect(recompiledSliceOf(['root'], plan)).toEqual({ declared: ['root'], invalidated: ['root'] });
-    expect(recompiledSliceOf(['root'], plan, true)).toEqual({ declared: ['root'], invalidated: ['root', 'middle', 'leaf'] });
+    expect(recompiledSliceOf(['root'], plan)).toEqual({ declared: ['root'], invalidated: ['root', 'middle', 'leaf'] });
     fc.assert(fc.property(fc.array(fc.boolean(), { minLength: 1, maxLength: 20 }), statuses => {
       const chain = statuses.map((complete, i) => ({ id: `t${i}`, title: `t${i}`, status: complete ? 'complete' : 'pending', blockedBy: i === 0 ? [] : [`t${i - 1}`] }));
-      expect(recompiledSliceOf(['t0'], chain, true).invalidated).toEqual(chain.map(task => task.id));
+      expect(recompiledSliceOf(['t0'], chain).invalidated).toEqual(chain.map(task => task.id));
     }), { seed: 192710, numRuns: 40 });
   });
 });

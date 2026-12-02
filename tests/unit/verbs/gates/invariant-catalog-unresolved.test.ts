@@ -12,11 +12,10 @@ import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { z } from 'zod';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { scopedValidCapsule, baseValidDefinition } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { scopedValidCapsule, baseValidDefinition } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { WorkflowPreparedData } from '../../../../src/events/schemas.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
@@ -25,6 +24,8 @@ import { handleCheckInvariantConformance } from '../../../../src/verbs/gates/che
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { withHermeticEnv } from '../../../helpers/hermetic.js';
+import { settlementFixture, task } from '../../../helpers/capsule/settlement-fixture.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
 
 vi.mock('../../../../src/verbs/gates/gate-runner.js', () => ({
   runPhaseGateWithEvidence: vi.fn(async (request) => request.executeProvider(
@@ -112,15 +113,17 @@ function conformance(featureId: string, repoRoot?: string): Promise<ToolResult> 
  * The definition of the bundle is the parsed fixture definition, and the capsule names its digest.
  */
 async function prepareInCustody(featureId: string, checkout: string): Promise<void> {
-  const definition = WorkflowDefinitionV1Schema.parse(baseValidDefinition());
   const fixture = scopedValidCapsule();
   const scope = fixture.settlementContract.scope;
   if (scope === undefined) throw new Error('the scoped fixture pins no scope');
-  const capsule = {
-    ...fixture,
-    identity: { ...fixture.identity, workflowId: featureId, definitionVersion: contentDigest(definition) },
-    settlementContract: { ...fixture.settlementContract, scope: { ...scope, checkout } },
-  };
+  const prepared = settlementFixture({
+    capsule: { ...fixture, identity: { ...fixture.identity, workflowId: featureId } },
+    scope: { ...scope, checkout },
+    baseCommit: 'a'.repeat(40),
+    baseRef: 'integration',
+    profile: nodeTestProfile(),
+    tasks: [task('fixture-task')],
+  });
   await commitPreparedCapsule(
     { stateDir, eventStore: store, enableTelemetry: false },
     {
@@ -128,8 +131,9 @@ async function prepareInCustody(featureId: string, checkout: string): Promise<vo
       operationId: `prepare:${featureId}`,
       requestDigest: contentDigest(featureId),
       workflowType: 'feature',
-      capsule,
-      definition,
+      capsule: prepared.capsule,
+      definition: prepared.definition,
+      plan: { designRecord: prepared.designRecord, planRecordDigest: prepared.planDigest },
     },
   );
 }

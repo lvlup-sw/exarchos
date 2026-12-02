@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../../src/events/store.js';
-import { handleView } from '../../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../../src/verbs/composite.js';
 
 const STATE_DIR = '/tmp/test-state';
 
@@ -16,12 +16,12 @@ function makeCtx(stateDir: string): DispatchContext {
 
 const CTX = makeCtx(STATE_DIR);
 
-describe('handleView', () => {
+describe('handleOrchestrate', () => {
   describe('removed team_status', () => {
     it('should return UNKNOWN_ACTION for team_status', async () => {
       const args = { action: 'team_status', workflowId: 'wf-3' };
 
-      const result = await handleView(args, CTX);
+      const result = await handleOrchestrate(args, CTX);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
@@ -41,7 +41,7 @@ describe('handleView', () => {
         taskId: 'task-A',
       };
 
-      const result = await handleView(args, CTX);
+      const result = await handleOrchestrate(args, CTX);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
@@ -64,7 +64,7 @@ describe('handleView', () => {
       'ps',
       'wait',
     ])('ViewComposite_RetiredView_%s_NoLongerRouted', async (action) => {
-      const result = await handleView({ action }, CTX);
+      const result = await handleOrchestrate({ action }, CTX);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
@@ -75,18 +75,17 @@ describe('handleView', () => {
     it('HandleView_UnknownAction_IncludesAllViewActions', async () => {
       const args = { action: 'nonexistent' };
 
-      const result = await handleView(args, CTX);
+      const result = await handleOrchestrate(args, CTX);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
-      const validTargets = (result.error as Record<string, unknown>)?.validTargets as string[];
-      expect(validTargets).toEqual(['inspect', 'export', 'describe']);
+      expect(result.error?.validActions).toEqual(expect.arrayContaining(['inspect', 'export', 'describe']));
     });
 
     it('should return error for unknown action', async () => {
       const args = { action: 'nonexistent' };
 
-      const result = await handleView(args, CTX);
+      const result = await handleOrchestrate(args, CTX);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');
@@ -98,7 +97,7 @@ describe('handleView', () => {
     it('should return error when action is not provided', async () => {
       const args = {};
 
-      const result = await handleView(args, CTX);
+      const result = await handleOrchestrate(args, CTX);
 
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('UNKNOWN_ACTION');

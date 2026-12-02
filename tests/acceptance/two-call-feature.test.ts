@@ -80,12 +80,12 @@ const COMMAND = [
 ].join('');
 
 /** A user catalog with one blocking invariant that applies at the review step. */
-function reviewCatalog(id: string, mode: 'check' | 'audit' = 'check'): string {
+function reviewCatalog(id: string, mode: 'check' | 'audit' = 'check', appliesTo = '**'): string {
   const enforcement = mode === 'audit'
     ? ['      mode: audit', '      audit-prompt: Verify the change matches the approved design.']
     : ['      mode: check', '      check:', '        kind: grep', "        pattern: 'FORBIDDEN'", '        file-glob: "src/**"'];
   return ['---', 'schema-version: 3', 'invariants:', `  - id: ${id}`, '    dimension: lint', '    axis: substrate', '    cost-of-load: always-load',
-    '    phase-affinity: [ review ]', '    applies-to:', '      - "**"', '    summary: The change matches the approved design.', '    references: []',
+    '    phase-affinity: [ review ]', '    applies-to:', `      - "${appliesTo}"`, '    summary: The change matches the approved design.', '    references: []',
     '    severity:', '      default: blocking', '    enforcement:', ...enforcement, '---', ''].join('\n');
 }
 
@@ -395,7 +395,11 @@ describe('the two-call feature workflow', () => {
     const tip = await f.land('alpha');
     const result = await f.settle(['alpha'], 'blocked', f.critic(tip, { blockedReason: 'the design does not hold' }));
     expect(result.success, JSON.stringify(result)).toBe(true);
-    expect(result.data).toMatchObject({ outcome: 'deviation-pending', acceptedTasks: ['alpha'], findings: [{ kind: 'critic-blocked' }] });
+    expect(result.data).toMatchObject({ outcome: 'deviation-pending', acceptedTasks: ['alpha'], findings: [{ kind: 'critic-blocked' }],
+      invariantResults: [
+        { id: 'SDLC-2', outcome: 'unresolved' },
+        { id: 'SDLC-3', outcome: 'unresolved' },
+      ] });
     expect(await f.phase()).toBe('delegate');
     expect(await f.suiteTips()).toEqual([]);
     const fresh = await f.settle(['alpha'], 'after-blocked', f.critic(tip));
@@ -456,8 +460,18 @@ describe('the two-call feature workflow', () => {
    * A diff that violates it gives NEEDS_FIXES even for a critic claim with no finding, and the phase stays at review.
    */
   it('TwoCallFeature_ReviewOnlyInvariantViolated_NeedsFixes', async () => {
-    const f = await fixture(['alpha'], { files: { 'team-invariants.md': reviewCatalog('TEAM-1') }, config: catalogConfig(),
-      source: "module.exports = 'FORBIDDEN';\n" });
+    const f = await fixture(['alpha'], {
+      files: {
+        'team-invariants.md': reviewCatalog('TEAM-1'),
+        'untouched.md': reviewCatalog('TEAM-UNTOUCHED', 'check', 'src/unchanged.cjs'),
+      },
+      config: catalogConfig({ catalogs: [
+        { path: 'team-invariants.md', tier: 'user' },
+        { path: 'untouched.md', tier: 'user' },
+      ] }),
+      taskFiles: ['src/unchanged.cjs'],
+      source: "module.exports = 'FORBIDDEN';\n",
+    });
     const stage = f.capsule.graph.stages?.find(candidate => candidate.kind === 'critic');
     expect(stage?.kind === 'critic' ? stage.reviewContext.invariantIds : undefined).toContain('TEAM-1');
     expect(f.capsule.authority.invariants.map(invariant => invariant.id)).toContain('TEAM-1');
@@ -465,7 +479,13 @@ describe('the two-call feature workflow', () => {
     const result = await f.settle(['alpha'], 'violated', f.critic(tip, { low: 0 }));
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
-      unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES', tip } });
+      unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES', tip },
+      invariantResults: [
+        { id: 'SDLC-2', outcome: 'passed' },
+        { id: 'SDLC-3', outcome: 'passed' },
+        { id: 'TEAM-1', outcome: 'failed' },
+        { id: 'TEAM-UNTOUCHED', outcome: 'not_applicable' },
+      ] });
     expect(result.data).not.toHaveProperty('boundary');
     expect(await f.phase()).toBe('review');
   }, 180000);

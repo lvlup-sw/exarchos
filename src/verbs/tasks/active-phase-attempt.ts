@@ -8,8 +8,8 @@
 import { allocatePhaseAttemptId } from '../../workflow/phase-attempt-id.js';
 
 /**
- * Returns the stamped phase-attempt id, or derives a legacy id when the projection has no stamp.
- * The legacy id uses the `legacy-version:<version>` predecessor over `state._version`, with a default of 1.
+ * Returns the stamped phase-attempt id, or derives an unstamped attempt id when the projection has no stamp.
+ * The derived id uses the `legacy-version:<version>` predecessor over `state._version`, with a default of 1.
  * The current phase is both `from` and `to`. A real transition mints only when the phase changes, so a derived id cannot collide with a real attempt.
  * The same feature and version always give the same id.
  */
@@ -22,6 +22,6 @@ export function resolveActivePhaseAttemptId(
 
   const phase =
     typeof state.phase === 'string' && state.phase.length > 0 ? state.phase : 'unknown';
-  const legacyVersion = typeof state._version === 'number' ? state._version : 1;
-  return allocatePhaseAttemptId(featureId, phase, phase, undefined, legacyVersion);
+  const streamVersion = typeof state._version === 'number' ? state._version : 1;
+  return allocatePhaseAttemptId(featureId, phase, phase, undefined, streamVersion);
 }

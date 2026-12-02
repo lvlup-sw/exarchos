@@ -1,15 +1,17 @@
-/**
- * The `inspect` lifecycle verb, an action of `remit`. It returns the state, recent events, last correlation tuple, artifacts and task progress of one workflow.
- * It appends no event on any path. Existence comes from the event log alone, never from a `.state.json` file.
- * For an unknown featureId, it returns `workflowExists: false` before any other read. Thus a cold probe creates no phantom stream.
- */
-
+/** Read one workflow and its event history without appending a row. */
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 
 import type { DispatchContext } from '../../../dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../format.js';
 import { ExecutionSettledData, WorkflowPreparedData, type WorkflowEvent } from '../../../events/schemas.js';
-import { resolveWorkflowState } from '../../../verbs/resolve-state.js';
+import { AsOfSchema } from '../../../workflow/schemas.js';
+import { boundEvents, type AsOfBound } from '../../cursor.js';
+import { diffStates, parseStatePath, resolveStatePath } from '../../diff-states.js';
+import { foldWorkflowState } from '../../guard-input/fold.js';
+import { firstProjectionMatch, projectAt } from '../../rebuild.js';
+import { workflowStateReducer } from '../../workflow-state/index.js';
+import { followField } from './schema-fields.js';
 import type { WorkflowStateView } from '../workflow-state-projection.js';
 import { EnvelopeSchema } from '../../../contract/schemas/envelope.js';
 
@@ -24,6 +26,52 @@ const LastSettlementSchema = ExecutionSettledData.pick({
   unresolvedTasks: true,
   findingCounts: true,
 }).strip();
+
+export const InspectQuerySchema = z.object({
+  follow: followField.optional(),
+  at: z.string().min(1).describe('Sequence or UTC ISO-8601 timestamp with milliseconds').optional(),
+  diff: z.string().min(1).describe('Two sequence or timestamp bounds in the form a..b').optional(),
+  firstWhen: z.string().min(1).describe(
+    'First state where path=value. Use JSON or plain text for the value. Escape literal dots in paths with \\.',
+  ).optional(),
+}).refine(
+  ({ follow, at, diff, firstWhen }) =>
+    [follow === true, at !== undefined, diff !== undefined, firstWhen !== undefined].filter(Boolean).length <= 1,
+  { message: 'Choose one of --follow, --at, --diff, and --first-when' },
+);
+
+function parseBound(text: string): AsOfBound | undefined {
+  if (/^\d+$/u.test(text)) {
+    const bound = { untilSequence: Number(text) };
+    return AsOfSchema.safeParse(bound).success ? bound : undefined;
+  }
+  const bound = { untilTimestamp: text };
+  return z.iso.datetime({ precision: 3 }).safeParse(text).success && AsOfSchema.safeParse(bound).success
+    ? bound
+    : undefined;
+}
+
+function parseDiff(text: string): { from: AsOfBound; to: AsOfBound } | undefined {
+  const [left, right, extra] = text.split('..');
+  if (!left || !right || extra !== undefined) return undefined;
+  const from = parseBound(left);
+  const to = parseBound(right);
+  return from && to ? { from, to } : undefined;
+}
+
+function parsePredicate(text: string): { path: string; segments: string[]; equals: unknown } | undefined {
+  const separator = text.indexOf('=');
+  if (separator < 1) return undefined;
+  const path = text.slice(0, separator);
+  const segments = parseStatePath(path);
+  if (segments === undefined) return undefined;
+  const raw = text.slice(separator + 1);
+  try {
+    return { path, segments, equals: JSON.parse(raw) };
+  } catch {
+    return { path, segments, equals: raw };
+  }
+}
 
 function optionalString(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
@@ -114,10 +162,7 @@ function projectTaskProgress(state: WorkflowStateView): TaskProgress {
   };
 }
 
-/**
- * Returns the `inspect` projection of one workflow. A `resolveWorkflowState` error returns unchanged.
- * The CLI implements `--follow` in `cli/follow-loop.ts`, and this handler is the one-shot read.
- */
+/** Resolve each historical position against the same ordered read of the stream. */
 export async function handleViewInspect(
   args: Record<string, unknown>,
   ctx: DispatchContext,
@@ -127,32 +172,87 @@ export async function handleViewInspect(
     return invalidInput('inspect requires featureId: string', { featureId: 'string' });
   }
 
+  const query = InspectQuerySchema.safeParse(args);
+  if (!query.success) return invalidInput(query.error.issues[0]?.message ?? 'Invalid inspect query');
+
+  const { at, diff, firstWhen } = query.data;
+  const bound = at === undefined ? undefined : parseBound(at);
+  if (at !== undefined && bound === undefined) {
+    return invalidInput('inspect --at expects a sequence or a UTC timestamp with milliseconds');
+  }
+  const range = diff === undefined ? undefined : parseDiff(diff);
+  if (diff !== undefined && range === undefined) {
+    return invalidInput('inspect --diff expects two sequence or timestamp bounds in the form a..b');
+  }
+  const predicate = firstWhen === undefined ? undefined : parsePredicate(firstWhen);
+  if (firstWhen !== undefined && predicate === undefined) {
+    return invalidInput('inspect --first-when expects an escaped state path and value in the form path=value');
+  }
+
   const { eventStore } = ctx;
+  const limit = optionalPosInt(args.limit) ?? DEFAULT_RECENT_EVENTS;
 
-  const events = await eventStore.query(featureId);
-  const workflowExists = events.length > 0;
+  try {
+    const events = await eventStore.query(featureId);
+    if (events.length === 0) {
+      return {
+        success: true,
+        data: {
+          featureId,
+          workflowExists: false,
+          recentEvents: [],
+          eventCount: 0,
+          ...(predicate === undefined ? {} : { firstWhen: { path: predicate.path, equals: predicate.equals, match: null } }),
+        },
+        _meta: { workflowExists: false },
+      };
+    }
 
-  if (!workflowExists) {
+    if (predicate !== undefined) {
+      const match = firstProjectionMatch(workflowStateReducer, events, (state) =>
+        isDeepStrictEqual(resolveStatePath(state, predicate.segments), predicate.equals),
+      );
+      const firstWhen = {
+        path: predicate.path,
+        equals: predicate.equals,
+        match: match === undefined ? null : {
+          sequence: match.matchedEvent.sequence,
+          timestamp: match.matchedEvent.timestamp,
+        },
+      };
+      const searched = match === undefined ? events : events.slice(0, match.eventCount);
+      return inspected(featureId, searched, limit, match?.state, { firstWhen });
+    }
+
+    const target = range?.to ?? bound;
+    const seen = target === undefined ? events : boundEvents(events, target);
+    const state = target === undefined
+      ? foldWorkflowState(events)
+      : await projectAt(workflowStateReducer, eventStore, featureId, target, events);
+    if (range !== undefined) {
+      const before = await projectAt(workflowStateReducer, eventStore, featureId, range.from, events);
+      return inspected(featureId, seen, limit, state, { diff: { ...range, ...diffStates(before, state) } });
+    }
+    return inspected(featureId, seen, limit, state, bound === undefined ? {} : { at: bound });
+  } catch (error) {
     return {
-      success: true,
-      data: {
-        featureId,
-        workflowExists: false,
-        recentEvents: [],
-        eventCount: 0,
+      success: false,
+      error: {
+        code: 'EVENT_STORE_ERROR',
+        message: 'Failed to materialize state from event store: ' +
+          (error instanceof Error ? error.message : String(error)),
       },
-      _meta: { workflowExists: false },
     };
   }
+}
 
-  const resolved = await resolveWorkflowState({ featureId, eventStore });
-  if ('error' in resolved) {
-    return resolved.error;
-  }
-  const state = resolved.state as unknown as WorkflowStateView;
-
-  const limit = optionalPosInt(args.limit) ?? DEFAULT_RECENT_EVENTS;
-  const recentEvents = events.slice(-limit).map(summarizeEvent);
+function inspected(
+  featureId: string,
+  events: readonly WorkflowEvent[],
+  limit: number,
+  state: WorkflowStateView | undefined,
+  history: Record<string, unknown>,
+): ToolResult {
   const correlation = latestCorrelationTuple(events);
   const prepared = PreparedVersionSchema.safeParse(events.filter((event) => event.type === 'workflow.prepared').at(-1)?.data);
   const settled = LastSettlementSchema.safeParse(events.filter((event) => event.type === 'execution.settled').at(-1)?.data);
@@ -162,19 +262,22 @@ export async function handleViewInspect(
     data: {
       featureId,
       workflowExists: true,
-      state: {
-        phase: state.phase,
-        workflowType: state.workflowType,
-        createdAt: state.createdAt,
-        updatedAt: state.updatedAt,
-      },
-      artifacts: state.artifacts,
-      taskProgress: projectTaskProgress(state),
-      recentEvents,
+      ...(state === undefined ? {} : {
+        state: {
+          phase: state.phase,
+          workflowType: state.workflowType,
+          createdAt: state.createdAt,
+          updatedAt: state.updatedAt,
+        },
+        artifacts: state.artifacts,
+        taskProgress: projectTaskProgress(state),
+      }),
+      recentEvents: events.slice(-limit).map(summarizeEvent),
       ...(prepared.success ? { capsuleVersion: prepared.data.capsuleVersion } : {}),
       ...(settled.success ? { lastSettlement: settled.data } : {}),
       ...(correlation !== undefined ? { correlation } : {}),
       eventCount: events.length,
+      ...history,
     },
     _meta: { workflowExists: true },
   };
@@ -214,10 +317,20 @@ const TaskProgressSchema = z
   })
   .passthrough();
 
-/**
- * The `data` schema of an `inspect` success. The MCP adapter checks the real output against it, and replaces a mismatch with `INTERNAL_ERROR`.
- * Thus each object uses `.passthrough()`, and the fields that the cold-probe branch omits are optional.
- */
+const InspectDiffSchema = z.object({
+  from: AsOfSchema,
+  to: AsOfSchema,
+  added: z.record(z.string(), z.unknown()),
+  removed: z.record(z.string(), z.unknown()),
+  changed: z.record(z.string(), z.object({ from: z.unknown(), to: z.unknown() })),
+});
+
+const InspectFirstWhenSchema = z.object({
+  path: z.string(),
+  equals: z.unknown(),
+  match: z.object({ sequence: z.number(), timestamp: z.string() }).nullable(),
+});
+
 const InspectData = z
   .object({
     featureId: z.string(),
@@ -230,6 +343,9 @@ const InspectData = z
     correlation: CorrelationTupleSchema.optional(),
     capsuleVersion: PreparedVersionSchema.shape.capsuleVersion.optional(),
     lastSettlement: LastSettlementSchema.optional(),
+    at: AsOfSchema.optional(),
+    diff: InspectDiffSchema.optional(),
+    firstWhen: InspectFirstWhenSchema.optional(),
   })
   .passthrough();
 

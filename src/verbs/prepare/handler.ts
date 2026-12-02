@@ -56,7 +56,6 @@ import { FeatureIdSchema } from '../../workflow/schemas.js';
 import { VERIFICATION_GATE_NAMES } from '../../workflow/verification-policy.js';
 import { resolveVerificationPolicy } from '../../workflow/verification-policy-resolver.js';
 import { resolveGateSeverity } from '../gates/gate-severity.js';
-import { resolveWorkflowState } from '../resolve-state.js';
 import { deviationIdOf } from '../settle/handler.js';
 import { decodeSettlementBundle, type SettlementBundleV1 } from '../settle/settlement-bundle.js';
 import type { CatalogInvariant } from './bind-authority.js';
@@ -72,10 +71,9 @@ import {
 } from './compile-capsule.js';
 import { DESIGN_REVISED_TYPE, designVersionOf } from './design-version.js';
 import { PrepareIntentSchema, type CompileIntent } from './intent.js';
-import { partitionDelegationBatch, partitionStageGraph, typedPlanTasks } from './partition-tasks.js';
+import { partitionStageGraph, typedPlanTasks } from './partition-tasks.js';
 import {
   configDigestAt,
-  legacyDesignAt,
   GIT_SCOPE,
   loadCheckoutConfig,
   locateCheckout,
@@ -95,9 +93,6 @@ import { resolveTaskStanding } from '../settle/task-standing.js';
 import { pendingRevisionOf, recompiledSliceOf } from './recompiled-slice.js';
 import type { StageKind } from '../../workflow/stages/template.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile, PrepareRefusal } from './types.js';
-import {
-  compilerPolicy, currentCompilerName, CRITIC_BOUNDARY_COMPILER_VERSION, IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, WORKFLOW_COMPILER_VERSION,
-} from '../../contract/capsule/compiler-policy.js';
 import type { StageSelectionFacts } from '../../workflow/stages/template.js';
 import { workflowBlockRefusal, workflowPlanFactsOf } from '../../workflow/design-record/workflow-facts.js';
 import { constrainedBranchRef } from '../../utils/git-tree.js';
@@ -144,11 +139,6 @@ export interface PrepareDeps {
     repoRoot: string,
   ) => readonly CatalogInvariant[];
   readonly now?: () => string;
-  /**
-   * The compiler name that the compilation is recorded under. Production passes none and gets the name of this build.
-   * A test passes an earlier name, to record a claim as an earlier compiler left it.
-   */
-  readonly compilerVersion?: string;
   /** The three git reads of the scope. Production passes none and gets the reads of git. */
   readonly scopeGit?: ScopeGit;
 }
@@ -191,11 +181,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function recompileOf(
   events: readonly { readonly type: string; readonly data?: unknown }[],
   plan: readonly unknown[],
-  completeGraph = false,
 ): PreparedRecompile | undefined {
   const pending = pendingRevisionOf(events);
   if (pending === undefined) return undefined;
-  const slice = recompiledSliceOf(pending.affectedTasks, plan, completeGraph);
+  const slice = recompiledSliceOf(pending.affectedTasks, plan);
   return {
     priorCapsuleVersion: pending.priorCapsuleVersion,
     priorDesignVersion: pending.priorDesignVersion,
@@ -470,7 +459,7 @@ function authenticPreparedClaim(
       || typeof eventId !== 'string' || claim.eventIds[index] !== eventId || claim.timestamps[index] !== row.timestamp
       || receipt.bundleRefs === undefined || contentDigest(receipt.bundleRefs) !== contentDigest(record.bundleRefs)
       || receipt.capsule.identity.designVersion !== record.designVersion || receipt.capsule.graph.tasks.length !== record.taskCount
-      || selection.kind !== 'typed' || sources.length !== 1 || sources[0]?.digest !== record.planRecordDigest) {
+      || sources.length !== 1 || sources[0]?.digest !== record.planRecordDigest) {
       return false;
     }
   }
@@ -504,20 +493,6 @@ function compileStateOf(rows: readonly WorkflowEvent[]) {
     return [{ ...row, data: { patch: Object.fromEntries(entries) } }];
   });
   return foldWorkflowState(inputs);
-}
-
-/** The typed compilers that a workflow keeps for its later prepares, so its prepares replay with their original results. */
-const KEPT_COMPILERS: ReadonlySet<string> = new Set([IMMUTABLE_COMPILER_VERSION, INTEGRATION_COMPILER_VERSION, CRITIC_BOUNDARY_COMPILER_VERSION]);
-
-/**
- * A fresh typed workflow gets compiler 10. A workflow keeps its earlier supported compiler for replay.
- * Compiler 8 and 8-vcs do not produce a staged synthesis verdict.
- * On a checkout that still has the cleanup route, completion through cleanup needs verified merge evidence.
- */
-function typedCompilerOf(authority: PreparedAuthoritySelection | undefined): string {
-  if (authority?.kind !== 'typed') return WORKFLOW_COMPILER_VERSION;
-  const kept = currentCompilerName(authority.record.compilerVersion);
-  return KEPT_COMPILERS.has(kept) ? kept : WORKFLOW_COMPILER_VERSION;
 }
 
 /** The stage kinds that can open a compiler 10 capsule. The step of the phase must be one of them. */
@@ -686,20 +661,6 @@ function isDesignReference(value: unknown): value is string {
 }
 
 /**
- * The design of record of the workflow: the first artifact value that is a reference.
- * An artifact key can hold the contents of a document, so a value that is not a reference is skipped.
- * With no reference, the capsule binds no design.
- */
-function resolveDesignRef(state: Record<string, unknown>): string | undefined {
-  const artifacts = isRecord(state.artifacts) ? state.artifacts : {};
-  for (const key of DESIGN_REFERENCE_KEYS) {
-    const value = artifacts[key];
-    if (isDesignReference(value)) return value;
-  }
-  return undefined;
-}
-
-/**
  * The severity of one verification gate under a config. The dimension of the gate comes from its registration.
  * The severity of a gate is keyed by its action name.
  */
@@ -736,7 +697,7 @@ function catalogTerms(entries: readonly CatalogInvariant[]): readonly CatalogInv
  * Checkout config, catalogs, and approved design bytes determine the compile inputs.
  *
  * Exact bootstrap replay returns its original claim. Ordinary replay can read latest custody
- * to derive current inputs. Authenticated compiler-8 replay without settlement or revision history
+ * to derive current inputs. Authenticated replay without settlement or revision history
  * skips that read. A lookup miss still loads custody before publication.
  */
 export async function handlePrepare(
@@ -809,15 +770,15 @@ async function prepareFromSnapshot(
   const tail = events[events.length - 1]?.sequence ?? 0;
   const capsuleVersion = events.filter((event) => event.type === 'workflow.prepared').length + 1;
 
+  if (intent === undefined && bootstrap === undefined) {
+    return refused({ code: 'PREPARE_INTENT_REQUIRED', message: 'Prepare requires an approved typed plan and a compile intent.' });
+  }
   let authority: PreparedAuthoritySelection | undefined;
-  if (intent !== undefined || events.some((row) => row.type === 'workflow.prepared' && Object.hasOwn(row.data ?? {}, 'planRecordDigest'))) {
+  if (intent !== undefined) {
     try {
       authority = selectPreparedAuthority(events, streamId);
     } catch (error) {
       return preparedAuthorityRefusal(error);
-    }
-    if (intent === undefined) {
-      return refused({ code: 'PREPARE_INTENT_REQUIRED', message: 'This stream requires an approved compile intent.' });
     }
   }
 
@@ -826,7 +787,7 @@ async function prepareFromSnapshot(
   if (bootstrap !== undefined) {
     recordedType = bootstrap.intent.workflowType;
     state = { synthesis: { integrationBranch: bootstrap.intent.baseRef } };
-  } else if (intent !== undefined) {
+  } else {
     try {
       recordedType = startedTypeOf(events, streamId);
       state = { ...compileStateOf(events) };
@@ -836,20 +797,15 @@ async function prepareFromSnapshot(
     if (recordedType === undefined) {
       return refused({ code: 'WORKFLOW_NOT_FOUND', message: `No valid start is recorded for '${streamId}'.` });
     }
-    if (intent.workflowType !== undefined && intent.workflowType !== recordedType) {
+    if (intent?.workflowType !== undefined && intent.workflowType !== recordedType) {
       return invalid(`The compile intent names '${intent.workflowType}', but the workflow started as '${recordedType}'.`);
     }
-    if (intent.refactor !== undefined && recordedType !== 'refactor') {
+    if (intent?.refactor !== undefined && recordedType !== 'refactor') {
       return invalid('Refactor terms require the refactor workflow type.');
     }
     if (authority !== undefined && authority.record.workflowType !== recordedType) {
       return preparedAuthorityRefusal(new Error('The latest prepared workflow type differs from the start.'));
     }
-  } else {
-    const resolved = await resolveWorkflowState({ featureId: streamId, eventStore: ctx.eventStore });
-    if ('error' in resolved) return resolved.error;
-    state = resolved.state;
-    recordedType = typeof state.workflowType === 'string' ? state.workflowType : undefined;
   }
 
   const git = deps.scopeGit ?? GIT_SCOPE;
@@ -913,13 +869,17 @@ async function prepareFromSnapshot(
       return invalid('Refactor compile requires overhaul terms or a track in the workflow block of the plan.');
     }
   }
-  const compilerVersion = deps.compilerVersion ?? (snapshot === undefined ? PREPARE_COMPILER_VERSION : typedCompilerOf(authority));
+  if (snapshot === undefined) {
+    return refused({ code: 'PREPARE_INTENT_REQUIRED', message: 'Prepare requires an approved typed plan and a compile intent.' });
+  }
+  snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
+  const compilerVersion = PREPARE_COMPILER_VERSION;
   const phase = planned?.phase ?? (typeof state.phase === 'string' ? state.phase : undefined);
-  const planFacts = workflowPlanFactsOf(workflowType, snapshot?.workflow, approvedIntent?.refactor);
+  const planFacts = workflowPlanFactsOf(workflowType, snapshot.workflow, approvedIntent?.refactor);
   const track = planFacts.track ?? (bootstrap === undefined ? streamStageFactsOf(events)?.track : undefined);
   const selectionFacts = { ...planFacts, ...(track === undefined ? {} : { track }) };
-  if (planned === undefined && compilerPolicy(compilerVersion).workflowStages) {
-    const streamRefusal = compileStageFactsRefusal(events, workflowType, snapshot?.workflow, approvedIntent?.refactor);
+  if (planned === undefined) {
+    const streamRefusal = compileStageFactsRefusal(events, workflowType, snapshot.workflow, approvedIntent?.refactor);
     if (streamRefusal !== undefined) return refused(streamRefusal);
   }
   const selectedPath = stagePathFor(workflowType, selectionFacts);
@@ -932,23 +892,13 @@ async function prepareFromSnapshot(
   const stepKind: StageKind = selection.first.kind;
   const stages = selection.stages;
   const lowered = pinStagePath(selectedPath);
-  const integrationRef = compilerPolicy(compilerVersion).integration ? integrationRefOf(branchOf(state)) : undefined;
-  const documentFirst = compilerPolicy(compilerVersion).workflowStages && stepKind === 'document';
-  if (compilerPolicy(compilerVersion).integration && !documentFirst && integrationRef === undefined) {
+  const integrationRef = integrationRefOf(branchOf(state));
+  const documentFirst = stepKind === 'document';
+  if (!documentFirst && integrationRef === undefined) {
     return refused({ code: 'BASE_UNRESOLVED', message: 'This compiler requires a recorded integration branch unless the capsule starts at a document stage. ' + BOOTSTRAP_INTEGRATION_BRANCH });
   }
-  if (compilerPolicy(compilerVersion).immutable && snapshot !== undefined) {
-    snapshot = { ...snapshot, reference: path.posix.normalize(snapshot.reference) };
-  }
-  if (compilerPolicy(compilerVersion).immutable && snapshot === undefined) {
-    return refused(unsoundRecord('Compiler 8 requires an approved typed plan.'));
-  }
-  const plan: readonly unknown[] = snapshot !== undefined
-    ? typedPlanTasks(snapshot, rowStatusByTask(events))
-    : Array.isArray(state.tasks) ? state.tasks : [];
-  const partition = compilerPolicy(compilerVersion).immutable && snapshot !== undefined
-    ? partitionStageGraph(snapshot, stepId, stepKind)
-    : partitionDelegationBatch(plan, stepId);
+  const plan = typedPlanTasks(snapshot, rowStatusByTask(events));
+  const partition = partitionStageGraph(snapshot, stepId, stepKind);
   if (!partition.ok) return refused(partition.refusal);
   const { completedBlockers } = partition;
   let batch = partition.batch;
@@ -957,12 +907,11 @@ async function prepareFromSnapshot(
   let checkedPin: Awaited<ReturnType<typeof loadPreparedCustody>> | undefined;
   let claimedCapsule: PreparedCapsuleReceipt['capsule'] | undefined;
   let authenticatedReplayBase = false;
-  const emptyStandingHistory = compilerPolicy(compilerVersion).immutable && authority?.kind === 'typed'
-    && compilerPolicy(authority.record.compilerVersion).immutable
+  const emptyStandingHistory = authority !== undefined
     && !events.some(row => row.type === 'execution.settled' || row.type === 'design.revised' || row.type === 'capsule.recompiled');
   let branch = branchOf(state);
   if (intent !== undefined) {
-    if (authority !== undefined && (authority.kind === 'typed' || branch == null)) {
+    if (authority !== undefined) {
       let pinnedBase: string | undefined;
       try {
         claimedCapsule = claimedCapsuleOf(ctx, authority, emptyStandingHistory ? events : undefined);
@@ -976,7 +925,7 @@ async function prepareFromSnapshot(
         return preparedAuthorityRefusal(error);
       }
       const documentContinuation = documentFirst && checkedPin !== undefined && hasOnlyDocumentStages(checkedPin.capsule);
-      if (pinnedBase === undefined && authority.kind === 'typed' && !documentContinuation) {
+      if (pinnedBase === undefined && !documentContinuation) {
         return preparedAuthorityRefusal(new Error('The typed capsule needs one common base ref.'));
       }
       branch = pinnedBase ?? branch;
@@ -1021,7 +970,7 @@ async function prepareFromSnapshot(
   const { checkout, repository, baseCommit: integrationTip } = observed.observed;
   let baseCommit = integrationTip;
   const prior = checkedPin?.capsule ?? claimedCapsule;
-  if (compilerPolicy(compilerVersion).workflowStages && prior?.settlementContract.scope?.repository === repository
+  if (prior?.settlementContract.scope?.repository === repository
       && capsuleBaseOf(prior) === baseRef) {
     const root = capsuleBaseCommitOf(prior);
     if (root !== undefined && root !== integrationTip) {
@@ -1044,10 +993,10 @@ async function prepareFromSnapshot(
   const verificationProfileApproval = approvedIntent?.approval.verificationProfileDigest;
   const resolvedProfileDigest = contentDigest(verificationProfile);
 
-  const criticStep = compilerPolicy(compilerVersion).stages ? stages.find((stage) => stage.kind === 'critic')?.stepId : undefined;
+  const criticStep = stages.find((stage) => stage.kind === 'critic')?.stepId;
   let invariantPolicy: ReturnType<typeof bindInvariantPolicy> | undefined;
   let capturedCatalogs: Awaited<ReturnType<typeof capturePolicySources>>['entries'] | undefined;
-  if (snapshot !== undefined && compilerPolicy(compilerVersion).immutable) {
+  if (snapshot !== undefined) {
     try {
       const captured = await capturePolicySources(checkout, repository, integrationTip, loaded.config);
       capturedCatalogs = captured.entries;
@@ -1065,7 +1014,7 @@ async function prepareFromSnapshot(
   const catalog = catalogOf(deps, { checkout, config: loaded.config, phase: stepId, workflowType, ...capturedInput });
   if (!catalog.ok) return refused(catalog.refusal);
   const catalogInvariants = catalogTerms(catalog.invariants);
-  if (snapshot !== undefined && verificationProfileApproval !== undefined && compilerPolicy(compilerVersion).immutable) {
+  if (verificationProfileApproval !== undefined) {
     const knowledge = await bindTaskKnowledge(checkout, snapshot, batch, catalog.invariants, lowered.definition.authority);
     if (!knowledge.ok) return refused(knowledge.refusal);
     batch = knowledge.batch;
@@ -1085,13 +1034,8 @@ async function prepareFromSnapshot(
     return refused({ code: 'SCOPE_UNRESOLVED', message: 'The checkout config changed during preparation. Review it and retry.' });
   }
   const scope = { repository, checkout, configDigest };
-  const designRef = snapshot === undefined ? resolveDesignRef(state) : snapshot.reference;
-  const legacyDesign = snapshot === undefined ? await legacyDesignAt(checkout, designRef) : undefined;
-  if (legacyDesign?.read.kind === 'typed') {
-    return refused({ code: 'PREPARE_INTENT_REQUIRED', message: 'The typed design record requires an approved compile intent.' });
-  }
-  if (legacyDesign?.read.kind === 'invalid') return refused(unsoundRecord(legacyDesign.read.message));
-  const designRecordDigest = snapshot?.digest ?? legacyDesign?.digest;
+  const designRef = snapshot.reference;
+  const designRecordDigest = snapshot.digest;
   const invariantPolicyApproval = invariantPolicy === undefined ? undefined : contentDigest({
     policy: invariantPolicy, profile: resolvedProfileDigest,
     definition: lowered.definitionVersion, design: designRecordDigest, config: configDigest,
@@ -1100,9 +1044,8 @@ async function prepareFromSnapshot(
     : { invariantPolicy, invariantPolicyApproval };
   const reviewPolicy = invariantPolicy?.rules.some(rule => rule.source.kind !== 'shipped') ?? false;
   const designVersion = designVersionOf(events);
-  let recompile = recompileOf(events, plan, compilerPolicy(compilerVersion).immutable);
-  const skipPhases = bootstrap !== undefined || compilerVersion === PREPARE_COMPILER_VERSION || compilerPolicy(compilerVersion).immutable
-    ? projectConfig.workflow.skipPhases : undefined;
+  let recompile = recompileOf(events, plan);
+  const skipPhases = projectConfig.workflow.skipPhases;
   if (skipPhases?.some((skip) => selectedPath.stages.some((stage) => stage.stepId === skip))) {
     return refused({ code: 'SCOPE_UNRESOLVED', message: 'Cannot freeze the checkout skip policy. A skip removes a stage of the path.' });
   }
@@ -1117,15 +1060,15 @@ async function prepareFromSnapshot(
 
   const retainedStanding: unknown[] = [];
   const emptyStandingReplay = authenticatedReplayBase && emptyStandingHistory;
-  if (!documentFirst && compilerPolicy(compilerVersion).immutable && snapshot !== undefined && authority !== undefined && !emptyStandingReplay) {
+  if (!documentFirst && snapshot !== undefined && authority !== undefined && !emptyStandingReplay) {
     try {
       checkedPin ??= await loadPreparedCustody(authority, bundles);
       if (recompile !== undefined) {
         const priorPlan = checkedPin.capsule.graph.tasks.map(task => ({ id: task.taskId, title: task.title, status: 'pending',
           blockedBy: checkedPin?.capsule.graph.dependencies.filter(edge => edge.to === task.taskId).map(edge => edge.from) ?? [] }));
-        const prior = recompiledSliceOf(recompile.declaredTasks, priorPlan, true);
+        const prior = recompiledSliceOf(recompile.declaredTasks, priorPlan);
         const affected = new Set([...prior.invalidated, ...recompile.invalidatedTasks]);
-        const next = recompiledSliceOf([...affected], plan, true);
+        const next = recompiledSliceOf([...affected], plan);
         recompile = { ...recompile, invalidatedTasks: next.invalidated };
       }
       const revisions = designRevisionsOf(events);
@@ -1177,7 +1120,7 @@ async function prepareFromSnapshot(
     designRef: designRef ?? null,
     designVersion,
     compilerVersion,
-    ...(compilerPolicy(compilerVersion).immutable ? { retainedStanding } : {}),
+    retainedStanding,
     ...(integrationRef === undefined ? {} : { integrationRef }),
     executionProfile: { capabilities },
     verificationTerms,
@@ -1222,7 +1165,7 @@ async function prepareFromSnapshot(
         && matchesReceipt(claim.result, streamId, operationId) ? receiptResult(claim.result) : claimMismatch();
     }
 
-    if (approvedIntent === undefined || snapshot === undefined || !compilerPolicy(compilerVersion).immutable) {
+    if (approvedIntent === undefined || snapshot === undefined) {
       return refused({
         code: 'PREPARE_INTENT_REQUIRED',
         message: 'New preparation needs an approved typed plan and a compile intent. Start a new typed workflow if this stream cannot be compiled.',
@@ -1245,7 +1188,7 @@ async function prepareFromSnapshot(
       try {
         checkedPin ??= await loadPreparedCustody(authority, bundles);
         const documentContinuation = documentFirst && hasOnlyDocumentStages(checkedPin.capsule);
-        if (checkedPin.kind === 'typed' && !documentContinuation && capsuleBaseOf(checkedPin.capsule) !== baseRef) {
+        if (!documentContinuation && capsuleBaseOf(checkedPin.capsule) !== baseRef) {
           return preparedAuthorityRefusal(new Error('The typed capsule pins a different base.'));
         }
       } catch (error) {

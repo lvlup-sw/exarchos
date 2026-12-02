@@ -2,7 +2,7 @@
 // the code, so these arms only report.
 //
 // The reference budgets are the `event_store_*` keys in
-// `src/projections/telemetry/benchmarks/baselines.json`.
+// `tests/benchmarks/baselines.json`.
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';

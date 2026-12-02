@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { datedRecordTrees } from '../../../src/architecture/vocabulary-lint.js';
+import { datedRecordTrees } from '../../../tools/conformance/src/censuses/vocabulary-lint.js';
 import { ARTIFACT_DIRS } from '../../../tools/conformance/src/bindings/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));

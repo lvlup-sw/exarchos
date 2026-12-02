@@ -12,6 +12,17 @@ beats a circular package that type-checks by accident.
 This file is the measurement. Regenerate it with
 `node tools/audit/measure-conformance-extraction.mjs`.
 
+## Lean v3 extraction
+
+Slice F moves repository censuses into `tools/conformance/src/censuses/`. Their
+self-tests stay in the core test tier. The declaration-seam fixture moves with
+the census and still supplies the seeded direct storage read. The effect ledger
+stays at `src/architecture/effect-ledger.ts` because event registrations and
+provider validation use its effect classifications. Runtime policy belongs in
+`src/workflow/policy/`.
+
+The task 018a measurements below describe the earlier arrangement.
+
 ## The first measurement was wrong, and how
 
 The plan estimated "~26 outbound imports into the core it inspects". The first

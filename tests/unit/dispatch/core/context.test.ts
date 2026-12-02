@@ -340,8 +340,8 @@ describe('initializeContext — projectConfig (YAML)', () => {
     }
   });
 
-  /** A file with the retired `vcs` key still loads. The project config holds no `vcs` field, and startup builds no provider. */
-  it('initializeContext_WithGitLabConfig_VcsKeyLoadsWithoutProvider', async () => {
+  /** Startup builds no provider when it encounters a stale VCS key. */
+  it('initializeContext_WithUnknownVcsConfig_BuildsNoProvider', async () => {
     const { initializeContext } = await import('../../../../src/dispatch/core/context.js');
 
     const projectRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'ctx-vcs-gl-'));

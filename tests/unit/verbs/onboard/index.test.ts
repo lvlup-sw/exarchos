@@ -53,7 +53,7 @@ async function createFixture(declareConfig = true): Promise<Fixture> {
   if (declareConfig) {
     await writeFile(
       path.join(repoRoot, '.remit.yml'),
-      'test: npm run test:run\nmutation: npx stryker run\n',
+      'test: npm run test:run\n',
       'utf8',
     );
   }

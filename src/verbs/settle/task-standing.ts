@@ -1,6 +1,5 @@
 /**
  * Authenticated task standing joins operation claims, custody and exact ledger rows before commit.
- * RESERVED(issue: #1927, owner: remit, expires: 2026-12-14)
  * Production callers will use this resolver for segment recovery and dependency scheduling.
  * Remove this reservation when those callers adopt it.
  */
@@ -17,7 +16,6 @@ import type { SettledCapsuleIdentity } from './types.js';
 import { SettlementReceiptData } from './schemas.js';
 import { decodeSettlementBundle, type SettlementBundleV1 } from './settlement-bundle.js';
 import { settlementClaimKey, verificationOperationId } from './settlement-reads.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 
 /** Full persisted envelopes retain the random event identifier used by operation claims. */
 interface StandingRow {
@@ -195,7 +193,7 @@ function ancestors(authority: PreparedAuthority, taskId: string): Set<string> {
     for (const edge of authority.capsule.graph.dependencies) {
       if (found.has(edge.to) && !found.has(edge.from)) { found.add(edge.from); changed = true; }
     }
-    if (authority.kind === 'typed') for (const task of authority.snapshot.tasks) {
+    for (const task of authority.snapshot.tasks) {
       if (found.has(task.id)) for (const blocker of task.blockedBy) {
         if (!found.has(blocker)) { found.add(blocker); changed = true; }
       }
@@ -206,7 +204,6 @@ function ancestors(authority: PreparedAuthority, taskId: string): Set<string> {
 
 /** Source offsets change when unrelated tasks move, but execution terms remain comparable. */
 function taskTerms(authority: PreparedAuthority, taskId: string): unknown {
-  if (authority.kind !== 'typed') return undefined;
   return preparedTaskTerms(authority.capsule, authority.snapshot, taskId);
 }
 
@@ -283,7 +280,7 @@ async function segmentProof(request: StandingRequest, session: ResolutionSession
     receipt.leaves), 'Run leaves differ from receipt');
   const origin = await originOf(request, identity);
   const coordinate = run.input?.args.coordinate;
-  if (coordinate === undefined) throw new StandingFault(compilerPolicy(origin.capsule.provenance.compilerVersion).immutable ? 'corrupt' : 'missing', 'Segment lacks a complete immutable coordinate');
+  if (coordinate === undefined) throw new StandingFault('corrupt', 'Segment lacks a complete immutable coordinate');
   requireFact(same(coordinate.capsule, origin.capsule.identity) && coordinate.taskId === request.taskId, 'Coordinate identity mismatch');
   if (trace !== undefined) requireFact(same(trace.coordinate, coordinate) && trace.treeCommit === coordinate.observedHeadCommit, 'Settlement coordinate mismatch');
   const input = run.input;

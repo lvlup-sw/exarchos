@@ -9,7 +9,7 @@ import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import type { EventType } from '../events/schemas.js';
 import type { EventStore } from '../events/store.js';
 import { handleUnifiedDescribe } from '../describe/handler.js';
-import { getActions, INTERNAL_STEPS, isInternalStep, type ToolAction } from '../registry.js';
+import { getActions, INTERNAL_STEPS, type ToolAction } from '../registry.js';
 import { handleFeedback } from '../workflow/feedback.js';
 import { handleViewExport } from '../projections/views/lifecycle/export.js';
 import { handleViewInspect } from '../projections/views/lifecycle/inspect.js';
@@ -37,22 +37,6 @@ import { handleReadPreparedCapsule } from './prepare/read-prepared-capsule.js';
 import { handleSettle } from './settle/handler.js';
 
 type ActionHandler = (args: Record<string, unknown>, stateDir: string, ctx?: DispatchContext) => Promise<ToolResult>;
-
-/**
- * The private terms of the retired verifier host. No handler reads them, and an adapter removes a caller copy from the args.
- * An old caller can still send them, so the removal keeps each handler call unchanged.
- */
-const RETIRED_VERIFIER_TERMS: readonly string[] = ['verificationHost', 'hostAdequacy', 'hostCheck'];
-
-/** The args without a caller copy of the retired verifier terms. */
-function withoutPrivateTerms(args: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(Object.entries(args).filter(([key]) => !RETIRED_VERIFIER_TERMS.includes(key)));
-}
-
-/** The handler `inner` with a caller copy of the retired verifier terms removed from the args. */
-function privateTermsRemoved(inner: ActionHandler): ActionHandler {
-  return (args, stateDir, ctx) => inner(withoutPrivateTerms(args), stateDir, ctx);
-}
 
 /**
  * Wraps a typed handler of shape `(args, stateDir, eventStore)`, the usual shape for a handler that appends events.
@@ -136,8 +120,7 @@ function coordinateRefusal(args: Record<string, unknown>, ctx: DispatchContext |
  * The severity wrapper of the action table applies the severity and the IMPLEMENT-phase audit mode, so this adapter does not.
  *
  * `verificationProfile` comes only from the context. The adapter removes a value that the args carry, so a wire caller cannot pin a profile.
- * The adapter removes a caller copy of the retired verifier terms `hostAdequacy`, `hostCheck` and `verificationHost` from the args.
- * A check gate and the adequacy gate run in the local approved-check executor.
+ * Check gates run in the local approved-check executor.
  * The adapter has two parameters, so the envelope rule resolves the handler of a call with a literal Boolean option.
  *
  * @internal Exported so that a test can call the adapter with a gate of its own.
@@ -159,7 +142,7 @@ export function adaptLadderGate<T>(
       (args as { projectConfig?: unknown }).projectConfig === undefined
         ? { ...(args as Record<string, unknown>), projectConfig: ctx.projectConfig }
         : args;
-    const { verificationProfile: _carried, hostAdequacy: _host, hostCheck: _check, verificationHost: _verifier, ...unprofiledArgs } = enrichedArgs;
+    const { verificationProfile: _carried, ...unprofiledArgs } = enrichedArgs;
     const gateArgs =
       ctx.verificationProfile === undefined
         ? unprofiledArgs
@@ -233,7 +216,7 @@ const ACTION_HANDLERS_TOOL = 'verb';
  * A second copy of the mapping can drift from the registry, so this table is the only copy.
  * The executor gets the table as an argument from the `settle` entry and does not import it, so the modules form no runtime import cycle.
  *
- * It also holds the handlers of the internal steps, which settle runs as leaves. Dispatch validates each action against the registry, and the adapters refuse a retired name first.
+ * It also holds the handlers of the internal steps, which settle runs as leaves. Dispatch validates each action against the registry,.
  * So only an in-process caller of this router reaches an internal step.
  *
  * The statement after the literal replaces each gate entry with the handler that the severity wrapper returns.
@@ -247,8 +230,8 @@ export const ACTION_HANDLERS: Readonly<Record<string, ActionHandler>> = {
     const trusted = ctx.verificationInput;
     if (trusted === undefined) {
       const observer = ctx.treeObserver;
-      return privateTermsRemoved(adaptWithEventStore((typedArgs: Parameters<typeof handleTaskComplete>[0], dir, store) =>
-        observer === undefined ? handleTaskComplete(typedArgs, dir, store) : handleTaskComplete(typedArgs, dir, store, observer)))(args, stateDir, ctx);
+      return adaptWithEventStore((typedArgs: Parameters<typeof handleTaskComplete>[0], dir, store) =>
+        observer === undefined ? handleTaskComplete(typedArgs, dir, store) : handleTaskComplete(typedArgs, dir, store, observer))(args, stateDir, ctx);
     }
     const staticSteps = TASK_COMPLETION.steps.flatMap((step, index) => step.action === 'check_static_analysis' ? [index] : []);
     const staticIndex = staticSteps[0];
@@ -346,11 +329,13 @@ export async function handleOrchestrate(
 
   const handler = typeof action === 'string' ? ACTION_HANDLERS[action] : undefined;
   if (!handler) {
+    const validActions = orchestrateActions.map(({ name }) => name);
     return {
       success: false,
       error: {
         code: 'UNKNOWN_ACTION',
-        message: `Unknown orchestrate action '${String(action)}'. Valid actions: ${Object.keys(ACTION_HANDLERS).filter((name) => !isInternalStep(name)).join(', ')}, describe, doctor, onboard`,
+        message: `Unknown Remit action '${String(action)}'. Valid actions: ${validActions.join(', ')}`,
+        validActions,
       },
     };
   }

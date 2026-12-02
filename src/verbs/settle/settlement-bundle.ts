@@ -100,7 +100,7 @@ const VerificationTraceSchema = z
   .strict();
 
 /**
- * The integration record of a compiler 8-vcs settlement that judged the integration tip.
+ * The integration record of a settlement that judged the integration tip.
  * `ref` is the full integration ref, `tip` the commit that settle captured and `observedAt` the time of its final observation.
  * `attemptBinding` is the `settle-integration:` operation that binds the stored request.
  * `suiteEvidenceDigest` names the stored local observation of the suite run. The run bundle store keeps that observation under this digest.
@@ -122,7 +122,7 @@ const IntegrationRecordSchema = z
 const CommitSchema = z.string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
 
 /**
- * The critic verdict that a compiler 9 adjudication judged at the observed integration tip.
+ * The critic verdict that an adjudication judged at the observed integration tip.
  * `dimensions` holds the pass state of each review dimension that the claim names. A stale critic tip gives no record.
  */
 export const SettledCriticSchema = z
@@ -134,7 +134,7 @@ export const SettledCriticSchema = z
   })
   .strict();
 
-/** The synthesis boundary that a compiler 9 adjudication reached: the integration ref, its tip and the evidence of the suite run there. */
+/** The synthesis boundary that an adjudication reached: the integration ref, its tip and the evidence of the suite run there. */
 export const SettledBoundarySchema = z
   .object({
     ref: z.string().min(1),
@@ -182,9 +182,9 @@ export const SettlementBundleV1Schema = z
      * and it is often empty.
      */
     verification: z.array(VerificationTraceSchema).optional(),
-    /** Present only on a compiler 8-vcs or compiler 9 bundle whose adjudication judged the integration tip. */
+    /** Present only on a bundle whose adjudication judged the integration tip. */
     integration: IntegrationRecordSchema.optional(),
-    /** The critic claim of a compiler 9 batch, as adjudicated. The claim codec owns its shape. */
+    /** The critic claim of a batch, as adjudicated. The claim codec owns its shape. */
     criticClaim: CriticClaimTraceSchema.optional(),
     invariantEvidence: InvariantEvidenceSchema.optional(),
     /** The critic verdict that the adjudication judged at the observed tip. */

@@ -1,6 +1,6 @@
 import { EnvelopeSchema } from '../contract/schemas/envelope.js';
 import { type ExtensionOutputSchema, vacuityWaiver, withCappedShape } from '../output-schema-declaration.js';
-import type { VacuityWaiverId } from '../output-schema-vacuity-allowlist.js';
+import type { VacuityWaiverId } from '../output-schema-declaration.js';
 import { z } from 'zod';
 import type { ActionContract } from './action-contract.js';
 import type { BuiltinCompositeTool, BuiltinToolAction, CompositeTool, ContractedToolAction, ExtensionCompositeTool, ExtensionToolAction, ToolAction } from './types.js';

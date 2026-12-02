@@ -9,7 +9,7 @@ import {
   CappedDataSchema,
   OutputEnvelopeSchema,
   type OutputKind,
-} from '../../../src/contract/envelope.js';
+} from '../../../tools/conformance/src/contract/envelope.js';
 import type { ToolResult } from '../../../src/format.js';
 import { ECONOMY_META_TRUNCATED, ECONOMY_META_DEGRADED } from '../../../src/format.js';
 

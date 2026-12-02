@@ -9,8 +9,8 @@
 //
 // This module imports the declaration contract only. It imports no registry and no event store.
 
-import { makeDeclaration, type AnyDeclaration, type DeclarationKind } from '../../../../src/contract/declaration.js';
-import type { DeclarationSource } from '../../../../src/contract/declaration-seam.js';
+import { makeDeclaration, type AnyDeclaration, type DeclarationKind } from '../../../../tools/conformance/src/contract/declaration.js';
+import type { DeclarationSource } from '../../../../tools/conformance/src/contract/declaration-seam.js';
 
 /**
  * The registration payload that a declaration carries as its `subject`.
@@ -94,7 +94,7 @@ export function openInMemoryIr(nodes: readonly IrNode[] = IR_NODES): Declaration
 }
 
 /**
- * The probe directory, relative to the `src/` scan root. The probe module names are relative to it.
+ * The probe directory, relative to the conformance source root. The probe module names are relative to it.
  * The test resolves each name to an absolute path for the compiler host.
  * For the declaration-seam census, it resolves each name to a path relative to the scan root.
  */
@@ -156,12 +156,11 @@ export function openStore(): DeclarationSource {
  * This variant does not export `REGISTRY_TABLE`.
  *
  * It imports the real `in-memory-ir.js` from disk, so the substitution compiles against the
- * exported signatures of this module. The probes are rooted at a virtual `src/` address and this
- * file is under `tests/`, so this one specifier leaves the `src/` tree.
+ * exported signatures of this module. This probe imports the real fixture under `tests/` from its virtual conformance source address.
  */
 export const STORE_AFTER_RELOCATION = `
 import type { DeclarationSource } from '../../declaration-seam.js';
-import { openInMemoryIr, IR_NODES } from '../../../../tests/unit/contract/fixtures/in-memory-ir.js';
+import { openInMemoryIr, IR_NODES } from '../../../../../../tests/unit/contract/fixtures/in-memory-ir.js';
 
 export function openStore(): DeclarationSource {
   return openInMemoryIr(IR_NODES);

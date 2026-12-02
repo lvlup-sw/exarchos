@@ -35,7 +35,7 @@ import { EventTypes } from '../../../src/events/schemas.js';
 function makeCheckpointState() {
   return {
     timestamp: '2025-01-15T10:00:00Z',
-    phase: 'ideate',
+    phase: 'plan',
     summary: 'Initial checkpoint',
     operationsSince: 0,
     fixCycleCount: 0,
@@ -44,7 +44,7 @@ function makeCheckpointState() {
   };
 }
 
-/** Builds a minimal valid feature workflow state with the historical `ideate` phase. */
+/** Builds a minimal valid feature workflow state. */
 function makeValidFeatureState() {
   return {
     version: '1.1',
@@ -52,7 +52,7 @@ function makeValidFeatureState() {
     featureId: 'my-feature-123',
     createdAt: '2025-01-15T10:00:00Z',
     updatedAt: '2025-01-15T10:30:00Z',
-    phase: 'ideate',
+    phase: 'plan',
     artifacts: {
       design: null,
       plan: null,
@@ -75,7 +75,6 @@ function makeValidFeatureState() {
 
 describe('Workflow State Schemas', () => {
   describe('WorkflowStateSchema — Valid Feature State Parses', () => {
-    /** The schema reads the historical `ideate` phase as `plan`. */
     it('should parse a valid feature state object with all required fields', () => {
       const state = makeValidFeatureState();
       const result = FeatureWorkflowStateSchema.safeParse(state);
@@ -460,7 +459,7 @@ describe('Workflow State Schemas', () => {
 
   describe('Phase Schemas', () => {
     it('should validate all feature phases', () => {
-      const phases = ['ideate', 'plan', 'plan-review', 'delegate', 'review', 'synthesize', 'completed', 'cancelled', 'blocked'];
+      const phases = ['plan', 'plan-review', 'delegate', 'review', 'synthesize', 'completed', 'cancelled', 'blocked'];
       for (const phase of phases) {
         expect(FeaturePhaseSchema.safeParse(phase).success).toBe(true);
       }
@@ -825,7 +824,6 @@ describe('Workflow State Schemas', () => {
       expect(ErrorCode.STATE_NOT_FOUND).toBe('STATE_NOT_FOUND');
       expect(ErrorCode.STATE_ALREADY_EXISTS).toBe('STATE_ALREADY_EXISTS');
       expect(ErrorCode.STATE_CORRUPT).toBe('STATE_CORRUPT');
-      expect(ErrorCode.MIGRATION_FAILED).toBe('MIGRATION_FAILED');
       expect(ErrorCode.INVALID_TRANSITION).toBe('INVALID_TRANSITION');
       expect(ErrorCode.GUARD_FAILED).toBe('GUARD_FAILED');
       expect(ErrorCode.CIRCUIT_OPEN).toBe('CIRCUIT_OPEN');

@@ -155,7 +155,7 @@ async function main() {
   return runStoreCli(stateDir);
 }
 
-/** A legacy directory that still holds a database, while the canonical directory does not. */
+/** A previous state directory contains a database while the current directory does not. */
 function olderStoreBeside(stateDir: string): boolean {
   if (fs.existsSync(stateDir)) return false;
   const legacyDir = resolveLegacyStateDir();

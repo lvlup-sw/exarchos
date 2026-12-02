@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fc from 'fast-check';
-import { evaluateLeaf, evaluateTree } from '../../../src/architecture/check-evaluator.js';
-import { MatchBudgetExceededError, UnsafeCheckPatternError } from '../../../src/architecture/check-pattern.js';
-import type { CheckLeaf, CheckNode } from '../../../src/architecture/invariant-schema.js';
+import { evaluateLeaf, evaluatePolicyTree, evaluateTree } from '../../../src/workflow/policy/check-evaluator.js';
+import { MatchBudgetExceededError, UnsafeCheckPatternError } from '../../../src/workflow/policy/check-pattern.js';
+import type { CheckLeaf, CheckNode } from '../../../src/workflow/policy/invariant-schema.js';
 
 const grep = (pattern: string, extra: Partial<CheckLeaf> = {}): CheckLeaf => ({
   kind: 'grep',
@@ -117,13 +117,16 @@ describe('evaluateTree', () => {
     expect(evaluateLeaf(grep('alpha', { 'file-glob': 'alpha.ts' }), diff)).toHaveLength(1);
   });
 
-  /** A subtree with `scope.phase` applies only in that phase. In a different phase it passes. */
+  /** A subtree with `scope.phase` applies only in that phase. */
   it('EvaluateTree_ScopePhase_SkipsSubtreeOutOfPhase', () => {
     const node: CheckNode = {
       scope: { phase: 'delegate' },
       node: ALWAYS_FAIL,
     };
     expect(evaluateTree(node, DIFF, 'review')).toEqual([]);
+    expect(evaluatePolicyTree(node, DIFF, 'review')).toBeUndefined();
+    expect(evaluatePolicyTree({ not: node }, DIFF, 'review')).toBeUndefined();
+    expect(evaluatePolicyTree({ 'any-of': [node, ALWAYS_FAIL] }, DIFF, 'review')).toHaveLength(1);
   });
 
   it('EvaluateTree_ScopePhase_EvaluatesSubtreeInPhase', () => {

@@ -1,5 +1,6 @@
 // @oracle-sources: real Git ancestry, persisted SQLite operation claims and original run custody, independent dependency-position model
 /** Whole-DAG settlement authenticates predecessors and retains original verification coordinates. */
+import { PREPARE_COMPILER_VERSION } from '../../src/contract/capsule/compiler-version.js';
 import { existsSync } from 'node:fs';
 import { Database } from 'bun:sqlite';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
@@ -22,7 +23,6 @@ import { resolveTaskStanding } from '../../src/verbs/settle/task-standing.js';
 import { taskGraphOrder } from '../../src/verbs/settle/dag-scheduler.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
@@ -67,6 +67,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
     await repo.commitIn(id, { [`${id}.ts`]: `export const ${id} = true;\n` });
     heads.set(id, await git(tree, 'rev-parse', 'HEAD'));
   }
+  for (const id of heads.keys()) await repo.land(id);
   const text = textOf(Object.entries(dependencies).map(([id, blockedBy]) => task(id, { blockedBy: [...blockedBy] })));
   const bundle = preparedFixture(text); const capsule = bundle.capsule;
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
@@ -78,7 +79,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   profile.integration.command = cmd('integration');
   profile.contract = { codegen: cmd('codegen'), typecheck: cmd('types'), diff: { ...cmd('diff'), argv: [...cmd('diff').argv, '@baseCommit@', '@headCommit@'] } };
   if (normalForm) capsule.authority.delegatedDecisions = [{ id: 'choice', statement: 'Choose result field naming' }];
-  capsule.provenance.compilerVersion = legacy ? 'remit-prepare-7' : 'remit-prepare-8';
+  capsule.provenance.compilerVersion = legacy ? 'remit-prepare-7' : PREPARE_COMPILER_VERSION;
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: { taskId: entry.id, title: entry.title,
       instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles], acceptance: [...entry.acceptance],
@@ -92,7 +93,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   capsule.contracts.taskInputs = {};
   capsule.contracts.taskResults = Object.fromEntries(Object.entries(dependencies).map(([id, parents]) => [id,
     [{ name: 'worktreePath', type: 'string', required: true }, ...(parents.length ? [{ name: 'forkCommit', type: 'string', required: true }] : [])]]));
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: Object.keys(dependencies), skipPhases: [],
+  capsule.settlementContract = { ...capsule.settlementContract, integration: { ref: 'refs/heads/integration' }, requiredResults: Object.keys(dependencies), skipPhases: [],
     verificationProfile: profile, verificationProfileApproval: contentDigest(profile), verificationMode: 'immutable-task-diff-v1',
     scope: { repository: repository.repository, checkout: repo.checkout, configDigest: await configDigestAt(repo.checkout) },
     taskVerification: Object.fromEntries(Object.keys(dependencies).map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: repo.baseCommit }])) };
@@ -365,7 +366,9 @@ describe('partial DAG settlement', () => {
     const result = await f.call(claims); expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['b'] });
     expect((await f.rows()).filter(row => row.type === 'task.completed').map(row => row.data?.taskId)).toEqual(['b']);
-    expect((await f.commands()).every(row => row.cwd === f.trees.get('b'))).toBe(true);
+    const taskCommands = (await f.commands()).filter(row => row.args[0] !== 'integration');
+    expect(taskCommands.length).toBeGreaterThan(0);
+    expect(taskCommands.every(row => row.cwd === f.trees.get('b'))).toBe(true);
     const chain = await fixture({ root: [], child: ['root'], later: ['child'], failed: [] });
     const failed: SettlementClaim = { taskId: 'failed', status: 'failed', reason: 'unrelated failure', fields: {}, evidence: [] };
     const partial = await chain.call([chain.claim('child'), failed, chain.claim('root')], 'partial');
@@ -413,7 +416,7 @@ describe('partial DAG settlement', () => {
     const legacyRows = await legacy.rows();
     const old = await legacy.call([legacy.claim('a')]);
     expect(old).toMatchObject({ success: false, error: {
-      code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy'),
+      code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('Unsupported prepared capsule compiler'),
     } });
     expect(await legacy.rows()).toEqual(legacyRows);
   });
@@ -467,7 +470,8 @@ describe('partial DAG settlement', () => {
   it('ConcurrentOuterWinner_OriginalReceipt', async () => {
     const f = await fixture({ a: [] });
     const claims = [f.claim('a')]; const query = f.events.query.bind(f.events);
-    let winner: unknown; let published = false; let originalEffects: unknown;
+    let winner: unknown; let published = false;
+    let originalEffects: Awaited<ReturnType<typeof f.commands>> = [];
     const source = `import { EventStore } from ${JSON.stringify(new URL('../../src/events/store.ts', import.meta.url).href)};
       import { handleSettle } from ${JSON.stringify(new URL('../../src/verbs/settle/handler.ts', import.meta.url).href)};
       import { productionExecuteDeps } from ${JSON.stringify(new URL('../../src/verbs/execute/executor.ts', import.meta.url).href)};
@@ -492,7 +496,11 @@ describe('partial DAG settlement', () => {
     let result;
     try { result = await f.call(claims); } finally { pause.mockRestore(); }
     expect(published).toBe(true); expect(winner).toMatchObject({ success: true });
-    expect(result).toEqual(winner); expect(await f.commands()).toEqual(originalEffects);
+    expect(result).toEqual(winner);
+    expect(await f.commands()).toEqual([
+      ...originalEffects,
+      { args: ['integration'], cwd: f.repo.checkout, head: f.heads.get('a') },
+    ]);
     const rows = await f.rows();
     expect(rows.filter(row => row.type === 'orchestrate.intent_executed')).toHaveLength(1);
     expect(rows.filter(row => row.type === 'task.completed')).toHaveLength(1);

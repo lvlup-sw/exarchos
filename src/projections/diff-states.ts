@@ -1,128 +1,144 @@
-/** The structural delta between two projected `State` values. */
-
-// RESERVED(issue: #1475, owner: remit, expires: 2027-01-31) — dead stub, deleted at expiry if no caller adopts it.
-
-/**
- * Leaf differences keyed by dot-path, such as `phase` or `tasks.0.status`.
- * `added` and `removed` hold the values from the one side that has the path.
- * `changed` holds `{ from, to }` for a path on both sides.
- */
+/** A deterministic structural delta keyed by paths such as tasks.t1.status. */
 export interface StateDelta {
   added: Record<string, unknown>;
   removed: Record<string, unknown>;
   changed: Record<string, { from: unknown; to: unknown }>;
 }
 
-function isPlainContainer(value: unknown): value is Record<string, unknown> | unknown[] {
+interface DeltaEntries {
+  added: Map<string, unknown>;
+  removed: Map<string, unknown>;
+  changed: Map<string, { from: unknown; to: unknown }>;
+}
+
+function isContainer(value: unknown): value is Record<string, unknown> | unknown[] {
   return typeof value === 'object' && value !== null;
 }
 
-/**
- * Lists the keys of a container in a stable order. An array gives its indices.
- * An object gives its own keys in sorted order, so the delta does not depend on insertion order.
- */
-function containerKeys(value: Record<string, unknown> | unknown[]): string[] {
-  if (Array.isArray(value)) {
-    return value.map((_, i) => String(i));
+/** An array is keyed only when every member has a unique, nonempty string id. */
+function keyedItems(items: readonly unknown[]): Map<string, unknown> | undefined {
+  const keyed = new Map<string, unknown>();
+  for (const item of items) {
+    if (!isContainer(item) || Array.isArray(item) || !Object.hasOwn(item, 'id')) return undefined;
+    const id = item.id;
+    if (typeof id !== 'string' || id === '' || keyed.has(id)) return undefined;
+    keyed.set(id, item);
   }
-  return Object.keys(value).sort();
+  return keyed;
 }
 
+function childEntries(value: Record<string, unknown> | unknown[]): Map<string, unknown> {
+  return new Map(Object.entries(value));
+}
+
+/** Escapes a literal dot, a backslash, and the empty key within a path segment. */
 function joinPath(prefix: string, key: string): string {
-  return prefix === '' ? key : `${prefix}.${key}`;
+  const escaped = key === '' ? '\\e' : key.replaceAll('\\', '\\\\').replaceAll('.', '\\.');
+  return prefix === '' ? escaped : prefix + '.' + escaped;
 }
 
-/**
- * Walks `a` and `b` from `path` and records the leaf differences in `delta`.
- * Two containers of the same kind are compared key by key.
- * A primitive difference, or a mismatch in container shape, records one changed leaf at `path`.
- * This keeps the delta lossless.
- */
-function walk(a: unknown, b: unknown, path: string, delta: StateDelta): void {
-  if (Object.is(a, b)) {
-    return;
-  }
+/** Parses an escaped dot-path. An empty path names the root. */
+export function parseStatePath(path: string): string[] | undefined {
+  if (path === '') return [];
+  const segments = path.match(/(?:\\.|[^.\\])+/gu);
+  if (segments === null || segments.join('.') !== path) return undefined;
 
-  const aIsContainer = isPlainContainer(a);
-  const bIsContainer = isPlainContainer(b);
-
-  if (
-    aIsContainer &&
-    bIsContainer &&
-    Array.isArray(a) === Array.isArray(b)
-  ) {
-    const aKeys = new Set(containerKeys(a));
-    const bKeys = new Set(containerKeys(b));
-    const allKeys = [...new Set([...aKeys, ...bKeys])].sort(byPathSegment);
-
-    for (const key of allKeys) {
-      const childPath = joinPath(path, key);
-      const inA = aKeys.has(key);
-      const inB = bKeys.has(key);
-      const aChild = (a as Record<string, unknown>)[key];
-      const bChild = (b as Record<string, unknown>)[key];
-
-      if (inA && !inB) {
-        collectLeaves(aChild, childPath, delta.removed);
-      } else if (!inA && inB) {
-        collectLeaves(bChild, childPath, delta.added);
-      } else {
-        walk(aChild, bChild, childPath, delta);
-      }
+  const keys: string[] = [];
+  for (const segment of segments) {
+    if (segment === '\\e') {
+      keys.push('');
+      continue;
     }
+    if (!/^(?:\\[.\\]|[^\\])+$/u.test(segment)) return undefined;
+    keys.push(segment.replace(/\\([.\\])/gu, '$1'));
+  }
+  return keys;
+}
+
+/** Resolves own properties and follows ids in keyed arrays. Other arrays use zero-based indices. */
+export function resolveStatePath(state: unknown, segments: readonly string[]): unknown {
+  let value = state;
+  for (const key of segments) {
+    if (!isContainer(value)) return undefined;
+    if (Array.isArray(value)) {
+      const keyed = keyedItems(value);
+      value = keyed === undefined ? indexedValue(value, key) : keyed.get(key);
+    } else {
+      value = Object.hasOwn(value, key) ? value[key] : undefined;
+    }
+  }
+  return value;
+}
+
+function indexedValue(items: readonly unknown[], key: string): unknown {
+  if (!/^(0|[1-9]\d*)$/u.test(key)) return undefined;
+  const index = Number(key);
+  return Object.hasOwn(items, index) ? items[index] : undefined;
+}
+
+/** Numeric keys sort before other keys so indexed entries retain array order. */
+function byPathSegment(a: string, b: string): number {
+  const aIndex = /^(0|[1-9]\d*)$/u.test(a);
+  const bIndex = /^(0|[1-9]\d*)$/u.test(b);
+  if (aIndex && bIndex && a.length !== b.length) return a.length - b.length;
+  if (aIndex !== bIndex) return aIndex ? -1 : 1;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function walk(a: unknown, b: unknown, path: string, delta: DeltaEntries): void {
+  if (Object.is(a, b)) return;
+  if (!isContainer(a) || !isContainer(b) || Array.isArray(a) !== Array.isArray(b)) {
+    delta.changed.set(path, { from: a, to: b });
     return;
   }
 
-  delta.changed[path] = { from: a, to: b };
+  const aKeyed = Array.isArray(a) ? keyedItems(a) : undefined;
+  const bKeyed = Array.isArray(b) ? keyedItems(b) : undefined;
+  if (
+    Array.isArray(a) && Array.isArray(b) && a.length > 0 && b.length > 0 &&
+    (aKeyed === undefined) !== (bKeyed === undefined)
+  ) {
+    delta.changed.set(path, { from: a, to: b });
+    return;
+  }
+  const keyed = aKeyed !== undefined && bKeyed !== undefined;
+  const aEntries = keyed ? aKeyed : childEntries(a);
+  const bEntries = keyed ? bKeyed : childEntries(b);
+
+  const keys = [...new Set([...aEntries.keys(), ...bEntries.keys()])].sort(byPathSegment);
+  for (const key of keys) {
+    const childPath = joinPath(path, key);
+    if (!aEntries.has(key)) {
+      collectLeaves(bEntries.get(key), childPath, delta.added);
+    } else if (!bEntries.has(key)) {
+      collectLeaves(aEntries.get(key), childPath, delta.removed);
+    } else {
+      walk(aEntries.get(key), bEntries.get(key), childPath, delta);
+    }
+  }
 }
 
-/**
- * Sorts the merged child keys. Numeric segments sort by number and come first.
- * Other keys sort by string comparison.
- */
-function byPathSegment(x: string, y: string): number {
-  const xn = /^\d+$/.test(x);
-  const yn = /^\d+$/.test(y);
-  if (xn && yn) return Number(x) - Number(y);
-  if (xn !== yn) return xn ? -1 : 1;
-  return x < y ? -1 : x > y ? 1 : 0;
-}
-
-/**
- * Writes each leaf of a one-sided subtree into `bucket`, keyed by dot-path.
- * A primitive is a leaf. An empty `{}` or `[]` is also a leaf, so a one-sided
- * empty container stays in the delta and the delta round-trips.
- */
-function collectLeaves(
-  value: unknown,
-  path: string,
-  bucket: Record<string, unknown>,
-): void {
-  if (isPlainContainer(value)) {
-    const keys = containerKeys(value);
-    if (keys.length === 0) {
-      bucket[path] = Array.isArray(value) ? [] : {};
+/** Writes the leaves of a one-sided subtree. Empty containers count as leaves. */
+function collectLeaves(value: unknown, path: string, bucket: Map<string, unknown>): void {
+  if (isContainer(value)) {
+    const entries = (Array.isArray(value) ? keyedItems(value) : undefined) ?? childEntries(value);
+    if (entries.size > 0) {
+      for (const key of [...entries.keys()].sort(byPathSegment)) {
+        collectLeaves(entries.get(key), joinPath(path, key), bucket);
+      }
       return;
     }
-    for (const key of keys) {
-      collectLeaves((value as Record<string, unknown>)[key], joinPath(path, key), bucket);
-    }
-    return;
   }
-  bucket[path] = value;
+  bucket.set(path, value);
 }
 
-/**
- * Computes the structural delta between two plain-data values.
- * The function does no I/O and reads no store. Keys come in a stable order, so equal inputs give identical output.
- * It does not import `projectAt`. The caller projects the two snapshots.
- *
- * @param a - The "before" state.
- * @param b - The "after" state.
- * @returns The added, removed, and changed leaves, keyed by dot-path.
- */
+/** Two arrays of uniquely identified objects are compared by id, so reordering them adds no change. */
 export function diffStates(a: unknown, b: unknown): StateDelta {
-  const delta: StateDelta = { added: {}, removed: {}, changed: {} };
+  const delta: DeltaEntries = { added: new Map(), removed: new Map(), changed: new Map() };
   walk(a, b, '', delta);
-  return delta;
+  return {
+    added: Object.fromEntries(delta.added),
+    removed: Object.fromEntries(delta.removed),
+    changed: Object.fromEntries(delta.changed),
+  };
 }

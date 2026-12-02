@@ -4,7 +4,7 @@ import {
   measureLiveRegisteredActions,
   readRegisteredActionsSnapshot,
   snapshotMatchesLiveRegistry,
-} from '../../src/contract/registered-actions-denominator.js';
+} from '../../tools/audit/registered-actions-denominator.js';
 
 describe('generated contract projection rebuild', () => {
   it('GeneratedContract_Rebuild_IsIdempotent', () => {

@@ -15,7 +15,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 
-import type { EvidenceEmissionScanner } from '../../../src/verbs/gates/gate-ownership-census.js';
+import type { EvidenceEmissionScanner } from './censuses/gate-ownership-census.js';
 
 /**
  * The append-site scanner port. It is the same type as the evidence census port,

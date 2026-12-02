@@ -996,7 +996,7 @@
   "pins": {
     "contractAuthority": {
       "actionIdRegistryDigest": "sha256:4427516e71a79d361bec5ae0c0ed2ccd36c1eba55c57fe97deb1f4a0f67941ef",
-      "file": "src/contract/contract-authority.lock.json"
+      "file": "src/registry/tools.ts"
     },
     "inputs": [
       {

@@ -1,12 +1,12 @@
 {
   "capturedAt": "2026-12-02",
-  "tree": "a98a4d00837e10c68e14b326a7bdc1ffd4aa30a6",
+  "tree": "4ad43cffae8af9a5c3290a9bbbf5861fac8e35b2",
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {
     "directories": 21,
-    "mapped": 19,
-    "exceptions": 2,
+    "mapped": 20,
+    "exceptions": 1,
     "targets": 12,
     "publishedLayers": 9
   },
@@ -80,9 +80,10 @@
       "reason": "CLI and MCP over one dispatch core — L8 itself."
     },
     "architecture": {
-      "disposition": "exception",
-      "destination": "tools/conformance/",
-      "reason": "Conformance scanners and seam audits. They read the tree; they are not part of it. Extraction named in the plan."
+      "disposition": "mapped",
+      "target": "events",
+      "layer": "L2",
+      "reason": "The effect ledger stays in the product. Event registrations and provider validation share its effect vocabulary. Standalone censuses live in tools/conformance/."
     },
     "cli": {
       "disposition": "mapped",

@@ -1,11 +1,17 @@
 import { describe, it, expect } from 'vitest';
 import {
   DEFAULT_MAX_ITERATIONS,
-  SDK_MIGRATION_CONTRACT,
   resolveEscalationPolicy,
   decideEscalation,
   classifyFinding,
 } from '../../../../src/verbs/review/escalation-policy.js';
+
+/** Recorded Workflow SDK combinator semantics used as the test oracle. */
+const SDK_ESCALATION_CONTRACT = {
+  repeatUntilOption: 'maxIterations',
+  defaultMaxIterations: 5,
+  escalationTriggers: ['bound-reached', 'intent-touching'],
+} as const;
 
 describe('escalation-policy (DR-3, #1595)', () => {
   describe('EscalationPolicy_DefaultFive_PerLoopOverride', () => {
@@ -128,7 +134,7 @@ describe('escalation-policy (DR-3, #1595)', () => {
 
   /**
    * A divergence guard. It runs the live policy and compares it to
-   * `SDK_MIGRATION_CONTRACT`, the recorded combinator semantics of the Workflow
+   * `SDK_ESCALATION_CONTRACT`, the recorded combinator semantics of the Workflow
    * SDK, not to literals. A failure means that the interim policy and the SDK
    * semantics differ. Fix the code or the contract constant.
    */
@@ -139,22 +145,17 @@ describe('escalation-policy (DR-3, #1595)', () => {
      * only field of the policy.
      */
     it("names the bound exactly the SDK repeatUntil option ('maxIterations')", () => {
-      expect(SDK_MIGRATION_CONTRACT.repeatUntilOption).toBe('maxIterations');
       const policy = resolveEscalationPolicy();
-      expect(SDK_MIGRATION_CONTRACT.repeatUntilOption in policy).toBe(true);
-      expect(Object.keys(policy)).toEqual([SDK_MIGRATION_CONTRACT.repeatUntilOption]);
+      expect(SDK_ESCALATION_CONTRACT.repeatUntilOption in policy).toBe(true);
+      expect(Object.keys(policy)).toEqual([SDK_ESCALATION_CONTRACT.repeatUntilOption]);
     });
 
     /** A change to `DEFAULT_MAX_ITERATIONS` without a change to the contract fails this test. */
     it('inherits the contract default bound as the no-config default (kill-probe on DEFAULT_MAX_ITERATIONS)', () => {
-      expect(DEFAULT_MAX_ITERATIONS).toBe(SDK_MIGRATION_CONTRACT.defaultMaxIterations);
+      expect(DEFAULT_MAX_ITERATIONS).toBe(SDK_ESCALATION_CONTRACT.defaultMaxIterations);
       expect(resolveEscalationPolicy().maxIterations).toBe(
-        SDK_MIGRATION_CONTRACT.defaultMaxIterations,
+        SDK_ESCALATION_CONTRACT.defaultMaxIterations,
       );
-    });
-
-    it('maps the ask-user escalation onto the SDK awaitApproval combinator', () => {
-      expect(SDK_MIGRATION_CONTRACT.approvalCombinator).toBe('awaitApproval');
     });
 
     /**
@@ -162,7 +163,7 @@ describe('escalation-policy (DR-3, #1595)', () => {
      * auto-fix. The no-config policy escalates an intent-touching finding at any
      * iteration, and a mechanical finding at or over the bound. The live action
      * of each probe must match its label. The set of escalating labels must equal
-     * `SDK_MIGRATION_CONTRACT.escalationTriggers`.
+     * `SDK_ESCALATION_CONTRACT.escalationTriggers`.
      */
     it('escalates in EXACTLY the contract awaitApproval triggers, auto-fixing otherwise', () => {
       const policy = resolveEscalationPolicy();
@@ -206,7 +207,7 @@ describe('escalation-policy (DR-3, #1595)', () => {
           .filter((p) => p.decision.action === 'escalate')
           .map((p) => p.expectedTrigger),
       );
-      expect(observedTriggers).toEqual(new Set(SDK_MIGRATION_CONTRACT.escalationTriggers));
+      expect(observedTriggers).toEqual(new Set(SDK_ESCALATION_CONTRACT.escalationTriggers));
     });
   });
 });

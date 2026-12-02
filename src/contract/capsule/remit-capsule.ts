@@ -276,7 +276,7 @@ export const CapsuleGraphSchema = z
     dependencies: z.array(CapsuleDependencySchema),
     joins: z.array(CapsuleJoinSchema),
     completionPredicate: CapsuleCompletionPredicateSchema,
-    /** The stages of the capsule in definition order. Only compiler 9 and compiler 10 list them, and the reference pass refuses them for each other compiler. */
+    /** The stages of the capsule in definition order. The current compiler lists the stages it selected. */
     stages: z.array(CapsuleStageSchema).min(1).optional(),
   })
   .strict();
@@ -515,8 +515,8 @@ export const CapsuleSettlementContractSchema = z
     invariantPolicy: CapsuleInvariantPolicySchema.optional(),
     invariantPolicyApproval: KernelDigestSchema.optional(),
     /**
-     * The integration terms. Only compiler 8-vcs, compiler 9 and compiler 10 pin them, and the reference pass refuses them for each other compiler.
-     * A compiler 10 capsule with no task stage pins none, because no task head lands on an integration ref.
+     * The integration terms. A capsule with a task stage pins its integration ref.
+     * A document stage without tasks needs no integration ref.
      */
     integration: CapsuleIntegrationTermSchema.optional(),
   })

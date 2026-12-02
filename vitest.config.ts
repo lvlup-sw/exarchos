@@ -143,7 +143,7 @@ export default defineConfig({
              * `bun:sqlite`.
              */
             'bun:sqlite': fileURLToPath(
-              new URL('./src/storage/__shims__/bun-sqlite-node.ts', import.meta.url),
+              new URL('./tests/helpers/fixtures/bun-sqlite-node.ts', import.meta.url),
             ),
           },
         },
@@ -214,7 +214,7 @@ export default defineConfig({
         resolve: {
           alias: {
             'bun:sqlite': fileURLToPath(
-              new URL('./src/storage/__shims__/bun-sqlite-node.ts', import.meta.url),
+              new URL('./tests/helpers/fixtures/bun-sqlite-node.ts', import.meta.url),
             ),
           },
         },
@@ -241,7 +241,7 @@ export default defineConfig({
              * `conformance` projects.
              */
             'bun:sqlite': fileURLToPath(
-              new URL('./src/storage/__shims__/bun-sqlite-node.ts', import.meta.url),
+              new URL('./tests/helpers/fixtures/bun-sqlite-node.ts', import.meta.url),
             ),
           },
         },
@@ -271,7 +271,7 @@ export default defineConfig({
         resolve: {
           alias: {
             'bun:sqlite': fileURLToPath(
-              new URL('./src/storage/__shims__/bun-sqlite-node.ts', import.meta.url),
+              new URL('./tests/helpers/fixtures/bun-sqlite-node.ts', import.meta.url),
             ),
           },
         },

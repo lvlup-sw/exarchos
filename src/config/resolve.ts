@@ -60,12 +60,6 @@ export interface ResolvedProjectConfig {
   readonly review: {
     readonly dimensions: Readonly<Record<'D1' | 'D2' | 'D3' | 'D4' | 'D5', ResolvedDimensionConfig>>;
     readonly gates: Readonly<Record<string, ResolvedGateConfig>>;
-    /**
-     * Mutation-score enforcement at `review → synthesize`. `advisory`, the default,
-     * never blocks. `block` fails the guard when a HIGH-tier run is under the
-     * threshold. A dedicated key, not the gate `blocking` flag, keeps the default clear.
-     */
-    readonly mutationEnforcement: 'block' | 'advisory';
     readonly routing: {
       readonly coderabbitThreshold: number;
       readonly riskWeights: Readonly<Record<string, number>>;
@@ -195,14 +189,7 @@ export const DEFAULTS: ResolvedProjectConfig = deepFreeze({
       'tdd-compliance': { enabled: true, blocking: false, params: {} },
       /** Advisory, because an unowned-dependency mock can be correct with a `reason`. */
       'mock-boundary': { enabled: true, blocking: false, params: {} },
-      /**
-       * Advisory, because equivalent mutants make a score under 100% normal. A project
-       * can calibrate the soft `params.threshold` with no code change.
-       */
-      'mutation-adequacy': { enabled: true, blocking: false, params: { threshold: 0.4 } },
     },
-    /** A score under the threshold adds survivor follow-ups but does not block `review → synthesize`. */
-    mutationEnforcement: 'advisory',
     routing: {
       coderabbitThreshold: 0.4,
       riskWeights: { ...DEFAULT_RISK_WEIGHTS },
@@ -409,8 +396,6 @@ export function resolveConfig(project: ProjectConfig): ResolvedProjectConfig {
     ? { ...project.review.routing['risk-weights'] }
     : { ...DEFAULT_RISK_WEIGHTS };
 
-  const mutationEnforcement = DEFAULTS.review.mutationEnforcement;
-
   const skipPhases = [...(project.workflow?.['skip-phases'] ?? DEFAULTS.workflow.skipPhases)];
   const maxFixCycles = project.workflow?.['max-fix-cycles'] ?? DEFAULTS.workflow.maxFixCycles;
   const maxPlanRevisions = project.workflow?.['max-plan-revisions'] ?? DEFAULTS.workflow.maxPlanRevisions;
@@ -460,7 +445,6 @@ export function resolveConfig(project: ProjectConfig): ResolvedProjectConfig {
     review: {
       dimensions,
       gates,
-      mutationEnforcement,
       routing: { coderabbitThreshold, riskWeights },
     },
     events: { emissionEnforcement },

@@ -14,7 +14,7 @@ import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 import { storedRows } from '../helpers/replay/stored-rows.js';
 import { seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
-vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
+vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
 
 const STORE_REMOVAL_MESSAGE = 'This state directory is from an older Remit. Remove it and start again.';
 const FEATURE = 'legacy-upgrade-feature';

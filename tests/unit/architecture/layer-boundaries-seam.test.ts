@@ -31,12 +31,12 @@ import {
   SDK_SEAM_BOUNDARY,
   type SdkSeamUsage,
   auditSdkSeamBoundary,
-} from '../../../src/architecture/layer-boundaries-seam.js';
+} from '../../../tools/conformance/src/censuses/layer-boundaries-seam.js';
 import { lexModule } from '../../../tools/test-helpers/module-lexer.js';
 
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
-import { classifySdkImport } from '../../../src/architecture/sdk-generation-seam.js';
+import { classifySdkImport } from '../../../tools/conformance/src/censuses/sdk-generation-seam.js';
 import { parseModuleSpecifiers } from '../../../tools/test-helpers/module-specifier-parser.js';
 
 /**
@@ -45,7 +45,7 @@ import { parseModuleSpecifiers } from '../../../tools/test-helpers/module-specif
  * `sdk-generation-seam.ts` holds the rule: the seam module and the package names of each generation.
  * `package.json` holds the SDK generations that npm installs.
  *
- * @oracle-sources: ../../../src/architecture/sdk-generation-seam.ts, ../../../package.json
+ * @oracle-sources: ../../../tools/conformance/src/censuses/sdk-generation-seam.ts, ../../../package.json
  */
 const SRC_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../src');
 
@@ -413,7 +413,7 @@ describe('EXIT PROOF — live allowed-dependency layering', () => {
       edges.some((e) => e.module === 'registry.ts' || e.targetModule === 'registry.ts'),
       'registry.ts is absent from the live edge set',
     ).toBe(true);
-    const seam = readFileSync(join(SRC_ROOT, 'architecture/layer-boundaries-seam.ts'), 'utf8');
+    const seam = readFileSync(join(REPO_ROOT, 'tools/conformance/src/censuses/layer-boundaries-seam.ts'), 'utf8');
     expect(seam).not.toMatch(/if\s*\(\s*isRootFile\s*\(/);
   });
 
@@ -459,7 +459,7 @@ describe('EXIT PROOF — live allowed-dependency layering', () => {
 });
 
 /** The on-disk seeded consumer that bypasses the seam (the kill-probe subject). */
-const VIOLATOR_FIXTURE = join(SRC_ROOT, 'architecture/__fixtures__/declaration-seam-violator.fixture.ts');
+const VIOLATOR_FIXTURE = join(REPO_ROOT, 'tools/conformance/src/censuses/fixtures/declaration-seam-violator.fixture.txt');
 /** The path of the fixture relative to `src`. */
 const VIOLATOR_MODULE = 'architecture/__fixtures__/declaration-seam-violator.fixture.ts';
 
@@ -740,20 +740,17 @@ describe('EXIT PROOF — the live declaration seam (DR-1)', () => {
   });
 
   /**
-   * Each contract module must import no declaration store.
-   * The envelope types `subject` with a type parameter, so `contract/declaration.ts` needs no store import to type it.
+   * The facade reaches the registry assembly through its declared source adapter.
    */
   it('scanDeclarationSeam_LiveEnvelopeAndAccessor_ImportNoDeclarationStorage', async () => {
     const scan = await scanDeclarationSeam(SRC_ROOT, lexModule);
 
-    for (const module of DECLARATION_SEAM.contractModules) {
-      const found = scan.usages.find((u) => u.module === module);
-      expect(found?.storageImports ?? [], `${module} imports declaration storage`).toEqual([]);
-    }
+    const storeReaders = scan.usages.filter(({ storageImports }) => storageImports.length > 0);
+    expect(storeReaders.map(({ module }) => module)).toEqual(DECLARATION_SEAM.sourceAdapters.map(({ module }) => module));
   });
 
   /**
-   * Kill probe. The fixture is a real file: a declaration consumer that reads `EVENT_EMISSION_REGISTRY` around the seam.
+   * Kill probe. The fixture is a real file: a declaration consumer that reads `TOOL_REGISTRY` around the facade.
    * The shipped detector reads the fixture, and the test adds the result to the live scan.
    */
   it('runDeclarationSeamCensus_SeededOnDiskConsumerReadingStorageDirectly_FailsAgainstTheLiveTree', async () => {
@@ -765,7 +762,7 @@ describe('EXIT PROOF — the live declaration seam (DR-1)', () => {
     if (seeded === undefined) return;
 
     expect(seeded.contractImports.length, 'the fixture must read as a CONSUMER').toBeGreaterThan(0);
-    expect(seeded.storageImports.map((i) => i.storageModule)).toEqual(['events/schemas.ts']);
+    expect(seeded.storageImports.map((i) => i.storageModule)).toEqual(['registry/tools.ts']);
 
     const live = await scanDeclarationSeam(SRC_ROOT, lexModule);
     const result = runDeclarationSeamCensus({ ...live, usages: [...live.usages, seeded] });
@@ -1091,7 +1088,7 @@ describe('source hygiene', () => {
    * The `\0` escape gives the same runtime separator and keeps the file visible to a text-mode audit.
    */
   it('LayerBoundariesSeam_Source_ContainsNoRawNulBytes', () => {
-    const file = join(SRC_ROOT, 'architecture/layer-boundaries-seam.ts');
+    const file = join(REPO_ROOT, 'tools/conformance/src/censuses/layer-boundaries-seam.ts');
     const bytes = readFileSync(file);
     expect(bytes.includes(0), 'a raw NUL hides this file from ripgrep').toBe(false);
     expect(bytes.toString('utf8')).toContain('${target}\\0${specifier}');

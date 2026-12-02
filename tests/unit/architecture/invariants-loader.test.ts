@@ -9,9 +9,9 @@ import {
   loadInvariantIds,
   parseInvariantEntries,
   type InvariantEntry,
-} from '../../../src/architecture/invariants-loader.js';
-import { resolveCatalogSources } from '../../../src/architecture/catalog-sources.js';
-import { scanFile } from '../../../src/architecture/vocabulary-lint.js';
+} from '../../../src/workflow/policy/invariants-loader.js';
+import { resolveCatalogSources } from '../../../src/workflow/policy/catalog-sources.js';
+import { scanFile } from '../../../tools/conformance/src/censuses/vocabulary-lint.js';
 import type { RemitConfigInput } from '../../../src/config/remit-config-schema.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -42,7 +42,7 @@ const REQUIRED_INVARIANT_IDS = [
 ] as const;
 
 /** The exact entry count of the live catalog. */
-const EXPECTED_CATALOG_SIZE = 21;
+const EXPECTED_CATALOG_SIZE = 23;
 
 /**
  * Builds a config that registers each given catalog path for the `dev` tier.
@@ -112,7 +112,7 @@ describe('invariants-loader', () => {
   });
 
   /** The count is exact, so a change that adds or deletes an entry must update `EXPECTED_CATALOG_SIZE`. */
-  it('LoadInvariants_NoDimEntries_CatalogHas21', () => {
+  it('LoadInvariants_NoDimEntries_CatalogHas23', () => {
     const entries = loadInvariants(INVARIANTS_DOC, { scope: 'all' }, ENABLED_CONFIG);
     expect(entries.length).toBe(EXPECTED_CATALOG_SIZE);
     expect(entries.filter((e) => e.id.startsWith('DIM-'))).toEqual([]);

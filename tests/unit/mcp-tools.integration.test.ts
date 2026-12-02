@@ -1,15 +1,8 @@
-/**
- * Tests for the four composite handlers: `handleWorkflow`, `handleEvent`, `handleView` and
- * `handleOrchestrate`. Each test uses real file-backed state and event stores in
- * a temporary directory.
- */
+/** Verifies the Remit router with a real event store. */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import * as os from 'node:os';
-import { handleWorkflow } from '../../src/workflow/composite.js';
-import { handleEvent } from '../../src/events/composite.js';
-import { handleView } from '../../src/projections/views/composite.js';
 import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { EventStore } from '../../src/events/store.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
@@ -42,24 +35,6 @@ afterEach(async () => {
 
 describe('Unknown actions and kept composite reads', () => {
   describe('UnknownAction_AllTools_ReturnsError', () => {
-    it('should return UNKNOWN_ACTION for handleWorkflow', async () => {
-      const result = await handleWorkflow({ action: 'nonexistent' }, ctx());
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('UNKNOWN_ACTION');
-    });
-
-    it('should return UNKNOWN_ACTION for handleEvent', async () => {
-      const result = await handleEvent({ action: 'nonexistent' }, ctx());
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('UNKNOWN_ACTION');
-    });
-
-    it('should return UNKNOWN_ACTION for handleView', async () => {
-      const result = await handleView({ action: 'nonexistent' }, ctx());
-      expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('UNKNOWN_ACTION');
-    });
-
     it('should return UNKNOWN_ACTION for handleOrchestrate', async () => {
       const result = await handleOrchestrate({ action: 'nonexistent' }, ctx());
       expect(result.success).toBe(false);
@@ -71,7 +46,6 @@ describe('Unknown actions and kept composite reads', () => {
 
 /**
  * Describe of a retired name refuses with the row of that name, as the adapters do.
- * Each composite passes its tool name, so the three tools act the same.
  */
 describe('Describe_UnknownName_Refuses', () => {
   it.each([
@@ -80,9 +54,8 @@ describe('Describe_UnknownName_Refuses', () => {
     ['remit_event', 'append'],
     ['remit_orchestrate', 'task_claim'],
     ['remit_view', 'telemetry'],
-  ] as const)('%s describe of %s refuses an unknown action', async (tool, action) => {
-    const handler = tool === 'remit_workflow' ? handleWorkflow : tool === 'remit_event' ? handleEvent : tool === 'remit_view' ? handleView : handleOrchestrate;
-    const result = await handler({ action: 'describe', actions: [action] }, ctx());
+  ] as const)('%s describe of %s refuses an unknown action', async (_formerTool, action) => {
+    const result = await handleOrchestrate({ action: 'describe', actions: [action] }, ctx());
     expect(result.success).toBe(false);
     expect(result.error && 'code' in result.error ? result.error.code : undefined).toBe('UNKNOWN_ACTION');
   });
@@ -100,7 +73,7 @@ describe('Task 8: View + Orchestrate Integration Tests', () => {
         phases: ['ideate', 'plan'],
       });
 
-      const viewResult = await handleView(
+      const viewResult = await handleOrchestrate(
         { action: 'inspect', featureId: 'pipeline-test' },
         ctx(),
       );
@@ -130,7 +103,7 @@ describe('Task 9: Cross-Tool Integration Tests', () => {
       expect(events.length).toBeGreaterThanOrEqual(3);
       expect(events.filter((e) => e.type === 'task.assigned')).toHaveLength(2);
 
-      const inspected = await handleView(
+      const inspected = await handleOrchestrate(
         { action: 'inspect', featureId: 'consistency-feat' },
         ctx(),
       );

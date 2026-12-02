@@ -4,7 +4,7 @@
  * At runtime:
  *   - Under Bun (compiled binary), the import resolves to Bun's built-in module.
  *   - Under Node (vitest), `vitest.config.ts` aliases it to
- *     `src/storage/__shims__/bun-sqlite-node.ts`.
+ *     `tests/helpers/fixtures/bun-sqlite-node.ts`.
  *
  * This declaration covers only the surface used by `sqlite-backend.ts`:
  * `Database` (constructor + methods actually called) and `Statement` (opaque

@@ -67,29 +67,3 @@ export function boundEvents(
   const ceiling = bound.untilTimestamp;
   return events.filter((e) => e.timestamp <= ceiling);
 }
-
-/**
- * The public `asOf` param shape of `AsOfSchema` in `workflow/schemas.ts`. Both keys are optional.
- * The schema rejects a value with both keys.
- */
-export interface AsOfParam {
-  readonly untilSequence?: number | undefined;
-  readonly untilTimestamp?: string | undefined;
-}
-
-/**
- * Converts an {@link AsOfParam} into an {@link AsOfBound}, or `undefined` when no key is set.
- * A param with both keys passes through unchanged so that {@link boundEvents} throws for it.
- * The type cannot hold both keys, so that case casts through `unknown`.
- */
-function toAsOfBound(asOf?: AsOfParam): AsOfBound | undefined {
-  if (!asOf) return undefined;
-  const hasSeq = asOf.untilSequence !== undefined;
-  const hasTs = asOf.untilTimestamp !== undefined;
-  if (hasSeq && hasTs) {
-    return asOf as unknown as AsOfBound;
-  }
-  if (hasSeq) return { untilSequence: asOf.untilSequence! };
-  if (hasTs) return { untilTimestamp: asOf.untilTimestamp! };
-  return undefined;
-}

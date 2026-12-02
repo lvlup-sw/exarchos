@@ -1,7 +1,7 @@
 /**
- * Builds either the legacy ready frontier or the complete approved typed graph.
- * The legacy frontier contains tasks whose blockers are complete.
- * The typed graph preserves every task and dependency for compiler 8.
+ * Builds either a ready frontier or the complete approved typed graph.
+ * The ready frontier contains tasks whose blockers are complete.
+ * The typed graph preserves every approved task and dependency.
  * Both paths freeze the verification terms each task settles under.
  */
 
@@ -20,7 +20,6 @@ import type { PrepareRefusal } from './types.js';
 /** The join the batch's sinks rejoin at, when there is more than one. */
 export const BATCH_JOIN_ID = 'batch-complete';
 
-const COMPLETE_STATUSES: ReadonlySet<string> = new Set(['complete', 'completed']);
 
 /** The capsule's own title bound. A longer plan title is shortened, not refused. */
 const TITLE_LIMIT = 256;
@@ -137,7 +136,7 @@ export function readPlannedTask(entry: unknown, index: number): PlannedTask | Pr
   const blockedBy = Array.isArray(entry.blockedBy)
     ? entry.blockedBy.filter((ref): ref is string => typeof ref === 'string')
     : [];
-  const complete = typeof entry.status === 'string' && COMPLETE_STATUSES.has(entry.status);
+  const complete = entry.status === 'complete';
   const verification = readVerification(entry, id);
   if ('code' in verification) return verification;
   return { id, title, complete, blockedBy, verification };

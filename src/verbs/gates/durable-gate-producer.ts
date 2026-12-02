@@ -220,7 +220,7 @@ async function constrainedTreeObservation(repoRoot: string): Promise<TreeObserva
 }
 
 /**
- * Canonical audit/shadow producer boundary for the migrated ladder handlers.
+ * Audit and shadow producer boundary for verification ladder handlers.
  * The provider carrier is returned byte-for-byte except for additive evidence
  * references, and no success carrier escapes before the durable append.
  * The run observes `repoRoot` once before the gate runs. That one observation gives the commit subject of a run with no `taskId` and the tree of the runner row.

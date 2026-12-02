@@ -5,7 +5,7 @@
 // The replay identity binds the idempotency key to the subject and the request digest.
 //
 // The only impurity is the deterministic `createHash`.
-// The `contract-surface` authority digests `PROTECTED_CONTEXT_FIELDS`, so a change to that list trips the authority freeze.
+// Release identity includes the protected request-context fields.
 
 import { createHash } from 'node:crypto';
 import type { CallerAuthorizationSnapshot } from '../dispatch/caller-identity.js';

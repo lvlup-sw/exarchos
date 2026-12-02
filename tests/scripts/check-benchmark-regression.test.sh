@@ -167,6 +167,26 @@ else
     FAIL=$((FAIL + 1))
 fi
 
+# A Vitest result reaches the retained append baseline and can regress.
+TDIR="$TMPDIR_BASE/vitest"
+mkdir -p "$TDIR"
+cat > "$TDIR/results.json" <<'JSON'
+{"files":[{"groups":[{"benchmarks":[{"name":"Append_1000Events_Sequential","p99":25}]}]}]}
+JSON
+set +e
+"$SCRIPT" --results "$TDIR/results.json" --baselines "$SCRIPT_DIR/../../../tests/benchmarks/baselines.json" > "$TDIR/output.md" 2>&1
+vitest_exit=$?
+set -e
+assert_exit "Vitest append p99 over retained baseline → exit 1" 1 "$vitest_exit"
+grep -q 'event-store-append-1000' "$TDIR/output.md"
+
+printf '%s\n' '{"files":[{"groups":[{"benchmarks":[{"name":"OtherBenchmark","p99":25}]}]}]}' > "$TDIR/results.json"
+set +e
+"$SCRIPT" --results "$TDIR/results.json" --baselines "$SCRIPT_DIR/../../../tests/benchmarks/baselines.json" > "$TDIR/output.md" 2>&1
+missing_exit=$?
+set -e
+assert_exit "Vitest report without the required arm → exit 2" 2 "$missing_exit"
+
 # ── Summary ──
 echo ""
 echo "==========================="

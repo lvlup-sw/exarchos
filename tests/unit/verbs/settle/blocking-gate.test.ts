@@ -19,7 +19,7 @@ import * as path from 'node:path';
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
 import {
   baseValidCapsule as corpusCapsule,
-} from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+} from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import {
   deriveMcpCallerIdentity,
   snapshotCallerAuthorization,

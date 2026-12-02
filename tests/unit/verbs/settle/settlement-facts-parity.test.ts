@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -68,7 +68,7 @@ async function prepare(): Promise<DispatchContext> {
     streamId: STREAM,
     operationId: 'prepare:parity',
     requestDigest: 'parity',
-    workflowType: fixture.definition.name,
+    workflowType: 'feature',
     capsule: fixture.capsule,
     definition: fixture.definition,
     plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },

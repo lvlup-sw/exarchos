@@ -1,6 +1,6 @@
 // The real specifier parser behind the SDK generation seam census.
 //
-// `src/architecture/sdk-generation-seam.ts` decides which specifiers belong to which SDK
+// `tools/conformance/src/censuses/sdk-generation-seam.ts` decides which specifiers belong to which SDK
 // generation. This module decides what a specifier is, with the TypeScript parser. A specifier in
 // a comment, a string or a template literal is not an import node, so the parse excludes it by
 // construction. A regex over raw source counts such text as an import.
@@ -14,7 +14,7 @@ import ts from 'typescript';
 import type {
   ParsedSpecifier,
   SpecifierParser,
-} from '../../src/architecture/sdk-generation-seam.js';
+} from '../conformance/src/censuses/sdk-generation-seam.js';
 
 /**
  * `parseDiagnostics` is not on the public `ts.SourceFile` type, but only it tells a clean parse

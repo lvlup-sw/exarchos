@@ -372,12 +372,6 @@ export function isWellFormedEventName(name: string): boolean {
 }
 
 /**
- * The guide for a user whose event name fails to register. The thrown message carries this
- * repo-relative path, because a terminal reader cannot follow a `{@link}`.
- */
-export const EVENT_NAME_MIGRATION_NOTE = 'docs/migrations/2026-08-10-event-name-grammar.md';
-
-/**
  * The error for a name that the grammar refuses at the registration seam. It carries the
  * {@link EventNameDefect}, so a caller can branch on the clause without a parse of the message.
  */
@@ -387,11 +381,8 @@ export class MalformedEventNameError extends Error {
 
   constructor(eventName: string, defect: EventNameDefect, why: string) {
     super(
-      `Invalid event type name '${eventName}': ${why} [${defect}]. The event-name grammar ` +
-        '(event-store/event-name.ts) is the single authority for event-name well-formedness; it ' +
-        'replaced the EVENT_NAME_PATTERN regex, which admitted names this grammar refuses (digits, ' +
-        'multi-word namespaces, 4+ segments) and refused names it accepts (snake_case). ' +
-        `Already-persisted events are unaffected. Migration: ${EVENT_NAME_MIGRATION_NOTE}`,
+      `Invalid event type name '${eventName}': ${why} [${defect}]. ` +
+        'Use a lowercase namespace and one or two dot-separated segments, such as workflow.task_started.',
     );
     this.name = 'MalformedEventNameError';
     this.eventName = eventName;

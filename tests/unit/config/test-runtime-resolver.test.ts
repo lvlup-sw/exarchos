@@ -1016,10 +1016,9 @@ describe('resolveVerificationRuntime', () => {
   });
 
   /**
-   * Remit runs no mutation testing. Rust detection, a user toolchain with a `commands.mutation` key and a
-   * top-level `mutation` key all give a runtime with no `mutation` field.
+   * Rust detection and a valid user toolchain resolve only supported commands.
    */
-  it('ResolveVerificationRuntime_RetiredMutationKeys_ResolveNoMutationCommand', async () => {
+  it('ResolveVerificationRuntime_RustUsesSupportedCommands', async () => {
     const rust = makeTmpDir();
     writeFileSync(join(rust, 'Cargo.toml'), '[package]');
     expect('mutation' in (await isolatedSync(() => resolveVerificationRuntime(rust)))).toBe(false);
@@ -1029,11 +1028,10 @@ describe('resolveVerificationRuntime', () => {
     writeFileSync(
       join(declared, '.remit.yml'),
       [
-        'mutation: config-mutation',
         'toolchains:',
         '  - id: rust-custom',
         '    markers: [Cargo.toml]',
-        '    commands: { test: cargo test, mutation: cargo mutants --workspace }',
+        '    commands: { test: cargo test }',
         '',
       ].join('\n'),
     );
@@ -1262,24 +1260,11 @@ describe('retired top-level mutation key (WFQ-013 / DOC-5)', () => {
     expect(result?.deprecations).toEqual([]);
   });
 
-  /**
-   * A config with a top-level `mutation` key still loads. The loader removes the key, reports one migration
-   * finding, and the resolver gives no `mutation` field.
-   */
-  it('a top-level `mutation` key loads, and the loader removes it and reports a migration finding', async () => {
+  it('a top-level mutation key names the unknown key in the strict load error', async () => {
     const dir = makeTmpDir();
-    writeFileSync(
-      join(dir, 'package.json'),
-      JSON.stringify({ scripts: { 'test:run': 'vitest run' } }),
-    );
     writeFileSync(join(dir, '.remit.yml'), 'mutation: echo mutate\n');
-
-    const loaded = await isolatedSync(() => loadRemitConfig(dir));
-    expect(loaded === null ? undefined : 'mutation' in loaded.config).toBe(false);
-    expect(loaded?.deprecations.map((d) => [d.code, d.key])).toEqual([['RETIRED_MUTATION_COMMAND', 'mutation']]);
-
-    const result = await isolatedSync(() => resolveVerificationRuntime(dir));
-    expect('mutation' in result).toBe(false);
+    const err = () => isolatedSync(() => loadRemitConfig(dir));
+    await expect(err()).rejects.toThrow(/Invalid \.remit\.yml .*Unrecognized key.*mutation/i);
   });
 });
 

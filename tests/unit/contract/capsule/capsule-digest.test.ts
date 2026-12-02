@@ -4,7 +4,7 @@
 import { describe, it, expect } from 'vitest';
 
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 
 /** A deep copy with every object's keys written in reverse order. */

@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { evaluateTree } from '../../src/architecture/check-evaluator.js';
-import { CheckNodeSchema } from '../../src/architecture/invariant-schema.js';
+import { evaluateTree } from '../../src/workflow/policy/check-evaluator.js';
+import { CheckNodeSchema } from '../../src/workflow/policy/invariant-schema.js';
 import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { ErrorEnvelopeSchema } from '../../src/contract/envelope.js';
+import { ErrorEnvelopeSchema } from '../../tools/conformance/src/contract/envelope.js';
 import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { CONTRACT_EXIT_CODES } from '../../src/contract/error-families.js';
 import { RunBundleStore } from '../../src/events/bundle/run-bundle-store.js';

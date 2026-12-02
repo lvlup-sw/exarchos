@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { mergeCatalogs, applyOverrides, ReservedNamespaceError } from '../../../src/architecture/catalog-merge.js';
-import type { InvariantEntry } from '../../../src/architecture/invariants-loader.js';
+import { mergeCatalogs, applyOverrides, ReservedNamespaceError } from '../../../src/workflow/policy/catalog-merge.js';
+import type { InvariantEntry } from '../../../src/workflow/policy/invariants-loader.js';
 
 /** Builds an `InvariantEntry`. Only the fields that the merge and the override floor read need real values. */
 function entry(id: string, overrides: Partial<InvariantEntry> = {}): InvariantEntry {

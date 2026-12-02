@@ -14,7 +14,7 @@ import {
 import { textOf } from '../helpers/capsule/prepared-authority.js';
 import { EventStore } from '../../src/events/store.js';
 
-vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
+vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
 
 const PROCESS_TIMEOUT = 70_000;
 

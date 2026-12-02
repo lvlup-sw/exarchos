@@ -2,7 +2,7 @@
 # Check Benchmark Regression
 # Compare benchmark results against stored baselines and detect performance regressions.
 #
-# ADVISORY(control: benchmark-regression) — non-blocking perf regression check (benchmark-gate.yml runs it under continue-on-error); governance (owner, promotion/removal thresholds, expiry, kill fixture, unfiltered CI path) is enumerated in src/install/advisory-registry.ts (ADVISORY_REGISTRY), P07-07.
+# ADVISORY(control: benchmark-regression) — non-blocking perf regression check (benchmark-gate.yml runs it under continue-on-error); governance (owner, promotion/removal thresholds, expiry, kill fixture, unfiltered CI path) is enumerated in tools/conformance/src/install/advisory-registry.ts (ADVISORY_REGISTRY), P07-07.
 #
 # Usage: check-benchmark-regression.sh --results <path> --baselines <path> [--threshold 10]
 #
@@ -107,11 +107,24 @@ fi
 # VALIDATE JSON
 # ============================================================
 
-if ! jq empty "$RESULTS_FILE" 2>/dev/null; then
-    echo "Error: Invalid JSON in results file: $RESULTS_FILE" >&2
+# Vitest emits nested files, groups, and benchmark records. The retained
+# append baseline uses p99_ms. Tinybench reports that percentile as p99 in ms.
+if ! RESULTS_JSON=$(jq -ce '
+    if type != "object" then error("expected a benchmark result object")
+    elif (.files | type) == "array" then
+        [.files[].groups[].benchmarks[]
+         | select(.name == "Append_1000Events_Sequential")
+         | .p99]
+        | if length == 1 and (.[0] | type) == "number" and .[0] > 0
+          then {"event-store-append-1000": {"p99_ms": .[0]}}
+          else error("expected one positive p99 for Append_1000Events_Sequential")
+          end
+    else .
+    end
+' "$RESULTS_FILE"); then
+    echo "Error: Invalid benchmark results: $RESULTS_FILE" >&2
     exit 2
 fi
-
 if ! jq empty "$BASELINES_FILE" 2>/dev/null; then
     echo "Error: Invalid JSON in baselines file: $BASELINES_FILE" >&2
     exit 2
@@ -128,14 +141,14 @@ RESULTS=()
 TABLE_ROWS=()
 
 # Get list of operations from results file
-OPERATIONS=$(jq -r 'keys[]' "$RESULTS_FILE")
+OPERATIONS=$(jq -r 'keys[]' <<< "$RESULTS_JSON")
 
 for op in $OPERATIONS; do
     # Get measured value — iterate over all metric keys in the result
-    METRICS=$(jq -r --arg op "$op" '.[$op] | keys[]' "$RESULTS_FILE")
+    METRICS=$(jq -r --arg op "$op" '.[$op] | keys[]' <<< "$RESULTS_JSON")
 
     for metric in $METRICS; do
-        MEASURED=$(jq -r --arg op "$op" --arg m "$metric" '.[$op][$m]' "$RESULTS_FILE")
+        MEASURED=$(jq -r --arg op "$op" --arg m "$metric" '.[$op][$m]' <<< "$RESULTS_JSON")
         BASELINE=$(jq -r --arg op "$op" --arg m "$metric" '.baselines[$op][$m] // empty' "$BASELINES_FILE")
 
         # Skip if no matching baseline

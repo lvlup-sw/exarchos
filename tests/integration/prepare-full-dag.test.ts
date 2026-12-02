@@ -55,7 +55,7 @@ async function fixture(text: string) {
   } });
   await events.append(STREAM, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': BASE } } });
   const deps: PrepareDeps = {
-    compilerVersion: 'remit-prepare-8', now: () => '2026-11-14T00:00:00.000Z', catalogInvariants: () => [],
+    now: () => '2026-11-14T00:00:00.000Z', catalogInvariants: () => [],
     scopeGit: {
       observe: async () => ({ kind: 'repository', toplevel: checkout, repository: path.join(checkout, '.git') }),
       commitOf: async (_checkout, ref) => ref.startsWith('refs/tags/') ? { kind: 'absent' } : { kind: 'commit', commit: HEAD },
@@ -88,7 +88,7 @@ describe('complete approved graph compilation', () => {
   it('ThreeWaves_OneGraph_PreservesOrderedEdgesJoinsAndForkContracts', async () => {
     const s = await fixture(textOf(threeWaves()));
     const receipt = await s.prepare();
-    expect(receipt.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
+    expect(receipt.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(receipt.capsule.graph.tasks.map(node => [node.taskId, node.stepId, node.stage])).toEqual([
       ['root', 'delegate', { kind: 'task-batch', stepId: 'delegate' }],
       ['left', 'delegate', { kind: 'task-batch', stepId: 'delegate' }],
@@ -173,20 +173,9 @@ describe('complete approved graph compilation', () => {
   });
 
 
-  it('HistoricalCompiler_CannotRecordANewFrontier', async () => {
-    const s = await fixture(textOf(threeWaves()));
-    const rows = await s.events.query(STREAM);
-    const put = vi.spyOn(s.events.bundleStore, 'put');
-    expect(await s.call({ compilerVersion: 'remit-prepare-7' })).toMatchObject({
-      success: false, error: { code: 'PREPARE_INTENT_REQUIRED' },
-    });
-    expect(await s.events.query(STREAM)).toEqual(rows);
-    expect(put).not.toHaveBeenCalled();
-  });
-
   it('DefaultTypedCompiler_ActivatesCompleteApprovedGraph', async () => {
     const s = await fixture(textOf(threeWaves()));
-    const receipt = await s.prepare({ compilerVersion: undefined });
+    const receipt = await s.prepare();
     expect(receipt.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(receipt.capsule.settlementContract.integration).toBeDefined();
     expect(receipt.capsule.graph.stages?.map(stage => stage.kind)).toEqual(['task-batch', 'critic', 'boundary']);
@@ -202,7 +191,7 @@ describe('complete approved graph compilation', () => {
   it('DefaultTypedCompiler_PinsTheCatalogOfTheCriticStep', async () => {
     const s = await fixture(textOf(threeWaves()));
     const phases: string[] = [];
-    const receipt = await s.prepare({ compilerVersion: undefined, catalogInvariants: (_type, phase) => {
+    const receipt = await s.prepare({ catalogInvariants: (_type, phase) => {
       phases.push(phase);
       return phase === 'review'
         ? [{ id: 'REVIEW-2', summary: 'a review statement', audit: true }, { id: 'REVIEW-1', summary: 'another review statement' }]
@@ -211,8 +200,9 @@ describe('complete approved graph compilation', () => {
     expect(phases).toContain('review');
     const critic = receipt.capsule.graph.stages?.find(stage => stage.kind === 'critic');
     expect(critic?.kind === 'critic' ? critic.reviewContext : undefined).toMatchObject({
-      invariantIds: [],
+      invariantIds: ['SDLC-2', 'SDLC-3'],
     });
+    expect(receipt.capsule.settlementContract.invariantPolicy?.rules.map(rule => rule.id)).toEqual(['SDLC-2', 'SDLC-3']);
     expect(receipt.capsule.authority.invariants.map(invariant => invariant.id)).toEqual(expect.arrayContaining(['BATCH-1', 'REVIEW-1', 'REVIEW-2']));
   });
 

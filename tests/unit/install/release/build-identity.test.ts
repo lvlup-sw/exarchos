@@ -1,55 +1,14 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
 import {
-  AUTHORITY_IDS,
   buildSourceIdentity,
-  contractIdentityFromLock,
   CommitShaSchema,
-  type AuthorityLock,
-  type AuthorityPin,
   type RawSourceInputs,
 } from '../../../../src/install/release/build-identity.js';
+import { getActions } from '../../../../src/registry.js';
+import { contractIdentityFromRegistry } from '../../../../tools/release/registry-identity.js';
 
 const COMMIT = 'a'.repeat(40);
-
-/**
- * Return a deterministic `sha256:` digest of 64 hex characters from a short seed.
- * A character outside `0-9a-f` becomes `0`.
- */
-function hex(seed: string): string {
-  return `sha256:${(seed.repeat(64)).slice(0, 64).replace(/[^0-9a-f]/g, '0')}`;
-}
-
-/**
- * An approved lock with an entry for each id in `AUTHORITY_IDS`. `overrides` replaces
- * fields of a pin. `base` holds no `contract-surface` pin, so that entry is an empty object.
- */
-function makeLock(overrides: Partial<Record<string, Partial<AuthorityPin>>> = {}): AuthorityLock {
-  const base: Record<string, AuthorityPin> = {
-    'strategos-contracts': {
-      kind: 'schema', version: '2.0.0', versionSpec: '2.0.0', digest: hex('a'), source: 's', approved: true,
-    },
-    'mcp-protocol': {
-      kind: 'protocol', version: '2025-11-25', versionSpec: '2025-11-25', digest: null, source: 's', approved: true,
-    },
-    'mcp-sdk': {
-      kind: 'package', version: '1.29.0', versionSpec: '1.29.0', digest: null, source: 's', approved: true,
-    },
-    'action-id-registry': {
-      kind: 'registry', version: null, versionSpec: null, digest: hex('b'), source: 's', approved: true,
-    },
-    'compatibility-policy': {
-      kind: 'policy', version: '1.0.0', versionSpec: '1.0.0', digest: hex('c'), source: 's', approved: true,
-    },
-    'invariant-catalog': {
-      kind: 'catalog', version: '3', versionSpec: '3', digest: hex('d'), source: 's', approved: true,
-    },
-  };
-  const authorities: Record<string, AuthorityPin> = {};
-  for (const id of AUTHORITY_IDS) {
-    authorities[id] = { ...base[id]!, ...(overrides[id] ?? {}) };
-  }
-  return { lockVersion: 1, approved: true, approvedBy: 'P03-01', authorities };
-}
 
 describe('buildSourceIdentity (P05-01 source provenance)', () => {
   it('SourceIdentity_IsDeterministic_And_OrderIndependent', () => {
@@ -92,44 +51,41 @@ describe('buildSourceIdentity (P05-01 source provenance)', () => {
   });
 });
 
-describe('contractIdentityFromLock (P05-01 contract identity)', () => {
+describe('contractIdentityFromRegistry', () => {
+  const actions = getActions();
+
   it('ContractIdentity_IsDeterministic', () => {
-    expect(contractIdentityFromLock(makeLock()).digest).toBe(
-      contractIdentityFromLock(makeLock()).digest,
-    );
+    expect(contractIdentityFromRegistry([...actions].reverse())).toEqual(contractIdentityFromRegistry());
   });
 
-  it('ContractIdentity_FoldsEveryAuthority_AndCarriesProvenance', () => {
-    const id = contractIdentityFromLock(makeLock());
-    expect(id.authorityCount).toBe(AUTHORITY_IDS.length);
-    expect(id.approvedBy).toBe('P03-01');
+  it('ContractIdentity_FoldsEveryVerb_AndCarriesProvenance', () => {
+    const id = contractIdentityFromRegistry();
+    expect(id.authorityCount).toBe(actions.length);
+    expect(id.approvedBy).toBe('registry/v1');
     expect(id.digest).toMatch(/^sha256:[0-9a-f]{64}$/);
+    expect(contractIdentityFromRegistry(actions.slice(1)).digest).not.toBe(id.digest);
   });
 
-  it('ContractIdentity_ChangesWhenAnyAuthorityDigestChanges', () => {
-    const base = contractIdentityFromLock(makeLock()).digest;
-    const drifted = contractIdentityFromLock(
-      makeLock({ 'compatibility-policy': { digest: hex('z') } }),
-    ).digest;
-    expect(drifted).not.toBe(base);
+  it('ContractIdentity_ChangesWhenARequestSchemaChanges', () => {
+    const changed = actions.map(action => action.name === 'inspect'
+      ? { ...action, schema: action.schema.extend({ extra: z.string().optional() }) }
+      : action);
+    expect(contractIdentityFromRegistry(changed).digest).not.toBe(contractIdentityFromRegistry().digest);
   });
 
-  it('ContractIdentity_ChangesWhenAnAuthorityVersionChanges', () => {
-    const base = contractIdentityFromLock(makeLock()).digest;
-    const drifted = contractIdentityFromLock(
-      makeLock({ 'mcp-sdk': { version: '1.30.0', versionSpec: '1.30.0' } }),
-    ).digest;
-    expect(drifted).not.toBe(base);
+  it('ContractIdentity_ChangesWhenAnActionContractChanges', () => {
+    const changed = actions.map(action => action.name === 'inspect' && action.actionContract !== undefined
+      ? { ...action, actionContract: { ...action.actionContract, replay: { kind: 'reject-replay' as const, because: 'changed verifier contract' } } }
+      : action);
+    const source = actions.find(action => action.name === 'inspect');
+    expect(changed.find(action => action.name === 'inspect')?.actionContract).not.toEqual(source?.actionContract);
+    expect(contractIdentityFromRegistry(changed).digest).not.toBe(contractIdentityFromRegistry().digest);
   });
 
-  it('ContractIdentity_FailsClosed_WhenAuthorityMissing', () => {
-    const lock = makeLock();
-    const truncated: AuthorityLock = {
-      ...lock,
-      authorities: Object.fromEntries(
-        Object.entries(lock.authorities).filter(([k]) => k !== 'invariant-catalog'),
-      ),
-    };
-    expect(() => contractIdentityFromLock(truncated)).toThrow(/invariant-catalog/);
+  it('ContractIdentity_FailsClosed_WhenRegistryMalformed', () => {
+    expect(() => contractIdentityFromRegistry([])).toThrow();
+    expect(() => contractIdentityFromRegistry([...actions, ...actions])).toThrow(/duplicate verb/);
+    const uncontracted = actions.map(({ actionContract, ...action }) => action);
+    expect(() => contractIdentityFromRegistry(uncontracted)).toThrow(/missing action contract/);
   });
 });

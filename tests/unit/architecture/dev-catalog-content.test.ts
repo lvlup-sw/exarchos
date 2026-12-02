@@ -18,10 +18,10 @@ import matter from 'gray-matter';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 
-import { loadInvariants, type InvariantEntry } from '../../../src/architecture/invariants-loader.js';
-import { evaluateTree } from '../../../src/architecture/check-evaluator.js';
-import { projectCatalog } from '../../../src/architecture/project-catalog.js';
-import { renderAuditPrompt } from '../../../src/architecture/audit-prompt.js';
+import { loadInvariants, type InvariantEntry } from '../../../src/workflow/policy/invariants-loader.js';
+import { evaluateTree } from '../../../src/workflow/policy/check-evaluator.js';
+import { projectCatalog } from '../../../src/workflow/policy/project-catalog.js';
+import { renderAuditPrompt } from '../../../src/workflow/policy/audit-prompt.js';
 
 vi.mock('../../../src/verbs/gates/gate-runner.js', () => ({
   runPhaseGateWithEvidence: vi.fn(async (request) => {
@@ -89,10 +89,13 @@ describe('dev-catalog v3 content — CR-1 schema bump', () => {
     expect(loadCatalog().length).toBeGreaterThan(0);
   });
 
-  /** The 21 entries are 20 `INV-*` entries and `basileus-boundary`. The catalog holds no `DIM-*` entry. */
-  it('liveCatalog_hasExactly21Entries_noDimEntries', () => {
+  /** The development catalog also holds the lifecycle and recovery audit rubrics. */
+  it('liveCatalog_hasExactly23Entries_noDimEntries', () => {
     const cat = loadCatalog();
-    expect(cat.length).toBe(21);
+    expect(cat.length).toBe(23);
+    expect(cat.filter(e => e.id.startsWith('SDLC-')).map(e => [e.id, e.enforcement?.mode])).toEqual([
+      ['SDLC-1', 'audit'], ['SDLC-5', 'audit'],
+    ]);
     expect(cat.filter((e) => e.id.startsWith('DIM-'))).toEqual([]);
   });
 

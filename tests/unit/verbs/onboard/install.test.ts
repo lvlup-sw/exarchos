@@ -8,7 +8,7 @@
  * The hook has no surface guard. The core `apply` router calls `ctx.installStep` only on the
  * `cli` surface and gives an advisory on other surfaces.
  *
- * `onboardMigrate` removes an old-name skill directory only when provenance proves that
+ * `reconcileStaleSkillDirs` removes an old-name skill directory only when provenance proves that
  * Remit installed it.
  */
 
@@ -34,16 +34,14 @@ import {
 } from '../../../../src/verbs/onboard/index.js';
 import { makeInstallStep, type InstallStepDeps } from '../../../../src/verbs/onboard/install.js';
 import {
-  onboardMigrate,
+  reconcileStaleSkillDirs,
   hashInstalledSkillDir,
-  hashInstalledSkillMd,
   RENAMED_AWAY_SKILL_DIRS,
   type ProvenanceManifest,
   type RuntimeSkillsTarget,
 } from '../../../../src/verbs/onboard/install.js';
 import {
   hashSkillDirContent,
-  hashSkillMdContent,
 } from '../../../../src/install/install-skills.js';
 import { rmrfAsync, rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
@@ -215,7 +213,7 @@ describe('installStep (local skills copy)', () => {
 
         log: () => {},
         errLog: () => {},
-        runMigrate: () => { order.push('migrate'); },
+        reconcileSkillDirs: () => { order.push('migrate'); },
       };
       const step = installPlanStep();
       const ctx = applyCtx(fx);
@@ -368,7 +366,7 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
         ],
       };
 
-      const result = onboardMigrate({
+      const result = reconcileStaleSkillDirs({
         runtimes: fx.runtimes,
         homeDir: () => fx.home,
         projectRoot: fx.projectRoot,
@@ -378,58 +376,6 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
       expect(result.removed.map((r) => r.path)).toContain(staleDir);
       expect(result.removed.find((r) => r.path === staleDir)?.via).toBe('install-manifest');
       expect(result.preserved).toEqual([]);
-      expect(nodeFs.existsSync(staleDir)).toBe(false);
-    } finally {
-      rmrf(fx.base);
-    }
-  });
-
-  /** The `SKILL.md` hash matches one entry in a set of legacy release hashes that also holds a decoy. */
-  it('onboardMigrate_LegacyHashMatchAnyRelease_Removed', () => {
-    const fx = makeMigrateFixture();
-    try {
-      const content = '# delegation\n\nDelegate to sub-agents.\n';
-      const staleDir = placeSkillDir(fx.loc, 'delegation', content);
-      const legacy = new Map<string, Set<string>>([
-        ['delegation', new Set([hashSkillMdContent(content), 'a-different-release-hash'])],
-      ]);
-
-      const result = onboardMigrate({
-        runtimes: fx.runtimes,
-        homeDir: () => fx.home,
-        projectRoot: fx.projectRoot,
-        legacyHashesBySkill: legacy,
-      });
-
-      expect(result.removed.map((r) => r.path)).toContain(staleDir);
-      expect(result.removed.find((r) => r.path === staleDir)?.via).toBe('legacy-hash');
-      expect(nodeFs.existsSync(staleDir)).toBe(false);
-    } finally {
-      rmrf(fx.base);
-    }
-  });
-
-  /**
-   * The legacy hash covers the LF render, and the installed copy has CRLF line endings.
-   * Newline normalization must make the hashes match.
-   */
-  it('onboardMigrate_CrlfInstalledCopy_StillMatches', () => {
-    const fx = makeMigrateFixture();
-    try {
-      const lf = '# synthesis\n\nSynthesize the workflow outputs.\n';
-      const legacyHash = hashSkillMdContent(lf);
-      const staleDir = placeSkillDir(fx.loc, 'synthesis', lf.replace(/\n/g, '\r\n'));
-      const legacy = new Map<string, Set<string>>([['synthesis', new Set([legacyHash])]]);
-
-      const result = onboardMigrate({
-        runtimes: fx.runtimes,
-        homeDir: () => fx.home,
-        projectRoot: fx.projectRoot,
-        legacyHashesBySkill: legacy,
-      });
-
-      expect(result.removed.map((r) => r.path)).toContain(staleDir);
-      expect(result.removed.find((r) => r.path === staleDir)?.via).toBe('legacy-hash');
       expect(nodeFs.existsSync(staleDir)).toBe(false);
     } finally {
       rmrf(fx.base);
@@ -449,15 +395,13 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
       const link = path.join(fx.loc, 'discovery');
       nodeFs.symlinkSync(targetDir, link);
 
-      const legacy = new Map<string, Set<string>>([
-        ['discovery', new Set([hashSkillMdContent(content)])],
-      ]);
+      const manifest = { placements: [{ path: fx.loc, hashes: { discovery: hashSkillDirContent(link) } }] };
 
-      const result = onboardMigrate({
+      const result = reconcileStaleSkillDirs({
         runtimes: fx.runtimes,
         homeDir: () => fx.home,
         projectRoot: fx.projectRoot,
-        legacyHashesBySkill: legacy,
+        installManifests: [manifest],
       });
 
       const removed = result.removed.find((r) => r.path === link);
@@ -484,12 +428,11 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
       );
       const warn = vi.fn();
 
-      const result = onboardMigrate({
+      const result = reconcileStaleSkillDirs({
         runtimes: fx.runtimes,
         homeDir: () => fx.home,
         projectRoot: fx.projectRoot,
         installManifests: [{ placements: [] }],
-        legacyHashesBySkill: new Map(),
         warn,
       });
 
@@ -516,15 +459,13 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
         'authoring-invariants',
         '# authoring-invariants\n\nHand-edited.\n',
       );
-      const legacy = new Map<string, Set<string>>([
-        ['prune-workflows', new Set([hashSkillMdContent(matchedContent)])],
-      ]);
-      const run = (): ReturnType<typeof onboardMigrate> =>
-        onboardMigrate({
+      const manifest = { placements: [{ path: fx.loc, hashes: { 'prune-workflows': hashSkillDirContent(matchedDir) } }] };
+      const run = (): ReturnType<typeof reconcileStaleSkillDirs> =>
+        reconcileStaleSkillDirs({
           runtimes: fx.runtimes,
           homeDir: () => fx.home,
           projectRoot: fx.projectRoot,
-          legacyHashesBySkill: legacy,
+          installManifests: [manifest],
         });
 
       const first = run();
@@ -557,7 +498,7 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
         placements: [{ path: fx.loc, hashes: { ideate: hashSkillDirContent(liveDir) } }],
       };
 
-      const result = onboardMigrate({
+      const result = reconcileStaleSkillDirs({
         runtimes: fx.runtimes,
         homeDir: () => fx.home,
         projectRoot: fx.projectRoot,
@@ -585,7 +526,6 @@ describe('onboardMigrate (DR-3/DR-8 — stale old-name skill dir reconcile)', ()
       nodeFs.writeFileSync(path.join(dir, 'references', 'r.md'), 'ref\nbody\n', 'utf8');
 
       expect(hashInstalledSkillDir(dir)).toBe(hashSkillDirContent(dir));
-      expect(hashInstalledSkillMd(dir)).toBe(hashSkillMdContent('# delegation\r\nline\r\n'));
     } finally {
       rmrf(base);
     }

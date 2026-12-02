@@ -8,8 +8,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import type { EventStore } from '../events/store.js';
 import type { ToolResult } from '../format.js';
 import { foldWorkflowState } from '../projections/guard-input/fold.js';
-import { readStoredPhase } from '../workflow/schemas.js';
-import { isPlainObject } from '../workflow/state-mutation.js';
 
 export interface ResolveOpts {
   /** Path to a JSON state file on disk. */
@@ -82,11 +80,7 @@ export async function resolveWorkflowState(opts: ResolveOpts): Promise<ResolveRe
   if (opts.stateFile && existsSync(opts.stateFile)) {
     try {
       const raw = readFileSync(opts.stateFile, 'utf-8');
-      const parsed = JSON.parse(raw) as Record<string, unknown>;
-      if (!isPlainObject(parsed)) return { state: parsed };
-      const state = parsed;
-      if (typeof state.phase !== 'string') return { state };
-      return { state: { ...state, phase: readStoredPhase(state.workflowType, state.phase) } };
+      return { state: JSON.parse(raw) as Record<string, unknown> };
     } catch {
     }
   }

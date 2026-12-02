@@ -322,7 +322,7 @@ function verificationCommandSteps(
  * treats every command as undeclared.
  *
  * `diff` is pure. The caller runs the probes and reads `.remit.yml`. The check steps come first
- * in input order, then the seed steps, and then the block write moves before the hook removal.
+ * in input order, followed by the seed steps.
  */
 export function diff(
   desired: DesiredState,
@@ -385,14 +385,6 @@ interface ResultAcc {
    * convergence, not a preserved hand edit.
    */
   configSeededThisRun: boolean;
-  /**
-   * True when the on-ramp block-write step ran in this plan and did not converge. The retired-hooks
-   * removal step reads it and keeps the hooks.
-   *
-   * `false` also means that the plan had no block-write step, because the block already matched.
-   * Removal is then safe.
-   */
-  blockWriteFailed: boolean;
 }
 
 /**
@@ -450,8 +442,7 @@ function applyConfigStep(step: PlanStep, ctx: ApplyCtx, acc: ResultAcc): void {
  * Two generate steps can share one writer set. The writers then return `skipped` for the second
  * step, and that counts as convergence. A writer error does not stop `apply`.
  *
- * For the block-write step, `onrampFailed` also means no convergence. A block-write step that does
- * not converge sets `blockWriteFailed`, so the retired-hooks removal step keeps the hooks.
+ * For the block-write step, `onrampFailed` also means no convergence.
  */
 async function applyGenerateStep(
   step: PlanStep,
@@ -461,7 +452,6 @@ async function applyGenerateStep(
   const writers = ctx.writers ?? [];
   if (writers.length === 0) {
     acc.residual.push(step);
-    if (step.key === BLOCK_DRIFT_CHECK_NAME) acc.blockWriteFailed = true;
     return;
   }
 
@@ -487,7 +477,6 @@ async function applyGenerateStep(
     acc.applied.push(step);
   } else {
     acc.residual.push(step);
-    if (step.key === BLOCK_DRIFT_CHECK_NAME) acc.blockWriteFailed = true;
   }
 }
 
@@ -575,7 +564,6 @@ export async function apply(plan: ReconcilePlan, ctx: ApplyCtx): Promise<Reconci
     residual: [],
     advisories: [],
     configSeededThisRun: false,
-    blockWriteFailed: false,
   };
 
   for (const step of plan.steps) {

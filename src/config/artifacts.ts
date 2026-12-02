@@ -1,22 +1,13 @@
-import * as nodeFs from 'node:fs';
-import * as nodePath from 'node:path';
-
 /**
  * The directories that hold the authored artifacts of a workflow. A project can configure them,
  * because a repository can keep its specs elsewhere or mount the directory as a symlink.
- *
- * Classification reads the event-folded artifact map, not the disk (see `classifyArtifactLayout`).
- * These strings are substrings to match against recorded paths, not directories to stat. They are
- * never an existence signal: whether a workflow exists is the answer of the event projection.
+ * The directories do not determine whether a workflow exists. The event projection does.
  */
 export interface ArtifactDirs {
   /** Directory under which the flow writes its one unified spec. */
   readonly specDir: string;
   /**
-   * Directory that marks a workflow as older two-artifact work. The current flow never writes a
-   * path here, so a `design` artifact under it is an unambiguous legacy signal. It is
-   * configurable, so a project that renamed its old design tree can still classify its
-   * in-flight workflows.
+   * Configured directory for design documents from the separate design and plan layout.
    */
   readonly legacyDesignDir: string;
 }
@@ -24,7 +15,7 @@ export interface ArtifactDirs {
 /** The default unified-spec directory. */
 export const DEFAULT_SPEC_DIR = 'docs/specs/';
 
-/** The default legacy design-doc directory, which marks two-artifact work. */
+/** The default directory for separate design documents. */
 export const DEFAULT_LEGACY_DESIGN_DIR = 'docs/designs/';
 
 export const DEFAULT_ARTIFACT_DIRS: ArtifactDirs = Object.freeze({
@@ -55,9 +46,7 @@ export interface ArtifactsConfigInput {
 }
 
 /**
- * Layers the `artifacts:` block of a project over the built-in defaults. A value that normalizes
- * to empty falls back to the default. An empty string matches every path, so it classifies every
- * workflow as `'unified'` and strands in-flight two-artifact work.
+ * Layers the `artifacts:` block over the built-in defaults. Empty directory values use the defaults.
  */
 export function resolveArtifactDirs(config?: ArtifactsConfigInput): ArtifactDirs {
   const specDir = normalizeArtifactDir(config?.['spec-dir'] ?? '');
@@ -66,59 +55,4 @@ export function resolveArtifactDirs(config?: ArtifactsConfigInput): ArtifactDirs
     specDir: specDir === '' ? DEFAULT_SPEC_DIR : specDir,
     legacyDesignDir: legacyDesignDir === '' ? DEFAULT_LEGACY_DESIGN_DIR : legacyDesignDir,
   });
-}
-
-/** Rewrites a path to POSIX separators, the storage form on every OS. */
-export function toPosixPath(p: string): string {
-  return p.replace(/\\/g, '/');
-}
-
-/**
- * Returns the absolute, POSIX-normalized location of a configured artifact directory, with
- * symlinks resolved. A consumer that reads the directory needs this, because the directory can be
- * a symlink to a location outside the repository.
- *
- * On a missing directory, the function returns the unresolved absolute path and does not throw.
- * Thus the result is never an existence check. Whether a workflow exists is the answer of the
- * event projection, not of a filesystem stat.
- */
-export function resolveArtifactDirPath(repoRoot: string, dir: string): string {
-  const joined = nodePath.resolve(repoRoot, normalizeArtifactDir(dir));
-  try {
-    return toPosixPath(nodeFs.realpathSync(joined));
-  } catch {
-    return toPosixPath(joined);
-  }
-}
-
-/**
- * The artifact layout of a workflow.
- * - `'unified'`: one spec artifact holds the design and the decomposition. A new feature gets this layout.
- * - `'two-artifact'`: a separate design doc and plan. Such a workflow completes under this layout, without a migration.
- */
-export type ArtifactLayout = 'unified' | 'two-artifact';
-
-/**
- * Classifies the artifact layout from the event-folded artifact map. The function never reads the filesystem.
- * An artifact path that contains `dirs.specDir`, or a `spec` key, gives `'unified'`.
- * Else a `design` path that contains `dirs.legacyDesignDir` gives `'two-artifact'`. All other maps give `'unified'`.
- *
- * The match is a substring match, so nested legacy directories also classify. `dirs` defaults to the built-in directories.
- */
-export function classifyArtifactLayout(
-  artifacts: Readonly<Record<string, string>>,
-  dirs: ArtifactDirs = DEFAULT_ARTIFACT_DIRS,
-): ArtifactLayout {
-  const values = Object.values(artifacts);
-  const hasUnifiedSpec =
-    typeof artifacts.spec === 'string' ||
-    values.some((p) => p.includes(dirs.specDir));
-  if (hasUnifiedSpec) return 'unified';
-
-  const designPath = artifacts.design;
-  if (typeof designPath === 'string' && designPath.includes(dirs.legacyDesignDir)) {
-    return 'two-artifact';
-  }
-
-  return 'unified';
 }

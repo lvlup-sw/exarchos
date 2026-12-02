@@ -160,7 +160,7 @@ describe('guard liveness', () => {
   /**
    * Measures the live tree and not the capture. The last two assertions are the
    * denominator, because an empty measurement has nothing to filter. The minimum
-   * of 2,450 tracked files detects a census that read nothing after the event cleanup. It follows the
+   * of 2,400 tracked files detects a census that read nothing after the module cleanup. It follows the
    * order of magnitude of the tree and does not pin its size.
    */
   it('GuardLiveness_AfterRetarget_EveryGuardMatchesNonEmptySet', () => {
@@ -173,7 +173,7 @@ describe('guard liveness', () => {
     );
 
     expect(Object.keys(live.surfaces).length).toBeGreaterThan(15);
-    expect(live.trackedFiles).toBeGreaterThan(2_450);
+    expect(live.trackedFiles).toBeGreaterThan(2_400);
   });
 
   /**

@@ -89,7 +89,7 @@ function inputsFor(text: string): CensusInputs {
     pinnedFiles: { [SKILL_PATH]: text },
     registry: REGISTRY,
     registrySource: 'fixture/registry.json',
-    contractLockSource: 'fixture/lock.json',
+    liveRegistrySource: 'fixture/registry.ts',
     actionIdRegistryDigest: null,
   };
 }
@@ -329,7 +329,7 @@ describe('call-shape census', () => {
       { ...inputsFor(CENSUS_FIXTURE), actionIdRegistryDigest: `sha256:${'0'.repeat(64)}` },
       modelWith(WORKFLOW),
     );
-    expect(diverging.errors.some((error) => error.startsWith('REGISTRY_DIVERGES_FROM_CONTRACT_LOCK'))).toBe(true);
+    expect(diverging.errors.some((error) => error.startsWith('REGISTRY_DIVERGES_FROM_LIVE_VERBS'))).toBe(true);
   });
 
   it('CallShapeCensus_Serialization_SortsKeysAndIsStable', () => {

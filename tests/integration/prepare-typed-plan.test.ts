@@ -245,30 +245,12 @@ describe('typed prepare', () => {
     expect(changed.operationId).not.toBe(first.operationId);
   });
 
-  /**
-   * The first prepare pins compiler 8 as a history fixture. The workflow records no integration branch.
-   * Each later prepare passes no compiler, keeps compiler 8 from the typed authority, and replays or compiles with it.
-   */
-  it('Prepare_CompilerEightEmptyHistory_ReplaysWithoutCustody', async () => {
-    const s = await fixture({ withBranch: false });
+  it('Prepare_AnInvalidOriginalClaim_RequiresCustody', async () => {
+    const s = await fixture();
     const text = textOf([task(A)]);
     await s.write(text);
-    const first = receipt(await s.call(compile(text, { baseRef: BASE }), { compilerVersion: 'remit-prepare-8' }));
-    expect(first.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
-    const resolve = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing pin'));
-    const tail = await s.events.query(STREAM);
-    const replay = receipt(await s.call(compile(text, { designDepth: 'standard', workflowType: 'feature' })));
-    expect(replay).toEqual(first);
-    expect(resolve).not.toHaveBeenCalled();
-    expect(await s.events.query(STREAM)).toEqual(tail);
-    await refuse(s, compile(text, { designDepth: 'deep' }), 'PREPARED_AUTHORITY_INVALID');
-    resolve.mockRestore();
-    const changed = receipt(await s.call(compile(text, { designDepth: 'deep' })));
-    expect(changed.operationId).not.toBe(first.operationId);
-    expect(changed.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
+    const first = receipt(await s.call(compile(text)));
     const missing = vi.spyOn(s.events.bundleStore, 'resolve').mockRejectedValue(new Error('missing pin'));
-    expect(receipt(await s.call(compile(text, { designDepth: 'standard' })))).toEqual(first);
-    expect(missing).not.toHaveBeenCalled();
     const db = new Database(path.join(s.root, 'state', 'remit.db'));
     try {
       const original = s.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId);
@@ -278,14 +260,14 @@ describe('typed prepare', () => {
       expect(s.events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(first.operationId)?.eventIds[index]).toBe('wrong');
     } finally { db.close(); }
     await refuse(s, compile(text, { designDepth: 'standard' }), 'PREPARED_AUTHORITY_INVALID');
-    expect(missing).not.toHaveBeenCalled();
+    expect(missing).toHaveBeenCalledTimes(1);
     missing.mockRestore();
   });
 
-  it('Prepare_CompilerEightReplay_RequiresSelectedClaimAndEmptyHistory', async () => {
+  it('Prepare_TypedReplay_RequiresSelectedClaimAndEmptyHistory', async () => {
     for (const mode of ['claim', 'row', 'settlement', 'event-id', 'timestamp', 'marker', 'refs']) {
       const s = await fixture(); const text = textOf([task(A)]); await s.write(text);
-      const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' }));
+      const first = receipt(await s.call(compile(text)));
       if (mode === 'settlement') {
         await s.events.append(STREAM, { type: 'execution.settled', data: { operationId: 'uncertain-settlement' } });
       } else {
@@ -322,9 +304,9 @@ describe('typed prepare', () => {
     }
   });
 
-  it('Prepare_CompilerEightReplayMiss_PreservesPublicationTailFence', async () => {
+  it('Prepare_TypedReplayMiss_PreservesPublicationTailFence', async () => {
     const s = await fixture(); const text = textOf([task(A)]); await s.write(text);
-    const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' })); const initial = await s.events.query(STREAM);
+    const first = receipt(await s.call(compile(text))); const initial = await s.events.query(STREAM);
     const put = s.events.bundleStore.put.bind(s.events.bundleStore);
     const race = vi.spyOn(s.events.bundleStore, 'put').mockImplementationOnce(async bytes => {
       await s.events.append(STREAM, { type: 'state.patched', data: { taskId: A, status: 'working' } }); return put(bytes);
@@ -342,7 +324,7 @@ describe('typed prepare', () => {
       task(B, { blockedBy: [A] }), task('later')]);
     await s.write(text);
     const query = vi.spyOn(s.events, 'query');
-    const first = receipt(await s.call(compile(text), { compilerVersion: 'remit-prepare-8' }));
+    const first = receipt(await s.call(compile(text)));
     expect(query).toHaveBeenCalledTimes(1);
     expect(ids(first)).toEqual([A, B, 'later']);
     expect(first.capsule.graph.dependencies).toEqual([{ from: A, to: B }]);
@@ -351,7 +333,8 @@ describe('typed prepare', () => {
     await s.events.append(STREAM, { type: 'task.completed', data: { taskId: 'foreign' } });
     await s.events.append(STREAM, { type: 'task.completed', data: { taskId: A, commit: HEAD } });
     await s.events.append(STREAM, { type: 'task.failed', data: { taskId: A, error: 'Failed afterward' } });
-    expect(receipt(await s.call(compile(text)))).toEqual(first);
+    const unchangedGraph = receipt(await s.call(compile(text)));
+    expect(ids(unchangedGraph)).toEqual(ids(first));
     await s.events.append(STREAM, { type: 'task.completed', data: { taskId: A, commit: HEAD } });
     const next = receipt(await s.call(compile(text, { baseRef: BASE, designDepth: 'deep' })));
     expect(next.operationId).not.toBe(first.operationId);
@@ -375,7 +358,7 @@ describe('typed prepare', () => {
     await s.write(malformed);
     await s.patch({ 'artifacts.plan': REF });
     await refuse(s, compile(malformed), 'PLAN_UNSOUND');
-    await refuse(s, undefined, 'PLAN_UNSOUND');
+    await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
     const unknown = textOf([task('ready'), task(A, { blockedBy: ['unknown'] })]);
     await s.write(unknown);
     const missing = await refuse(s, compile(unknown), 'PLAN_UNSOUND');
@@ -418,7 +401,7 @@ describe('typed prepare', () => {
     const { planRecordDigest: _removed, ...old } = WorkflowPreparedData.parse(last.data);
     await s.events.append(STREAM, { type: 'workflow.prepared', schemaVersion: '1.0', data: { ...old, capsuleVersion: 2 } });
     await refuse(s, compile(text), 'PREPARED_AUTHORITY_INVALID');
-    await refuse(s, undefined, 'PREPARED_AUTHORITY_INVALID');
+    await refuse(s, undefined, 'PREPARE_INTENT_REQUIRED');
   });
 
   it('Prepare_UnsupportedType_RefusesBeforeReadingTheCheckout', async () => {

@@ -1,5 +1,5 @@
 // Resolves the event discriminant of each `.append(...)` call for the evidence-ownership census.
-// `src/verbs/gates/gate-ownership-census.ts` decides who can produce admission evidence.
+// `tools/conformance/src/censuses/gate-ownership-census.ts` decides who can produce admission evidence.
 // This module reads the TypeScript with the compiler parser to decide which event each call appends.
 //
 // The module is under `tools/` because `typescript` is a devDependency. A shipped `src/` module that
@@ -15,7 +15,7 @@ import type {
   EvidenceAppendSite,
   EvidenceEmissionScanner,
   EvidenceScanOptions,
-} from '../../src/verbs/gates/gate-ownership-census.js';
+} from '../conformance/src/censuses/gate-ownership-census.js';
 
 /**
  * Narrows `parseDiagnostics`, which is not on the public `ts.SourceFile` type.

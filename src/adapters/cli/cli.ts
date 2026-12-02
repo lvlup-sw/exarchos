@@ -344,7 +344,7 @@ function describeCliCommand(command: Command): CliDiscoveryCommand {
  * The subcommand form and the top-level hoist both use it, so both parse the same way.
  * `invokeContractAction` checks the id `<tool>.<action>` against the compiled contract before anything runs.
  *
- * The `follow` flag of `view inspect` is in its schema, and it tails the raw event stream of one workflow.
+ * The `follow` flag of `inspect` is in its schema, and it tails the raw event stream of one workflow.
  * The follow handler does not call `process.exit`. It awaits the follow loop, so the loop finishes its cleanup first.
  * A SIGINT ends an inspect follow session with exit 0.
  */
@@ -407,6 +407,7 @@ function registerActionCommand(
       }
     }
 
+    if (isInspectFollow && follow === true) flagOpts.follow = true;
     const parsed = parseCliFlags(flagOpts, action, `${action.name}`, fileRequest, stdinAlreadyUsed);
     if ('error' in parsed) {
       emitResult({ success: false, error: parsed.error }, isJson, format);

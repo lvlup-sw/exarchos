@@ -12,7 +12,7 @@ import {
   datedRecordTrees,
   type RegistryLoader,
   type RegistryToolLike,
-} from '../../../src/architecture/vocabulary-lint.js';
+} from '../../../tools/conformance/src/censuses/vocabulary-lint.js';
 import { ARTIFACT_DIRS } from '../../../tools/conformance/src/bindings/index.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -313,10 +313,10 @@ describe('scanRegistryActions (DR-4/DR-5)', () => {
    * That breaks the lazy load and the fail-closed contract that the tests exercise.
    */
   it('scanRegistryActions_SourceHasNoStaticRegistryImportEdge', () => {
-    const sourcePath = path.join(__dirname, '../../../src/architecture/vocabulary-lint.ts');
+    const sourcePath = path.join(__dirname, '../../../tools/conformance/src/censuses/vocabulary-lint.ts');
     const source = fs.readFileSync(sourcePath, 'utf8');
-    expect(source).not.toMatch(/^\s*import\b[^;]*from\s+['"]\.\.\/registry\.js['"]/m);
-    expect(source).toMatch(/import\(\s*['"]\.\.\/registry\.js['"]\s*\)/);
+    expect(source).not.toMatch(/^\s*import\b[^;]*from\s+['"]\.\.\/\.\.\/\.\.\/\.\.\/src\/registry\.js['"]/m);
+    expect(source).toMatch(/import\(\s*['"]\.\.\/\.\.\/\.\.\/\.\.\/src\/registry\.js['"]\s*\)/);
   });
 });
 

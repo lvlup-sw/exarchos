@@ -31,7 +31,7 @@ import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../
 
 import { fixtureStageKernel } from '../helpers/capsule/stage-kernel.js';
 
-vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
+vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
 
 const FEATURE = 'packaged-profile-chain';
 const TASK = 'task-1';

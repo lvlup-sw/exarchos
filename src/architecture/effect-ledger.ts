@@ -291,7 +291,7 @@ export interface LexedModule {
 
 /**
  * The lexer port. It is required everywhere, because a default can only be the
- * retired heuristic or a stub that throws at run time. The implementation is
+ * previous heuristic or a stub that throws at run time. The implementation is
  * `tools/test-helpers/module-lexer.ts`. `fileName` goes only to its diagnostics.
  */
 export type ModuleLexer = (source: string, fileName?: string) => LexedModule;
@@ -768,13 +768,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
     ),
     rule(
       'process',
-      'install/advisory-kill-probes.ts',
-      `${INSTALL_PROBE_OWNER_PREFIX}advisory-kill-fixtures`,
-      'idempotent: each probe runs node on a seeded fixture script in a temporary directory',
-      'none: the fixture directory is temporary, so a failed probe leaves nothing to unwind',
-    ),
-    rule(
-      'process',
       'install/host-plugins.ts',
       `${INSTALL_PROBE_OWNER_PREFIX}host-plugin-install`,
       'idempotent: the host CLI checks user-scoped registration before installing the verified marketplace plugin',
@@ -801,13 +794,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
       `${INSTALL_PROBE_OWNER_PREFIX}skills-drift-guard`,
       'idempotent: the guard re-renders the derived skills tree and runs git diff --exit-code over it',
       'none: the rendered tree is derived, so the next run recomputes it',
-    ),
-    rule(
-      'process',
-      'install/wizard/prerequisites.ts',
-      `${INSTALL_PROBE_OWNER_PREFIX}prerequisite-checks`,
-      'idempotent: node --version, bun --version and the command checks are reads',
-      'none: a failed check reports the prerequisite as missing',
     ),
 
     rule(
@@ -883,13 +869,6 @@ function registerLedger(): readonly EffectOwnershipRule[] {
       'architecture-scan-fs',
       'read-only static scans; idempotent',
       'none: scans mutate nothing',
-    ),
-    rule(
-      'filesystem',
-      'projections/session/',
-      'session-fs',
-      'session state writes; idempotent by session id',
-      'session teardown removes state',
     ),
     rule(
       'filesystem',

@@ -25,12 +25,6 @@ export const VERIFICATION_GATE_NAMES = [
 export type GateName = (typeof VERIFICATION_GATE_NAMES)[number];
 
 /**
- * The gate names of earlier policy tables. A configured policy cell can still name one, and the parse removes it.
- * The source-revert kill probe left the table on 2026-11-25.
- */
-export const RETIRED_VERIFICATION_GATE_NAMES = ['check_test_adequacy'] as const;
-
-/**
  * The base sequence for each risk tier, when the task does not touch a boundary.
  * The low and medium tiers run static analysis. The high tier adds the integration suite.
  */

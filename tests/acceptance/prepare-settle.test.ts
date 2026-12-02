@@ -22,7 +22,7 @@ import { mkdir, mkdtemp, readdir, realpath, stat, writeFile } from 'node:fs/prom
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
-import { contentDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { RemitCapsuleV1Schema } from '../../src/contract/capsule/remit-capsule.js';
 import { deriveLocalOperatorIdentity } from '../../src/dispatch/caller-identity.js';
 import { dispatch, type DispatchContext } from '../../src/dispatch/core/dispatch.js';
@@ -37,7 +37,7 @@ import { EventStore } from '../../src/events/store.js';
 import type { PerfMetrics } from '../../src/format.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../src/verbs/prepare/economy.js';
-import { commitPreparedCapsule, decodePreparedBundle } from '../../src/verbs/prepare/prepared-record.js';
+import { encodePreparedBundle, decodePreparedBundle } from '../../src/verbs/prepare/prepared-record.js';
 import { SETTLEMENT_OUTCOME_RULES } from '../../src/verbs/settle/adjudicate.js';
 import { MAX_DELEGATED_DECISION_ID_LENGTH } from '../../src/verbs/settle/claim-codec.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
@@ -1397,14 +1397,14 @@ describe('prepare then settle, through the dispatcher', () => {
         capsuleVersion: earlierVersion, definitionVersion: pinned.definitionVersion },
       provenance: { ...current.provenance, compilerVersion: EARLIER_COMPILER_VERSION },
     });
-    await commitPreparedCapsule(callerContext(), {
-      streamId: archivedStream,
-      operationId: 'prepare:recorded-by-the-earlier-compiler',
-      requestDigest: 'sha256:recorded-by-the-earlier-compiler',
-      workflowType: 'feature',
-      capsule: earlier,
-      definition: pinned.definition,
-    });
+    const digest = await eventStore.bundleStore.put(encodePreparedBundle({ capsule: earlier, definition: pinned.definition }));
+    await eventStore.append(archivedStream, { type: 'workflow.prepared', data: WorkflowPreparedData.parse({
+      workflowId: archivedStream, workflowType: 'feature', operationId: 'prepare:recorded-by-the-earlier-compiler',
+      requestDigest: 'sha256:recorded-by-the-earlier-compiler', capsuleVersion: earlierVersion,
+      compilerVersion: EARLIER_COMPILER_VERSION, designVersion: EARLIER_DESIGN_VERSION_ID,
+      definitionVersion: pinned.definitionVersion, capsuleDigest: capsuleDigest(earlier), taskCount: earlier.graph.tasks.length,
+      bundleRefs: [{ artifactId: 'run-bundle:earlier', digest }],
+    }) });
     const rows = await eventStore.query(archivedStream, { type: 'workflow.prepared' });
     const historicalRow = WorkflowPreparedData.parse(rows[0]?.data);
     expect(historicalRow).toMatchObject({
@@ -1412,8 +1412,8 @@ describe('prepare then settle, through the dispatcher', () => {
     });
     const ref = historicalRow.bundleRefs[0];
     if (ref === undefined) throw new Error('the historical capsule has no custody');
-    const archived = decodePreparedBundle(await eventStore.bundleStore.resolve(ref.digest));
-    expect(archived.capsule.identity).toEqual(earlier.identity);
+    expect(() => decodePreparedBundle(encodePreparedBundle({ capsule: earlier, definition: pinned.definition })))
+      .toThrow('Unsupported prepared capsule compiler');
     const tail = await eventStore.query(archivedStream);
     const blobs = await blobCount();
     const settled = await call('remit_orchestrate', {
@@ -1425,7 +1425,7 @@ describe('prepare then settle, through the dispatcher', () => {
     });
     expect(settled).toMatchObject({
       success: false,
-      error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },
+      error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('Unsupported prepared capsule compiler') },
     });
     expect(await eventStore.query(archivedStream)).toEqual(tail);
     expect(await blobCount()).toBe(blobs);

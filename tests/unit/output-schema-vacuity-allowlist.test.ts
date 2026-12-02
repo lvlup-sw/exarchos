@@ -11,7 +11,7 @@
 // imports nothing. The census walks the Zod schema objects of the live registry. The frozen pin
 // `output-schema-seed-pin.ts` records the prior state.
 //
-// @oracle-sources: ../../src/output-schema-vacuity-allowlist.ts, ../../tools/conformance/src/output-schema-seed-pin.ts, the Zod schema objects the live tool registry constructs at module-import time and the census walks structurally
+// @oracle-sources: ../../tools/conformance/src/output-schema-vacuity-allowlist.ts, ../../tools/conformance/src/output-schema-seed-pin.ts, the Zod schema objects the live tool registry constructs at module-import time and the census walks structurally
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -22,7 +22,7 @@ import {
   VACUITY_ALLOWLIST_IDS,
   VACUITY_RETIRED,
   VACUITY_RETIRED_IDS,
-} from '../../src/output-schema-vacuity-allowlist.js';
+} from '../../tools/conformance/src/output-schema-vacuity-allowlist.js';
 import { VACUITY_SEED_KEY_SET_DIGEST } from '../../tools/conformance/src/output-schema-seed-pin.js';
 import {
   isDeclaredOutputSchema,

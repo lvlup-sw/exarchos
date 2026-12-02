@@ -49,7 +49,6 @@ export const PreparedCapsuleOutputSchema = EnvelopeSchema(PreparedCapsuleReceipt
 
 /**
  * Historical detail pages retain complete authored context and exact custody coordinates.
- * RESERVED(issue: #1927, owner: remit, expires: 2026-12-14)
  * The staged read declaration will consume this schema when its public route is registered.
  */
 export const PreparedDetailOutputSchema = EnvelopeSchema(z.object({

@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { RETIRED_VERIFICATION_GATE_NAMES } from '../../../src/workflow/verification-policy.js';
 import { ProjectConfigSchema, FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -24,7 +23,6 @@ describe('ProjectConfigSchema', () => {
           'new-files': 0.10, 'infra-config': 0.15, 'cross-module': 0.10
         }}
       },
-      vcs: { provider: 'github', settings: { 'auto-merge-strategy': 'squash' } },
       workflow: { 'skip-phases': ['plan-review'], 'max-fix-cycles': 2, phases: { synthesize: { 'human-checkpoint': false } } },
       tools: { 'default-branch': 'main', 'commit-style': 'conventional', 'auto-merge': true, 'pr-strategy': 'github-native' },
       hooks: { on: { 'workflow.transition': [{ command: 'echo test', timeout: 5000 }] } }
@@ -73,12 +71,8 @@ describe('ProjectConfigSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  /** The `vcs` key is retired and nothing reads it, so the schema accepts any value of it. */
-  it('ProjectConfigSchema_RetiredVcsKey_AcceptsAnyValue', () => {
-    expect(ProjectConfigSchema.safeParse({ vcs: { provider: 'github' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ vcs: { provider: 'bitbucket' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ vcs: { provider: 'gitlab', token: 'x' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ vcs: 'github' }).success).toBe(true);
+  it('ProjectConfigSchema_UnknownVcsKey_Fails', () => {
+    expect(ProjectConfigSchema.safeParse({ vcs: { provider: 'github' } }).success).toBe(false);
   });
 
   it('ProjectConfigSchema_SkipPhases_AcceptsStringArray', () => {
@@ -97,12 +91,6 @@ describe('ProjectConfigSchema', () => {
     expect(ProjectConfigSchema.safeParse({ workflow: { 'max-plan-revisions': 0 } }).success).toBe(false);
     expect(ProjectConfigSchema.safeParse({ workflow: { 'max-plan-revisions': 3 } }).success).toBe(true);
     expect(ProjectConfigSchema.safeParse({ workflow: { 'max-plan-revisions': 11 } }).success).toBe(false);
-  });
-
-  it('ProjectConfigSchema_MutationEnforcement_ValidatesEnum', () => {
-    expect(ProjectConfigSchema.safeParse({ review: { 'mutation-enforcement': 'block' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ review: { 'mutation-enforcement': 'advisory' } }).success).toBe(true);
-    expect(ProjectConfigSchema.safeParse({ review: { 'mutation-enforcement': 'warn' } }).success).toBe(false);
   });
 
   it('ProjectConfigSchema_HookAction_RequiresCommand', () => {
@@ -329,26 +317,11 @@ describe('ProjectConfigSchema', () => {
   });
 
   describe('verification section', () => {
-    /**
-     * A cell can still name a retired gate, so an existing `.remit.yml` keeps loading. The parse
-     * removes each retired name and keeps the order of the other names.
-     */
-    it('ProjectConfigSchema_VerificationRetiredGateName_RemovedFromParsedCell', () => {
-      expect(RETIRED_VERIFICATION_GATE_NAMES).toContain('check_test_adequacy');
+    it('ProjectConfigSchema_VerificationRetiredGateName_RejectsAtParse', () => {
       const result = ProjectConfigSchema.safeParse({
-        verification: {
-          policy: {
-            medium: ['check_static_analysis', 'check_test_adequacy'],
-            high: ['check_test_adequacy'],
-            boundary: { low: ['check_test_adequacy', 'check_contract_drift', 'check_static_analysis'] },
-          },
-        },
+        verification: { policy: { medium: ['check_static_analysis', 'check_test_adequacy'] } },
       });
-      expect(result.success).toBe(true);
-      if (!result.success) return;
-      expect(result.data.verification?.policy?.medium).toEqual(['check_static_analysis']);
-      expect(result.data.verification?.policy?.high).toEqual([]);
-      expect(result.data.verification?.policy?.boundary?.low).toEqual(['check_contract_drift', 'check_static_analysis']);
+      expect(result.success).toBe(false);
     });
 
     /** All six cells, three base and three boundary, accept an ordered list of gate names. */
@@ -357,12 +330,12 @@ describe('ProjectConfigSchema', () => {
         verification: {
           policy: {
             low: ['check_static_analysis'],
-            medium: ['check_static_analysis', 'check_test_adequacy'],
-            high: ['check_static_analysis', 'check_test_adequacy', 'check_integration_suite'],
+            medium: ['check_static_analysis'],
+            high: ['check_static_analysis', 'check_integration_suite'],
             boundary: {
               low: ['check_static_analysis', 'check_contract_drift'],
-              medium: ['check_static_analysis', 'check_test_adequacy', 'check_contract_drift', 'check_mock_boundary'],
-              high: ['check_static_analysis', 'check_test_adequacy', 'check_integration_suite', 'check_contract_drift', 'check_mock_boundary'],
+              medium: ['check_static_analysis', 'check_contract_drift', 'check_mock_boundary'],
+              high: ['check_static_analysis', 'check_integration_suite', 'check_contract_drift', 'check_mock_boundary'],
             },
           },
         },

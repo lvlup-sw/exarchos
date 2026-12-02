@@ -1,6 +1,5 @@
 /**
  * Reads complete task pages from authenticated historical custody without current checkout observations.
- * RESERVED(issue: #1927, owner: remit, expires: 2026-12-14)
  * The public read action will register this staged handler after its contract checks pass.
  */
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
@@ -10,7 +9,6 @@ import { loadPreparedCustody, selectPreparedAuthority } from '../../workflow/cap
 import { PreparedDetailOutputSchema, ReadPreparedCapsuleArguments } from './schemas.js';
 import { estimateOutputTokens } from '../../dispatch/core/economy.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS, preparedDetailCarrier, preparedDetailItems, type PreparedDetailMetadata } from './economy.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 
 /** Returns a typed refusal without publishing any workflow fact. */
 function refusal(code: string, message: string): ToolResult { return { success: false, error: { code, message } }; }
@@ -33,9 +31,7 @@ export async function handleReadPreparedCapsule(raw: Record<string, unknown>, _s
       return refusal('PREPARED_DETAIL_UNAVAILABLE', 'The named prepared record does not match its historical authority.');
     }
     const authority = await loadPreparedCustody(selection, ctx.eventStore.bundleStore);
-    if (!compilerPolicy(authority.capsule.provenance.compilerVersion).immutable) {
-      return refusal('PREPARED_DETAIL_UNAVAILABLE', 'This historical compiler did not store complete task contexts.');
-    }
+
     const items = preparedDetailItems(authority.capsule);
     if (offset > items.length) return refusal('INVALID_INPUT', 'The offset exceeds the number of prepared tasks.');
     const ref = selection.record.bundleRefs[0];

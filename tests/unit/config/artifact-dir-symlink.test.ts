@@ -2,7 +2,6 @@
  * The artifact directory against real filesystem state. The tests build real symlinks, so
  * the operating system decides each expectation, not a mock of `realpathSync`.
  *
- * A directory that is a symlink out of the repository must resolve and classify.
  * A stored path must be POSIX-normalized. A missing directory must not change
  * `_meta.workflowExists`: existence is the answer of the event projection, never of a
  * filesystem stat.
@@ -10,36 +9,26 @@
  * @oracle-sources: ../../../src/config/artifacts.ts, real-filesystem-symlink-state
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import * as nodeFs from 'node:fs';
 import { mkdtemp, mkdir, writeFile, symlink, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { EventStore } from '../../../src/events/store.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { handleViewInspect } from '../../../src/projections/views/lifecycle/inspect.js';
-import { classifyArtifactLayout } from '../../../src/config/artifacts.js';
-import {
-  DEFAULT_SPEC_DIR,
-  resolveArtifactDirPath,
-  resolveArtifactDirs,
-  toPosixPath,
-} from '../../../src/config/artifacts.js';
+import { resolveArtifactDirs } from '../../../src/config/artifacts.js';
 import type { ToolResult } from '../../../src/format.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
 let tempDir: string;
 let repoRoot: string;
-let outOfTree: string;
 let stateDir: string;
 let store: EventStore;
 
 beforeEach(async () => {
   tempDir = await mkdtemp(path.join(tmpdir(), 'artifact-dir-symlink-'));
   repoRoot = path.join(tempDir, 'repo');
-  outOfTree = path.join(tempDir, 'elsewhere', 'specs');
   stateDir = path.join(tempDir, 'state');
   await mkdir(repoRoot, { recursive: true });
-  await mkdir(outOfTree, { recursive: true });
   await mkdir(stateDir, { recursive: true });
   store = new EventStore(stateDir);
 });
@@ -53,40 +42,6 @@ afterEach(async () => {
   await rmrfAsync(tempDir);
 });
 
-describe('ArtifactDir_SymlinkedOutOfTree_ResolvesAndClassifies', () => {
-  it('follows a symlink that leaves the repository', async () => {
-    await writeFile(path.join(outOfTree, '2026-08-11-feature.md'), '# spec\n', 'utf-8');
-    await mkdir(path.join(repoRoot, 'docs'), { recursive: true });
-    await symlink(outOfTree, path.join(repoRoot, 'docs', 'specs'), 'dir');
-
-    const resolved = resolveArtifactDirPath(repoRoot, DEFAULT_SPEC_DIR);
-
-    expect(resolved).toBe(toPosixPath(realish(outOfTree)));
-    expect(resolved.startsWith(toPosixPath(realish(repoRoot)))).toBe(false);
-    await expect(readdir(resolved)).resolves.toEqual(['2026-08-11-feature.md']);
-  });
-
-  it('classification is unaffected by the link — it reads the artifact map, not disk', async () => {
-    await mkdir(path.join(repoRoot, 'docs'), { recursive: true });
-    await symlink(outOfTree, path.join(repoRoot, 'docs', 'specs'), 'dir');
-
-    expect(classifyArtifactLayout({ plan: 'docs/specs/2026-08-11-feature.md' })).toBe('unified');
-
-    const dirs = resolveArtifactDirs({ 'spec-dir': 'docs/specs' });
-    expect(classifyArtifactLayout({ plan: 'docs/specs/2026-08-11-feature.md' }, dirs)).toBe(
-      'unified',
-    );
-  });
-
-  it('a dangling symlink degrades to the unresolved path instead of throwing', async () => {
-    await mkdir(path.join(repoRoot, 'docs'), { recursive: true });
-    await symlink(path.join(tempDir, 'gone'), path.join(repoRoot, 'docs', 'specs'), 'dir');
-
-    const resolved = resolveArtifactDirPath(repoRoot, DEFAULT_SPEC_DIR);
-    expect(resolved).toBe(toPosixPath(path.resolve(repoRoot, 'docs/specs')));
-  });
-});
-
 describe('ArtifactDir_WindowsSeparators_IsStoredPosixNormalized', () => {
   it('normalizes backslash-authored config to the POSIX storage form (INV-16)', () => {
     const dirs = resolveArtifactDirs({
@@ -96,25 +51,6 @@ describe('ArtifactDir_WindowsSeparators_IsStoredPosixNormalized', () => {
     expect(dirs.specDir).toBe('docs/specs/');
     expect(dirs.legacyDesignDir).toBe('docs/designs/');
     expect(dirs.specDir).not.toContain('\\');
-  });
-
-  it('a backslash-authored prefix still matches a POSIX-recorded artifact path', () => {
-    const dirs = resolveArtifactDirs({ 'spec-dir': 'design\\records' });
-    expect(classifyArtifactLayout({ plan: 'design/records/2026-08-11-x.md' }, dirs)).toBe('unified');
-  });
-
-  it('every resolved on-disk path is POSIX-separated', async () => {
-    await mkdir(path.join(repoRoot, 'docs', 'specs'), { recursive: true });
-    for (const form of ['docs/specs', 'docs\\specs', 'docs//specs', './docs/specs']) {
-      expect(resolveArtifactDirPath(repoRoot, form)).not.toContain('\\');
-    }
-  });
-
-  it('all separator forms of the same directory resolve to one path', async () => {
-    await mkdir(path.join(repoRoot, 'docs', 'specs'), { recursive: true });
-    const forms = ['docs/specs', 'docs\\specs', 'docs//specs', './docs/specs', 'docs/specs/'];
-    const resolved = new Set(forms.map((f) => resolveArtifactDirPath(repoRoot, f)));
-    expect(resolved.size).toBe(1);
   });
 });
 
@@ -186,13 +122,4 @@ function metaOf(result: ToolResult): Record<string, unknown> {
   const meta = (result as { _meta?: unknown })._meta;
   expect(meta, 'handler returned no _meta').toBeDefined();
   return meta as Record<string, unknown>;
-}
-
-/**
- * Resolves symlinks in an expected path with `realpathSync`, the primitive that the resolver
- * uses. macOS puts temp directories behind a `/var` symlink. On Windows the promise
- * `realpath` can return the long path where `realpathSync` returns the 8.3 form.
- */
-function realish(p: string): string {
-  return nodeFs.realpathSync(p);
 }

@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
-import { loadInvariants } from '../../../src/architecture/invariants-loader.js';
+import { loadInvariants } from '../../../src/workflow/policy/invariants-loader.js';
 
 /** The directory of this file. The repository root is three levels up. */
 const __dirname = path.dirname(fileURLToPath(import.meta.url));

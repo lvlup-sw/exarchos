@@ -88,15 +88,6 @@ describe('prepared plan authority', () => {
   });
   it('Custody_MissingOrCorruptBytes_NeverFallback', async () => {
     const selection = authority().selection;
-    const pinned = prepared();
-    for (const compilerVersion of ['remit-prepare-8-vcs', 'remit-prepare-9']) {
-      const recorded = { ...pinned, data: { ...pinned.data, compilerVersion } };
-      expect(selectPreparedAuthority([recorded], selection.streamId)?.record.definitionVersion)
-        .toBe(selection.record.definitionVersion);
-      const old = { ...recorded, data: { ...recorded.data, definitionVersion: 'a'.repeat(64) } };
-      expect(() => selectPreparedAuthority([old, prepared(fixture(), 3)], selection.streamId))
-        .toThrow('Start a new workflow from an approved typed plan.');
-    }
     await expect(loadPreparedCustody(selection, { resolve: async () => { throw new Error('missing'); } })).rejects.toThrow('missing');
     await expect(loadPreparedCustody(selection, { resolve: async () => Buffer.from('{}') })).rejects.toThrow();
   });

@@ -3,7 +3,7 @@ import { open, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { TextDecoder } from 'node:util';
 import type { WorkflowAuthorityV1 } from '@lvlup-sw/strategos-contracts';
-import { appliesToIntersects } from '../../architecture/project-catalog.js';
+import { appliesToIntersects } from '../../workflow/policy/project-catalog.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { DesignRecordSnapshot } from '../../workflow/design-record/schema.js';
 import type { CatalogInvariant } from './bind-authority.js';

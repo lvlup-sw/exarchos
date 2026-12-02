@@ -4,6 +4,7 @@
  * outcome, a refusal included, because a refused batch tells the caller which claim to fix.
  */
 
+import type { InvariantEvidence } from '../../contract/capsule/invariant-policy.js';
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
 import type { GateAdvisorySkip } from '../gates/gate-utils.js';
 
@@ -212,6 +213,8 @@ export interface SettlementReceipt {
    * empty. It is optional for the same reason as `bundleRefs`.
    */
   readonly verification?: readonly SettlementVerificationTrace[];
+  /** Every pinned rule's outcome. Full policy inputs and details are in the settlement bundle. */
+  readonly invariantResults?: readonly Pick<InvariantEvidence['results'][number], 'id' | 'outcome'>[];
   /**
    * Every fresh settlement stamps it, but it stays optional. A replay returns the receipt stored in
    * the operation claim, and a claim from an older build does not carry the field.
@@ -237,9 +240,9 @@ export interface SettlementReceipt {
    * operation claim, and a claim from an earlier build does not carry the field.
    */
   readonly phaseMove?: PhaseMove;
-  /** The critic verdict that a compiler 9 commit judged at the observed integration tip. */
+  /** The critic verdict that the settlement commit judged at the observed integration tip. */
   readonly critic?: SettledCritic;
-  /** The synthesis boundary that a compiler 9 or compiler 10 commit reached. */
+  /** The synthesis boundary that the settlement commit reached. */
   readonly boundary?: SettledBoundary;
   /** The single-agent, verify and document stages that a compiler 10 commit judged, in stage order. */
   readonly judgedStages?: readonly SettledStage[];

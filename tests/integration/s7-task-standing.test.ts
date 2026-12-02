@@ -6,7 +6,6 @@ import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import { canonicalJson, requestDigest as canonicalRequestDigest } from '../../src/contract/request-context.js';
 import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { EventStore } from '../../src/events/store.js';
@@ -53,7 +52,6 @@ async function setup(chain = false, graph?: Readonly<Record<string, readonly str
   const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (read.kind !== 'typed') throw new Error('Invalid fixture plan');
   const capsule = bundle.capsule;
-  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
       taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
@@ -69,7 +67,7 @@ async function setup(chain = false, graph?: Readonly<Record<string, readonly str
   capsule.contracts.taskResults = Object.fromEntries(taskIds.map(id => [id,
     (dependencies[id]?.length ?? 0) > 0 ? [{ name: 'forkCommit', type: 'string' as const, required: true }] : [{ name: 'passed', type: 'boolean' as const, required: true }],
   ]));
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: taskIds, skipPhases: [],
+  capsule.settlementContract = { ...capsule.settlementContract, requiredResults: taskIds, skipPhases: [],
     verificationMode: 'immutable-task-diff-v1', scope: { repository: '/repo/.git', checkout: '/repo', configDigest: 'c'.repeat(64) },
     taskVerification: Object.fromEntries(taskIds.map(id => [id, { riskTier: 'low', boundaryTouching: false, baseRef: 'main', baseCommit: ROOT }])) };
   const preparedDigest = await events.bundleStore.put(encodePreparedBundle(bundle));
@@ -324,7 +322,11 @@ describe('authenticated task standing', () => {
       const row = prepared(next);
       await s.append('workflow.prepared', { ...row.data, bundleRefs: [{ artifactId: 'run-bundle:next', digest }] });
       const result = await s.resolve();
-      expect(result?.kind, `${change}: ${JSON.stringify(result)}`).toBe(change === 'unchanged' ? 'accepted' : 'invalidated');
+      if (change === 'definition') {
+        expect(result).toMatchObject({ kind: 'corrupt', message: expect.stringContaining('requires a built-in stage kernel') });
+      } else {
+        expect(result?.kind, `${change}: ${JSON.stringify(result)}`).toBe(change === 'unchanged' ? 'accepted' : 'invalidated');
+      }
       if (proof?.kind === 'accepted') expect(proof.proof.recheck(await s.events.query(s.streamId), s.lookup)).toBe(false);
     }
   });

@@ -26,9 +26,12 @@ describe('compiled invariant rules', () => {
   it('BindInvariantPolicy_ATaskRule_RecordsItsTaskAndSource', () => {
     const policy = bind([rule]);
     expect(policy.evaluator).toBe('invariant-diff-v1');
-    expect(policy.rules).toEqual([expect.objectContaining({ id: rule.id, taskId: 'T-01',
-      source: expect.objectContaining({ kind: 'design', reference: 'approved.md' }),
-      enforcement: { mode: 'check', tree: '{"kind":"grep","pattern":"FORBIDDEN"}' } })]);
+    expect(policy.rules.map(candidate => candidate.id)).toEqual(['SDLC-2', 'SDLC-3', rule.id]);
+    expect(policy.rules.find(candidate => candidate.id === rule.id)).toMatchObject({
+      taskId: 'T-01',
+      source: { kind: 'design', reference: 'approved.md' },
+      enforcement: { mode: 'check', tree: '{"kind":"grep","pattern":"FORBIDDEN"}' },
+    });
   });
 
   it('BindInvariantPolicy_ARepeatedIdentifier_RefusesCompetingAuthority', () => {

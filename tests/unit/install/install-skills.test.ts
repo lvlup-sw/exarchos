@@ -20,19 +20,12 @@ import {
   mapRuntimeToSkillsCliAgent,
   detectLayoutDrift,
   resolveSkillsManifestPath,
-  hashSkillMdContent,
-  hashSkillMdFile,
   hashSkillDirContent,
-  indexLegacyHashesBySkill,
-  loadLegacyHashIndex,
-  findLegacyHashManifestPath,
   installManifestVouchesForDir,
   skillsInstallSource,
   type SkillsProvenanceManifest,
-  type LegacySkillRenderManifest,
   type SpawnResult,
 } from '../../../src/install/install-skills.js';
-import { normalizeAndHash } from '../../../tools/release/generate-legacy-skill-hashes.mjs';
 import { expandTilde } from '../../../src/install/install-skills.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import type { ChildSpawn } from '../../../src/utils/process.js';
@@ -1046,71 +1039,6 @@ describe('installSkills canonical layout + provenance (Task 010, DR-4/DR-8)', ()
 });
 
 describe('legacy-render + install-manifest provenance helpers', () => {
-  /**
-   * `hashSkillMdContent` must equal `normalizeAndHash` of the legacy hash
-   * generator. CRLF must hash as LF, so an install from a Windows checkout
-   * matches the committed legacy manifest.
-   */
-  it('hashSkillMdContent_MatchesLegacyGeneratorNormalizeAndHash', () => {
-    const lf = '# ideate\n\nOrient the workflow.\n';
-    const crlf = lf.replace(/\n/g, '\r\n');
-
-    expect(hashSkillMdContent(lf)).toBe(normalizeAndHash(lf));
-    expect(hashSkillMdContent(crlf)).toBe(hashSkillMdContent(lf));
-    expect(hashSkillMdContent(crlf)).toBe(normalizeAndHash(crlf));
-  });
-
-  /** The file on disk holds CRLF. A directory with no `SKILL.md` gives `undefined`. */
-  it('hashSkillMdFile_ReadsSkillMd_NormalizesCrlf', () => {
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'skillmd-'));
-    try {
-      const lf = '# delegate\n\nDelegate to sub-agents.\n';
-      fs.mkdirSync(path.join(dir, 'delegation'), { recursive: true });
-      fs.writeFileSync(
-        path.join(dir, 'delegation', 'SKILL.md'),
-        lf.replace(/\n/g, '\r\n'),
-        'utf8',
-      );
-      expect(hashSkillMdFile(path.join(dir, 'delegation'))).toBe(hashSkillMdContent(lf));
-      fs.mkdirSync(path.join(dir, 'empty'), { recursive: true });
-      expect(hashSkillMdFile(path.join(dir, 'empty'))).toBeUndefined();
-    } finally {
-      rmrf(dir);
-    }
-  });
-
-  it('indexLegacyHashesBySkill_UnionsHashesAcrossRuntimesAndReleases', () => {
-    const manifest: LegacySkillRenderManifest = {
-      algorithm: 'sha256',
-      normalization: 'crlf-to-lf',
-      scope: 'all-skill-renders',
-      source: 'git-history',
-      minRelease: 'v2.9.0',
-      releases: ['v2.9.0', 'v2.10.0'],
-      entries: [
-        { release: 'v2.9.0', runtime: 'claude', skill: 'brainstorming', path: 'p1', hash: 'h1' },
-        { release: 'v2.9.0', runtime: 'codex', skill: 'brainstorming', path: 'p2', hash: 'h2' },
-        { release: 'v2.10.0', runtime: 'claude', skill: 'brainstorming', path: 'p3', hash: 'h3' },
-        { release: 'v2.9.0', runtime: 'claude', skill: 'delegation', path: 'p4', hash: 'h4' },
-      ],
-    };
-    const index = indexLegacyHashesBySkill(manifest);
-    expect(index.get('brainstorming')).toEqual(new Set(['h1', 'h2', 'h3']));
-    expect(index.get('delegation')).toEqual(new Set(['h4']));
-    expect(index.get('nonexistent')).toBeUndefined();
-  });
-
-  /**
-   * The test reads the committed legacy manifest, which must index the skills
-   * that the rename migration targets. A manifest path with no file gives
-   * `undefined`, and the migration then keeps the directories.
-   */
-  it('loadLegacyHashIndex_MissingManifest_KeepsDirectories', () => {
-    expect(findLegacyHashManifestPath()).toBeUndefined();
-    expect(loadLegacyHashIndex()).toBeUndefined();
-    expect(loadLegacyHashIndex({ manifestPath: path.join(os.tmpdir(), 'nope.json') })).toBeUndefined();
-  });
-
   /** A different hash for the skill, or a skill that the manifest does not record, gives `false`. */
   it('installManifestVouchesForDir_MatchesRecordedWholeDirHash', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'provdir-'));

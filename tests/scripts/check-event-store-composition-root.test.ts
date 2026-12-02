@@ -65,9 +65,6 @@ describe('check-event-store-composition-root CLI (Fix 1, #1182)', () => {
       'dispatch/core/context.ts':
         "import { EventStore } from '../../events/store.js';\n" +
         'export const store = new EventStore("/tmp");\n',
-      'verbs/gates/gate-ownership-census.ts':
-        "import { EventStore } from '../../events/store.js';\n" +
-        'export const store = new EventStore("/tmp");\n',
     });
     try {
       const { status, stderr } = runCheck(['--src-root', srcRoot]);

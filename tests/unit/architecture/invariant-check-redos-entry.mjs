@@ -3,7 +3,7 @@
  */
 import { registerHooks } from 'node:module';
 
-const sqliteShim = new URL('../../../src/storage/__shims__/bun-sqlite-node.ts', import.meta.url).href;
+const sqliteShim = new URL('../../helpers/fixtures/bun-sqlite-node.ts', import.meta.url).href;
 
 /** @param {string} specifier */
 function sqliteSpecifier(specifier) {

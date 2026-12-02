@@ -13,7 +13,7 @@ import { EventStore } from '../../../src/events/store.js';
 import type { WorkflowEvent } from '../../../src/events/schemas.js';
 import type { ProjectionReducer } from '../../../src/projections/types.js';
 import { boundEvents, type AsOfBound } from '../../../src/projections/cursor.js';
-import { projectAt } from '../../../src/projections/rebuild.js';
+import { firstProjectionMatch, projectAt } from '../../../src/projections/rebuild.js';
 import { appendSnapshot } from '../../../src/projections/store.js';
 import type { SnapshotRecord } from '../../../src/projections/snapshot-schema.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
@@ -89,6 +89,22 @@ async function seedStream(
   }
   return out;
 }
+
+it('FirstProjectionMatch_StopsAfterTheFirstMatchAndFoldsEachVisitedRowOnce', async () => {
+  const events = await seedStream('first-matching-row', 6);
+  const applied: number[] = [];
+  const reducer: typeof countReducer = {
+    ...countReducer,
+    apply(state, event) {
+      applied.push(event.sequence);
+      return countReducer.apply(state, event);
+    },
+  };
+
+  const match = firstProjectionMatch(reducer, events, (state) => state.count === 3);
+  expect(match).toMatchObject({ matchedEvent: { sequence: 3 }, eventCount: 3, state: { count: 3 } });
+  expect(applied).toEqual([1, 2, 3]);
+});
 
 describe('projectAt — cold bounded fold (T2)', () => {
   /** Property: for each `N` from 0 to the tail, `projectAt` at `untilSequence: N` equals the manual fold of the events through `N`. */

@@ -114,7 +114,7 @@ describe('SQLite handle owners refuse to reopen after close (#2026)', () => {
   it('SqliteOwnerGuard_ScansTheSourceTreeAndTheKnownOwners', async () => {
     const { filesScanned, sites } = await scanTree();
 
-    expect(filesScanned).toBeGreaterThan(450);
+    expect(filesScanned).toBeGreaterThan(400);
     expect(sites.length).toBeGreaterThanOrEqual(3);
     for (const known of [
       'AtomicAppender.ensureSqliteBackend',

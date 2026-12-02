@@ -1,5 +1,6 @@
 // @oracle-sources: ../../src/verbs/execute/executor.ts, real Git endpoint commits, probe-process source snapshots, persisted SQLite evidence and immutable input custody
 /** Immutable leaf measurements retain the selected task delta and legacy calls retain their ref behavior. */
+import { PREPARE_COMPILER_VERSION } from '../../src/contract/capsule/compiler-version.js';
 import fc from 'fast-check';
 import { resolveConfig } from '../../src/config/resolve.js';
 import { getDispatchContext, runWithDispatchContext } from '../../src/dispatch/dispatch-context.js';
@@ -20,11 +21,11 @@ import { handleSettle } from '../../src/verbs/settle/handler.js';
 import { productionExecuteDeps, derivedLeafOperationId } from '../../src/verbs/execute/executor.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
+import { profiledValidCapsule } from '../helpers/capsule/remit-capsule-fixtures.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
@@ -79,7 +80,7 @@ async function preparedRun() {
   profile.staticAnalysis={state:'resolved',checks:[{name:'lint',command:cmd('static')}],source:'config'};
   profile.integration.command=cmd('integration');
   profile.contract={codegen:cmd('codegen'),typecheck:cmd('typecheck'),diff:{...cmd('diff'),argv:[...cmd('diff').argv,'@baseCommit@','@headCommit@']}};
-  const publish = async (approved = true, compilerVersion = 'remit-prepare-8') => {
+  const publish = async (approved = true, compilerVersion: string = PREPARE_COMPILER_VERSION) => {
     const text = textOf([task('target', { riskTier: 'medium', boundaryTouching: true })]);
     const bundle = preparedFixture(text); const capsule = bundle.capsule;
     const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
@@ -95,11 +96,12 @@ async function preparedRun() {
       } }));
     capsule.graph.dependencies = []; capsule.graph.joins = []; capsule.contracts.taskInputs = {};
     capsule.contracts.taskResults = { target: [{ name: 'worktreePath', type: 'string', required: true }] };
-    capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [],
+    capsule.settlementContract = { ...capsule.settlementContract, integration: { ref: 'refs/heads/integration' }, requiredResults: ['target'], skipPhases: [],
       verificationProfile: f.ctx.verificationProfile?.profile,
       ...(approved ? { verificationProfileApproval: contentDigest(f.ctx.verificationProfile?.profile) } : {}),
-      ...(compilerVersion === 'remit-prepare-8' ? { verificationMode: 'immutable-task-diff-v1' as const } : {}), scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
+      verificationMode: 'immutable-task-diff-v1', scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
       taskVerification: { target: { riskTier: 'medium', boundaryTouching: true, baseRef: 'main', baseCommit: f.repo.baseCommit } } };
+    if (!approved) delete capsule.settlementContract.verificationProfileApproval;
     const digest = await f.events.bundleStore.put(encodePreparedBundle(bundle)); const initial = prepared(bundle);
     await f.events.append(capsule.identity.workflowId, { type: 'workflow.prepared', schemaVersion: '1.0', data: {
       ...initial.data, capsuleDigest: capsuleDigest(capsule), bundleRefs: [{ artifactId: 'run-bundle:prepared', digest }] } });
@@ -143,7 +145,7 @@ describe('selected coordinate execution', () => {
     await f.publish(false, 'remit-prepare-7');
     const rows = await f.events.query(f.identity.workflowId);
     expect(await f.call()).toMatchObject({
-      success: false, error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },
+      success: false, error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('Unsupported prepared capsule compiler') },
     });
     expect(await f.events.query(f.identity.workflowId)).toEqual(rows);
     expect(existsSync(f.commands)).toBe(false);

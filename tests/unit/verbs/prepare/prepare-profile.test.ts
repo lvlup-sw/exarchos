@@ -9,6 +9,7 @@
  * @oracle-sources: ../../../../src/verbs/prepare/handler.ts, the files that each case writes at its checkout and the terms that it writes by hand from those files
  */
 
+import { currentCompileInput } from '../../../helpers/capsule/current-compile-input.js';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -191,7 +192,7 @@ function compileInput(profile?: VerificationProfile): CompileCapsuleInput {
   if (lowered === undefined) throw new Error('the feature workflow did not lower');
   const partition = partitionDelegationBatch([{ id: 'T-1', title: 'first', status: 'pending', blockedBy: [] }], 'delegate');
   if (!partition.ok) throw new Error(partition.refusal.message);
-  return {
+  const input = currentCompileInput({
     workflowId: STREAM,
     capsuleVersion: 1,
     lowered,
@@ -207,7 +208,8 @@ function compileInput(profile?: VerificationProfile): CompileCapsuleInput {
     executionProfile: { capabilities: CAPABILITIES },
     verificationSequence: (riskTier, boundaryTouching) => resolveVerificationPolicy(riskTier, boundaryTouching).sequence,
     compiledAt: COMPILED_AT,
-  };
+  });
+  return { ...input, verificationProfile: profile };
 }
 
 describe('prepare pins the profile of the checkout', () => {
@@ -433,11 +435,9 @@ describe('the compiler writes the profile into the settlement contract', () => {
     expect(outcome.capsule.settlementContract.verificationProfile).toStrictEqual(nodeTestProfile());
   });
 
-  /** A direct caller that passes no profile gets a capsule with no profile key, as an earlier compiler wrote it. */
-  it('CompileCapsule_ACallerThatPassesNoProfile_GetsNone', () => {
+  /** The compiler requires a pinned verification profile. */
+  it('CompileCapsule_AMissingProfile_RefusesCompilation', () => {
     const outcome = compileDelegationCapsule(compileInput());
-    if (!outcome.ok) throw new Error(outcome.refusal.message);
-
-    expect(outcome.capsule.settlementContract).not.toHaveProperty('verificationProfile');
+    expect(outcome).toMatchObject({ ok: false, refusal: { code: 'CAPSULE_UNSOUND' } });
   });
 });

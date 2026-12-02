@@ -1,4 +1,4 @@
-// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28) — the composition root for the
+// the composition root for the
 // event-name grammar census and the report-coupling ratchet. It has no production importer by
 // design, because it binds instruments that govern the event registry. Its consumers are the
 // suites of those censuses and the CI guards that run them. Delete it with both censuses.
@@ -24,7 +24,6 @@ import {
   type DeclaredEmissionSources,
 } from '../../../../src/events/event-annotations.js';
 import { resolveEmissionSource } from '../../../../src/events/event-registration.js';
-import type { EventAnnotationSource } from '../../../../src/events/event-declarations.js';
 import {
   censusEventNameGrammar,
   type EventGrammarCensusReport,
@@ -40,6 +39,7 @@ import {
   type ReportCouplingPorts,
   type ReportCouplingRatchetVerdict,
   type ReportCouplingSeedAudit,
+  type EventAnnotationSource,
 } from '../report-coupling-census.js';
 
 /** The shipped grammar authorities, as ports. */

@@ -363,12 +363,12 @@ const CARRIED: readonly CarriedRecovery[] = [
   },
   {
     id: 'settle-retired-verification-policy',
-    notes: 'Recovery: when a capsule uses a retired verification policy',
+    notes: 'Recovery: when a capsule uses an unsupported compiler',
     carrier: {
       kind: 'produced',
       test: 'tests/unit/verbs/settle/settle-config.test.ts',
       testCase: 'Settle_AHistoricalCapsule_RefusesNewClaimsAndDecisionsBeforeReadingConfig',
-      phrases: ['Prepare an approved typed plan before settling new results.'],
+      phrases: ['Start a new workflow from an approved typed plan.'],
     },
   },
   {

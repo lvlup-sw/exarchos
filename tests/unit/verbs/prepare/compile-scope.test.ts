@@ -5,6 +5,7 @@
  * The expectations are written by hand from those inputs.
  */
 
+import { currentCompileInput } from '../../../helpers/capsule/current-compile-input.js';
 import { describe, expect, it } from 'vitest';
 
 import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
@@ -32,7 +33,7 @@ const SCOPE = {
 
 /** The input of one compilation of two ready tasks with the fixture scope. */
 function input(): CompileCapsuleInput {
-  return { ...unpinnedInput(), pin: { scope: SCOPE, baseCommit: BASE_COMMIT } };
+  return currentCompileInput({ ...unpinnedInput(), pin: { scope: SCOPE, baseCommit: BASE_COMMIT } });
 }
 
 /** The same input with no pin, as a direct caller of the compiler can pass it. */
@@ -82,12 +83,12 @@ describe('the compiler pins the scope and the base commit', () => {
       'T-2': { riskTier: 'medium', boundaryTouching: false, baseRef: BASE_REF, baseCommit: BASE_COMMIT },
     });
     expect(RemitCapsuleV1Schema.parse(outcome.capsule).settlementContract.scope?.checkout).toBe('/repos/compile-scope');
-    expect(outcome.capsule.provenance.compilerVersion).toBe('remit-prepare-7');
+    expect(outcome.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
   });
 
   /**
    * The fork statement follows the verification patterns, and it names the base and the commit.
-   * A caller that passes no pin gets a capsule with no scope, no base commit and no fork statement.
+   * A compilation without scope and base commit cannot publish a prepared capsule.
    */
   it('CompileCapsule_TheForkStatement_NamesTheBaseAndTheCommit', () => {
     const outcome = compileDelegationCapsule(input());
@@ -98,14 +99,7 @@ describe('the compiler pins the scope and the base commit', () => {
     );
     expect(outcome.capsule.knowledge.patterns).toHaveLength(3);
 
-    const unpinned = compileDelegationCapsule(unpinnedInput());
-    if (!unpinned.ok) throw new Error(unpinned.refusal.message);
-    expect(unpinned.capsule.settlementContract.scope).toBeUndefined();
-    expect(unpinned.capsule.settlementContract.taskVerification?.['T-1']).toStrictEqual({
-      riskTier: 'high',
-      boundaryTouching: true,
-      baseRef: BASE_REF,
-    });
-    expect(unpinned.capsule.knowledge.patterns.map((pattern) => pattern.statement).join(' ')).not.toContain('forks from');
+    const unpinned = compileDelegationCapsule({ ...input(), pin: undefined });
+    expect(unpinned).toMatchObject({ ok: false, refusal: { code: 'CAPSULE_UNSOUND' } });
   });
 });

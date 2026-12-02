@@ -16,7 +16,6 @@ import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
 import { EVENT_EMISSION_REGISTRY, EventTypes } from '../../../src/events/schemas.js';
 import { ANNOTATED_EVENTS, EVENT_ANNOTATIONS } from '../../../src/events/event-annotations.js';
-import type { EventAnnotationSource } from '../../../src/events/event-declarations.js';
 import type { EventRegistration } from '../../../src/events/event-registration.js';
 import { auditLiveReportCouplingRatchet, censusLiveReportCoupling } from './bindings/events.js';
 import {
@@ -27,6 +26,7 @@ import {
   formatReportCouplingRatchet,
   formatReportCouplingSeedAudit,
   reportCouplingSeedDigest,
+  type EventAnnotationSource,
 } from './report-coupling-census.js';
 import {
   REPORT_COUPLING_SEED,

@@ -18,7 +18,7 @@ import {
   sourceEmitsEvidence,
   witnessRunnerDurability,
   type OwnershipCensusModel,
-} from '../../../../src/verbs/gates/gate-ownership-census.js';
+} from '../../../../tools/conformance/src/censuses/gate-ownership-census.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 const EVIDENCE_TYPE = ADMISSION_EVENT_TYPES.EVIDENCE_RECORDED;

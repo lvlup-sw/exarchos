@@ -10,7 +10,6 @@
 import { describe, expect, it } from 'vitest';
 
 import type { WorkflowEvent } from '../../../../src/events/schemas.js';
-import type { GuardConfigOptions } from '../../../../src/projections/guard-input/config.js';
 import {
   foldGuardInput,
   foldWorkflowState,
@@ -22,14 +21,6 @@ import { resolveGateSet } from '../../../../src/workflow/phase-kind.js';
 
 /** The stream id of the rows of this file. */
 const FEATURE_ID = 'guard-fold';
-
-/** The options that set each mutation field to a valid value. */
-const MUTATION_OPTIONS: GuardConfigOptions = {
-  mutationEnforcement: 'block',
-  mutationThreshold: 80,
-  maxNoCoverage: 2,
-};
-
 /** Returns one row with the envelope fields that the store gives a row. */
 function row(sequence: number, type: string, data: Record<string, unknown>): WorkflowEvent {
   return {
@@ -195,7 +186,6 @@ describe('the guard fold', () => {
 
   /**
    * With `config`, the fold computes the config from its own tier and boundary status.
-   * Only the high-tier stream gets the mutation fields.
    */
   it('FoldGuardInput_Config_ReadsTheTierOfTheFold', () => {
     const rows = [...delegateRows(), row(4, 'state.patched', { patch: { riskTier: 'high', boundaryTouching: true } })];
@@ -203,8 +193,8 @@ describe('the guard fold', () => {
     const highReviews = resolveGateSet('REVIEW', { riskTier: 'high', boundaryTouching: true, workflowType: 'feature' })
       .flatMap((gate) => (gate.family === 'review' ? [gate.gate] : []));
 
-    const fold = foldGuardInput(rows, { config: MUTATION_OPTIONS });
-    const medium = foldGuardInput(mediumRows, { config: MUTATION_OPTIONS });
+    const fold = foldGuardInput(rows, { config: { maxPlanRevisions: 3 } });
+    const medium = foldGuardInput(mediumRows, { config: { maxPlanRevisions: 3 } });
     const noConfig = foldGuardInput(rows);
 
     expect(highReviews).toEqual(['review']);
@@ -212,17 +202,12 @@ describe('the guard fold', () => {
       riskTier: 'high',
       boundaryTouching: true,
       _requiredReviews: highReviews,
-      _mutationEnforcement: 'block',
-      _mutationThreshold: 80,
-      _maxNoCoverage: 2,
+      _maxPlanRevisions: 3,
     });
     expect(medium._requiredReviews).toEqual(['review']);
-    for (const key of ['_mutationEnforcement', '_mutationThreshold', '_maxNoCoverage']) {
-      expect(Object.hasOwn(medium, key)).toBe(false);
-    }
-    for (const key of ['_requiredReviews', '_mutationEnforcement', '_mutationThreshold', '_maxNoCoverage']) {
-      expect(Object.hasOwn(noConfig, key)).toBe(false);
-    }
+    expect(medium._maxPlanRevisions).toBe(3);
+    expect(noConfig).not.toHaveProperty('_requiredReviews');
+    expect(noConfig).not.toHaveProperty('_maxPlanRevisions');
   });
 
   /** Two folds of the same rows and options give equal inputs, and neither fold changes a row. */

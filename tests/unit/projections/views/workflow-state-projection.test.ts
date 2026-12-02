@@ -172,13 +172,13 @@ describe('WorkflowStateProjection workflow lifecycle', () => {
 });
 
 describe('WorkflowStateProjection retired feature phases', () => {
-  it('Apply_FeatureTransitionToMergePending_ReadsAsDelegate', () => {
+  it('Apply_FeatureTransitionToMergePending_PreservesRecordedPhase', () => {
     let view = workflowStateProjection.init();
     view = workflowStateProjection.apply(view, makeEvent('workflow.started', { featureId: 'f', workflowType: 'feature' }));
     view = workflowStateProjection.apply(view, makeEvent('workflow.transition', { from: 'plan-review', to: 'delegate' }));
     view = workflowStateProjection.apply(view, makeEvent('workflow.transition', { from: 'delegate', to: 'merge-pending' }));
 
-    expect(view.phase).toBe('delegate');
+    expect(view.phase).toBe('merge-pending');
   });
 
   it('Apply_OtherTypeTransitionToMergePending_KeepsThePhase', () => {

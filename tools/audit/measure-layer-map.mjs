@@ -27,7 +27,7 @@ const X = (destination, why) => ({ exception: true, destination, why });
 
 const MAP = {
   adapters:      M("adapters", "CLI and MCP over one dispatch core — L8 itself."),
-  architecture:  X("tools/conformance/", "Conformance scanners and seam audits. They read the tree; they are not part of it. Extraction named in the plan."),
+  architecture:  M("events", "The effect ledger stays in the product. Event registrations and provider validation share its effect vocabulary. Standalone censuses live in tools/conformance/."),
   cli:           M("adapters", "Follow-loop and formatter are CLI adapter surface."),
   config:        M("workflow", "Cross-cutting by nature, but its output is the resolved config the dispatch context and workflow guards read. Placed at its consumer, not split."),
   contract:      M("contract", "Authority collection, digests, IR and admission — the contract half of the L5 split. Task 014 folded schemas/, sdk/ and shared/ in: all three are contract surface."),

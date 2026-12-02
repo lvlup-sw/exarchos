@@ -534,11 +534,6 @@ describe('ViewMaterializer StorageBackend Integration', () => {
   });
 });
 
-/**
- * The view cache and the snapshot store have no fold version. An older fold can have cached a feature view in the retired
- * `merge-pending` phase. A load reads that phase as `delegate`, so a later event does not leave it in place.
- * The fixture view is cached at sequence 3, and the next patch is past that high-water mark.
- */
 describe('ViewMaterializer stale merge-pending workflow-state cache', () => {
   function staleMergePendingView(): WorkflowStateView {
     const events: WorkflowEvent[] = [
@@ -558,7 +553,7 @@ describe('ViewMaterializer stale merge-pending workflow-state cache', () => {
     data: { fields: ['integrationTip'], patch: { integrationTip: 'abc1234' } },
   } as WorkflowEvent;
 
-  it('LoadFromSnapshot_BackendCacheInMergePending_ReadsDelegateWhenAPatchArrives', async () => {
+  it('LoadFromSnapshot_BackendCacheInMergePending_PreservesPhaseWhenAPatchArrives', async () => {
     const backend = new InMemoryBackend();
     backend.setViewCache('feat-stale', WORKFLOW_STATE_VIEW, staleMergePendingView(), 3);
     const materializer = new ViewMaterializer({ backend });
@@ -567,10 +562,10 @@ describe('ViewMaterializer stale merge-pending workflow-state cache', () => {
     expect(await materializer.loadFromSnapshot('feat-stale', WORKFLOW_STATE_VIEW)).toBe(true);
     const view = materializer.materialize<WorkflowStateView>('feat-stale', WORKFLOW_STATE_VIEW, [nextPatch]);
 
-    expect(view.phase).toBe('delegate');
+    expect(view.phase).toBe('merge-pending');
   });
 
-  it('LoadFromSnapshot_SnapshotStoreInMergePending_ReadsDelegate', async () => {
+  it('LoadFromSnapshot_SnapshotStoreInMergePending_PreservesPhase', async () => {
     const snapshotStore = {
       save: vi.fn().mockResolvedValue(undefined),
       load: vi.fn().mockResolvedValue({ view: staleMergePendingView(), highWaterMark: 3, savedAt: '2026-11-01T00:00:02Z', schemaVersion: '1.0' }),
@@ -581,13 +576,7 @@ describe('ViewMaterializer stale merge-pending workflow-state cache', () => {
 
     expect(await materializer.loadFromSnapshot('feat-stale', WORKFLOW_STATE_VIEW)).toBe(true);
 
-    expect(materializer.getState<WorkflowStateView>('feat-stale', WORKFLOW_STATE_VIEW)?.view.phase).toBe('delegate');
-  });
-
-  it('FromSnapshot_CurrentPhase_ReturnsTheSameView', () => {
-    const view = { ...staleMergePendingView(), phase: 'review' };
-
-    expect(workflowStateProjection.fromSnapshot?.(view)).toBe(view);
+    expect(materializer.getState<WorkflowStateView>('feat-stale', WORKFLOW_STATE_VIEW)?.view.phase).toBe('merge-pending');
   });
 });
 

@@ -8,7 +8,7 @@ import {
   DEFAULT_CHECK_BUDGET_MS,
   resolveInvariantsCatalog,
 } from '../../../../src/verbs/doctor/probes.js';
-import { ReservedNamespaceError } from '../../../../src/architecture/catalog-merge.js';
+import { ReservedNamespaceError } from '../../../../src/workflow/policy/catalog-merge.js';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
 /** Minimal DispatchContext fake. Only fields buildProbes reads are set. */

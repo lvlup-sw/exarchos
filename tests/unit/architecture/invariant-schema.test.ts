@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   InvariantEntryV3Schema,
   type InvariantEntryV3,
-} from '../../../src/architecture/invariant-schema.js';
+} from '../../../src/workflow/policy/invariant-schema.js';
 
 describe('InvariantEntryV3Schema', () => {
   /** A minimal entry holds only the required fields. Each absent v3 field parses to `undefined`. */

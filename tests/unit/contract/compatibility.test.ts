@@ -10,7 +10,7 @@ import {
   changeClassSeverity,
   requiresMixedVersionRefusal,
   type ChangeClass,
-} from '../../../src/contract/compatibility.js';
+} from '../../../tools/conformance/src/contract/compatibility.js';
 
 describe('compatibility — semver segment helpers', () => {
   it('MajorMinor_ParseCoreSegments', () => {

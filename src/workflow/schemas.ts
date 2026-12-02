@@ -75,32 +75,7 @@ export const FEATURE_PHASES = [
   'blocked',
 ] as const;
 
-/** The phase that each retired feature phase of a persisted state reads as. */
-const RETIRED_FEATURE_PHASES: Readonly<Record<string, (typeof FEATURE_PHASES)[number]>> = {
-  ideate: 'plan',
-  'merge-pending': 'delegate',
-};
-
-/**
- * Returns the phase that a stored or folded phase of a workflow reads as.
- * A feature log or state file can hold a retired feature phase. This function reads it as the schema does.
- * Each other phase and each other workflow type returns unchanged.
- */
-export function readStoredPhase(workflowType: unknown, phase: string): string {
-  if (workflowType !== 'feature' || !Object.hasOwn(RETIRED_FEATURE_PHASES, phase)) return phase;
-  return RETIRED_FEATURE_PHASES[phase] ?? phase;
-}
-
-/**
- * Feature workflows start at `plan` and never produce `ideate`. The feature machine has no
- * `merge-pending` substate, because the harness lands each task head and settle observes it.
- * The schema reads a persisted `ideate` phase as `plan` and a persisted `merge-pending` phase as
- * `delegate`, so a historical feature state still parses.
- */
-export const FeaturePhaseSchema = z.preprocess(
-  (val) => (typeof val === 'string' && Object.hasOwn(RETIRED_FEATURE_PHASES, val) ? RETIRED_FEATURE_PHASES[val] : val),
-  z.enum(FEATURE_PHASES),
-);
+export const FeaturePhaseSchema = z.enum(FEATURE_PHASES);
 
 /** Debug workflow phases. The `debug-*` phases are the compound sub-states of the thorough track, and the `hotfix-*` phases those of the hotfix track. */
 export const DebugPhaseSchema = z.enum([
@@ -168,10 +143,7 @@ export const TestingStrategySchema = z.object({
   performanceSLAs: z.array(PerformanceSLASchema).optional(),
 });
 
-export const TaskStatusSchema = z.preprocess(
-  (val) => (val === 'completed' ? 'complete' : val),
-  z.enum(['pending', 'in_progress', 'complete', 'failed']),
-);
+export const TaskStatusSchema = z.enum(['pending', 'in_progress', 'complete', 'failed']);
 
 export const TaskSchema = z.object({
   id: z.string(),
@@ -206,7 +178,7 @@ export const WorktreeSchema = z.object({
 );
 
 /**
- * The persisted shape of `mergeOrchestrator.preflight`. The retired `merge_orchestrate` preflight wrote it, and old states keep this shape.
+ * The shape of `mergeOrchestrator.preflight` in stored workflow state.
  * The sub-results stay open, and `.passthrough()` accepts fields that a newer composer adds.
  */
 const MergeOrchestratorPreflightSchema = z.object({
@@ -248,8 +220,7 @@ export const SynthesisSchema = z.object({
 }).passthrough();
 
 /**
- * The intent of a change, from the diff and the transcript, that the retired code-review path derived.
- * Old `state.patched` events hold it at `artifacts.intent`, so the schema stays to read them.
+ * The intent of a change derived from the diff and the transcript. Stored `state.patched` events hold it at `artifacts.intent`.
  * `.passthrough()` accepts later enrichment fields.
  */
 export const WorkflowIntentSchema = z.object({
@@ -454,7 +425,6 @@ export const ErrorCode = {
   STATE_NOT_FOUND: 'STATE_NOT_FOUND',
   STATE_ALREADY_EXISTS: 'STATE_ALREADY_EXISTS',
   STATE_CORRUPT: 'STATE_CORRUPT',
-  MIGRATION_FAILED: 'MIGRATION_FAILED',
   INVALID_TRANSITION: 'INVALID_TRANSITION',
   GUARD_FAILED: 'GUARD_FAILED',
   CIRCUIT_OPEN: 'CIRCUIT_OPEN',
@@ -471,11 +441,9 @@ export const ErrorCode = {
   FILE_IO_ERROR: 'FILE_IO_ERROR',
   EVENT_APPEND_FAILED: 'EVENT_APPEND_FAILED',
   VERSION_CONFLICT: 'VERSION_CONFLICT',
-  EVENT_MIGRATION_FAILED: 'EVENT_MIGRATION_FAILED',
   EVENT_STORE_NOT_CONFIGURED: 'EVENT_STORE_NOT_CONFIGURED',
   /**
-   * The snapshot sidecar write of the retired checkpoint action failed.
-   * No kept action gives this code, and stored receipts keep it.
+   * A checkpoint snapshot sidecar write failed. Stored receipts can contain this code.
    */
   SNAPSHOT_WRITE_FAILED: 'SNAPSHOT_WRITE_FAILED',
   /**
@@ -516,7 +484,7 @@ export const RESERVED_FIELDS_DESCRIPTOR = {
     workflowType: 'Immutable after the start. Run `remit prepare` with a new typed plan if a different type is needed.',
     featureId: 'Immutable identity field. The featureId is fixed at the start.',
     createdAt: 'Immutable timestamp. The prepare bootstrap sets it.',
-    version: 'Schema version. Bumped only by the migration pipeline.',
+    version: 'Schema version. Identifies the state layout.',
     '^_.*': 'Event-store/projection metadata. Settle, the prepare bootstrap and task_complete write it. Do not write the underscore field directly.',
   },
 } as const;

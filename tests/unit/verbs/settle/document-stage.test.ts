@@ -9,7 +9,7 @@ import { realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
 import { documentClaimsOfRequest } from '../../../../src/verbs/settle/claim-codec.js';
 import { documentShapeFindings, judgeDocuments } from '../../../../src/verbs/settle/document-stage.js';

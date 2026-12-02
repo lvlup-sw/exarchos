@@ -87,15 +87,13 @@ describe('DetectDesiredState_DerivesCommands_FromLayeredResolver', () => {
   });
 
   /**
-   * No toolchain seeds a mutation command, and the loader removes a declared `mutation` key.
-   * A node repo with that key gets no `mutation` command in its desired state.
+   * Node detection resolves the supported test command.
    */
-  it('DetectDesiredState_NodeFixtureWithMutationKey_ResolvesNoMutationCommand', async () => {
+  it('DetectDesiredState_NodeFixture_ResolvesSupportedCommands', async () => {
     writeFileSync(
       join(dir, 'package.json'),
       JSON.stringify({ scripts: { 'test:run': 'vitest run', typecheck: 'tsc --noEmit' } }),
     );
-    writeFileSync(join(dir, '.remit.yml'), 'mutation: npx stryker run\n');
 
     const resolved = await isolatedSync(() => resolveVerificationRuntime(dir));
     expect('mutation' in resolved).toBe(false);

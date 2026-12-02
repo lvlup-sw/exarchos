@@ -14,13 +14,13 @@ import {
   RemitCapsuleV1Schema,
   type RemitCapsuleV1,
 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import {
   CAPSULE_REFERENCE_VIOLATION_KINDS,
   type CapsuleReferenceViolationKind,
   resolveCapsuleReferences,
 } from '../../../../src/contract/capsule/capsule-references.js';
-import { compilerPolicy } from '../../../../src/contract/capsule/compiler-policy.js';
+import { resolvePreparedCapsuleReferences } from '../../../../src/contract/capsule/capsule-references.js';
 
 /** A kernel definition that the published contract accepts, with one step for each id. */
 function kernelDefinition(stepIds: readonly string[]): unknown {
@@ -62,9 +62,6 @@ function bend(
 }
 
 const REFERENCE_CASES: readonly ReferenceCase[] = [
-  bend('compiler-eight-without-semantics', 'compiler-semantics', 'provenance.compilerVersion', base => ({
-    ...base, provenance: { ...base.provenance, compilerVersion: 'remit-prepare-8' },
-  })),
   bend(
     'two tasks sharing an id',
     'duplicate-task-id',
@@ -295,7 +292,12 @@ describe('capsule reference integrity', () => {
   );
 
   it('CapsuleReferences_EveryDeclaredKind_HasAFixture', () => {
-    const covered = new Set(REFERENCE_CASES.map((c) => c.kind));
+    const capsule = baseValidCapsule();
+    const compilerViolations = resolvePreparedCapsuleReferences({
+      ...capsule,
+      provenance: { ...capsule.provenance, compilerVersion: 'remit-prepare-9' },
+    }).violations;
+    const covered = new Set([...REFERENCE_CASES.map((c) => c.kind), ...compilerViolations.map((v) => v.kind)]);
     const uncovered = CAPSULE_REFERENCE_VIOLATION_KINDS.filter((kind) => !covered.has(kind));
     expect(
       uncovered,
@@ -444,73 +446,16 @@ describe('capsule reference integrity', () => {
   });
 });
 
-/** Only compiler 8-vcs pins an integration ref. Each other compiler keeps its historical result and refuses the term. */
-describe('compiler 8-vcs integration term', () => {
-  const integration = { ref: 'refs/heads/integration' };
-  const named = (version: string, withTerm: boolean): RemitCapsuleV1 => {
-    const base = baseValidCapsule();
-    return RemitCapsuleV1Schema.parse({ ...base, provenance: { ...base.provenance, compilerVersion: version },
-      settlementContract: { ...base.settlementContract, ...(withTerm ? { integration } : {}) } });
-  };
-  const places = (capsule: RemitCapsuleV1): string[] =>
-    resolveCapsuleReferences(capsule).violations.map((v) => `${v.kind}@${v.at}`).sort();
-
-  /** Compiler 8-vcs without the term refuses at the term, and with the term it keeps exactly the compiler 8 result. */
-  it('CompilerPolicy_EightVcsRequiresTheIntegrationRef', () => {
-    const eight = places(named('remit-prepare-8', false));
-    expect(eight).toContain('compiler-semantics@provenance.compilerVersion');
-    expect(places(named('remit-prepare-8-vcs', true))).toEqual(eight);
-    expect(places(named('remit-prepare-8-vcs', false))).toEqual([...eight, 'compiler-semantics@settlementContract.integration'].sort());
-    const missing = resolveCapsuleReferences(named('remit-prepare-8-vcs', false)).violations
-      .find((v) => v.at === 'settlementContract.integration');
-    expect(missing).toMatchObject({ ref: 'remit-prepare-8-vcs', message: 'Compiler 8-vcs and compiler 9 require the integration ref.' });
-  });
-
-  /** Compiler 8 and the historical fixture compiler keep their results, and each refuses an integration term. */
-  it('CompilerPolicy_OtherCompilersRefuseTheIntegrationRef', () => {
-    expect(resolveCapsuleReferences(named('capsule-compiler-0', false))).toEqual({ ok: true, violations: [] });
-    for (const version of ['capsule-compiler-0', 'remit-prepare-7', 'remit-prepare-8']) {
-      const withTerm = places(named(version, true));
-      expect(withTerm, version).toEqual([...places(named(version, false)), 'compiler-semantics@settlementContract.integration'].sort());
-    }
-  });
-
-  /**
-   * The decoder maps 8, 8-vcs, 9 and 10 to the immutable semantics, and 8-vcs and later to integration.
-   * It maps 9 and 10 to stages, and only 10 to the workflow stages. It keeps each historical name.
-   */
-  it('CompilerPolicy_DecoderKeepsEveryHistoricalMapping', () => {
-    expect(compilerPolicy('remit-prepare-8')).toEqual({ immutable: true, integration: false, fullDefinition: true, stages: false, workflowStages: false });
-    expect(compilerPolicy('remit-prepare-8-vcs')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: false, workflowStages: false });
-    expect(compilerPolicy('remit-prepare-9')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: false });
-    expect(compilerPolicy('remit-prepare-10')).toEqual({ immutable: true, integration: true, fullDefinition: true, stages: true, workflowStages: true });
-    for (const version of ['remit-prepare-7', 'remit-prepare-11', 'remit-prepare-99']) {
-      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: true, stages: false, workflowStages: false });
-    }
-    for (const version of ['capsule-compiler-0', 'remit-prepare-5', 'remit-prepare-6', 'remit-prepare-8-other', 'new-compiler', '']) {
-      expect(compilerPolicy(version), version).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
-    }
-    expect(compilerPolicy(undefined)).toEqual({ immutable: false, integration: false, fullDefinition: false, stages: false, workflowStages: false });
-  });
-
-  /** The schema takes an empty task list and an empty result list. Only a compiler 10 capsule with no task stage passes the reference pass with them. */
-  it('CompilerPolicy_OnlyCompilerTenHasNoTask', () => {
-    const base = named('remit-prepare-8-vcs', true);
-    const empty = RemitCapsuleV1Schema.parse({ ...base, graph: { ...base.graph, tasks: [], dependencies: [], joins: [] },
-      contracts: { ...base.contracts, taskResults: {} },
-      settlementContract: { ...base.settlementContract, requiredResults: [], taskVerification: {} } });
-    expect(resolveCapsuleReferences(empty).violations.map((v) => v.message))
-      .toContain('Only a compiler 10 capsule with no task stage has no task and requires no result.');
-  });
-
-  /** The term is a full local branch ref. A short name, a remote ref, a range and a revision expression are refused by the schema pattern. */
-  it('CompilerPolicy_IntegrationRefIsAFullBranchRefPattern', () => {
-    const base = named('remit-prepare-8-vcs', true);
-    for (const ref of ['integration', 'refs/heads/a..b', 'refs/remotes/origin/main', 'refs/heads/-x', 'refs/heads/a@{1}']) {
-      const parsed = RemitCapsuleV1Schema.safeParse({ ...base, settlementContract: { ...base.settlementContract, integration: { ref } } });
-      expect(parsed.success, ref).toBe(false);
-    }
-  });
+describe('current compiler custody', () => {
+  it.each(['remit-prepare-7', 'remit-prepare-8', 'remit-prepare-8-vcs', 'remit-prepare-9', 'remit-prepare-11'])(
+    'refuses compiler %s',
+    (compilerVersion) => {
+      const base = baseValidCapsule();
+      const result = resolvePreparedCapsuleReferences({ ...base, provenance: { ...base.provenance, compilerVersion } });
+      expect(result.ok).toBe(false);
+      expect(result.violations).toEqual([expect.objectContaining({ kind: 'compiler-semantics', at: 'provenance.compilerVersion' })]);
+    },
+  );
 });
 
 /**
@@ -533,7 +478,7 @@ describe('compiler 10 stage list', () => {
         ...(taskCount > 0 ? { integration } : {}) } });
   };
   const stageFindings = (capsule: RemitCapsuleV1): string[] =>
-    resolveCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')
+    resolvePreparedCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')
       || (v.at === 'graph.tasks' && v.message.startsWith('A task batch holds'))
       || v.at === 'settlementContract.integration').map((v) => v.message).sort();
   const single = { kind: 'single-agent', stageId: 'implementing', stepId: 'implementing' };
@@ -566,8 +511,8 @@ describe('compiler 10 stage list', () => {
   });
 });
 
-/** Only compiler 9 lists stages. The list is one task-batch stage, then at most one critic, then at most one boundary. */
-describe('compiler 9 stage list', () => {
+/** Stage identity and order must agree with a current capsule. */
+describe('prepared stage identity and order', () => {
   const integration = { ref: 'refs/heads/integration' };
   const review = {
     acceptance: { rule: 'compute-verdict-v1', maxHigh: 0, blockOnReason: true },
@@ -582,7 +527,7 @@ describe('compiler 9 stage list', () => {
       settlementContract: { ...base.settlementContract, integration } });
   };
   const stageFindings = (capsule: RemitCapsuleV1): string[] =>
-    resolveCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')).map((v) => v.message).sort();
+    resolvePreparedCapsuleReferences(capsule).violations.filter((v) => v.at.startsWith('graph.stages')).map((v) => v.message).sort();
   const full = [
     { kind: 'task-batch', stageId: 'delegate', stepId: 'delegate' },
     { kind: 'critic', stageId: 'review', stepId: 'review', reviewContext: review },
@@ -590,38 +535,30 @@ describe('compiler 9 stage list', () => {
   ];
 
   /** A compiler 9 capsule with the full ordered list has no stage finding, and one with no list is refused. */
-  it('Stages_CompilerNineRequiresTheOrderedList', () => {
-    expect(stageFindings(staged('remit-prepare-9', full))).toEqual([]);
-    expect(stageFindings(staged('remit-prepare-9', undefined))).toEqual(['Compiler 9 requires the stage list.']);
+  it('Stages_PreparedCapsuleRequiresTheOrderedList', () => {
+    expect(stageFindings(staged('remit-prepare-10', full))).toEqual([]);
+    expect(stageFindings(staged('remit-prepare-10', undefined))).toEqual(['The prepared capsule requires a stage list.']);
   });
 
-  /** Each earlier compiler refuses a stage list. */
-  it('Stages_EarlierCompilersRefuseTheList', () => {
-    for (const version of ['remit-prepare-8', 'remit-prepare-8-vcs', 'capsule-compiler-0']) {
-      expect(stageFindings(staged(version, full)), version).toContain('Only compiler 9 and compiler 10 list the stages.');
-    }
-  });
-
-  /** A list out of order, a boundary with no critic and a second task batch are each refused. */
+  /** A list out of order and a second task batch are each refused. */
   it.each<[string, readonly Record<string, unknown>[]]>([
     ['critic first', [full[1] ?? {}, full[0] ?? {}]],
-    ['boundary with no critic', [full[0] ?? {}, full[2] ?? {}]],
     ['two task batches', [full[0] ?? {}, full[0] ?? {}]],
     ['boundary before critic', [full[0] ?? {}, full[2] ?? {}, full[1] ?? {}]],
   ])('Stages_%s_IsRefused', (_name, stages) => {
-    expect(stageFindings(staged('remit-prepare-9', stages)))
-      .toContain('The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
+    expect(stageFindings(staged('remit-prepare-10', stages)))
+      .toContain('The stages are one first stage that is a task batch, a single-agent stage or a document stage, then the later stages, with a boundary stage last.');
   });
 
   /** A stage id that differs from its step id, a stage id that names a task and an unbound review invariant are each refused. */
   it('Stages_IdentityAndReviewInvariantsAreChecked', () => {
-    expect(stageFindings(staged('remit-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'critic' }])))
+    expect(stageFindings(staged('remit-prepare-10', [full[0] ?? {}, { ...full[1], stageId: 'critic' }])))
       .toContain('A stage id equals its step id and names no task.');
-    expect(stageFindings(staged('remit-prepare-9', [full[0] ?? {}, { ...full[1], stageId: 'task-compile', stepId: 'task-compile' }])))
+    expect(stageFindings(staged('remit-prepare-10', [full[0] ?? {}, { ...full[1], stageId: 'task-compile', stepId: 'task-compile' }])))
       .toContain('A stage id equals its step id and names no task.');
-    expect(stageFindings(staged('remit-prepare-9', [full[0] ?? {}, { ...full[1], reviewContext: { ...review, invariantIds: ['INV-404'] } }])))
+    expect(stageFindings(staged('remit-prepare-10', [full[0] ?? {}, { ...full[1], reviewContext: { ...review, invariantIds: ['INV-404'] } }])))
       .toContain('A review invariant names an invariant of the authority.');
-    expect(stageFindings(staged('remit-prepare-9', [{ ...full[0], stageId: 'build', stepId: 'build' }])))
+    expect(stageFindings(staged('remit-prepare-10', [{ ...full[0], stageId: 'build', stepId: 'build' }])))
       .toContain('The task stage names the stage of each task.');
   });
 });

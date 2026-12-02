@@ -52,15 +52,17 @@ export const InvariantAuditReviewSchema = z.object({
 
 export type InvariantAuditReview = z.infer<typeof InvariantAuditReviewSchema>;
 
+export const InvariantOutcomeSchema = z.enum(['passed', 'failed', 'unresolved', 'not_applicable']);
+
 export const InvariantEvidenceSchema = z.object({
   policyDigest: DigestSchema,
-  base: z.string(),
-  tip: z.string(),
+  base: z.string().optional(),
+  tip: z.string().optional(),
   paths: z.array(z.string()).max(4096),
   inputs: z.array(z.object({ ids: z.array(SharedStableIdSchema), diff: z.string().max(524_288) }).strict()).max(64),
   results: z.array(z.object({
     id: SharedStableIdSchema,
-    outcome: z.enum(['passed', 'failed', 'unresolved']),
+    outcome: InvariantOutcomeSchema,
     detail: z.string().max(4_096).optional(),
   }).strict()).max(64),
 }).strict();

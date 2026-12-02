@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { projectCatalog } from '../../../src/architecture/project-catalog.js';
-import type { InvariantEntry } from '../../../src/architecture/invariants-loader.js';
+import { projectCatalog } from '../../../src/workflow/policy/project-catalog.js';
+import type { InvariantEntry } from '../../../src/workflow/policy/invariants-loader.js';
 
 /**
  * Builds a minimal `InvariantEntry`. The projection reads only `axis`, `appliesTo`, `phaseAffinity`

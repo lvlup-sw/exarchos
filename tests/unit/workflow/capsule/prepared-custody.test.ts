@@ -1,10 +1,8 @@
 /**
- * Custody witnesses distinguish legacy lookup from whole-plan authority.
+ * Custody witnesses check approved whole-plan authority.
  * @oracle-sources: ../../../../src/workflow/design-record/validate.ts, literal corruptions and expected identities in this file
  */
-import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import { describe, expect, it } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import { capsuleDigest, contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { decodePreparedBundle, encodePreparedBundle } from '../../../../src/contract/capsule/prepared-bundle.js';
 import { WorkflowPreparedData } from '../../../../src/events/schemas.js';
@@ -20,7 +18,7 @@ function selected(rows = [prepared()]) {
 
 describe('prepared custody', () => {
   it('Legacy_NamedAndLatestUtilities_KeepSkippedMalformedRows', () => {
-    const good = prepared(fixture(textOf(), false));
+    const good = prepared();
     const bad = row(2, 'workflow.prepared', {});
     expect(preparedRecordOf([good, bad], 7)?.sequence).toBe(1);
     expect(latestPreparedRecordOf([good, bad])?.sequence).toBe(1);
@@ -37,7 +35,7 @@ describe('prepared custody', () => {
     expect(authority.kind).toBe('typed');
     if (authority.kind !== 'typed') throw new Error('Expected typed authority');
     expect(authority.snapshot.tasks.map(t => t.id)).toEqual(['task-compile', 'task-verify', 'later']);
-    expect(authority.selection.record.taskCount).toBe(2);
+    expect(authority.selection.record.taskCount).toBe(3);
     expect(verifyPreparedCustody(selected(), { ...bundle, designRecord: { reference: '../display-only', text: textOf() } }).kind).toBe('typed');
   });
   it('Custody_MissingTypedRecord_FailsClosed', () => {
@@ -97,13 +95,6 @@ describe('prepared custody', () => {
     expect(() => verifyPreparedCustody(selected([prepared(changed)]), changed)).toThrow(/source/i);
     expect(capsuleDigest(original.capsule)).not.toBe(capsuleDigest(capsule));
   });
-  it('Custody_LegacyAbsentSkipsAndPinnedEmptySkipsRemainDistinct', () => {
-    const original = fixture(textOf(), false);
-    const { skipPhases: _skip, ...contract } = original.capsule.settlementContract;
-    const legacy = { ...original, capsule: { ...original.capsule, provenance: { ...original.capsule.provenance, compilerVersion: 'remit-prepare-6' }, settlementContract: contract } };
-    expect(verifyPreparedCustody(selected([prepared(legacy)]), legacy).skipPhases).toBeUndefined();
-    expect(verifyPreparedCustody(selected(), fixture()).skipPhases).toEqual([]);
-  });
   it('Custody_OrderedRepeatedAndUnknownSkipsRemainExact', () => {
     const original = fixture();
     const skips = ['unknown', 'plan-review', 'plan-review', 'unknown'];
@@ -115,42 +106,21 @@ describe('prepared custody', () => {
     const bundle = { ...original, capsule: { ...original.capsule, settlementContract: { ...original.capsule.settlementContract, skipPhases: [skip] } } };
     expect(verifyPreparedCustody(selected([prepared(bundle)]), bundle).skipPhases).toEqual([skip]);
   });
-  it('Custody_KernelOnlyLegacyRemainsUnsupported_AndNewPinCannotDisappear', () => {
-    const original = fixture(textOf(), false);
-    const definition = fixtureStageKernel().definition;
-    expect(definition.name).toBe('remit.feature');
-    expect(Object.hasOwn(definition, 'remit')).toBe(false);
-    const bundle = { ...original, definition, capsule: { ...original.capsule,
-      identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) },
-      provenance: { ...original.capsule.provenance, compilerVersion: 'remit-prepare-5' } } };
-    const decoded = decodePreparedBundle(encodePreparedBundle(bundle));
-    expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded)).toMatchObject({ kind: 'legacy' });
-    expect(verifyPreparedCustody(selected([prepared(bundle)]), decoded).pinnedDefinition?.name).toBe('remit.feature');
-    const wrongType = prepared(bundle);
-    const wrongSelection = selected([{ ...wrongType, data: { ...wrongType.data, workflowType: 'debug' } }]);
-    expect(() => verifyPreparedCustody(wrongSelection, decoded)).toThrow(/workflow type/i);
-    const fresh = { ...bundle, capsule: { ...bundle.capsule, provenance: { ...bundle.capsule.provenance, compilerVersion: 'remit-prepare-7' } } };
-    expect(verifyPreparedCustody(selected([prepared(fresh)]), fresh).pinnedDefinition?.name).toBe('remit.feature');
-    const { skipPhases: _skips, ...contract } = original.capsule.settlementContract;
-    const missing = { ...original, capsule: { ...original.capsule, settlementContract: contract } };
-    expect(() => verifyPreparedCustody(selected([prepared(missing)]), missing)).toThrow(/skip/i);
+  it.each(['remit-prepare-7', 'remit-prepare-8', 'remit-prepare-8-vcs', 'remit-prepare-9', 'remit-prepare-12'])(
+    'Custody_UnsupportedCompiler_Refuses_%s', compilerVersion => {
+      const event = prepared();
+      const row = { ...event, data: { ...event.data, compilerVersion } };
+      expect(() => selected([row])).toThrow(/Unsupported prepared capsule compiler/);
+    },
+  );
+
+  it('Custody_MissingFrozenSkipPolicy_Refuses', () => {
+    const original = fixture();
+    const { skipPhases: _skip, ...contract } = original.capsule.settlementContract;
+    const bundle = { ...original, capsule: { ...original.capsule, settlementContract: contract } };
+    expect(() => verifyPreparedCustody(selected([prepared(bundle)]), bundle)).toThrow(/skip/i);
   });
-  /** Compiler 8-vcs requires a full definition as compiler 7 and later do. A name outside the rule keeps the legacy route. */
-  it('Custody_EightVcsRequiresAFullDefinition_AndOtherNamesKeepTheirRule', () => {
-    const original = fixture(textOf(), false);
-    const definition = fixtureStageKernel().definition;
-    const named = (compilerVersion: string) => ({ ...original, definition, capsule: { ...original.capsule,
-      identity: { ...original.capsule.identity, definitionVersion: contentDigest(definition) },
-      provenance: { ...original.capsule.provenance, compilerVersion } } });
-    for (const version of ['remit-prepare-8-vcs', 'remit-prepare-8', 'remit-prepare-7', 'remit-prepare-12']) {
-      const bundle = named(version);
-      expect(verifyPreparedCustody(selected([prepared(bundle)]), bundle).pinnedDefinition?.name, version).toBe('remit.feature');
-    }
-    for (const version of ['remit-prepare-5', 'remit-prepare-6', 'capsule-compiler-0', 'remit-prepare-8-other']) {
-      const bundle = named(version);
-      expect(verifyPreparedCustody(selected([prepared(bundle)]), bundle), version).toMatchObject({ kind: 'legacy' });
-    }
-  });
+
   it('Custody_MarkerAndSourceCannotHideChangedRawText', () => {
     const original = fixture();
     const edited = { ...original, designRecord: { reference: 'plan.md', text: textOf() + 'extra prose' } };
@@ -166,14 +136,6 @@ describe('prepared custody', () => {
     const event = prepared(bundle);
     const selection = selected([{ ...event, data: { ...event.data, workflowType: 'local-check' } }]);
     expect(verifyPreparedCustody(selection, bundle).pinnedDefinition?.name).toBe('local-check');
-  });
-
-  it('Authority_NamedLegacyPrefix_RemainsSeparateFromLatestTypedAuthority', () => {
-    const legacy = fixture(textOf(), false);
-    const rows = [prepared(legacy, 1), prepared(fixture(), 2)];
-    const named = selected(rows.filter(event => event.sequence <= 1));
-    expect(verifyPreparedCustody(named, legacy).kind).toBe('legacy');
-    expect(verifyPreparedCustody(selected(rows), fixture()).kind).toBe('typed');
   });
 
 });

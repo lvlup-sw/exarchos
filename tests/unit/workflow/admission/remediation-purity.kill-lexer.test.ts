@@ -5,14 +5,14 @@
 //
 // The inputs come from the shared table in `tools/test-helpers/adversarial-lexer-inputs.ts`, and no site keeps its own table.
 // They already hold `node:fs` and `node:child_process`, which are in `FORBIDDEN_IMPORT_MARKERS`, so this site needs no `withPayload` call.
-// @oracle-sources: ../../../../src/workflow/admission/remediation-purity.ts, ../../../../tools/test-helpers/superseded-site-lexers.ts
+// @oracle-sources: ../../../../tools/conformance/src/censuses/remediation-purity.ts, ../../../../tools/test-helpers/superseded-site-lexers.ts
 
 import { describe, it, expect } from 'vitest';
 import {
   auditRemediationPurity,
   extractImportSpecifiers,
   type ImportLexer,
-} from '../../../../src/workflow/admission/remediation-purity.js';
+} from '../../../../tools/conformance/src/censuses/remediation-purity.js';
 import { lexModule } from '../../../../tools/test-helpers/module-lexer.js';
 import { supersededExtractImportSpecifiers } from '../../../../tools/test-helpers/superseded-site-lexers.js';
 import { ADVERSARIAL_INPUTS } from '../../../../tools/test-helpers/adversarial-lexer-inputs.js';

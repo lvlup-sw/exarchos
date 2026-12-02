@@ -21,6 +21,8 @@ import {
 } from './census.js';
 import type { RegistrySnapshot, RegistryTool } from './extract.js';
 import { CALL_SHAPE_MODEL } from './intent-models.js';
+import { digestIdentifierSet } from '../../../../src/contract/authority-digest.js';
+import { TOOL_REGISTRY } from '../../../../src/registry.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
@@ -29,7 +31,7 @@ export const CALL_SHAPE_SUMMARY = 'tools/audit/core/call-shape/call-shape-census
 export const CALL_SHAPE_REGENERATE = 'npx tsx tools/audit/core/call-shape/measure.ts';
 
 const REGISTRY_SNAPSHOT = 'tools/audit/registered-actions-snapshot.json';
-const CONTRACT_LOCK = 'src/contract/contract-authority.lock.json';
+const LIVE_REGISTRY = 'src/registry/tools.ts';
 
 function field(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined;
@@ -67,12 +69,6 @@ export function readRegistry(text: string): RegistrySnapshot {
   };
 }
 
-function readActionIdRegistryDigest(text: string): string | null {
-  const parsed: unknown = JSON.parse(text);
-  const digest = field(field(field(parsed, 'authorities'), 'action-id-registry'), 'digest');
-  return typeof digest === 'string' ? digest : null;
-}
-
 export function readLiveCallShapeInputs(root: string = REPO_ROOT): CensusInputs {
   const read = (rel: string): string => readFileSync(path.join(root, rel), 'utf8');
   const pinnedFiles: Record<string, string> = {};
@@ -83,8 +79,10 @@ export function readLiveCallShapeInputs(root: string = REPO_ROOT): CensusInputs 
     pinnedFiles,
     registry: readRegistry(read(REGISTRY_SNAPSHOT)),
     registrySource: REGISTRY_SNAPSHOT,
-    contractLockSource: CONTRACT_LOCK,
-    actionIdRegistryDigest: readActionIdRegistryDigest(read(CONTRACT_LOCK)),
+    liveRegistrySource: LIVE_REGISTRY,
+    actionIdRegistryDigest: digestIdentifierSet(
+      TOOL_REGISTRY.flatMap(tool => tool.actions.map(action => `${tool.name}.${action.name}`)),
+    ),
   };
 }
 

@@ -8,10 +8,10 @@
  * @oracle-sources: ../../../src/verbs/tasks/tools.ts, the observations that each case hands the seam, the capsules that each case puts in custody, and the rows of the real store
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
+import { validatePreparedBundle } from '../../../src/contract/capsule/prepared-bundle.js';
 import type { CapsuleScope, RemitCapsuleV1 } from '../../../src/contract/capsule/remit-capsule.js';
-import { baseValidDefinition, scopedValidCapsule } from '../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { scopedValidCapsule } from '../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../src/dispatch/dispatch-context.js';
@@ -26,6 +26,8 @@ import { createInMemoryResolver } from '../../../src/workflow/capabilities/resol
 import { makeTempDir, rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { inScopeObserver } from '../../helpers/scoped-capsule.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
+import { settlementFixture, task } from '../../helpers/capsule/settlement-fixture.js';
+import { nodeTestProfile } from '../../helpers/verification-profile.js';
 
 /** The stream of each case. */
 const STREAM = 'feat-task-complete-scope';
@@ -135,16 +137,30 @@ function correlation(): ReturnType<typeof mintDispatchContext> {
 
 /** Records a capsule as prepared on a stream, through the production commit, so custody holds its bytes. */
 async function prepare(capsule: RemitCapsuleV1, streamId: string = STREAM): Promise<void> {
+  const terms = capsule.settlementContract;
+  const taskIds = terms.requiredResults;
+  const firstTask = taskIds[0];
+  const baseCommit = firstTask === undefined ? undefined : terms.taskVerification?.[firstTask]?.baseCommit;
+  if (terms.scope === undefined || baseCommit === undefined) throw new Error('The fixture requires scope and a base commit.');
+  const pinned = settlementFixture({
+    capsule: { ...capsule, identity: { ...capsule.identity, workflowId: streamId } },
+    scope: terms.scope,
+    baseCommit,
+    baseRef: BASE_REF,
+    profile: nodeTestProfile(),
+    tasks: taskIds.map(id => task(id)),
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(
       { stateDir, eventStore: store, enableTelemetry: false },
       {
         streamId,
-        operationId: `seed:${streamId}:${capsule.identity.capsuleVersion}`,
-        requestDigest: `sha256:seed-${streamId}-${capsule.identity.capsuleVersion}`,
+        operationId: `seed:${streamId}:${pinned.capsule.identity.capsuleVersion}`,
+        requestDigest: `sha256:seed-${streamId}-${pinned.capsule.identity.capsuleVersion}`,
         workflowType: 'feature',
-        capsule,
-        definition: WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
+        capsule: pinned.capsule,
+        definition: pinned.definition,
+        plan: { designRecord: pinned.designRecord, planRecordDigest: pinned.planDigest },
       },
     ),
   );
@@ -403,75 +419,30 @@ describe('task_complete judges the named tree against the capsule scope', () => 
     expect(row?.data).toEqual({ taskId: 'task-in-scope', worktreePath: tree, verified: false });
   });
 
-  /**
-   * A task with no base commit in the reference capsule also gets the seam. The seam observes the named tree once, with HEAD
-   * as the base, and the other rules read that observation. No rule 7 runs, so a tree that does not hold the base completes.
-   */
-  it('TaskCompleteScope_ATaskWithNoBaseCommit_ObservesThroughTheSeamOnceAndRunsNoBaseRule', async () => {
-    const tree = treeOf('no-base');
-    await prepare(capsuleFor(['task-no-base', 'task-no-base-checkout'], { baseCommit: undefined }));
-    const seam = recording(answering({ [tree]: { ...inScopeTree(tree), holdsBase: false } }));
-    await passOn('task-no-base', tree);
+  it('TaskCompleteScope_MissingBaseAndScope_CannotBePrepared', () => {
+    const taskId = 'task-needs-scope';
+    const fixture = settlementFixture({
+      capsule: capsuleFor([taskId]), scope: SCOPE, baseCommit: BASE_COMMIT, baseRef: BASE_REF,
+      profile: nodeTestProfile(), tasks: [task(taskId)],
+    });
+    const missingBase = structuredClone(fixture);
+    const terms = missingBase.capsule.settlementContract.taskVerification?.[taskId];
+    if (terms === undefined) throw new Error('The fixture has no verification terms.');
+    delete terms.baseCommit;
+    expect(() => validatePreparedBundle(missingBase)).toThrow(/pinned base coordinate/i);
 
-    const completed = await complete({ taskId: 'task-no-base', tree, capsuleVersion: CAPSULE_VERSION }, seam.observer);
-
-    expect(completed.success, JSON.stringify(completed.error ?? null)).toBe(true);
-    expect(seam.calls).toEqual([[tree, 'HEAD']]);
-    expect(await completionRows('task-no-base')).toHaveLength(1);
-
-    await passOn('task-no-base-checkout', SCOPE.checkout);
-    const checkout = await complete(
-      { taskId: 'task-no-base-checkout', tree: SCOPE.checkout, capsuleVersion: CAPSULE_VERSION },
-      seam.observer,
-    );
-
-    const message = await refusedOutOfScope(checkout, 'task-no-base-checkout', 'the-checkout');
-    expect(message).toContain(
-      `Fork a worktree of the pinned repository '${SCOPE.repository}' from '${BASE_REF}', on a branch of its own`,
-    );
-    expect(seam.calls).toEqual([
-      [tree, 'HEAD'],
-      [SCOPE.checkout, 'HEAD'],
-    ]);
+    const missingScope = structuredClone(fixture);
+    delete missingScope.capsule.settlementContract.scope;
+    expect(() => validatePreparedBundle(missingScope)).toThrow(/scope/i);
   });
 
-  /**
-   * A reference capsule with no scope, and a reference record whose bundle custody does not hold, give no scope rule.
-   * The leaf reads the bundle of the reference record once, the seam observes nothing, and the same-tree rule completes the task.
-   */
-  it('TaskCompleteScope_AReferenceCapsuleWithNoScopeOrThatCustodyCannotReturn_JudgesOnlyTheSameTree', async () => {
-    const reads = vi.spyOn(store.bundleStore, 'resolve');
+  it('TaskCompleteScope_MissingBundle_CannotSupplyScope', async () => {
     const seam = recording(inScopeObserver(SCOPE));
-    const unscopedStream = `${STREAM}-unscoped`;
-    const absentStream = `${STREAM}-absent`;
-    await prepare(capsuleFor(['task-unscoped'], { scope: undefined }), unscopedStream);
-    const [unscopedRecord] = await store.query(unscopedStream, { type: 'workflow.prepared' });
-    const pinned = WorkflowPreparedData.parse(unscopedRecord?.data).bundleRefs[0]?.digest;
-    expect(pinned).toBeDefined();
-
-    await passOn('task-unscoped', SCOPE.checkout, unscopedStream);
-    reads.mockClear();
-    const unscoped = await complete(
-      { taskId: 'task-unscoped', tree: SCOPE.checkout, capsuleVersion: CAPSULE_VERSION, streamId: unscopedStream },
-      seam.observer,
-    );
-
-    expect(unscoped.success, JSON.stringify(unscoped.error ?? null)).toBe(true);
-    expect(reads).toHaveBeenCalledTimes(1);
-    expect(reads.mock.calls[0]?.[0]).toEqual(pinned);
-    expect(seam.calls).toEqual([]);
-
-    await prepareWithNoBundle(absentStream);
-    await passOn('task-absent', SCOPE.checkout, absentStream);
-    reads.mockClear();
-    const absent = await complete(
-      { taskId: 'task-absent', tree: SCOPE.checkout, capsuleVersion: CAPSULE_VERSION, streamId: absentStream },
-      seam.observer,
-    );
+    await prepareWithNoBundle(STREAM);
+    await passOn('task-absent', SCOPE.checkout);
+    const absent = await complete({ taskId: 'task-absent', tree: SCOPE.checkout, capsuleVersion: CAPSULE_VERSION }, seam.observer);
 
     expect(absent.success, JSON.stringify(absent.error ?? null)).toBe(true);
-    expect(reads).toHaveBeenCalledTimes(1);
-    expect(reads.mock.calls[0]?.[0]).toEqual({ algorithm: 'sha256', value: 'a'.repeat(64) });
     expect(seam.calls).toEqual([]);
   });
 

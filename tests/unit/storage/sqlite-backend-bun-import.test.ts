@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { closeOpenDatabases } from '../../../src/storage/__shims__/bun-sqlite-node.js';
+import { closeOpenDatabases } from '../../helpers/fixtures/bun-sqlite-node.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 
 describe('sqlite-backend bun:sqlite import contract', () => {
@@ -42,7 +42,7 @@ describe('sqlite-backend bun:sqlite import contract', () => {
   });
 
   it('CloseOpenDatabases_ClosesTrackedShimHandles', async () => {
-    const { Database } = await import('../../../src/storage/__shims__/bun-sqlite-node.js');
+    const { Database } = await import('../../helpers/fixtures/bun-sqlite-node.js');
     const db = new Database(':memory:');
     expect(db.prepare('SELECT 1 AS n').get()).toEqual({ n: 1 });
     closeOpenDatabases();

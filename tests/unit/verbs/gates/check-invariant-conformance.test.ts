@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 
 import { EventStore } from '../../../../src/events/store.js';
-import type { InvariantEntry } from '../../../../src/architecture/invariants-loader.js';
+import type { InvariantEntry } from '../../../../src/workflow/policy/invariants-loader.js';
 import type { RemitConfig } from '../../../../src/config/remit-config-schema.js';
 import { handleCheckInvariantConformance } from '../../../../src/verbs/gates/check-invariant-conformance.js';
 import { CheckInvariantConformanceData } from '../../../../src/verbs/gates/check-invariant-conformance-schema.js';

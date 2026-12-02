@@ -92,6 +92,7 @@ function foldEvents(
  * the count in `projectionSequence`. Writers must persist the stream position, or the warm start begins at
  * the wrong point. A warm start gives the same result as a cold fold, because `apply` is pure.
  *
+ * Pass the events read for this request when both endpoints or related metadata must share one history.
  * @throws {MutuallyExclusiveBoundError} when `bound` carries both keys.
  */
 export async function projectAt<State, Event>(
@@ -99,13 +100,28 @@ export async function projectAt<State, Event>(
   eventStore: EventStore,
   streamId: string,
   bound?: AsOfBound,
+  history?: readonly WorkflowEvent[],
 ): Promise<State> {
-  const events = await eventStore.query(streamId);
-  const bounded = boundEvents(events, bound) as WorkflowEvent[];
+  const events = history ?? await eventStore.query(streamId);
+  const bounded = boundEvents(events, bound);
   const erasedReducer = reducer as ProjectionReducer<unknown, unknown>;
 
   const warm = resolveWarmStart(erasedReducer, eventStore, streamId, bounded, events);
   return foldEvents(erasedReducer, warm.tail, warm.seed) as State;
+}
+
+/** Returns the first matching recorded state in sequence order. Each event folds once. */
+export function firstProjectionMatch<State>(
+  reducer: ProjectionReducer<State, WorkflowEvent>,
+  events: readonly WorkflowEvent[],
+  matches: (state: State) => boolean,
+): { state: State; matchedEvent: WorkflowEvent; eventCount: number } | undefined {
+  let state = reducer.initial;
+  for (const [index, event] of events.entries()) {
+    state = reducer.apply(state, event);
+    if (matches(state)) return { state, matchedEvent: event, eventCount: index + 1 };
+  }
+  return undefined;
 }
 
 /** A resolved warm-start: the seed state and the tail still to fold over it. */

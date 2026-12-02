@@ -1,7 +1,7 @@
-// @oracle-sources: ../../../../src/projections/views/composite.ts, seeded workflow streams and expected error envelopes in this test
+// @oracle-sources: ../../../../src/verbs/composite.ts, seeded workflow streams and expected error envelopes in this test
 /**
  * Envelope conformance for the `remit_view` tool. For each tested action,
- * `handleView` must return the envelope: `success`, `data`,
+ * `handleOrchestrate` must return the envelope: `success`, `data`,
  * `_meta` and `_perf`. Mocks replace the handlers of those actions, so the suite
  * asserts only the wrap at the tool boundary.
  */
@@ -21,10 +21,10 @@ vi.mock('../../../../src/projections/views/lifecycle/export.js', async (importOr
 }));
 
 vi.mock('../../../../src/describe/handler.js', () => ({
-  handleDescribe: vi.fn().mockResolvedValue({ success: true, data: { actions: [] } }),
+  handleUnifiedDescribe: vi.fn().mockResolvedValue({ success: true, data: { actions: [] } }),
 }));
 
-import { handleView } from '../../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../../src/verbs/composite.js';
 
 function makeCtx(stateDir: string): DispatchContext {
   return { stateDir, eventStore: new EventStore(stateDir), enableTelemetry: false };
@@ -60,17 +60,17 @@ describe('ViewToolResponses_AllActions_ReturnEnvelope (T039, DR-7)', () => {
   });
 
   it('inspect action returns Envelope', async () => {
-    const result = await handleView({ action: 'inspect', featureId: 'wf-1' }, ctx);
+    const result = await handleOrchestrate({ action: 'inspect', featureId: 'wf-1' }, ctx);
     assertEnvelopeShape(result);
   });
 
   it('export action returns Envelope', async () => {
-    const result = await handleView({ action: 'export', featureId: 'wf-1' }, ctx);
+    const result = await handleOrchestrate({ action: 'export', featureId: 'wf-1' }, ctx);
     assertEnvelopeShape(result);
   });
 
   it('describe action returns Envelope', async () => {
-    const result = await handleView({ action: 'describe', actions: [] }, ctx);
+    const result = await handleOrchestrate({ action: 'describe', actions: [] }, ctx);
     assertEnvelopeShape(result);
   });
 });

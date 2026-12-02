@@ -4,7 +4,7 @@ import {
   openDeclarationSeam,
   withSubject,
   type DeclarationSource,
-} from '../../../src/contract/declaration-seam.js';
+} from '../../../tools/conformance/src/contract/declaration-seam.js';
 import {
   DECLARATION_KINDS,
   declareAction,
@@ -12,7 +12,7 @@ import {
   declareEvent,
   type AnyDeclaration,
   type DeclarationKind,
-} from '../../../src/contract/declaration.js';
+} from '../../../tools/conformance/src/contract/declaration.js';
 
 /** A source over a fixed declaration list. */
 const sourceOf = (declarations: readonly AnyDeclaration[]): DeclarationSource => ({

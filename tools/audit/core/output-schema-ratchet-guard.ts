@@ -7,7 +7,7 @@
 // {@link runGuard} takes its clock, entries, horizon and registry as optional arguments for the
 // self-test. It parses no argv, because an `--as-of` flag in the workflow file can neuter the gate.
 //
-// The waivers and their deadlines live in `src/output-schema-vacuity-allowlist.ts`. The schedule
+// The waivers and their deadlines live in `tools/conformance/src/output-schema-vacuity-allowlist.ts`. The schedule
 // anchor, step, runway budget and seed digest live in `tools/conformance/src/output-schema-seed-pin.ts`.
 // This module derives the per-owner schedule from them and sets the exit code.
 
@@ -33,7 +33,7 @@ import {
   VACUITY_RETIRED_IDS,
   type VacuityRetiredEntry,
   type VacuityWaiverEntry,
-} from '../../../src/output-schema-vacuity-allowlist.js';
+} from '../../conformance/src/output-schema-vacuity-allowlist.js';
 import {
   VACUITY_EXPIRY_HORIZON,
   VACUITY_RUNWAY_BUDGET_DAYS,

@@ -44,12 +44,7 @@ export const MCP_SCRIPTS_DIR = 'tools/audit/core';
  */
 export const GUARD_SUITE_ROOTS: readonly string[] = Object.freeze([
   'tools/conformance/src',
-  /**
-   * The invariants-catalog subsystem and the shared utilities that production imports.
-   * They are self-tested censuses, so they count as guards. A move to `tools/` inverts
-   * the dependency direction. Their tests are in the `tests/unit/` mirror, which
-   * `selfTestCandidates` follows.
-   */
+  'src/workflow/policy',
   'src/architecture',
   /**
    * The agent-dispatch censuses. Channel 4 finds them from the tree, so a spec path
@@ -64,6 +59,48 @@ export const GUARD_SUITE_ROOTS: readonly string[] = Object.freeze([
  * `GuardInventory_HistoricalPathRewrites_AllResolve` checks that each target exists.
  */
 export const HISTORICAL_PATH_REWRITES: readonly (readonly [string, string])[] = Object.freeze([
+  ['src/output-schema-vacuity-allowlist.ts', 'tools/conformance/src/output-schema-vacuity-allowlist.ts'],
+  ['servers/remit-mcp/src/output-schema-vacuity-allowlist.ts', 'tools/conformance/src/output-schema-vacuity-allowlist.ts'],
+  ['src/architecture/adapter-ownership-seam.ts', 'tools/conformance/src/censuses/adapter-ownership-seam.ts'],
+  ['servers/remit-mcp/src/architecture/adapter-ownership-seam.ts', 'tools/conformance/src/censuses/adapter-ownership-seam.ts'],
+  ['src/architecture/audit-delivery-closure.ts', 'tools/conformance/src/censuses/audit-delivery-closure.ts'],
+  ['servers/remit-mcp/src/architecture/audit-delivery-closure.ts', 'tools/conformance/src/censuses/audit-delivery-closure.ts'],
+  ['src/architecture/effect-port-seam.ts', 'tools/conformance/src/censuses/effect-port-seam.ts'],
+  ['servers/remit-mcp/src/architecture/effect-port-seam.ts', 'tools/conformance/src/censuses/effect-port-seam.ts'],
+  ['src/architecture/layer-boundaries-seam.ts', 'tools/conformance/src/censuses/layer-boundaries-seam.ts'],
+  ['servers/remit-mcp/src/architecture/layer-boundaries-seam.ts', 'tools/conformance/src/censuses/layer-boundaries-seam.ts'],
+  ['src/architecture/sdk-generation-seam.ts', 'tools/conformance/src/censuses/sdk-generation-seam.ts'],
+  ['servers/remit-mcp/src/architecture/sdk-generation-seam.ts', 'tools/conformance/src/censuses/sdk-generation-seam.ts'],
+  ['src/architecture/vocabulary-lint.ts', 'tools/conformance/src/censuses/vocabulary-lint.ts'],
+  ['servers/remit-mcp/src/architecture/vocabulary-lint.ts', 'tools/conformance/src/censuses/vocabulary-lint.ts'],
+  ['src/architecture/vocabulary-lint-cli.ts', 'tools/conformance/src/censuses/vocabulary-lint-cli.ts'],
+  ['servers/remit-mcp/src/architecture/vocabulary-lint-cli.ts', 'tools/conformance/src/censuses/vocabulary-lint-cli.ts'],
+  ['src/verbs/gates/gate-ownership-census.ts', 'tools/conformance/src/censuses/gate-ownership-census.ts'],
+  ['servers/remit-mcp/src/verbs/gates/gate-ownership-census.ts', 'tools/conformance/src/censuses/gate-ownership-census.ts'],
+  ['src/workflow/admission/remediation-purity.ts', 'tools/conformance/src/censuses/remediation-purity.ts'],
+  ['servers/remit-mcp/src/workflow/admission/remediation-purity.ts', 'tools/conformance/src/censuses/remediation-purity.ts'],
+  ['src/architecture/audit-delivery-closure.data.ts', 'src/workflow/policy/audit-delivery-closure.data.ts'],
+  ['servers/remit-mcp/src/architecture/audit-delivery-closure.data.ts', 'src/workflow/policy/audit-delivery-closure.data.ts'],
+  ['src/architecture/audit-prompt.ts', 'src/workflow/policy/audit-prompt.ts'],
+  ['servers/remit-mcp/src/architecture/audit-prompt.ts', 'src/workflow/policy/audit-prompt.ts'],
+  ['src/architecture/catalog-merge.ts', 'src/workflow/policy/catalog-merge.ts'],
+  ['servers/remit-mcp/src/architecture/catalog-merge.ts', 'src/workflow/policy/catalog-merge.ts'],
+  ['src/architecture/catalog-sources.ts', 'src/workflow/policy/catalog-sources.ts'],
+  ['servers/remit-mcp/src/architecture/catalog-sources.ts', 'src/workflow/policy/catalog-sources.ts'],
+  ['src/architecture/check-evaluator.ts', 'src/workflow/policy/check-evaluator.ts'],
+  ['servers/remit-mcp/src/architecture/check-evaluator.ts', 'src/workflow/policy/check-evaluator.ts'],
+  ['src/architecture/check-pattern.ts', 'src/workflow/policy/check-pattern.ts'],
+  ['servers/remit-mcp/src/architecture/check-pattern.ts', 'src/workflow/policy/check-pattern.ts'],
+  ['src/architecture/invariant-schema.ts', 'src/workflow/policy/invariant-schema.ts'],
+  ['servers/remit-mcp/src/architecture/invariant-schema.ts', 'src/workflow/policy/invariant-schema.ts'],
+  ['src/architecture/invariants-loader.ts', 'src/workflow/policy/invariants-loader.ts'],
+  ['servers/remit-mcp/src/architecture/invariants-loader.ts', 'src/workflow/policy/invariants-loader.ts'],
+  ['src/architecture/project-catalog.ts', 'src/workflow/policy/project-catalog.ts'],
+  ['servers/remit-mcp/src/architecture/project-catalog.ts', 'src/workflow/policy/project-catalog.ts'],
+  ['src/architecture/resolve-effective-catalog.ts', 'src/workflow/policy/resolve-effective-catalog.ts'],
+  ['servers/remit-mcp/src/architecture/resolve-effective-catalog.ts', 'src/workflow/policy/resolve-effective-catalog.ts'],
+  ['src/architecture/sdlc-catalog.ts', 'src/workflow/policy/sdlc-catalog.ts'],
+  ['servers/remit-mcp/src/architecture/sdlc-catalog.ts', 'src/workflow/policy/sdlc-catalog.ts'],
   ['servers/remit-mcp/src/agents/', 'src/runtime/agents/'],
   ['servers/remit-mcp/src/workspace/', 'src/runtime/workspace/'],
   ['servers/remit-mcp/src/capabilities/', 'src/workflow/capabilities/'],

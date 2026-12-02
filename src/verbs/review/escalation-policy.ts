@@ -11,22 +11,6 @@
  */
 export const DEFAULT_MAX_ITERATIONS = 5;
 
-/**
- * The Workflow SDK combinator semantics that this interim policy maps onto.
- * A divergence test compares the live policy with this constant, so the policy and the SDK semantics cannot fork.
- * The bounded auto-fix becomes `repeatUntil(cond, body, { maxIterations })`, and the escalation becomes `awaitApproval(approver)`.
- */
-export const SDK_MIGRATION_CONTRACT = {
-  /** The interim bound re-uses the SDK `repeatUntil(cond, body, { maxIterations })` option name verbatim. */
-  repeatUntilOption: 'maxIterations',
-  /** The default bound the SDK `repeatUntil({ maxIterations })` body inherits on consolidation. */
-  defaultMaxIterations: DEFAULT_MAX_ITERATIONS,
-  /** The ask-user escalation maps onto the SDK `awaitApproval(...)` combinator. */
-  approvalCombinator: 'awaitApproval',
-  /** The two cases in which `decideEscalation` escalates: the bound is reached, or a finding is intent-touching. */
-  escalationTriggers: ['bound-reached', 'intent-touching'],
-} as const;
-
 /** A fully-resolved escalation policy for a single fix-loop. */
 export interface EscalationPolicy {
   readonly maxIterations: number;

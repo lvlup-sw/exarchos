@@ -30,7 +30,7 @@ import {
   type ProjectionKind,
   type ProjectionLayer,
   type RequiredProjection,
-} from '../../../src/install/projection-containment.js';
+} from '../../../tools/conformance/src/install/projection-containment.js';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 

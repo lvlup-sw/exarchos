@@ -198,7 +198,7 @@ function owedEnsures(
 /**
  * The closed set of codes of a check that did not run. The pending result is the only live producer.
  * The hosted refusal and the code of a machine with no verifier stay reserved for history, so a stored receipt reads unchanged.
- * The adapters refuse a retired action before dispatch, so its code is not in this set.
+ * The public action registry determines which actions reach dispatch.
  * A failed result with one of these codes owes no ensure, because no work ran.
  *
  * The emission enforcement runs before this check. Dispatch holds the literals and imports no gate module.

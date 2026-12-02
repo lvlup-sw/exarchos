@@ -18,18 +18,17 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { InvariantEntry } from '../../architecture/invariants-loader.js';
-import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
+import type { InvariantEntry } from '../../workflow/policy/invariants-loader.js';
+import { resolveEffectiveCatalog } from '../../workflow/policy/resolve-effective-catalog.js';
 import { loadRemitConfigOutcome, type RemitConfigOutcome } from '../../config/load-remit-config.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';
 import type { FullRemitConfig } from '../../config/yaml-schema.js';
-import { compilerNamespace } from '../../contract/capsule/compiler-policy.js';
 import { projectConfigFilenames } from '../../config/project-names.js';
 import { loadProjectConfig, parseProjectConfig } from '../../config/yaml-loader.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import type { CapsuleScope, RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
-import { readDesignRecord, readDesignRecordAt } from '../../workflow/design-record/read.js';
+import { readDesignRecordAt } from '../../workflow/design-record/read.js';
 import type { DesignRecordReadResult } from '../../workflow/design-record/schema.js';
 import {
   isAncestor,
@@ -138,11 +137,9 @@ type CheckoutConfigSnapshot = {
  * Captures both config files in precedence order. A caller can compare the digest before parsing the
  * captured bytes. The parser never reads the checkout again.
  */
-export async function checkoutConfigSnapshot(checkout: string, compilerVersion?: string): Promise<CheckoutConfigSnapshot> {
+export async function checkoutConfigSnapshot(checkout: string): Promise<CheckoutConfigSnapshot> {
   const entries: ConfigEntry[] = [];
-  const namespace = compilerNamespace(compilerVersion);
-  const names = namespace === 'remit' ? projectConfigFilenames : [`.${namespace}.yml`, `.${namespace}.yaml`];
-  for (const name of names) entries.push(await configEntryOf(checkout, name));
+  for (const name of projectConfigFilenames) entries.push(await configEntryOf(checkout, name));
   const selected = entries.find(({ bytes, term }) => bytes !== undefined || term.unreadable !== undefined);
   return {
     digest: contentDigest(entries.map(({ term }) => term)),
@@ -274,26 +271,6 @@ export function staticAnalysisRefusal(
       'was compiled or recorded. Make check_static_analysis blocking in review.gates or review.dimensions.D2 of the ' +
       '.remit.yml of the checkout, then prepare again.',
   };
-}
-
-/**
- * Classify and hash the same legacy design bytes. Resolve the reference within the checkout before following any symlink.
- */
-export async function legacyDesignAt(
-  checkout: string,
-  designRef: string | undefined,
-): Promise<{ readonly digest: string; readonly read: DesignRecordReadResult } | undefined> {
-  if (designRef === undefined) return undefined;
-  const record = normalizedPath(ABSOLUTE_REPO_ROOT.test(designRef) ? designRef : `${checkout}/${designRef}`);
-  const relative = path.posix.relative(checkout, record);
-  if (relative === '' || relative === '..' || relative.startsWith('../') || path.posix.isAbsolute(relative)) return undefined;
-  let bytes: Buffer;
-  try {
-    bytes = await readFile(record);
-  } catch {
-    return undefined;
-  }
-  return { digest: createHash('sha256').update(bytes).digest('hex'), read: readDesignRecord(bytes, designRef) };
 }
 
 /** Apply the typed reference rule before the shared checkout reader follows a symlink. */

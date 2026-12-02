@@ -18,6 +18,7 @@ import {
   type AcceptedDesignChange,
   type CompileCapsuleInput,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
+import { nodeTestProfile } from '../../../helpers/verification-profile.js';
 import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import {
   partitionDelegationBatch,
@@ -52,7 +53,7 @@ const SCOPE = {
 };
 
 function input(overrides: Partial<CompileCapsuleInput> = {}): CompileCapsuleInput {
-  return {
+  const defaults = {
     workflowId: 'feat-prepare-unit',
     capsuleVersion: 1,
     lowered: featureDefinition(),
@@ -67,13 +68,35 @@ function input(overrides: Partial<CompileCapsuleInput> = {}): CompileCapsuleInpu
     designRevisions: [],
     acceptedChanges: [],
     compilerVersion: PREPARE_COMPILER_VERSION,
+    designRecordDigest: 'c'.repeat(64),
+    integrationRef: 'refs/heads/feature/prepare-unit',
+    verificationProfile: nodeTestProfile(),
     baseRef: 'feature/prepare-unit',
     pin: { scope: SCOPE, baseCommit: BASE_COMMIT },
     executionProfile: { capabilities: ['fs:read', 'shell:exec'] },
     verificationSequence: (riskTier, boundaryTouching) => resolveVerificationPolicy(riskTier, boundaryTouching).sequence,
     compiledAt: '2026-09-12T00:00:00Z',
     ...overrides,
+  } satisfies CompileCapsuleInput;
+  const digest = defaults.designRecordDigest;
+  const batch: DelegationBatch = {
+    ...defaults.batch,
+    tasks: defaults.batch.tasks.map((task) => ({
+      ...task,
+      taskContext: task.taskContext ?? {
+        taskId: task.taskId, title: task.title, instructions: 'Implement.',
+        files: ['src/example.ts'], testFiles: [], acceptance: ['Pass.'],
+        riskTier: task.verification.riskTier, boundaryTouching: task.verification.boundaryTouching, testLayer: 'unit',
+        blockedBy: defaults.batch.dependencies.filter((edge) => edge.to === task.taskId).map((edge) => edge.from),
+        resultContractRef: task.taskId,
+        source: { reference: defaults.designRef ?? DESIGN_REF, digest: digest ?? 'c'.repeat(64),
+          span: { start: 0, end: 1, startLine: 1, endLine: 1 } },
+        knowledgeSlice: { invariantIds: [], adrRefs: [], symbols: [], files: [] },
+      },
+    })),
+    joins: defaults.batch.joins.filter((join) => join.forTaskId !== undefined),
   };
+  return { ...defaults, batch };
 }
 
 /** The statement that binds the design reference of the fixture workflow. */
@@ -214,7 +237,7 @@ describe('delegation capsule compilation', () => {
     expect(capsule.identity.definitionVersion).toBe(featureDefinition().definitionVersion);
     expect(capsule.graph.tasks.map((t) => t.taskId)).toEqual(['T-1', 'T-3']);
     expect(capsule.graph.dependencies).toEqual([]);
-    expect(capsule.graph.joins).toEqual([{ joinId: 'batch-complete', waitsFor: ['T-1', 'T-3'], mode: 'all' }]);
+    expect(capsule.graph.joins).toEqual([]);
     expect(capsule.settlementContract.requiredResults).toEqual(['T-1', 'T-3']);
   });
 
@@ -283,7 +306,7 @@ describe('delegation capsule compilation', () => {
       'T-2': { riskTier: 'medium', boundaryTouching: false, baseRef: 'feature/prepare-unit', baseCommit: BASE_COMMIT },
       'T-3': { riskTier: 'medium', boundaryTouching: true, baseRef: 'feature/prepare-unit', baseCommit: BASE_COMMIT },
     });
-    expect(outcome.capsule.graph.tasks[0]).toEqual({ taskId: 'T-1', title: 'stamped', stepId: 'delegate' });
+    expect(outcome.capsule.graph.tasks[0]).toMatchObject({ taskId: 'T-1', title: 'stamped', stepId: 'delegate' });
   });
 
   /** An empty profile says nothing, so the compiler omits the optional section. */
@@ -346,22 +369,18 @@ describe('delegation capsule compilation', () => {
   it('Compile_TheDesignVersion_IsTheIdOfTheCounterAndTheReferenceDigestStaysInProvenance', () => {
     const first = compileDelegationCapsule(input());
     const revised = compileDelegationCapsule(input({ designVersion: 2 }));
-    const unbound = compileDelegationCapsule(input({ designRef: undefined }));
     if (!first.ok) throw new Error(first.refusal.message);
     if (!revised.ok) throw new Error(revised.refusal.message);
-    if (!unbound.ok) throw new Error(unbound.refusal.message);
 
     expect(first.capsule.identity.designVersion).toBe('design-v1');
     expect(revised.capsule.identity.designVersion).toBe('design-v2');
-    expect(unbound.capsule.identity.designVersion).toBe('design-v1');
 
     const designRecords = (outcome: typeof first): unknown[] =>
       outcome.capsule.provenance.sources.filter(
         (source) => source.sourceId === 'design-record' || source.sourceId === 'design-reference',
       );
-    expect(designRecords(first)).toEqual([{ sourceId: 'design-reference', digest: contentDigest(DESIGN_REF) }]);
+    expect(designRecords(first)).toEqual([{ sourceId: 'design-record', digest: 'c'.repeat(64) }]);
     expect(designRecords(revised)).toEqual(designRecords(first));
-    expect(designRecords(unbound)).toEqual([]);
 
     expect({
       ...revised.capsule,
@@ -374,9 +393,8 @@ describe('delegation capsule compilation', () => {
     const current = compileDelegationCapsule(input());
     const earlier = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-earlier' }));
     if (!current.ok) throw new Error(current.refusal.message);
-    if (!earlier.ok) throw new Error(earlier.refusal.message);
     expect(current.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
-    expect(earlier.capsule.provenance.compilerVersion).toBe('remit-prepare-earlier');
+    expect(earlier).toMatchObject({ ok: false, refusal: { code: 'CAPSULE_UNSOUND' } });
   });
 
   /**
@@ -470,7 +488,7 @@ describe('delegation capsule compilation — the accepted design changes', () =>
    * The handler keys its replay claim on this name, so the raised name compiles that capsule again.
    */
   it('Compile_TheCompilerVersion_IsRaisedWithTheStatementBinding', () => {
-    expect(PREPARE_COMPILER_VERSION).toBe('remit-prepare-7');
+    expect(PREPARE_COMPILER_VERSION).toBe('remit-prepare-10');
 
     const outcome = compileDelegationCapsule(
       input({
@@ -480,18 +498,16 @@ describe('delegation capsule compilation — the accepted design changes', () =>
       }),
     );
     if (!outcome.ok) throw new Error(outcome.refusal.message);
-    expect(outcome.capsule.provenance.compilerVersion).toBe('remit-prepare-7');
+    expect(outcome.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(outcome.capsule.knowledge.rationale.map((entry) => entry.statement)).toEqual([
       DESIGN_OF_RECORD,
       changeStatement(2, 'dev:one'),
     ]);
   });
 
-  /** A capsule with no design of record still states the change. A stream with no revision states none. */
-  it('Compile_ARevisionWithNoDesignOfRecord_StillStatesTheChange', () => {
-    const revised = { designRevisions: [revisionRow(2, ['dev:one'])], acceptedChanges: [acceptedChange('dev:one')] };
-    expect(rationaleOf({ ...revised, designRef: undefined })).toEqual([changeStatement(2, 'dev:one')]);
-    expect(rationaleOf({ acceptedChanges: [acceptedChange('dev:one')] })).toEqual([DESIGN_OF_RECORD]);
+  it('Compile_ARevisionWithNoDesignOfRecord_IsRefused', () => {
+    const outcome = compileDelegationCapsule(input({ designRef: undefined }));
+    expect(outcome).toMatchObject({ ok: false, refusal: { code: 'CAPSULE_UNSOUND' } });
   });
 
   /**
@@ -535,8 +551,7 @@ describe('delegation capsule compilation — the accepted design changes', () =>
    */
   it('Compile_ATextWithALineFeedOrAPairAtTheCut_StaysOneWellFormedLine', () => {
     const pair = String.fromCodePoint(0x1f600);
-    const [statement] = rationaleOf({
-      designRef: undefined,
+    const [, statement] = rationaleOf({
       designRevisions: [revisionRow(2, ['dev:one'])],
       acceptedChanges: [
         {
@@ -705,8 +720,7 @@ describe('delegation capsule compilation — the accepted design changes', () =>
   it('Compile_ACutAtTheLimit_KeepsExactlyTheLimitAndNeverHalfAPair', () => {
     const kept = TEXT_LIMIT - CUT_MARK.length;
     const statedFor = (statement: string): string => {
-      const [stated] = rationaleOf({
-        designRef: undefined,
+      const [, stated] = rationaleOf({
         designRevisions: [revisionRow(2, ['dev:one'])],
         acceptedChanges: [{ deviationId: 'dev:one', actor: ACTOR, statement }],
       });
@@ -861,41 +875,17 @@ describe('delegation capsule compilation — the segment gates and the design so
     expect(outcome.capsule.knowledge.rationale.map((entry) => entry.statement)).toEqual([DESIGN_OF_RECORD]);
   });
 
-  /** With no bytes, the source pins the digest of the reference under the id of a reference, and the rationale still names the reference. */
-  it('CompileCapsule_AnUnreadableDesignRecord_IsPinnedByItsReference', () => {
-    const outcome = compileDelegationCapsule(input());
-    expect(designSourcesOf(outcome)).toEqual([{ sourceId: 'design-reference', digest: contentDigest(DESIGN_REF) }]);
-    if (!outcome.ok) throw new Error(outcome.refusal.message);
-    expect(outcome.capsule.knowledge.rationale.map((entry) => entry.statement)).toEqual([DESIGN_OF_RECORD]);
-    expect(designSourcesOf(compileDelegationCapsule(input({ designRef: undefined })))).toEqual([]);
+  it('CompileCapsule_AnUnreadableDesignRecord_IsRefused', () => {
+    const outcome = compileDelegationCapsule(input({ designRecordDigest: undefined }));
+    expect(outcome).toMatchObject({ ok: false, refusal: { code: 'CAPSULE_UNSOUND' } });
   });
 });
 
-/** Only compiler 9 writes the stage list. A compiler that does not list stages ignores the located stages. */
 describe('the stage list of a compilation', () => {
-  /** A compiler 7 compilation with located stages writes no stage list and keeps its non-goals and success criteria. */
-  it('CompileCapsule_AnEarlierCompiler_WritesNoStageList', () => {
-    const stages = [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }, { kind: 'boundary', stepId: 'synthesize' }] as const;
-    const plain = compileDelegationCapsule(input());
-    const located = compileDelegationCapsule(input({ stages }));
-    if (!plain.ok || !located.ok) throw new Error('the compilation was refused');
-    expect(located.capsule.graph.stages).toBeUndefined();
-    expect(located.capsule.intent).toEqual(plain.capsule.intent);
-  });
-
-  /** A compiler 9 compilation that is not immutable is refused, because compiler 9 requires the full graph semantics of compiler 8. */
-  it('CompileCapsule_CompilerNineWithoutTheImmutableTerms_IsRefused', () => {
-    const outcome = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
-      stages: [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }] }));
-    expect(outcome.ok).toBe(false);
-    if (outcome.ok) return;
-    expect(outcome.refusal.code).toBe('CAPSULE_UNSOUND');
-  });
-
-  /** A compiler 9 compilation whose critic catalog holds more ids than the review context pins is refused, so the critic leaves no invariant out. */
-  it('CompileCapsule_CompilerNineWithMoreThanSixtyFourInvariants_IsRefused', () => {
+  /** A compilation whose critic catalog holds more ids than the review context pins is refused, so the critic leaves no invariant out. */
+  it('CompileCapsule_WithMoreThanSixtyFourInvariants_IsRefused', () => {
     const criticCatalogInvariants = Array.from({ length: 65 }, (_, i) => ({ id: `INV-${i + 1}`, summary: `catalog statement ${i + 1}` }));
-    const outcome = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-9', integrationRef: 'refs/heads/feature/prepare-unit',
+    const outcome = compileDelegationCapsule(input({ compilerVersion: 'remit-prepare-10', integrationRef: 'refs/heads/feature/prepare-unit',
       stages: [{ kind: 'task-batch', stepId: 'delegate' }, { kind: 'critic', stepId: 'review' }], criticCatalogInvariants }));
     expect(outcome.ok).toBe(false);
     if (outcome.ok) return;

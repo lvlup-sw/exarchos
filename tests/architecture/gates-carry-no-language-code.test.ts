@@ -69,9 +69,6 @@ const CONTENT_SCANNERS: ReadonlySet<string> = new Set([
   'src/verbs/gates/security-scan.ts',
 ]);
 
-/** The census walks the TypeScript source of Remit itself, so its row is permanent. */
-const SELF_SCAN_FILE = 'src/verbs/gates/gate-ownership-census.ts';
-
 /**
  * Programs that no registry row names. The list is a deliberate subset: JavaScript tools, and the
  * mutation and boundary tools that the gates name.
@@ -779,7 +776,6 @@ function hitCounts(hits: Iterable<Hit>): Record<string, number> {
  */
 function endStateOwner(file: string, rule: Rule): string | undefined {
   if (CONTENT_SCANNERS.has(file) && (rule === 'R3' || rule === 'R4')) return '#2142';
-  if (file === SELF_SCAN_FILE && rule === 'R3') return 'self-scan';
   return undefined;
 }
 
@@ -846,11 +842,11 @@ describe('gates carry no language code', () => {
     const pure = readdirSync(path.join(REPO_ROOT, 'src/verbs/pure')).filter((name) => name.endsWith('.ts') && !isTestFile(name));
 
     expect(gates).not.toContain('check-event-emissions.ts');
-    expect(gates.length).toBeGreaterThanOrEqual(15);
+    expect(gates.length).toBeGreaterThanOrEqual(14);
     expect(pure.length).toBeGreaterThanOrEqual(4);
     for (const name of gates) expect(denominator.files).toContain(`src/verbs/gates/${name}`);
     for (const name of pure) expect(denominator.files).toContain(`src/verbs/pure/${name}`);
-    expect(denominator.files.length).toBeGreaterThanOrEqual(25);
+    expect(denominator.files.length).toBeGreaterThanOrEqual(24);
   });
 
   /** A gate imports a registry module too, so the exclusion of the registry is live and not vacuous. */
@@ -1052,12 +1048,11 @@ describe('gates carry no language code', () => {
       .filter((hit) => endStateOwner(hit.file, hit.rule) === undefined)
       .map((hit) => `${hit.file}:${hit.line} ${hit.rule} ${JSON.stringify(hit.text)}`);
 
-    for (const file of [...CONTENT_SCANNERS, SELF_SCAN_FILE]) expect(denominator.files).toContain(file);
+    for (const file of CONTENT_SCANNERS) expect(denominator.files).toContain(file);
     expect(hits.length).toBeGreaterThan(0);
     expect(register.some((row) => row.owner === '#2142')).toBe(true);
     expect(strayRows).toEqual([]);
     expect(strayHits).toEqual([]);
-    expect(register.filter((row) => row.owner === 'self-scan').map((row) => row.file)).toEqual([SELF_SCAN_FILE]);
     expect(register.filter((row) => row.rule === 'R1' || row.rule === 'R2')).toEqual([]);
   });
 });

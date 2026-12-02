@@ -14,9 +14,9 @@ export async function storePathDivergence(
     env: probes.env,
   });
 
-  const legacyDir = pathPosix.dirname(pluginPath);
-  const legacyStore = diverges && (await exists(probes, pluginPath) || await exists(probes, pathPosix.join(legacyDir, 'events.db')));
-  if (!legacyStore) {
+  const previousDir = pathPosix.dirname(pluginPath);
+  const previousStore = diverges && (await exists(probes, pluginPath) || await exists(probes, pathPosix.join(previousDir, 'events.db')));
+  if (!previousStore) {
     return {
       ...base,
       status: 'Pass',
@@ -28,7 +28,7 @@ export async function storePathDivergence(
   return {
     ...base,
     status: 'Warning',
-    message: `The CLI resolves ${cliPath}. A legacy store also exists at ${legacyDir}.`,
+    message: `The CLI resolves ${cliPath}. A previous store also exists at ${previousDir}.`,
     fix: 'This state directory is from an older Remit. Remove it and start again.',
     durationMs: Date.now() - start,
   };

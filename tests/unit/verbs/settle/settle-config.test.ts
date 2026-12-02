@@ -13,14 +13,14 @@
 import { writeFile } from 'node:fs/promises';
 import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
 import { DEFAULTS, type ResolvedProjectConfig } from '../../../../src/config/resolve.js';
 import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule as corpusCapsule, baseValidDefinition } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
+import { WorkflowPreparedData } from '../../../../src/events/schemas.js';
 import { EventStore } from '../../../../src/events/store.js';
 import type { ToolResult } from '../../../../src/format.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
@@ -176,20 +176,20 @@ function gateLeaf(): GateLeaf {
 }
 
 /** Records one capsule as prepared, through the production commit. */
-async function seedPrepared(capsule: RemitCapsuleV1, typed = true): Promise<void> {
-  const fixture = typed ? settlementFixture({
+async function seedPrepared(capsule: RemitCapsuleV1): Promise<void> {
+  const fixture = settlementFixture({
     capsule, scope, baseCommit: repository.baseCommit, baseRef: repository.integrationBranch,
     profile: nodeTestProfile(), tasks: [task(VERIFY), task(SECOND)],
-  }) : undefined;
+  });
   await runWithDispatchContext(correlation(), () =>
     commitPreparedCapsule(wiring(), {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: fixture?.definition.name ?? WorkflowDefinitionV1Schema.parse(baseValidDefinition()).name,
-      capsule: fixture?.capsule ?? capsule,
-      definition: fixture?.definition ?? WorkflowDefinitionV1Schema.parse(baseValidDefinition()),
-      ...(fixture === undefined ? {} : { plan: { digest: fixture.planDigest, designRecord: fixture.designRecord } }),
+      workflowType: fixture.definition.name,
+      capsule: fixture.capsule,
+      definition: fixture.definition,
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
 }
@@ -292,7 +292,13 @@ afterEach(async () => {
 
 describe('settle — retired custody', () => {
   it('Settle_AHistoricalCapsule_RefusesNewClaimsAndDecisionsBeforeReadingConfig', async () => {
-    await seedPrepared(batchCapsule(), false);
+    await seedPrepared(batchCapsule());
+    const [current] = await store.query(STREAM, { type: 'workflow.prepared' });
+    const prepared = WorkflowPreparedData.parse(current?.data);
+    await store.append(STREAM, {
+      type: 'workflow.prepared',
+      data: { ...prepared, compilerVersion: 'capsule-compiler-5' },
+    });
     const before = await rowCount();
     const gate = gateLeaf();
     snapshotReads.checkouts.splice(0);
@@ -305,7 +311,7 @@ describe('settle — retired custody', () => {
     ]) {
       expect(refusalOf(await settle(request, gate))).toMatchObject({
         code: 'CAPSULE_UNRESOLVED',
-        message: expect.stringContaining('Prepare an approved typed plan before settling new results.'),
+        message: expect.stringContaining("Unsupported prepared capsule compiler 'capsule-compiler-5'. Start a new workflow from an approved typed plan."),
       });
     }
     expect(snapshotReads.checkouts).toEqual([]);

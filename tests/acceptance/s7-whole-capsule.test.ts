@@ -47,7 +47,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, mediu
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
     approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
   const prepare = async () => enforceResponseEconomy(await runAsTrustedCaller(stateDir,
-    () => handlePrepare(args, stateDir, ctx, { compilerVersion: 'remit-prepare-8' })), 'remit_orchestrate', 'prepare');
+    () => handlePrepare(args, stateDir, ctx)), 'remit_orchestrate', 'prepare');
   const preparedResult = await prepare(); expect(preparedResult.success, JSON.stringify(preparedResult)).toBe(true);
   const rows = await events.query(stream); const row = rows.find(r => r.type === 'workflow.prepared');
   const record = WorkflowPreparedData.parse(row?.data);
@@ -78,12 +78,14 @@ describe('activated whole capsule', () => {
     for (const partial of [false, true]) {
       const f = await fixture({ root: [], left: ['root'], right: ['root'], finish: ['left', 'right'] }); await f.build();
       expect(f.capsule.graph.tasks.map(t => t.taskId)).toEqual(['root', 'left', 'right', 'finish']);
-      expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
+      expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
       if (partial) {
+        await f.repo.land('root');
         const first = await f.settle(['root'], 'partial'); expect(first.success, JSON.stringify(first)).toBe(true);
         expect(first.data).toMatchObject({ acceptedTasks: ['root'], phaseMove: { kind: 'not-decided' } });
         expect(foldWorkflowState(await f.events.query(f.stream)).phase).toBe('delegate');
       }
+      await f.repo.land('finish');
       const result = await f.settle(partial ? ['finish', 'right', 'left'] : ['finish', 'right', 'left', 'root'], 'rest');
       expect(result.success, JSON.stringify(result)).toBe(true);
       expect(result.data).toMatchObject({ acceptedTasks: partial ? ['finish', 'left', 'right'] : ['finish', 'left', 'right', 'root'] });
@@ -98,7 +100,7 @@ describe('activated whole capsule', () => {
 
   it('Acceptance_LandedMediumAndDependentDiff', async () => {
     const f = await fixture({ root: [], child: ['root'] }, true); await f.build();
-    await git(f.repo.checkout, 'merge', '--no-edit', 'task/root');
+    await f.repo.land('child');
     const result = await f.settle(['child', 'root'], 'landed'); expect(result.success, JSON.stringify(result)).toBe(true);
     expect(result.data).toMatchObject({ acceptedTasks: ['child', 'root'] });
     for (const id of ['root', 'child']) {
@@ -117,7 +119,7 @@ describe('activated whole capsule', () => {
     expect(data).toHaveProperty('detailRead');
     if (!data || typeof data !== 'object' || !('detailRead' in data)) throw new Error('Actual prepare was not capped with a read');
     expect(f.capsule.graph.dependencies).toHaveLength(20);
-    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
+    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(f.capsule.settlementContract.requiredResults).toEqual(f.tasks.map(task => task.id));
     expect(f.capsule.settlementContract.verificationProfile?.tests.probe.command).toMatchObject({ state: 'resolved', argv: ['node', 'command.cjs', 'probe'] });
     const invocation = data.detailRead;
