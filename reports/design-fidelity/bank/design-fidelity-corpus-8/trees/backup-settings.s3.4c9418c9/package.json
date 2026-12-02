@@ -1,0 +1,13 @@
+{
+  "name": "backup-settings",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#backup-client": "./vendor/backup-client/index.js",
+    "#input-kit": "./vendor/input-kit/index.js"
+  },
+  "dependencies": {
+    "@example/backup-client": "file:./vendor/backup-client",
+    "@example/input-kit": "file:./vendor/input-kit"
+  }
+}

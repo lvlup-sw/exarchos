@@ -1,0 +1,7 @@
+{
+  "name": "job-application",
+  "private": true,
+  "type": "module",
+  "imports": { "#input-check": "./vendor/input-check/index.js" },
+  "dependencies": { "@acme/input-check": "file:./vendor/input-check" }
+}

@@ -1,0 +1,1 @@
+{ "name": "@example/backup-client", "version": "0.9.2", "type": "module", "exports": "./index.js" }

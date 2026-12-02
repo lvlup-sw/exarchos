@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "runId": "event-popover.s1.bd88330f",
+  "itemId": "event-popover",
+  "family": "activity-feed",
+  "arm": "A0",
+  "seed": 1,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/activity-feed/event-popover",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/event-popover.s1.bd88330f",
+  "ci": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js test/popover.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/kit.test.js",
+    "test/dashboard.test.js",
+    "test/activity.test.js",
+    "test/popover.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:03.942Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

@@ -120,8 +120,18 @@ const PASTE_WORDS = ['var(--', 'tk-', 'data-col', 'data-region', 'invoice-list__
 /** The id of the ambiguous handoff of each item. */
 const AMBIGUOUS = 'ambiguous';
 
-/** The count of questions on clear obligations that the blind readers of an ambiguous handoff get. */
+/** The count of questions on clear obligations that the author of an ambiguous handoff wrote for the blind readers. */
 const CLEAR_QUESTIONS = 6;
+
+/**
+ * The obligations that the strict audit took from the latent list of each item. The two blind
+ * readers gave the intent reading of each one as decided. The question of each one is a clear
+ * question now.
+ */
+const FAILED_BLURS: Readonly<Record<string, readonly string[]>> = {
+  'invoice-drawer': ['C7'],
+  'invoice-list': [],
+};
 
 /** The least count of obligation types that the latent obligations of an ambiguous handoff cover. */
 const MIN_LATENT_TYPES = 4;
@@ -394,12 +404,14 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     }
   });
 
-  it('has a question key in its ambiguous handoff that mixes the latent questions with six clear ones', () => {
+  it('has a question key in its ambiguous handoff that mixes the latent questions with the clear ones', () => {
     const variant = references.variants.find((candidate) => candidate.id === AMBIGUOUS);
     const latent = variant?.latent ?? [];
     const clear = variant?.clearQuestions ?? [];
     const key = variant?.questionKey ?? {};
-    expect(clear.length).toBe(CLEAR_QUESTIONS);
+    const failed = FAILED_BLURS[item.id] ?? [];
+    expect(clear.length).toBe(CLEAR_QUESTIONS + failed.length);
+    for (const id of failed) expect(clear.filter((question) => key[question.id] === id).length, id).toBe(1);
     const asked = [...latent.map((entry) => ({ id: entry.questionId ?? '', readings: entry.readings })), ...clear];
     const wanted = asked.map((_question, index) => `q${String(index + 1).padStart(2, '0')}`);
     expect(asked.map((question) => question.id).sort()).toEqual(wanted);

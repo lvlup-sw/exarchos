@@ -55,8 +55,11 @@ const RECONCILE_REFERENCES = [
 /** The id of the ambiguous handoff. The six dense families share it. */
 const AMBIGUOUS_VARIANT = 'ambiguous';
 
-/** The count of clear questions that the blind audit of an ambiguous handoff gets. */
+/** The smallest count of clear questions of an ambiguous handoff. A latent question that the blind audit found decided is a clear one after it. */
 const CLEAR_QUESTIONS = 6;
+
+/** The count of questions that the blind audit of an ambiguous handoff of this family got. */
+const AUDIT_QUESTIONS = 14;
 
 /** The texts that mark an open question. A document of an ambiguous handoff holds none of them. */
 const OPEN_MARKERS = [/tbd/i, /TODO/, /to be decided/i, /open question/i, /\?\?/];
@@ -281,13 +284,14 @@ describe.each(items.map((loaded) => [loaded.item.id, loaded] as const))('the ite
     }
   });
 
-  it('has a question key that mixes the latent questions with six clear ones, and readings in the order of the alphabet', () => {
+  it('has a question key that mixes the latent questions with six clear ones or more, and readings in the order of the alphabet', () => {
     const variant = loaded.references.variants.find((candidate) => candidate.id === AMBIGUOUS_VARIANT);
     const latent = variant?.latent ?? [];
     const clear = variant?.clearQuestions ?? [];
     const key = variant?.questionKey ?? {};
     const expected = Array.from({ length: latent.length + clear.length }, (_unused, index) => `q${String(index + 1).padStart(2, '0')}`);
-    expect(clear.length).toBe(CLEAR_QUESTIONS);
+    expect(clear.length).toBeGreaterThanOrEqual(CLEAR_QUESTIONS);
+    expect(expected.length).toBe(AUDIT_QUESTIONS);
     expect(Object.keys(key).sort()).toEqual(expected);
     expect([...latent.map((entry) => entry.questionId), ...clear.map((entry) => entry.id)].sort()).toEqual(expected);
     for (const entry of clear) expect(typeOf.get(key[entry.id] ?? ''), entry.id).not.toBe('judgement');

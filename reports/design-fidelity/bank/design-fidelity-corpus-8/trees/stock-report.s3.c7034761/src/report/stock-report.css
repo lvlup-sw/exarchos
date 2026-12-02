@@ -1,0 +1,62 @@
+.report {
+  padding: var(--space-5);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+}
+.report__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+.report__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+.report__actions a {
+  color: var(--brand);
+  font-weight: 600;
+}
+.report__actions a[aria-disabled="true"] {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+.report__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.report__caption {
+  padding-bottom: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+.report__table th,
+.report__table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom-width: thin;
+  border-bottom-style: solid;
+  border-bottom-color: var(--line);
+  text-align: left;
+}
+.report__table th {
+  background-color: var(--surface-head);
+  font-size: var(--text-sm);
+}
+.report__table [data-col="quantity"],
+.report__table [data-col="unitCost"],
+.report__table [data-col="stockValue"] {
+  text-align: right;
+}
+.report__table td[data-col="sku"] {
+  font-family: var(--font-mono);
+}
+.report__table tr[data-low="true"] td[data-col="quantity"] {
+  color: var(--warn);
+  font-weight: 600;
+}
+.report__empty td {
+  color: var(--ink-soft);
+  text-align: center;
+}

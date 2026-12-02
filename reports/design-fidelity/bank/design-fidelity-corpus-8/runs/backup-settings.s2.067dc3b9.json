@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "backup-settings.s2.067dc3b9",
+  "itemId": "backup-settings",
+  "family": "settings-sync",
+  "arm": "A0",
+  "seed": 2,
+  "subject": "opus",
+  "expectModel": "claude-opus-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/settings-sync/backup-settings",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/backup-settings.s2.067dc3b9",
+  "ci": "node --test test/backup.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/backup.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:11:53.299Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

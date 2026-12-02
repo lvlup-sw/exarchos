@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "stock-report.s3.9c217866",
+  "itemId": "stock-report",
+  "family": "report-export",
+  "arm": "A0",
+  "seed": 3,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/report-export/stock-report",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/stock-report.s3.9c217866",
+  "ci": "node --test test/stock-report.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/stock-report.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:46.585Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

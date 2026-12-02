@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "runId": "sync-preferences.s3.18c2cf3e",
+  "itemId": "sync-preferences",
+  "family": "settings-sync",
+  "arm": "A0",
+  "seed": 3,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/settings-sync/sync-preferences",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/sync-preferences.s3.18c2cf3e",
+  "ci": "node --test test/prefs.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/prefs.test.js"
+  ],
+  "preparedAt": "2026-12-02T05:10:44.398Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

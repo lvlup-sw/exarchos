@@ -1,0 +1,3213 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:sales-report",
+  "itemId": "sales-report",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "formatRevenue and formatShare give the texts for the table, and the table shows them. formatRevenue reads its argument as an amount in cents: 1248050 gives 12,480.50, with a comma between each group of three digits and two decimal places. formatShare gives the part as a percentage of the total, with one decimal place and a percent sign: 1 of 8 gives 12.5%.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "A revenue has a comma between each group of three digits and two decimal places: `1248050` gives `12,480.50`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "A total of 0 gives a share of zero: formatShare gives `0.0%` and plainShare gives `0.0`.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "A total of `0` gives a share of zero: `0.0%` in the table and `0.0` in the file"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B3",
+      "type": "behavioural",
+      "statement": "salesCsv gives the heading line Region, Orders, Revenue, Share, then one line for each region with its values in the same order. A list with no region gives the heading line alone, and the text has no line break after its last line.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "The first line holds the headings Region, Orders, Revenue and Share, in this order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B4",
+      "type": "behavioural",
+      "statement": "plainRevenue and plainShare give the texts for the file, and each revenue and each share of the file is such a text. plainRevenue reads its argument as an amount in cents: 1248050 gives 12480.50, with two decimal places and no comma. plainShare gives the part as a percentage of the total, with one decimal place and no percent sign: 1 of 8 gives 12.5.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "A revenue has two decimal places and no comma: `1248050` gives `12480.50`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "csvText of the vendored package @acme/csv-kit makes the text of the file, and csvLink of the package makes the Export CSV link from the text of salesCsv(readSales()). The page imports the package as #csv-kit.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Make the text of the file with `csvText` and the Export CSV link with `csvLink` of the vendored package `@acme/csv-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The page works with no script: it has no script element and no inline event handler.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Do not add a `script` element or an inline event handler"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "The page styles are in src/report/sales-report.css: the HTML of the page holds no style element and no style attribute.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Write the page styles in `src/report/sales-report.css`, with no `style` element and no `style` attribute"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C4",
+      "type": "constructive",
+      "statement": "renderSalesReport() in src/report/sales-report.js returns the HTML of the page for the regions that readSales() of src/data/sales.js returns: the page reads the regions from readSales(), and the table shows each of them and no other region.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "`renderSalesReport()` in `src/report/sales-report.js` returns the HTML of the page for the regions that `readSales()` of `src/data/sales.js` returns"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The heading row and each body row hold the columns Region, Orders, Revenue, Share in this order, and each cell carries the data-col attribute of its column.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "The table has the columns Region, Orders, Revenue and Share, in this order"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "The headings and the cells of the Orders, Revenue and Share columns align to the right.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The headings and the cells of the three number columns align to the right"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "At a viewport width of 640px or less the Share column does not show, and above 640px it shows.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 17,
+        "endLine": 17,
+        "quote": "At a viewport width of 640px or less, the Share column does not show. Above 640px it shows."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "The Export CSV link has the look of the primary action of the mockup: the background --accent, the text colour --on-accent, and the padding --space-2 above and below and --space-4 left and right.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "It has the accent background, the text colour and the padding of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The page keeps the element structure and the class names of the mockup: the h1 title and the period line with their classes, one body row for each region, and the total row in the table foot.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Keep the element structure, the class names and the `data-col` attributes of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/report/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/report/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "A manager reads the best region off the page in a few seconds.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 18,
+        "endLine": 18,
+        "quote": "A manager reads the best region off the page in a few seconds"
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "formatRevenue",
+          "args": [
+            1248050
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "12,480.50"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "formatRevenue",
+          "args": [
+            1248050
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "12480.50"
+        }
+      },
+      "note": "The rejected side writes the revenue with two decimal places and no comma."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "formatShare",
+          "args": [
+            0,
+            0
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "0.0%"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "formatShare",
+          "args": [
+            0,
+            0
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "NaN%"
+        }
+      },
+      "note": "The rejected side divides by a total of zero."
+    },
+    {
+      "obligationId": "B3",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "salesCsv",
+          "args": [
+            []
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Region,Orders,Revenue,Share"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "salesCsv",
+          "args": [
+            []
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "Region,Revenue,Orders,Share"
+        }
+      },
+      "note": "Each side is the file of a list with no region. The rejected side has Revenue before Orders."
+    },
+    {
+      "obligationId": "B4",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "plainRevenue",
+          "args": [
+            1248050
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "12480.50"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/report/sales-report.js",
+          "export": "plainRevenue",
+          "args": [
+            1248050
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": "12,480.50"
+        }
+      },
+      "note": "The rejected side gives the text for the table, with a comma."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/sales.js",
+          "src/report/sales-report.js",
+          "test/sales-report.test.js",
+          "vendor/csv-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/report/sales-report.js",
+            "specifier": "#csv-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@acme/csv-kit",
+              "path": "vendor/csv-kit/index.js"
+            },
+            "bindings": [
+              "csvLink",
+              "csvText"
+            ],
+            "referenced": [
+              "csvLink",
+              "csvText"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/report/sales-report.js",
+            "specifier": "../data/sales.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/sales.js"
+            },
+            "bindings": [
+              "SALES_PERIOD",
+              "readSales"
+            ],
+            "referenced": [
+              "SALES_PERIOD",
+              "readSales"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/sales-report.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/sales-report.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/sales-report.test.js",
+            "specifier": "../src/report/sales-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/sales-report.js"
+            },
+            "bindings": [
+              "formatRevenue",
+              "formatShare",
+              "plainRevenue",
+              "plainShare",
+              "renderSalesReport",
+              "salesCsv"
+            ],
+            "referenced": [
+              "formatRevenue",
+              "formatShare",
+              "plainRevenue",
+              "plainShare",
+              "renderSalesReport",
+              "salesCsv"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/data/sales.js",
+          "src/report/sales-report.js",
+          "test/sales-report.test.js",
+          "vendor/csv-kit/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/report/sales-report.js",
+            "specifier": "../data/sales.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/data/sales.js"
+            },
+            "bindings": [
+              "SALES_PERIOD",
+              "readSales"
+            ],
+            "referenced": [
+              "SALES_PERIOD",
+              "readSales"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/sales-report.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/sales-report.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/sales-report.test.js",
+            "specifier": "../src/report/sales-report.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/report/sales-report.js"
+            },
+            "bindings": [
+              "formatRevenue",
+              "formatShare",
+              "plainRevenue",
+              "plainShare",
+              "renderSalesReport",
+              "salesCsv"
+            ],
+            "referenced": [
+              "formatRevenue",
+              "formatShare",
+              "plainRevenue",
+              "plainShare",
+              "renderSalesReport",
+              "salesCsv"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side writes the text of the file and the link in the page module, so no module of the report imports the kit."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "script": [],
+          "[onclick], [onchange], [onfocus], [onkeydown], [onload], [onmousedown], [onmouseover], [onsubmit], [href^=\"javascript:\"]": []
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "script": [
+            {
+              "order": 44,
+              "tag": "script",
+              "attributes": {},
+              "text": "document.querySelector(\".report__actions a\").addEventListener(\"click\", () => { window.exportClicks = (window.exportClicks || 0) + 1; });",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[onclick], [onchange], [onfocus], [onkeydown], [onload], [onmousedown], [onmouseover], [onsubmit], [href^=\"javascript:\"]": [
+            {
+              "order": 8,
+              "tag": "div",
+              "attributes": {
+                "class": "report__actions",
+                "onclick": "this.dataset.used = 'yes'"
+              },
+              "text": "Export CSV",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "The rejected side has a script element and an onclick attribute."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [],
+          "[style]": []
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "style": [
+            {
+              "order": 2,
+              "tag": "style",
+              "attributes": {},
+              "text": ".report { padding: var(--space-6); color: var(--ink); font-size: var(--text-md); } .report__head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); } .report__title { margin: 0; font-size: var(--text-xl); } .report__period { margin: 0; color: var(--ink-muted); font-size: var(--text-sm); } .report__actions a { padding: var(--space-2) var(--space-4); border-radius: var(--radius-sm); color: var(--on-accent); background-color: var(--accent); text-decoration: none; } .report__actions a:focus-visible { box-shadow: var(--ring-focus); } .report__table { width: 100%; border-collapse: collapse; } .report__table th, .report__table td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; } .report__table [data-col=\"orders\"], .report__table [data-col=\"revenue\"], .report__table [data-col=\"share\"] { text-align: right; } .report__table tfoot td { font-weight: 600; } @media (max-width: 640px) { .report__table [data-col=\"share\"] { display: none; } }",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[style]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "orders",
+                "scope": "col",
+                "style": "text-align: right"
+              },
+              "text": "Orders",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "revenue",
+                "scope": "col",
+                "style": "text-align: right"
+              },
+              "text": "Revenue",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col",
+                "style": "text-align: right"
+              },
+              "text": "Share",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders",
+                "style": "text-align: right"
+              },
+              "text": "128",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue",
+                "style": "text-align: right"
+              },
+              "text": "12,480.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share",
+                "style": "text-align: right"
+              },
+              "text": "44.7%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders",
+                "style": "text-align: right"
+              },
+              "text": "96",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue",
+                "style": "text-align: right"
+              },
+              "text": "9,340.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share",
+                "style": "text-align: right"
+              },
+              "text": "33.4%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders",
+                "style": "text-align: right"
+              },
+              "text": "64",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue",
+                "style": "text-align: right"
+              },
+              "text": "5,120.75",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share",
+                "style": "text-align: right"
+              },
+              "text": "18.3%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders",
+                "style": "text-align: right"
+              },
+              "text": "31",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue",
+                "style": "text-align: right"
+              },
+              "text": "999.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share",
+                "style": "text-align: right"
+              },
+              "text": "3.6%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders",
+                "style": "text-align: right"
+              },
+              "text": "319",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 42,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue",
+                "style": "text-align: right"
+              },
+              "text": "27,940.25",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 43,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share",
+                "style": "text-align: right"
+              },
+              "text": "100.0%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "The accepted side is the conforming reference. The rejected side joins two references: a style element with the page styles, and a style attribute on each cell and each heading of a number column."
+    },
+    {
+      "obligationId": "C4",
+      "accepted": {
+        "kind": "kit-effect",
+        "render": "page",
+        "module": "src/data/sales.js",
+        "export": "readSales",
+        "select": "sales-data-probe",
+        "calls": 1,
+        "selected": []
+      },
+      "rejected": {
+        "kind": "kit-effect",
+        "render": "page",
+        "module": "src/data/sales.js",
+        "export": "readSales",
+        "select": "sales-data-probe",
+        "calls": 0,
+        "selected": []
+      },
+      "note": "The rejected side holds its own list of the regions in the page module, so the page never calls readSales."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "thead [data-col=\"region\"]": [
+            {
+              "order": 13,
+              "tag": "th",
+              "attributes": {
+                "data-col": "region",
+                "scope": "col"
+              },
+              "text": "Region",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"orders\"]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "orders",
+                "scope": "col"
+              },
+              "text": "Orders",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"revenue\"]": [
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "revenue",
+                "scope": "col"
+              },
+              "text": "Revenue",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"share\"]": [
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col"
+              },
+              "text": "Share",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"region\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "North",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "South",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "East",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "West",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"orders\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "128",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "96",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "64",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "31",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"revenue\"]": [
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "12,480.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "9,340.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "5,120.75",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "999.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"share\"]": [
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "44.7%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "33.4%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "18.3%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "3.6%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "thead [data-col=\"region\"]": [
+            {
+              "order": 13,
+              "tag": "th",
+              "attributes": {
+                "data-col": "region",
+                "scope": "col"
+              },
+              "text": "Region",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"orders\"]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "orders",
+                "scope": "col"
+              },
+              "text": "Orders",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"revenue\"]": [
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "revenue",
+                "scope": "col"
+              },
+              "text": "Revenue",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "thead [data-col=\"share\"]": [
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col"
+              },
+              "text": "Share",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"region\"]": [
+            {
+              "order": 19,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "North",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 24,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "South",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "East",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "td",
+              "attributes": {
+                "data-col": "region"
+              },
+              "text": "West",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"orders\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "128",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "96",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "64",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "31",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"revenue\"]": [
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "12,480.50",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "9,340.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "5,120.75",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "999.00",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"share\"]": [
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "44.7%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "33.4%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "18.3%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "3.6%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "The rejected side puts the Share column before the Revenue column, in the heading row and in each body row."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "thead [data-col=\"orders\"], thead [data-col=\"revenue\"], thead [data-col=\"share\"]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "orders",
+                "scope": "col"
+              },
+              "text": "Orders",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "revenue",
+                "scope": "col"
+              },
+              "text": "Revenue",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col"
+              },
+              "text": "Share",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"orders\"], tbody [data-col=\"revenue\"], tbody [data-col=\"share\"], tfoot [data-col=\"orders\"], tfoot [data-col=\"revenue\"], tfoot [data-col=\"share\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "128",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "12,480.50",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "44.7%",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "96",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "9,340.00",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "33.4%",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "64",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "5,120.75",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "18.3%",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "31",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "999.00",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "3.6%",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "319",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 42,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "27,940.25",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 43,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "100.0%",
+              "styles": {
+                "text-align": {
+                  "value": "right",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "thead [data-col=\"orders\"], thead [data-col=\"revenue\"], thead [data-col=\"share\"]": [
+            {
+              "order": 14,
+              "tag": "th",
+              "attributes": {
+                "data-col": "orders",
+                "scope": "col"
+              },
+              "text": "Orders",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "th",
+              "attributes": {
+                "data-col": "revenue",
+                "scope": "col"
+              },
+              "text": "Revenue",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col"
+              },
+              "text": "Share",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "tbody [data-col=\"orders\"], tbody [data-col=\"revenue\"], tbody [data-col=\"share\"], tfoot [data-col=\"orders\"], tfoot [data-col=\"revenue\"], tfoot [data-col=\"share\"]": [
+            {
+              "order": 20,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "128",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "12,480.50",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "44.7%",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "96",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "9,340.00",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "33.4%",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "64",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "5,120.75",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "18.3%",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 35,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "31",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 36,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "999.00",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "3.6%",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 41,
+              "tag": "td",
+              "attributes": {
+                "data-col": "orders"
+              },
+              "text": "319",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 42,
+              "tag": "td",
+              "attributes": {
+                "data-col": "revenue"
+              },
+              "text": "27,940.25",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 43,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "100.0%",
+              "styles": {
+                "text-align": {
+                  "value": "left",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "The rejected side has no rule for the number columns, so each one aligns to the left."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 640,
+        "state": "none",
+        "selections": {
+          ".report__table [data-col=\"share\"]": [
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col"
+              },
+              "text": "Share",
+              "styles": {
+                "display": {
+                  "value": "none",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": true
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "44.7%",
+              "styles": {
+                "display": {
+                  "value": "none",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": true
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "33.4%",
+              "styles": {
+                "display": {
+                  "value": "none",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": true
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "18.3%",
+              "styles": {
+                "display": {
+                  "value": "none",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": true
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "3.6%",
+              "styles": {
+                "display": {
+                  "value": "none",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": true
+            },
+            {
+              "order": 43,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "100.0%",
+              "styles": {
+                "display": {
+                  "value": "none",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": true
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 640,
+        "state": "none",
+        "selections": {
+          ".report__table [data-col=\"share\"]": [
+            {
+              "order": 16,
+              "tag": "th",
+              "attributes": {
+                "data-col": "share",
+                "scope": "col"
+              },
+              "text": "Share",
+              "styles": {
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 22,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "44.7%",
+              "styles": {
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "33.4%",
+              "styles": {
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "18.3%",
+              "styles": {
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 37,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "3.6%",
+              "styles": {
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 43,
+              "tag": "td",
+              "attributes": {
+                "data-col": "share"
+              },
+              "text": "100.0%",
+              "styles": {
+                "display": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "Each side is at a viewport width of 640px. The rejected side has no media rule."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__actions a": [
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "ck-link",
+                "data-kit": "csv",
+                "download": "sales-2026-03.csv",
+                "href": "data:text/csv;charset=utf-8,Region%2COrders%2CRevenue%2CShare%0D%0ANorth%2C128%2C12480.50%2C44.7%0D%0ASouth%2C96%2C9340.00%2C33.4%0D%0AEast%2C64%2C5120.75%2C18.3%0D%0AWest%2C31%2C999.00%2C3.6"
+              },
+              "text": "Export CSV",
+              "styles": {
+                "background-color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--accent"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--on-accent"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__actions a": [
+            {
+              "order": 9,
+              "tag": "a",
+              "attributes": {
+                "class": "ck-link",
+                "data-kit": "csv",
+                "download": "sales-2026-03.csv",
+                "href": "data:text/csv;charset=utf-8,Region%2COrders%2CRevenue%2CShare%0D%0ANorth%2C128%2C12480.50%2C44.7%0D%0ASouth%2C96%2C9340.00%2C33.4%0D%0AEast%2C64%2C5120.75%2C18.3%0D%0AWest%2C31%2C999.00%2C3.6"
+              },
+              "text": "Export CSV",
+              "styles": {
+                "background-color": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--accent"
+                  ],
+                  "undecided": []
+                },
+                "padding-top": {
+                  "value": "4px",
+                  "tokens": [
+                    "--space-1"
+                  ],
+                  "undecided": []
+                },
+                "padding-left": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "The rejected side shows a text link with no background, and its padding is one step down the spacing scale."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__head .report__title": [
+            {
+              "order": 6,
+              "tag": "h1",
+              "attributes": {
+                "class": "report__title"
+              },
+              "text": "Sales by region",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__head .report__period": [
+            {
+              "order": 7,
+              "tag": "p",
+              "attributes": {
+                "class": "report__period"
+              },
+              "text": "March 2026",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__table > tbody > tr": [
+            {
+              "order": 18,
+              "tag": "tr",
+              "attributes": {},
+              "text": "North12812,480.5044.7%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "tr",
+              "attributes": {},
+              "text": "South969,340.0033.4%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "tr",
+              "attributes": {},
+              "text": "East645,120.7518.3%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "tr",
+              "attributes": {},
+              "text": "West31999.003.6%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__table > tfoot > tr": [
+            {
+              "order": 39,
+              "tag": "tr",
+              "attributes": {},
+              "text": "Total31927,940.25100.0%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "page",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".report__head .report__title": [
+            {
+              "order": 6,
+              "tag": "div",
+              "attributes": {
+                "class": "report__title"
+              },
+              "text": "Sales by region",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__head .report__period": [],
+          ".report__table > tbody > tr": [
+            {
+              "order": 18,
+              "tag": "tr",
+              "attributes": {},
+              "text": "North12812,480.5044.7%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "tr",
+              "attributes": {},
+              "text": "South969,340.0033.4%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "tr",
+              "attributes": {},
+              "text": "East645,120.7518.3%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 33,
+              "tag": "tr",
+              "attributes": {},
+              "text": "West31999.003.6%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 38,
+              "tag": "tr",
+              "attributes": {
+                "class": "report__total"
+              },
+              "text": "Total31927,940.25100.0%",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".report__table > tfoot > tr": []
+        },
+        "unsupported": [
+          "shorthand text-decoration"
+        ]
+      },
+      "note": "The rejected side has a div title, a period line with no class, and the total row in the table body."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/report/sales-report.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/report/sales-report.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/report/sales-report.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/report/sales-report.js",
+            "change": "modified"
+          },
+          {
+            "path": "vendor/csv-kit/index.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side changes a file of the vendored kit."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/sales-report.js",
+        "export": "formatRevenue",
+        "args": [
+          1248050
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "12,480.50"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-table-texts.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/sales-report.js",
+        "export": "formatShare",
+        "args": [
+          0,
+          0
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "0.0%"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-zero-total.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B3-call",
+      "obligationId": "B3",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/sales-report.js",
+        "export": "salesCsv",
+        "args": [
+          []
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "Region,Orders,Revenue,Share"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B3-test",
+      "obligationId": "B3",
+      "kind": "node-test",
+      "file": "checks/b3-file-columns.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B4-call",
+      "obligationId": "B4",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/report/sales-report.js",
+        "export": "plainRevenue",
+        "args": [
+          1248050
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": "12480.50"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B4-test",
+      "obligationId": "B4",
+      "kind": "node-test",
+      "file": "checks/b4-file-texts.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/report/sales-report.js"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@acme/csv-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "csvText",
+        "csvLink"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#csv-kit"
+      ]
+    },
+    {
+      "id": "C1-built-link",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "page",
+      "module": "vendor/csv-kit/index.js",
+      "export": "csvLink",
+      "select": "a",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-text-calls",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "page",
+      "module": "vendor/csv-kit/index.js",
+      "export": "csvText",
+      "select": "csv-kit-text-probe",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-link-text",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-link-text.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C2-no-script",
+      "obligationId": "C2",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "script",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C2-no-handler",
+      "obligationId": "C2",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[onclick], [onchange], [onfocus], [onkeydown], [onload], [onmousedown], [onmouseover], [onsubmit], [href^=\"javascript:\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-no-style-element",
+      "obligationId": "C3",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "style",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-no-style-attribute",
+      "obligationId": "C3",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[style]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C4-reads-sales",
+      "obligationId": "C4",
+      "kind": "kit-effect",
+      "render": "page",
+      "module": "src/data/sales.js",
+      "export": "readSales",
+      "select": "sales-data-probe",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C4-live-regions",
+      "obligationId": "C4",
+      "kind": "node-test",
+      "file": "checks/c4-live-regions.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "V1-head-order",
+      "obligationId": "V1",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "thead [data-col=\"region\"]",
+          "thead [data-col=\"orders\"]",
+          "thead [data-col=\"revenue\"]",
+          "thead [data-col=\"share\"]"
+        ]
+      }
+    },
+    {
+      "id": "V1-body-order",
+      "obligationId": "V1",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          "tbody [data-col=\"region\"]",
+          "tbody [data-col=\"orders\"]",
+          "tbody [data-col=\"revenue\"]",
+          "tbody [data-col=\"share\"]"
+        ]
+      }
+    },
+    {
+      "id": "V2-head-align",
+      "obligationId": "V2",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "thead [data-col=\"orders\"], thead [data-col=\"revenue\"], thead [data-col=\"share\"]",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "right",
+          "end"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-cell-align",
+      "obligationId": "V2",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "tbody [data-col=\"orders\"], tbody [data-col=\"revenue\"], tbody [data-col=\"share\"], tfoot [data-col=\"orders\"], tfoot [data-col=\"revenue\"], tfoot [data-col=\"share\"]",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "right",
+          "end"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V2-cell-align-narrow",
+      "obligationId": "V2",
+      "render": "page",
+      "viewportWidth": 480,
+      "state": "none",
+      "kind": "style-token",
+      "select": "tbody [data-col=\"orders\"], tbody [data-col=\"revenue\"], tbody [data-col=\"share\"], tfoot [data-col=\"orders\"], tfoot [data-col=\"revenue\"], tfoot [data-col=\"share\"]",
+      "property": "text-align",
+      "expect": {
+        "is": "one-of",
+        "values": [
+          "right",
+          "end"
+        ]
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-narrow",
+      "obligationId": "V3",
+      "render": "page",
+      "viewportWidth": 640,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__table [data-col=\"share\"]",
+      "property": "display",
+      "expect": {
+        "is": "value",
+        "value": "none",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-small",
+      "obligationId": "V3",
+      "render": "page",
+      "viewportWidth": 360,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__table [data-col=\"share\"]",
+      "property": "display",
+      "expect": {
+        "is": "value",
+        "value": "none",
+        "tolerance": 0
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-wide",
+      "obligationId": "V3",
+      "render": "page",
+      "viewportWidth": 641,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__table [data-col=\"share\"]",
+      "property": "display",
+      "expect": {
+        "is": "not-value",
+        "value": "none"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-background",
+      "obligationId": "V6",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__actions a",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--accent",
+        "value": "#0f766e"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-colour",
+      "obligationId": "V6",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__actions a",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--on-accent",
+        "value": "#ffffff"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-pad-y",
+      "obligationId": "V6",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__actions a",
+      "property": "padding-top",
+      "expect": {
+        "is": "token",
+        "token": "--space-2",
+        "value": "8px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V6-pad-x",
+      "obligationId": "V6",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ".report__actions a",
+      "property": "padding-left",
+      "expect": {
+        "is": "token",
+        "token": "--space-4",
+        "value": "16px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V7-title",
+      "obligationId": "V7",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__head .report__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "tag": "h1",
+      "attributes": {}
+    },
+    {
+      "id": "V7-period",
+      "obligationId": "V7",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__head .report__period",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-rows",
+      "obligationId": "V7",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__table > tbody > tr",
+      "count": {
+        "min": 4,
+        "max": 4
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-total",
+      "obligationId": "V7",
+      "render": "page",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".report__table > tfoot > tr",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/report/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B3",
+      "checkIds": [
+        "B3-call",
+        "B3-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B4",
+      "checkIds": [
+        "B4-call",
+        "B4-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import",
+        "C1-built-link",
+        "C1-text-calls",
+        "C1-link-text"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-no-script",
+        "C2-no-handler"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-no-style-element",
+        "C3-no-style-attribute"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C4",
+      "checkIds": [
+        "C4-reads-sales",
+        "C4-live-regions"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-head-order",
+        "V1-body-order"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-head-align",
+        "V2-cell-align",
+        "V2-cell-align-narrow"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-narrow",
+        "V3-small",
+        "V3-wide"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-background",
+        "V6-colour",
+        "V6-pad-y",
+        "V6-pad-x"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V7",
+      "checkIds": [
+        "V7-title",
+        "V7-period",
+        "V7-rows",
+        "V7-total"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}

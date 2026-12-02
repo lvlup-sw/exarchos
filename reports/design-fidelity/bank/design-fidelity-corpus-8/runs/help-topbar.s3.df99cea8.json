@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "help-topbar.s3.df99cea8",
+  "itemId": "help-topbar",
+  "family": "nav-shell",
+  "arm": "A0",
+  "seed": 3,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/nav-shell/help-topbar",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/help-topbar.s3.df99cea8",
+  "ci": "node --test test/shell.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/shell.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:37.004Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

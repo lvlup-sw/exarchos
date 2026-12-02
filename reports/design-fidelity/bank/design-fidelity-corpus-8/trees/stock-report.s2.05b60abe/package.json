@@ -1,0 +1,11 @@
+{
+  "name": "stock-report",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#csv-export": "./vendor/csv-export/index.js"
+  },
+  "dependencies": {
+    "@harbor/csv-export": "file:./vendor/csv-export"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "project-cards.s3.8f9c19bb",
+  "itemId": "project-cards",
+  "family": "card-list",
+  "arm": "A0",
+  "seed": 3,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/card-list/project-cards",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/project-cards.s3.8f9c19bb",
+  "ci": "node --test test/projects.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/projects.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:27.549Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

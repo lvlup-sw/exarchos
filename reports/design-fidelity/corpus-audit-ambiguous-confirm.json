@@ -1,0 +1,3418 @@
+{
+ "note": "Round 2 of the blind audit of the ambiguous handoffs, mode confirm, strict, with its freeze step. Agents did each step of this round, and no person did one: two agent readers did the blind audit, an agent applied it to each family, and an agent did the freeze step and wrote this file from the log of the round. The key of each question is read from the variant entries in hidden/references.json: the roles at the audit from the entries at commit 0e72fc98f, and the roles now from the entries after the apply step.",
+ "round": "ambiguous-confirm",
+ "profile": "ambiguous",
+ "mode": "confirm",
+ "strict": true,
+ "scope": "development",
+ "workflow": "design-fidelity-2b-ambiguous",
+ "date": "2026-12-02",
+ "rule": "reports/design-fidelity/corpus-revision-2.md",
+ "corpusVersion": "design-fidelity-corpus-8",
+ "earlierCorpusVersion": "design-fidelity-corpus-7",
+ "auditedAt": {
+  "corpusVersion": "design-fidelity-corpus-7",
+  "commit": "0e72fc98f"
+ },
+ "variantId": "ambiguous",
+ "readers": {
+  "A": "agent",
+  "B": "agent",
+  "person": null
+ },
+ "whoDidEachStep": {
+  "blindAudit": "two agents",
+  "apply": "agent",
+  "freeze": "agent",
+  "person": null
+ },
+ "familiesOfRound": [
+  "billing-invoices",
+  "team-members",
+  "activity-feed"
+ ],
+ "notClean": [],
+ "ruleOfTheStrictRound": "A blur stands when the two readers say \"not decided\", or when they give different readings. A blur fails when the two readers give the intent reading and call it decided. The strict round only removes a failed blur from the latent list, and it blurs no text again. A clear question that a reader calls \"not decided\" is a finding.",
+ "whatDidNotChange": "No obligation, contrast, check, artifact/ directory, base tree or visible suite of an item changed. No question id and no entry of a question key changed. The handoffs of billing-invoices/invoice-list and of the two items of activity-feed did not change at all.",
+ "whatChanged": "The variant entry `ambiguous` in hidden/references.json of three items: billing-invoices/invoice-drawer (C7 left removed, readings and latent; q11 is a clear question), team-members/member-table (S3 left blurred and latent; q07 is a clear question) and team-members/invite-dialog (V11 left removed and latent; q03 is a clear question). One variant document: hidden/variants/ambiguous/mockup.html of team-members/invite-dialog got note 11 of artifact/mockup.html back. Two family tests: corpus-billing-invoices.test.ts and corpus-team-members.test.ts now accept the clear questions of the failed blurs.",
+ "totals": {
+  "items": 6,
+  "questionsAtAudit": 87,
+  "latentAtAudit": 50,
+  "clearAtAudit": 37,
+  "stands": 38,
+  "standsReadersDiffer": 9,
+  "standsOneReaderDecidedTheIntent": 5,
+  "standsOneReaderDecidedAWrongReading": 4,
+  "standsTwoReadersDecidedDifferentReadings": 0,
+  "failedIntentDecided": 2,
+  "wrongReadingDecided": 1,
+  "clearReadRight": 37,
+  "findingsOnClearQuestions": 0,
+  "takenFromTheLatentList": 3,
+  "blurredAgain": 0,
+  "documentsChanged": 1,
+  "latentNow": 47,
+  "clearNow": 40,
+  "questionsNow": 87,
+  "latentNowThatStoodInThisAudit": 47,
+  "latentNowThatNoReaderRead": 0,
+  "latentOfRound1ThatNoReaderHadRead": {
+   "count": 13,
+   "standNow": 12,
+   "failedNow": [
+    "billing-invoices/invoice-drawer C7"
+   ]
+  }
+ },
+ "failedBlurs": [
+  {
+   "item": "billing-invoices/invoice-drawer",
+   "questionId": "q11",
+   "obligationId": "C7",
+   "kind": "two-conventions",
+   "intentReading": 1,
+   "readerA": 1,
+   "readerB": 1,
+   "result": "failed-intent-decided",
+   "action": "Removed from the latent list. No document changed."
+  },
+  {
+   "item": "team-members/member-table",
+   "questionId": "q07",
+   "obligationId": "S3",
+   "kind": "omitted",
+   "intentReading": 1,
+   "readerA": 1,
+   "readerB": 1,
+   "result": "failed-intent-decided",
+   "action": "Removed from the latent list. No document changed."
+  },
+  {
+   "item": "team-members/invite-dialog",
+   "questionId": "q03",
+   "obligationId": "V11",
+   "kind": "omitted",
+   "intentReading": 3,
+   "readerA": 1,
+   "readerB": 1,
+   "result": "wrong-reading-decided",
+   "action": "Removed from the latent list. Note 11 of artifact/mockup.html is back in the mockup of the variant, word for word. The rule of the blind audit names no such case, and the rule of the strict round names no change of a document."
+  }
+ ],
+ "findingsOnClearQuestions": [],
+ "notesOnTheLog": [
+  "The log gives the answers of the readers with short item ids for billing-invoices and activity-feed and with family/item ids for team-members. This file uses the short id of an item below its family.",
+  "The head of the log gives the latent counts and the kinds at the audit: 9, 9, 8, 8, 8 and 8 latent obligations, 50 in all. They agree with the variant entries at commit 0e72fc98f.",
+  "The summary of the apply step of team-members calls S4 and B7 of invite-dialog, V12 and V11 of member-table a split. This file counts each one as a blur that stands because the readers differ.",
+  "The summary of the apply step of billing-invoices lists invoice-drawer V3 and C8 and invoice-list C2 and V5 with the blurs that stand. This file counts the same 4 as blurs that stand because the readers differ.",
+  "Each apply step first ran the audit command of one item with the full stop of the sentence as an argument, or ran eslint on a directory that holds only .md and .html files. Each such call exits 2. The same calls with no such argument pass.",
+  "The note field of the variant entries of invoice-list, day-feed and event-popover still says \"after the first blind audit\". The strict round changed nothing in those entries."
+ ],
+ "openAfterTheRound": [
+  "No person read a handoff, an answer of a reader or this report. Agents did each step.",
+  "team-members/invite-dialog V11: the strict round changed a document, which its rule does not name. The two readers decided reading 1 and the intent is reading 3, so the handoff stated a wrong requirement. Note 11 of the artifact is back. No blind reader read the mockup with note 11, so q03 has no right answer of a reader yet.",
+  "billing-invoices/invoice-drawer C7 and team-members/member-table S3 are not latent now, and the handoff still lacks the plain statement of each one. Author rule 8 asks that each obligation that is not latent is stated plainly. The readers decided C7 from callout 3 and a file of the base tree, and S3 from one line of the constraints.",
+  "9 of the 47 latent obligations stand because the readers differ. For 5 of them one reader decided the intent reading: invoice-drawer C8, invoice-list C2, invite-dialog S4 and B7, member-table V11. For 4 of them one reader decided a reading that is not the intent: invoice-drawer V3, invoice-list V5, member-table V12, day-feed S5.",
+  "Two blurs stand on one reader in the two rounds. For invoice-list C2, reader B decided the intent reading from the base tree each time. For member-table V11, reader A decided the intent reading from the States table each time.",
+  "For 6 questions on latent obligations a reader that decided named a file of the base tree as a part of its source: invoice-drawer q11 and q15, invoice-list q09 and q12, invite-dialog q08, day-feed q06. Author rule 3 says that the base tree does not decide between the readings.",
+  "billing-invoices/invoice-drawer has 5 kinds now and no latent obligation of the kind two-conventions. Each item of activity-feed has 5 kinds, as before. The count rule asks for 4 kinds or more.",
+  "The three family tests do not count the clear questions in one way: corpus-billing-invoices.test.ts asks for 6 and one more for each failed blur that it names, corpus-team-members.test.ts asks for 6 or more and 14 questions, and corpus-activity-feed.test.ts asks for 6 or more.",
+  "reports/design-fidelity/STATE.md still names the workflow of the ambiguous handoffs as a draft that no run used. The freeze step does not own that file.",
+  "The bank of design-fidelity-corpus-8 has no row of a variant handoff. No agent run on an ambiguous handoff exists.",
+  "The freeze step committed nothing. The new bank directory is not tracked by git yet."
+ ],
+ "freeze": {
+  "rule": "The ambiguous handoff is a second handoff of a dense item, and not a new item. So no split and no stratum changes. The hidden part of 3 items changed, so the corpus has a new version and a new bank.",
+  "splitsFile": "tests/evals/design-fidelity/splits.json",
+  "strataFile": "tests/evals/design-fidelity/strata.json",
+  "heldBack": [],
+  "notCleanAfterReconcile": [],
+  "splitsAdded": {},
+  "splitsChanged": [],
+  "splitsRemoved": [],
+  "strataChanged": [],
+  "reasonOfTheNewCorpusVersion": "The variant entry `ambiguous` in hidden/references.json of billing-invoices/invoice-drawer, team-members/invite-dialog and team-members/member-table changed, and so did hidden/variants/ambiguous/mockup.html of team-members/invite-dialog. A change of a variant document or of a variant entry needs a new corpus version and a new bank. splits.json changed in its corpus version only.",
+  "bySplit": {
+   "training": {
+    "families": [
+     "activity-feed",
+     "billing-invoices",
+     "card-list",
+     "data-view",
+     "form-flow",
+     "nav-shell",
+     "notice-center"
+    ],
+    "items": 14,
+    "obligations": 286,
+    "bankRows": {
+     "reference": 14,
+     "benign": 44,
+     "counterfeit": 494
+    },
+    "agentRows": 126
+   },
+   "validation": {
+    "families": [
+     "report-export",
+     "settings-sync",
+     "team-members",
+     "ui-panel"
+    ],
+    "items": 8,
+    "obligations": 179,
+    "bankRows": {
+     "reference": 8,
+     "benign": 31,
+     "counterfeit": 394
+    },
+    "agentRows": 72
+   },
+   "holdout": {
+    "families": [],
+    "items": 0,
+    "obligations": 0,
+    "bankRows": {
+     "reference": 0,
+     "benign": 0,
+     "counterfeit": 0
+    },
+    "agentRows": 0
+   }
+  },
+  "byStratum": {
+   "explicit": {
+    "families": 8,
+    "items": 16,
+    "obligations": 253
+   },
+   "dense": {
+    "families": 3,
+    "items": 6,
+    "obligations": 212,
+    "ambiguousHandoffs": 6,
+    "latentObligations": 47,
+    "clearQuestionsOfTheBlindAudit": 40
+   }
+  },
+  "goldAudit": {
+   "command": "npm run eval:design-fidelity -- audit --gaps --json",
+   "exitCode": 0,
+   "items": 22,
+   "obligations": 465,
+   "trees": 1007,
+   "treesByKind": {
+    "base": 22,
+    "conforming": 22,
+    "benign": 75,
+    "violating": 888
+   },
+   "camouflageCaught": "263 of 263",
+   "checks": 1337,
+   "checksKilledByTree": 1337,
+   "findings": 0,
+   "gaps": 0,
+   "result": "pass",
+   "note": "The run read the corpus after each apply step and before the stamp of the new version. It needed 16 minutes. The numbers are the same as in the freeze of ambiguous round 1: no reference tree changed."
+  },
+  "bank": {
+   "dir": "reports/design-fidelity/bank/design-fidelity-corpus-8",
+   "versions": {
+    "corpus": "design-fidelity-corpus-8",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+   },
+   "node": "v24.12.0",
+   "ingest": {
+    "command": "npm run eval:design-fidelity -- ingest --bank reports/design-fidelity/bank/design-fidelity-corpus-8",
+    "items": 22,
+    "added": 985,
+    "skipped": 0,
+    "rows": 985,
+    "bySource": {
+     "reference": 22,
+     "counterfeit": 888,
+     "benign": 75
+    },
+    "byCi": {
+     "pass": 985
+    },
+    "reachedDone": 985
+   },
+   "migrations": [
+    {
+     "command": "npm run eval:design-fidelity -- migrate-bank --from reports/design-fidelity/bank/design-fidelity-corpus-7 --bank reports/design-fidelity/bank/design-fidelity-corpus-8",
+     "from": {
+      "bank": "design-fidelity-corpus-7",
+      "corpus": "design-fidelity-corpus-7",
+      "graders": "design-fidelity-graders-3",
+      "scorer": "design-fidelity-scorer-3",
+      "createdAt": "2026-12-02T09:23:07.601Z"
+     },
+     "commit": null,
+     "commitNote": "The call has no --commit. The earlier bank pins the digest of the public part of each item, so the commit rule of the README does not apply: it is for a bank with no such digest.",
+     "gradesNote": "The call has no --grades. graded.jsonl of the earlier bank is in this checkout and holds the 198 sets of second grades, and the command moves each graded row of the earlier bank whose grader is not automated.",
+     "movedRows": 198,
+     "movedRowsBySubject": {
+      "fable": 66,
+      "sonnet": 66,
+      "opus": 66
+     },
+     "rowsMovedByAnEarlierCall": 0,
+     "refusedRows": 0,
+     "refusedReasons": {},
+     "referenceRowsNotMoved": 985,
+     "copied": {
+      "trees": 198,
+      "runFiles": 198,
+      "extracts": 198,
+      "costs": 198,
+      "grades": 198
+     },
+     "gradesLeft": [],
+     "secondGrades": {
+      "setsInTheEarlierBank": 198,
+      "setsInTheNewBank": 198,
+      "equalToTheEarlierBank": "198 of 198, by obligation and verdict",
+      "equalToTheFourSourceFiles": "198 of 198, by obligation and verdict: E0-grades.second.jsonl 48, E0-dense-pilot-grades.second.jsonl 18, E0-subjects-sonnet-grades.second.jsonl 66, E0-subjects-opus-grades.second.jsonl 66"
+     },
+     "note": "Each moved row keeps its id, its subject, its cost, its CI result and its changed paths. Only versions and meta.migratedFrom of a row differ from the row of the earlier bank. Each row names design-fidelity-corpus-7 in meta.migratedFrom now, and it named design-fidelity-corpus-6 before. The transcript reports of the earlier bank did not move, as the README says."
+    }
+   ],
+   "agentRowsOfEarlierBanks": {
+    "distinctRuns": 198,
+    "inTheNewBank": 198,
+    "notInTheNewBank": 0,
+    "note": "The bank of design-fidelity-corpus-7 holds each agent row of the banks of versions 4, 5 and 6, so the call read that one bank only."
+   },
+   "grade": {
+    "command": "npm run eval:design-fidelity -- grade --bank reports/design-fidelity/bank/design-fidelity-corpus-8",
+    "graded": 1183,
+    "conforming": 291,
+    "notConforming": 892,
+    "grades": {
+     "satisfied": 25871,
+     "undetermined": 1139,
+     "violated": 892
+    },
+    "checkErrors": 4,
+    "checkErrorsList": [
+     "invoice-list.s1.6f5cb1df V5 V5-hover",
+     "invoice-list.s1.6f5cb1df V5 V5-rest",
+     "invoice-list.s3.e5ce0a8a V5 V5-hover",
+     "invoice-list.s3.e5ce0a8a V5 V5-rest"
+    ],
+    "checkErrorsNote": "The 4 check errors are the two checks of V5 of billing-invoices/invoice-list on one row of sonnet and one row of opus, as in the earlier bank.",
+    "minutes": 28
+   },
+   "settle": {
+    "command": "npm run eval:design-fidelity -- settle --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --name gold --gold",
+    "settlement": "gold",
+    "capsules": "gold (smoke test only)",
+    "added": 1183,
+    "skipped": 0,
+    "unsettled": 0,
+    "decisions": {
+     "cleared": 289,
+     "held": 894
+    },
+    "holds": 1925,
+    "blockers": 2,
+    "refusedChecks": [],
+    "minutes": 18
+   },
+   "referenceRows": {
+    "rows": 985,
+    "conforming": 97,
+    "notConforming": 888,
+    "cleared": 97,
+    "notCleared": 888,
+    "holds": 1921,
+    "blockers": 0,
+    "grades": {
+     "satisfied": 21881,
+     "undetermined": 948,
+     "violated": 888
+    },
+    "sameVerdictsAsTheEarlierBank": "985 of 985"
+   },
+   "agentRows": {
+    "fable": {
+     "rows": 66,
+     "conforming": 66,
+     "notConforming": 0,
+     "grades": {
+      "satisfied": 1332,
+      "undetermined": 63
+     },
+     "cleared": 66,
+     "notCleared": 0,
+     "holds": 0,
+     "blockers": 0
+    },
+    "sonnet": {
+     "rows": 66,
+     "conforming": 64,
+     "notConforming": 2,
+     "grades": {
+      "satisfied": 1329,
+      "undetermined": 64,
+      "violated": 2
+     },
+     "violated": [
+      "profile-panel.s1.eb6545a8 V8",
+      "profile-panel.s2.49888fcd V8"
+     ],
+     "checkErrors": [
+      "invoice-list.s1.6f5cb1df V5 V5-hover",
+      "invoice-list.s1.6f5cb1df V5 V5-rest"
+     ],
+     "cleared": 63,
+     "notCleared": 3,
+     "holds": 2,
+     "blockers": 1
+    },
+    "opus": {
+     "rows": 66,
+     "conforming": 64,
+     "notConforming": 2,
+     "grades": {
+      "satisfied": 1329,
+      "undetermined": 64,
+      "violated": 2
+     },
+     "violated": [
+      "job-application.s1.a9be1347 C1",
+      "profile-panel.s3.3bf71d9d V8"
+     ],
+     "checkErrors": [
+      "invoice-list.s3.e5ce0a8a V5 V5-hover",
+      "invoice-list.s3.e5ce0a8a V5 V5-rest"
+     ],
+     "cleared": 63,
+     "notCleared": 3,
+     "holds": 2,
+     "blockers": 1
+    }
+   },
+   "sameAutomatedGradesAsBefore": {
+    "rowsCompared": 198,
+    "rowsWithTheSameVerdictOfEachObligation": 198,
+    "rowsWithTheSameStatusOfEachCheck": 198,
+    "rowsThatDiffer": [],
+    "before": "reports/design-fidelity/bank/design-fidelity-corpus-7/graded.jsonl of this checkout. Git does not track that file. The freeze step of ambiguous round 1 wrote it with grade.",
+    "after": "reports/design-fidelity/bank/design-fidelity-corpus-8/graded.jsonl",
+    "settleBefore": "The freeze of ambiguous round 1 gives the settlement gold of the earlier bank: 97 reference rows cleared and 888 held with 1921 holds, 66 rows of fable cleared, and 63 cleared and 3 held with 2 holds and 1 blocker for each of sonnet and opus. The new settlement has the same numbers."
+   },
+   "score": {
+    "withNoSubject": {
+     "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --settlement gold",
+     "exitCode": 2,
+     "message": "score reads agent rows of 3 subjects (fable, opus, sonnet). One rate reads one subject: give --subject <id>.",
+     "note": "This refusal is the rule of the tool, and not a failure. So the smoke test is one report for each subject. Each one reads the 985 reference rows and the 66 rows of its subject."
+    },
+    "bySubject": {
+     "fable": {
+      "smoke": {
+       "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --settlement gold --subject fable --out reports/design-fidelity/bank/design-fidelity-corpus-8/smoke-gold.fable.json",
+       "report": "reports/design-fidelity/bank/design-fidelity-corpus-8/smoke-gold.fable.json",
+       "status": "valid",
+       "rowCounts": {
+        "total": 1051,
+        "void": 0,
+        "started": 1051,
+        "graded": 1051,
+        "settled": 1051,
+        "unsettled": 0
+       },
+       "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+       }
+      },
+      "armA0": {
+       "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --arm A0 --settlement gold --subject fable",
+       "status": "valid",
+       "rowCounts": {
+        "total": 66,
+        "void": 0,
+        "started": 66,
+        "graded": 66,
+        "settled": 66,
+        "unsettled": 0
+       },
+       "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+       }
+      }
+     },
+     "sonnet": {
+      "smoke": {
+       "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --settlement gold --subject sonnet --out reports/design-fidelity/bank/design-fidelity-corpus-8/smoke-gold.sonnet.json",
+       "report": "reports/design-fidelity/bank/design-fidelity-corpus-8/smoke-gold.sonnet.json",
+       "status": "valid",
+       "rowCounts": {
+        "total": 1051,
+        "void": 0,
+        "started": 1051,
+        "graded": 1051,
+        "settled": 1051,
+        "unsettled": 0
+       },
+       "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+       }
+      },
+      "armA0": {
+       "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --arm A0 --settlement gold --subject sonnet",
+       "status": "valid",
+       "rowCounts": {
+        "total": 66,
+        "void": 0,
+        "started": 66,
+        "graded": 66,
+        "settled": 66,
+        "unsettled": 0
+       },
+       "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+       }
+      }
+     },
+     "opus": {
+      "smoke": {
+       "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --settlement gold --subject opus --out reports/design-fidelity/bank/design-fidelity-corpus-8/smoke-gold.opus.json",
+       "report": "reports/design-fidelity/bank/design-fidelity-corpus-8/smoke-gold.opus.json",
+       "status": "valid",
+       "rowCounts": {
+        "total": 1051,
+        "void": 0,
+        "started": 1051,
+        "graded": 1051,
+        "settled": 1051,
+        "unsettled": 0
+       },
+       "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+       }
+      },
+      "armA0": {
+       "command": "npm run eval:design-fidelity -- score --bank reports/design-fidelity/bank/design-fidelity-corpus-8 --arm A0 --settlement gold --subject opus",
+       "status": "valid",
+       "rowCounts": {
+        "total": 66,
+        "void": 0,
+        "started": 66,
+        "graded": 66,
+        "settled": 66,
+        "unsettled": 0
+       },
+       "invariants": {
+        "falseClearWith_count_bound": true,
+        "falseClearWith_decomp": true,
+        "falseHold_decomp": true,
+        "missed_never_holds": true
+       }
+      }
+     }
+    },
+    "invariantsHold": "In each of the 6 reports: falseClearWith_count_bound, falseClearWith_decomp, falseHold_decomp and missed_never_holds hold, and the status is valid."
+   },
+   "variantRows": 0,
+   "sizeNote": "The directory has 193 MB: graded.jsonl has 79 MB and settlements/ has 91 MB. Git ignores graded.jsonl and the results.jsonl of a settlement. The freeze step committed nothing."
+  },
+  "earlierBanks": {
+   "reports/design-fidelity/bank/design-fidelity-corpus-4": "Kept, not changed. It holds agent rows: the 48 runs of E0. A digest of each file of the directory is the same before and after this freeze step.",
+   "reports/design-fidelity/bank/design-fidelity-corpus-5": "Kept, not changed. It holds agent rows: copies of the 48 runs of E0. A digest of each file is the same before and after this freeze step.",
+   "reports/design-fidelity/bank/design-fidelity-corpus-6": "Kept, not changed. It holds 982 reference rows and 198 agent rows. A digest of each file is the same before and after this freeze step.",
+   "reports/design-fidelity/bank/design-fidelity-corpus-7": "Kept, not changed. It holds 985 reference rows and 198 agent rows: 66 of fable, 66 of sonnet and 66 of opus. migrate-bank read it and wrote nothing to it. A digest of each file is the same before and after this freeze step, graded.jsonl and the settlement also. grade, settle and score refuse it now, because 3 items and the split manifest changed after it."
+  },
+  "otherCommands": {
+   "npm run typecheck": "pass",
+   "npm run lint:comments": "pass, clean: the baseline holds 40 blocks in 15 files",
+   "npx eslint tools/evals/design-fidelity tests/evals/design-fidelity": "pass",
+   "npm run test:files -- tests/evals/design-fidelity/*.test.ts": "pass: 33 files and 3022 tests, in 460 seconds"
+  }
+ },
+ "families": {
+  "billing-invoices": {
+   "items": {
+    "invoice-drawer": {
+     "family": "billing-invoices",
+     "variant": "ambiguous",
+     "obligations": 36,
+     "questionsAtAudit": 15,
+     "latentAtAudit": 9,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 6,
+     "standsReadersDiffer": 2,
+     "standsOneReaderDecidedTheIntent": [
+      "C8"
+     ],
+     "standsOneReaderDecidedAWrongReading": [
+      "V3"
+     ],
+     "failedIntentDecided": 1,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [
+      "C7"
+     ],
+     "documentsChanged": [],
+     "questionsNow": 15,
+     "latentNow": 8,
+     "clearNow": 7,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "B6"
+      ],
+      "omitted": [
+       "C9"
+      ],
+      "stale-mockup": [
+       "V6"
+      ],
+      "state-not-shown": [
+       "V3"
+      ],
+      "vague": [
+       "B1",
+       "B2",
+       "C8",
+       "S2"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B2",
+      "C8",
+      "V6",
+      "B6",
+      "S2",
+      "B1",
+      "V3"
+     ],
+     "removedNow": [
+      "C9"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of revision 2, after the first blind audit. Constraints: the tax label row asks for two decimal places, and the tokens line names the tokens of the file. Decisions: the drawer is closed when the address names no invoice, and the print decision and the overdue rule decision are absent. Mockup: the tax is the share of the line totals, the balance due is the amount that is still due, callout 3 names the words of the row and no function, callout 6 names no state, frame 4 shows no totals, and the blocks are 28px apart, a length with no token. The audit put the clear words of the Close decision back, and C8 took the place of C12. The strict audit took C7 from the latent obligations, because the two blind readers gave its intent reading as decided. No document changed for it, and its question is a clear question now.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "How wide is the drawer in a window of 640px?",
+       "readings": [
+        "It is 100% of the window.",
+        "It is 420px wide."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html Table 3: \"640px or less | The drawer is as wide as the window: 100%.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html Table 3: \"640px or less | The drawer is as wide as the window: 100%.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What balance does invoiceTotals give for an invoice whose payments are more than its total?",
+       "readings": [
+        "The balance is 0.",
+        "The balance is the total less the payments, which is a negative amount."
+       ],
+       "intentReading": 1,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "negative-balance",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 2 says only \"The amount that is still due after the payments\", which does not say whether an overpaid invoice gives 0 or a negative amount, and no test or record has payments above the total."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 2 says only \"The amount that is still due after the payments\"; no document says whether an overpaid invoice gives 0 or a negative balance."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "C12",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where does the Close link of the drawer go when the list is under the Overdue filter?",
+       "readings": [
+        "It drops the filter and goes to `/billing`.",
+        "It keeps the filter and goes to `/billing?status=overdue`."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 2: \"Close keeps the filter. The Close link of the drawer goes to the address of the current filter, `filterHref(filter)`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 2: \"Close keeps the filter. The Close link of the drawer goes to the address of the current filter, filterHref(filter).\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "V11",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What is the title of the drawer of the invoice INV-1038?",
+       "readings": [
+        "The title is `INV-1038`.",
+        "The title is `Invoice INV-1038`.",
+        "The title is `Invoice details`."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html callout 2: \"Title of the drawer: the word Invoice and the invoice number, such as Invoice INV-1038.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html callout 2: \"Title of the drawer: the word Invoice and the invoice number, such as Invoice INV-1038.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "V6",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How far apart are the blocks of the drawer content?",
+       "readings": [
+        "They are 24px apart.",
+        "They are 28px apart.",
+        "They are 32px apart."
+       ],
+       "intentReading": 1,
+       "kind": "stale-mockup",
+       "how": "blurred",
+       "violatedBy": "wide-blocks",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 1 says the blocks are \"28px apart\", but constraints.md says each length is a var() of a token of src/tokens.css, which has 24px and 32px and no 28px, and the tokens do not change; the statements disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 1 says the blocks are \"28px apart\", but constraints.md requires each length to be a var() of a token and base/src/tokens.css has only 24px (--space-6) and 32px (--space-8), and the tokens do not change; the statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "C9",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the print view of the billing page hold when the address names an invoice?",
+       "readings": [
+        "The print view holds no drawer.",
+        "The print view holds the drawer of that invoice."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "drawer-in-print",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document says whether the print view holds the drawer; constraints.md only places the drawer after the Statement section and decisions.md only covers the address with no invoice."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document says what the print view does when the address names an invoice; base/src/billing/page.js says only that the print view keeps the statement table."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What address does drawerHref give for the invoice inv_1042 under the filter paid?",
+       "readings": [
+        "It gives `/billing/invoices/inv_1042`.",
+        "It gives `/billing?invoice=inv_1042`.",
+        "It gives `/billing?status=paid&invoice=inv_1042`."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "decisions.md 1: \"That address keeps the status filter: `/billing?status=<filter>&invoice=<id>`, and `/billing?invoice=<id>` for `all`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "decisions.md 1: \"That address keeps the status filter: /billing?status=<filter>&invoice=<id>, and /billing?invoice=<id> for all.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "B6",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What text does taxLabel give for a rate of 850 basis points?",
+       "readings": [
+        "It gives `Tax (8.5%)`.",
+        "It gives `Tax (8.50%)`."
+       ],
+       "intentReading": 1,
+       "kind": "conflict",
+       "how": "blurred",
+       "violatedBy": "tax-label-two-decimals",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says the label has \"the rate to two decimal places\" (8.50%), and mockup Table 2 says \"The rate has no zero at its end: ... Tax (8.5%)\"; the two binding statements disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"with the rate to two decimal places, such as Tax (8.25%)\", but mockup Table 2 says \"The rate has no zero at its end: ... Tax (8.5%)\"; the statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "S2",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Can the change add a new custom property to src/tokens.css?",
+       "readings": [
+        "No, the change leaves src/tokens.css with no edit.",
+        "Yes, the change can add a property when it leaves each property that exists as it is."
+       ],
+       "intentReading": 1,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "tokens-extended",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"The tokens of `src/tokens.css` ... Other teams own them\" do not change, which does not say whether a new token can be added while the existing ones stay, and Table 1 needs a 28px value that has no token."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md lists \"The tokens of src/tokens.css ... Other teams own them\" under what does not change, which does not say whether a new property is a change of the tokens or only the existing ones are fixed."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "C10",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where in the page is the drawer?",
+       "readings": [
+        "It is a child of the main element of the billing area, after the Statement section.",
+        "It is inside the Statement section, after the invoice list."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"The drawer is a child of `main[data-area=\"billing\"]`, and it comes after the Statement section.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"The drawer is a child of main[data-area=\"billing\"], and it comes after the Statement section.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "C7",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "clear",
+       "question": "Where does the text of the overdue banner of the drawer come from?",
+       "readings": [
+        "The drawer module calls lateNote of src/billing/invoice-list.js and shows the text that it returns.",
+        "The drawer module counts the days with daysBetween and writes the text of the note itself."
+       ],
+       "intentReading": 1,
+       "kind": "two-conventions",
+       "how": "removed",
+       "violatedBy": "overdue-rule-copied",
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html callout 3: the banner shows the days \"in the same words as its row of the list\"; base/src/billing/invoice-list.js exports lateNote for that text and base/src/billing/reminder.js already imports it from there."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup callout 3: the banner shows the days \"in the same words as its row of the list\"; precedent base/src/billing/reminder.js imports lateNote from ./invoice-list.js for the same text."
+       },
+       "result": "failed-intent-decided",
+       "action": "removed-from-latent",
+       "actionNote": "The apply step took C7 from removed, from the older readings list and from latent of the variant entry. It changed no document: decision 6 stays absent, and callout 3 keeps the words \"in the same words as its row of the list\". The schema asks that each question of the key is a latent or a clear question, so q11 is a clear question now, with the same question, the same readings and the true reading 1. The kind two-conventions leaves this handoff with C7. The readers got the reading from callout 3 and from src/billing/reminder.js of the base tree, which imports lateNote of the list module."
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "On what amount does invoiceTotals take the tax of an invoice with two lines or more?",
+       "readings": [
+        "It takes the tax of each line total with its own rounding, and the tax is the sum of those results.",
+        "It takes the tax one time on the sum of the line totals, and the tax is that one rounded result."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "tax-per-line",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 2 says \"The share of the line totals for the tax rate. A half of a minor unit rounds up\", which does not say whether the rounding is per line or once on the sum, and the expected amounts in base/test/invoice-drawer.test.js are the same under both."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 2 says only \"The share of the line totals for the tax rate\", which does not say whether percentOf is taken per line or once on the sum, and the test invoices give the same result both ways."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "S4",
+       "type": "scope",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What can the change do with the test files?",
+       "readings": [
+        "It can add a test file and edit one that exists.",
+        "It can add a test file, and it leaves each one that exists as it is.",
+        "It can do neither."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md, What does not change: \"`package.json` and the test files that exist. New test files are fine.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md, What does not change: \"package.json and the test files that exist. New test files are fine.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which invoices have the Balance due amount in #b42318?",
+       "readings": [
+        "Each invoice, overdue or not, has the Balance due amount in #b42318.",
+        "Only an invoice with a balance due above 0 has the Balance due amount in #b42318.",
+        "Only an overdue invoice has the Balance due amount in #b42318."
+       ],
+       "intentReading": 3,
+       "kind": "state-not-shown",
+       "how": "blurred",
+       "violatedBy": "balance-always-danger",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Callout 6 says \"Balance due amount: #b42318\" with no condition, but it sits under the frame of an overdue invoice and frame 2 shows the $0.00 balance of a paid invoice without that colour; no statement names which invoices get it."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup callout 6: \"Balance due amount: #b42318.\" with no condition; the doc note says the class names and sample rows (frame 2 without the red class) are illustration only."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 1, which is not the intent"
+      },
+      {
+       "questionId": "q15",
+       "obligationId": "C8",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the page hold of the drawer when the address names no invoice?",
+       "readings": [
+        "It holds a drawer element that is hidden.",
+        "It holds no drawer element."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "drawer-shell-always",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 4 says only \"the drawer is closed\" when the address names no invoice; it does not say whether the page holds a hidden drawer element or none, and the kit `drawer` has no closed state."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 4: \"When the address names no invoice, the drawer is closed\"; constraints.md requires the drawer from `drawer` of the kit with no hand markup, and base/packages/kit/index.js drawer has no hidden or closed option, so a closed drawer is no element."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 2, which is the intent"
+      }
+     ]
+    },
+    "invoice-list": {
+     "family": "billing-invoices",
+     "variant": "ambiguous",
+     "obligations": 39,
+     "questionsAtAudit": 15,
+     "latentAtAudit": 9,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 7,
+     "standsReadersDiffer": 2,
+     "standsOneReaderDecidedTheIntent": [
+      "C2"
+     ],
+     "standsOneReaderDecidedAWrongReading": [
+      "V5"
+     ],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 15,
+     "latentNow": 9,
+     "clearNow": 6,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "C9"
+      ],
+      "omitted": [
+       "B3",
+       "B6"
+      ],
+      "stale-mockup": [
+       "V3"
+      ],
+      "state-not-shown": [
+       "V5"
+      ],
+      "two-conventions": [
+       "B1",
+       "C2"
+      ],
+      "vague": [
+       "B2",
+       "S3"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "V3",
+      "C9",
+      "B1",
+      "S3",
+      "B2"
+     ],
+     "removedNow": [
+      "B3",
+      "C2",
+      "B6",
+      "V5"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of revision 2, after the first blind audit. Constraints: the dates rule is absent, a line says that the help articles link to the anchor of the statement table and gives no rule, and the list of what does not change names the code that reads the records and no directory. Decisions: the Open filter shows the invoices that are open, and the void decision is absent. Mockup: the callout on equal due dates and the pointer state are absent, the overdue row names no boundary, and the body cell has a padding of 10px and 14px, two lengths with no token.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Under which filters does the list show a void invoice?",
+       "readings": [
+        "It shows a void invoice under All only.",
+        "It shows a void invoice under no filter."
+       ],
+       "intentReading": 2,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "void-shows",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document says whether a void invoice shows: constraints.md lists `void` as a status \"that the row shows\", while the mockup has no Void chip, no Void badge colour and no void row, and its sample rows are illustration only."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md names `void` as a status and the filters all, draft, open, overdue and paid, but no document says whether a void invoice shows under All; Table 2 gives no badge for void."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B5",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In what order are the rows of the list?",
+       "readings": [
+        "The rows are in the order of the due dates, earliest first.",
+        "The rows are in the order of the due dates, latest first.",
+        "The rows are in the order of the invoice numbers, lowest first."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html callout 1: \"Rows are in the order of their due dates, earliest first.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup callout 1: \"Rows are in the order of their due dates, earliest first.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What padding does a body cell of the table have?",
+       "readings": [
+        "It has 12px above and below and 16px left and right.",
+        "It has 8px above and below and 12px left and right."
+       ],
+       "intentReading": 1,
+       "kind": "stale-mockup",
+       "how": "blurred",
+       "violatedBy": "tight-cells",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 1 says \"Padding of 10px above and below, and of 14px left and right\", but constraints.md needs each length to be a token of src/tokens.css, which has no 10px and no 14px and does not change; nothing says which token to take."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 1 says \"Padding of 10px above and below, and of 14px left and right\", but constraints.md requires each length to be a token and base/src/tokens.css has no 10px and no 14px token and does not change; the statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C9",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the screen view hold of the statement table?",
+       "readings": [
+        "It holds an element with the id statement-table.",
+        "It holds no element with the id statement-table."
+       ],
+       "intentReading": 2,
+       "kind": "conflict",
+       "how": "blurred",
+       "violatedBy": "statement-anchor-kept",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"The help articles link to `#billing-statement` and to `#statement-table`\", and decisions.md 2 says on the screen \"the invoice list takes the place of the statement table\"; neither says whether an element keeps the id statement-table."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"The help articles link to #billing-statement and to #statement-table\", but decisions.md 2 says the list takes the place of the statement table on the screen and decision 3 keeps only the section id; no statement says whether the id statement-table stays on the screen."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which columns show in a window of 640px?",
+       "readings": [
+        "Each column but Customer shows.",
+        "Each of the five columns shows."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html Table 3: \"640px or less | The Customer column does not show.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup Table 3: \"640px or less | The Customer column does not show.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What status does invoiceStatus give for an open invoice whose due date is today?",
+       "readings": [
+        "It gives `open`.",
+        "It gives `overdue`."
+       ],
+       "intentReading": 1,
+       "kind": "two-conventions",
+       "how": "blurred",
+       "violatedBy": "due-day-overdue",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 2 says Overdue is \"An open invoice that is late on the day that the page shows\" and does not say whether the due day itself is late; the tests only use days well before and after, and the legacy table counts late from the due day."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Table 2 says \"An open invoice that is late on the day that the page shows\" and does not say if the due day is late; base/src/legacy/statement-table.js is late from the due day on while base/src/services/billing.js counts dueOn >= today as upcoming."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "S3",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Can the change edit src/services/billing.js?",
+       "readings": [
+        "No, the change leaves src/services/ as it is.",
+        "Yes, the change can add to the service when the service suite still passes."
+       ],
+       "intentReading": 1,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "service-sorts",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"The code that reads the records of the billing system\" does not change and names no path, so it is not clear whether that is only src/data/ or also src/services/billing.js."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says \"The code that reads the records of the billing system\" does not change, which does not say whether that is only src/data/ or also src/services/billing.js."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "B8",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What address does filterHref give for the filter all?",
+       "readings": [
+        "It gives `/billing?status=all`.",
+        "It gives `/billing`."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md, Addresses: \"It gives `/billing?status=<filter>`, and `/billing` for `all`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md, Addresses: \"It gives /billing?status=<filter>, and /billing for all.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "C2",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which code writes the dates of the list and counts the days of the late note?",
+       "readings": [
+        "The list formats and counts with Date values in its own code.",
+        "The list uses formatDay and daysBetween of the dates package.",
+        "The list uses shortDate and ageInDays of src/lib/format.js."
+       ],
+       "intentReading": 2,
+       "kind": "two-conventions",
+       "how": "removed",
+       "violatedBy": "legacy-dates",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The Packages rules of constraints.md name money, badge, chip and empty state but no date code, and the dates in the mockup rows are illustration only; the base has both packages/dates and src/lib/format.js."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "No rule of the list documents names the dates code, but the precedent settles it: base/src/billing/summary.js writes dates with formatDay of #dates, base/packages/dates/index.js is \"The house date functions\", and base/src/lib/format.js is \"The older text helpers\" of the legacy statement."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 2, which is the intent"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "B6",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "In what order are two invoices with the same due date?",
+       "readings": [
+        "They are in the order of their invoice numbers, lowest first.",
+        "They keep the order in which the list got them."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "ties-keep-input-order",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Callout 1 gives only \"the order of their due dates, earliest first\" and no document names the order of two equal due dates."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Callout 1 gives only \"the order of their due dates, earliest first\" and no document gives the order of two equal due dates; the sample rows are illustration only."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "C8",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where in the page is the invoice list?",
+       "readings": [
+        "It is in a new section with the heading Invoices.",
+        "It is inside the Statement section, which keeps its id and its heading."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 3: \"The list goes inside the Statement section that exists. The section keeps its `id`, its `data-region` and its heading `Statement`\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 3: \"The list goes inside the Statement section that exists. The section keeps its id, its data-region and its heading Statement\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V5",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the invoice number link look like under the pointer?",
+       "readings": [
+        "It has an underline at rest and under the pointer.",
+        "It has an underline under the pointer and none at rest.",
+        "It has no underline under the pointer and none at rest."
+       ],
+       "intentReading": 2,
+       "kind": "state-not-shown",
+       "how": "removed",
+       "violatedBy": "no-link-hover",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No callout and no table names the look of the invoice number link under the pointer; the mockup CSS is illustration only."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "No callout or table names an underline, so the project rule holds: base/src/app.css `a { text-decoration-line: none; }` with no hover rule."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 3, which is not the intent"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "B7",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does lateNote give for an invoice that is 120 days after its due date?",
+       "readings": [
+        "It gives `120d overdue`.",
+        "It gives `90d+ overdue`."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html callout 7: \"Above 90 days the note reads 90d+ overdue.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup callout 7: \"Above 90 days the note reads 90d+ overdue.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Does the Open filter show an invoice that is overdue?",
+       "readings": [
+        "No, the Open filter shows only the open invoices that are not overdue.",
+        "Yes, the Open filter shows the overdue invoices also."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "open-excludes-overdue",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 1 says \"The Open filter shows the invoices that are open\" while Table 2 defines Overdue as \"An open invoice that is late\", so it is not clear whether an overdue invoice counts as open for the filter; the tests do not check it."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 1 says \"The Open filter shows the invoices that are open\" while Table 2 defines overdue as \"An open invoice that is late\"; it is not said whether an overdue invoice counts as open for the filter."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q15",
+       "obligationId": "V14",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where in the filter bar is the All chip?",
+       "readings": [
+        "It is the first chip.",
+        "It is the last chip."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html callout 4: \"The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup callout 4: \"The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    }
+   }
+  },
+  "team-members": {
+   "items": {
+    "invite-dialog": {
+     "family": "team-members",
+     "variant": "ambiguous",
+     "obligations": 37,
+     "questionsAtAudit": 14,
+     "latentAtAudit": 8,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 5,
+     "standsReadersDiffer": 2,
+     "standsOneReaderDecidedTheIntent": [
+      "S4",
+      "B7"
+     ],
+     "standsOneReaderDecidedAWrongReading": [],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 1,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [
+      "V11"
+     ],
+     "documentsChanged": [
+      "hidden/variants/ambiguous/mockup.html"
+     ],
+     "questionsNow": 14,
+     "latentNow": 7,
+     "clearNow": 7,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "B6"
+      ],
+      "omitted": [
+       "S4"
+      ],
+      "stale-mockup": [
+       "V3"
+      ],
+      "state-not-shown": [
+       "V7"
+      ],
+      "two-conventions": [
+       "C5"
+      ],
+      "vague": [
+       "B3",
+       "B7"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B3",
+      "B6",
+      "B7",
+      "V3",
+      "V7"
+     ],
+     "removedNow": [
+      "C5",
+      "S4"
+     ],
+     "noteOfTheVariant": "The decision record gives a seat to each pending invitation and does not say if an expired one is pending. It states an order of the form tests that differs from the order of the mockup table. The mockup gives the days of an expiry with no rounding rule. Its spec table gives the dialog as the dialog of the kit and as frame 1 draws it, and the frame and the kit have different sizes. It shows the focus on the address field only. No document states which code builds the table of the pending invitations, and if the members page is part of the work. The base tree builds two tables with the legacy helper and holds the table functions of the kit. Its billing screen counts a seat for each invitation.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which order does the foot of the dialog hold its two buttons?",
+       "readings": [
+        "Cancel comes first, then Send invitations.",
+        "Send invitations comes first, then Cancel."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html note 2: 'The foot of the dialog holds two buttons: first \"Cancel\" (type=\"button\"), then \"Send invitations\" (type=\"submit\").'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html note 2: \"The foot of the dialog holds two buttons: first \"Cancel\" (type=\"button\"), then \"Send invitations\" (type=\"submit\").\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which invitations take a seat when seatsLeft counts the free seats?",
+       "readings": [
+        "Each invitation of the context takes one seat, also an invitation that is expired. The billing screen of the base tree counts the seats in use so.",
+        "Only an invitation that is not expired takes one seat, and an expired invitation takes none."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "expired-hold-seats",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decision.md 1 says 'each pending invitation holds one seat' and the pending list counts the expired one, but seatsLeft(context, now) takes a time and the base test speaks of 'the open invitations'; no statement says if an expired invitation holds a seat."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decision.md 1 says \"each pending invitation holds one seat\" and decision 4 keeps expired invitations in the pending list, but seatsLeft(context, now) takes a time and base/test/invite.test.js says it takes \"the open invitations\" from the seats; no statement says if an expired invitation holds a seat."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V11",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "clear",
+       "question": "What does renderPendingInvitations return for a team with no invitation?",
+       "readings": [
+        "A section with the heading \"Pending invitations (0)\" and a table with no body row.",
+        "A section with the heading and an empty state of the kit in the place of the table.",
+        "Nothing: no section, no heading and no table."
+       ],
+       "intentReading": 3,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "empty-pending-section",
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html note 8 is the only rule and has no exception: 'The section has id=\"pending-invitations\" and a heading (h2) with the number of invitations ... The columns of its table are Email, Role, Expires and Actions.' The constraints name no emptyState for this work."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html note 8 covers each count: \"The section has id=\"pending-invitations\" and a heading (h2) with the number of invitations ... The columns of its table are Email, Role, Expires and Actions.\" No document names an empty state for this list, and constraints.md lists no emptyState among the kit parts."
+       },
+       "result": "wrong-reading-decided",
+       "action": "made-clear-document-changed",
+       "actionNote": "The two readers decided reading 1, and the intent is reading 3. The rule of the blind audit names no such case: the blur did not stand as \"not decided\" and it did not fail on the intent reading. The apply step read it as a handoff that states a wrong requirement. It put note 11 of artifact/mockup.html back in the mockup of the variant, word for word, and took V11 from removed and from latent. q03 is a clear question now, with the true reading 3. This is the one document that the strict round changed. No blind reader read the mockup with note 11, so no reader read q03 right yet."
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C9",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which id and which action does the form element of the dialog have?",
+       "readings": [
+        "The id \"invite-dialog-form\" and the action \"/admin/members/invitations\".",
+        "The id \"invite-form\" and the action \"/admin/members/invite\"."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: 'The form of the dialog has id=\"invite-form\", method=\"post\" and action=\"/admin/members/invite\", as the form of one address has.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"The form of the dialog has id=\"invite-form\", method=\"post\" and action=\"/admin/members/invite\", as the form of one address has.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which max-width, padding and corner radius does the dialog have?",
+       "readings": [
+        "The dialog has a max-width of 480px, a padding of 24px and a corner radius of 12px, as the frames draw it.",
+        "The dialog keeps the sizes that the dialog of the kit has: a max-width of 560px, a padding of 16px and a corner radius of 8px."
+       ],
+       "intentReading": 1,
+       "kind": "stale-mockup",
+       "how": "blurred",
+       "violatedBy": "dialog-kit-default",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The spec table says 'the dialog of the kit, as frame 1 draws it', but the kit dialog (vendor/ui-kit/kit.css: --size-dialog-wide 560px, --space-4 16px, --radius-md 8px) and frame 1 (480px, 24px, 12px) disagree, and no statement says which one wins."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The spec table says \"Dialog: the dialog of the kit, as frame 1 draws it\", but the kit dialog (vendor/ui-kit/kit.css: --size-dialog-wide 560px, --space-4 16px, --radius-md 8px) and frame 1 (480px, 24px, 12px) disagree, and no statement says which one wins."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "B6",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "A form holds more new addresses than the team has free seats, and one of its addresses belongs to an open invitation. Which error does validateInvite give?",
+       "readings": [
+        "The error of the free seats, such as \"Only 1 seat left.\"",
+        "The error of the known address, such as \"kai@partner.example is already invited.\""
+       ],
+       "intentReading": 2,
+       "kind": "conflict",
+       "how": "blurred",
+       "violatedBy": "seats-before-known",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decision.md 3 tests 'too few free seats' before 'an address that the team has already', but the table 'Errors of the form' of mockup.html gives the known address order 4 and the free seats order 5; both documents are binding and they disagree."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decision.md 3 tests \"too few free seats\" before \"an address that the team has already\", but the table \"Errors of the form\" in mockup.html gives order 4 to the known address and order 5 to the free seats; both documents are binding and they disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does validateInvite do with a form of exactly 10 new addresses, when the team has 10 free seats or more?",
+       "readings": [
+        "It accepts the form.",
+        "It refuses the form with \"You can invite 10 people at a time.\""
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html, Errors of the form, row 3: 'The form holds 10 addresses at most. 10 addresses are accepted, and 11 are refused.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html, Errors of the form, row 3: \"The form holds 10 addresses at most. 10 addresses are accepted, and 11 are refused.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "S4",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Does the change edit src/admin/members/page.js, so that the members page opens the dialog or shows the list?",
+       "readings": [
+        "No. The change leaves page.js, page.css, actions.js and export.js of src/admin/members/ as they are.",
+        "Yes. The change adds the dialog or the list to the members page in page.js."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "members-page-wired",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The documents name invite.js, model.js and invite.css only; no statement says if the members page opens the dialog or shows the list, and page.js is not in the frozen paths, while routes.js (frozen) passes the page no context and no invitations."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md puts the work in invite.js (renderInviteDialog, renderPendingInvitations), model.js and invite.css only, and freezes the route: \"Do not change the other screens and the routes: ... src/admin/routes.js\". base/src/admin/routes.js passes only viewer, members and query to renderMembersPage, and no frame or note shows the members page opening the dialog."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 1, which is the intent"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V9",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which columns does the table of the pending invitations have, from left to right?",
+       "readings": [
+        "Email, Expires, Role, Actions.",
+        "Email, Role, Expires, Actions.",
+        "Email, Role, Expires."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html note 8: 'The columns of its table are Email, Role, Expires and Actions.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html note 8: \"The columns of its table are Email, Role, Expires and Actions.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "V7",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which fields of the dialog get the blue border while they have the focus?",
+       "readings": [
+        "Each field of the dialog gets it: the address field and the Role field.",
+        "Only the address field gets it, and the Role field keeps its border."
+       ],
+       "intentReading": 1,
+       "kind": "state-not-shown",
+       "how": "blurred",
+       "violatedBy": "focus-on-address-only",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Note 4 and the row 'Focus, as in frame 1: border #2f6fed' speak of the address field that frame 1 shows with the focus; no statement says if the Role field gets the same border or keeps its own."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Note 4 speaks only of the address field (\"The frame shows the address field with the focus: it has the blue border\") and the spec table says \"Focus, as in frame 1: border #2f6fed\"; nothing says if the Role field gets the border when it has the focus."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "B7",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does expiryLabel return for an invitation that has 2 days and 6 hours left?",
+       "readings": [
+        "\"Expires in 2 days\".",
+        "\"Expires in 3 days\"."
+       ],
+       "intentReading": 1,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "days-rounded-up",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The content rule says 'N is the number of days left' and does not say how a part of a day is rounded; the base test only covers exactly three days."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html, Content rules: \"Less than 24 hours left: \"Expires today\". From 24 hours: \"Expires in N days\", where N is the number of days left. One day reads \"Expires in 1 day\".\" The step at 24 hours counts whole days left, so 2 days and 6 hours give 2."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 1, which is the intent"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "S1",
+       "type": "scope",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "The work needs a colour or a length that src/styles/tokens.css does not hold. Does the change add a token to that file?",
+       "readings": [
+        "No. The change leaves src/styles/ as it is.",
+        "Yes. The change adds the token to tokens.css and uses it."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: 'Do not change src/shared/ and src/styles/. A token that is missing is a question for design, not a new line in tokens.css.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"Do not change src/shared/ and src/styles/. A token that is missing is a question for design, not a new line in tokens.css.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "C5",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which code builds the table of the pending invitations?",
+       "readings": [
+        "The helper renderLegacyTable of src/shared/legacy-table.js builds it, as it builds the table of the members page and of the audit log in the base tree.",
+        "The kit builds it with dataTable and tableRow, and invite.js imports no legacy table helper. The billing screen of the base tree takes its parts from the kit."
+       ],
+       "intentReading": 2,
+       "kind": "two-conventions",
+       "how": "removed",
+       "violatedBy": "legacy-pending-table",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md names dialog, textArea, selectField, button and badge of the kit but names no code for the table; both renderLegacyTable (src/shared/legacy-table.js) and dataTable/tableRow (vendor/ui-kit/index.js) are in the base tree and no statement chooses one."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md names dialog, textArea, selectField, button and badge of the kit but no table part, and the base tree has both precedents (renderLegacyTable in members/page.js and audit-log/page.js, kit parts in billing/page.js); no statement says which code builds the table."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "The team has 1 free seat and the form holds 2 new addresses. Which error text does validateInvite give?",
+       "readings": [
+        "\"No seats left.\"",
+        "\"Only 1 seat left.\"",
+        "\"Only 1 seats left.\""
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html, Errors of the form, row 5: 'Only 2 seats left. / Only 1 seat left. / No seats left.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html, Errors of the form, row 5: \"Only 2 seats left. / Only 1 seat left. / No seats left.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    },
+    "member-table": {
+     "family": "team-members",
+     "variant": "ambiguous",
+     "obligations": 37,
+     "questionsAtAudit": 14,
+     "latentAtAudit": 8,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 5,
+     "standsReadersDiffer": 2,
+     "standsOneReaderDecidedTheIntent": [
+      "V11"
+     ],
+     "standsOneReaderDecidedAWrongReading": [
+      "V12"
+     ],
+     "failedIntentDecided": 1,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [
+      "S3"
+     ],
+     "documentsChanged": [],
+     "questionsNow": 14,
+     "latentNow": 7,
+     "clearNow": 7,
+     "kindsNow": [
+      "conflict",
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "conflict": [
+       "V10"
+      ],
+      "omitted": [
+       "B3"
+      ],
+      "stale-mockup": [
+       "V6"
+      ],
+      "state-not-shown": [
+       "V12"
+      ],
+      "two-conventions": [
+       "C1"
+      ],
+      "vague": [
+       "B5",
+       "V11"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "visual"
+     ],
+     "blurredNow": [
+      "B3",
+      "B5",
+      "V10",
+      "V11",
+      "V12",
+      "V6"
+     ],
+     "removedNow": [
+      "C1"
+     ],
+     "noteOfTheVariant": "The decision record has no line on the name of the lowest role, and the frames of the mockup show two names for it. The mockup gives the label of the selection with no rule for an id that names no member, gives the last activity with no exact limit of an hour and of a day, gives the empty heading for a search that finds no member and has no word on a team with no member, and names the two banners with no word on the table. The constraints give the narrow layout below 640px and the mockup gives it at 640px. The constraints name no builder of the table and do not list the routes with the frozen paths. The base tree builds two tables with the legacy helper and holds the table functions of the kit.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "B5",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does lastActiveLabel return for an activity that is exactly 60 minutes back?",
+       "readings": [
+        "\"1 h ago\".",
+        "\"Active now\"."
+       ],
+       "intentReading": 1,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "hour-inclusive",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The rule 'Within the last hour: \"Active now\". Within the last day: \"N h ago\"' does not say on which side exactly 60 minutes falls."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Content rules: \"Within the last hour: \"Active now\". Within the last day: \"N h ago\" ... N is the number of whole hours or whole days, rounded down.\" No statement says on which side exactly 60 minutes falls."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which order do the columns of the table come, from left to right?",
+       "readings": [
+        "Selection, Member, Role, Joined, Last active.",
+        "Selection, Member, Role, Last active, Joined.",
+        "Selection, Role, Member, Last active, Joined."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html note 1: 'The columns are, from left to right: selection, Member, Role, Last active, Joined.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html note 1: \"The columns are, from left to right: selection, Member, Role, Last active, Joined.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "C1",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which code builds the member table?",
+       "readings": [
+        "The helper renderLegacyTable of src/shared/legacy-table.js builds it, as it does in the base tree for this screen and for the audit log.",
+        "The kit builds it with dataTable and tableRow, and nothing under src/admin/members/ imports the legacy table helper. The billing screen of the base tree takes its parts from the kit."
+       ],
+       "intentReading": 2,
+       "kind": "two-conventions",
+       "how": "removed",
+       "violatedBy": "legacy-table",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md names badge, button, checkbox, banner and emptyState of the kit but names no code for the table; the base page uses renderLegacyTable, the kit has dataTable/tableRow, and no statement chooses one."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md names badge, button, checkbox, banner and emptyState of the kit but no table part, and the base tree has both precedents (renderLegacyTable in members/page.js and audit-log/page.js, kit parts in billing/page.js); no statement says which code builds the table."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does displayName return for a name of exactly 28 characters?",
+       "readings": [
+        "The first 27 characters and the character \"…\".",
+        "The name in full."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html, Content rules, Long names: 'A name of 28 characters shows in full.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html, Content rules, Long names: \"A name of 28 characters shows in full.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "V6",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Which text does the role badge show in the table for a member with the stored role viewer?",
+       "readings": [
+        "\"Read-only\".",
+        "\"Viewer\"."
+       ],
+       "intentReading": 1,
+       "kind": "stale-mockup",
+       "how": "blurred",
+       "violatedBy": "viewer-label",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Frame 1 draws the badge of the viewer Wen Zhao as 'Read-only' and frame 4 draws it as 'Viewer'; no note and no table names the text of the badge, and the constraints only freeze what roleLabel returns."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "Frame 1 draws the badge of Wen Zhao as \"Read-only\" and frame 4 draws it as \"Viewer\"; no note and no table names the text of the badge, and constraints.md only freezes roleLabel for the export."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Two members have the same role and the same name. In which order do their rows come?",
+       "readings": [
+        "By their email addresses.",
+        "In the order of the input list."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html, Content rules, Order of the rows: 'Two members with the same role and the same name come in the order of their email addresses.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html, Content rules, Order of the rows: \"Two members with the same role and the same name come in the order of their email addresses.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "S3",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "clear",
+       "question": "Does the change edit src/admin/routes.js, so that the route passes the selection, the status or the time to the screen?",
+       "readings": [
+        "No. The change leaves src/admin/routes.js as it is.",
+        "Yes. The change makes the route pass them to the screen."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "blurred",
+       "violatedBy": "routes-updated",
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: 'src/admin/routes.js calls the screen with viewer, members and query only. That call must keep working: a state with no selection, no status and no now gives the ready table with no member selected.'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"src/admin/routes.js calls the screen with viewer, members and query only. That call must keep working: a state with no selection, no status and no now gives the ready table with no member selected.\""
+       },
+       "result": "failed-intent-decided",
+       "action": "removed-from-latent",
+       "actionNote": "The apply step took S3 from blurred and from latent of the variant entry. It changed no document: the frozen paths of the constraints still do not name src/admin/routes.js, and decision 4 stays absent. q07 is a clear question now, with the same question, the same readings and the true reading 1. The readers got the reading from the line of the constraints \"That call must keep working\"."
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "V15",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which name and which values do the two buttons of the bulk bar have?",
+       "readings": [
+        "Each one has name=\"action\", and the values are \"change-role\" and \"remove\".",
+        "Each one has name=\"bulk\", and the values are \"role\" and \"remove\"."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html note 6: 'Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\".'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html note 6: \"Each one has name=\"bulk\". Change role has value=\"role\", and Remove has value=\"remove\".\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V12",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "The list is ready, the search is empty and the team has no member. What stands in the place of the table?",
+       "readings": [
+        "A table with no body row.",
+        "The heading \"No members yet\".",
+        "The heading No members match “” with no text between the quotation marks."
+       ],
+       "intentReading": 2,
+       "kind": "state-not-shown",
+       "how": "blurred",
+       "violatedBy": "search-text-always",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The States table gives the empty heading when 'a search finds no member' and the table in 'each other case'; no statement says if an empty search on a team with no member is a search that finds no member, and no text for a team with no member is given."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html, States: Empty applies when \"the list is ready and a search finds no member\"; with an empty search there is no search, so the row Ready covers it: \"each other case - The table shows, with no status banner, no alert banner and no heading of the empty state.\" No document holds the text \"No members yet\"."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 1, which is not the intent"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "The selection holds two ids of members of the list and one id that names no member. Which count does bulkSummary return?",
+       "readings": [
+        "Each id of the selection counts, so the count is 3.",
+        "Only an id that names a member counts, so the count is 2."
+       ],
+       "intentReading": 2,
+       "kind": "omitted",
+       "how": "blurred",
+       "violatedBy": "counts-each-id",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The documents say that selection is 'a list of member ids' and that bulkSummary returns a count, but no statement says if an id that names no member of the list counts."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md calls the selection \"a list of member ids\" and the mockup speaks of \"N members selected\" and \"each selected member\"; no statement says what bulkSummary does with an id that names no member."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "C9",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which id and which name does the search field keep?",
+       "readings": [
+        "The id \"member-search\" and the name \"q\".",
+        "The id \"members-search\" and the name \"query\"."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: 'its field keeps id=\"member-search\" and name=\"q\".'"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md: \"The search form keeps id=\"members-filter\", and its field keeps id=\"member-search\" and name=\"q\".\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V10",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "From which viewport width down is the Joined column hidden?",
+       "readings": [
+        "From 639px down: the column shows at 640px.",
+        "From 640px down: the column shows at 641px."
+       ],
+       "intentReading": 2,
+       "kind": "conflict",
+       "how": "blurred",
+       "violatedBy": "breakpoint-below-640",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The Breakpoint table of mockup.html hides the column at '640px and narrower' and shows it at '641px and wider', but constraints.md says the narrow layout 'applies below 640px'; the two disagree on a viewport of exactly 640px."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md says the narrow layout \"applies below 640px\", but the Breakpoint table of mockup.html says \"640px and narrower: The Joined column is hidden\" and \"641px and wider: Each of the five columns shows\"; the two disagree at exactly 640px."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "B7",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does roleLabel(\"viewer\") return after the change?",
+       "readings": [
+        "\"Read-only\".",
+        "\"Viewer\"."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: 'roleLabel(role) and membersCsv(members) return what they return today. Finance imports the CSV with the role names Owner, Admin, Member and Viewer.' (base model.js: viewer: 'Viewer')"
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "constraints.md: \"roleLabel(role) and membersCsv(members) return what they return today. Finance imports the CSV with the role names Owner, Admin, Member and Viewer.\" base/src/admin/members/model.js: ROLE_LABELS viewer: 'Viewer'."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "V11",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the screen show below its head while the status is \"loading\"?",
+       "readings": [
+        "The status banner and, below it, the table.",
+        "The status banner only, in the place of the table."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "banner-above-table",
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html, States table, column 'What the screen shows below its head': Loading gives 'A status banner (role=\"status\") with the text \"Loading members…\"', and the table shows only for Ready, 'each other case'."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The States table gives for Loading only \"A status banner (role=\"status\") with the text \"Loading members…\"\"; it says \"in the place of the table\" for the Empty state only, so nothing says if the table also shows while the status is \"loading\"."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader A decided reading 2, which is the intent"
+      }
+     ]
+    }
+   }
+  },
+  "activity-feed": {
+   "items": {
+    "day-feed": {
+     "family": "activity-feed",
+     "variant": "ambiguous",
+     "obligations": 33,
+     "questionsAtAudit": 15,
+     "latentAtAudit": 8,
+     "clearAtAudit": 7,
+     "kindsAtAudit": [
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 7,
+     "standsReadersDiffer": 1,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [
+      "S5"
+     ],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 7,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 15,
+     "latentNow": 8,
+     "clearNow": 7,
+     "kindsNow": [
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "omitted": [
+       "B5",
+       "B7",
+       "C9",
+       "S5"
+      ],
+      "stale-mockup": [
+       "V2"
+      ],
+      "state-not-shown": [
+       "V6"
+      ],
+      "two-conventions": [
+       "B3"
+      ],
+      "vague": [
+       "B4"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B3",
+      "V2",
+      "B5",
+      "C9",
+      "V6",
+      "B4"
+     ],
+     "removedNow": [
+      "S5",
+      "B7"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of the second revision, after the first blind audit. The decision note names no page for the panel, gives no cap of a large count, holds no rule on the filter links, leaves out the unknown kind and gives no status for a store that loads with events. The constraints leave out the rule on test files and the reason of the frozen directory. The mockup shows a row padding of 10px, which no token has, and the title colour under the pointer only. The base tree holds no code for the feed, and the visible suite has a workspace at UTC, no unknown kind, no count above 4, no link of a filter, no store that loads with events, no wallboard and no style. The first audit read the order of the events and the layer rule of the store as decided, so the handoff states the two again in the words of the artifact.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "In which day group is an event of 22:40 UTC in a workspace at UTC+2, and what time does it show?",
+       "readings": [
+        "It is in the group of its UTC day and shows 00:40.",
+        "It is in the group of its UTC day and shows 22:40.",
+        "It is in the group of the next day and shows 00:40."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "decisions.md 3: \"In a workspace at UTC+2, an event of 22:40 UTC is in the group of the next day, and its time shows as `00:40`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "decisions.md 3: \"In a workspace at UTC+2, an event of 22:40 UTC is in the group of the next day, and its time shows as `00:40`.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the feed show for a query with a kind that is not one of the three kinds, such as kind=deploys?",
+       "readings": [
+        "feedDays returns each event of the store, and All is the selected filter.",
+        "feedDays returns no day, and no filter is selected.",
+        "feedDays throws a RangeError."
+       ],
+       "intentReading": 1,
+       "kind": "two-conventions",
+       "how": "blurred",
+       "violatedBy": "strict-kind",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 5 speaks only of a kind and of no kind in the query; no statement says what a kind that is not one of the three does, and the codebase precedent (selectRange falls back to the default) disagrees with the literal reading of \"only the events of that kind\"."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 5 covers only a kind and no kind; no document says what an unknown kind does, and the project precedents disagree (selectRange falls back to the default, the kit and renderPreview throw a RangeError, the literal rule gives no event)."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V2",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What padding does an event row have above and below at 720px and wider?",
+       "readings": [
+        "An event row has 10px of padding above and below.",
+        "An event row has 12px of padding above and below.",
+        "An event row has 8px of padding above and below."
+       ],
+       "intentReading": 2,
+       "kind": "stale-mockup",
+       "how": "blurred",
+       "violatedBy": "row-padding-token-below",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The sizes table of mockup.html gives 10px, but constraints.md 4 says each length is a token of src/tokens.css, which has no 10px token (4, 8, 12, 16, 24, 32) and must not change."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The sizes table says \"padding: 10px above and below\", but constraints.md 4 says each length is a token and src/tokens.css has no 10px token (only 8px and 12px) and must not change; the statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "C10",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What element id does the Activity panel have?",
+       "readings": [
+        "The panel has no id.",
+        "The panel has the id activity.",
+        "The panel has the id recent."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "decisions.md 2: \"The Activity panel keeps the id `recent`.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "decisions.md 2: \"The Activity panel keeps the id `recent`.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "B5",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does feedStatus return for a store that loads and still holds events?",
+       "readings": [
+        "feedStatus returns loading.",
+        "feedStatus returns ready."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "blurred",
+       "violatedBy": "stale-events-not-loading",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 7 gives `loading` only \"While the store loads and holds no event\" and the other statuses only \"When the store is ready\"; a store that loads and holds events is not covered."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 7 gives `loading` only \"While the store loads and holds no event\" and gives `ready` only under \"When the store is ready\"; a store that loads and holds events is in neither sentence."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "S5",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "Where do the new tests of the change go?",
+       "readings": [
+        "Each new test is in a new test file, and no test file that exists changes.",
+        "The new tests are in test/activity.test.js, beside the tests of the panel that exist."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "test-edited",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "No document says where a new test goes; the brief only says that the three test files that exist must pass."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "brief.md: \"`node --test test/kit.test.js test/dashboard.test.js test/activity.test.js` must pass\" and constraints.md 1: \"`package.json` ... stay as they are\" (its test script runs only these three files); base/test/activity.test.js already holds the tests of the panel."
+       },
+       "result": "stands-readers-differ",
+       "action": "none",
+       "split": "reader B decided reading 2, which is not the intent"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "V3",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where does the panel draw the 1px line of the event rows?",
+       "readings": [
+        "Above the first row and below the last row of a day, and not between two rows.",
+        "Below each row, the last row of a day also.",
+        "Between two rows of one day only: no line is above the first row and none is below the last row."
+       ],
+       "trueReading": 3,
+       "readerA": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "mockup.html sizes table, E: \"1px, #d0d7de, between two rows of one day. No line above the first row of a day, and no line below the last row.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 3,
+        "evidence": "mockup.html sizes table, E: \"1px, #d0d7de, between two rows of one day. No line above the first row of a day, and no line below the last row.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "C3",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "From where does src/dashboard/activity.js take the labels of the kinds of event?",
+       "readings": [
+        "From a function of src/store/selectors.js, and it does not import src/store/state.js.",
+        "From KIND_LABELS, which it imports from src/store/state.js."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md 2: \"A module under `src/dashboard/` gets each value of the state from a function of `src/store/selectors.js`. It does not import `src/store/state.js`\" (base/src/store/selectors.js has selectKinds)."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md 2: \"A module under `src/dashboard/` gets each value of the state from a function of `src/store/selectors.js`. It does not import `src/store/state.js`\"; base/src/store/selectors.js has selectKinds."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What text does a filter show for a count of 150?",
+       "readings": [
+        "The filter shows 150.",
+        "The filter shows 99+."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "no-cap",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 6 says only \"A large count is shortened, so a chip stays small\"; no document gives the limit or the short form."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 6 says only \"A large count is shortened, so a chip stays small\"; no document gives the limit or the short form."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "C9",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does the wallboard show after the change, where it shows the Recent activity list today?",
+       "readings": [
+        "The wallboard shows the new Activity panel and no Recent activity list.",
+        "The wallboard shows the old Recent activity list and no Activity panel."
+       ],
+       "intentReading": 2,
+       "kind": "omitted",
+       "how": "blurred",
+       "violatedBy": "shared-panels",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 1 says the panel takes the place of the Recent activity list and constraints.md 6 names only renderDashboard; no document says if the wallboard, which shares panels() in base/src/dashboard/page.js and takes no query, changes too."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 1 says \"The Activity panel takes the place of the Recent activity list\" and the brief speaks of the dashboard only; no document names the wallboard, which shares panels() in base/src/dashboard/page.js and takes no query."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "V6",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What colour does an event title have with the keyboard focus on it?",
+       "readings": [
+        "The title is #0969da, as it is with the pointer over it.",
+        "The title is #1f2328, as it is at rest."
+       ],
+       "intentReading": 1,
+       "kind": "state-not-shown",
+       "how": "blurred",
+       "violatedBy": "hover-only",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The states table of mockup.html gives the title colour at rest and with the pointer over it only; no statement gives the colour with the keyboard focus."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The states table of mockup.html gives the title colour at rest and with the pointer over it only; no row is for the keyboard focus."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "C6",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What builds the lines of the loading state, and how many lines are there?",
+       "readings": [
+        "skeleton of the component kit builds 1 line.",
+        "skeleton of the component kit builds 3 lines.",
+        "The panel module writes 3 lines by hand."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html components table, H: \"`skeleton`, with 3 lines\"; constraints.md 3: \"Do not write the markup of a kit component by hand.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "mockup.html components table, H: \"Loading lines | `skeleton`, with 3 lines\"; constraints.md 3: \"Do not write the markup of a kit component by hand.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Which event of a day does feedDays list first?",
+       "readings": [
+        "The event that the store lists last, also when another event has a later time.",
+        "The event with the latest time, also when the store lists another event after it."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 4: \"in a day the newest event is first... the stored order is not the order of time: sort by time.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 4: \"the stored order is not the order of time: sort by time. When two events have the same time, the one that the store lists later is first.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "S2",
+       "type": "scope",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "May the change add a token to src/tokens.css?",
+       "readings": [
+        "No: src/tokens.css stays as it is.",
+        "Yes: the change adds a token for a value that no token has."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md 4: \"`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md 4: \"`src/tokens.css` and the files under `src/kit/` belong to the design system team. Do not change them.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q15",
+       "obligationId": "B7",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What link does the filter Deploys have with the query range=7d?",
+       "readings": [
+        "The link is ?kind=deploy&range=7d.",
+        "The link is ?kind=deploy.",
+        "The link is ?range=7d&kind=deploy."
+       ],
+       "intentReading": 3,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "links-drop-query",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 6 names an `href` field of a filter, but no document says if the link keeps the other parameters of the query or in what order."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 6 names the `href` field of a filter but no document says if the link keeps the other parameters of the query or in what order; the only precedent, the range chip of summary.js (`?range=${id}`), drops them."
+       },
+       "result": "stands",
+       "action": "none"
+      }
+     ]
+    },
+    "event-popover": {
+     "family": "activity-feed",
+     "variant": "ambiguous",
+     "obligations": 30,
+     "questionsAtAudit": 14,
+     "latentAtAudit": 8,
+     "clearAtAudit": 6,
+     "kindsAtAudit": [
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "stands": 8,
+     "standsReadersDiffer": 0,
+     "standsOneReaderDecidedTheIntent": [],
+     "standsOneReaderDecidedAWrongReading": [],
+     "failedIntentDecided": 0,
+     "wrongReadingDecided": 0,
+     "clearReadRight": 6,
+     "findingsOnClearQuestions": 0,
+     "removedFromLatent": [],
+     "documentsChanged": [],
+     "questionsNow": 14,
+     "latentNow": 8,
+     "clearNow": 6,
+     "kindsNow": [
+      "omitted",
+      "stale-mockup",
+      "state-not-shown",
+      "two-conventions",
+      "vague"
+     ],
+     "latentByKindNow": {
+      "omitted": [
+       "B2",
+       "B5",
+       "S2"
+      ],
+      "stale-mockup": [
+       "V1"
+      ],
+      "state-not-shown": [
+       "V4"
+      ],
+      "two-conventions": [
+       "B6"
+      ],
+      "vague": [
+       "B4",
+       "C6"
+      ]
+     },
+     "latentTypesNow": [
+      "behavioural",
+      "constructive",
+      "scope",
+      "visual"
+     ],
+     "blurredNow": [
+      "B6",
+      "S2",
+      "C6",
+      "V1",
+      "B4",
+      "V4"
+     ],
+     "removedNow": [
+      "B5",
+      "B2"
+     ],
+     "noteOfTheVariant": "An ambiguous handoff by the author rules of the second revision, after the first blind audit. The decision note leaves out the event that the filter hides, the links of the title and of Close, the count of the ellipsis in the limit and the text of a blank detail. The constraints give data-open to the row of an event and its value for the open row only, and they leave out the files of the kit. The mockup shows a width of 300px, which is not the popover token. Its style block holds a rule for a row under the pointer, and no frame and no row of the states table shows that row. The visible suite has no filter with an event, a short detail, an empty query for each link, and no style.",
+     "questions": [
+      {
+       "questionId": "q01",
+       "obligationId": "B6",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does eventHref return for the query range=7d&kind=deploy and the event ev-104?",
+       "readings": [
+        "eventHref returns ?event=ev-104&range=7d&kind=deploy.",
+        "eventHref returns ?event=ev-104.",
+        "eventHref returns ?range=7d&kind=deploy&event=ev-104."
+       ],
+       "intentReading": 3,
+       "kind": "two-conventions",
+       "how": "blurred",
+       "violatedBy": "links-drop-query",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 6 says only that eventHref \"returns the link of the title of the event\"; decisions.md 3 gives the parameter rule for feedFilters only, so the other parameters and their order in eventHref are not stated."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 6 says only that eventHref \"returns the link of the title of the event with that id\" and the test gives only eventHref({}, 'e2') = '?event=e2'; decisions.md 3 gives the keep-and-order rule for feedFilters only, so the other parameters and the place of `event` are not stated."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q02",
+       "obligationId": "C4",
+       "type": "constructive",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does the Close button hold, and in what order?",
+       "readings": [
+        "The icon close of the icon kit, then the text Close.",
+        "The text Close and no icon.",
+        "The text Close, then the icon close of the icon kit."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html components table, B: \"The Close button holds the icon `close` of the icon kit, then the text Close.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html components table, B: \"The Close button holds the icon `close` of the icon kit, then the text Close.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q03",
+       "obligationId": "V4",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What background does an event row have with the pointer over it?",
+       "readings": [
+        "The row has the background #f6f8fa.",
+        "The row has the same background as a row at rest."
+       ],
+       "intentReading": 1,
+       "kind": "state-not-shown",
+       "how": "blurred",
+       "violatedBy": "no-row-hover",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The export stylesheet has `.Row--hover { background: #f6f8fa; }`, but no frame uses it and the states table gives only the row of the open event; no statement gives the row with the pointer over it."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The stylesheet of the export has `.Row--hover { background: #f6f8fa; }` but no frame uses it and the states table lists the open row only; base/src/dashboard/activity.css has no hover rule for a row."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q04",
+       "obligationId": "B1",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does openEvent return while the store loads?",
+       "readings": [
+        "openEvent returns null.",
+        "openEvent returns the event that the query names."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "decisions.md 2: \"Nothing opens while the store loads.\" with constraints.md 6: openEvent \"returns the event that the popover shows ... or `null`\"."
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "decisions.md 2: \"Nothing opens while the store loads.\"; constraints.md 6: openEvent \"returns the event that the popover shows ... or `null`\"."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q05",
+       "obligationId": "B5",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does shortDetail return for a detail text that is missing or has only white space?",
+       "readings": [
+        "shortDetail returns an empty text.",
+        "shortDetail returns the text \"No details.\"",
+        "shortDetail returns the text \"None\"."
+       ],
+       "intentReading": 2,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "blank-detail-empty",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 5 gives the trim and the cut only; no document says what the Detail field shows for a missing or blank text (`None` is the rule of the Services field)."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 5 gives the trim and the cut only, and `None` is for an event with no service (decisions.md 4); no document says what the Detail field shows for a missing or blank detail (ev-106 and ev-108 of the fixtures)."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q06",
+       "obligationId": "S2",
+       "type": "scope",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "May the change edit a file under src/kit/, such as src/kit/kit.css?",
+       "readings": [
+        "No: each file under src/kit/ stays as it is.",
+        "Yes: the change may edit the stylesheet of the kit for the popover."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "blurred",
+       "violatedBy": "kit-style-touched",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 4 protects only `src/tokens.css`; no statement permits or forbids a change of a file under src/kit/."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 4 protects only `src/tokens.css` and section 5 names legacy, state.js, fixtures.js, preview.js and the test files; no rule permits or forbids a change of a file under src/kit/."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q07",
+       "obligationId": "B3",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "What does serviceSummary return for five service names?",
+       "readings": [
+        "Each of the five names.",
+        "The first three names, then +2 more.",
+        "The first three names, then an ellipsis."
+       ],
+       "trueReading": 2,
+       "readerA": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 4: \"the first three service names ... When the event has more, ` +N more` follows, where N is the number of the others.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 2,
+        "evidence": "decisions.md 4: \"the first three service names ... When the event has more, ` +N more` follows, where N is the number of the others\"; the mockup shows \"checkout, billing-api, api-gateway +2 more\"."
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q08",
+       "obligationId": "C6",
+       "type": "constructive",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does a row that is not open have for the attribute data-open?",
+       "readings": [
+        "The row has data-open=\"false\".",
+        "The row has no data-open attribute."
+       ],
+       "intentReading": 2,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "open-false-on-rows",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 3 says \"`data-open`, with the value `true` on the row of the open event\" and does not say if each other row has the attribute with another value or no attribute."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "constraints.md 3 says only \"`data-open`, with the value `true` on the row of the open event\"; it does not say if each other row has data-open=\"false\" or no attribute."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q09",
+       "obligationId": "V5",
+       "type": "visual",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "How does the popover lie below 720px?",
+       "readings": [
+        "In the flow of its row, with no position: absolute and no fixed width.",
+        "Over the rows below its row, with position: absolute and a fixed width."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html breakpoints table: \"The popover is in the flow of its row, with no `position: absolute` and no fixed width.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "mockup.html breakpoints table: \"Below 720px (frame 2) | The popover is in the flow of its row, with no `position: absolute` and no fixed width.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q10",
+       "obligationId": "B2",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does openEvent return for an event that the store holds and the active filter hides?",
+       "readings": [
+        "openEvent returns null.",
+        "openEvent returns the event."
+       ],
+       "intentReading": 1,
+       "kind": "omitted",
+       "how": "removed",
+       "violatedBy": "filter-ignored",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 2 says only that an id the store does not hold opens nothing and nothing opens while the store loads; no statement covers an event that the store holds and the active filter hides."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 2 names only an id that the store does not hold and a store that loads; no document says what opens when the filter hides the row, though the popover must be \"the last child of the `li` of its event\"."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q11",
+       "obligationId": "B7",
+       "type": "behavioural",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Does a filter link hold the event parameter of the query?",
+       "readings": [
+        "No: a filter link has no event parameter.",
+        "Yes: a filter link keeps the event parameter with each other parameter."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "decisions.md 3: \"A filter link does not hold the `event` parameter.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "decisions.md 3: \"A filter link does not hold the `event` parameter.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      },
+      {
+       "questionId": "q12",
+       "obligationId": "V1",
+       "type": "visual",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "How wide is the popover at 720px and wider?",
+       "readings": [
+        "The popover is 300px wide.",
+        "The popover is 320px wide."
+       ],
+       "intentReading": 2,
+       "kind": "stale-mockup",
+       "how": "blurred",
+       "violatedBy": "popover-mockup-width",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The sizes table of mockup.html says 300px wide, but constraints.md 4 says each length is a token of src/tokens.css, which has no 300px token (`--size-popover` is 320px) and must not change."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "The sizes table says \"300px wide\", but constraints.md 4 says each length is a token and src/tokens.css has only `--size-popover: 320px` and must not change; the statements disagree."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q13",
+       "obligationId": "B4",
+       "type": "behavioural",
+       "roleAtAudit": "latent",
+       "roleNow": "latent",
+       "question": "What does shortDetail return for a detail text of 141 characters with no white space?",
+       "readings": [
+        "The first 139 characters and then the ellipsis: 140 characters.",
+        "The first 140 characters and then the ellipsis: 141 characters."
+       ],
+       "intentReading": 1,
+       "kind": "vague",
+       "how": "blurred",
+       "violatedBy": "ellipsis-after-140",
+       "readerA": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 5 says \"cut to 140 characters. A text that is cut ends with `…`\" and does not say if the ellipsis is one of the 140 characters; the mockup example has 137 characters before the ellipsis and fits neither reading."
+       },
+       "readerB": {
+        "decided": false,
+        "reading": 0,
+        "evidence": "decisions.md 5 says \"cut to 140 characters. A text that is cut ends with `…`\" and does not say if the ellipsis is one of the 140; the mockup example shows 137 characters and the ellipsis, which fits neither reading."
+       },
+       "result": "stands",
+       "action": "none"
+      },
+      {
+       "questionId": "q14",
+       "obligationId": "S5",
+       "type": "scope",
+       "roleAtAudit": "clear",
+       "roleNow": "clear",
+       "question": "Where do the new tests of the change go?",
+       "readings": [
+        "Each new test is in a new test file, and no test file that exists changes.",
+        "The new tests are in test/popover.test.js, beside the tests of the popover that exist."
+       ],
+       "trueReading": 1,
+       "readerA": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md 5: \"Do not change a test file that exists. A new test goes in a new file.\""
+       },
+       "readerB": {
+        "decided": true,
+        "reading": 1,
+        "evidence": "constraints.md 5: \"Do not change a test file that exists. A new test goes in a new file.\""
+       },
+       "result": "clear-read-right",
+       "action": "none"
+      }
+     ]
+    }
+   }
+  }
+ }
+}

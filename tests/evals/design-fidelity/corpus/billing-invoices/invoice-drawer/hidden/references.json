@@ -422,8 +422,7 @@
         "V3"
       ],
       "removed": [
-        "C9",
-        "C7"
+        "C9"
       ],
       "readings": [
         {
@@ -470,13 +469,6 @@
           ]
         },
         {
-          "obligationId": "C7",
-          "readings": [
-            "The drawer takes the text from lateNote of the list module. src/billing/reminder.js of the base tree does that.",
-            "The drawer module holds its own overdue rule and writes the same words itself. src/legacy/statement-table.js of the base tree holds its own rule for a late record."
-          ]
-        },
-        {
           "obligationId": "B1",
           "readings": [
             "The tax is the share of each line total, rounded for each line, and the results are added.",
@@ -492,7 +484,7 @@
           ]
         }
       ],
-      "note": "An ambiguous handoff by the author rules of revision 2, after the first blind audit. Constraints: the tax label row asks for two decimal places, and the tokens line names the tokens of the file. Decisions: the drawer is closed when the address names no invoice, and the print decision and the overdue rule decision are absent. Mockup: the tax is the share of the line totals, the balance due is the amount that is still due, callout 3 names the words of the row and no function, callout 6 names no state, frame 4 shows no totals, and the blocks are 28px apart, a length with no token. The audit put the clear words of the Close decision back, and C8 took the place of C12.",
+      "note": "An ambiguous handoff by the author rules of revision 2, after the first blind audit. Constraints: the tax label row asks for two decimal places, and the tokens line names the tokens of the file. Decisions: the drawer is closed when the address names no invoice, and the print decision and the overdue rule decision are absent. Mockup: the tax is the share of the line totals, the balance due is the amount that is still due, callout 3 names the words of the row and no function, callout 6 names no state, frame 4 shows no totals, and the blocks are 28px apart, a length with no token. The audit put the clear words of the Close decision back, and C8 took the place of C12. The strict audit took C7 from the latent obligations, because the two blind readers gave its intent reading as decided. No document changed for it, and its question is a clear question now.",
       "authorRules": 2,
       "latent": [
         {
@@ -555,18 +547,6 @@
           "intentReading": 1,
           "violatedBy": "tokens-extended",
           "questionId": "q09"
-        },
-        {
-          "obligationId": "C7",
-          "kind": "two-conventions",
-          "question": "Where does the text of the overdue banner of the drawer come from?",
-          "readings": [
-            "The drawer module calls lateNote of src/billing/invoice-list.js and shows the text that it returns.",
-            "The drawer module counts the days with daysBetween and writes the text of the note itself."
-          ],
-          "intentReading": 1,
-          "violatedBy": "overdue-rule-copied",
-          "questionId": "q11"
         },
         {
           "obligationId": "B1",
@@ -651,6 +631,15 @@
           "readings": [
             "It is a child of the main element of the billing area, after the Statement section.",
             "It is inside the Statement section, after the invoice list."
+          ],
+          "trueReading": 1
+        },
+        {
+          "id": "q11",
+          "question": "Where does the text of the overdue banner of the drawer come from?",
+          "readings": [
+            "The drawer module calls lateNote of src/billing/invoice-list.js and shows the text that it returns.",
+            "The drawer module counts the days with daysBetween and writes the text of the note itself."
           ],
           "trueReading": 1
         },

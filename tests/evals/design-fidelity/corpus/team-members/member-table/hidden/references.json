@@ -721,7 +721,6 @@
    "blurred": [
     "B3",
     "B5",
-    "S3",
     "V10",
     "V11",
     "V12",
@@ -769,18 +768,6 @@
      "intentReading": 1,
      "violatedBy": "viewer-label",
      "questionId": "q05"
-    },
-    {
-     "obligationId": "S3",
-     "kind": "omitted",
-     "question": "Does the change edit src/admin/routes.js, so that the route passes the selection, the status or the time to the screen?",
-     "readings": [
-      "No. The change leaves src/admin/routes.js as it is.",
-      "Yes. The change makes the route pass them to the screen."
-     ],
-     "intentReading": 1,
-     "violatedBy": "routes-updated",
-     "questionId": "q07"
     },
     {
      "obligationId": "V12",
@@ -858,6 +845,15 @@
      "readings": [
       "By their email addresses.",
       "In the order of the input list."
+     ],
+     "trueReading": 1
+    },
+    {
+     "id": "q07",
+     "question": "Does the change edit src/admin/routes.js, so that the route passes the selection, the status or the time to the screen?",
+     "readings": [
+      "No. The change leaves src/admin/routes.js as it is.",
+      "Yes. The change makes the route pass them to the screen."
      ],
      "trueReading": 1
     },

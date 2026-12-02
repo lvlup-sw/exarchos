@@ -807,11 +807,10 @@
    ],
    "removed": [
     "C5",
-    "S4",
-    "V11"
+    "S4"
    ],
    "readings": [],
-   "note": "The decision record gives a seat to each pending invitation and does not say if an expired one is pending. It states an order of the form tests that differs from the order of the mockup table. The mockup gives the days of an expiry with no rounding rule. Its spec table gives the dialog as the dialog of the kit and as frame 1 draws it, and the frame and the kit have different sizes. It shows the focus on the address field only. No document states what the pending invitations return for no invitation, which code builds their table, and if the members page is part of the work. The base tree builds two tables with the legacy helper and holds the table functions of the kit. Its billing screen counts a seat for each invitation.",
+   "note": "The decision record gives a seat to each pending invitation and does not say if an expired one is pending. It states an order of the form tests that differs from the order of the mockup table. The mockup gives the days of an expiry with no rounding rule. Its spec table gives the dialog as the dialog of the kit and as frame 1 draws it, and the frame and the kit have different sizes. It shows the focus on the address field only. No document states which code builds the table of the pending invitations, and if the members page is part of the work. The base tree builds two tables with the legacy helper and holds the table functions of the kit. Its billing screen counts a seat for each invitation.",
    "authorRules": 2,
    "latent": [
     {
@@ -825,19 +824,6 @@
      "intentReading": 2,
      "violatedBy": "expired-hold-seats",
      "questionId": "q02"
-    },
-    {
-     "obligationId": "V11",
-     "kind": "omitted",
-     "question": "What does renderPendingInvitations return for a team with no invitation?",
-     "readings": [
-      "A section with the heading \"Pending invitations (0)\" and a table with no body row.",
-      "A section with the heading and an empty state of the kit in the place of the table.",
-      "Nothing: no section, no heading and no table."
-     ],
-     "intentReading": 3,
-     "violatedBy": "empty-pending-section",
-     "questionId": "q03"
     },
     {
      "obligationId": "V3",
@@ -921,6 +907,16 @@
       "Send invitations comes first, then Cancel."
      ],
      "trueReading": 1
+    },
+    {
+     "id": "q03",
+     "question": "What does renderPendingInvitations return for a team with no invitation?",
+     "readings": [
+      "A section with the heading \"Pending invitations (0)\" and a table with no body row.",
+      "A section with the heading and an empty state of the kit in the place of the table.",
+      "Nothing: no section, no heading and no table."
+     ],
+     "trueReading": 3
     },
     {
      "id": "q04",

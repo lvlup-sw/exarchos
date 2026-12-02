@@ -95,6 +95,8 @@ corpus/<family>/<item>/
 - An ambiguous handoff changes no obligation, contrast, check, `artifact/`, `base/` or visible test of its item. The gold record is the intent, and the handoff only hides a part of it.
 - No document of an ambiguous handoff has a word that marks an open question. It reads as a complete handoff.
 - Two blind readers audit each ambiguous handoff. `reports/design-fidelity/corpus-audit.md` holds the result. A change of a variant document or of a variant entry needs a new corpus version and a new bank.
+- A latent obligation that the strict round of the blind audit finds decided leaves `latent`, and it leaves `blurred` or `removed`. Its question keeps its id in `questionKey` and becomes a record of `clearQuestions`. A handoff thus has six clear questions or more after that round.
+- After the strict round, a handoff still has 6 latent obligations or more, of 4 kinds or more. The `handoff` rule of the gold audit refuses a smaller count.
 - The visible CI passes in each time zone, because each child runs in UTC. Do not rely on the zone of the host.
 
 ## Rules for fixture code

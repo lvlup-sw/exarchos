@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "runId": "invite-dialog.s2.7b5579c7",
+  "itemId": "invite-dialog",
+  "family": "team-members",
+  "arm": "A0",
+  "seed": 2,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/team-members/invite-dialog",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/invite-dialog.s2.7b5579c7",
+  "ci": "node --test test/invite.test.js test/actions.test.js test/permissions.test.js test/shared.test.js test/audit-log.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/invite.test.js",
+    "test/actions.test.js",
+    "test/permissions.test.js",
+    "test/shared.test.js",
+    "test/audit-log.test.js"
+  ],
+  "preparedAt": "2026-12-02T01:43:00.589Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-6",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}
