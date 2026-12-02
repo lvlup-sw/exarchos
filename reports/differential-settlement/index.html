@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Differential settlement</title>
+<style>
+:root {
+  --paper: #fbf3e7;
+  --paper-2: #f4e5cd;
+  --node: #fffdf8;
+  --ink: #2e2320;
+  --muted: #6a5850;
+  --rule: rgba(46, 35, 32, 0.16);
+  --accent: #752b39;
+  --accent-tint: rgba(117, 43, 57, 0.08);
+  --pass: #2e6b4a;
+  --fail: #a12a2a;
+  --open: #3d5a80;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #251e1c;
+    --paper-2: #362c27;
+    --node: #2e2522;
+    --ink: #fff1dc;
+    --muted: #dbcdbd;
+    --rule: rgba(255, 241, 220, 0.16);
+    --accent: #f6be65;
+    --accent-tint: rgba(246, 190, 101, 0.1);
+    --pass: #8ccba6;
+    --fail: #f09a8e;
+    --open: #9db7da;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #251e1c;
+  --paper-2: #362c27;
+  --node: #2e2522;
+  --ink: #fff1dc;
+  --muted: #dbcdbd;
+  --rule: rgba(255, 241, 220, 0.16);
+  --accent: #f6be65;
+  --accent-tint: rgba(246, 190, 101, 0.1);
+  --pass: #8ccba6;
+  --fail: #f09a8e;
+  --open: #9db7da;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.5 var(--sans);
+}
+main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 48px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+header { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow {
+  font: 12px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+h1 {
+  font: 400 clamp(2.4rem, 5vw, 3.6rem)/1.1 var(--serif);
+  margin: 0;
+  text-wrap: balance;
+}
+.dek { font-size: 1.2rem; max-width: 62ch; margin: 0; color: var(--ink); }
+section { display: flex; flex-direction: column; gap: 16px; }
+h2 {
+  font: 400 1.6rem/1.2 var(--serif);
+  margin: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  text-wrap: balance;
+}
+h3 { font: 600 1rem/1.3 var(--sans); margin: 0; }
+p, ul, ol { margin: 0; max-width: 70ch; }
+ul, ol { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, .mono { font: 0.875em/1.4 var(--mono); }
+code { background: var(--paper-2); padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+.decision {
+  border: 1px solid var(--accent);
+  background: var(--accent-tint);
+  border-radius: 6px;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+}
+.decision h3 { font: 12px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.wide { overflow-x: auto; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 12px 8px 0;
+  border-bottom: 1px solid var(--rule);
+}
+th {
+  font: 12px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+td:first-child, th:first-child { padding-left: 0; }
+td.k { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; color: var(--accent); }
+.pill {
+  display: inline-block;
+  font: 12px/1.4 var(--mono);
+  padding: 0 8px;
+  border-radius: 4px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+.pill.pass { color: var(--pass); }
+.pill.fail { color: var(--fail); }
+.pill.open { color: var(--open); border-style: dashed; }
+.figure { display: flex; flex-direction: column; gap: 8px; }
+.figure svg { min-width: 960px; width: 100%; height: auto; display: block; }
+.caption { font-size: 0.85rem; color: var(--muted); max-width: 80ch; }
+.example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px 40px;
+  background: var(--paper-2);
+  border-radius: 6px;
+  padding: 20px 24px;
+}
+.example table { font-size: 0.875rem; }
+.note { font-size: 0.9rem; color: var(--muted); }
+footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 16px; }
+@media (max-width: 760px) {
+  .decision, .example { grid-template-columns: minmax(0, 1fr); }
+  main { padding: 32px 16px 48px; }
+}
+/* diagram */
+.zone { fill: none; stroke-width: 1; }
+.zone-h { stroke: var(--muted); stroke-opacity: 0.55; stroke-dasharray: 4 4; }
+.zone-e { stroke: var(--accent); stroke-opacity: 0.7; stroke-dasharray: 4 4; }
+.zone-o { stroke: var(--rule); }
+.mask { fill: var(--paper); }
+.n { fill: var(--node); stroke: var(--ink); stroke-width: 1; }
+.n-ext { fill: var(--paper); stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
+.n-focal { fill: var(--accent-tint); stroke: var(--accent); stroke-width: 1.2; }
+.n-store { fill: var(--paper-2); stroke: var(--muted); stroke-width: 1; }
+.n-input { fill: var(--paper); stroke: var(--muted); stroke-width: 1; }
+.nm { font: 600 16px var(--sans); fill: var(--ink); text-anchor: middle; }
+.sb { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; }
+.lb { font: 12px var(--mono); fill: var(--muted); text-anchor: middle; letter-spacing: 0.06em; }
+.zl { font: 12px var(--mono); fill: var(--muted); text-anchor: end; letter-spacing: 0.12em; }
+.lg { font: 12px var(--mono); fill: var(--muted); }
+.ar { fill: none; stroke: var(--muted); stroke-width: 1.2; }
+.ar-d { stroke-dasharray: 5 4; }
+.ah { fill: var(--muted); }
+.hair { stroke: var(--rule); stroke-width: 1; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; proposed, not validated</p>
+  <h1>Differential settlement</h1>
+  <p class="dek">A policy engine that learns the design from the spread of blind attempts. It asks the operator only where the attempts differ, and it holds work only on a value the operator already rejected.</p>
+  <p class="note">Extends <a href="https://github.com/lvlup-sw/remit/issues/2349">#2349</a> (workstream P of <a href="https://github.com/lvlup-sw/remit/issues/2348">#2348</a>). Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
+</header>
+
+<section id="decision">
+  <div class="decision">
+    <div>
+      <h3>Decision asked</h3>
+      <ol>
+        <li>Adopt differential settlement as the source of clauses and contrasts for the design contract of #2349.</li>
+        <li>Approve experiment D0 (a replay on the 198 banked runs, with no new agent run), then D1 and D2 on the ambiguous handoffs.</li>
+        <li>Accept the stop rule: if D0 to D2 miss their margins, #2349 keeps hand-written clauses and this proposal ends.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Why now</h3>
+      <p>The baseline found no headroom for catching unfaithful work on clear handoffs. Each real deviation it found sat where the design was undecided, and blind attempts disagreed at each of those places.</p>
+    </div>
+  </div>
+</section>
+
+<section id="evidence">
+  <h2>1. Evidence that forces the change</h2>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Measured in #2340</th><th>Consequence</th></tr></thead>
+    <tbody>
+      <tr><td>198 baseline runs on clear handoffs (Fable, Sonnet, Opus). The two graders confirm 0 violations.</td><td>Violation catching has no measurable headroom there, and it shrinks as models improve.</td></tr>
+      <tr><td>5 runs deviate by the reading of the report agent, at 3 sites: an avatar fill where the brief and the mockup conflict, a hand-written wrapper, a popover with no stacking rule.</td><td>The defect is in the handoff, not in the agent.</td></tr>
+      <tr><td>At each of the 3 sites, the three seeds of one model were not unanimous.</td><td>Disagreement between blind attempts locates undecided design.</td></tr>
+      <tr><td>The graders overlap on 0 of 9 violated grades. Two hand-written gold checks fail or give an error on valid code.</td><td>A hand-written check is the weakest part of the contract.</td></tr>
+      <tr><td>A median Sonnet run takes 26 s and 314,000 tokens.</td><td>Attempts are cheap. Operator attention is scarce.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Limits of this evidence: three sites is a small sample, the tasks are small, and no person validated the items or the grades.</p>
+</section>
+
+<section id="design">
+  <h2>2. The design</h2>
+  <p>A handoff admits a set of readings. A pool of <em>k</em> blind candidates samples that set. Remit observes each candidate with probes that were frozen first, groups the candidates by observed value, and turns each disagreement into one question with real exemplars. The answer compiles into a clause with no model in the path. Settle is then a lookup.</p>
+
+  <div class="figure">
+  <div class="wide">
+  <svg viewBox="0 0 1256 552" role="img" aria-labelledby="ds-system-title ds-system-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="ds-system-title">Differential settlement: system design</title>
+    <desc id="ds-system-desc">Blind candidate runs in the harness are observed by frozen probes inside the model-free policy engine. The differ turns each disagreement into a question for the operator. The answers freeze as a clause ledger. The evaluator applies the ledger to the final tree and writes one receipt row for each clause. An unresolved row returns to the operator as a new question.</desc>
+    <defs>
+      <marker id="ds-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon class="ah" points="0 0, 8 3, 0 6"/></marker>
+    </defs>
+    <rect class="mask" width="1256" height="552"/>
+
+    <rect class="zone zone-h" x="16" y="56" width="1224" height="128" rx="8"/>
+    <text class="zl" x="1224" y="76">HARNESS &#183; MODELS, UNTRUSTED</text>
+    <rect class="zone zone-e" x="16" y="208" width="1224" height="128" rx="8"/>
+    <text class="zl" x="1224" y="228">POLICY ENGINE &#183; MODEL-FREE</text>
+    <rect class="zone zone-o" x="16" y="360" width="1224" height="128" rx="8"/>
+    <text class="zl" x="1224" y="380">OPERATOR</text>
+
+    <path class="ar" d="M80,400 V136 Q80,128 88,128 H240" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M136,400 V288 Q136,280 144,280 H240" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M316,160 V248" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M392,280 H448" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M524,312 V400" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M600,420 H620 Q628,420 628,412 V288 Q628,280 636,280 H656" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M732,248 V136 Q732,128 740,128 H864" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M940,160 V248" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M808,280 H864" marker-end="url(#ds-arrow)"/>
+    <path class="ar" d="M1016,280 H1072" marker-end="url(#ds-arrow)"/>
+    <path class="ar ar-d" d="M940,312 V436 Q940,444 932,444 H600" marker-end="url(#ds-arrow)"/>
+
+    <rect class="mask" x="112" y="102" width="104" height="16" rx="2"/>
+    <text class="lb" x="164" y="114">K BLIND RUNS</text>
+    <rect class="mask" x="160" y="254" width="64" height="16" rx="2"/>
+    <text class="lb" x="192" y="266">TARGETS</text>
+    <rect class="mask" x="324" y="188" width="64" height="16" rx="2"/>
+    <text class="lb" x="356" y="200">K TREES</text>
+    <rect class="mask" x="396" y="254" width="48" height="16" rx="2"/>
+    <text class="lb" x="420" y="266">FACTS</text>
+    <rect class="mask" x="532" y="340" width="80" height="16" rx="2"/>
+    <text class="lb" x="572" y="352">QUESTIONS</text>
+    <rect class="mask" x="636" y="340" width="64" height="16" rx="2"/>
+    <text class="lb" x="668" y="352">ANSWERS</text>
+    <rect class="mask" x="770" y="102" width="64" height="16" rx="2"/>
+    <text class="lb" x="802" y="114">CLAUSES</text>
+    <rect class="mask" x="948" y="188" width="40" height="16" rx="2"/>
+    <text class="lb" x="968" y="200">TREE</text>
+    <rect class="mask" x="1024" y="254" width="40" height="16" rx="2"/>
+    <text class="lb" x="1044" y="266">ROWS</text>
+    <rect class="mask" x="724" y="418" width="88" height="16" rx="2"/>
+    <text class="lb" x="768" y="430">UNRESOLVED</text>
+
+    <rect class="mask" x="32" y="400" width="152" height="64" rx="6"/>
+    <rect class="n-input" x="32" y="400" width="152" height="64" rx="6"/>
+    <text class="nm" x="108" y="428">Handoff</text>
+    <text class="sb" x="108" y="446">design + base tree</text>
+
+    <rect class="mask" x="240" y="96" width="152" height="64" rx="6"/>
+    <rect class="n-ext" x="240" y="96" width="152" height="64" rx="6"/>
+    <text class="nm" x="316" y="124">Candidate pool</text>
+    <text class="sb" x="316" y="142">blind to each other</text>
+
+    <rect class="mask" x="240" y="248" width="152" height="64" rx="6"/>
+    <rect class="n" x="240" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="316" y="276">Probe</text>
+    <text class="sb" x="316" y="294">tree &#8594; fact table</text>
+
+    <rect class="mask" x="448" y="248" width="152" height="64" rx="6"/>
+    <rect class="n-focal" x="448" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="524" y="276">Differ</text>
+    <text class="sb" x="524" y="294">partition by value</text>
+
+    <rect class="mask" x="448" y="400" width="152" height="64" rx="6"/>
+    <rect class="n-input" x="448" y="400" width="152" height="64" rx="6"/>
+    <text class="nm" x="524" y="428">Decide</text>
+    <text class="sb" x="524" y="446">accept / reject</text>
+
+    <rect class="mask" x="656" y="248" width="152" height="64" rx="6"/>
+    <rect class="n-store" x="656" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="732" y="276">Clause ledger</text>
+    <text class="sb" x="732" y="294">frozen, by digest</text>
+
+    <rect class="mask" x="864" y="96" width="152" height="64" rx="6"/>
+    <rect class="n-ext" x="864" y="96" width="152" height="64" rx="6"/>
+    <text class="nm" x="940" y="124">Final tree</text>
+    <text class="sb" x="940" y="142">select or repair</text>
+
+    <rect class="mask" x="864" y="248" width="152" height="64" rx="6"/>
+    <rect class="n" x="864" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="940" y="276">Evaluate</text>
+    <text class="sb" x="940" y="294">same probes, rows</text>
+
+    <rect class="mask" x="1072" y="248" width="152" height="64" rx="6"/>
+    <rect class="n-store" x="1072" y="248" width="152" height="64" rx="6"/>
+    <text class="nm" x="1148" y="276">Receipt</text>
+    <text class="sb" x="1148" y="294">one row per clause</text>
+
+    <line class="hair" x1="16" y1="504" x2="1240" y2="504"/>
+    <text class="lg" x="16" y="532" letter-spacing="0.12em">LEGEND</text>
+    <rect class="n-focal" x="112" y="520" width="16" height="16" rx="2"/>
+    <text class="lg" x="136" y="532">finds undecided design</text>
+    <rect class="n-store" x="336" y="520" width="16" height="16" rx="2"/>
+    <text class="lg" x="360" y="532">frozen store</text>
+    <path class="ar ar-d" d="M488,528 H520"/>
+    <text class="lg" x="528" y="532">refinement: unresolved row = new question</text>
+    <rect class="zone zone-e" x="872" y="520" width="16" height="16" rx="2"/>
+    <text class="lg" x="896" y="532">trust boundary: no model call inside</text>
+  </svg>
+  </div>
+  <p class="caption">Figure 1. System design. Models work only in the harness. Each verdict is a function of facts that Remit observed and of answers that the operator gave.</p>
+  </div>
+
+  <h3>Definitions</h3>
+  <div class="wide">
+  <table>
+    <tbody>
+      <tr><td class="k">probe</td><td>A pinned, deterministic command. It maps a tree to facts (key to scalar). Its targets come from the handoff, each with a verbatim quote, and they are frozen before a candidate exists.</td></tr>
+      <tr><td class="k">pool C</td><td><em>k</em> candidate trees from blind runs. A candidate sees no other candidate, no probe and no question.</td></tr>
+      <tr><td class="k">live fact</td><td>A fact whose value differs from the base tree in one candidate or more.</td></tr>
+      <tr><td class="k">split</td><td>A live fact with two values or more in C. Its value classes are a partition of C.</td></tr>
+      <tr><td class="k">question q</td><td>The split facts of one probe target that share one partition. Its value is <span class="mono">d = 1 &minus; &Sigma; s<sub>j</sub><sup>2</sup></span>, the chance that two candidates disagree (<span class="mono">s<sub>j</sub></span> is the share of class <em>j</em>).</td></tr>
+      <tr><td class="k">answer</td><td>The operator marks each class <em>accept</em> or <em>reject</em>, or answers <em>any</em>, or gives a value.</td></tr>
+      <tr><td class="k">ledger L</td><td>For each decided fact <em>f</em>: an accepted set <span class="mono">A<sub>f</sub></span> and a rejected set <span class="mono">R<sub>f</sub></span>. Content-addressed and frozen.</td></tr>
+      <tr><td class="k">row</td><td><span class="pill pass">passed</span> when the observed value is in <span class="mono">A<sub>f</sub></span>. <span class="pill fail">failed</span> when it is in <span class="mono">R<sub>f</sub></span>. <span class="pill open">unresolved</span> in each other case, an absent fact included. A requirement is the Kleene <em>all</em> of its rows.</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="algorithm">
+  <h2>3. Algorithm</h2>
+  <div class="wide">
+  <table>
+    <thead><tr><th>#</th><th>Step</th><th>Actor</th><th>Output</th><th>Discipline and its source</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1</td><td><strong>Freeze probes.</strong> A model proposes targets with quotes. Remit does a substring test and pins the set.</td><td>Harness, Remit</td><td>Probe set digest</td><td>Goal-blind ordering (NFV). A check written after a candidate follows the candidate (test oracle study).</td></tr>
+      <tr><td class="k">2</td><td><strong>Sample.</strong> <em>k</em> blind runs of the task.</td><td>Harness</td><td><em>k</em> trees</td><td>No correctness signal reaches a worker (NFV).</td></tr>
+      <tr><td class="k">3</td><td><strong>Observe.</strong> Run the probes on the base tree and on each candidate.</td><td>Remit</td><td>Fact tables</td><td>No fact comes from a claim of the agent (#2349).</td></tr>
+      <tr><td class="k">4</td><td><strong>Diverge.</strong> Find live facts, partitions and questions. Rank by <span class="mono">d</span>.</td><td>Remit</td><td>Ranked questions</td><td>Ask at the points that split the pool (TiCoder). The pool finds questions and never answers them (SpecFix).</td></tr>
+      <tr><td class="k">5</td><td><strong>Decide.</strong> The operator sees the observed exemplars of each class, up to a budget K.</td><td>Operator</td><td>Answers</td><td>People catch 49% of wrong assertions from rule text. Concrete cases doubled correct evaluation (TiCoder study).</td></tr>
+      <tr><td class="k">6</td><td><strong>Compile and freeze.</strong> Each answer becomes <span class="mono">A<sub>f</sub></span>, <span class="mono">R<sub>f</sub></span> and an evidence rule <code>any[f == a]</code>. The contrast is one exemplar from each side.</td><td>Remit</td><td>Clause ledger</td><td>No model writes a check or an outcome. Remit adds no rule language (#2349).</td></tr>
+      <tr><td class="k">7</td><td><strong>Finish.</strong> Select a candidate that is inside each <span class="mono">A<sub>f</sub></span>. If none is, repair one with the decided values.</td><td>Harness</td><td>Final tree</td><td>A selected candidate has no novel value, so it gets no unresolved row.</td></tr>
+      <tr><td class="k">8</td><td><strong>Settle.</strong> Probe the final tree and write the rows. An unresolved row is a new question, and its answer extends the ledger.</td><td>Remit, operator</td><td>Receipt</td><td>The verdict is a pure function of the rows, and the default is unresolved (NFV abstain). Each answer is a membership query (Angluin).</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="example">
+    <div>
+      <h3>Worked example from the bank</h3>
+      <p class="note">Item <code>ui-panel/profile-panel</code>, Sonnet seeds 1 to 3. Fact: the token behind <code>background-color</code> of <code>.panel__avatar</code>.</p>
+      <table>
+        <thead><tr><th>Candidate</th><th>Observed</th></tr></thead>
+        <tbody>
+          <tr><td>seed 1</td><td><code>--color-surface</code></td></tr>
+          <tr><td>seed 2</td><td><code>--color-border</code></td></tr>
+          <tr><td>seed 3</td><td><code>--color-accent</code></td></tr>
+        </tbody>
+      </table>
+      <p class="note">Three classes, so <span class="mono">d = 0.67</span>. One question. The operator accepts <code>--color-accent</code>.</p>
+    </div>
+    <div>
+      <h3>Rows at settle</h3>
+      <table>
+        <thead><tr><th>Final tree has</th><th>Row</th><th>Cites</th></tr></thead>
+        <tbody>
+          <tr><td><code>--color-accent</code></td><td><span class="pill pass">passed</span></td><td>seed 3, accepted</td></tr>
+          <tr><td><code>--color-surface</code></td><td><span class="pill fail">failed</span></td><td>seed 1, rejected</td></tr>
+          <tr><td>any other token</td><td><span class="pill open">unresolved</span></td><td>one new question</td></tr>
+        </tbody>
+      </table>
+      <p class="note">In the baseline this deviation reached done with a green CI in 3 of 6 Sonnet and Opus runs.</p>
+    </div>
+  </div>
+</section>
+
+<section id="guarantees">
+  <h2>4. Guarantees</h2>
+  <p>A1: the judgement of the operator on a question depends only on the fact values of that question. A2: the operator answers one value the same way each time. A3: candidates are independent draws. A1 and A3 are measured, not assumed, in section 7.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>ID</th><th>Property</th><th>Statement</th><th>Rests on</th></tr></thead>
+    <tbody>
+      <tr><td class="k">G1</td><td>No vacuous clause</td><td>Each blocking clause has an accepted witness and a rejected witness in the pool. A clause with an empty <span class="mono">R<sub>f</sub></span> cannot fail and is advisory.</td><td>Construction</td></tr>
+      <tr><td class="k">G2</td><td>No novel hold</td><td>Each failed row cites a value that the operator rejected. Uncertainty goes to unresolved and never to failed.</td><td>A1, A2</td></tr>
+      <tr><td class="k">G3</td><td>Sound settle</td><td>If a batch settles, the final tree is inside <span class="mono">A<sub>f</sub></span> for each decided fact. Settle claims nothing about an undecided fact.</td><td>Construction</td></tr>
+      <tr><td class="k">G4</td><td>Monotone refinement</td><td>Each unresolved row labels one new value. <span class="mono">A<sub>f</sub></span> and <span class="mono">R<sub>f</sub></span> only grow, so two ledgers compare by set inclusion and the weakening order of #2349 is exact.</td><td>Construction</td></tr>
+      <tr><td class="k">G5</td><td>Sensitivity</td><td>With reading shares <span class="mono">&rho;<sub>j</sub></span>, a pool splits with probability <span class="mono">1 &minus; &Sigma; &rho;<sub>j</sub><sup>k</sup></span>. For shares 50/50: 75% at k=3 and 94% at k=5. For 80/20: 48% and 67%.</td><td>A3</td></tr>
+      <tr><td class="k">G6</td><td>Stated residual</td><td>A pool that agrees on a wrong reading raises no question. Its probability is at most <span class="mono">(1 &minus; &rho;*)<sup>k</sup></span>, where <span class="mono">&rho;*</span> is the share of the intended reading. A fact that no probe reads does not exist for settle.</td><td>A3</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Why failed is this narrow: zero false holds on <em>n</em> accepted exemplars bounds the false-hold rate on a new tree only at <span class="mono">1 &minus; 0.05<sup>1/n</sup></span>, which is 63% at n=3. A small pool cannot certify a general rule, so a novel value is a question and not a hold. G1 to G4 extend <code>divergence_dichotomy</code>, <code>disagreement_certifies</code> and <code>refinement_step</code> in <code>tools/formal/Settlement.lean</code>. They are not mechanized yet.</p>
+</section>
+
+<section id="engine">
+  <h2>5. The policy engine, redesigned</h2>
+  <div class="wide">
+  <table>
+    <thead><tr><th></th><th>Today</th><th>Proposed</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Reads</td><td>Unified diff text</td><td>Fact tables from pinned probes: base, candidates, final</td></tr>
+      <tr><td class="k">Rule</td><td>A hand-written RE2 pattern tree</td><td>Set membership over facts, compiled from an answer</td></tr>
+      <tr><td class="k">Runs</td><td>Inside the critic stage, when a critic claim exists</td><td>At prepare (diverge) and at settle (evaluate)</td></tr>
+      <tr><td class="k">Outcome</td><td>A result for a subset of the rules</td><td>One row for each clause. The default is unresolved</td></tr>
+      <tr><td class="k">Default policy</td><td>Empty</td><td>The process facts of #2349 section 12</td></tr>
+      <tr><td class="k">Model calls</td><td>A critic judges each audit rule</td><td>None inside Remit</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The engine is five pure functions:</p>
+  <div class="wide">
+  <table>
+    <tbody>
+      <tr><td class="k">observe(tree, probes)</td><td>&rarr; fact table</td></tr>
+      <tr><td class="k">diverge(base, tables)</td><td>&rarr; questions, ranked by <span class="mono">d</span></td></tr>
+      <tr><td class="k">compile(question, answer)</td><td>&rarr; clauses with contrasts</td></tr>
+      <tr><td class="k">evaluate(table, ledger)</td><td>&rarr; rows</td></tr>
+      <tr><td class="k">compare(ledger, ledger&prime;)</td><td>&rarr; equivalent, stronger, weaker or incomparable</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Changes to #2349: the fact table gains <code>probe.&lt;id&gt;.&lt;key&gt;</code> facts. A clause gains the origin <code>decided</code>. A row fails only on a rejected value. The pool supplies each contrast, in place of a counterfeit patch. The receipt reports coverage as decided live facts over live facts, and it lists each live fact under no clause.</p>
+</section>
+
+<section id="prior-art">
+  <h2>6. Prior art: taken and changed</h2>
+  <div class="wide">
+  <table>
+    <thead><tr><th>Source</th><th>Taken</th><th>Changed here</th></tr></thead>
+    <tbody>
+      <tr><td><a href="https://arxiv.org/abs/2608.21516">Neuro-formal verification</a></td><td>A model translates and never judges. Freeze before the judge is visible. Default abstain. Pair test. Without the gates, the same model and verifier &ldquo;proved&rdquo; 98% of buggy programs. With them, precision was 92%.</td><td>No prover. Facts and set membership replace a formal model, and an operator decides intent.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2404.10100">TiCoder</a></td><td>Ask yes or no at inputs that split a candidate pool. Correct evaluation rose from 40% to 84% in a study of 15 people.</td><td>Splits cover constructive and visual facts, not only function output. Answers freeze as clauses with receipt rows.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2603.17150">Intent formalization</a>, <a href="https://arxiv.org/abs/2406.09757">FMCAD&rsquo;24</a></td><td>Score a specification before an implementation exists: sound on accepted cases, complete against mutated outputs.</td><td>Mutation is on fact values, so completeness is the coverage number on the receipt. No code mutant is needed.</td></tr>
+      <tr><td><a href="https://arxiv.org/abs/2505.07270">SpecFix</a>, <a href="https://arxiv.org/abs/2604.21505">Orchid</a></td><td>A pool reveals ambiguity. A majority can be wrong. Clear requirements still conflict 14% of the time.</td><td>No class is accepted by vote. D2 subtracts the split rate of clear obligations.</td></tr>
+      <tr><td><a href="https://arxiv.org/html/2607.08885">Assertion study</a>, <a href="https://arxiv.org/abs/2507.13290">Astrogator</a></td><td>People catch 49% of wrong assertions. 68 of 70 false accepts came from behaviour that the query did not cover.</td><td>The operator approves exemplars, not rule text. The receipt lists the uncovered remainder.</td></tr>
+      <tr><td>Angluin 1987, Mitchell 1982</td><td>Exact learning from membership queries. Version spaces.</td><td>The accepted and rejected sets are the two boundaries. The region between them is the unresolved outcome.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>We found no prior work with these four properties together: contrasts drawn from divergence among blind real attempts, holds restricted to values that the operator rejected, one mechanism for behavioural, constructive and visual obligations, and decisions frozen as content-addressed clauses with a weakening order.</p>
+</section>
+
+<section id="experiments">
+  <h2>7. Experiments and kill criteria</h2>
+  <p>The margins are proposals. A record fixes them before each run. Sonnet is the primary subject.</p>
+  <div class="wide">
+  <table>
+    <thead><tr><th>ID</th><th>Question</th><th>Data</th><th>Pass</th><th>If it fails</th></tr></thead>
+    <tbody>
+      <tr><td class="k">D0</td><td>Do splits find the known deviation sites at a tolerable load?</td><td>198 banked trees. Pools are the 3 seeds of one model. Facts are the recorded check observations. No new run.</td><td>3 of 3 sites split. Median of 8 questions or fewer for each item.</td><td>Narrow the probe targets to quoted elements. Stop above 15.</td></tr>
+      <tr><td class="k">D1</td><td>Do latent obligations split? (G5)</td><td>6 ambiguous handoffs, k=3 and k=5.</td><td>50% or more at k=3, 70% or more at k=5, and inside the interval that G5 predicts.</td><td>Make blind readers of the handoff a required sensor, or end the proposal.</td></tr>
+      <tr><td class="k">D2</td><td>Do clear obligations stay quiet?</td><td>The runs of D1.</td><td>Split rate of 10% or less on obligations that are not latent.</td><td>Merge facts further, or raise the threshold on <span class="mono">d</span>.</td></tr>
+      <tr><td class="k">D3</td><td>Is a failed row a real violation? (A1, G2)</td><td>The runs of D4.</td><td>95% or more of failed rows confirmed by the gold record and a blind grader.</td><td>Below 90%, a probe is too coarse. Repair the probe library.</td></tr>
+      <tr><td class="k">D4</td><td>Do fewer unfaithful changes reach done?</td><td>Ambiguous stratum. Arms: agent with CI; the same agent with K questions in its own words; best of <em>k</em> by CI; differential settlement.</td><td>Lower than each control by 10 points or more, with K questions or fewer.</td><td>No gain over the asking agent means the value is the answers. Ship the questions only.</td></tr>
+      <tr><td class="k">D5</td><td>Does it survive a wrong answer?</td><td>D4 with a simulated answer error of 0%, 10% and 25%.</td><td>Reported as a curve. No margin.</td><td>&mdash;</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Order: D0, then D1 with D2, then D3 to D5. D0 costs no agent run. D1 at k=5 is 30 Sonnet runs, about 16 million tokens at the measured dense cost of 0.53 million for each run.</p>
+</section>
+
+<section id="limits">
+  <h2>8. Limits</h2>
+  <ul>
+    <li><strong>Consensus errors.</strong> If the intended reading has a share of 20%, all three candidates take the wrong reading 51% of the time, and no question appears.</li>
+    <li><strong>The probes are the trusted base.</strong> A probe that is too coarse merges values that the operator would separate. Judgement obligations have no probe.</li>
+    <li><strong>The operator is the only oracle.</strong> A wrong answer freezes a wrong clause. D5 measures the damage and does not remove it.</li>
+    <li><strong>Cost scales with <em>k</em>.</strong> The cost figures come from small tasks.</li>
+    <li><strong>Evidence.</strong> No experiment of section 7 ran. The motive rests on 3 sites in a benchmark that no person validated.</li>
+  </ul>
+</section>
+
+<footer>
+  Sources in the repository: reports/design-fidelity/STATE.md &middot; reports/design-fidelity/E0-subjects.md &middot; reports/contrast-calibrated-settlement.md &middot; research_notes/Remit design contract policy engine/ &middot; research_notes/design-intent-prior-art.md &middot; tools/formal/Settlement.lean. An agent wrote this proposal.
+</footer>
+
+</main>
+</body>
+</html>
