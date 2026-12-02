@@ -55,7 +55,6 @@ export interface InspectFollowHandle {
   disposed(): boolean;
   /**
    * Disposes the stream through the same teardown as an abort. It is idempotent.
-   * `tasksFollow` calls it on cancel.
    */
   dispose(): void;
 }

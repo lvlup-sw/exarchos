@@ -88,7 +88,7 @@ describe('canonical evidence-producing gate runner', () => {
         'fs:write',
         'shell:exec',
         'isolation:worktree',
-        'mcp:remit',
+        'remit',
       ]),
       () => FIXED_TIME,
     );
@@ -378,7 +378,7 @@ describe('DR-1 gate-executed signal ownership', () => {
   function trusted(sessionId: string): DispatchContext {
     const authorization = snapshotCallerAuthorization(
       deriveMcpCallerIdentity({ sessionId }),
-      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:remit']),
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'remit']),
       () => FIXED_TIME,
     );
     return mintDispatchContext(undefined, authorization);

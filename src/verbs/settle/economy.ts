@@ -20,7 +20,7 @@ export const SETTLE_ECONOMY_BUDGET_TOKENS = 1000;
  */
 export const SETTLE_DETAIL_READ =
   'The settlement bundle that bundleRefs names holds each finding and outcome. remit export ' +
-  '(remit_view export) returns the stored record of the batch. These reads do not recover omitted phase-move targets.';
+  '(remit export) returns the stored record of the batch. These reads do not recover omitted phase-move targets.';
 
 /** The most verification outcomes that a summary lists. */
 const SUMMARY_VERIFICATION_OUTCOMES = 4;
@@ -272,7 +272,6 @@ export function summarizeSettlementReceipt(data: unknown): SettlementReceiptSumm
   const core = summaryCoreOf(receipt);
   const targets = admittedTargetsOf(receipt.phaseMove);
   const invocation = SettlementDetailInvocationSchema.safeParse({
-    tool: 'remit_view',
     action: 'export',
     arguments: { featureId: receipt.streamId ?? receipt.capsule?.workflowId },
   });

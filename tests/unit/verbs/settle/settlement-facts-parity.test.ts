@@ -32,7 +32,7 @@ vi.mock('../../../../src/verbs/verification/check-executor.js', async (importOri
 
 const STREAM = 'feat-settlement-parity';
 const TASK_IDS = ['task-one', 'task-two'] as const;
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 
 let repository: Awaited<ReturnType<typeof settlementRepository>>;
 const stores: DispatchContext[] = [];
@@ -83,7 +83,7 @@ async function settle(ctx: DispatchContext, batchId: string, taskIds: readonly s
     capsuleVersion: baseValidCapsule().identity.capsuleVersion,
     batchId,
     claims: taskIds.map((taskId) => ({ taskId, fields: { worktreePath: repository.treeOf(taskId) }, evidence: [] })),
-  }, ctx.stateDir, ctx, { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
+  }, ctx.stateDir, ctx, { execute: productionExecuteDeps(ACTION_HANDLERS, 'verb') }));
   expect(result.success, JSON.stringify(result)).toBe(true);
   expect(result.data).toMatchObject({ outcome: 'settled', acceptedTasks: taskIds });
 }

@@ -102,7 +102,7 @@ describe('handleFeedback — input validation (M-A discipline)', () => {
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('INVALID_INPUT');
     expect(result.error?.suggestedFix).toEqual({
-      tool: 'remit_workflow',
+      tool: 'remit',
       params: { action: 'feedback', message: '<your report>' },
     });
     const events = await store.query(FEEDBACK_STREAM_ID);

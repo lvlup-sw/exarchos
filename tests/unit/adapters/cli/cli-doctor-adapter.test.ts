@@ -125,7 +125,7 @@ describe('doctor CLI-adapter — Commander routing (#1337)', () => {
     await runDoctorCli(ctx, ['--json']);
 
     expect(dispatchSpy).toHaveBeenCalledWith(
-      'remit_orchestrate',
+      'doctor',
       expect.objectContaining({ action: 'doctor' }),
       expectedTrustedContext(ctx),
     );

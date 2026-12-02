@@ -172,7 +172,7 @@ function blockingResidualResult(output: OnboardOutput, verifyResult: OnboardVeri
         `onboard reconciled but ${verifyResult.residualBlocking} blocking check(s) still fail: ` +
         `${verifyResult.blockingChecks.join(', ')}. The repo is not fully configured.`,
       suggestedFix: {
-        tool: 'remit_orchestrate',
+        tool: 'doctor',
         params: { action: 'doctor' },
       },
     },
@@ -214,7 +214,7 @@ function greenfieldRefusalResult(error: ScaffoldNewError): ToolResult {
       code: error.code,
       message: error.message,
       suggestedFix: {
-        tool: 'remit_orchestrate',
+        tool: 'onboard',
         params: { action: 'onboard' },
       },
     },

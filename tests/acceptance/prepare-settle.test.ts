@@ -105,7 +105,7 @@ function callerContext(options: { readonly telemetry?: boolean } = {}): Dispatch
     eventStore,
     enableTelemetry: options.telemetry ?? false,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec', 'subagent:spawn']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'remit', 'shell:exec', 'subagent:spawn']),
   };
 }
 
@@ -200,7 +200,7 @@ async function completedClaims(taskIds: readonly string[] = TASKS.map((task) => 
  */
 function expectRetiredGenericWrite(result: { readonly success: boolean; readonly error?: { readonly code?: string } }): void {
   expect(result.success).toBe(false);
-  expect(result.error?.code).toBe('INVALID_INPUT');
+  expect(result.error?.code).toBe('UNKNOWN_TOOL');
 }
 
 /** The task list of the stream, as remit describe reads it. */

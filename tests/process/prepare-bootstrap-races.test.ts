@@ -245,7 +245,7 @@ describe('packaged bootstrap replay and historical reads', () => {
   /**
    * The historical start already carries its recorded type, so it needs no executable configuration.
    * The checkout then holds an `remit.config.js` that registers the type and writes a marker when it runs.
-   * The packaged binary decodes the old stream cold, refuses the retired generic append of a new start, and never evaluates the file.
+   * The packaged binary decodes the old stream cold. An append command is unknown. The file does not run.
    */
   it('Acceptance_PackagedHistoricalConstructor_DecodesColdAndRefusesGenericStarts', async () => {
     await withRaceRepository(async fixture => {
@@ -268,14 +268,15 @@ describe('packaged bootstrap replay and historical reads', () => {
       await writeFile(path.join(checkout, 'remit.config.js'), `import { writeFileSync } from 'node:fs';\n`
         + `writeFileSync(${JSON.stringify(marker)}, 'evaluated');\n`
         + `export default { workflows: { ['constructor']: ${JSON.stringify(constructor)} } };\n`);
-      const append = (stream: string) => ['event', 'append', '--stream', stream, '--event', JSON.stringify({
+      const append = (stream: string) => ['append', '--stream', stream, '--event', JSON.stringify({
         ...event, data: { ...event.data, featureId: stream },
       })];
-      const cold = await fixture.action('view', { action: 'inspect', featureId: legacy });
+      const cold = await fixture.action('inspect', { action: 'inspect', featureId: legacy });
       expect(data(cold)).toMatchObject({ featureId: legacy, workflowExists: true, state: { workflowType: 'constructor' } });
       const unregistered = await fixture.cli(append('unregistered-constructor'), {}, checkout);
-      expect(unregistered.exitCode).not.toBe(0);
-      expect(unregistered.envelope).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
+      expect(unregistered.exitCode).toBe(1);
+      expect(unregistered.stderr).toContain('unknown command');
+      expect(unregistered.envelope).toMatchObject({ success: false, error: { code: 'UNKNOWN_TOOL' } });
       expect(fixture.ledger('unregistered-constructor').rows).toEqual([]);
       await expect(access(marker)).rejects.toMatchObject({ code: 'ENOENT' });
     });

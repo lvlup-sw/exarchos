@@ -1,85 +1,48 @@
 import { zodToJsonSchema } from '../../utils/json-schema.js';
-import { getFullRegistry } from '../../registry.js';
+import { getActions } from '../../registry.js';
 import { serializeEventCatalog } from '../../events/schemas.js';
 import type { EventCatalog } from '../../events/schemas.js';
 
-/** Accepts a promoted CLI name, or a qualified registry action name. */
+/** Accepts a verb name and returns its input and output schemas. */
 export function resolveCliActionSchemas(ref: string) {
-  const matches = getFullRegistry().flatMap((tool) =>
-    tool.actions
-      .filter((action) =>
-        action.cli?.topLevel === ref ||
-        `${tool.name}.${action.name}` === ref ||
-        `${tool.name.replace(/^remit_/, '')}.${action.name}` === ref,
-      )
-      .map((action) => ({ tool, action })),
-  );
-  const match = matches[0];
-  if (!match || matches.length > 1) {
-    throw new Error(`Unknown or ambiguous action "${ref}". Run remit --json to list commands.`);
+  const action = getActions().find((entry) => entry.name === ref);
+  if (action === undefined) {
+    throw new Error(`Unknown verb "${ref}". Run remit --json to list commands.`);
   }
   return {
-    actionId: `${match.tool.name}.${match.action.name}`,
-    inputSchema: zodToJsonSchema(match.action.schema),
-    outputSchema: zodToJsonSchema(match.action.outputSchema),
+    actionId: action.name,
+    inputSchema: zodToJsonSchema(action.schema),
+    outputSchema: zodToJsonSchema(action.outputSchema),
   };
 }
-/**
- * Resolves a `<tool>.<action>` ref, such as `workflow.init`, to the JSON Schema of
- * that action. The tool part maps to `remit_<tool>` in the registry.
- *
- * @throws Error if the ref format is not valid, or the tool or the action is not found.
- */
+
+/** Resolves a verb name to the JSON Schema of its input. */
 export function resolveSchemaRef(ref: string): Record<string, unknown> {
-  const parts = ref.split('.');
-  if (parts.length !== 2 || !parts[0] || !parts[1]) {
+  const action = getActions().find((entry) => entry.name === ref);
+  if (action === undefined) {
     throw new Error(
-      `Invalid schema ref format: "${ref}". Expected "<tool>.<action>" (e.g., "workflow.init")`,
+      `Verb "${ref}" not found. Available: ${getActions().map((entry) => entry.name).join(', ')}`,
     );
   }
-
-  const toolShort = parts[0];
-  const actionName = parts[1];
-  const toolFullName = `remit_${toolShort}`;
-
-  const tool = getFullRegistry().find((t) => t.name === toolFullName);
-  if (!tool) {
-    throw new Error(
-      `Tool "${toolFullName}" not found in registry. Available: ${getFullRegistry().map((t) => t.name).join(', ')}`,
-    );
-  }
-
-  const action = tool.actions.find((a) => a.name === actionName);
-  if (!action) {
-    throw new Error(
-      `Action "${actionName}" not found in tool "${toolFullName}". Available: ${tool.actions.map((a) => a.name).join(', ')}`,
-    );
-  }
-
   return zodToJsonSchema(action.schema) as Record<string, unknown>;
 }
 
-/**
- * Lists every tool in the registry with its actions, hidden tools included. The MCP
- * adapter skips hidden tools, but the CLI is the operator surface and shows them on
- * purpose. Each entry carries a `hidden` flag, so callers can mark or filter them.
- */
+/** Lists every public verb. */
 export function listSchemas(): Array<{
   tool: string;
   hidden: boolean;
   actions: Array<{ name: string; description: string }>;
 }> {
-  return getFullRegistry().map((tool) => ({
-    tool: tool.name,
-    hidden: tool.hidden === true,
-    actions: tool.actions.map((action) => ({
+  return [{
+    tool: 'remit',
+    hidden: false,
+    actions: getActions().map((action) => ({
       name: action.name,
       description: action.description,
     })),
-  }));
+  }];
 }
 
-/** Returns the event emission catalog, grouped by emission source. */
 export function resolveEmissionCatalog(): EventCatalog {
   return serializeEventCatalog();
 }

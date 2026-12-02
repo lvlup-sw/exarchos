@@ -52,7 +52,7 @@ describe('trusted caller identity and authorization snapshots', () => {
       sessionId: 'runtime-owned-session-7',
       clientInfo: { name: 'test-host', version: '1.2.3' },
     });
-    const resolver = createInMemoryResolver(['mcp:remit:readonly']);
+    const resolver = createInMemoryResolver(['remit:readonly']);
     const trusted = snapshotCallerAuthorization(
       trustedIdentity,
       resolver,
@@ -87,7 +87,7 @@ describe('trusted caller identity and authorization snapshots', () => {
         role: 'agent',
       },
       posture: 'read-only',
-      capabilities: ['mcp:remit:readonly'],
+      capabilities: ['remit:readonly'],
       resolver: { id: 'remit-capability-resolver', version: '1' },
       policy: { id: 'dispatch-authorization', version: '1' },
       resolvedAt: FIXED_TIME,
@@ -132,8 +132,8 @@ describe('trusted caller identity and authorization snapshots', () => {
 
   it('CallerAuthorization_HandshakeAuthoritativeMismatch_RemainsNarrow', () => {
     const effective = resolveEffectiveCapabilities(
-      ['mcp:remit'] satisfies readonly Capability[],
-      ['mcp:remit:readonly'] satisfies readonly Capability[],
+      ['remit'] satisfies readonly Capability[],
+      ['remit:readonly'] satisfies readonly Capability[],
     );
     const resolver = createInMemoryResolver(effective);
     const snapshot = snapshotCallerAuthorization(
@@ -143,8 +143,8 @@ describe('trusted caller identity and authorization snapshots', () => {
     );
 
     expect(snapshot.posture).toBe('read-only');
-    expect(snapshot.capabilities).toEqual(['mcp:remit:readonly']);
-    expect(snapshot.capabilities).not.toContain('mcp:remit');
+    expect(snapshot.capabilities).toEqual(['remit:readonly']);
+    expect(snapshot.capabilities).not.toContain('remit');
   });
 
   it('CallerAuthorization_PostureMismatch_FailsClosedWithoutWidening', () => {
@@ -231,7 +231,7 @@ describe('trusted caller identity and authorization snapshots', () => {
           eventStore,
           enableTelemetry: false,
           callerIdentity: deriveMcpCallerIdentity({ sessionId: 'trusted-session' }),
-          capabilityResolver: createInMemoryResolver(['mcp:remit']),
+          capabilityResolver: createInMemoryResolver(['remit']),
         },
       );
 
@@ -239,7 +239,7 @@ describe('trusted caller identity and authorization snapshots', () => {
       expect(observed).toMatchObject({
         identity: { kind: 'mcp-session', role: 'agent' },
         posture: 'read-only',
-        capabilities: ['mcp:remit'],
+        capabilities: ['remit'],
       });
       expect(JSON.stringify(observed)).not.toContain('forged');
       expect(JSON.stringify(observed)).not.toContain('administrator');

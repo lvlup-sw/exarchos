@@ -93,7 +93,7 @@ describe('remit doctor CLI', () => {
 
     expect(process.exitCode ?? 0).toBe(CLI_EXIT_CODES.SUCCESS);
     expect(dispatch).toHaveBeenCalledWith(
-      'remit_orchestrate',
+      'doctor',
       expect.objectContaining({ action: 'doctor' }),
       expectedTrustedContext(ctx),
     );

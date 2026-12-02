@@ -36,7 +36,7 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
   { id: 'set-equality', observed: 22, corpusFloor: 17 },
   { id: 'sorted-parity', observed: 64, corpusFloor: 51 },
   { id: 'snapshot-drift', observed: 2, corpusFloor: 1 },
-  { id: 'every-quantified', observed: 47, corpusFloor: 37 },
+  { id: 'every-quantified', observed: 47, corpusFloor: 35 },
   { id: 'pinned-cardinality', observed: 34, corpusFloor: 27 },
   { id: 'fs-corpus-sweep', observed: 69, corpusFloor: 55 },
   { id: 'golden-artifact-compare', observed: 14, corpusFloor: 11 },
@@ -57,8 +57,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
-    /** The inventory records the seven unit files retired with the per-harness renderer. */
-    { root: 'tests/unit', floor: 610 },
+    /** The verb cut retired the contract, task, and MCP unit files. */
+    { root: 'tests/unit', floor: 589 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this
@@ -171,7 +171,6 @@ export const ACCEPTED_GAPS: readonly AcceptedGap[] = Object.freeze([
     id: 'class-b/oracle-fixtures',
     kind: 'shape-annotation-debt',
     files: [
-      'tests/unit/contract/oracle/oracle-seam.test.ts',
       'tools/evals/evals/benchmarks/seeded-defects/corpus.test.ts',
     ],
     suppresses: ['oracle-sources-missing'],
@@ -179,6 +178,16 @@ export const ACCEPTED_GAPS: readonly AcceptedGap[] = Object.freeze([
     expires: '2027-02-28',
     why: "In `oracle-seam.test.ts` the seeded breaks have declaration, handler and detector co-authored in one file, so the detector is measured against its own author's intent. It needs a second observation route. `corpus.test.ts` reads real manifests and the production tier classifier, but declares neither. The oracle already observes the shipped handlers in `fixtures.test.ts`, which is annotated.",
     closedBy: 'DR-24 (the oracle observes real handler behavior): declare the manifests and the tier classifier in `corpus.test.ts`, and give `oracle-seam.test.ts` an observation route that its seeded breaks do not author',
+  },
+  {
+    id: 'class-b/generated-client-verb-list',
+    kind: 'shape-annotation-debt',
+    files: ['tests/unit/contract/cli/generated-client.test.ts'],
+    suppresses: ['oracle-sources-missing'],
+    owner: 'workflow-platform',
+    expires: '2027-02-28',
+    why: 'The file compares the client verb list with the registry verb list. The client imports the registry, so the two names are one authority and a second independent source does not exist in this file.',
+    closedBy: 'Compare the client verb list with a source that does not import the registry, or stop treating the shared list as two authorities.',
   },
 
   {

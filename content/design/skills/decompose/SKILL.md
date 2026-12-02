@@ -4,7 +4,6 @@ description: Turn an existing design artifact into a small, source-linked Remit 
 metadata:
   author: remit
   version: 1.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: plan
 ---

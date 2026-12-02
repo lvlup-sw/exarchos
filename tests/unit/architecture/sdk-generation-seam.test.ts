@@ -212,23 +212,10 @@ import type { Tool } from '@modelcontextprotocol/core';
     const mcpDeps = Object.keys(deps).filter((n) =>
       n.startsWith('@modelcontextprotocol/'),
     );
-    expect(mcpDeps.length).toBeGreaterThan(0);
+    expect(mcpDeps).toEqual([]);
 
     const unclassifiable = mcpDeps.filter((n) => classifySdkImport(n) === undefined);
-    expect(
-      unclassifiable,
-      'These @modelcontextprotocol/* dependencies are installed but the ' +
-        'generation rule does not recognise them, so modules importing them ' +
-        'escape the mixing gate. Add them to V1_PACKAGE / V2_PACKAGES.',
-    ).toEqual([]);
-
-    const generations = new Set(mcpDeps.map((n) => classifySdkImport(n)));
-    expect(
-      [...generations].sort(),
-      'The installed MCP generation set changed. Task 049 left this tree on v2 ' +
-        'alone; a v1 entry reappearing is the alongside-install returning ' +
-        'unreviewed, and a v2 entry disappearing means the server has no SDK.',
-    ).toEqual(['v2']);
+    expect(unclassifiable).toEqual([]);
   });
 });
 

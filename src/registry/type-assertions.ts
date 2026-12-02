@@ -33,7 +33,7 @@ export type _OutputSchemaNewActionDeclaringVacuousIsNotRegistered = ExpectTrue<
  * @proof
  */
 export type _OutputSchemaNewActionCannotBeWaived = ExpectTrue<
-  NotAssignableTo<'remit_view.a_brand_new_action', VacuityWaiverId>
+  NotAssignableTo<'a_brand_new_action', VacuityWaiverId>
 >;
 /**
  * The out-of-registry escape returns `ExtensionOutputSchema`, which does not satisfy the

@@ -260,7 +260,8 @@ async function driveEveryAction(binaryPath: string): Promise<ActionObservation[]
   const obs = await mapPool(plan, 6, async (entry): Promise<ActionObservation> => {
     const stateDir = await mkTmp('exq-proof-state-');
     try {
-      const run = await runCli(binaryPath, [entry.toolCliName, entry.actionCliName], {
+      const args = entry.toolName === 'remit' ? [entry.actionCliName] : [entry.toolCliName, entry.actionCliName];
+      const run = await runCli(binaryPath, args, {
         cwd: sharedCwd,
         stateDir,
         timeoutMs: CLI_TIMEOUT_MS,
@@ -334,7 +335,7 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
   try {
     const run = await runCli(
       binaryPath,
-      ['wf', 'feedback', '--message', 'p0502-fs-probe'],
+      ['feedback', '--message', 'p0502-fs-probe'],
       { cwd: fsCwd, stateDir: fsState, timeoutMs: CLI_TIMEOUT_MS },
     );
     const env = extractEnvelope(run.stdout);
@@ -353,7 +354,7 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
   let processProven = false;
   try {
     await fsp.mkdir(path.join(procCwd, '.git', 'objects'), { recursive: true });
-    const run = await runCli(binaryPath, ['orch', 'doctor'], {
+    const run = await runCli(binaryPath, ['doctor'], {
       cwd: procCwd,
       stateDir: procState,
       timeoutMs: CLI_TIMEOUT_MS,
@@ -369,13 +370,30 @@ async function runSweep(binaryPath: string): Promise<SweepResult> {
     await rmrfAsync(procCwd).catch(() => undefined);
   }
 
+  const handlerState = await mkTmp('exq-proof-handler-');
+  const handlerCwd = await mkTmp('exq-proof-handlercwd-');
+  try {
+    const run = await runCli(binaryPath, ['export', '--feature-id', 'unstarted'], {
+      cwd: handlerCwd,
+      stateDir: handlerState,
+      timeoutMs: CLI_TIMEOUT_MS,
+    });
+    const env = extractEnvelope(run.stdout);
+    if (env !== undefined) {
+      exitObservations.push({ label: 'handler:export', code: env.error?.code, exit: run.exit });
+    }
+  } finally {
+    await rmrfAsync(handlerState).catch(() => undefined);
+    await rmrfAsync(handlerCwd).catch(() => undefined);
+  }
+
   const cxState = await mkTmp('exq-proof-cx-');
   const cxCwd = await mkTmp('exq-proof-cxcwd-');
   let cancelEnvelope = false;
   let cancelExit: number | null = null;
   let cancelCode: string | undefined;
   try {
-    const run = await runCli(binaryPath, ['wf', 'cancel', '--feature-id', 'p0502-cancel-probe'], {
+    const run = await runCli(binaryPath, ['settle'], {
       cwd: cxCwd,
       stateDir: cxState,
       timeoutMs: CLI_TIMEOUT_MS,
@@ -594,7 +612,7 @@ describe('Ratchet catches a seeded unexercised action against the real ledger (P
     const seededDen = derivePackagedDenominators(seededRegistry());
     const report = computeCoverage(seededDen, SWEEP.ledger);
     const actions = coverageFor(report, 'actions');
-    expect(actions.missing).toContain('remit_event.p0502_unexercised_seed');
+    expect(actions.missing).toContain('p0502_unexercised_seed');
 
     const result = checkRatchet(report, loadBaseline());
     expect(result.ok).toBe(false);
@@ -610,9 +628,9 @@ import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 /** Returns the registry with one more `remit_event` action, `p0502_unexercised_seed`. */
 function seededRegistry(): readonly CompositeTool[] {
   return TOOL_REGISTRY.map((tool) => {
-    if (tool.name !== 'remit_event') return tool;
+    if (tool.name !== 'remit') return tool;
     const template = tool.actions[0];
-    if (template === undefined) throw new Error('test setup: remit_event has no actions');
+    if (template === undefined) throw new Error('test setup: remit has no actions');
     const seeded: ToolAction = { ...template, name: 'p0502_unexercised_seed' };
     return { ...tool, actions: [...tool.actions, seeded] };
   });

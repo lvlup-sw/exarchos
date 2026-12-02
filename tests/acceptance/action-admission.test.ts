@@ -31,7 +31,7 @@ const producer = {
 const authorization = {
   authorizationId: 'authorization-001',
   posture: 'shared-mutating' as const,
-  capabilityIds: [POLICY_CAPABILITY.ISSUE_GATE_EVIDENCE, 'mcp:remit'],
+  capabilityIds: [POLICY_CAPABILITY.ISSUE_GATE_EVIDENCE, 'remit'],
   resolverVersion: '1.0',
   resolvedAt: AT,
 };
@@ -215,7 +215,7 @@ describe('action admission evaluation', () => {
       trustedInput({
         authorization: {
           ...authorization,
-          capabilityIds: ['mcp:remit'],
+          capabilityIds: ['remit'],
         },
       }),
       contractOf({ requires: REQUIRES_STATIC }),

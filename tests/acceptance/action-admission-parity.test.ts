@@ -69,7 +69,7 @@ function memoryEventStore(): EventStore {
   } as unknown as EventStore;
 }
 
-const REQUIRES_ACTION_ID = 'remit_orchestrate.check_invariant_conformance';
+const REQUIRES_ACTION_ID = 'remit.check_invariant_conformance';
 const SHA256 = 'a'.repeat(64);
 const AT = '2026-08-22T00:00:00.000Z';
 
@@ -85,7 +85,7 @@ function advertiseAuth(capabilityIds: readonly string[]) {
 
 function allowingCapabilities(): readonly string[] {
   return [
-    'mcp:remit',
+    'remit',
     'fs:read',
     'fs:write',
     'shell:exec',
@@ -246,7 +246,7 @@ describe('action admission dispatch parity', () => {
       const result = await dispatch(
         'remit_orchestrate',
         { action: 'check_invariant_conformance', featureId },
-        ctx(['mcp:remit']),
+        ctx(['remit']),
       );
       expect(result.success).toBe(false);
       expect(result.error?.code).toBe('ADMISSION_DENIED');

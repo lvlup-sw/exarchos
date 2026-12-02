@@ -35,7 +35,7 @@ const CAPABILITIES = [
   'fs:write',
   'shell:exec',
   'isolation:worktree',
-  'mcp:remit',
+  'remit',
   'admission:issue-gate-evidence',
 ];
 

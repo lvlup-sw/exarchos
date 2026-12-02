@@ -30,15 +30,15 @@ describe('Package scaffold', () => {
       expect(pkg.scripts['test:run']).toBeTruthy();
     });
 
-    /** All three MCP v2 packages must be present. A package with only `core` typechecks but serves nothing. */
+    /** The CLI calls verbs in process. The MCP packages are not dependencies. Zod stays. */
     it('has required dependencies', () => {
       const raw = readFileSync(packageJsonPath, 'utf-8');
       const pkg = JSON.parse(raw);
 
       expect(pkg.dependencies).toBeDefined();
-      expect(pkg.dependencies['@modelcontextprotocol/core']).toBeDefined();
-      expect(pkg.dependencies['@modelcontextprotocol/server']).toBeDefined();
-      expect(pkg.dependencies['@modelcontextprotocol/client']).toBeDefined();
+      expect(pkg.dependencies['@modelcontextprotocol/core']).toBeUndefined();
+      expect(pkg.dependencies['@modelcontextprotocol/server']).toBeUndefined();
+      expect(pkg.dependencies['@modelcontextprotocol/client']).toBeUndefined();
       expect(pkg.dependencies['zod']).toBeDefined();
     });
 

@@ -1,4 +1,4 @@
-# Remit CLI Guidance
+# Remit verb guidance
 
 Remit is a local CLI. A normal workflow makes two Remit calls:
 

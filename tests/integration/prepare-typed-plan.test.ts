@@ -36,7 +36,7 @@ const A = 'T-01';
 const B = 'T-1';
 const BASE = 'codex/integration';
 const HEAD = 'a'.repeat(40);
-const CAPS = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
+const CAPS = ['fs:read', 'fs:write', 'shell:exec', 'remit'];
 const cleanup: (() => Promise<void> | void)[] = [];
 
 afterEach(async () => {
@@ -464,7 +464,7 @@ describe('typed prepare', () => {
   });
 
   it('Prepare_IntentSchemaAndFlags_ExposeBothClosedModes', async () => {
-    const tool = TOOL_REGISTRY.find(({ name }) => name === 'remit_orchestrate');
+    const tool = TOOL_REGISTRY.find(({ name }) => name === 'remit');
     const action = tool?.actions.find(({ name }) => name === 'prepare');
     if (tool === undefined || action === undefined) throw new Error('Missing orchestrate actions');
     const text = textOf([task(A)]);

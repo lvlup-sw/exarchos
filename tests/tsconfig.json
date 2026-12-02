@@ -47,7 +47,6 @@
   // `TypeTestFiles_EveryFile_InATypecheckProgram` fails when a type test is in no program.
   "files": [
     "unit/contract/error-families.type-test.ts",
-    "unit/contract/bindings/binding-table.type-test.ts",
     "integration/prepared-plan-authority.test.ts",
     "integration/settle-plan-authority.test.ts",
     "unit/adapters/cli/cli.test.ts",

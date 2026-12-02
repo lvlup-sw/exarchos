@@ -187,8 +187,8 @@ describe('Registry-wide parameter-acceptance census (DR-7 sweep, DR-8 denominato
     let visited = 0;
     for (const tool of registry) for (const _action of tool.actions) visited++;
     expect(visited).toBe(declaredActions);
-    expect(registry.length).toBeGreaterThan(1);
-    expect(declaredActions).toBeGreaterThan(1);
+    expect(registry.length).toBe(1);
+    expect(declaredActions).toBeGreaterThanOrEqual(9);
   });
 
   /**

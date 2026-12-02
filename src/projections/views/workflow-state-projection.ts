@@ -822,10 +822,6 @@ export const workflowStateProjection: ViewProjection<WorkflowStateView> = {
       }
       case 'task.claimed':
       case 'task.progressed':
-      case 'task.created':
-      case 'task.polled':
-      case 'task.result':
-      case 'task.cancelled':
       case 'stack.restacked':
       case 'stack.enqueued':
       case 'stack.submitted':

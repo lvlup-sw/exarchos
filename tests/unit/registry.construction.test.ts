@@ -27,8 +27,8 @@ import {
 
 /** Returns the `remit_view` tool from `TOOL_REGISTRY`. */
 function viewTool(): CompositeTool {
-  const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_view');
-  if (!tool) throw new Error('remit_view tool missing from TOOL_REGISTRY');
+  const tool = TOOL_REGISTRY.find((t) => t.name === 'remit');
+  if (!tool) throw new Error('remit tool missing from TOOL_REGISTRY');
   return tool;
 }
 

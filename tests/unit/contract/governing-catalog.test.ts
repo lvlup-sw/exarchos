@@ -21,9 +21,8 @@ import {
   isQuotedMention,
   sentenceBefore,
 } from '../../../tools/audit/lib/comment-prose.mjs';
-import { defaultSourcePaths, loadAuthorityLock } from '../../../src/contract/authority-collector.js';
+import { AuthorityLockSchema } from '../../../src/install/release/build-identity.js';
 import { digestText } from '../../../src/contract/authority-digest.js';
-import { CLI_CONTRACT_DEVIATIONS } from '../../../src/contract/cli/cli-contract-seam.js';
 import { listTrackedFiles, trackedFilesMissedBy } from '../../../tools/test-helpers/tracked-population.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -55,8 +54,9 @@ describe('DR-26 — the freeze pins the governing catalog', () => {
    * It does not use the comparison of the collector. The approval must also name its approver.
    */
   it('GoverningCatalog_ApprovedLockDigest_IsTheLiveGoverningCatalog', () => {
-    const paths = defaultSourcePaths();
-    const lock = loadAuthorityLock(paths.lockFile);
+    const lock = AuthorityLockSchema.parse(
+      JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src/contract/contract-authority.lock.json'), 'utf8')),
+    );
     const catalogText = fs.readFileSync(CATALOG_FILE, 'utf8');
 
     const pin = lock.authorities['invariant-catalog'];
@@ -97,8 +97,6 @@ describe('DR-26 — INV-2 is contract-client equivalence, not peer-facade parity
    * The summary keeps the deviation and expiry rules for a future exception.
    */
   it('GoverningCatalog_Inv2_RecordsTheDr25Retirement_MatchingTheEmptyLedger', () => {
-    expect(CLI_CONTRACT_DEVIATIONS).toEqual([]);
-
     const summary = catalogEntry('INV-2').summary;
     expect(summary).toMatch(/generated.client/i);
     expect(summary).toMatch(/private linked transport/i);
@@ -109,9 +107,6 @@ describe('DR-26 — INV-2 is contract-client equivalence, not peer-facade parity
 
   it('GoverningCatalog_Inv2_ReferencesTheDeviationLedgerAndGeneratedClient', () => {
     const references = catalogEntry('INV-2').references;
-    expect(references).toContain(
-      'src/contract/cli/cli-contract-seam.ts',
-    );
     expect(references).toContain(
       'src/contract/cli/generated-client.ts',
     );

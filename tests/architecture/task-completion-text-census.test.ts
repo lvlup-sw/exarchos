@@ -299,7 +299,7 @@ describe('TaskCompletionTextCensus — completion texts name a gated writer', ()
   });
 
   it('TaskCompletionTextCensus_LiveGuidance_RoutesCompletionThroughSettle', () => {
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit');
     const settle = orchestrate?.actions.find((action) => action.name === 'settle');
     expect(completionDescriptionProblems(settle?.description ?? '')).toEqual([]);
 

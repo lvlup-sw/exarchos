@@ -18,7 +18,7 @@ import { createPrivateKey } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { AuthorityLockSchema } from '../../src/contract/authority-pin.js';
+import { AuthorityLockSchema } from '../../src/install/release/build-identity.js';
 import {
   buildInstallIdentity,
   type DigestEntry,

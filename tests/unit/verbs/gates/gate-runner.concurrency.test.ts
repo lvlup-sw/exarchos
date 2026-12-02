@@ -58,7 +58,7 @@ describe('equivalent concurrent gate executions (EFF-003)', () => {
     const identity = deriveMcpCallerIdentity({ sessionId });
     const authorization = snapshotCallerAuthorization(
       identity,
-      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:remit']),
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'remit']),
       () => FIXED_TIME,
     );
     return mintDispatchContext(undefined, authorization);

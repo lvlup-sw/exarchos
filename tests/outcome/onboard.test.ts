@@ -90,7 +90,7 @@ function bindingCount(home: string, event: string, marker: string): number {
 }
 
 describe('onboard outcome', () => {
-  it('Onboard_claude_RemovesRetiredHooksAndPreservesOtherHooks', async () => {
+  it('Onboard_claude_LeavesExistingHooksInPlace', async () => {
     await withTmpHome(async (home) => {
       const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'remit-onboard-repo-'));
       try {
@@ -111,9 +111,9 @@ describe('onboard outcome', () => {
         for (let run = 0; run < 2; run += 1) {
           const result = await runOnboard(home, repo);
           expect(result.status, result.stderr.slice(0, 800)).toBe(0);
-          expect(bindingCount(home, 'SessionStart', 'remit session-start')).toBe(0);
-          expect(bindingCount(home, 'SessionEnd', 'remit session-end')).toBe(0);
-          expect(bindingCount(home, 'SubagentStop', 'remit subagent-stop')).toBe(0);
+          expect(bindingCount(home, 'SessionStart', 'remit session-start')).toBe(1);
+          expect(bindingCount(home, 'SessionEnd', 'remit session-end')).toBe(1);
+          expect(bindingCount(home, 'SubagentStop', 'remit subagent-stop')).toBe(1);
           expect(bindingCount(home, 'SubagentStop', 'echo user-owned-hook')).toBe(1);
         }
       } finally {

@@ -7,7 +7,6 @@
 // comparison fail.
 
 import { describe, expect, it } from 'vitest';
-import { collectReachabilityInputs } from '../../src/contract/reachability/collect.js';
 import { verifierDeclaredEmissions } from '../../src/dispatch/core/interceptors/emission-verifier.js';
 import { declaredEmissionEdges } from '../../src/events/registration-validate.js';
 import {
@@ -98,35 +97,6 @@ describe('action-contract emission authority', () => {
     expect(read(completeContract({ emissions: declared(NESTED_STARTED) }), [SIBLING_GATE])).toEqual([
       NESTED_STARTED,
     ]);
-  });
-
-  it('Reachability_EventHop_UsesNestedEmissions', () => {
-    const registry = [
-      {
-        name: 'remit_probe',
-        description: 'emission-authority probe',
-        actions: [
-          {
-            name: 'run',
-            autoEmits: [SIBLING_GATE],
-            actionContract: completeContract({ emissions: declared(NESTED_STARTED) }),
-          },
-          {
-            name: 'silent',
-            autoEmits: [SIBLING_GATE],
-            actionContract: completeContract({ emissions: REASONED_NONE }),
-          },
-        ],
-      },
-    ] as unknown as readonly BuiltinCompositeTool[];
-
-    const inputs = collectReachabilityInputs({ registry });
-    const probe = inputs.emissions.filter((row) => row.actionId.startsWith('remit_probe.'));
-    expect(probe).toEqual([
-      { actionId: 'remit_probe.run', event: 'workflow.started', registered: true },
-    ]);
-    expect(probe.some((row) => row.event === SIBLING_GATE.event)).toBe(false);
-    expect(probe.some((row) => row.actionId === 'remit_probe.silent')).toBe(false);
   });
 
 });

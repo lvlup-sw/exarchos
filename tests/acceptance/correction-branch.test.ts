@@ -80,7 +80,7 @@ function callerContext(): DispatchContext {
     eventStore,
     enableTelemetry: false,
     callerIdentity: deriveLocalOperatorIdentity(stateDir),
-    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']),
+    capabilityResolver: createInMemoryResolver(['fs:read', 'fs:write', 'remit', 'shell:exec']),
   };
 }
 

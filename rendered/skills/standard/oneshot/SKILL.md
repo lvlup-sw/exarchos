@@ -4,7 +4,6 @@ description: "Lightweight workflow for straightforward changes: a short typed pl
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: plan
 ---

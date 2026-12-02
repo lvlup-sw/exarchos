@@ -51,15 +51,8 @@ describe('Registry_OnboardAction', () => {
   /** `onboard` is an action, so the registry must still hold exactly four visible tools. */
   it('Registry_OnboardAction_NoFifthVisibleTool_INV5d', () => {
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visibleTools.length).toBe(4);
-    expect(visibleTools.map((t) => t.name).sort()).toEqual(
-      [
-        'remit_event',
-        'remit_orchestrate',
-        'remit_view',
-        'remit_workflow',
-      ].sort(),
-    );
+    expect(visibleTools.length).toBe(1);
+    expect(visibleTools.map((t) => t.name)).toEqual(['remit']);
   });
 
   /**

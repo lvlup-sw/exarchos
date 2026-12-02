@@ -25,7 +25,6 @@ import {
   runInspectFollow,
   type FollowSubscribe,
 } from '../../../../../src/cli/follow-loop.js';
-import { tasksFollow } from '../../../../../src/mcp/tasks-methods.js';
 
 /** Collect a PassThrough's bytes once ended. */
 async function collect(stream: PassThrough): Promise<string> {
@@ -303,58 +302,6 @@ describe('inspect --follow — CLI NDJSON carrier (DR-4)', () => {
     await handle.done;
 
     expect(handle.disposed()).toBe(true);
-    expect(spy.calls[0].disposeCount).toBe(1);
-  });
-});
-
-describe('inspect --follow — MCP Tasks carrier (DR-4)', () => {
-  /**
-   * Both carriers receive one subscribe spy. Equal filters and options show that they use the same
-   * subscription contract. `cancel` on the MCP handle disposes its subscription.
-   */
-  it('InspectFollow_McpTasks_SharesSubscriptionContract', async () => {
-    const FEATURE = 'feat-shared';
-    const spy = spySubscribe(realSubscribe());
-
-    const cliFrames: Frame[] = [];
-    const mcpFrames: Frame[] = [];
-    const cliCtl = new AbortController();
-
-    const cli = runInspectFollow({
-      subscribe: spy.subscribe,
-      featureId: FEATURE,
-      fromSequence: 0,
-      onFrame: (f) => cliFrames.push(f),
-      signal: cliCtl.signal,
-    });
-    const mcp = tasksFollow({
-      subscribe: spy.subscribe,
-      featureId: FEATURE,
-      fromSequence: 0,
-      onFrame: (f) => mcpFrames.push(f),
-    });
-
-    expect(spy.calls).toHaveLength(2);
-    expect(spy.calls[0].filter).toEqual({ streamId: FEATURE });
-    expect(spy.calls[1].filter).toEqual({ streamId: FEATURE });
-    expect(spy.calls[0].options).toEqual({ fromSequence: 0 });
-    expect(spy.calls[1].options).toEqual({ fromSequence: 0 });
-
-    await seed(FEATURE, 3);
-
-    const cliSeqs = cliFrames.filter((f) => f.type === 'event').map((f) => (f as { sequence: number }).sequence);
-    const mcpSeqs = mcpFrames.filter((f) => f.type === 'event').map((f) => (f as { sequence: number }).sequence);
-    expect(cliSeqs).toEqual([1, 2, 3]);
-    expect(mcpSeqs).toEqual(cliSeqs);
-
-    expect(mcp.disposed()).toBe(false);
-    mcp.cancel();
-    await mcp.done;
-    expect(mcp.disposed()).toBe(true);
-    expect(spy.calls[1].disposeCount).toBe(1);
-
-    cliCtl.abort();
-    await cli.done;
     expect(spy.calls[0].disposeCount).toBe(1);
   });
 });

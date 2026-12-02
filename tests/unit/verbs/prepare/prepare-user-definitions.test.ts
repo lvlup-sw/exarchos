@@ -45,7 +45,7 @@ const USER_TYPE = 'release-check';
 const BATCH_STEP = 'build';
 
 /** The capabilities of a runtime that can settle what it dispatches. */
-const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'subagent:spawn'];
+const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'subagent:spawn'];
 
 /** The commit that the seam resolves for the base. */
 const BASE_COMMIT = 'd'.repeat(40);

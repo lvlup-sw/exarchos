@@ -13,7 +13,7 @@ import {
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 
 function viewActions() {
-  const tool = TOOL_REGISTRY.find((entry) => entry.name === 'remit_view');
+  const tool = TOOL_REGISTRY.find((entry) => entry.name === 'remit');
   expect(tool).toBeDefined();
   return tool!.actions;
 }

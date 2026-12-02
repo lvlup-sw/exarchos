@@ -113,7 +113,7 @@ async function fixture(dependencies: Readonly<Record<string, readonly string[]>>
   const ctx = fixtureWiring(stateDir, events);
   const call = (claims: readonly SettlementClaim[], batchId = 'batch', handlers = ACTION_HANDLERS) => runAsTrustedCaller(stateDir, () => handleSettle({
     featureId: capsule.identity.workflowId, capsuleVersion: capsule.identity.capsuleVersion, batchId, claims }, stateDir, ctx,
-    { execute: productionExecuteDeps(handlers, 'remit_orchestrate') }));
+    { execute: productionExecuteDeps(handlers, 'verb') }));
   const rows = () => events.query(capsule.identity.workflowId);
   const commands = async (): Promise<{cwd:string;args:string[];head:string}[]> => (await readFile(journal, 'utf8')).trim().split('\n').map(line => JSON.parse(line));
   const standing = async (taskId: string) => resolveTaskStanding({ streamId: capsule.identity.workflowId, taskId, rows: await rows(),
@@ -172,7 +172,7 @@ async function competingAcceptance(f: Awaited<ReturnType<typeof fixture>>, taskI
   const profile = f.capsule.settlementContract.verificationProfile; if (profile === undefined) throw new Error('Missing pinned profile');
   const result = await runAsTrustedCaller(f.stateDir, () => handleExecuteIntent({ intent: 'task-completion', featureId: f.capsule.identity.workflowId,
     operationId: segment, args }, f.stateDir, { ...f.ctx, verificationProfile: { capsuleVersion: f.capsule.identity.capsuleVersion,
-      profile } }, { ...productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
+      profile } }, { ...productionExecuteDeps(ACTION_HANDLERS, 'verb'),
     verificationInput: { authority, round: 0, outerOperationId: outer, callerDigest: digest, batchId: identity.batchId, coordinate } }));
   expect(result.success, JSON.stringify(result)).toBe(true);
   const receipt = IntentExecutedOutputSchema.options[0].shape.data.parse(result.data); expect(receipt.outcome).toBe('committed');

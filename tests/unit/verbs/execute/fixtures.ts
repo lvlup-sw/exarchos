@@ -102,7 +102,7 @@ export function fixtureAction(input: FixtureActionInput): ToolAction {
       requires:
         input.requires ?? none('fixture leaf consumes no prior resolved gate or approval floor'),
       ensures: input.ensures ?? none('fixture leaf promises no observable postcondition'),
-      needs: declared('mcp:remit'),
+      needs: declared('remit'),
       touches: {
         frame: 'single-machine',
         resources: declared({ kind: 'stream', selector: 'featureId' }),
@@ -334,7 +334,7 @@ const FIXTURE_CAPABILITIES = [
   'fs:write',
   'shell:exec',
   'isolation:worktree',
-  'mcp:remit',
+  'remit',
   'admission:issue-gate-evidence',
 ];
 

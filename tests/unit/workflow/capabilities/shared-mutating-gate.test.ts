@@ -71,21 +71,21 @@ describe('shared-mutating posture gate — removed (INV-11)', () => {
   it('ReadOnlyCaller_Settle_IsRejected_ByTheReadonlyGate', async () => {
     const resolver = createInMemoryResolver([
       ...capabilitiesForPosture('read-only'),
-      'mcp:remit:readonly',
+      'remit:readonly',
     ]);
-    expect(resolver.has('mcp:remit:readonly')).toBe(true);
-    expect(resolver.has('mcp:remit')).toBe(false);
-    expect(READ_ONLY_ACTIONS.remit_orchestrate).not.toContain('settle');
+    expect(resolver.has('remit:readonly')).toBe(true);
+    expect(resolver.has('remit')).toBe(false);
+    expect(READ_ONLY_ACTIONS.has('settle')).toBe(false);
 
     const readOnlyCtx: DispatchContext = { ...ctx, capabilityResolver: resolver };
     const streamsBefore = eventStore.listStreams();
 
     const compositeSpy = vi.fn(async () => ({ success: true as const, data: {} }));
-    const restore = stubCompositeHandler('remit_orchestrate', compositeSpy);
+    const restore = stubCompositeHandler('verb', compositeSpy);
     try {
       const result = await dispatch(
-        'remit_orchestrate',
-        { action: 'settle', featureId: 'readonly-gate', batchId: 'batch-a' },
+        'settle',
+        { featureId: 'readonly-gate', batchId: 'batch-a' },
         readOnlyCtx,
       );
 

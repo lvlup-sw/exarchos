@@ -120,7 +120,7 @@ export const LOCAL_OPERATOR_POSTURE: AgentPosture = 'shared-mutating';
  * The posture table is for agents, so a wider `shared-mutating` tier widens every agent. Thus these grants are listed here.
  * Many contracts need them, such as the gate checks and the task lifecycle.
  */
-const PROCESS_HELD_CAPABILITIES: readonly Capability[] = ['mcp:remit', 'subagent:spawn'];
+const PROCESS_HELD_CAPABILITIES: readonly Capability[] = ['remit', 'subagent:spawn'];
 
 /**
  * The full grant of the local operator: its posture tier plus the process-held capabilities.
@@ -208,14 +208,14 @@ export function defaultProcessCapabilityIds(): readonly string[] {
 
 /**
  * Returns whether a held capability set satisfies one declared need.
- * The full `mcp:remit` tier also satisfies a `mcp:remit:readonly` need.
+ * The full `remit` tier also satisfies a `remit:readonly` need.
  */
 export function capabilityNeedSatisfied(
   held: ReadonlySet<string>,
   needed: string,
 ): boolean {
   if (held.has(needed)) return true;
-  return needed === 'mcp:remit:readonly' && held.has('mcp:remit');
+  return needed === 'remit:readonly' && held.has('remit');
 }
 
 export function buildDefaultProcessResolver(): CapabilityResolver {
@@ -260,10 +260,10 @@ export function getQualityHintThreshold(
   return OUTPUT_TOKENS_PER_TURN_CAP * fraction;
 }
 
-/** The tiered `mcp:remit` family. One tier wins, so an agent never holds the full and the readonly tier together. */
+/** The tiered `remit` family. One tier wins, so an agent never holds the full and the readonly tier together. */
 const MCP_REMIT_FAMILY: ReadonlySet<Capability> = new Set<Capability>([
-  'mcp:remit',
-  'mcp:remit:readonly',
+  'remit',
+  'remit:readonly',
 ]);
 
 function isMcpRemitFamily(cap: Capability): boolean {
@@ -280,10 +280,10 @@ function uniqueMcpTiers(caps: readonly Capability[]): Capability[] {
 
 /**
  * Merges the YAML capabilities with the handshake capabilities. The handshake is the authority.
- * For the `mcp:remit` family, the handshake tier wins over the YAML tier, also when it is narrower.
+ * For the `remit` family, the handshake tier wins over the YAML tier, also when it is narrower.
  * Thus a stale YAML default cannot widen trust at runtime. Other families merge by union.
  *
- * A source that declares two `mcp:remit` tiers throws, because a pick by array order can grant too much.
+ * A source that declares two `remit` tiers throws, because a pick by array order can grant too much.
  * The returned set is frozen.
  */
 export function resolveEffectiveCapabilities(
@@ -302,13 +302,13 @@ export function resolveEffectiveCapabilities(
   const handshakeMcpTiers = uniqueMcpTiers(handshakeCaps);
   if (handshakeMcpTiers.length > 1) {
     throw new Error(
-      `Capability resolution failed: handshake declares conflicting mcp:remit tiers (${handshakeMcpTiers.join(', ')}). Pick exactly one.`,
+      `Capability resolution failed: handshake declares conflicting remit tiers (${handshakeMcpTiers.join(', ')}). Pick exactly one.`,
     );
   }
   const yamlMcpTiers = uniqueMcpTiers(yamlCaps);
   if (yamlMcpTiers.length > 1) {
     throw new Error(
-      `Capability resolution failed: runtime YAML declares conflicting mcp:remit tiers (${yamlMcpTiers.join(', ')}). Pick exactly one.`,
+      `Capability resolution failed: runtime YAML declares conflicting remit tiers (${yamlMcpTiers.join(', ')}). Pick exactly one.`,
     );
   }
   const soleMcpTier = handshakeMcpTiers.length === 1 ? handshakeMcpTiers[0] : yamlMcpTiers.length === 1 ? yamlMcpTiers[0] : undefined;

@@ -84,7 +84,7 @@ const MOVE_ROW_TYPES: readonly string[] = ['workflow.transition', 'phase.exited'
 const RECORD_TYPE = 'execution.settled';
 
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 
 /** The guard of the feature edge `delegate -> review`. */
 const FEATURE_REVIEW_GUARD = 'all-tasks-complete+team-disbanded';
@@ -166,7 +166,7 @@ function liveHandler(action: string): LeafHandler {
 }
 
 function executeDeps(): ExecuteIntentDeps {
-  return productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate');
+  return productionExecuteDeps(ACTION_HANDLERS, 'verb');
 }
 
 /** The pinned full definition of a built-in type, as a compiler of this build pins it. */

@@ -7,7 +7,7 @@ describe('Capability vocabulary', () => {
   });
 
   it('Capability_Parses_MCPRemitReadonly', () => {
-    expect(Capability.parse('mcp:remit:readonly')).toBe('mcp:remit:readonly');
+    expect(Capability.parse('remit:readonly')).toBe('remit:readonly');
   });
 
   it('Capability_AllVocabularyMembersValid_AllParse', () => {
@@ -18,7 +18,7 @@ describe('Capability vocabulary', () => {
       'subagent:spawn',
       'subagent:completion-signal',
       'subagent:start-signal',
-      'mcp:remit',
+      'remit',
       'isolation:worktree',
       'team:agent-teams',
       'session:resume',

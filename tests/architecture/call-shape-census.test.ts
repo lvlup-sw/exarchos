@@ -50,8 +50,8 @@ describe('static call-shape census', () => {
     const view = live.census.workflows.find((entry) => entry.id === workflow);
     expect(view?.normal.counts.remit).toEqual({ fixed: 2, perTask: 0, perPr: 0, formula: '2', atUnit: 2 });
     expect(view?.normal.calls.filter((call) => call.role === 'work').map((call) => call.call)).toEqual([
-      'remit_orchestrate.prepare',
-      'remit_orchestrate.settle',
+      'remit.prepare',
+      'remit.settle',
     ]);
   });
 
@@ -68,8 +68,8 @@ describe('static call-shape census', () => {
     expect(countOf('feature', 'critic-blocked-reprepare')).toBe(3);
     const feature = live.census.workflows.find((entry) => entry.id === 'feature');
     expect(feature?.conditional).toEqual(expect.arrayContaining([
-      expect.objectContaining({ call: 'remit_orchestrate.read_prepared_capsule', per: 'perPage' }),
-      expect.objectContaining({ call: 'remit_view.inspect', role: 'describe' }),
+      expect.objectContaining({ call: 'remit.read_prepared_capsule', per: 'perPage' }),
+      expect.objectContaining({ call: 'remit.describe', role: 'describe' }),
     ]));
     const debug = live.census.workflows.find((entry) => entry.id === 'debug');
     expect(debug?.tracks?.hotfix?.counts.native.atUnit).toBe(2);

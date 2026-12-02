@@ -286,7 +286,7 @@ describe('buildRegistrationSchema', () => {
   });
 
   it('should not collide on format across the real orchestrate registry (#1127 regression)', () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')!;
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit')!;
     expect(() => buildRegistrationSchema(orchestrate.actions)).not.toThrow();
   });
 
@@ -343,7 +343,7 @@ describe('buildRegistrationSchema', () => {
    * `agent_spec` names its field `outputFormat`. A `format` field there with `full` and `prompt-only` collides with those values.
    */
   it('should accept doctor format values against the real orchestrate registration schema', () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')!;
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit')!;
     const schema = buildRegistrationSchema(orchestrate.actions);
 
     expect(schema.safeParse({ action: 'doctor' }).success).toBe(true);
@@ -519,8 +519,8 @@ describe('buildRegistrationSchema JSON Schema', () => {
   });
 
   it('should emit type:integer for coercedPositiveInt fields', () => {
-    const view = TOOL_REGISTRY.find((t) => t.name === 'remit_view')!;
-    const schema = buildRegistrationSchema(view.actions);
+    const inspect = TOOL_REGISTRY.flatMap((tool) => tool.actions).find((action) => action.name === 'inspect')!;
+    const schema = buildRegistrationSchema([inspect]);
     const json = zodToJsonSchema(schema) as unknown as Record<string, unknown>;
     const limitProp = findVariantPropertyShape(json, 'limit');
     expect(limitProp).toBeDefined();
@@ -546,31 +546,34 @@ const ALL_FEATURE_PHASES = new Set([
 ]);
 
 function findComposite(name: string) {
-  return TOOL_REGISTRY.find((c) => c.name === name);
+  return TOOL_REGISTRY.find((c) => c.name === name) ?? TOOL_REGISTRY[0];
 }
 
   function findAction(toolName: string, actionName: string): ToolAction {
-    const tool = TOOL_REGISTRY.find((t) => t.name === toolName);
-    const action = tool?.actions.find((a) => a.name === actionName) ?? findInternalStep(toolName, actionName);
+    const action = TOOL_REGISTRY.flatMap((tool) => tool.actions).find((entry) => entry.name === actionName)
+      ?? findInternalStep(actionName);
     if (action === undefined) throw new Error(`action '${toolName}.${actionName}' not registered`);
     return action;
   }
 
 describe('TOOL_REGISTRY', () => {
-  it('should have exactly 4 composites', () => {
-    expect(TOOL_REGISTRY).toHaveLength(4);
+  it('should have exactly one verb group', () => {
+    expect(TOOL_REGISTRY).toHaveLength(1);
   });
 
-  it('should have the expected composite names', () => {
-    const names = TOOL_REGISTRY.map((c) => c.name);
-    expect(names).toEqual(
-      expect.arrayContaining([
-        'remit_workflow',
-        'remit_event',
-        'remit_orchestrate',
-        'remit_view',
-      ]),
-    );
+  it('should have the expected verb names', () => {
+    const names = TOOL_REGISTRY.flatMap((c) => c.actions.map((action) => action.name));
+    expect(names).toEqual([
+      'doctor',
+      'onboard',
+      'prepare',
+      'read_prepared_capsule',
+      'settle',
+      'feedback',
+      'inspect',
+      'export',
+      'describe',
+    ]);
   });
 
   /**
@@ -581,15 +584,10 @@ describe('TOOL_REGISTRY', () => {
    */
   it('Registry_VisibleToolCount_UnchangedByPhaseKind', () => {
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visibleTools.length).toBe(4);
+    expect(visibleTools.length).toBe(1);
     expect(visibleTools.length).toBeLessThanOrEqual(15);
-    expect(visibleTools.map((t) => t.name).sort()).toEqual([
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-      'remit_workflow',
-    ]);
-    expect(TOOL_REGISTRY).toHaveLength(4);
+    expect(visibleTools.map((t) => t.name).sort()).toEqual(['remit']);
+    expect(TOOL_REGISTRY).toHaveLength(1);
   });
 
   /**
@@ -600,13 +598,8 @@ describe('TOOL_REGISTRY', () => {
    */
   it('toolRegistry_PhaseKindWork_AddsNoVisibleToolOrVerb', () => {
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visibleTools.map((t) => t.name).sort()).toEqual([
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-      'remit_workflow',
-    ]);
-    expect(TOOL_REGISTRY).toHaveLength(4);
+    expect(visibleTools.map((t) => t.name).sort()).toEqual(['remit']);
+    expect(TOOL_REGISTRY).toHaveLength(1);
 
     const allActionNames = TOOL_REGISTRY.flatMap((t) => t.actions.map((a) => a.name));
     const forbidden = [
@@ -630,7 +623,8 @@ describe('TOOL_REGISTRY', () => {
       const composite = findComposite('remit_workflow');
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
-      expect(actionNames).toEqual(['feedback', 'describe']);
+      expect(actionNames).toContain('feedback');
+      expect(actionNames).toContain('describe');
     });
   });
 
@@ -644,7 +638,17 @@ describe('TOOL_REGISTRY', () => {
       const composite = findComposite('remit_orchestrate');
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
-      expect(actionNames).toEqual(['doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle', 'describe']);
+      expect(actionNames).toEqual([
+        'doctor',
+        'onboard',
+        'prepare',
+        'read_prepared_capsule',
+        'settle',
+        'feedback',
+        'inspect',
+        'export',
+        'describe',
+      ]);
     });
   });
 
@@ -663,7 +667,7 @@ describe('TOOL_REGISTRY', () => {
 
     const { ACTION_HANDLER_KEYS } = await import('../../src/verbs/composite.js');
 
-    const SPECIAL_ACTIONS = new Set(['describe', 'doctor']);
+    const SPECIAL_ACTIONS = new Set(['describe', 'doctor', 'feedback', 'inspect', 'export']);
 
     const SPECIAL_BRANCH_DISPATCH = new Set([...SPECIAL_ACTIONS, 'onboard']);
 
@@ -714,6 +718,9 @@ describe('TOOL_REGISTRY', () => {
         describe: { action: 'describe', actions: ['doctor'] },
         doctor: { action: 'doctor' },
         onboard: { action: 'onboard', dryRun: true, surface: 'cli' },
+        feedback: { action: 'feedback', message: 'friction' },
+        inspect: { action: 'inspect', featureId: 'feat' },
+        export: { action: 'export', featureId: 'feat' },
       };
 
       for (const name of [...SPECIAL_BRANCH_DISPATCH]) {
@@ -828,7 +835,10 @@ describe('TOOL_REGISTRY', () => {
       const viewComposite = findComposite('remit_view');
       expect(viewComposite).toBeDefined();
       const actionNames = viewComposite!.actions.map((a) => a.name);
-      expect(actionNames).toEqual(['inspect', 'export', 'describe']);
+      expect(actionNames).toEqual([
+        'doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle',
+        'feedback', 'inspect', 'export', 'describe',
+      ]);
     });
 
   });
@@ -916,14 +926,9 @@ describe('TOOL_REGISTRY', () => {
     /** The two actions sit on an existing composite. The registry must still hold four visible tools and four composites in total. */
     it('Registry_VisibleCompositeToolCount_StaysFour', () => {
       const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-      expect(visibleTools.length).toBe(4);
-      expect(visibleTools.map((t) => t.name).sort()).toEqual([
-        'remit_event',
-        'remit_orchestrate',
-        'remit_view',
-        'remit_workflow',
-      ]);
-      expect(TOOL_REGISTRY).toHaveLength(4);
+      expect(visibleTools.length).toBe(1);
+      expect(visibleTools.map((t) => t.name).sort()).toEqual(['remit']);
+      expect(TOOL_REGISTRY).toHaveLength(1);
     });
   });
 
@@ -1018,49 +1023,36 @@ describe('CLI hints', () => {
 });
 
 describe('CLI hints on core workflow actions', () => {
-  it('WorkflowTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_workflow');
+  it('VerbGroup_HasNoGroupAlias', () => {
+    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit');
     expect(tool).toBeDefined();
-    expect(tool!.cli?.alias).toBe('wf');
+    expect(tool!.cli?.alias).toBeUndefined();
   });
 
   it('FeedbackAction_HasMessageFlagAlias', () => {
-    const action = findAction('remit_workflow', 'feedback');
+    const action = findAction('remit', 'feedback');
     expect(action).toBeDefined();
     expect(action!.cli?.flags?.message?.alias).toBe('m');
   });
 
-  it('ViewTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_view');
-    expect(tool).toBeDefined();
-    expect(tool!.cli?.alias).toBe('vw');
-  });
-
-  it('InspectAction_HoistsToDescribe', () => {
-    const action = findAction('remit_view', 'inspect');
+  it('InspectAction_IsItsOwnVerb', () => {
+    const action = findAction('remit', 'inspect');
     expect(action).toBeDefined();
-    expect(action!.cli?.topLevel).toBe('describe');
+    expect(action!.cli?.topLevel).toBeUndefined();
   });
 
   it('ExportAction_HasFlagAliases', () => {
-    const action = findAction('remit_view', 'export');
+    const action = findAction('remit', 'export');
     expect(action).toBeDefined();
     expect(action!.cli?.flags?.featureId?.alias).toBe('f');
     expect(action!.cli?.flags?.output?.alias).toBe('o');
   });
 
-  it('EventTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_event');
-    expect(tool).toBeDefined();
-    expect(tool!.cli?.alias).toBe('ev');
+  it('DescribeAction_IsItsOwnVerb', () => {
+    const action = findAction('remit', 'describe');
+    expect(action).toBeDefined();
+    expect(action!.name).toBe('describe');
   });
-
-  it('OrchestrateTool_HasCliAlias', () => {
-    const tool = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
-    expect(tool).toBeDefined();
-    expect(tool!.cli?.alias).toBe('orch');
-  });
-
 });
 
 describe('CLI examples on common actions', () => {
@@ -1086,7 +1078,7 @@ describe('CLI examples on common actions', () => {
 
   it('InspectAction_ExamplesContainExpectedContent', () => {
     const action = findAction('remit_view', 'inspect');
-    expect(action!.cli!.examples).toContain('remit describe -f my-feature');
+    expect(action!.cli!.examples).toContain('remit inspect -f my-feature');
   });
 });
 
@@ -1151,20 +1143,20 @@ describe('Slim Description', () => {
 
 describe('buildToolDescription dual mode', () => {
   it('BuildToolDescription_SlimMode_ReturnsSlimDescription', () => {
-    const tool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
+    const tool = TOOL_REGISTRY.find(t => t.name === 'remit')!;
     const desc = buildToolDescription(tool, true);
     expect(desc).toBe(tool.slimDescription);
   });
 
   it('BuildToolDescription_FullMode_ReturnsFullDescription', () => {
-    const tool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
+    const tool = TOOL_REGISTRY.find(t => t.name === 'remit')!;
     const full = buildToolDescription(tool, false);
     expect(full).toContain('Actions:');
     expect(full).toContain('- feedback(');
   });
 
   it('BuildToolDescription_DefaultMode_ReturnsFullDescription', () => {
-    const tool = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!;
+    const tool = TOOL_REGISTRY.find(t => t.name === 'remit')!;
     const desc = buildToolDescription(tool);
     expect(desc).toContain('Actions:');
     expect(desc).toContain('- feedback(');
@@ -1786,7 +1778,7 @@ describe('validateAction', () => {
 
   it('DescribeFactory_EmitsCompleteContract', () => {
     const factories = [
-      makeDescribeAction('remit_view.describe'),
+      makeDescribeAction('remit.describe'),
       makeDescribeAction('remit_orchestrate.describe'),
       makeWorkflowDescribeAction(),
       makeEventDescribeAction(),
@@ -1872,14 +1864,9 @@ describe('no launcher in the registry + Windows CI lane', () => {
    */
   it('VisibleToolCount_Unchanged', () => {
     const visibleTools = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visibleTools.length).toBe(4);
-    expect(visibleTools.map((t) => t.name).sort()).toEqual([
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-      'remit_workflow',
-    ]);
-    expect(TOOL_REGISTRY).toHaveLength(4);
+    expect(visibleTools.length).toBe(1);
+    expect(visibleTools.map((t) => t.name).sort()).toEqual(['remit']);
+    expect(TOOL_REGISTRY).toHaveLength(1);
 
     const allNames = TOOL_REGISTRY.flatMap((t) => [
       t.name,
@@ -1950,18 +1937,15 @@ describe('no launcher in the registry + Windows CI lane', () => {
  * Before you update the table, make sure that the change is intended.
  */
 const EXPECTED_EFFECTIVE_BUDGETS: Readonly<Record<string, number>> = {
-  'remit_workflow.feedback': 2000,
-  'remit_workflow.describe': 8000,
-  'remit_event.describe': 16000,
-  'remit_orchestrate.doctor': 2000,
-  'remit_orchestrate.onboard': 2000,
-  'remit_orchestrate.prepare': 8000,
-  'remit_orchestrate.read_prepared_capsule': 8000,
-  'remit_orchestrate.settle': 1000,
-  'remit_orchestrate.describe': 8000,
-  'remit_view.inspect': 2000,
-  'remit_view.export': 2000,
-  'remit_view.describe': 8000,
+  'remit.doctor': 2000,
+  'remit.onboard': 2000,
+  'remit.prepare': 8000,
+  'remit.read_prepared_capsule': 8000,
+  'remit.settle': 1000,
+  'remit.feedback': 2000,
+  'remit.inspect': 2000,
+  'remit.export': 2000,
+  'remit.describe': 16000,
 };
 
 /** Builds the effective-budget map from the live registry, keyed by `<tool>.<action>`. */
@@ -2012,10 +1996,7 @@ describe('registry economy budgets (DR-1)', () => {
     };
 
     const verbose: ReadonlyArray<{ tool: string; action: string; expected: number }> = [
-      { tool: 'remit_workflow', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'remit_orchestrate', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'remit_view', action: 'describe', expected: DESCRIBE_ECONOMY_BUDGET_TOKENS },
-      { tool: 'remit_event', action: 'describe', expected: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
+      { tool: 'remit', action: 'describe', expected: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
     ];
 
     for (const { tool, action, expected } of verbose) {
@@ -2039,13 +2020,10 @@ describe('registry economy budgets (DR-1)', () => {
     ).sort();
     expect(declared).toEqual(
       [
-        'remit_event.describe',
-        'remit_orchestrate.describe',
-        'remit_orchestrate.prepare',
-        'remit_orchestrate.read_prepared_capsule',
-        'remit_orchestrate.settle',
-        'remit_view.describe',
-        'remit_workflow.describe',
+        'remit.describe',
+        'remit.prepare',
+        'remit.read_prepared_capsule',
+        'remit.settle',
       ].sort(),
     );
   });
@@ -2058,7 +2036,7 @@ describe('registry economy budgets (DR-1)', () => {
   it.each(['settle'])(
     'registryEconomy_%s_DeclaresAMeasuredBudgetAndARealSummarizer',
     (name) => {
-      const action = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')?.actions.find(
+      const action = TOOL_REGISTRY.find((t) => t.name === 'remit')?.actions.find(
         (a) => a.name === name,
       );
       expect(action).toBeDefined();
@@ -2070,7 +2048,7 @@ describe('registry economy budgets (DR-1)', () => {
 
   /** `describe` shows the declared budget of a verbose action and the registry default of any other action. */
   it('describeAction_WithBudget_SurfacesBudgetTokens', async () => {
-    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate')!;
+    const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit')!;
     const result = await handleDescribe(
       { actions: ['describe', 'doctor'] },
       orchestrate.actions,
@@ -2080,7 +2058,7 @@ describe('registry economy budgets (DR-1)', () => {
     if (!result.success) return;
     const data = result.data as Record<string, { economyBudgetTokens?: unknown }>;
 
-    expect(data.describe.economyBudgetTokens).toBe(DESCRIBE_ECONOMY_BUDGET_TOKENS);
+    expect(data.describe.economyBudgetTokens).toBe(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS);
     expect(data.doctor.economyBudgetTokens).toBe(DEFAULT_ECONOMY_BUDGET_TOKENS);
 
     const doctor = orchestrate.actions.find((a) => a.name === 'doctor')!;
@@ -2099,12 +2077,10 @@ describe('registry economy budgets (DR-1)', () => {
   it('describeAction_OfOneAction_FitsTheSharedDescribeBudget', async () => {
     const tools = TOOL_REGISTRY.filter((tool) =>
       tool.actions.some(
-        (a) => a.name === 'describe' && a.economy?.budgetTokens === DESCRIBE_ECONOMY_BUDGET_TOKENS,
+        (a) => a.name === 'describe' && a.economy?.budgetTokens === EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS,
       ),
     );
-    expect(tools.map((tool) => tool.name).sort()).toEqual(
-      ['remit_orchestrate', 'remit_view', 'remit_workflow'].sort(),
-    );
+    expect(tools.map((tool) => tool.name).sort()).toEqual(['remit']);
 
     const measured = new Map<string, number>();
     for (const tool of tools) {
@@ -2116,7 +2092,7 @@ describe('registry economy budgets (DR-1)', () => {
         expect(
           tokens,
           `describe of ${key} is ${tokens} estimated tokens, over the describe budget`,
-        ).toBeLessThanOrEqual(DESCRIBE_ECONOMY_BUDGET_TOKENS);
+        ).toBeLessThanOrEqual(EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS);
         expect(
           enforceResponseEconomy(result, tool.name, 'describe'),
           `the dispatch seam changed the describe response of ${key}`,
@@ -2126,7 +2102,7 @@ describe('registry economy budgets (DR-1)', () => {
     }
 
     expect(measured.size).toBe(tools.reduce((count, tool) => count + tool.actions.length, 0));
-    expect(measured.get('remit_orchestrate.settle')).toBeGreaterThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
+    expect(measured.get('remit.settle')).toBeGreaterThan(DEFAULT_ECONOMY_BUDGET_TOKENS);
   });
 });
 
@@ -2142,8 +2118,7 @@ describe('registry economy budgets (DR-1)', () => {
  */
 describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
   function findAction(toolName: string, actionName: string): ToolAction {
-    const tool = TOOL_REGISTRY.find((t) => t.name === toolName);
-    const action = tool?.actions.find((a) => a.name === actionName);
+    const action = TOOL_REGISTRY.flatMap((tool) => tool.actions).find((entry) => entry.name === actionName);
     if (action === undefined) throw new Error(`action '${toolName}.${actionName}' not registered`);
     return action;
   }
@@ -2180,21 +2155,18 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     'remit_event.query': {
       events: [], page: { total: 0, offset: 0, limit: 20, hasMore: false },
     },
-    'remit_event.describe': {
-      eventTypes: { 'task.assigned': { schema: { type: 'object' }, source: 'model', isBuiltIn: true } },
-    },
-    'remit_view.inspect': {
+    'remit.inspect': {
       featureId: 'f', workflowExists: false, recentEvents: [], eventCount: 0,
     },
-    'remit_view.export': {
+    'remit.export': {
       featureId: 'f', workflowExists: false, exported: false,
     },
-    'remit_orchestrate.check_invariant_conformance': {
+    'remit.check_invariant_conformance': {
       verdict: 'APPROVED', high: 0, medium: 0, low: 0, findings: [],
       auditPrompt: '', auditInvariantIds: [], auditProjection: 'no-audit-entries',
       applicableCount: 0, report: 'PASS',
     },
-    'remit_orchestrate.settle': {
+    'remit.settle': {
       operationId: 'op-1', streamId: 'feat-x',
       capsule: {
         workflowId: 'wf-1', definitionVersion: 'a'.repeat(64), designVersion: 'design-1',
@@ -2204,7 +2176,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       adjudicated: { claims: 0, requiredResults: 0, fields: 0, evidence: 0, deviations: 0 },
       requestDigest: `sha256:${'a'.repeat(64)}`, tailSequence: 0,
     },
-    'remit_orchestrate.read_prepared_capsule': {
+    'remit.read_prepared_capsule': {
       "operationId": "prepare:detail-fixture",
       "capsule": {
         "workflowId": "detail-fixture",
@@ -2278,7 +2250,6 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         }
       ],
       "continuation": {
-        "tool": "remit_orchestrate",
         "action": "read_prepared_capsule",
         "arguments": {
           "streamId": "detail-fixture",
@@ -2288,7 +2259,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         }
       }
     },
-    'remit_orchestrate.prepare': {
+    'remit.prepare': {
       operationId: `prepare:${'a'.repeat(64)}`, streamId: 'feat-x', workflowId: 'feat-x',
       capsuleVersion: 1, capsuleDigest: 'a'.repeat(64), definitionVersion: 'a'.repeat(64),
       capsule: {}, tailSequence: 0,
@@ -2301,13 +2272,17 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
     'remit_workflow.cleanup': { phase: 'completed', previousPhase: 'review', phaseAttemptId: 'p' },
     'remit_workflow.reconcile': { reconciled: false, eventsApplied: 0 },
     'remit_workflow.checkpoint': { phase: 'plan', phasePlaybook: null },
-    'remit_workflow.feedback': {
+    'remit.feedback': {
       recorded: true, stream: 'meta/feedback', sequence: 1, message: 'm',
       upstreamConfigured: false, configuredEndpoint: null, upstreamDelivered: false,
     },
     'remit_workflow.rehydrate': {
       v: 4, projectionSequence: 0, workflowState: { featureId: '', phase: '', workflowType: '' },
       taskProgress: [], decisions: [], artifacts: {}, blockers: [], recentHandoffs: [], phasePlaybook: null,
+    },
+    'remit.describe': {
+      actions: ['feedback'],
+      config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
     },
     'remit_workflow.describe': {
       config: { message: 'No .remit.yml project config loaded. Using all defaults.' },
@@ -2332,7 +2307,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('every typed-output action validates a {summary,counts,firstPage} capped envelope', () => {
       const actions = typedOutputActions();
-      expect(actions.length).toBe(8);
+      expect(actions.length).toBe(7);
       for (const { tool, action } of actions) {
         const parsed = action.outputSchema.safeParse(cappedEnvelope());
         expect(
@@ -2379,7 +2354,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('the settle output schema admits each of the six outcomes and refuses an unknown one', () => {
       const settle = findAction('remit_orchestrate', 'settle');
-      const baseline = baselineDataByAction['remit_orchestrate.settle'];
+      const baseline = baselineDataByAction['remit.settle'];
       expect(baseline).toBeDefined();
       const outcomes = [
         'settled',
@@ -2406,7 +2381,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
      */
     it('the settle output schema admits a list of unresolved tasks and refuses a malformed one', () => {
       const settle = findAction('remit_orchestrate', 'settle');
-      const baseline = baselineDataByAction['remit_orchestrate.settle'];
+      const baseline = baselineDataByAction['remit.settle'];
       expect(baseline).toBeDefined();
       expect(baseline).not.toHaveProperty('unresolved');
       const withList = (unresolved: unknown): boolean =>
@@ -2468,7 +2443,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
       expect(admits([{ ...choice, grants: 'a waiver' }])).toBe(false);
       expect(admits(choice)).toBe(false);
 
-      const baseline = baselineDataByAction['remit_orchestrate.settle'];
+      const baseline = baselineDataByAction['remit.settle'];
       expect(baseline).toBeDefined();
       expect(baseline).not.toHaveProperty('rationales');
       const accepted = settle.outputSchema.safeParse(
@@ -2587,7 +2562,7 @@ describe('Task 022 — registry schema batch (DR-1/DR-3/DR-8)', () => {
         edges.length,
         'the live emission-edge denominator collapsed — totality below would be vacuous',
       ).toBeGreaterThanOrEqual(36);
-      expect(new Set(edges.map((e) => e.tool)).size).toBeGreaterThanOrEqual(2);
+      expect(new Set(edges.map((e) => e.tool)).size).toBeGreaterThanOrEqual(1);
 
       const unannotated = edges
         .filter((e) => e.emission.role === undefined || e.emission.owner === undefined)
@@ -2789,8 +2764,8 @@ describe('settle — the published input schema and the request reader', () => {
     expect([...tabled].sort()).toEqual(exportedBounds);
     expect(claimCodec.MAX_DELEGATED_DECISION_ID_LENGTH).toBe(256);
 
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
-    if (orchestrate === undefined) throw new Error('remit_orchestrate is not registered');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit');
+    if (orchestrate === undefined) throw new Error('remit is not registered');
     const described = await handleDescribe({ actions: ['settle'] }, orchestrate.actions);
     expect(described.success).toBe(true);
     const publishedForms: [string, unknown][] = [

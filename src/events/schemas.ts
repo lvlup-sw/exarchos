@@ -76,7 +76,7 @@ export const INTERNAL_ADMISSION_EVENT_TYPES = [
 /**
  * Retired VCS ledger facts. No module writes them, because Remit performs no git mutation.
  *
- * The generic `remit_event.append` surface rejects only reserved types. The reservation stays, so
+ * The generic `append` surface rejects only reserved types. The reservation stays, so
  * a caller cannot mint a ledger fact that an old log reader takes as a recorded git mutation.
  */
 export const INTERNAL_VCS_LEDGER_EVENT_TYPES: readonly [
@@ -419,14 +419,6 @@ export const EventTypes = [
    */
   'elicitation.declined',
   /**
-   * The lifecycle of an SDK-protocol task, separate from the workflow `task.*` family above.
-   * `EventSourcedTaskStore` emits these events, and its reads project state from the event stream only.
-   */
-  'task.created',
-  'task.polled',
-  'task.result',
-  'task.cancelled',
-  /**
    * `dispatch.preflight` records the result of each dispatch guard, an aggregate `passed` flag, and the
    * total `durationMs`. `stash.detected` fires when the worktree under dispatch has a non-empty
    * `git stash list`. Both take `operationId` from the active `DispatchContext`.
@@ -452,7 +444,7 @@ export const EventTypes = [
   'mutation.executing_started',
   'mutation.executed',
   /**
-   * The `remit_workflow.feedback` action emits it when an agent or an operator files a friction
+   * The `feedback` action emits it when an agent or an operator files a friction
    * report. It lands on the shared `meta/feedback` stream, so reports are queryable across workflows.
    */
   'feedback.recorded',
@@ -2317,56 +2309,6 @@ export const ElicitationDeclinedData = z.object({
 });
 
 /**
- * Emitted on `createTask`. `request` is the original JSON-RPC request, stored as it is, so `getTask`
- * can rebuild the request. A `ttl` of null means an unlimited lifetime.
- */
-export const TaskCreatedData = z.object({
-  taskId: z.string().min(1),
-  createdBy: z.string().min(1).optional(),
-  ttl: z.union([z.number().int().nonnegative(), z.null()]),
-  request: z.unknown(),
-  /**
-   * The caller poll cadence, persisted so that replay in `projectTask` restores it. Without it, a
-   * restart gives the 1000 ms default. Older events do not have it.
-   */
-  pollInterval: z.number().int().positive().optional(),
-  /**
-   * The JSON-RPC `requestId`, so replay recovers the original correlation id. Older events do not
-   * have it, and `projectTask` then synthesizes `replayed:${taskId}`. The type mirrors the SDK
-   * `RequestId`.
-   */
-  requestId: z.union([z.string(), z.number()]).optional(),
-});
-
-/**
- * Emitted on each `getTask` read. The envelope `sequence` is the poll order, and consumers must use
- * it. New events omit `data.sequence`.
- *
- * @deprecated Use `envelope.sequence`. The optional `sequence` field stays only for historical events.
- */
-export const TaskPolledData = z.object({
-  taskId: z.string().min(1),
-  sequence: z.number().int().nonnegative().optional(),
-});
-
-/**
- * Emitted on a terminal task transition. `result` is the SDK `Result` on success, and `error` is a
- * message on failure. A `cancelled` terminal carries neither.
- */
-export const TaskResultData = z.object({
-  taskId: z.string().min(1),
-  status: z.enum(['completed', 'failed', 'cancelled']),
-  result: z.unknown().optional(),
-  error: z.string().max(2000).optional(),
-});
-
-/** Emitted on `cancelTask`. Reason is required so audit can attribute. */
-export const TaskCancelledData = z.object({
-  taskId: z.string().min(1),
-  reason: z.string().min(1).max(500),
-});
-
-/**
  * `verbs/team/dispatch-guard.ts` emits it after the dispatch boundary runs all preflight guards. It
  * records each guard result, an aggregate `passed` flag, and the total `durationMs`. The guards:
  * - `ancestry`: `validateBranchAncestry`
@@ -3648,10 +3590,6 @@ export const EVENT_DATA_SCHEMAS: Partial<Record<EventType, z.ZodSchema>> = {
   'elicitation.fulfilled': ElicitationFulfilledData,
   'elicitation.declined': ElicitationDeclinedData,
 
-  'task.created': TaskCreatedData,
-  'task.polled': TaskPolledData,
-  'task.result': TaskResultData,
-  'task.cancelled': TaskCancelledData,
   'dispatch.preflight': DispatchPreflightData,
   'stash.detected': StashDetectedData,
 
@@ -3822,10 +3760,6 @@ export type ElicitationRequested = z.infer<typeof ElicitationRequestedData>;
 export type ElicitationFulfilled = z.infer<typeof ElicitationFulfilledData>;
 export type ElicitationDeclined = z.infer<typeof ElicitationDeclinedData>;
 
-export type TaskCreated = z.infer<typeof TaskCreatedData>;
-export type TaskPolled = z.infer<typeof TaskPolledData>;
-export type TaskResult = z.infer<typeof TaskResultData>;
-export type TaskCancelled = z.infer<typeof TaskCancelledData>;
 export type DispatchPreflight = z.infer<typeof DispatchPreflightData>;
 export type StashDetected = z.infer<typeof StashDetectedData>;
 export type FeedbackRecorded = z.infer<typeof FeedbackRecordedData>;
@@ -3971,10 +3905,6 @@ export type EventDataMap = {
   'elicitation.requested': ElicitationRequested;
   'elicitation.fulfilled': ElicitationFulfilled;
   'elicitation.declined': ElicitationDeclined;
-  'task.created': TaskCreated;
-  'task.polled': TaskPolled;
-  'task.result': TaskResult;
-  'task.cancelled': TaskCancelled;
   'dispatch.preflight': DispatchPreflight;
   'stash.detected': StashDetected;
   'feedback.recorded': FeedbackRecorded;

@@ -118,7 +118,7 @@ export function planeExecutionCapabilities(): readonly string[] {
     if (declared?.kind !== 'declared') return;
     for (const capability of declared.values) needs.add(capability);
   };
-  collect('remit_orchestrate', 'settle');
+  collect('settle', 'settle');
   const segment = ALL_RUNBOOKS.find((runbook) => runbook.id === SETTLEMENT_SEGMENT_INTENT);
   for (const step of segment?.steps ?? []) {
     if (step.tool === 'none' || step.tool.startsWith('native:')) continue;
@@ -704,7 +704,7 @@ function gateSeverityOf(
   config: ResolvedProjectConfig,
   workflowType: string,
 ): 'blocking' | 'warning' | 'disabled' {
-  const dimension = findStepOrAction('remit_orchestrate', gate)?.gate?.dimension ?? '';
+  const dimension = findStepOrAction(gate)?.gate?.dimension ?? '';
   return resolveGateSeverity(gate, dimension, config, workflowType);
 }
 

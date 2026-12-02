@@ -375,7 +375,7 @@ describe('authority topology — sdk-generation row vs the package manifest', ()
   /**
    * The row is contested because two package families can represent the MCP SDK, and the system must decide between them.
    * `classifySdkImport` still resolves `@modelcontextprotocol/sdk` to `v1` to reject it, so the boundary stays.
-   * The installed packages are a separate check: v1 is absent and a v2 package is present.
+   * The installed packages are a separate check. The tree installs no MCP SDK package.
    */
   it('SdkGenerationRow_RecognisedGenerations_AreRecordedAsContested', () => {
     const row = AUTHORITY_TOPOLOGY['sdk-generation'];
@@ -396,8 +396,8 @@ describe('authority topology — sdk-generation row vs the package manifest', ()
           p === '@modelcontextprotocol/server' ||
           p === '@modelcontextprotocol/client',
       ),
-      'no v2 package is installed — the server has no SDK at all',
-    ).toBe(true);
+      'the tree installs no MCP SDK package',
+    ).toBe(false);
   });
 
   /** The representations of the row come from the bridge, so a new generation in the seam appears here without an edit. */

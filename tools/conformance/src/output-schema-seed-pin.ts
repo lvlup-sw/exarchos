@@ -1,26 +1,27 @@
-// FROZEN PIN: the key set of the `outputSchema` vacuity seed, as of 2026-08-07.
+// FROZEN PIN: the key set of the outputSchema vacuity seed.
+//
+// The 2026-12-01 verb cut renamed the keys to plain verbs and recomputed this digest.
+// That break was intentional. Do not regenerate the value again to make a build green.
 //
 // The membership audit compares the allowlist with the current census. It cannot see an in-place
-// swap that drops one id and adds another. Only prior state can show that the list only shrank,
-// and this file holds that prior state as one digest. The file imports nothing, so the pin cannot
-// observe the seed that it pins.
+// swap that drops one id and adds another. This file holds the key set as one digest. The file
+// imports nothing, so the pin cannot observe the seed that it pins.
 //
 // The digest covers the live and the retired ids together. A paydown moves an id from one map to
-// the other, so the digest stays the same. A change to the digest is a change to the seed.
+// the other, so the digest stays the same. A later change to the digest is a change to the seed.
 //
 // The pin is not tamper-proof. An author who edits both files in one commit gets a green build,
 // and a reviewer must catch that.
 //
-// DO NOT REGENERATE THIS VALUE TO MAKE A BUILD GREEN. No script emits it. When the allowlist
-// reaches zero, delete this file. Do not edit it.
+// No script emits this value. When the allowlist reaches zero, delete this file.
 
 /**
- * The `sha256` digest of the 112 declaration ids that `censusOutputSchemas().vacuous` returned on
- * 2026-08-07, with the same 112 declarations under the Remit namespace. The ids are sorted, deduplicated and joined by newlines. Each audit recomputes it
- * with `vacuitySeedDigest` over `VACUITY_ALLOWLIST_IDS` and `VACUITY_RETIRED_IDS`.
+ * The sha256 digest of the vacuity seed key set after the 2026-12-01 verb cut.
+ * The ids are sorted, deduplicated, and joined by newlines.
+ * Each audit recomputes it with vacuitySeedDigest over the live ids and the retired ids.
  */
 export const VACUITY_SEED_KEY_SET_DIGEST =
-  'df9a8e800bbdc71fcb8ff64752ffedc29a2deed94dc11708623cc4a2608fd51e';
+  'b36adc121c6d36e01a8d39540650c73ee9ddbbf71d991afdbf949f4ddbebf453';
 
 /**
  * The hash algorithm of the digest. A change of hash is thus an explicit edit, not a new reading

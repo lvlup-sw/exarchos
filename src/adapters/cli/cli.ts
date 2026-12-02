@@ -41,9 +41,9 @@ import { resolvePackageVersion } from './version.js';
  * `cli-derivation-guard.test.ts` needs at least one comment line with the call form `.command(`. Each such line must start with `*` or `//` and hold the call form once.
  */
 export const CLI_PROMOTED_ACTION_IDS = Object.freeze({
-  doctor: 'remit_orchestrate.doctor',
-  feedback: 'remit_workflow.feedback',
-  onboard: 'remit_orchestrate.onboard',
+  doctor: 'doctor',
+  feedback: 'feedback',
+  onboard: 'onboard',
 } as const);
 
 /**
@@ -52,8 +52,8 @@ export const CLI_PROMOTED_ACTION_IDS = Object.freeze({
  * An explicit flag wins over a key of the file, and the schema of the action validates the merged request.
  */
 export const INPUT_FILE_ACTION_IDS: ReadonlySet<string> = new Set([
-  'remit_orchestrate.prepare',
-  'remit_orchestrate.settle',
+  'prepare',
+  'settle',
 ]);
 
 export { CONTRACT_EXIT_CODES as CLI_EXIT_CODES };
@@ -172,79 +172,16 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     .addHelpText('after', '\n  skills list | get    Read the skills built in to this release.\n  testgen get          Install the optional Testgen helper.');
 
   const cliRegistry = options?.registry ?? getFullRegistry();
+  const cliActions = cliRegistry.flatMap((tool) => tool.actions);
 
-  for (const tool of cliRegistry) {
-    const toolName = tool.name.replace(/^remit_/, '');
-    const cliName = tool.cli?.alias ?? toolName;
-    const toolCmd = program
-      .command(cliName)
-      .description(tool.description)
-      .helpGroup('Command groups:');
-
-    if (cliName !== toolName) {
-      toolCmd.alias(toolName);
+  for (const action of cliActions) {
+    if (action.name === 'feedback') continue;
+    if (program.commands.some((command) => command.name() === action.name)) continue;
+    const command = registerActionCommand(program, action, action.name, ctx, true);
+    const alias = action.cli?.topLevel;
+    if (alias !== undefined && alias !== action.name && !command.aliases().includes(alias)) {
+      command.alias(alias);
     }
-
-    for (const action of tool.actions) {
-      registerActionCommand(
-        toolCmd,
-        tool,
-        action,
-        action.cli?.alias ?? action.name,
-        ctx,
-      );
-    }
-  }
-
-  const orchestrateTool = getFullRegistry().find((t) => t.name === 'remit_orchestrate');
-  const doctorAction = orchestrateTool?.actions.find((a) => a.name === 'doctor');
-  if (doctorAction) {
-    const doctorCmd = program
-      .command('doctor')
-      .description(doctorAction.description)
-    addFlagsFromSchema(doctorCmd, doctorAction.schema, doctorAction.cli?.flags);
-
-    doctorCmd.action(async (opts: Record<string, unknown>) => {
-      const { json, ...flagOpts } = opts;
-      const isJson = Boolean(json);
-      const defaultFormat = doctorAction.cli?.format;
-
-      const parsed = parseCliFlags(flagOpts, doctorAction, 'remit_orchestrate/doctor');
-      if ('error' in parsed) {
-        emitResult({ success: false, error: parsed.error }, isJson, defaultFormat);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
-
-      const format =
-        (parsed.data as { format?: 'table' | 'json' }).format ?? defaultFormat;
-
-      let result: ToolResult;
-      try {
-        result = await invokeContractAction(CLI_PROMOTED_ACTION_IDS.doctor, parsed.data, ctx);
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        const errResult: ToolResult = {
-          success: false,
-          error: { code: 'UNCAUGHT_EXCEPTION', message },
-        };
-        emitResult(errResult, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.UNCAUGHT_EXCEPTION;
-        return;
-      }
-
-      emitResult(result, isJson, format);
-
-      if (!result.success) {
-        process.exitCode = resolveExitCode(result);
-        return;
-      }
-      const data = result.data as { summary?: { failed?: number } } | undefined;
-      const failed = data?.summary?.failed ?? 0;
-      process.exitCode = failed > 0
-        ? CLI_EXIT_CODES.HANDLER_ERROR
-        : CLI_EXIT_CODES.SUCCESS;
-    });
   }
 
   program
@@ -266,20 +203,29 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       process.exitCode = exitCode;
     });
 
-  const workflowTool = getFullRegistry().find((t) => t.name === 'remit_workflow');
-  const feedbackAction = workflowTool?.actions.find((a) => a.name === 'feedback');
+  const feedbackAction = cliActions.find((action) => action.name === 'feedback');
   if (feedbackAction) {
     program
-      .command('feedback <message>')
+      .command('feedback [message]')
       .description('File an agent→runtime friction report (records feedback.recorded; optional upstream POST).')
+      .option('-m, --message <text>', 'The friction report. The positional argument is the same value.')
       .option('--session-context <json>', 'Optional provenance JSON: { workflow?, action?, errorCode? }')
       .option('--json', 'Output raw JSON')
-      .action(async (message: string, opts: Record<string, unknown>) => {
+      .action(async (message: string | undefined, opts: Record<string, unknown>) => {
         const isJson = Boolean(opts.json);
+        const report = typeof opts.message === 'string' ? opts.message : message;
+        if (report === undefined || report.length === 0) {
+          emitResult(
+            { success: false, error: { code: 'INVALID_INPUT', message: 'feedback needs a message' } },
+            isJson,
+          );
+          process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
+          return;
+        }
 
-        const flagOpts: Record<string, unknown> = { message };
+        const flagOpts: Record<string, unknown> = { message: report };
         if (opts.sessionContext !== undefined) flagOpts.sessionContext = opts.sessionContext;
-        const parsed = parseCliFlags(flagOpts, feedbackAction, 'remit_workflow/feedback');
+        const parsed = parseCliFlags(flagOpts, feedbackAction, 'feedback');
         if ('error' in parsed) {
           emitResult({ success: false, error: parsed.error }, isJson);
           process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
@@ -341,52 +287,6 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       process.stdout.write(JSON.stringify(result, null, 2) + '\n');
     });
 
-  const onboardAction = orchestrateTool?.actions.find((a) => a.name === 'onboard');
-  if (onboardAction) {
-    const onboardCmd = program
-      .command('onboard')
-      .description(onboardAction.description);
-    addFlagsFromSchema(onboardCmd, onboardAction.schema, onboardAction.cli?.flags);
-
-    onboardCmd.action(async (opts: Record<string, unknown>) => {
-      const { json, ...flagOpts } = opts;
-      const isJson = Boolean(json);
-      const defaultFormat = onboardAction.cli?.format;
-
-      const parsed = parseCliFlags(flagOpts, onboardAction, 'remit_orchestrate/onboard');
-      if ('error' in parsed) {
-        emitResult({ success: false, error: parsed.error }, isJson, defaultFormat);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
-
-      const format =
-        (parsed.data as { format?: 'table' | 'json' }).format ?? defaultFormat;
-
-      let result: ToolResult;
-      try {
-        result = await invokeContractAction(
-          CLI_PROMOTED_ACTION_IDS.onboard,
-          { surface: 'cli', ...parsed.data },
-          ctx,
-        );
-      } catch (err) {
-        const message = err instanceof Error ? err.message : String(err);
-        const errResult: ToolResult = {
-          success: false,
-          error: { code: 'UNCAUGHT_EXCEPTION', message },
-        };
-        emitResult(errResult, isJson, format);
-        process.exitCode = CLI_EXIT_CODES.UNCAUGHT_EXCEPTION;
-        return;
-      }
-
-      emitResult(result, isJson, format);
-
-      process.exitCode = resolveExitCode(result);
-    });
-  }
-
   program
     .command('init')
     .description("[renamed] use 'remit onboard' — init was consolidated into the onboard verb (DR-5)")
@@ -412,25 +312,6 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
       );
       process.exitCode = CLI_EXIT_CODES.HANDLER_ERROR;
     });
-
-  for (const tool of cliRegistry) {
-    for (const action of tool.actions) {
-      const topLevel = action.cli?.topLevel;
-      if (topLevel === undefined) continue;
-      const clash = program.commands.find(
-        (c) => c.name() === topLevel || c.aliases().includes(topLevel),
-      );
-      if (clash) {
-        throw new Error(
-          `buildCli: CliActionHints.topLevel '${topLevel}' on action ` +
-            `'${tool.name}/${action.name}' collides with the existing top-level ` +
-            `command '${clash.name()}'. Choose a non-colliding top-level name ` +
-            `or drop the promotion.`,
-        );
-      }
-      registerActionCommand(program, tool, action, topLevel, ctx, true);
-    }
-  }
 
   return program;
 }
@@ -469,7 +350,6 @@ function describeCliCommand(command: Command): CliDiscoveryCommand {
  */
 function registerActionCommand(
   parent: Command,
-  tool: CompositeTool,
   action: ToolAction,
   commandName: string,
   ctx: DispatchContext,
@@ -482,16 +362,16 @@ function registerActionCommand(
     actionCmd.helpGroup(action.annotations.readOnly ? 'Read commands:' : 'Workflow commands:');
   }
 
-  const actionId = `${tool.name}.${action.name}`;
+  const actionId = action.name;
 
   addFlagsFromSchema(actionCmd, action.schema, action.cli?.flags);
   actionCmd.addHelpText(
     'after',
     '\nString and JSON options accept @<path> to read a file, or - to read stdin. Use @@ for a literal leading @.',
   );
-  const describesSchema = hoisted && action.name === 'inspect';
+  const describesSchema = action.name === 'describe';
   if (describesSchema) {
-    actionCmd.argument('[action]', 'Show the input and output schemas of a named action');
+    actionCmd.argument('[verb]', 'A verb name. When set, describe prints the request schema and the response schema of that verb.');
   }
 
   const acceptsInputFile = hoisted && INPUT_FILE_ACTION_IDS.has(actionId);
@@ -502,8 +382,7 @@ function registerActionCommand(
     );
   }
 
-  const isInspectFollow =
-    tool.name === 'remit_view' && action.name === 'inspect';
+  const isInspectFollow = action.name === 'inspect';
 
   async function runAction(opts: Record<string, unknown>): Promise<void> {
     const { json, follow, ...flagOpts } = opts;
@@ -519,7 +398,7 @@ function registerActionCommand(
         stdinAlreadyUsed = source === '-';
         const read = await readRequestInput(source);
         if (!read.ok) {
-          const err = buildInvalidInput(`${tool.name}/${action.name}: --input ${read.message}`);
+          const err = buildInvalidInput(`${action.name}: --input ${read.message}`);
           emitResult({ success: false, error: err }, isJson, format);
           process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
           return;
@@ -528,7 +407,7 @@ function registerActionCommand(
       }
     }
 
-    const parsed = parseCliFlags(flagOpts, action, `${tool.name}/${action.name}`, fileRequest, stdinAlreadyUsed);
+    const parsed = parseCliFlags(flagOpts, action, `${action.name}`, fileRequest, stdinAlreadyUsed);
     if ('error' in parsed) {
       emitResult({ success: false, error: parsed.error }, isJson, format);
       process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
@@ -542,7 +421,7 @@ function registerActionCommand(
           : undefined;
       if (!featureId) {
         const err = buildInvalidInput(
-          `${tool.name}/${action.name}: --follow requires featureId`,
+          `${action.name}: --follow requires featureId`,
         );
         emitResult({ success: false, error: err }, isJson, format);
         process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
@@ -606,6 +485,12 @@ function registerActionCommand(
     }
 
     emitResult(result, isJson, format);
+    if (result.success && action.name === 'doctor') {
+      const data = result.data as { summary?: { failed?: number } } | undefined;
+      const failed = data?.summary?.failed ?? 0;
+      process.exitCode = failed > 0 ? CLI_EXIT_CODES.HANDLER_ERROR : CLI_EXIT_CODES.SUCCESS;
+      return;
+    }
     process.exitCode = resolveExitCode(result, actionId);
   }
 
@@ -706,11 +591,19 @@ export function commanderErrorToResult(err: CommanderError): {
     'commander.optionMissingArgument',
     'commander.invalidArgument',
     'commander.invalidOptionArgument',
-    'commander.unknownCommand',
     'commander.unknownOption',
     'commander.excessArguments',
     'commander.conflictingOption',
   ]);
+  if (err.code === 'commander.unknownCommand') {
+    return {
+      result: {
+        success: false,
+        error: { code: 'UNKNOWN_TOOL', message: err.message },
+      },
+      exitCode: CLI_EXIT_CODES.INVALID_INPUT,
+    };
+  }
   if (invalidCodes.has(err.code)) {
     return {
       result: {

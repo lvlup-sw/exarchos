@@ -63,10 +63,10 @@ describe('oneshot skill — frontmatter', () => {
     expect(stripped.length).toBeLessThanOrEqual(1024);
   });
 
-  it('oneshotSkill_metadataIncludesMcpServerRemit', () => {
+  it('oneshotSkill_metadataNamesNoMcpServer', () => {
     const raw = readSkill();
     const parsed = parseSkill(raw);
-    expect(parsed.frontmatter).toMatch(/mcp-server:\s*remit/);
+    expect(parsed.frontmatter).not.toMatch(/mcp-server:\s*remit/);
   });
 });
 

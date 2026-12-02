@@ -106,12 +106,12 @@ it.runIf(process.platform === 'linux')('ObservationalReads_Startup_StartsNoGitWi
     const elsewhere = join(f.root, 'elsewhere');
     await mkdir(elsewhere);
     const path = [f.first, f.second, f.rest].join(delimiter);
-    const absent = await f.cli(['describe', '--feature-id', 'startup-absent', '--json'], elsewhere, path);
+    const absent = await f.cli(['inspect', '--feature-id', 'startup-absent', '--json'], elsewhere, path);
     expect(envelope(absent.stdout), absent.stderr).toMatchObject({ success: true });
-    const absentInRepo = await f.cli(['describe', '--feature-id', 'startup-repo', '--json'], f.repo, path);
+    const absentInRepo = await f.cli(['inspect', '--feature-id', 'startup-repo', '--json'], f.repo, path);
     expect(envelope(absentInRepo.stdout), absentInRepo.stderr).toMatchObject({ success: true });
     await f.provision();
-    const present = await f.cli(['describe', '--feature-id', 'startup-present', '--json'], elsewhere, path);
+    const present = await f.cli(['inspect', '--feature-id', 'startup-present', '--json'], elsewhere, path);
     expect(envelope(present.stdout), present.stderr).toMatchObject({ success: true });
     expect(await lines(f.logs.first)).toEqual([]);
     expect(await lines(f.logs.second)).toEqual([]);

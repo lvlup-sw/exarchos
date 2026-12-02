@@ -19,7 +19,7 @@ import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 /** The capabilities of the trusted fixture caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit', 'admission:issue-gate-evidence'];
 
 /** A trusted caller context with a fresh operation identity. */
 function correlation() {

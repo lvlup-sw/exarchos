@@ -75,16 +75,9 @@ const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
     phases: ALL_PHASES,
     roles: ROLE_ANY,
     cli: {
-      /**
-       * The top-level `remit describe` verb maps to `inspect`. The schema `describe` is only a
-       * per-tool subcommand, so the two names do not collide. A build-time guard checks the
-       * top-level namespace.
-       */
-      topLevel: 'describe',
       flags: { featureId: { alias: 'f' } },
       examples: [
-        'remit vw inspect -f my-feature',
-        'remit describe -f my-feature',
+        'remit inspect -f my-feature',
       ],
     },
     /** Admits the projection and the capped `{summary,counts,firstPage}` envelope of dispatch. */

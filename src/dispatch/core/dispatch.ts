@@ -24,7 +24,7 @@ import type { CapabilityResolver } from '../../workflow/capabilities/resolver.js
 import type { StorageBackend } from '../../storage/backend.js';
 import type { RootsClient } from '../../runtime/workspace/discovery.js';
 import type { ElicitationClient } from '../elicitation-dispatch.js';
-import { getFullRegistry, findActionInRegistry, type ToolAction } from '../../registry.js';
+import { getActions, getFullRegistry, findActionInRegistry, findInternalStep, isInternalStep, type ToolAction } from '../../registry.js';
 import { enforceResponseEconomy, ECONOMY_CARRIER_KEYS } from './response-economy.js';
 export { enforceResponseEconomy, ECONOMY_CARRIER_KEYS };
 import {
@@ -53,11 +53,6 @@ import {
   type CallerIdentity,
 } from '../caller-identity.js';
 import {
-  isTaskAugmented,
-  extractTaskOptions,
-  runTasksAugmented,
-} from '../tasks-augmented.js';
-import {
   selectForwardedParameters,
   findIgnoredParameters,
   buildIgnoredParameterError,
@@ -71,7 +66,6 @@ import {
   toPosix,
   ALLOW_STORE_DIVERGENCE_ENV,
 } from '../../utils/paths.js';
-import type { EventSourcedTaskStore } from '../../projections/task-store/event-sourced-task-store.js';
 import type { TreeObserver } from '../../utils/git-tree.js';
 import type { PinnedVerificationProfile } from '../../workflow/verification/profile.js';
 import type { ActionContract, ActionPostcondition, DeclaredSet } from '../../registry/action-contract.js';
@@ -129,14 +123,6 @@ export interface DispatchContext {
    */
   readonly elicitationClient?: ElicitationClient;
   /**
-   * The event-sourced SDK TaskStore. With it, a call that carries the SDK `task: { ttl? }` key goes
-   * through `runTasksAugmented` and returns a `CreateTaskResult`-shaped envelope. Without it,
-   * dispatch uses the one-shot path even when the call carries `task`. An MCP client must also
-   * declare the `tasks` capability, so it cannot opt in with a `task` key alone. A context with no
-   * capability resolver has no such gate.
-   */
-  readonly taskStore?: EventSourcedTaskStore;
-  /**
    * The observer of a claimed worktree. `settle` observes each claimed worktree with it before any gate runs.
    * The composition root sets no observer, so the constrained reader observes the tree through `observeConstrainedClaimedTree`.
    * A caller over MCP or the CLI cannot set the field.
@@ -179,17 +165,16 @@ export function extractSingleMissingRequiredField(
   return key;
 }
 
-function actionIsReadOnly(tool: string, actionName: string, action: ToolAction | undefined): boolean {
-  return action?.annotations?.readOnly === true || isReadOnlyAction(tool, actionName);
+function actionIsReadOnly(actionName: string, action: ToolAction | undefined): boolean {
+  return action?.annotations?.readOnly === true || isReadOnlyAction(actionName);
 }
 
 function isReadOnlyReasonedAbstention(
-  tool: string,
   actionName: string,
   action: ToolAction | undefined,
 ): boolean {
   if (action === undefined) return false;
-  if (!actionIsReadOnly(tool, actionName, action)) return false;
+  if (!actionIsReadOnly(actionName, action)) return false;
   const contract = readActionContract(action);
   if (contract === undefined) return false;
   return contract.ensures.kind === 'none';
@@ -254,22 +239,15 @@ function ensureContractViolatedResult(
 }
 
 /**
- * The composite-tool actions that the `mcp:remit:readonly` tier admits. The readonly gate denies
- * any other action with `CAPABILITY_DENIED` when the caller holds the readonly tier but not
- * `mcp:remit`. A caller with both tiers keeps full access. `'*'` marks a tool where every action
- * is read-only.
+ * Verbs a read-only caller can run.
+ * `doctor` is absent because it appends an event.
  */
-export const READ_ONLY_ACTIONS = {
-  /** `feedback` is absent, because it appends a row. A read-only viewer reads a workflow through `remit_view` `inspect`. */
-  remit_workflow: ['describe'],
-  remit_event: ['describe'],
-  /**
-   * Most actions that append events or change state are absent. `doctor` is absent, because its
-   * handler appends an event on each call.
-   */
-  remit_orchestrate: ['describe', 'read_prepared_capsule'],
-  remit_view: '*',
-} as const;
+export const READ_ONLY_ACTIONS: ReadonlySet<string> = new Set([
+  'describe',
+  'read_prepared_capsule',
+  'inspect',
+  'export',
+]);
 
 export type ReadOnlyActionsMap = typeof READ_ONLY_ACTIONS;
 
@@ -283,43 +261,36 @@ const FRESHNESS_GATE_DIAGNOSTIC_EXEMPT: ReadonlySet<string> = new Set([
 ]);
 
 /** True when the install-freshness gate must not block the action: it is read-only or a diagnostic exemption. */
-function isFreshnessGateExempt(tool: string, action: string): boolean {
-  return isReadOnlyAction(tool, action) || FRESHNESS_GATE_DIAGNOSTIC_EXEMPT.has(action);
+function isFreshnessGateExempt(action: string): boolean {
+  return isReadOnlyAction(action) || FRESHNESS_GATE_DIAGNOSTIC_EXEMPT.has(action);
 }
 
 /**
- * True when `action` on `tool` only reads. The store-divergence check calls it directly, not through
+ * True when `action` only reads. The store-divergence check calls it directly, not through
  * {@link isFreshnessGateExempt}, so `doctor` gets no exemption from that check.
  */
-function isReadOnlyAction(tool: string, action: string): boolean {
-  const allowed = (READ_ONLY_ACTIONS as Record<string, readonly string[] | '*'>)[tool];
-  if (allowed === '*') return true;
-  return allowed !== undefined && allowed.includes(action);
+function isReadOnlyAction(action: string): boolean {
+  return READ_ONLY_ACTIONS.has(action);
 }
 /**
  * Applies the readonly capability gate. It returns `CAPABILITY_DENIED` when the caller holds
- * `mcp:remit:readonly` but not `mcp:remit`, and {@link READ_ONLY_ACTIONS} omits the action.
+ * `remit:readonly` but not `remit`, and {@link READ_ONLY_ACTIONS} omits the action.
  * Otherwise it returns `null`.
  */
 export function enforceReadonlyGate(
-  tool: string,
   action: string,
   resolver: CapabilityResolver | undefined,
 ): ToolResult | null {
   if (!resolver) return null;
-  if (!resolver.has('mcp:remit:readonly')) return null;
-  if (resolver.has('mcp:remit')) return null;
-
-  const allowed = (READ_ONLY_ACTIONS as Record<string, readonly string[] | '*'>)[tool];
-  if (allowed === '*') return null;
-  if (allowed && allowed.includes(action)) return null;
+  if (!resolver.has('remit:readonly')) return null;
+  if (resolver.has('remit')) return null;
+  if (READ_ONLY_ACTIONS.has(action)) return null;
 
   return {
     success: false,
     error: {
       code: 'CAPABILITY_DENIED',
-      message: `Action "${action}" on tool "${tool}" requires the mcp:remit capability; only mcp:remit:readonly is granted.`,
-      tool,
+      message: `Action "${action}" requires the remit capability. Only remit:readonly is granted.`,
       action,
     },
   };
@@ -365,14 +336,13 @@ export function stubCompositeHandler(
 }
 
 /**
- * The dynamic-import factories for each built-in composite. The map is mutable, so a test can inject
- * a throwing loader for the `COMPOSITE_LOAD_FAILED` path. Production code must not change it.
+ * The one verb router.
+ * Tests can replace this loader.
  */
+export const VERB_ROUTER = 'verb';
+
 export const COMPOSITE_HANDLER_LOADERS: Record<string, () => Promise<CompositeHandler>> = {
-  remit_workflow: () => import('../../workflow/composite.js').then((m) => m.handleWorkflow),
-  remit_event: () => import('../../events/composite.js').then((m) => m.handleEvent),
-  remit_orchestrate: () => import('../../verbs/composite.js').then((m) => m.handleOrchestrate),
-  remit_view: () => import('../../projections/views/composite.js').then((m) => m.handleView),
+  [VERB_ROUTER]: () => import('../../verbs/composite.js').then((m) => m.handleOrchestrate),
 };
 
 /**
@@ -409,37 +379,56 @@ export async function dispatch(
   args: Record<string, unknown>,
   ctx: DispatchContext,
 ): Promise<ToolResult> {
-  const preparedDetailRead = tool === 'remit_orchestrate' && args.action === 'read_prepared_capsule';
-  const taskAugmented = isTaskAugmented(args);
-  const taskOptionsRaw = taskAugmented ? (args as { task?: unknown }).task : undefined;
-  if (taskAugmented) {
-    const { task: _stripped, ...rest } = args as { task?: unknown } & Record<string, unknown>;
+  const namedAction = typeof args.action === 'string' ? args.action : undefined;
+  const probeLoader = Object.prototype.hasOwnProperty.call(COMPOSITE_HANDLER_LOADERS, tool) && tool !== VERB_ROUTER;
+  const targetIsVerb = findActionInRegistry(tool) !== undefined || isInternalStep(tool);
+  const actionName = targetIsVerb ? tool : namedAction;
+  if (targetIsVerb && namedAction !== undefined && namedAction !== tool) {
+    return {
+      success: false,
+      error: buildInvalidInput(`${tool}: action "${namedAction}" does not match the verb`),
+    };
+  }
+  if (targetIsVerb && namedAction === undefined && actionName !== undefined) {
+    args = { ...args, action: actionName };
+  }
+  const preparedDetailRead = actionName === 'read_prepared_capsule';
+  if (Object.prototype.hasOwnProperty.call(args, 'task')) {
+    const { task: _stripped, ...rest } = args;
     void _stripped;
     args = rest;
   }
 
-
-  let builtInHandler: CompositeHandler | undefined;
-  try {
-    builtInHandler = await loadCompositeHandler(tool);
-  } catch (loadErr) {
-    return {
-      success: false,
-      error: {
-        code: 'COMPOSITE_LOAD_FAILED',
-        message: `Failed to load composite handler for tool "${tool}": ${loadErr instanceof Error ? loadErr.message : String(loadErr)}`,
-      },
-    };
+  const stubHandler = COMPOSITE_HANDLERS[tool] ?? (actionName !== undefined ? COMPOSITE_HANDLERS[actionName] : undefined);
+  let builtInHandler: CompositeHandler | undefined = stubHandler;
+  if (builtInHandler === undefined) {
+    try {
+      const loaderKey = Object.prototype.hasOwnProperty.call(COMPOSITE_HANDLER_LOADERS, tool)
+        ? tool
+        : VERB_ROUTER;
+      builtInHandler = await loadCompositeHandler(loaderKey);
+    } catch (loadErr) {
+      return {
+        success: false,
+        error: {
+          code: 'COMPOSITE_LOAD_FAILED',
+          message: `Failed to load handler for "${tool}": ${loadErr instanceof Error ? loadErr.message : String(loadErr)}`,
+        },
+      };
+    }
   }
 
-  const registeredTool = getFullRegistry().find((t) => t.name === tool);
+  const registeredActions = getActions();
+  const matchingAction = actionName === undefined
+    ? undefined
+    : findActionInRegistry(actionName) ?? findActionInRegistry(tool, actionName) ?? findInternalStep(actionName);
 
-  if (!builtInHandler || !registeredTool) {
+  if (!builtInHandler || actionName === undefined || (matchingAction === undefined && stubHandler === undefined && !probeLoader)) {
     return {
       success: false,
       error: {
         code: 'UNKNOWN_TOOL',
-        message: `Unknown tool: ${tool}. Available tools: ${getFullRegistry().map((t) => t.name).join(', ')}`,
+        message: `Unknown verb: ${actionName ?? tool}. Available verbs: ${registeredActions.map((action) => action.name).join(', ')}`,
       },
     };
   }
@@ -488,33 +477,11 @@ export async function dispatch(
   return runWithDispatchContext(dispatchCtx, async () => {
   try {
 
-  if (preparedDetailRead && taskAugmented) {
-    return attachMeta({ success: false, error: { code: 'INVALID_INPUT',
-      message: 'read_prepared_capsule does not support task augmentation; call the read directly.' } });
+  if (matchingAction === undefined) {
+    return attachMeta(await builtInHandler({ ...args, action: actionName }, ctx));
   }
 
-  const actionName = args.action;
-  if (typeof actionName !== 'string' || !actionName) {
-    return {
-      success: false,
-      error: buildInvalidInput(
-        `${tool}: required field "action" is missing or not a string`,
-      ),
-    };
-  }
-
-  const matchingAction = registeredTool.actions.find((a) => a.name === actionName);
-  if (!matchingAction) {
-    const valid = registeredTool.actions.map((a) => a.name).join(', ');
-    return {
-      success: false,
-      error: buildInvalidInput(
-        `${tool}: unknown action "${actionName}". Valid actions: ${valid}`,
-      ),
-    };
-  }
-
-  const denied = enforceReadonlyGate(tool, actionName, ctx.capabilityResolver);
+  const denied = enforceReadonlyGate(actionName, ctx.capabilityResolver);
   if (denied) return attachMeta(denied);
 
   let { action: _action, ...rest } = args;
@@ -535,7 +502,7 @@ export async function dispatch(
   const { forwarded: cleanedRest, unshaped } = selectForwardedParameters(
     rest,
     matchingAction,
-    registeredTool.actions,
+    registeredActions,
   );
   let parsed = matchingAction.schema.safeParse(cleanedRest, { reportInput: true });
 
@@ -585,7 +552,7 @@ export async function dispatch(
       error: buildIgnoredParameterError(
         tool,
         matchingAction,
-        registeredTool.actions,
+        registeredActions,
         ignored,
       ),
     });
@@ -593,7 +560,7 @@ export async function dispatch(
 
   args = { action: actionName, ...parsed.data } as Record<string, unknown>;
 
-  if (!isReadOnlyAction(tool, actionName) && storeDivergence !== undefined) {
+  if (!isReadOnlyAction(actionName) && storeDivergence !== undefined) {
     const divergence = storeDivergence;
     if (divergence.active) {
       logger.child({ subsystem: 'store-divergence' }).warn(
@@ -634,7 +601,7 @@ export async function dispatch(
   })();
   await runSessionMachineryConsumedInterceptor(ctx.eventStore, streamId, actionName);
 
-  if (!isFreshnessGateExempt(tool, actionName)) {
+  if (!isFreshnessGateExempt(actionName)) {
     const freshness = evaluateInstallFreshness({});
     if (freshness.status === 'blocked') {
       logger.child({ subsystem: 'install-freshness' }).warn(
@@ -672,33 +639,14 @@ export async function dispatch(
     }
     return { ...budgeted, _perf: { ms: Math.round(performance.now() - startedAt), bytes, tokens: Math.ceil(bytes / 4) } };
   };
-  const taskCapabilityGate =
-    ctx.capabilityResolver === undefined ||
-    ctx.capabilityResolver.isTaskSupportDeclared();
-  if (taskAugmented && ctx.taskStore && taskCapabilityGate) {
-    const taskOptions = extractTaskOptions(taskOptionsRaw);
-    const request: Parameters<typeof runTasksAugmented>[0]['request'] = {
-      method: 'tools/call',
-      params: { name: tool, arguments: args },
-    };
-    const requestId = `dispatch:${dispatchCtx.operationId}`;
-    result = await runTasksAugmented({
-      taskStore: ctx.taskStore,
-      taskOptions,
-      requestId,
-      request,
-      execute,
-    });
-  } else {
-    result = await execute();
-  }
+  result = await execute();
 
   const dispatchedActionName = typeof args.action === 'string' ? args.action : '';
   const dispatchedAction =
     dispatchedActionName === '' ? undefined : findActionInRegistry(tool, dispatchedActionName);
   const dispatchedContract = dispatchedAction === undefined ? undefined : readActionContract(dispatchedAction);
   const observedStreamId = observationStreamId(args, dispatchedContract);
-  const readOnlyAbstention = isReadOnlyReasonedAbstention(tool, dispatchedActionName, dispatchedAction);
+  const readOnlyAbstention = isReadOnlyReasonedAbstention(dispatchedActionName, dispatchedAction);
 
   const emissionVerdict = await runEmissionVerifierInterceptor(ctx.eventStore, {
     tool,
@@ -706,7 +654,7 @@ export async function dispatch(
     operationId: dispatchCtx.operationId,
     streamId: observedStreamId,
     declared: verifierDeclaredEmissions(dispatchedContract),
-    handlerStubbed: STUBBED_COMPOSITES.has(tool),
+    handlerStubbed: STUBBED_COMPOSITES.has(tool) || STUBBED_COMPOSITES.has(dispatchedActionName),
     handlerSucceeded: result.success,
     readOnlyAbstention,
     reply: result.data,
@@ -774,6 +722,7 @@ export async function dispatch(
     dispatchedContract !== undefined &&
     dispatchedContract.ensures.kind === 'declared' &&
     !STUBBED_COMPOSITES.has(tool) &&
+    !STUBBED_COMPOSITES.has(dispatchedActionName) &&
     !readOnlyAbstention &&
     !didNotRun(result)
   ) {

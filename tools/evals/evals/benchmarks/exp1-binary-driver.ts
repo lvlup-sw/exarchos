@@ -1,28 +1,15 @@
 /**
- * Exp 1: a before/after diff of delegation classification, driven through real binaries.
+ * Exp 1: a before/after diff of delegation classification.
  *
- * The driver spawns `<binary> mcp` for each reference binary and calls `prepare_delegation` over
- * the stamped spec corpus. Then it diffs the returned `taskClassifications`. An in-process call to
- * `classifyTask` cannot prove that a fix shipped in a built artifact.
- *
- * The before arm sends `tasks` with no `planPath`, because the pre-fix binaries do not support it.
- * These binaries return the heuristic classification. The after arm sends `planPath`, so the binary
- * lifts the authored risk tiers and boundary stamps from the spec.
- *
- * A binary that does not dispatch a spec records a `blocked` result, never a modeled number. The
- * diff core (`diffClassifications` and its helpers) is pure and spawns nothing.
+ * The comparison core is pure and spawns nothing.
+ * The binary arm records a blocked result for each spec.
+ * The MCP client that used to drive the binaries is gone.
  */
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { z } from 'zod';
-import {
-  createV2Client,
-  createV2StdioClientTransport,
-  connectV2Client,
-} from '../../../../src/contract/sdk/seam.js';
 import { parseTaskStamps } from './parse-task-stamps.js';
 import { DEFAULT_SPEC_DIR } from '../../../../src/config/artifacts.js';
 import { stampProvenance, type ProvenanceStamped } from '../provenance.js';
@@ -386,158 +373,20 @@ export type SpecRunResult =
   | { readonly ok: false; readonly blocked: { readonly reason: string; readonly detail: string } };
 
 /**
- * Runtime schema for the MCP tool envelope. The driver crosses into the real binary here, so Zod
- * validates the payload instead of a cast. A malformed response stops here and does not reach the
- * diff or the CSV.
- */
-const EnvelopeSchema = z.object({
-  success: z.boolean().optional(),
-  error: z.object({ code: z.string().optional(), message: z.string().optional() }).optional(),
-  data: z
-    .object({
-      ready: z.boolean().optional(),
-      blockers: z.array(z.unknown()).optional(),
-      taskClassifications: z
-        .array(
-          z.object({
-            taskId: z.string(),
-            riskTier: z.string().optional(),
-            boundaryTouching: z.boolean().optional(),
-            verificationSequence: z.array(z.string()).optional(),
-          }),
-        )
-        .optional(),
-    })
-    .optional(),
-});
-type EnvelopeShape = z.infer<typeof EnvelopeSchema>;
-
-/** Parse + validate the tool envelope. Fail-honest: a non-JSON or off-schema
- *  payload returns a reason string (caller records a `blocked` result) rather than
- *  throwing and crashing the whole run. */
-function parseEnvelope(
-  res: { content?: Array<{ type: string; text?: string }> },
-): { ok: true; env: EnvelopeShape } | { ok: false; reason: string } {
-  const text = res.content?.find((c) => c.type === 'text')?.text ?? '{}';
-  let json: unknown;
-  try {
-    json = JSON.parse(text);
-  } catch (err) {
-    return { ok: false, reason: `malformed JSON from binary: ${err instanceof Error ? err.message : String(err)}` };
-  }
-  const parsed = EnvelopeSchema.safeParse(json);
-  if (!parsed.success) {
-    return { ok: false, reason: `envelope failed schema: ${parsed.error.issues[0]?.message ?? 'invalid shape'}` };
-  }
-  return { ok: true, env: parsed.data };
-}
-
-function toSnapshots(env: EnvelopeShape): ClassificationSnapshot[] {
-  return (env.data?.taskClassifications ?? []).map((c) => ({
-    taskId: c.taskId,
-    riskTier: c.riskTier ?? null,
-    boundaryTouching: c.boundaryTouching ?? null,
-    verificationSequence: c.verificationSequence ?? [],
-  }));
-}
-
-/**
- * Spawns `<binary> mcp` and drives each corpus spec through it. For each spec, it seeds a ready
- * delegation stream: a plan-review transition, the plan artifact, and one `task.assigned` per task.
- * Then it calls `remit_orchestrate prepare_delegation`, with `planPath` for the after arm only.
- * A spec that does not dispatch records a `blocked` result.
- *
- * Each binary gets one server process and one fresh event store (`WORKFLOW_STATE_DIR`). Each spec
- * is an isolated `featureId` stream, folded to `/^[a-z0-9-]+$/` because stream ids must match it.
- * The connect call is inside the `try`, so a handshake failure still closes the client and removes
- * the state directory.
+ * One blocked result for each spec.
+ * The MCP client is gone, so this arm does not spawn a binary.
  */
 export async function runArmOverCorpus(
   ref: BinaryRef,
   corpus: readonly CorpusSpecTasks[],
-  serverRoot: string,
+  _serverRoot: string,
 ): Promise<Map<string, SpecRunResult>> {
-  const stateDir = fs.mkdtempSync(path.join(path.dirname(serverRoot), `exp1-state-${ref.label}-`));
-  const transport = createV2StdioClientTransport({
-    command: ref.binaryPath,
-    args: ['mcp'],
-    cwd: serverRoot,
-    env: Object.fromEntries(
-      Object.entries({ ...process.env, WORKFLOW_STATE_DIR: stateDir }).filter(
-        (entry): entry is [string, string] => entry[1] !== undefined,
-      ),
-    ),
-  });
-  const client = createV2Client({ name: 'exp1-driver', version: '0.0.0' }, { capabilities: {} });
-
   const results = new Map<string, SpecRunResult>();
-  try {
-    await connectV2Client(client, transport);
-    for (const spec of corpus) {
-      const featureId = `exp1-${ref.label}-${spec.specId}`
-        .toLowerCase()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
-      const append = (event: unknown): Promise<unknown> =>
-        client.callTool({
-          name: 'remit_event',
-          arguments: { action: 'append', stream: featureId, event },
-        });
-
-      await append({
-        type: 'workflow.transition',
-        data: { from: 'plan', to: 'plan-review', trigger: 'manual', featureId },
-      });
-      await append({ type: 'state.patched', data: { patch: { 'artifacts.plan': spec.specPath } } });
-      for (const t of spec.tasks) {
-        await append({ type: 'task.assigned', data: { taskId: t.id, title: t.title } });
-      }
-
-      const args: Record<string, unknown> = {
-        action: 'prepare_delegation',
-        featureId,
-        nativeIsolation: true,
-        tasks: spec.tasks.map((t) => ({ id: t.id, title: t.title })),
-      };
-      if (ref.arm === 'after') args['planPath'] = spec.specPath;
-
-      const res = await client.callTool({ name: 'remit_orchestrate', arguments: args });
-      const parsed = parseEnvelope(res as { content?: Array<{ type: string; text?: string }> });
-      if (!parsed.ok) {
-        results.set(spec.specId, {
-          ok: false,
-          blocked: { reason: 'ENVELOPE_PARSE_FAILED', detail: parsed.reason },
-        });
-        continue;
-      }
-      const env = parsed.env;
-
-      if (env.success !== true) {
-        results.set(spec.specId, {
-          ok: false,
-          blocked: {
-            reason: env.error?.code ?? 'DISPATCH_FAILED',
-            detail: env.error?.message ?? 'prepare_delegation returned success=false',
-          },
-        });
-        continue;
-      }
-      if (!env.data?.taskClassifications) {
-        results.set(spec.specId, {
-          ok: false,
-          blocked: {
-            reason: 'NO_CLASSIFICATIONS',
-            detail: `ready=${env.data?.ready}; blockers=${JSON.stringify(env.data?.blockers ?? [])}`,
-          },
-        });
-        continue;
-      }
-      results.set(spec.specId, { ok: true, classifications: toSnapshots(env) });
-    }
-  } finally {
-    await client.close();
-    fs.rmSync(stateDir, { recursive: true, force: true });
+  for (const spec of corpus) {
+    results.set(spec.specId, {
+      ok: false,
+      blocked: { reason: 'MCP_CLIENT_REMOVED', detail: `no MCP client for ${ref.label}` },
+    });
   }
   return results;
 }

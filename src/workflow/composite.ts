@@ -1,17 +1,16 @@
 /**
- * The composite `remit_workflow` handler. It routes the two kept actions, `feedback` and `describe`,
- * and wraps a success in the `Envelope<T>` through `envelopeWrap`. An error passes through unchanged.
- * The workflow writers and reads are retired, and the adapters refuse them first.
+ * Routes `feedback` and `describe`.
+ * A success is wrapped in the envelope. An error passes through unchanged.
  * An in-process caller that names another action gets `UNKNOWN_ACTION`.
  */
 import { handleFeedback } from './feedback.js';
 import { handleDescribe } from '../describe/handler.js';
-import { TOOL_REGISTRY } from '../registry.js';
+import { getActions } from '../registry.js';
 import { type ToolResult } from '../format.js';
 import type { DispatchContext } from '../dispatch/core/dispatch.js';
 import { envelopeWrap } from '../envelope-wrap.js';
 
-const workflowActions = TOOL_REGISTRY.find(t => t.name === 'remit_workflow')!.actions;
+const workflowActions = getActions().filter((action) => action.name === 'feedback' || action.name === 'describe');
 
 /** Routes `action` to its workflow handler. */
 export async function handleWorkflow(
@@ -30,7 +29,7 @@ export async function handleWorkflow(
         await handleDescribe(
           rest as Parameters<typeof handleDescribe>[0],
           workflowActions,
-          { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'remit_workflow' },
+          { includeStateSchema: true, projectConfig: ctx.projectConfig, tool: 'remit' },
         ),
         startedAt,
       );

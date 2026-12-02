@@ -237,7 +237,7 @@ describe('onboard failure modes (DR-10, task 019)', () => {
       expect(result.error).toBeDefined();
       expect(result.error?.code).toBe('ONBOARD_RESIDUAL_BLOCKING');
       expect(result.error?.suggestedFix).toBeDefined();
-      expect(result.error?.suggestedFix?.tool).toBe('remit_orchestrate');
+      expect(result.error?.suggestedFix?.tool).toBe('doctor');
       expect((result.error?.suggestedFix?.params as { action?: string })?.action).toBe('doctor');
 
       expect(result.error?.message).toContain('plugin-version-match');

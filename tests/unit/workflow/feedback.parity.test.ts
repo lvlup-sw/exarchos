@@ -53,7 +53,7 @@ describe('remit_workflow.feedback CLI/MCP parity (INV-2, #1319)', () => {
       action: 'feedback',
       message,
     });
-    const { result: cliResult, exitCode } = await harnessCallCli(cliCtx, 'wf', 'feedback', {
+    const { result: cliResult, exitCode } = await harnessCallCli(cliCtx, 'feedback', {
       message,
     });
 
@@ -79,7 +79,7 @@ describe('remit_workflow.feedback CLI/MCP parity (INV-2, #1319)', () => {
       message,
       sessionContext,
     });
-    const { result: cliResult, exitCode } = await harnessCallCli(cliCtx, 'wf', 'feedback', {
+    const { result: cliResult, exitCode } = await harnessCallCli(cliCtx, 'feedback', {
       message,
       sessionContext,
     });

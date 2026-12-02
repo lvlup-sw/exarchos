@@ -38,7 +38,6 @@ const PINNED_ROSTER: ReadonlyArray<{
   { category: 'plugin', name: 'plugin-version-match' },
   { category: 'plugin', name: 'install-freshness' },
   { category: 'invariants', name: 'invariants-catalog' },
-  { category: 'invariants', name: 'action-contract-closure' },
   { category: 'verification', name: 'verification-toolchain' },
 ];
 
@@ -124,11 +123,11 @@ describe('doctor roster characterization (T0 baseline)', () => {
    * The schema check proves that each entry returns a valid `CheckResult`.
    */
   it('DoctorRoster_CurrentBuild_ExactlyNineteenChecksWithStableNames', async () => {
-    expect(ALL_CHECKS).toHaveLength(16);
-    expect(PINNED_ROSTER).toHaveLength(16);
+    expect(ALL_CHECKS).toHaveLength(15);
+    expect(PINNED_ROSTER).toHaveLength(15);
 
     const results = await runRoster();
-    expect(results).toHaveLength(16);
+    expect(results).toHaveLength(15);
 
     const observedIdentity = results.map((r) => ({
       category: r.category,
@@ -137,7 +136,7 @@ describe('doctor roster characterization (T0 baseline)', () => {
     expect(observedIdentity).toEqual(PINNED_ROSTER);
 
     const observedNames = new Set(results.map((r) => r.name));
-    expect(observedNames.size).toBe(16);
+    expect(observedNames.size).toBe(15);
     for (const { name } of PINNED_ROSTER) {
       expect(observedNames.has(name)).toBe(true);
     }

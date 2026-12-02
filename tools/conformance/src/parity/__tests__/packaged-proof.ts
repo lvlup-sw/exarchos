@@ -15,7 +15,6 @@ import {
   TOOL_REGISTRY,
   type CompositeTool,
 } from '../../../../../src/registry.js';
-import { deriveMetaModel } from '../../../../../src/contract/compiler/meta-model.js';
 import {
   FAILURE_LAYERS,
   STABLE_ERROR_REGISTRY,
@@ -77,18 +76,17 @@ export function derivePackagedCliPlan(
   const toolCliByName = new Map<string, string>();
   for (const tool of registry) toolCliByName.set(tool.name, toolCliName(tool));
 
-  const meta = deriveMetaModel(registry);
-  const plan = meta.actions.map((a): PackagedActionPlan => {
-    const cliName = toolCliByName.get(a.tool) ?? a.tool.replace(/^remit_/, '');
-    return {
-      actionId: a.actionId,
-      toolName: a.tool,
+  const plan = registry.flatMap((tool): PackagedActionPlan[] => {
+    const cliName = toolCliByName.get(tool.name) ?? tool.name.replace(/^remit_/, '');
+    return tool.actions.map((action) => ({
+      actionId: action.name,
+      toolName: tool.name,
       toolCliName: cliName,
-      actionCliName: a.policy.presentation.cliAlias ?? a.action,
-      alias: a.policy.presentation.cliAlias,
-      topLevel: a.policy.presentation.topLevel,
-      cancellable: a.policy.cancellation.cancellable,
-    };
+      actionCliName: action.cli?.alias ?? action.name,
+      alias: action.cli?.alias ?? null,
+      topLevel: action.cli?.topLevel ?? null,
+      cancellable: action.longRunning === true,
+    }));
   });
   return [...plan].sort((x, y) => byString(x.actionId, y.actionId));
 }

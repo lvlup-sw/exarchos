@@ -1,14 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  CLI_SURFACE_FILE,
-  serializedCliSurfaceBaseline,
-} from './cli/cli-surface.js';
-import {
-  PROOF_FIXTURES_FILE,
-  serializedProofBaseline,
-} from './compiler/generate.js';
 import { EVENT_ANNOTATIONS } from '../events/event-annotations.js';
 import { TOOL_REGISTRY } from '../registry.js';
 
@@ -18,12 +10,7 @@ export const REGISTERED_ACTIONS_SNAPSHOT_FILE = path.join(
   'tools/audit/registered-actions-snapshot.json',
 );
 
-const VISIBLE_TOOL_NAMES: readonly string[] = [
-  'remit_event',
-  'remit_orchestrate',
-  'remit_view',
-  'remit_workflow',
-];
+const VISIBLE_TOOL_NAMES: readonly string[] = ['remit'];
 
 export interface SnapshotTool {
   readonly name: string;
@@ -100,19 +87,21 @@ export function snapshotMatchesLiveRegistry(
     JSON.stringify(recorded.counts) === JSON.stringify(live.counts) &&
     JSON.stringify(recorded.tools) === JSON.stringify(live.tools) &&
     JSON.stringify(recorded.eventTypes) === JSON.stringify(live.eventTypes) &&
-    recorded.counts.visibleTools === 4 &&
+    recorded.counts.visibleTools === VISIBLE_TOOL_NAMES.length &&
     JSON.stringify(recorded.tools.filter((tool) => !tool.hidden).map((tool) => tool.name).sort(byName)) ===
       JSON.stringify([...VISIBLE_TOOL_NAMES].sort())
   );
 }
 
+/**
+ * The compiled CLI surface and the proof fixtures are gone.
+ * The check is true when those generated files stay absent.
+ */
 export function generatedProjectionsMatchLive(): boolean {
-  const proofFirst = serializedProofBaseline();
-  const cliFirst = serializedCliSurfaceBaseline();
+  const generatedDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cli', 'generated');
+  const compilerDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'compiler', 'generated');
   return (
-    proofFirst === serializedProofBaseline() &&
-    proofFirst === readFileSync(PROOF_FIXTURES_FILE, 'utf8') &&
-    cliFirst === serializedCliSurfaceBaseline() &&
-    cliFirst === readFileSync(CLI_SURFACE_FILE, 'utf8')
+    !existsSync(path.join(generatedDir, 'cli-surface.json')) &&
+    !existsSync(path.join(compilerDir, 'proof-fixtures.json'))
   );
 }

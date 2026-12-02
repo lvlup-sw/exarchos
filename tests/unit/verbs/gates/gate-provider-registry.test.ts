@@ -124,7 +124,7 @@ describe('gate provider registry', () => {
    * prepare_synthesis and the seven gated internal steps.
    */
   it('binds each provider to one real orchestrate action in the production registry', () => {
-    const orchestrate = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === 'remit_orchestrate');
+    const orchestrate = withInternalSteps(TOOL_REGISTRY).find((tool) => tool.name === 'remit');
     expect(orchestrate).toBeDefined();
 
     const ownedActions = orchestrate!.actions.filter((action) => action.gate?.gateClass);

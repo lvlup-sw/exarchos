@@ -596,17 +596,13 @@ describe('identifier stability across decomposition', () => {
       TOOL_REGISTRY.map((tool) => [tool.name, tool.actions.map((a) => a.name)]),
     );
     expect(order).toEqual({
-      remit_workflow: ['feedback', 'describe'],
-      remit_event: ['describe'],
-      remit_orchestrate: [
+      remit: [
         'doctor',
         'onboard',
         'prepare',
         'read_prepared_capsule',
         'settle',
-        'describe',
-      ],
-      remit_view: [
+        'feedback',
         'inspect',
         'export',
         'describe',
@@ -636,20 +632,14 @@ describe('identifier stability across decomposition', () => {
   });
 
   /**
-   * The composite-tool invariant: four visible composite tools, and each tool
-   * has an action discriminator. The expected names are literals here, so a
-   * snapshot that drifts with a wrong tree does not make this test pass.
+   * One visible group holds every public verb.
+   * The expected name is a literal, so a snapshot that drifts with a wrong tree does not make this test pass.
    */
   it('CompositeToolSurface_MatchesINV5d', () => {
     const live = liveTools();
     const visible = live.filter((t) => !t.hidden);
 
-    expect(visible.map((t) => t.name).sort()).toEqual([
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-      'remit_workflow',
-    ]);
+    expect(visible.map((t) => t.name).sort()).toEqual(['remit']);
     for (const tool of live) {
       expect(tool.actions.length, `${tool.name} declares no action discriminator`).toBeGreaterThan(0);
     }

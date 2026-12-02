@@ -92,7 +92,7 @@ function args(s: Store, tasks = [A, B]) {
 }
 function settle(s: Store, overrides: Record<string, unknown> = {}, ctx = s.ctx) {
   return runAsTrustedCaller(s.stateDir, () => handleSettle({ ...args(s), ...overrides }, s.stateDir, ctx,
-    { execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate') }));
+    { execute: productionExecuteDeps(ACTION_HANDLERS, 'verb') }));
 }
 async function receipt(s: Store, overrides: Record<string, unknown> = {}) {
   const result = await settle(s, overrides);

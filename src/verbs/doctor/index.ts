@@ -42,7 +42,6 @@ import { staleSkillDirs } from './checks/stale-skill-dirs.js';
 import { pluginSkillHashSync } from './checks/plugin-skill-hash-sync.js';
 import { pluginVersionMatch } from './checks/plugin-version-match.js';
 import { installFreshness } from './checks/install-freshness.js';
-import { actionContractClosure } from './checks/action-contract-closure.js';
 import { invariantsCatalog } from './checks/invariants-catalog.js';
 import { verificationToolchain } from './checks/verification-toolchain.js';
 
@@ -64,7 +63,6 @@ export const ALL_CHECKS: ReadonlyArray<CheckFn> = [
   pluginVersionMatch,
   installFreshness,
   invariantsCatalog,
-  actionContractClosure,
   verificationToolchain,
 ];
 

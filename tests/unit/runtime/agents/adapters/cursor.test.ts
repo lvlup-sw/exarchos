@@ -65,7 +65,7 @@ describe('CursorAdapter', () => {
       'fs:read',
       'fs:write',
       'shell:exec',
-      'mcp:remit',
+      'remit',
       'isolation:worktree',
       'session:resume',
       'subagent:completion-signal',

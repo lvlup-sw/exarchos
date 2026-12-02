@@ -1,4 +1,4 @@
-/** The `doctor` registration of `remit_orchestrate`: the local environment diagnosis and its `--fix` repair. */
+/** The `doctor` registration of `remit`: the local environment diagnosis and its `--fix` repair. */
 import { vacuityWaiver } from '../../../output-schema-declaration.js';
 import { z } from 'zod';
 import { declared, none, withActionContract } from '../../action-contract.js';
@@ -26,7 +26,7 @@ export const doctorActions: readonly BuiltinToolAction[] = [
       }),
       phases: ALL_PHASES,
       roles: ROLE_ANY,
-      outputSchema: vacuityWaiver('remit_orchestrate.doctor'),
+      outputSchema: vacuityWaiver('remit.doctor'),
       /**
        * `doctor` appends an event on each call, so the annotation is a local mutation. A read-only
        * annotation lets a read-only client cause event-store writes.

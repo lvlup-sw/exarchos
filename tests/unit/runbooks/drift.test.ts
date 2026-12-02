@@ -10,7 +10,7 @@
 import { describe, it, expect } from 'vitest';
 import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
 import { ALL_RUNBOOKS, CRITIC_STAGE, TASK_COMPLETION, TASK_FIX } from '../../../src/runbooks/definitions.js';
-import { contractEmissionsOf, findStepOrAction, getFullRegistry, withInternalSteps } from '../../../src/registry.js';
+import { contractEmissionsOf, findStepOrAction, getFullRegistry, INTERNAL_STEP_TOOL, isInternalStep, withInternalSteps } from '../../../src/registry.js';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
 import type { RunbookDefinition } from '../../../src/runbooks/types.js';
 
@@ -117,7 +117,8 @@ describe('Runbook drift detection', () => {
     for (const tool of withInternalSteps(getFullRegistry())) {
       for (const action of tool.actions) {
         if (action.gate?.blocking === true) {
-          blockingGateActions.push({ tool: tool.name, action: action.name });
+          const owner = isInternalStep(action.name) ? INTERNAL_STEP_TOOL : tool.name;
+          blockingGateActions.push({ tool: owner, action: action.name });
         }
       }
     }

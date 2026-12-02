@@ -65,7 +65,7 @@ export const PreparedDetailOutputSchema = EnvelopeSchema(z.object({
     stage: z.object({ kind: z.literal('task-batch'), stepId: SharedStableIdSchema }).strict(),
     context: CapsuleTaskContextSchema, resultContract: z.array(CapsuleFieldDescriptorSchema),
   }).strict()).max(10),
-  continuation: z.object({ tool: z.literal('remit_orchestrate'), action: z.literal('read_prepared_capsule'),
+  continuation: z.object({ action: z.literal('read_prepared_capsule'),
     arguments: z.object({ streamId: SharedStableIdSchema, capsuleVersion: z.number().int().positive().max(Number.MAX_SAFE_INTEGER),
       offset: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER), limit: z.number().int().min(1).max(10) }).strict(),
   }).strict().optional(),

@@ -908,7 +908,7 @@ describe('the capped settle receipt', () => {
   it.each([
     ['ADecisionRoundThatRevisedTheDesign', maximalDecidedReceipt(), 0],
     ['ADecisionRoundThatRevisedNothing', maximalDecidedReceipt(false), 3],
-    ['ASubmittingRound', maximalSubmittedCorrectiveReceipt(), 15],
+    ['ASubmittingRound', maximalSubmittedCorrectiveReceipt(), 16],
   ] satisfies [string, WireReceipt, number][])(
     'SettleEconomy_TheCorrectiveReceiptOf_%s_AtTheInputBounds_KeepsTheCountAndListsTheEntriesThatFit',
     (_form, receipt, listed) => {
@@ -1096,7 +1096,6 @@ describe('the capped settle receipt', () => {
     );
     expect((dispatched._meta as { truncated?: unknown }).truncated).toBe(true);
     const detailRead = {
-      tool: 'remit_view',
       action: 'export',
       arguments: { featureId: receipt.streamId },
     };

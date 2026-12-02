@@ -161,7 +161,7 @@ const AGENT_SPEC_CALLER: Record<AgentSpecId, 'worker' | 'reviewer'> = {
 const AGENT_SPEC_TYPE = /^(?:remit:)?remit-(.+)$/;
 
 /** One Remit `tool_use` block, with the id and the name of the block read together. */
-const TOOL_USE_PATTERN = /"type":"tool_use","id":"(toolu_[A-Za-z0-9_]+)","name":"mcp__[^"]*__remit_[a-z_]+"/g;
+const TOOL_USE_PATTERN = /"type":"tool_use","id":"(toolu_[A-Za-z0-9_]+)","name":"mcp__[^"]*__remit(?:_[a-z_]+)?"/g;
 
 /** The callers whose calls are a finding, with the reason of each. */
 const FINDING_REASONS: readonly { readonly caller: Caller; readonly reason: string }[] = [
@@ -309,15 +309,24 @@ function readMeta(absoluteJsonl: string): SubagentMeta {
   return { hasMeta: true, agentType: stringField(parsed, 'agentType'), workflowPhase: stringField(parsed, 'workflowPhase') };
 }
 
+/** Composite tool names that old transcripts still use. Their calls stay retired. */
+const RETIRED_TOOL_NAMES: ReadonlySet<string> = new Set([
+  'remit_workflow',
+  'remit_orchestrate',
+  'remit_view',
+  'remit_event',
+]);
+
 /** Maps a raw tool name to the registry tool named by the text after its last `__`. */
 function registryToolOf(registry: RegistrySnapshot, name: string, file: string): RegistryTool {
   const at = name.lastIndexOf('__');
   const toolName = at === -1 ? name : name.slice(at + 2);
   const tool = registry.tools.find((candidate) => candidate.name === toolName);
-  if (tool === undefined) {
-    throw new ObservedCallCountError('UNKNOWN_REMIT_TOOL', `${file}: ${name} maps to no registry tool`);
+  if (tool !== undefined) return tool;
+  if (RETIRED_TOOL_NAMES.has(toolName)) {
+    return { name: toolName, hidden: true, actions: [] };
   }
-  return tool;
+  throw new ObservedCallCountError('UNKNOWN_REMIT_TOOL', `${file}: ${name} maps to no registry tool`);
 }
 
 /** Reads one file of the tree. It counts each nonblank line that does not parse, and it keeps the Remit call events. */
@@ -382,7 +391,9 @@ function callerOf(file: ParsedFile): { readonly caller: Caller; readonly rule: C
   const spec = AGENT_SPEC_TYPE.exec(file.meta.agentType ?? '')?.[1];
   if (spec !== undefined && isAgentSpecId(spec)) return { caller: AGENT_SPEC_CALLER[spec], rule: 2 };
   const governs = file.events.some(
-    (event) => event.tool.name === 'remit_orchestrate' && (event.action === 'prepare' || event.action === 'settle'),
+    (event) =>
+      (event.tool.name === 'remit' || event.tool.name === 'remit_orchestrate') &&
+      (event.action === 'prepare' || event.action === 'settle'),
   );
   if (governs) return { caller: 'coordinator', rule: 3 };
   if (!file.meta.hasMeta || file.meta.agentType === null) return { caller: 'unknown', rule: 4 };
@@ -515,6 +526,12 @@ const RETIRED_CALLS: ReadonlySet<string> = new Set([
   'remit_view.wait',
   'remit_view.worktrees',
   'remit_sync.now',
+  'remit_orchestrate.prepare',
+  'remit_orchestrate.settle',
+  'remit_orchestrate.read_prepared_capsule',
+  'remit_orchestrate.describe',
+  'remit_workflow.describe',
+  'remit_view.export',
 ]);
 
 /**

@@ -35,7 +35,7 @@ import { approvedPlanIntent, approvedProfileDigest, task, textOf } from '../../.
 const STREAM = 'feat-prepare-config';
 const INTEGRATION_BRANCH = 'feature/prepare-config';
 const COMPILED_AT = '2026-10-25T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit'];
 /** The commit that each seam resolves for the base. */
 const BASE_COMMIT = '7'.repeat(40);
 

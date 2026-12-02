@@ -304,13 +304,20 @@ export class SqliteBackend implements StorageBackend {
     const table = this.db.prepare(
       "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
     );
-    const hasEvents = table.get('events') !== undefined;
-    const hasLedger = table.get('schema_version') !== undefined;
+    const hasEvents = table.get('events') != null;
+    const hasLedger = table.get('schema_version') != null;
     if (!hasEvents && !hasLedger) {
       this.db.exec(SCHEMA_DDL);
       this.db
-        .prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)')
+        .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
         .run(SCHEMA_VERSION, new Date().toISOString());
+      const stamped = this.db
+        .prepare('SELECT MAX(version) AS version FROM schema_version')
+        .get() as { version: number | null };
+      if (stamped?.version !== SCHEMA_VERSION) {
+        this.close();
+        throw new OlderRemitStateError(this.dbPath);
+      }
       return;
     }
     const row = hasLedger

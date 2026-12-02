@@ -77,7 +77,7 @@ const SECOND = 'task-second';
 /** The version of the capsule of each case. Each case prepares one capsule. */
 const VERSION = 7;
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 /** The deviation of each held batch. The capsule lists its kind as material, so the batch waits on a decision. */
 const MATERIAL: ProposedDeviation = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite' };
 /** The bytes of the config that prepare read, in the cases that edit the config. A comment loads as an empty config. */
@@ -218,7 +218,7 @@ async function settle(
 ): Promise<ToolResult> {
   return runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, capsuleVersion: VERSION, ...raw }, stateDir, wiring(projectConfig), {
-      execute: productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'remit_orchestrate'),
+      execute: productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'verb'),
     }),
   );
 }

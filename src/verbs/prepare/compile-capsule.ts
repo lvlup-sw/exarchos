@@ -89,7 +89,7 @@ const DESIGN_REFERENCE_SOURCE_ID = 'design-reference';
  */
 const SEGMENT_GATES: ReadonlySet<string> = new Set(
   TASK_COMPLETION.steps
-    .filter((step) => step.tool === 'remit_orchestrate' && step.action.startsWith('check_'))
+    .filter((step) => step.tool === 'verb' && step.action.startsWith('check_'))
     .map((step) => step.action),
 );
 
@@ -321,7 +321,7 @@ function delegatedTaskResultFields(): { name: string; type: CapsuleFieldType; re
  */
 function delegatedEvidenceKinds(): string[] {
   return VERIFICATION_GATE_NAMES.map((name) => {
-    const gateClass = findInternalStep('remit_orchestrate', name)?.gate?.gateClass;
+    const gateClass = findInternalStep(name)?.gate?.gateClass;
     if (typeof gateClass !== 'string' || gateClass.length === 0) {
       throw new Error(`the ladder gate '${name}' declares no gate class to admit evidence under`);
     }

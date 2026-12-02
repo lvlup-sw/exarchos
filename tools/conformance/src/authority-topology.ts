@@ -315,7 +315,7 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
           'commands are projected from the registry descriptors + CLI hints, so a registry change moves them',
         ),
         authoritative(
-          "the 8 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
+          "the 6 hand-written `.command('…')` literals in `adapters/cli/cli.ts`",
         ),
       ]),
       enforceFrom: Object.freeze({
@@ -325,8 +325,8 @@ export const AUTHORITY_TOPOLOGY: Readonly<Record<ContractBoundaryId, AuthorityTo
       }),
       provenance: Object.freeze({ kind: 'derived', from: 'declaration-kinds' }),
       measured:
-        '8 literals remain after the stdio cutover: doctor, version, feedback, schema, ' +
-        'emissions, onboard, init and install-skills. Each has an owner and expiry in the ' +
+        '6 literals remain after the verb cutover: version, feedback, schema, ' +
+        'emissions, init and install-skills. Each has an owner and expiry in the ' +
         'CLI derivation allowlist. DR-19 retires the remaining literals.',
     }),
 

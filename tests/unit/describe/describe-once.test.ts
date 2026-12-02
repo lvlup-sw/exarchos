@@ -18,7 +18,7 @@ import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
 /** The highest estimated token count that the `describe` reply of `settle` can have. */
 const SETTLE_DESCRIBE_CEILING_TOKENS = 7500;
 /** The number of registered actions after the workflow views retired. */
-const MIN_REGISTERED_ACTIONS = 12;
+const MIN_REGISTERED_ACTIONS = 9;
 
 /** Gives true when a value is a plain object record. */
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -68,7 +68,7 @@ describe('describe returns each output schema once', () => {
   it('DescribeAction_ReturnsTheOutputSchemaOnce', async () => {
     const described = actionsWithAnOutputSchema();
     expect(described.length).toBeGreaterThanOrEqual(MIN_REGISTERED_ACTIONS);
-    expect(described.map((entry) => entry.key)).toContain('remit_orchestrate.settle');
+    expect(described.map((entry) => entry.key)).toContain('remit.settle');
 
     for (const { key, action, actions } of described) {
       const entry = await describedEntryOf(action.name, actions);
@@ -85,8 +85,8 @@ describe('describe returns each output schema once', () => {
    * schema takes the reply near the shared describe budget of 8000.
    */
   it('DescribeAction_Settle_LeavesRoomUnderTheBudget', async () => {
-    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit_orchestrate');
-    if (orchestrate === undefined) throw new Error('remit_orchestrate is not registered');
+    const orchestrate = TOOL_REGISTRY.find((tool) => tool.name === 'remit');
+    if (orchestrate === undefined) throw new Error('remit is not registered');
     const result = await handleDescribe({ actions: ['settle'] }, orchestrate.actions);
     expect(result.success).toBe(true);
 

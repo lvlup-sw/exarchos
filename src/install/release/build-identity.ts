@@ -9,8 +9,7 @@
 
 import { z } from 'zod';
 import { digestTree, DigestSchema, type DigestEntry } from '../install-identity.js';
-import { digestParts } from '../../contract/authority-digest.js';
-import { AUTHORITY_IDS, type AuthorityLock } from '../../contract/authority-pin.js';
+import { DIGEST_RE, digestParts } from '../../contract/authority-digest.js';
 
 /** A full 40-hex git commit SHA. The schema rejects an abbreviated SHA or an `uncommitted` marker, so provenance is exact. */
 export const CommitShaSchema = z
@@ -79,3 +78,49 @@ export function contractIdentityFromLock(lock: AuthorityLock): ContractIdentity 
     authorityCount: AUTHORITY_IDS.length,
   });
 }
+
+/** The frozen authority ids, in canonical order. Release identity reads the lock in this order. */
+export const AUTHORITY_IDS = [
+  'strategos-contracts',
+  'mcp-protocol',
+  'mcp-sdk',
+  'action-id-registry',
+  'compatibility-policy',
+  'invariant-catalog',
+  'contract-surface',
+] as const;
+
+/** The kind of thing an authority pins. */
+export const AuthorityKindSchema = z.enum([
+  'schema',
+  'protocol',
+  'package',
+  'registry',
+  'policy',
+  'catalog',
+]);
+
+/** One pinned authority entry in the lockfile. */
+export const AuthorityPinSchema = z
+  .object({
+    kind: AuthorityKindSchema,
+    version: z.string().nullable(),
+    versionSpec: z.string().nullable(),
+    digest: z.string().regex(DIGEST_RE).nullable(),
+    source: z.string(),
+    approved: z.boolean(),
+  })
+  .strict();
+export type AuthorityPin = z.infer<typeof AuthorityPinSchema>;
+
+/** The checked-in authority lockfile. */
+export const AuthorityLockSchema = z
+  .object({
+    lockVersion: z.literal(1),
+    approved: z.boolean(),
+    approvedBy: z.string(),
+    note: z.string().optional(),
+    authorities: z.record(z.string(), AuthorityPinSchema),
+  })
+  .strict();
+export type AuthorityLock = z.infer<typeof AuthorityLockSchema>;

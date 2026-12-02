@@ -4,7 +4,6 @@ description: "Dispatch implementation tasks to agent teammates in git worktrees 
 metadata:
   author: remit
   version: 4.0.0
-  mcp-server: remit
   category: workflow
   phase-affinity: delegate
 ---

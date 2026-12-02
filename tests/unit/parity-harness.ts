@@ -57,11 +57,15 @@ export interface CliCallResult {
  */
 export async function callCli(
   ctx: DispatchContext,
-  toolAlias: string,
-  actionFlag: string,
-  flags: Record<string, unknown>,
-  options: CliCallOptions = {},
+  toolAliasOrVerb: string,
+  actionFlagOrFlags: string | Record<string, unknown>,
+  flagsOrOptions: Record<string, unknown> | CliCallOptions = {},
+  maybeOptions: CliCallOptions = {},
 ): Promise<CliCallResult> {
+  const verbFirst = typeof actionFlagOrFlags !== 'string';
+  const verb = verbFirst ? toolAliasOrVerb : actionFlagOrFlags;
+  const flags = (verbFirst ? actionFlagOrFlags : flagsOrOptions) as Record<string, unknown>;
+  const options = verbFirst ? (flagsOrOptions as CliCallOptions) : maybeOptions;
   const program = buildCli(ctx);
   applyExitOverrideRecursively(program);
 
@@ -83,7 +87,7 @@ export async function callCli(
   const savedExitCode = process.exitCode;
   process.exitCode = undefined;
 
-  const argv: string[] = ['node', 'remit', toolAlias, actionFlag];
+  const argv: string[] = ['node', 'remit', verb];
   for (const [key, value] of Object.entries(flags)) {
     if (value === undefined) continue;
     const kebab = key.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase();

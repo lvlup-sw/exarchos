@@ -47,7 +47,7 @@ function dispatchContext() {
         'fs:write',
         'shell:exec',
         'isolation:worktree',
-        'mcp:remit',
+        'remit',
       ]),
     ),
   );

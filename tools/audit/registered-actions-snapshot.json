@@ -1,47 +1,26 @@
 {
   "note": "Live TOOL_REGISTRY and event-annotation denominator. Regenerated from the live registry whenever a registration is deliberately added or removed; the counts are a measurement, not a target.",
-  "capturedAt": "2026-09-13",
+  "capturedAt": "2026-12-01",
   "counts": {
-    "tools": 4,
-    "visibleTools": 4,
-    "actions": 12,
-    "eventTypes": 186
+    "tools": 1,
+    "visibleTools": 1,
+    "actions": 9,
+    "eventTypes": 182
   },
   "tools": [
     {
-      "name": "remit_event",
-      "hidden": false,
-      "actions": [
-        "describe"
-      ]
-    },
-    {
-      "name": "remit_orchestrate",
+      "name": "remit",
       "hidden": false,
       "actions": [
         "describe",
         "doctor",
+        "export",
+        "feedback",
+        "inspect",
         "onboard",
         "prepare",
         "read_prepared_capsule",
         "settle"
-      ]
-    },
-    {
-      "name": "remit_view",
-      "hidden": false,
-      "actions": [
-        "describe",
-        "export",
-        "inspect"
-      ]
-    },
-    {
-      "name": "remit_workflow",
-      "hidden": false,
-      "actions": [
-        "describe",
-        "feedback"
       ]
     }
   ],
@@ -752,12 +731,6 @@
       "tier": "capability"
     },
     {
-      "type": "task.cancelled",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "append-path"
-    },
-    {
       "type": "task.claimed",
       "lifecycle": "retired",
       "tier": "substrate",
@@ -769,32 +742,14 @@
       "tier": "capability"
     },
     {
-      "type": "task.created",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "append-path"
-    },
-    {
       "type": "task.failed",
       "lifecycle": "retired",
       "tier": "capability"
     },
     {
-      "type": "task.polled",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "append-path"
-    },
-    {
       "type": "task.progressed",
       "lifecycle": "retired",
       "tier": "workflow-local"
-    },
-    {
-      "type": "task.result",
-      "lifecycle": "active",
-      "tier": "substrate",
-      "rationale": "append-path"
     },
     {
       "type": "team.disbanded",

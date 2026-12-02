@@ -20,7 +20,7 @@ const RETIRED_READS: readonly string[] = ['check_ci', 'list_prs', 'get_pr_commen
 
 /** Assert that each action has no registry entry and no handler key, and that its row carries `code` and names the harness. */
 function expectRetired(actions: readonly string[], code: string): void {
-  const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit_orchestrate');
+  const orchestrate = TOOL_REGISTRY.find((t) => t.name === 'remit');
   expect(orchestrate).toBeDefined();
   const compositeSource = readFileSync(
     resolve(__dirname, '../../../../src/verbs/composite.ts'),

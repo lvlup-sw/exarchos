@@ -18,6 +18,7 @@ import { scanAppendSites, type AppendSiteCensus } from '../../../src/events/appe
 import { auditProviderAreas } from '../../../src/events/provider-area-audit.js';
 import { EVIDENCE_DISCRIMINANT_CONSTANTS } from '../../../src/verbs/gates/gate-ownership-census.js';
 import type { EventRegistration } from '../../../src/events/event-registration.js';
+import type { EffectProvider } from '../../../src/events/providers.js';
 import { scanEvidenceEmission } from '../../../tools/test-helpers/evidence-emission-scanner.js';
 
 const SOURCE_ROOT = join(process.cwd(), 'src');
@@ -54,6 +55,15 @@ const capability = (
 ): EventRegistration =>
   ({ lifecycle, tier: 'capability', provider, consumedBy: ['workflow-state@v1'] }) as EventRegistration;
 
+/**
+ * Two providers, so a seeded append can land in another provider's area.
+ * The live map has one provider. These rows exist only in this fixture.
+ */
+const FIXTURE_PROVIDERS: readonly EffectProvider[] = Object.freeze([
+  { tool: 'remit_workflow', area: 'workflow/', owner: 'workflow', effectClass: 'filesystem' },
+  { tool: 'remit_orchestrate', area: 'verbs/', owner: 'orchestration', effectClass: 'filesystem' },
+]);
+
 describe('provider-area audit', () => {
   /**
    * The test asserts the population counts before the findings.
@@ -67,7 +77,7 @@ describe('provider-area audit', () => {
     );
 
     expect(census.scannedModuleCount, 'the scan read no modules').toBeGreaterThan(500);
-    expect(census.modulesByEvent.size, 'the scan resolved fewer append events than the live tree holds').toBeGreaterThanOrEqual(18);
+    expect(census.modulesByEvent.size, 'the scan resolved fewer append events than the live tree holds').toBeGreaterThanOrEqual(16);
     expect([...census.modulesByEvent.keys()]).toEqual(
       expect.arrayContaining(['gate.executed', 'admission.evidence-recorded', 'task.completed']),
     );
@@ -95,7 +105,7 @@ describe('provider-area audit', () => {
   it('ProviderArea_AppendInAnotherProvidersArea_IsAContradiction', () => {
     const audit = auditProviderAreas(censusOf({ 'seeded.event': ['verbs/somewhere.ts'] }), {
       'seeded.event': capability('remit_workflow'),
-    });
+    }, FIXTURE_PROVIDERS);
 
     expect(audit.ok).toBe(false);
     expect(audit.contradictions).toHaveLength(1);
@@ -104,7 +114,7 @@ describe('provider-area audit', () => {
 
     const inside = auditProviderAreas(censusOf({ 'seeded.event': ['workflow/somewhere.ts'] }), {
       'seeded.event': capability('remit_workflow'),
-    });
+    }, FIXTURE_PROVIDERS);
     expect(inside.ok).toBe(true);
     expect(inside.contradictions).toEqual([]);
     expect(inside.measuredCount).toBe(1);
@@ -118,7 +128,7 @@ describe('provider-area audit', () => {
   it('ProviderArea_AppendOutsideEveryArea_IsUngovernedNotAFault', () => {
     const audit = auditProviderAreas(censusOf({ 'seeded.event': ['tasks/tools.ts'] }), {
       'seeded.event': capability('remit_orchestrate'),
-    });
+    }, FIXTURE_PROVIDERS);
 
     expect(audit.contradictions).toEqual([]);
     expect(audit.ok, 'an ungoverned append must not read as a contradiction').toBe(true);
@@ -133,7 +143,7 @@ describe('provider-area audit', () => {
   it('ProviderArea_NoMeasuredSite_IsCountedNotReported', () => {
     const active = auditProviderAreas(censusOf({}), {
       'seeded.event': capability('remit_workflow'),
-    });
+    }, FIXTURE_PROVIDERS);
     expect(active.contradictions).toEqual([]);
     expect(active.measuredCount).toBe(0);
     expect(active.unmeasured).toEqual([
@@ -142,7 +152,7 @@ describe('provider-area audit', () => {
 
     const planned = auditProviderAreas(censusOf({}), {
       'seeded.event': capability('remit_workflow', 'planned'),
-    });
+    }, FIXTURE_PROVIDERS);
     expect(planned.unmeasured).toEqual([]);
   });
 

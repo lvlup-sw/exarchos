@@ -39,11 +39,11 @@ describe('AgentSpec capability declarations', () => {
     }
   });
 
-  /** The `mcp:remit:readonly` capability tier enforces the trust boundary of the reviewer. */
+  /** The `remit:readonly` capability tier enforces the trust boundary of the reviewer. */
   it('AgentSpec_ReviewerCapabilities_ReadOnly', () => {
     const caps = resolveCapabilities(REVIEWER.posture, REVIEWER.id);
     expect(caps.has('fs:read')).toBe(true);
-    expect(caps.has('mcp:remit:readonly')).toBe(false);
+    expect(caps.has('remit:readonly')).toBe(false);
     expect(caps.has('fs:write')).toBe(false);
   });
 

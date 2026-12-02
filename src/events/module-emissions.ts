@@ -55,11 +55,6 @@ const PROJECTION_HEALTH =
   'observed. The append reports on a projection somebody else advanced, and it is reached ' +
   'identically by every view action, so it is the effect of none of them.';
 
-const TASK_STORE =
-  'The event-sourced task store journals its own record. Its callers arrive through the protocol ' +
-  'method surface for long-running tasks, which is not the registry action surface, so there is no ' +
-  'action whose declared effect this could be.';
-
 /**
  * The declared non-action emitters. Delete a row only when its append moves under an
  * action. The phantom check fails each row whose site is gone. A new row for a real
@@ -123,21 +118,6 @@ export const MODULE_EMISSIONS: readonly ModuleEmission[] = Object.freeze([
     module: 'projections/freshness.ts',
     trigger: 'read-path-publisher',
     rationale: PROJECTION_HEALTH,
-  },
-  {
-    event: 'task.created',
-    module: 'projections/task-store/event-sourced-task-store.ts',
-    trigger: 'store-internal',
-    rationale: TASK_STORE,
-  },
-  {
-    event: 'task.polled',
-    module: 'projections/task-store/event-sourced-task-store.ts',
-    trigger: 'store-internal',
-    rationale:
-      `${TASK_STORE} This half is additionally best-effort: it is throttled to at most one row per ` +
-      'interval, its failures are swallowed, and no projection handler folds it. It records that a ' +
-      'poll happened and nothing downstream reads it back.',
   },
   {
     event: 'command.resolved',

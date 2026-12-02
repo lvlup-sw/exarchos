@@ -136,10 +136,10 @@ describe('a call of the retired execute_intent', () => {
     const f = await importedHistory(); const before = durableSnapshot(f.state);
     const call = { action: 'execute_intent', intent: INTENT, streamId: STREAM, operationId: f.original.operationId, args: ARGS };
 
-    const { callLinkedAction } = await import('../../src/contract/cli/linked-request.js');
+    const { invokeContractAction } = await import('../../src/contract/cli/generated-client.js');
     const ctx: DispatchContext = { stateDir: f.state, eventStore: f.events, enableTelemetry: false };
     for (const args of [call, { ...call, operationId: 'history-fresh' }, { action: 'execute_intent' }]) {
-      const result = await callLinkedAction('remit_orchestrate', args, ctx);
+      const result = await invokeContractAction('execute_intent', args, ctx);
       expect(result.success).toBe(false);
     }
     expect(durableSnapshot(f.state)).toEqual(before);

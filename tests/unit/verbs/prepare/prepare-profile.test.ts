@@ -51,7 +51,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-profile';
 const INTEGRATION_BRANCH = 'feature/prepare-profile';
 const COMPILED_AT = '2026-10-30T00:00:00.000Z';
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit'];
 /** The commit that each seam resolves for the base. */
 const BASE_COMMIT = '6'.repeat(40);
 /** The budget of the one case that makes a real repository. That case spawns git, so it does not raise the budget of its tier. */

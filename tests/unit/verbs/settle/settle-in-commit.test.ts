@@ -69,7 +69,7 @@ function worktreeOf(taskId: string): string {
   return repository.treeOf(taskId);
 }
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 
 /** The base capsule with a second task beside `task-verify`. Both tasks are required, and both have terms. */
 function twoTaskCapsule(): RemitCapsuleV1 {
@@ -151,7 +151,7 @@ function gateLeaf(options: { readonly refuse?: string; readonly before?: (taskId
 
 /** The collaborators of the executor, with the mock-boundary leaf of the case. */
 function executeDeps(gate: LeafHandler): ExecuteIntentDeps {
-  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'remit_orchestrate');
+  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate }, 'verb');
   return {
     ...production,
     runbookTable: ALL_RUNBOOKS.map((runbook) => runbook.id === 'task-completion' ? {

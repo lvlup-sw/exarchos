@@ -1,3 +1,4 @@
+import { EnvelopeSchema } from '../contract/schemas/envelope.js';
 import { EventDescribeOutputSchema, WorkflowDescribeOutputSchema } from '../contract/schemas/describe.js';
 import { vacuityWaiver, withCappedShape } from '../output-schema-declaration.js';
 import type { VacuityWaiverId } from '../output-schema-vacuity-allowlist.js';
@@ -23,7 +24,16 @@ const DESCRIBE_CONTRACT = {
 
 const describeSchema = z.object({
   actions: z.array(z.string()).min(1).max(10)
-    .describe('Action names to describe. Returns full schema + description for each.'),
+    .describe('Action names to describe. Returns full schema + description for each.')
+    .optional(),
+  config: z.boolean()
+    .describe('When true, returns annotated project config showing values and sources.')
+    .optional(),
+  eventTypes: z.array(z.string()).min(1).max(20)
+    .describe('Event type names to describe. Returns data schema, emission source, and built-in status for each.')
+    .optional(),
+  emissionGuide: z.boolean().optional()
+    .describe('When true, returns the full event emission catalog grouped by source.'),
 });
 
 /**
@@ -91,10 +101,27 @@ const eventDescribeSchema = z.object({
 });
 
 /**
- * Create the event tool describe action, which takes `actions`, `eventTypes`, and `emissionGuide`.
- * Its token budget covers the `emissionGuide` path, which returns the full event catalog.
- * It declares {@link EventDescribeOutputSchema}, so it takes no waiver id.
+ * The one describe verb. It returns action schemas, project config, event schemas, or the emission guide.
+ * The output object is open because each request asks for a different subset of those blocks.
  */
+export function makeUnifiedDescribeAction(): BuiltinToolAction {
+  return withActionContract(
+    {
+      name: 'describe',
+      description: 'Return action schemas, project config, event schemas, or the emission guide. At least one of actions, config, eventTypes, or emissionGuide is required.',
+      schema: describeSchema,
+      phases: ALL_PHASES,
+      roles: ROLE_ANY,
+      economy: { budgetTokens: EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS },
+      outputSchema: withCappedShape(EnvelopeSchema(z.object({}).passthrough())),
+      annotations: READ_ONLY_LOCAL,
+      cli: { flags: { config: { alias: 'c' } } },
+    },
+    DESCRIBE_CONTRACT,
+    { annotations: READ_ONLY_LOCAL },
+  );
+}
+
 export function makeEventDescribeAction(): BuiltinToolAction {
   return withActionContract(
     {

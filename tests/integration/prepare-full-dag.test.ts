@@ -70,7 +70,7 @@ async function fixture(text: string, user = false) {
   const call = (overrides: PrepareDeps = {}) => {
     const identity = deriveLocalOperatorIdentity(stateDir);
     const dispatch = mintDispatchContext(undefined, snapshotCallerAuthorization(identity,
-      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'mcp:remit'])));
+      createInMemoryResolver(['fs:read', 'fs:write', 'shell:exec', 'remit'])));
     return runWithDispatchContext(dispatch, () => handlePrepare({ featureId: STREAM, repoRoot: checkout, intent: {
       mode: 'compile', designRef: 'plan.md', approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest: digest(text) },
     } }, stateDir, { stateDir, eventStore: events, enableTelemetry: false }, { ...deps, ...overrides }));

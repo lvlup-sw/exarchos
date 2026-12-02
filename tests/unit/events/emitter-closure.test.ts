@@ -49,7 +49,6 @@ const SOURCE_ROOT = join(process.cwd(), 'src');
 const UNRESOLVED_BASELINE: Readonly<Record<string, number>> = Object.freeze({
   'dispatch/core/onboarding/event-ctx.ts': 1,
   'events/store.ts': 2,
-  'projections/task-store/event-sourced-task-store.ts': 1,
 });
 
 /** Counts the unresolved append sites for each module in the live census. */
@@ -129,7 +128,7 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(19);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(17);
     expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(7);
     expect(
       closure.explainedByModule,
@@ -401,7 +400,7 @@ describe('emitter closure', () => {
   it('EmitterClosure_LiveAbstentions_QuoteTheirReason', () => {
     const abstentions = reasonedAbstentions();
     expect(abstentions).toEqual(expect.arrayContaining([
-      expect.objectContaining({ declaringTool: 'remit_view', action: 'inspect' }),
+      expect.objectContaining({ declaringTool: 'remit', action: 'inspect' }),
     ]));
     expect(abstentions.filter((row) => row.because.trim().length === 0)).toEqual([]);
   });

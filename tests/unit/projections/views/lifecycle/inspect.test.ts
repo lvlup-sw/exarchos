@@ -199,28 +199,22 @@ describe('inspect (DR-4 single-workflow projection)', () => {
   });
 
   /**
-   * `inspect` is an action of `remit_view`, so the visible tool surface stays at four tools.
-   * The slim description of each visible tool equals its `slimDescription`. Only the view tool lists `inspect`, with `export`, because the workflow views are retired.
+   * One visible tool named remit holds inspect.
+   * Its slim description equals slimDescription and names every public verb.
    */
-  it('Inspect_SchemaDescribe_AllFourCompositeTools_ByteUnchanged', () => {
+  it('Inspect_SchemaDescribe_OneRemitTool_ListsTheVerbs', () => {
     const visible = TOOL_REGISTRY.filter((t) => !t.hidden);
-    expect(visible.map((t) => t.name).sort()).toEqual([
-      'remit_event',
-      'remit_orchestrate',
-      'remit_view',
-      'remit_workflow',
-    ]);
-    expect(TOOL_REGISTRY).toHaveLength(4);
+    expect(visible.map((t) => t.name)).toEqual(['remit']);
+    expect(TOOL_REGISTRY).toHaveLength(1);
 
-    const view = TOOL_REGISTRY.find((t) => t.name === 'remit_view')!;
+    const view = TOOL_REGISTRY.find((t) => t.name === 'remit')!;
     expect(view.actions.map((a) => a.name)).toContain('inspect');
     expect(TOOL_REGISTRY.map((t) => t.name)).not.toContain('inspect');
 
-    for (const t of visible) {
-      const slim = buildToolDescription(t, true);
-      expect(slim).toBe(t.slimDescription);
-      if (t.name === 'remit_view') expect(advertisedActions(slim)).toEqual(['inspect', 'export']);
-      else expect(advertisedActions(slim)).not.toContain('inspect');
-    }
+    const slim = buildToolDescription(view, true);
+    expect(slim).toBe(view.slimDescription);
+    expect(slim).toContain(
+      'doctor, onboard, prepare, read_prepared_capsule, settle, feedback, inspect, export, describe',
+    );
   });
 });

@@ -1,16 +1,9 @@
 /**
- * Checks that the `provider` claim of a registration agrees with where the event
- * is appended.
- *
- * A provider is a composite tool, and it owns one area of the tree. A tool can
- * call modules outside its area, so an append outside the declared area is not a
- * fault by itself. The audit reports two findings:
- *   • {@link ProviderAreaContradiction}: the append is inside the area of a
- *     different provider, so one of the two claims is false.
- *   • {@link UngovernedAppendArea}: no provider owns the area. This is a gap in
- *     the vocabulary, not an annotation error.
- *
- * An event with no measured append site is counted, never reported as a fault.
+ * Checks that the provider claim of a registration agrees with the append site.
+ * A provider owns one area of the tree.
+ * An append outside that area is a contradiction when another provider owns the site.
+ * An append in an area with no provider is ungoverned.
+ * An event with no measured append site is counted and is not a fault.
  */
 
 import type { AppendSiteCensus } from './append-site-census.js';
@@ -19,7 +12,7 @@ import { EVENT_ANNOTATIONS } from './event-annotations.js';
 import {
   EFFECT_PROVIDERS,
   type EffectProvider,
-} from '../contract/reachability/providers.js';
+} from './providers.js';
 
 /** The append lands inside an area a DIFFERENT provider owns. Exactly one claim is false. */
 export interface ProviderAreaContradiction {

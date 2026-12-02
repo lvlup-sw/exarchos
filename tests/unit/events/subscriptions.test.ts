@@ -16,7 +16,6 @@ import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 import { InMemoryBackend } from '../../../src/storage/memory-backend.js';
 import { makeTempDir, rmrf } from '../../../tools/test-helpers/temp-dir.js';
 import { runInspectFollow, type FollowSubscribe } from '../../../src/cli/follow-loop.js';
-import { tasksFollow } from '../../../src/mcp/tasks-methods.js';
 import type { Frame } from '../../../src/ndjson/frames.js';
 
 /** A fixed clock. It never reads the wall time. */
@@ -958,70 +957,6 @@ describe('Subscription disposal lifecycle — AbortSignal + task-cancel (DR-1/DR
     expect(probe.liveAbortListeners()).toBe(0);
   });
 
-  /**
-   * The MCP Tasks path. The disposal entry point is `cancel()` on the carrier, with no POSIX signal.
-   * An in-process commit arrives as an event frame before the cancel, so the cancel comes in the middle of a live tail.
-   * A second `cancel()` is safe.
-   */
-  it('TasksCancel_MidFollow_HandleDisposed', () => {
-    const log = new FakeLog();
-    const clock = new ManualClock();
-    const registry = new SubscriptionRegistry(log, { clock });
-    const frames: Frame[] = [];
-
-    const handle = tasksFollow({
-      subscribe: registryFollowSubscribe(registry),
-      featureId: STREAM,
-      fromSequence: 0,
-      onFrame: (f) => frames.push(f),
-      clock,
-    });
-    expect(registry.size).toBe(1);
-
-    log.commit(STREAM, T1);
-    registry.wake(STREAM);
-    const eventSeqs = frames
-      .filter((f) => f.type === 'event')
-      .map((f) => (f as { sequence: number }).sequence);
-    expect(eventSeqs).toEqual([1]);
-
-    handle.cancel();
-    expect(handle.disposed()).toBe(true);
-    expect(registry.size).toBe(0);
-    expect(frames.at(-1)).toEqual({ type: 'end', reason: 'aborted' });
-
-    handle.cancel();
-    expect(registry.size).toBe(0);
-  });
-
-  /**
-   * The carrier joins an external signal to its internal controller. The external signal never aborts in this test,
-   * so `{ once: true }` does not remove the listener. The carrier must remove it when the follow ends, here through `cancel()`.
-   */
-  it('TasksFollow_EndsBeforeExternalAbort_ExternalListenerRemovedNoSignalLeak', async () => {
-    const log = new FakeLog();
-    const clock = new ManualClock();
-    const registry = new SubscriptionRegistry(log, { clock });
-    const probe = countingAbortSignal();
-
-    const handle = tasksFollow({
-      subscribe: registryFollowSubscribe(registry),
-      featureId: STREAM,
-      fromSequence: 0,
-      onFrame: () => {},
-      clock,
-      signal: probe.signal,
-    });
-    expect(registry.size).toBe(1);
-    expect(probe.liveAbortListeners()).toBe(1);
-
-    handle.cancel();
-    await handle.done;
-
-    expect(handle.disposed()).toBe(true);
-    expect(registry.size).toBe(0);
-    expect(probe.liveAbortListeners()).toBe(0);
-  });
 });
 
 /**

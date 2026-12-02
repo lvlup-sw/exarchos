@@ -176,8 +176,11 @@ export async function runCliAction(
 ) {
   const { action, ...input } = request;
   if (typeof action !== 'string') throw new Error('An action name is required');
-  const usesStdin = group === 'orchestrate' && (action === 'prepare' || action === 'settle');
-  const args = usesStdin ? [action, '--input', '-'] : [group, action];
+  const legacyGroup = group === 'orchestrate' || group === 'workflow' || group === 'view' || group === 'event'
+    || group === 'wf' || group === 'vw' || group === 'orch' || group === 'ev';
+  const verb = legacyGroup ? action : group;
+  const usesStdin = verb === 'prepare' || verb === 'settle';
+  const args = usesStdin ? [verb, '--input', '-'] : [verb];
   if (!usesStdin) {
     for (const [key, value] of Object.entries(input)) {
       const name = key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

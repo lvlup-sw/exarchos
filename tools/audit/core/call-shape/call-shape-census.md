@@ -18,133 +18,133 @@ One row for each workflow. Counts read `fixed + k*tasks + m*prs + p*pages`. The 
 
 Skills: `content/design/skills/ideate/SKILL.md`, `content/design/skills/plan/SKILL.md`, `content/delivery/skills/delegate/SKILL.md`, `content/review/skills/review/SKILL.md`, `content/synthesis/skills/synthesize/SKILL.md`
 
-Ends at: the settle that judges the synthesis boundary walks the workflow to completed (`content/delivery/skills/delegate/SKILL.md:328`)
+Ends at: the settle that judges the synthesis boundary walks the workflow to completed (`content/delivery/skills/delegate/SKILL.md:327`)
 
 1. `native:load-skill:plan` (native) `content/design/skills/ideate/SKILL.md:37`
 2. `native:dispatch` (native, via mention) `content/design/skills/plan/SKILL.md:24`
-3. `remit_orchestrate.prepare` (work) `content/delivery/skills/delegate/SKILL.md:81`
-4. `native:dispatch` (native, perTask, via mention) `content/delivery/skills/delegate/SKILL.md:189`
-5. `native:collect-result` (native, perTask, via mention) `content/delivery/skills/delegate/SKILL.md:210`
-6. `native:Bash` (native, perTask) `content/delivery/skills/delegate/SKILL.md:220`
-7. `native:load-skill:review` (native) `content/delivery/skills/delegate/SKILL.md:234`
-8. `remit_orchestrate.settle` (work) `content/delivery/skills/delegate/SKILL.md:292`
+3. `remit.prepare` (work) `content/delivery/skills/delegate/SKILL.md:80`
+4. `native:dispatch` (native, perTask, via mention) `content/delivery/skills/delegate/SKILL.md:188`
+5. `native:collect-result` (native, perTask, via mention) `content/delivery/skills/delegate/SKILL.md:209`
+6. `native:Bash` (native, perTask) `content/delivery/skills/delegate/SKILL.md:219`
+7. `native:load-skill:review` (native) `content/delivery/skills/delegate/SKILL.md:233`
+8. `remit.settle` (work) `content/delivery/skills/delegate/SKILL.md:291`
 
 Remit calls outside the completed workflow budget:
-- `remit_view.inspect` at `content/synthesis/skills/synthesize/SKILL.md:43` — a read of the completed workflow when the coordinator does not hold the last settle receipt
-- `remit_orchestrate.prepare` at `content/synthesis/skills/synthesize/SKILL.md:48` — a new workflow for work after the boundary tip
-- `remit_orchestrate.prepare` at `content/synthesis/skills/synthesize/SKILL.md:124` — a new workflow for an edit after the boundary tip
+- `remit.describe` at `content/synthesis/skills/synthesize/SKILL.md:42` — a read of the completed workflow when the coordinator does not hold the last settle receipt
+- `remit.prepare` at `content/synthesis/skills/synthesize/SKILL.md:47` — a new workflow for work after the boundary tip
+- `remit.prepare` at `content/synthesis/skills/synthesize/SKILL.md:123` — a new workflow for an edit after the boundary tip
 
-Exception `phase-not-moved`: the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled (`content/delivery/skills/delegate/SKILL.md:321`)
+Exception `phase-not-moved`: the settle receipt holds a stayed phaseMove, so the false facts are corrected and a new batch is settled (`content/delivery/skills/delegate/SKILL.md:320`)
 
-- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Runs the whole normal path, adds `remit.settle`.
 - Remit 3, describe 0, harness 3 + 3*tasks.
 
-Exception `corrective-capsule`: a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule (`content/delivery/skills/delegate/SKILL.md:333`)
+Exception `corrective-capsule`: a task is unresolved after settlement, so a fixer is dispatched and the task is settled in a new batch on the same capsule (`content/delivery/skills/delegate/SKILL.md:332`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `native:dispatch`, `native:Bash`, `native:load-skill:review`, `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `native:dispatch`, `native:Bash`, `native:load-skill:review`, `remit.settle`.
 - Remit 3, describe 0, harness 6 + 3*tasks.
 
-Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:395`)
+Exception `critic-needs-fixes`: the critic finds HIGH findings, so the fixes land and a critic-only batch is settled (`content/delivery/skills/delegate/SKILL.md:394`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `native:dispatch`, `native:Bash`, `native:load-skill:review`, `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `native:dispatch`, `native:Bash`, `native:load-skill:review`, `remit.settle`.
 - Through the first correction round: Remit 3, describe 0, harness 6 + 3*tasks.
 - Each additional round adds Remit 1, describe 0, harness 3.
-- At most 5 correction rounds (`content/review/skills/review/SKILL.md:140`).
+- At most 5 correction rounds (`content/review/skills/review/SKILL.md:139`).
 
-Exception `settlement-rejected`: settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:346`)
+Exception `settlement-rejected`: settlement rejects the request for an error in a claim or a deviation, so the corrected request is settled in a new batch (`content/delivery/skills/delegate/SKILL.md:345`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `remit.settle`.
 - Remit 3, describe 0, harness 3 + 3*tasks.
 
-Exception `deviation-pending`: a worker proposed a deviation, so the batch is held for a decision and settled again with it (`content/delivery/skills/delegate/SKILL.md:354`)
+Exception `deviation-pending`: a worker proposed a deviation, so the batch is held for a decision and settled again with it (`content/delivery/skills/delegate/SKILL.md:353`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `remit.settle`.
 - Remit 3, describe 0, harness 3 + 3*tasks.
 
-Exception `critic-blocked-retry`: a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch (`content/delivery/skills/delegate/SKILL.md:330`)
+Exception `critic-blocked-retry`: a BLOCKED verdict holds the critic batch without a pending deviation, so a new critic claim goes into a new batch (`content/delivery/skills/delegate/SKILL.md:329`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `native:load-skill:review`, `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `native:load-skill:review`, `remit.settle`.
 - Remit 3, describe 0, harness 4 + 3*tasks.
 
-Exception `critic-blocked-reprepare`: a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again (`content/delivery/skills/delegate/SKILL.md:330`)
+Exception `critic-blocked-reprepare`: a BLOCKED verdict holds the critic batch without a pending deviation, and the coordinator prepares again (`content/delivery/skills/delegate/SKILL.md:329`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.prepare`.
+- Runs the normal path through `remit.settle`, adds `remit.prepare`.
 - Remit 3, describe 0, harness 3 + 3*tasks.
 
-Exception `recompile-required`: the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns (`content/delivery/skills/delegate/SKILL.md:369`)
+Exception `recompile-required`: the capsule was stale when the batch arrived, so prepare runs again and the batch is settled under the capsule it returns (`content/delivery/skills/delegate/SKILL.md:368`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.prepare`, `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `remit.prepare`, `remit.settle`.
 - Remit 4, describe 0, harness 3 + 3*tasks.
 
-Exception `material-revision`: a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled (`content/delivery/skills/delegate/SKILL.md:367`)
+Exception `material-revision`: a receipt carries a design revision, so the next prepare is the continuation and the capsule it recompiles is settled (`content/delivery/skills/delegate/SKILL.md:366`)
 
-- Runs the normal path through `remit_orchestrate.settle`, adds `remit_orchestrate.settle`, `remit_orchestrate.prepare`, `remit_orchestrate.settle`.
+- Runs the normal path through `remit.settle`, adds `remit.settle`, `remit.prepare`, `remit.settle`.
 - Remit 5, describe 0, harness 3 + 3*tasks.
 
-Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:411`)
+Exception `context-compaction`: context compacts mid-delegation, so the workflow is read before continuing (`content/delivery/skills/delegate/SKILL.md:410`)
 
-- Runs the whole normal path, adds `remit_view.inspect`.
+- Runs the whole normal path, adds `remit.describe`.
 - Remit 2, describe 1, harness 3 + 3*tasks.
 
 ## debug
 
 Skills: `content/remediation/skills/debug/SKILL.md`, `content/review/skills/review/SKILL.md`
 
-Ends at: the settle of the fix walks the stage path of the track to completed (`content/remediation/skills/debug/SKILL.md:168`)
+Ends at: the settle of the fix walks the stage path of the track to completed (`content/remediation/skills/debug/SKILL.md:167`)
 
-1. `remit_orchestrate.prepare` (work) `content/remediation/skills/debug/SKILL.md:120`
-2. `native:Bash` (native) `content/remediation/skills/debug/SKILL.md:129`
-3. `native:Bash` (native) `content/remediation/skills/debug/SKILL.md:142`
-4. `remit_orchestrate.settle` (work) `content/remediation/skills/debug/SKILL.md:165`
+1. `remit.prepare` (work) `content/remediation/skills/debug/SKILL.md:119`
+2. `native:Bash` (native) `content/remediation/skills/debug/SKILL.md:128`
+3. `native:Bash` (native) `content/remediation/skills/debug/SKILL.md:141`
+4. `remit.settle` (work) `content/remediation/skills/debug/SKILL.md:164`
 
-Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/remediation/skills/debug/SKILL.md:168`)
+Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/remediation/skills/debug/SKILL.md:167`)
 
-- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Runs the whole normal path, adds `remit.settle`.
 - Remit 3, describe 0, harness 2.
 
 ## refactor
 
 Skills: `content/remediation/skills/refactor/SKILL.md`, `content/delivery/skills/delegate/SKILL.md`
 
-Ends at: the settle of the task and documentation claims walks the polish stage path to completed (`content/remediation/skills/refactor/SKILL.md:156`)
+Ends at: the settle of the task and documentation claims walks the polish stage path to completed (`content/remediation/skills/refactor/SKILL.md:155`)
 
-1. `native:Bash` (native) `content/remediation/skills/refactor/SKILL.md:128`
-2. `remit_orchestrate.prepare` (work) `content/remediation/skills/refactor/SKILL.md:109`
-3. `remit_orchestrate.settle` (work) `content/remediation/skills/refactor/SKILL.md:139`
+1. `native:Bash` (native) `content/remediation/skills/refactor/SKILL.md:127`
+2. `remit.prepare` (work) `content/remediation/skills/refactor/SKILL.md:108`
+3. `remit.settle` (work) `content/remediation/skills/refactor/SKILL.md:138`
 
-Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/remediation/skills/refactor/SKILL.md:142`)
+Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/remediation/skills/refactor/SKILL.md:141`)
 
-- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Runs the whole normal path, adds `remit.settle`.
 - Remit 3, describe 0, harness 1.
 
 ## oneshot
 
 Skills: `content/delivery/skills/oneshot/SKILL.md`
 
-Ends at: the settle of the one task walks the workflow to completed (`content/delivery/skills/oneshot/SKILL.md:141`)
+Ends at: the settle of the one task walks the workflow to completed (`content/delivery/skills/oneshot/SKILL.md:140`)
 
-1. `remit_orchestrate.prepare` (work) `content/delivery/skills/oneshot/SKILL.md:99`
-2. `native:Bash` (native) `content/delivery/skills/oneshot/SKILL.md:108`
-3. `native:Bash` (native) `content/delivery/skills/oneshot/SKILL.md:120`
-4. `remit_orchestrate.settle` (work) `content/delivery/skills/oneshot/SKILL.md:136`
+1. `remit.prepare` (work) `content/delivery/skills/oneshot/SKILL.md:98`
+2. `native:Bash` (native) `content/delivery/skills/oneshot/SKILL.md:107`
+3. `native:Bash` (native) `content/delivery/skills/oneshot/SKILL.md:119`
+4. `remit.settle` (work) `content/delivery/skills/oneshot/SKILL.md:135`
 
-Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/delivery/skills/oneshot/SKILL.md:142`)
+Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/delivery/skills/oneshot/SKILL.md:141`)
 
-- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Runs the whole normal path, adds `remit.settle`.
 - Remit 3, describe 0, harness 2.
 
 ## discovery
 
 Skills: `content/design/skills/discover/SKILL.md`
 
-Ends at: the settle of the two document claims walks the workflow to completed (`content/design/skills/discover/SKILL.md:105`)
+Ends at: the settle of the two document claims walks the workflow to completed (`content/design/skills/discover/SKILL.md:104`)
 
-1. `remit_orchestrate.prepare` (work) `content/design/skills/discover/SKILL.md:63`
-2. `remit_orchestrate.settle` (work) `content/design/skills/discover/SKILL.md:102`
+1. `remit.prepare` (work) `content/design/skills/discover/SKILL.md:62`
+2. `remit.settle` (work) `content/design/skills/discover/SKILL.md:101`
 
-Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/design/skills/discover/SKILL.md:105`)
+Exception `corrective-capsule`: a task or a stage is unresolved after settlement, so the cause is fixed and a new batch is settled on the same capsule (`content/design/skills/discover/SKILL.md:104`)
 
-- Runs the whole normal path, adds `remit_orchestrate.settle`.
+- Runs the whole normal path, adds `remit.settle`.
 - Remit 3, describe 0, harness 0.
 
 ## Findings
@@ -167,14 +167,14 @@ Exception `corrective-capsule`: a task or a stage is unresolved after settlement
 
 ## Pins
 
-- Registry: 12 actions over 4 tools (4 visible), action ids sha256 `e787ee39dc2bb1f0554597aa6a9ef7ac79b003517896cea76891f2e3e6d3fc1a` from `tools/audit/registered-actions-snapshot.json`.
-- Contract authority `action-id-registry` digest `sha256:e787ee39dc2bb1f0554597aa6a9ef7ac79b003517896cea76891f2e3e6d3fc1a` from `src/contract/contract-authority.lock.json`.
-- `content/delivery/skills/delegate/SKILL.md` sha256 `581703192c4685a38a95189dd3b1a8e93129793e97a627e5cd90c99e56811fc7`
-- `content/delivery/skills/oneshot/SKILL.md` sha256 `c508666bebe39e75a18d8a4664804e674f79d4adbc398b511370064f3b6ef9d1`
-- `content/design/skills/discover/SKILL.md` sha256 `1ea9066d523b465b6bb04730ab1c4a06d3a2b9c68df2190b30687ea7d216aeee`
+- Registry: 9 actions over 1 tools (1 visible), action ids sha256 `4427516e71a79d361bec5ae0c0ed2ccd36c1eba55c57fe97deb1f4a0f67941ef` from `tools/audit/registered-actions-snapshot.json`.
+- Contract authority `action-id-registry` digest `sha256:4427516e71a79d361bec5ae0c0ed2ccd36c1eba55c57fe97deb1f4a0f67941ef` from `src/contract/contract-authority.lock.json`.
+- `content/delivery/skills/delegate/SKILL.md` sha256 `380233df7106fc11f4afb9ad27e95885d1c6b82f1c6d59b8866a6e2947ebe954`
+- `content/delivery/skills/oneshot/SKILL.md` sha256 `57506293ddb683ecbd03c060c35052411f89564536337df59d54242cad0230de`
+- `content/design/skills/discover/SKILL.md` sha256 `70a80b17a3ed1d7957dcd57fd56a5a001c2b23d7d3dc8a16f1c64323f1d63703`
 - `content/design/skills/ideate/SKILL.md` sha256 `bc28798fa47ea7f0f1bba3f3b55fcf1049bbf23e21974bc55612d60793a79c92`
 - `content/design/skills/plan/SKILL.md` sha256 `b9b769c3a6aa79387c433e603ccc455dbdadf418239b873135aa001209886910`
-- `content/remediation/skills/debug/SKILL.md` sha256 `90b9571e9274671c57cfdba0d1bb8fd5fdaf2414abd65a1b8d3dd13a31d94d7d`
-- `content/remediation/skills/refactor/SKILL.md` sha256 `bb2016f07a6c4f29dea910ed444a9e85be2c3358ec2064394a4c6961d641dcba`
-- `content/review/skills/review/SKILL.md` sha256 `6af4374063ed2267ca92092a75ebf739ce1c1392e5babf424606e38981ed2bfb`
-- `content/synthesis/skills/synthesize/SKILL.md` sha256 `4e7ba01da1999a02376faabcfdc516901563bb7311d3d63b62db553793a44763`
+- `content/remediation/skills/debug/SKILL.md` sha256 `7383975df0a8e85d220a84d41c7dd4de2370ce4583bcc6c1c3724fad8a005532`
+- `content/remediation/skills/refactor/SKILL.md` sha256 `c10b5a3d3f3af82c63682139c400d54b121f3205320fa0d9bcb9853dd41f54c2`
+- `content/review/skills/review/SKILL.md` sha256 `91d4da41fbc91008ec4458d4323667afe39135ded612543830db29786a6bd862`
+- `content/synthesis/skills/synthesize/SKILL.md` sha256 `4030285baed4e3e8b68e668903c8f5c0ad008846344d435d08eb7d465a5fa440`

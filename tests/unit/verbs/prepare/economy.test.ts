@@ -329,7 +329,6 @@ describe('the capped prepare receipt', () => {
     expect(dispatched._meta).toMatchObject({ [ECONOMY_META_TRUNCATED]: true });
     const summary = dispatched.data as PreparedCapsuleReceiptSummary;
     expect(summary.detailRead).toEqual({
-      tool: 'remit_orchestrate',
       action: 'read_prepared_capsule',
       arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 },
     });
@@ -345,7 +344,7 @@ describe('the capped prepare receipt', () => {
     receipt.capsule.provenance.compilerVersion = 'remit-prepare-8';
     const original = structuredClone(receipt);
     const summary = summarizePreparedCapsuleReceipt(receipt);
-    expect(summary.detailRead).toEqual({ tool: 'remit_orchestrate', action: 'read_prepared_capsule',
+    expect(summary.detailRead).toEqual({ action: 'read_prepared_capsule',
       arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 } });
     expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
     expect(summarizePreparedCapsuleReceipt(receipt)).toEqual(summary);
@@ -357,7 +356,7 @@ describe('the capped prepare receipt', () => {
     const receipt = receiptOf();
     receipt.capsule.provenance.compilerVersion = 'remit-prepare-8-vcs';
     const summary = summarizePreparedCapsuleReceipt(receipt);
-    expect(summary.detailRead).toEqual({ tool: 'remit_orchestrate', action: 'read_prepared_capsule',
+    expect(summary.detailRead).toEqual({ action: 'read_prepared_capsule',
       arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 } });
     expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
     for (const compilerVersion of ['remit-prepare-7', 'remit-prepare-8-other', 'capsule-compiler-0']) {

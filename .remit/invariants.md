@@ -457,7 +457,6 @@ invariants:
         https://modelcontextprotocol.io/specification/2025-06-18/server/tools"
     references:
       - lvlup-sw/docs:remit/docs/architecture/invariants/references/INV-2-facade-equivalence.md
-      - src/contract/cli/cli-contract-seam.ts
       - src/contract/cli/generated-client.ts
       - src/verbs/gates/check-invariant-conformance.ts
       - lvlup-sw/docs:remit/docs/designs/archive/2026-05-07-milestone-16-mcp-alignment.md
@@ -693,7 +692,6 @@ invariants:
       - lvlup-sw/docs:remit/docs/architecture/invariants/references/INV-5d-action-discriminator.md
       - src/verbs/gates/check-invariant-conformance.ts
       - src/registry/tools.ts
-      - src/contract/cli/linked-request.ts
 
   - id: INV-6
     dimension: workload-agnosticism

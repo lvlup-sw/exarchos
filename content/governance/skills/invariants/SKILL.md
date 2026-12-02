@@ -4,7 +4,6 @@ description: "Guided authoring of an architectural invariant catalog entry throu
 metadata:
   author: remit
   version: 2.0.0
-  mcp-server: remit
   category: authoring
 ---
 

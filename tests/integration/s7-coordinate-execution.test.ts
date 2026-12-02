@@ -109,7 +109,7 @@ async function preparedRun() {
   const call = async (handlers = ACTION_HANDLERS, batchId = 'bound') => runAsTrustedCaller(f.stateDir, () => handleSettle({
     featureId:f.identity.workflowId,capsuleVersion:f.identity.capsuleVersion,batchId,
     claims:[{taskId:'target',fields:{worktreePath:f.tree},evidence:[]}]},f.stateDir,fixtureWiring(f.stateDir,f.events),
-    {execute:productionExecuteDeps(handlers,'remit_orchestrate')}));
+    {execute:productionExecuteDeps(handlers,'verb')}));
   return {...f, selected,profile,commands,publish,call};
 }
 

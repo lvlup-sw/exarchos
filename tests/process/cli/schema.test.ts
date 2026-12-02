@@ -3,20 +3,20 @@ import { withHermeticEnv } from '../../helpers/hermetic.js';
 import { runCli } from '../../helpers/cli-runner.js';
 
 describe('remit schema', () => {
-  /** Without a ref, `schema` prints a text listing of tools and actions, not JSON. */
+  /** Without a ref, `schema` prints a text listing of the verb group, not JSON. */
   it('schema_default_outputsToolList', async () => {
     await withHermeticEnv(async () => {
       const result = await runCli({ args: ['schema'] });
       expect(result.exitCode).toBe(0);
-      expect(result.stdout).toMatch(/^remit_workflow:/m);
-      expect(result.stdout).toMatch(/^remit_event:/m);
+      expect(result.stdout).toMatch(/^remit:/m);
+      expect(result.stdout).toMatch(/prepare —/);
     });
   });
 
-  /** With a `<tool>.<action>` ref, `schema` prints the JSON Schema of that action. */
+  /** With a verb name, `schema` prints the JSON Schema of that verb. */
   it('schema_ref_outputsValidJson', async () => {
     await withHermeticEnv(async () => {
-      const result = await runCli({ args: ['schema', 'workflow.feedback'] });
+      const result = await runCli({ args: ['schema', 'feedback'] });
       expect(result.exitCode).toBe(0);
       const parsed: unknown = JSON.parse(result.stdout);
       expect(parsed).toMatchObject({ type: 'object' });
@@ -25,7 +25,7 @@ describe('remit schema', () => {
 
   it('describe returns the request and response schemas of the named action', async () => {
     await withHermeticEnv(async () => {
-      const result = await runCli({ args: ['describe', 'workflow.feedback', '--json'] });
+      const result = await runCli({ args: ['describe', 'feedback', '--json'] });
       expect(result.exitCode, result.stderr).toBe(0);
       expect(JSON.parse(result.stdout)).toMatchObject({
         success: true,

@@ -1,4 +1,3 @@
-src/contract/cli/generated/cli-action-ids.ts	b3ef0579515c	1
 src/install/runtimes/embedded.ts	ce76e48dd41c	1
 src/runtime/lib/plugin-compat.ts	0bbe159b46fb	1
 src/runtime/lib/plugin-compat.ts	1d7226a02459	1

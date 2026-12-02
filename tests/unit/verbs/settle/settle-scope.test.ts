@@ -62,7 +62,7 @@ function scopedValidCapsule() {
 const FIRST = 'task-first';
 const SECOND = 'task-second';
 /** The capabilities that the composed leaves declare. The gate runner also needs a trusted caller. */
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'admission:issue-gate-evidence'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'admission:issue-gate-evidence'];
 /** The budget of the case that makes a real git tree. */
 const GIT_CASE_TIMEOUT_MS = 30_000 * WIN32_SPAWN_HEADROOM;
 
@@ -171,7 +171,7 @@ function gateLeaf(block = false): GateLeaf {
 }
 
 function executeDeps(gate: GateLeaf): ExecuteIntentDeps {
-  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'remit_orchestrate');
+  const production = productionExecuteDeps({ ...ACTION_HANDLERS, check_mock_boundary: gate.handler }, 'verb');
   return {
     ...production,
     runbookTable: ALL_RUNBOOKS.map((runbook) => runbook.id === 'task-completion' ? {

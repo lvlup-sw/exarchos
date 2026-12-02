@@ -36,7 +36,7 @@ import { approvedPlanIntent, task } from '../../../helpers/capsule/prepared-auth
 const STREAM = 'feat-prepare-steps';
 
 /** The capabilities of a runtime that can settle what it dispatches. */
-const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'subagent:spawn'];
+const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'subagent:spawn'];
 
 /** The commit that the seam resolves for the base. */
 const BASE_COMMIT = 'c'.repeat(40);

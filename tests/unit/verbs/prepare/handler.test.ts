@@ -75,7 +75,7 @@ import { scopedRepository, type ScopedRepository } from '../../../helpers/scoped
 const STREAM = 'feat-prepare-unit';
 const COMPILED_AT = '2026-09-12T00:00:00.000Z';
 /** The capabilities of a runtime that can settle what it dispatches. The execution profile is a subset of them. */
-const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'mcp:remit', 'subagent:spawn'];
+const FIT_CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'remit', 'subagent:spawn'];
 let stateDir: string;
 let store: EventStore;
 let repo: ScopedRepository;
@@ -306,7 +306,7 @@ function earlierDesignVersionId(designRef: string | null): string {
 async function settle(raw: Record<string, unknown>): Promise<SettlementReceipt> {
   const result = await runWithDispatchContext(correlation(), () =>
     handleSettle({ featureId: STREAM, ...raw }, stateDir, wiring(), {
-      execute: productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
+      execute: productionExecuteDeps(ACTION_HANDLERS, 'verb'),
     }),
   );
   expect(result.success, JSON.stringify(result)).toBe(true);
@@ -1183,7 +1183,7 @@ describe('prepare — the compilation endpoint', () => {
     const profile = receipt.capsule.executionProfile;
     expect(profile).toBeDefined();
     expect(profile?.capabilities).toEqual(planeExecutionCapabilities());
-    expect(profile?.capabilities).toEqual(['fs:read', 'fs:write', 'mcp:remit', 'shell:exec']);
+    expect(profile?.capabilities).toEqual(['fs:read', 'fs:write', 'remit', 'shell:exec']);
     expect(receipt.capsule.knowledge.patterns.map((p) => p.statement)).toEqual([
       'A task at riskTier=medium, boundaryTouching=false is verified at settlement by: check_static_analysis.',
       `Each task forks from ${INTEGRATION_BRANCH} at ${repo.baseCommit}. Settlement refuses a worktree that does not hold ${repo.baseCommit}.`,
@@ -1197,7 +1197,7 @@ describe('prepare — the compilation endpoint', () => {
   it('Prepare_ARuntimeThatCannotSettleTheBatch_IsRefusedBeforeFanOut', async () => {
     await seedDelegatingFeature(PLAN);
     const blobs = await bundleBlobCount();
-    const result = await prepare({ featureId: STREAM }, [], ['fs:read', 'fs:write', 'mcp:remit']);
+    const result = await prepare({ featureId: STREAM }, [], ['fs:read', 'fs:write', 'remit']);
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.code).toBe('RUNTIME_UNFIT');

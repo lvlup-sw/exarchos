@@ -32,7 +32,6 @@ import { PATH_BINARY_PREFLIGHT } from '../../vitest.config.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { runAsTrustedCaller, seedActivePhaseAttempt } from '../../tools/test-helpers/trusted-context.js';
 import { runCli } from '../helpers/cli-runner.js';
-import { spawnMcpClient } from '../helpers/mcp-client.js';
 import { observationalReader, primeObservationalGitPath } from '../../src/utils/git-tree.js';
 
 /** The absolute real path of the Git executable on the test process PATH, read before any shim. */
@@ -561,25 +560,19 @@ describe('process-free repository walks', () => {
 
 describe('the home directory of spawned test children', () => {
   /**
-   * `runCli` and `spawnMcpClient` give each child a fresh scratch `HOME`, so no packaged process reads the real home.
-   * A caller `HOME` wins. The MCP child here exits before the handshake, after it records the home that it saw.
+   * `runCli` gives each child a fresh scratch `HOME`, so no packaged process reads the real home.
+   * A caller `HOME` wins.
    */
-  it('HomeScrub_RunCliAndSpawnMcpClient_GiveTheChildAScratchHome', async () => {
+  it('HomeScrub_RunCli_GivesTheChildAScratchHome', async () => {
     const root = await tempRoot('observational-home-');
     const script = 'process.stdout.write(require("node:os").homedir())';
 
     const scrubbed = await runCli({ command: process.execPath, args: ['-e', script] });
     const chosen = await runCli({ command: process.execPath, args: ['-e', script], env: { HOME: root } });
-    const seen = join(root, 'mcp-home.txt');
-    await expect(spawnMcpClient({ command: process.execPath, args: ['-e', `require("node:fs").writeFileSync(${JSON.stringify(seen)}, require("node:os").homedir())`], timeout: 5_000 }))
-      .rejects.toThrow();
 
     expect(scrubbed.stdout).not.toBe(homedir());
     expect(scrubbed.stdout).toContain('remit-cli-home-');
     expect(chosen.stdout).toBe(root);
-    const mcpHome = await readFile(seen, 'utf8');
-    expect(mcpHome).not.toBe(homedir());
-    expect(mcpHome).toContain('remit-mcp-home-');
   });
 
   /**

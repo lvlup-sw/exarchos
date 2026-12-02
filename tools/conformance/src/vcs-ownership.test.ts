@@ -177,6 +177,15 @@ const COMPLEMENT_EXEMPTIONS: readonly { module: string; owner: string; rationale
         'temp repo, as a harness lands a task. It stands in for the harness, which owns ' +
         'worktree, branch and merge mutation, and the test deletes the whole tree when it ends.',
     },
+    {
+      module: 'tests/outcome/_helpers/cli-workflow.ts',
+      owner: 'remit-core',
+      rationale:
+        'Outcome-test harness. Adds a task worktree inside a throwaway repo and merges that ' +
+        'task branch into the integration branch of the same repo. It never mutates this ' +
+        'repository. The harness owns the worktree and the merge, and the test deletes the ' +
+        'tree when it ends.',
+    },
   ]);
 
 describe('DR-8 — the governed root is declared, and its complement is measured', () => {

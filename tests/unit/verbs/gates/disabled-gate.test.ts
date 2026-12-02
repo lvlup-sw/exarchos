@@ -57,7 +57,7 @@ vi.mock('../../../../src/registry.js', async (importOriginal) =>
 /** The registry holds 23 provider classes after the retirement of the pr-stack gate. A smaller count means a broken read of the registry. */
 const PROVIDER_CLASS_FLOOR = 23;
 
-const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'mcp:remit'];
+const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit'];
 
 /** The cheapest npm script that exits 0. */
 const OK = 'node -e ""';
@@ -455,7 +455,7 @@ describe('a disabled integration suite in the task-completion segment', () => {
         },
         stateDir,
         ctx,
-        productionExecuteDeps(ACTION_HANDLERS, 'remit_orchestrate'),
+        productionExecuteDeps(ACTION_HANDLERS, 'verb'),
       ),
     );
 

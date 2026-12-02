@@ -36,7 +36,6 @@ const MAP = {
   events:        M("events", "Append, expected-sequence, idempotency, the composite reader — L2 itself. Task 012 renamed event-store/ to match its target."),
   install:       M("install", "Atomic promotion and freshness checks. Declared NON-layer peer: it installs the engine rather than sitting in its call graph."),
   lifecycle:     M("lifecycle", "Command bodies invoked by the CLI adapter; the logic is verb-shaped, the surface is not. Task 017 moved it from `cli-commands/` to its L7 target."),
-  mcp:           M("adapters", "MCP wire methods (elicitation, notifications, tasks) are adapter surface."),
   ndjson:        M("adapters", "Frame encoding and heartbeat are transport framing beneath the adapters."),
   projections:   M("projections", "Read models fold stored rows and maintain their cursors and snapshots."),
   registry:      M("contract", "The tool-declaration authority, decomposed out of one 4,587-line module. Classified with the contract half of L5 because the contract compiler derives its meta-model from these declarations. It keeps its own directory at the root of src/ rather than nesting under contract/: every layer's schemas feed INTO the declarations, so nesting would point the contract layer's import surface at the whole tree."),

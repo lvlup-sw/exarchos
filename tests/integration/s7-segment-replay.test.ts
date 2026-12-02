@@ -29,7 +29,7 @@ import { decodeExecuteIntentBundle, ExecuteIntentInputSchema, normalizedExecuteR
 import { verificationOperationId, settlementClaimKey } from '../../src/verbs/settle/settlement-reads.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
-import { fixtureAction, fixtureRunbook, fixtureStep, findFixtureAction, fixtureWiring, fixtureCorrelation } from '../unit/verbs/execute/fixtures.js';
+import { fixtureAction, fixtureRunbook, fixtureStep, findFixtureAction, fixtureWiring, fixtureCorrelation, FIXTURE_TOOL } from '../unit/verbs/execute/fixtures.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
 const TIME = '2026-11-14T00:00:00.000Z';
@@ -103,7 +103,7 @@ async function setup(unsafe = false, enforcement: 'block' | 'advisory' = 'block'
   const action = fixtureAction({ name: 'fixture_effect', replay: quiet ? { kind: 'safe-repeat' } : unsafe ? { kind: 'claim-required', scope: 'stream-subject-request' } : { kind: 'reject-replay', because: 'the persisted event proves this fixture effect' },
     emissions: quiet ? none('the safe-repeat fixture has no event effects') : declared({ event: 'task.completed', condition: 'always', owner: 'orchestrate', role: 'primary' }) });
   const deps: ExecuteIntentDeps = { runbookTable: [fixtureRunbook('task-completion', [fixtureStep('fixture_effect', 'stop')])],
-    findAction: findFixtureAction([action]), argSchemas: { 'task-completion': TaskCompletionArgs }, handlerTool: 'remit_orchestrate',
+    findAction: findFixtureAction([action]), argSchemas: { 'task-completion': TaskCompletionArgs }, handlerTool: FIXTURE_TOOL,
     handlers: { fixture_effect: async (_args, _state, ctx) => {
       calls++; profiles.push(ctx?.verificationProfile);
       if (ctx === undefined) throw new Error('Missing context');

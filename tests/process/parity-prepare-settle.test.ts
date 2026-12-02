@@ -138,7 +138,7 @@ function settleCall(fixture: Fixture, capsuleVersion: number): Envelope {
 /** The same settle as `settleCall`, as CLI arguments. */
 function settleArgs(fixture: Fixture, capsuleVersion: number): string[] {
   const claims = JSON.stringify(claimsOf(fixture.worktree));
-  return ['orchestrate', 'settle', '--feature-id', fixture.featureId, '--capsule-version', String(capsuleVersion), '--batch-id', BATCH, '--claims', claims];
+  return ['settle', '--feature-id', fixture.featureId, '--capsule-version', String(capsuleVersion), '--batch-id', BATCH, '--claims', claims];
 }
 
 /**
@@ -185,7 +185,7 @@ async function compileCalls(fixture: Fixture, checkout: string) {
   };
   return {
     request: { action: 'prepare', featureId: fixture.featureId, repoRoot: checkout, intent },
-    flags: ['orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent)],
+    flags: ['prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent)],
   };
 }
 
@@ -239,7 +239,7 @@ function bootstrapCalls(featureId: string, checkout: string, designDigest: strin
   };
   return {
     request: { action: 'prepare', featureId, repoRoot: checkout, intent },
-    cli: ['orchestrate', 'prepare', '--feature-id', featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent)],
+    cli: ['prepare', '--feature-id', featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent)],
   };
 }
 
@@ -326,7 +326,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
         expect(await call('orchestrate', { action: 'prepare', ...subject, intent: 'task-completion' }))
           .toMatchObject({ success: false, error: { code: 'INVALID_INPUT' } });
         const typedRunbook = await call('orchestrate', { action: 'execute_intent', intent, args: {} });
-        expect(typedRunbook).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
+        expect(typedRunbook).toMatchObject({ success: false, error: { code: 'UNKNOWN_TOOL', message: expect.stringContaining('unknown command') } });
         return call('orchestrate', { action: 'prepare', ...subject, intent });
       });
       expect(dataOf(prepared)).toMatchObject({
@@ -338,7 +338,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
         },
       });
       const retried = await cli(fixture.env, [
-        'orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent),
+        'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent),
       ]);
       expect(retried.exitCode).toBe(0);
       expectParity(retried.envelope, prepared, 'orchestrate.prepare');
@@ -353,7 +353,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
       const designDigest = createHash('sha256').update(await readFile(designFile)).digest('hex');
       const intent = { mode: 'compile', designRef: PLAN_PATH, approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest } };
       const prepared = await cli(fixture.env, [
-        'orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent),
+        'prepare', '--feature-id', fixture.featureId, '--repo-root', checkout, '--intent', JSON.stringify(intent),
       ]);
       expect(prepared.exitCode, JSON.stringify(prepared.envelope)).toBe(0);
       expect(dataOf(prepared.envelope)).toMatchObject({
@@ -468,7 +468,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
           baseRef: INTEGRATION_BRANCH, result: { worktreePath: fixture.worktree, files: [`src/${TASK}.ts`] }, capsuleVersion,
         },
       }));
-      expect(replayedSegment).toMatchObject({ success: false, error: { code: 'ACTION_RETIRED' } });
+      expect(replayedSegment).toMatchObject({ success: false, error: { code: 'UNKNOWN_TOOL', message: expect.stringContaining('unknown command') } });
       expect(await bundleStore.resolve(runRef.digest)).toEqual(runBytes);
 
       const cliDuplicate = await cli(fixture.env, settleArgs(fixture, capsuleVersion));
@@ -501,7 +501,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
       expect(stdinPrepare.error).toMatchObject({ code: 'PHASE_NOT_PREPARABLE' });
       expect(stdinSettle.error).toMatchObject({ code: 'CAPSULE_NOT_PREPARED' });
 
-      const cliPrepare = await cli(env, ['orchestrate', 'prepare', '--feature-id', fixture.featureId, '--repo-root', env.gitDir]);
+      const cliPrepare = await cli(env, ['prepare', '--feature-id', fixture.featureId, '--repo-root', env.gitDir]);
       const cliSettle = await cli(env, settleArgs(fixture, 1));
       expect(cliPrepare.exitCode).not.toBe(0);
       expect(cliSettle.exitCode).not.toBe(0);

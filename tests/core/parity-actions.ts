@@ -130,7 +130,6 @@ export async function assertActionParity(
 
   const { result: cliResult, exitCode } = await harnessCallCli(
     fixture.cliCtx,
-    'wf',
     spec.cliActionFlag,
     spec.args,
   );

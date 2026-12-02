@@ -13,7 +13,6 @@
 // evidence class of each hop of each row. Tuples carry explicit `readonly [...]` types, not
 // `as const`, because the cast census counts `as const`.
 
-import type { ClosureDiagnostic, HopStatus } from '../../../src/contract/reachability/graph.js';
 import { BOUNDARY_DERIVATIONS } from './bindings/index.js';
 import {
   CONTRACT_BOUNDARIES,
@@ -419,11 +418,14 @@ export function liveMeasuredBoundaries(): readonly ContractBoundaryId[] {
   );
 }
 /**
- * The class of a census finding. It is imported from the reachability census, so this module cannot add an error code.
+ * The class of a census finding. The module adds no other kind.
  * `missing` is the `none` arm and the unbound arm. `ambiguous` is the `contested` arm.
  * `stale-exception` is a governed claim that does not hold.
  */
-export type CensusFindingKind = ClosureDiagnostic['kind'];
+export type CensusFindingKind = 'missing' | 'ambiguous' | 'stale-exception';
+
+/** The resolution status of one hop. */
+export type HopStatus = 'not-applicable' | 'missing' | 'ambiguous' | 'ok';
 
 /** The resolution of one hop for one subject, like `HopResolution` in the reachability census. */
 export interface CensusHopResolution {
@@ -792,8 +794,8 @@ function withBlocking(finding: CensusFinding, blocking: boolean): CensusFinding 
 function sortFindings(findings: readonly CensusFinding[]): readonly CensusFinding[] {
   return [...findings].sort((a, b) =>
     byString(
-      `${a.boundary} ${a.hop} ${a.subject} ${a.kind}`,
-      `${b.boundary} ${b.hop} ${b.subject} ${b.kind}`,
+      `${a.boundary}\0${a.hop}\0${a.subject}\0${a.kind}`,
+      `${b.boundary}\0${b.hop}\0${b.subject}\0${b.kind}`,
     ),
   );
 }
@@ -1262,39 +1264,6 @@ type Expect<T extends true> = T;
 type Assignable<A, B> = [A] extends [B] ? true : false;
 type NotAssignable<A, B> = [A] extends [B] ? false : true;
 
-/**
- * The census finding kinds equal the reachability diagnostic kinds, in both directions.
- * The compiler, not a test, holds the `Census_ErrorVocabulary_MatchesExistingSeams` requirement.
- * @proof
- */
-export type _CensusKindsAreReachabilityKinds = Expect<
-  Assignable<CensusFindingKind, ClosureDiagnostic['kind']>
->;
-
-/**
- * …and nothing in the reachability vocabulary is missing here.
- * @proof
- */
-export type _ReachabilityKindsAreCensusKinds = Expect<
-  Assignable<ClosureDiagnostic['kind'], CensusFindingKind>
->;
-
-/**
- * The hop statuses are those of the reachability census, not a parallel union.
- * @proof
- */
-export type _CensusHopStatusIsReachabilityHopStatus = Expect<
-  Assignable<CensusHopResolution['status'], HopStatus>
->;
-
-/**
- * **The evidence-totality proof.** {@link BOUNDARY_HOP_EVIDENCE} is total over
- * `ContractBoundaryId × CensusHop`, so a ninth boundary or a fourth hop is a
- * COMPILE error until its evidence is stated for every pair. P05-05's
- * `HOP_AUTHORITIES` totality, lifted from per-hop to per-(hop, row): neither a
- * hop nor a boundary can join the census without declaring what resolves it.
- @proof
- * */
 export type _EveryBoundaryDeclaresItsEvidence = Expect<
   Assignable<ContractBoundaryId, keyof typeof BOUNDARY_HOP_EVIDENCE>
 >;

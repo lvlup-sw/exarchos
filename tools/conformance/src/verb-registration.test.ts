@@ -20,11 +20,11 @@ const BASELINE = fromRepoRoot('tools/audit/verb-registration-baseline.json');
 /** Composite handler paths are declared relative to the SUBJECT's source root. */
 const SRC = SUBJECT_SRC_ROOT;
 
-/** Every `<tool>.<action>` id the registry advertises, sorted. */
+/** Every public verb name, sorted. */
 function registeredActionIds(): string[] {
   const ids: string[] = [];
   for (const tool of TOOL_REGISTRY) {
-    for (const action of tool.actions) ids.push(`${tool.name}.${action.name}`);
+    for (const action of tool.actions) ids.push(action.name);
   }
   return ids.sort();
 }
@@ -34,10 +34,7 @@ function registeredActionIds(): string[] {
  * statements a regrouping can orphan.
  */
 const COMPOSITES: Readonly<Record<string, string>> = {
-  remit_workflow: 'workflow/composite.ts',
-  remit_event: 'events/composite.ts',
-  remit_orchestrate: 'verbs/composite.ts',
-  remit_view: 'projections/views/composite.ts',
+  remit: 'verbs/composite.ts',
 };
 
 /** Action names a composite has a `case '<name>'` branch for. */
@@ -45,15 +42,18 @@ function routedActionNames(compositeRel: string): Set<string> {
   const abs = path.join(SRC, compositeRel);
   if (!existsSync(abs)) return new Set();
   const src = readFileSync(abs, 'utf8');
-  return new Set([...src.matchAll(/case\s+'([a-z0-9_]+)'/gi)].map((m) => m[1] as string));
+  const names = [...src.matchAll(/case\s+'([a-z0-9_]+)'/gi)].map((m) => m[1] as string);
+  names.push(...[...src.matchAll(/action === '([a-z0-9_]+)'/g)].map((m) => m[1] as string));
+  names.push(...[...src.matchAll(/^ {2}([a-z0-9_]+):/gm)].map((m) => m[1] as string));
+  return new Set(names);
 }
 
 describe('VerbRegistration_AfterRegrouping_EveryActionStillRegisters', () => {
   const ids = registeredActionIds();
 
   it('the registry is non-empty and every id is well formed', () => {
-    expect(ids.length).toBeGreaterThanOrEqual(12);
-    for (const id of ids) expect(id).toMatch(/^remit_[a-z]+\.[a-z0-9_-]+$/);
+    expect(ids.length).toBeGreaterThanOrEqual(9);
+    for (const id of ids) expect(id).toMatch(/^[a-z][a-z0-9_]*$/);
   });
 
   it('no duplicate action ids', () => {
@@ -128,7 +128,7 @@ describe('VerbRegistration_DroppedHandler_FailsTheSnapshot', () => {
 
   /** Seeds the exact defect: an action name that no composite routes. */
   it('the orphan check really detects an unroutable action', () => {
-    const routed = routedActionNames(COMPOSITES.remit_workflow as string);
+    const routed = routedActionNames(COMPOSITES.remit as string);
     expect(routed.size).toBeGreaterThan(0);
     expect(routed.has('an_action_no_composite_routes')).toBe(false);
   });
@@ -138,7 +138,7 @@ describe('VerbRegistration_DroppedHandler_FailsTheSnapshot', () => {
    * different tool is not.
    */
   it('the composite scan is reading real switch branches, not matching everything', () => {
-    const routed = routedActionNames(COMPOSITES.remit_workflow as string);
+    const routed = routedActionNames(COMPOSITES.remit as string);
     expect(routed.has('feedback')).toBe(true);
     expect(routed.has('task_claim')).toBe(false);
   });

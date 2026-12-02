@@ -388,9 +388,9 @@ describe('T2 governance — gate before completion (DR-1, DR-2, DR-6)', () => {
    */
   it('Governance_GateTier_DrivesRealCompositeHandlers', async () => {
     verifiedComposites = await assertNoStubbedCompositeHandlers();
-    expect(verifiedComposites).toContain('remit_orchestrate');
-    expect(harness.reachedActionIds()).toContain('remit_orchestrate.task_complete');
-    expect(harness.reachedActionIds()).toContain('remit_orchestrate.check_static_analysis');
+    expect(verifiedComposites).toContain('verb');
+    expect(harness.reachedActionIds()).toContain('task_complete');
+    expect(harness.reachedActionIds()).toContain('check_static_analysis');
   });
 });
 

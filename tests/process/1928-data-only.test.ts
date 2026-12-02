@@ -112,13 +112,13 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
       await seedWorkflowStart(store, 'data-only', { workflowType: 'feature' });
     });
 
-    const described = await f.json(['describe', '--feature-id', 'data-only'], checkout);
+    const described = await f.json(['inspect', '--feature-id', 'data-only'], checkout);
     expect(described.envelope, described.stderr).toMatchObject({ success: true });
     expect(described.stderr.split('executable-configuration-retired').length - 1).toBe(1);
     expect(described.stderr).toContain('.remit/workflows/');
     expect(data(described.envelope)).toMatchObject({ state: { workflowType: 'feature' } });
     expect(JSON.stringify(data(described.envelope))).toContain('workflow.started');
-    const status = await f.json(['vw', 'inspect', '--feature-id', 'data-only'], checkout);
+    const status = await f.json(['inspect', '--feature-id', 'data-only'], checkout);
     expect(status.envelope).toMatchObject({ success: true });
     const hook = await f.cli(['session-start'], checkout, { stdin: '{}' });
     expect(hook.exitCode).toBe(1);
@@ -154,9 +154,9 @@ it.runIf(process.platform === 'linux')('DataOnly_OldTerminalWorkflow_ReadsWithNo
     await mkdir(elsewhere);
     const before = (await f.gitCalls()).length;
 
-    const described = await f.json(['describe', '--feature-id', 'old-terminal'], elsewhere);
+    const described = await f.json(['inspect', '--feature-id', 'old-terminal'], elsewhere);
     expect(data(described.envelope)).toMatchObject({ featureId: 'old-terminal', state: { phase: 'cancelled', workflowType: 'feature' } });
-    const view = await f.json(['vw', 'inspect', '--feature-id', 'old-terminal'], elsewhere);
+    const view = await f.json(['inspect', '--feature-id', 'old-terminal'], elsewhere);
     expect(view.envelope).toMatchObject({ success: true });
     const mcpDescribed = await f.action('view', { action: 'inspect', featureId: 'old-terminal' });
     expect(data(mcpDescribed)).toMatchObject({ state: { phase: 'cancelled' } });
@@ -192,13 +192,13 @@ it.runIf(process.platform === 'linux')('DataOnly_MalformedOldProvisioningFile_Ru
     await chmod(join(f.home, '.remit'), 0o700);
     await refusedOutsideACheckout();
 
-    const adequacy = await f.json(['orchestrate', 'check_test_adequacy', '--feature-id', 'unbound', '--task-id', 'task-1',
+    const adequacy = await f.json(['check_test_adequacy', '--feature-id', 'unbound', '--task-id', 'task-1',
       '--repo-root', checkout, '--base-branch', 'main'], checkout);
-    expect(adequacy.exitCode, adequacy.stderr).toBe(2);
-    expect(adequacy.envelope).toMatchObject({ success: false, error: { code: 'TEST_ADEQUACY_RETIRED' } });
+    expect(adequacy.exitCode, adequacy.stderr).toBe(1);
+    expect(adequacy.envelope).toMatchObject({ success: false, error: { code: 'UNKNOWN_TOOL' } });
     const mcpAdequacy = await f.action('orchestrate', { action: 'check_test_adequacy', featureId: 'unbound', taskId: 'task-1',
       repoRoot: checkout, baseBranch: 'main' });
-    expect(mcpAdequacy).toMatchObject({ success: false, error: { code: 'TEST_ADEQUACY_RETIRED' } });
+    expect(mcpAdequacy).toMatchObject({ success: false, error: { code: 'UNKNOWN_TOOL' } });
 
     expect(await f.gitCalls()).toEqual([]);
     expect(await exists(f.marker('test'))).toBe(false);
@@ -276,7 +276,7 @@ it.runIf(process.platform === 'linux')('DataOnly_Startup_StartsNoGitWithAnOldPro
     const clientGit = join(f.root, 'client-git');
     await writeFile(clientGit, `#!/bin/sh\necho "$@" >> ${JSON.stringify(recordingLog)}\nexec ${JSON.stringify(await onPath('git'))} "$@"\n`, { mode: 0o700 });
     const startups = async (label: string) => {
-      const described = await f.json(['describe', '--feature-id', `startup-${label}`], repo.checkout);
+      const described = await f.json(['inspect', '--feature-id', `startup-${label}`], repo.checkout);
       expect(described.envelope, `${label} ${described.stderr}`).toMatchObject({ success: true });
       const mcp = await f.action('view', { action: 'inspect', featureId: `startup-mcp-${label}` });
       expect(mcp, label).toMatchObject({ success: true });
@@ -297,7 +297,7 @@ it.runIf(process.platform === 'linux')('DataOnly_Startup_StartsNoGitWithAnOldPro
     await rmrfAsync(join(f.home, '.remit'));
     await provision(f.home, { version: 1, socketPath: join(control, 's'), tokenPath, publicKey, gitPath: clientGit, resourceId: 'unused', profileId: 'unused' }, 0o700);
     await startups('usable');
-    const described = await f.json(['describe', '--feature-id', 'startup-usable'], repo.checkout);
+    const described = await f.json(['inspect', '--feature-id', 'startup-usable'], repo.checkout);
     expect(described.envelope, described.stderr).toMatchObject({ success: true });
 
     expect(await f.gitCalls()).toEqual([]);

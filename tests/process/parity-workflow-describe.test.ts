@@ -7,8 +7,8 @@ import { PARITY_CONTRACT, assertParity } from '../helpers/parity-contract.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
-describe('workflow inspection command aliases', () => {
-  it('inspect_and_describe_read_the_same_history', async () => {
+describe('workflow inspection reads', () => {
+  it('inspect_flag_forms_read_the_same_history', async () => {
     await withHermeticEnv(async (env) => {
       const featureId = `parity-describe-${env.testId.slice(0, 8)}`;
       await withSeedStore(env.stateDir, async (store) => {
@@ -18,9 +18,15 @@ describe('workflow inspection command aliases', () => {
           { type: 'task.assigned', data: { taskId: 't2', title: 'Task 2' } },
         ]);
       });
+      const childEnv = {
+        HOME: env.homeDir,
+        USERPROFILE: env.homeDir,
+        WORKFLOW_STATE_DIR: env.stateDir,
+        REMIT_STATE_DIR: env.stateDir,
+      };
       const results = await Promise.all([
-        runCli({ args: ['describe', '-f', featureId, '--json'] }),
-        runCli({ args: ['view', 'inspect', '--feature-id', featureId, '--json'] }),
+        runCli({ args: ['inspect', '-f', featureId, '--json'], env: childEnv, cwd: env.gitDir }),
+        runCli({ args: ['inspect', '--feature-id', featureId, '--json'], env: childEnv, cwd: env.gitDir }),
       ]);
       expect(results.map(result => result.exitCode)).toEqual([0, 0]);
       const [canonical, grouped] = results.map(result => normalize(JSON.parse(result.stdout)));

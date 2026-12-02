@@ -23,7 +23,6 @@ const TYPE_TEST_ROOTS = ['src', 'tests', 'tools'] as const;
 /** The surviving type tests that must remain tracked and compiled. */
 const REQUIRED_TYPE_TESTS = [
   'tests/core/types/boundary-lint-result.type-test.ts',
-  'tests/unit/contract/bindings/binding-table.type-test.ts',
   'tests/unit/contract/error-families.type-test.ts',
 ] as const;
 
