@@ -31,18 +31,6 @@ const OWNER = 'src/config/artifacts.ts';
 const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
   /** Declares the default. */
   OWNER,
-  /**
-   * Holds `SPEC_PATH`, which names one frozen document at a fixed path in this
-   * repository. It cannot follow the `artifacts.spec-dir` that a project
-   * configures.
-   */
-  'tools/audit/gates/guard-inventory/paths.ts',
-  /**
-   * Names the mounted planning-corpus prefixes so that an unmounted checkout
-   * can skip them. Like `SPEC_PATH`, they are locations in this repository,
-   * not a configured spec directory.
-   */
-  'tools/audit/gates/check-measured-premises.mjs',
 ];
 
 /**
@@ -51,7 +39,6 @@ const FUNCTIONAL_ALLOWLIST: ReadonlyArray<string> = [
  * deliberate edit here.
  */
 const PROSE_BUDGET: Readonly<Record<string, number>> = {
-  'tools/audit/gates/check-measured-premises.mjs': 1,
   'tools/evals/evals/benchmarks/plan-format-corpus.ts': 1,
 };
 

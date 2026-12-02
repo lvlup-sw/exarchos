@@ -17,28 +17,6 @@ export interface RemitConfig {
   readonly views?: Record<string, ViewDefinition>;
 }
 
-export interface WorkflowDefinition {
-  readonly extends?: string;
-  readonly phases: readonly string[];
-  readonly initialPhase: string;
-  readonly transitions: readonly TransitionDefinition[];
-  readonly guards?: Readonly<Record<string, GuardDefinition>>;
-}
-
-export interface TransitionDefinition {
-  readonly from: string;
-  readonly to: string;
-  readonly event: string;
-  readonly guard?: string;
-}
-
-export interface GuardDefinition {
-  readonly command: string;
-  /** The timeout in milliseconds. The default is 30000. */
-  readonly timeout?: number;
-  readonly description?: string;
-}
-
 /**
  * Identity function providing type-safety for Remit configuration files.
  * Use in `remit.config.ts`:

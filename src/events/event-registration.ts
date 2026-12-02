@@ -315,8 +315,8 @@ export const EMISSION_SOURCE_BY_TIER: Readonly<Record<EventTier, EmissionSource>
 
 /**
  * The two axes without the weld: the only inputs of {@link resolveEmissionSource}. A static
- * analyzer, such as `tools/audit/core/authority-live-proof.ts`, passes a pair that it parsed from
- * source and reuses the lifecycle-first rule. {@link EventRegistration} is assignable to it.
+ * analyzer passes a pair that it parsed from source and reuses the lifecycle-first rule.
+ * {@link EventRegistration} is assignable to it.
  */
 export interface EmissionAxes {
   readonly lifecycle: EventLifecycle;

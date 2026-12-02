@@ -73,15 +73,13 @@ const EXEMPTIONS: Record<string, Exemption> = {
       'Repo-automation oracles, baselines and CLIs that the product tree is not allowed to hold. ' +
       'Breadth here is a count of instruments, not a second orchestrate/. Grouping them into ' +
       'subdirectories is the reduction; until then the count is pinned so the next file is argued.',
-    grantedAt: 56,
+    grantedAt: 50,
   },
   'tools/audit/gates': {
     reason:
-      'One script or module per gate, same honest-breadth case as src/verbs/gates. The ' +
-      'guard-inventory split moved a monolith into a subdirectory and left this level as the ' +
-      'index of every other gate. Pinned so adding a gate is deliberate. Raised to 41 for the ' +
-      'comment gate, which the enforcer-wiring checker can see only as a primary at this level.',
-    grantedAt: 41,
+      'One script or module per gate, same honest-breadth case as src/verbs/gates. This level ' +
+      'is the index of every gate that a lane step runs. Pinned so adding a gate is deliberate.',
+    grantedAt: 32,
   },
   'src/install': {
     reason:

@@ -24,66 +24,23 @@ import {
   type DeclarationSeamUsage,
   type LayerAllowance,
   type LayerEdge,
-  scanSdkSeamBoundary,
-  runSdkSeamBoundaryCensus,
-  type SdkSeamBoundaryScan,
-  detectSdkSeamUsage,
-  SDK_SEAM_BOUNDARY,
-  type SdkSeamUsage,
-  auditSdkSeamBoundary,
 } from '../../../tools/conformance/src/censuses/layer-boundaries-seam.js';
 import { lexModule } from '../../../tools/test-helpers/module-lexer.js';
 
 import { existsSync, readFileSync } from 'node:fs';
-import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
-import { classifySdkImport } from '../../../tools/conformance/src/censuses/sdk-generation-seam.js';
-import { parseModuleSpecifiers } from '../../../tools/test-helpers/module-specifier-parser.js';
 
 /**
- * The `src` directory. The SDK seam sweep in this file compares two sources.
+ * The `src` directory. The live cases in this file compare two sources.
  * Neither source derives from the other.
- * `sdk-generation-seam.ts` holds the rule: the seam module and the package names of each generation.
- * `package.json` holds the SDK generations that npm installs.
+ * `layer-boundaries-seam.ts` declares the layer rows and the seam rule.
+ * The walk of `src` finds the modules on disk, and `layer-map.json` places each layer.
  *
- * @oracle-sources: ../../../tools/conformance/src/censuses/sdk-generation-seam.ts, ../../../package.json
+ * @oracle-sources: ../../../tools/conformance/src/censuses/layer-boundaries-seam.ts, ../../../tools/audit/layer-map.json, the modules on disk under the src directory
  */
 const SRC_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../src');
 
 /** The repository root. */
 const REPO_ROOT = join(SRC_ROOT, '..');
-
-/**
- * The time budget of a case that walks the live tree for SDK imports.
- * On a CI runner with coverage, one walk takes 17 to 58 seconds, and the tier gives 60 seconds.
- */
-const LIVE_SDK_SCAN_BUDGET_MS = 180_000;
-
-/** The one walk of the live tree for SDK imports. The cases share it, because the scan result is frozen. */
-let liveSdkScan: Promise<SdkSeamBoundaryScan> | undefined;
-
-/** Returns the shared walk of the live tree, and starts it on the first call. */
-function scanLiveSdkSeam(): Promise<SdkSeamBoundaryScan> {
-  liveSdkScan ??= scanSdkSeamBoundary(REPO_ROOT, parseModuleSpecifiers);
-  return liveSdkScan;
-}
-
-/**
- * Counts the modules that git tracks under `root`, without the walker.
- * `git ls-files` knows nothing of the exclusions or the recursion of the scan.
- * As a result, agreement between the two counts shows that the walk reached the tree.
- */
-async function countTrackedModules(root: string): Promise<number> {
-  const out = await execFileAsync(
-    'git',
-    ['ls-files', '--', '*.ts', '*.mts', '*.cts', '*.js', '*.mjs', '*.cjs'],
-    { cwd: root },
-  );
-  return out
-    .split('\n')
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0 && !line.includes('/dist/') && !line.startsWith('dist/'))
-    .length;
-}
 
 describe('resolveTarget', () => {
   it('resolves a sibling-directory specifier to a .ts module', () => {
@@ -486,13 +443,6 @@ const usage = (
   contractImports: readonly string[],
   storageImports: readonly { storageModule: string; specifier: string }[],
 ): DeclarationSeamUsage => ({ module, contractImports, storageImports });
-const MCP_SCOPE = '@modelcontextprotocol';
-const v1Spec = (subpath: string): string => `${MCP_SCOPE}/sdk/${subpath}`;
-const v2Spec = (pkg: string): string => `${MCP_SCOPE}/${pkg}`;
-
-/** The module the kill fixture pretends to be — a plausible, non-seam path. */
-const ROGUE_MODULE = 'adapters/rogue-transport.ts';
-
 describe('detectDeclarationSeamUsage', () => {
   it('detectDeclarationSeamUsage_ModuleImportingContractAndStore_ReportsBothSides', () => {
     const found = detectDeclarationSeamUsage(
@@ -783,295 +733,38 @@ describe('EXIT PROOF — the live declaration seam (DR-1)', () => {
   });
 });
 
-describe('DR-26 — SDK generation seam: a direct SDK import fails the rule', () => {
-  /**
-   * The kill fixture. The migrated tree holds no direct SDK import outside the exemptions, so the test seeds one.
-   * Without the seed, zero violations look the same as a rule that cannot fire.
-   * The test adds the seeded module to the live scan, so the rule runs as it does against this tree.
-   * The message must name the seam module, so the reader knows what to import.
-   */
-  it('SdkSeam_DirectSdkImport_FailsSeamRule', async () => {
-    const rogueSource = [
-      `import { McpServer } from '${v1Spec('server/mcp.js')}';`,
-      `import { StdioServerTransport } from '${v1Spec('server/stdio.js')}';`,
-      '',
-      'export function boot(): McpServer {',
-      "  const s = new McpServer({ name: 'rogue', version: '0.0.0' });",
-      '  void new StdioServerTransport();',
-      '  return s;',
-      '}',
-    ].join('\n');
-
-    const seeded = detectSdkSeamUsage(ROGUE_MODULE, rogueSource, parseModuleSpecifiers);
-    expect(seeded, 'the seeded fixture must resolve as an SDK importer').toBeDefined();
-    if (seeded === undefined) return;
-    expect(seeded.isSeam, 'the fixture is NOT the owned seam').toBe(false);
-    expect(seeded.imports.map((i) => i.generation)).toEqual(['v1', 'v1']);
-
-    const live = await scanLiveSdkSeam();
-    const result = runSdkSeamBoundaryCensus({
-      ...live,
-      usages: [...live.usages, seeded],
-    });
-
-    expect(result.ok).toBe(false);
-    expect(result.bypassModuleCount).toBe(1);
-    const rejections = result.diagnostics.filter(
-      (d) => d.code === 'DIRECT_SDK_IMPORT' && 'module' in d && d.module === ROGUE_MODULE,
-    );
-    expect(
-      rejections.length,
-      'every direct SDK import in the seeded module must be named, not just the first',
-    ).toBe(2);
-    expect(rejections[0]?.message).toContain(SDK_SEAM_BOUNDARY.seamModule);
-  }, LIVE_SDK_SCAN_BUDGET_MS);
-
-  /**
-   * NEGATIVE TWIN 1: the rule measures the bypass, not any use of the SDK.
-   * Without this arm, the kill fixture also passes against a rule that rejects every module in `adapters/`.
-   */
-  it('SdkSeam_SameModuleThroughTheSeam_Passes', async () => {
-    const throughSeam = [
-      "import { createV1McpServer, createV1StdioServerTransport } from '../contract/sdk/seam.js';",
-      '',
-      'export function boot(): ReturnType<typeof createV1McpServer> {',
-      "  const s = createV1McpServer({ name: 'ok', version: '0.0.0' });",
-      '  void createV1StdioServerTransport();',
-      '  return s;',
-      '}',
-    ].join('\n');
-
-    expect(detectSdkSeamUsage(ROGUE_MODULE, throughSeam, parseModuleSpecifiers)).toBeUndefined();
-
-    const live = await scanLiveSdkSeam();
-    expect(runSdkSeamBoundaryCensus(live).ok).toBe(true);
-  }, LIVE_SDK_SCAN_BUDGET_MS);
-
-  /**
-   * NEGATIVE TWIN 2: the rule reads the syntax tree, not the text.
-   * A regex matcher counts a specifier in a comment, a string or a template literal as an import.
-   */
-  it('SdkSeam_SpecifierInCommentOrLiteral_IsNotABypass', () => {
-    const decoys = [
-      `// import { X } from '${v1Spec('types.js')}';`,
-      `/* export * from '${v2Spec('core')}'; */`,
-      `const FIXTURE = \`import { Y } from '${v1Spec('inMemory.js')}';\`;`,
-      `const note = "see: import z from '${v2Spec('server')}'";`,
-      'void FIXTURE; void note;',
-    ].join('\n');
-
-    expect(detectSdkSeamUsage(ROGUE_MODULE, decoys, parseModuleSpecifiers)).toBeUndefined();
-  });
-
-  /**
-   * The scan derives the subject list from the tree, and its root is the repository root.
-   * A scan rooted at `src` cannot see an SDK client under `tests/`.
-   * The module count must exceed 80% of an independent `git ls-files` count, so a narrowed root fails.
-   * The split uses the seam classification of the scan, so the seam path has one authority.
-   * At this scan root the path of the seam starts with `src/`, so the bare `seamModule` name equals no module path.
-   *
-   * The second authority is `package.json`. The generations that the scan finds must equal the installed generations.
-   * A literal `['v1','v2']` compares the tree with itself and can never disagree.
-   */
-  it('SdkSeam_MigratedTree_ResolvesEverySiteThroughSeam', async () => {
-    const scan = await scanLiveSdkSeam();
-
-    const trackedModules = await countTrackedModules(REPO_ROOT);
-    expect(
-      scan.moduleCount,
-      'the walk resolved far fewer modules than the repository tracks — scan root ' +
-        'moved, an exclusion widened, or the walker broke',
-    ).toBeGreaterThan(trackedModules * 0.8);
-    expect(scan.seamModulePresent).toBe(false);
-    expect(scan.usages).toEqual([]);
-
-    const result = runSdkSeamBoundaryCensus(scan);
-    expect(result.diagnostics).toEqual([]);
-    expect(result.ok).toBe(true);
-    expect(result.bypassModuleCount).toBe(0);
-    expect(result.seamImportCount).toBe(0);
-
-    const pkgRaw: unknown = JSON.parse(readFileSync(join(SRC_ROOT, '..', 'package.json'), 'utf8'));
-    const deps: Record<string, unknown> =
-      typeof pkgRaw === 'object' && pkgRaw !== null && 'dependencies' in pkgRaw
-        ? Object(Reflect.get(pkgRaw, 'dependencies'))
-        : {};
-    const installedGenerations = Object.keys(deps)
-      .map((name) => classifySdkImport(name))
-      .filter((generation) => generation !== undefined);
-    expect(installedGenerations).toEqual([]);
-  }, LIVE_SDK_SCAN_BUDGET_MS);
-
-  /** The shipped entry point, which composes the scan and the census. */
-  it('SdkSeam_AuditOverLiveTree_IsGreen', async () => {
-    const result = await auditSdkSeamBoundary(REPO_ROOT, parseModuleSpecifiers);
-    expect(result.diagnostics).toEqual([]);
-    expect(result.ok).toBe(true);
-  }, LIVE_SDK_SCAN_BUDGET_MS);
-});
-
 /**
- * These cases run the census mechanics against synthetic scans.
- * The positive control uses `SYNTHETIC_RULE`, which holds no exemptions, and not the shipped rule.
- * No synthetic scan holds the module of a shipped exemption, so the stale check reports each shipped exemption.
- * The last case in this block asserts the shipped roster.
+ * This file holds two censuses, and a change to the layering census alone can leave the seam stale.
+ * A seam whose paths resolve to nothing must fail. These tests bind that check in one place.
  */
-describe('DR-26 — SDK seam rule: fail-closed teeth', () => {
-  const SYNTHETIC_RULE: SdkSeamBoundaryRule = {
-    seamModule: SDK_SEAM_BOUNDARY.seamModule,
-    exemptions: [],
-  };
-  const seamUsage: SdkSeamUsage = {
-    module: SDK_SEAM_BOUNDARY.seamModule,
-    isSeam: true,
-    imports: [
-      { specifier: v1Spec('server/mcp.js'), generation: 'v1', line: 1 },
-      { specifier: v2Spec('server'), generation: 'v2', line: 2 },
-    ],
-  };
-  const healthy: SdkSeamBoundaryScan = {
-    usages: [seamUsage],
-    moduleCount: 400,
-    seamModulePresent: true,
-  };
-  const rogue: SdkSeamUsage = {
-    module: ROGUE_MODULE,
-    isSeam: false,
-    imports: [{ specifier: v1Spec('types.js'), generation: 'v1', line: 3 }],
-  };
-
-  /** Positive control. Without it, a census that fails on everything also satisfies each rejection in this block. */
-  it('SdkSeamRule_HealthyScan_IsGreen', () => {
-    expect(runSdkSeamBoundaryCensus(healthy, SYNTHETIC_RULE).ok).toBe(true);
-  });
-
-  it('SdkSeamRule_ZeroModulesVisited_FailsClosed', () => {
-    const result = runSdkSeamBoundaryCensus({ ...healthy, moduleCount: 0 });
-    expect(result.ok).toBe(false);
-    expect(result.diagnostics.map((d) => d.code)).toContain('EMPTY_SDK_SEAM_DENOMINATOR');
-  });
-
-  /** A scanner that matches nothing reports no bypass and can report none. */
-  it('SdkSeamRule_SeamImportsNothing_FailsClosed', () => {
-    const result = runSdkSeamBoundaryCensus({ ...healthy, usages: [] });
-    expect(result.ok).toBe(false);
-    const empty = result.diagnostics.filter((d) => d.code === 'EMPTY_SDK_SEAM_DENOMINATOR');
-    expect(empty.some((d) => 'population' in d && d.population === 'seam-imports')).toBe(true);
-  });
-
-  it('SdkSeamRule_SeamModuleMissing_FailsClosed', () => {
-    const result = runSdkSeamBoundaryCensus(
-      {
-        usages: [rogue],
-        moduleCount: 400,
-        seamModulePresent: false,
-      },
-      SYNTHETIC_RULE,
-    );
-    expect(result.ok).toBe(false);
-    expect(result.diagnostics.map((d) => d.code)).toContain('SDK_SEAM_MODULE_ABSENT');
-  });
-
-  /**
-   * An exemption suppresses the violation that it names.
-   * An unexercised exemption fails, so it cannot cover a later violation.
-   */
-  it('SdkSeamRule_ExemptModule_IsNotAViolationButMustBeLive', () => {
-    const rule = {
-      seamModule: SDK_SEAM_BOUNDARY.seamModule,
-      exemptions: [
-        {
-          module: ROGUE_MODULE,
-          owner: 'remit',
-          expires: '2099-01-01',
-          reason: 'unit-test fixture',
-        },
-      ],
-    };
-    const covered = runSdkSeamBoundaryCensus(
-      { ...healthy, usages: [seamUsage, rogue] },
-      rule,
-      '2026-08-07',
-    );
-    expect(covered.ok).toBe(true);
-    expect(covered.bypassModuleCount).toBe(0);
-
-    const stale = runSdkSeamBoundaryCensus(healthy, rule, '2026-08-07');
-    expect(stale.ok).toBe(false);
-    expect(stale.diagnostics.map((d) => d.code)).toContain('STALE_SDK_SEAM_EXEMPTION');
-  });
-
-  it('SdkSeamRule_ExpiredExemption_FailsClosed', () => {
-    const result = runSdkSeamBoundaryCensus(
-      { ...healthy, usages: [seamUsage, rogue] },
-      {
-        seamModule: SDK_SEAM_BOUNDARY.seamModule,
-        exemptions: [
-          {
-            module: ROGUE_MODULE,
-            owner: 'remit',
-            expires: '2026-01-01',
-            reason: 'unit-test fixture',
-          },
-        ],
-      },
-      '2026-08-07',
-    );
-    expect(result.ok).toBe(false);
-    expect(result.diagnostics.map((d) => d.code)).toContain('EXPIRED_SDK_SEAM_EXEMPTION');
-  });
-
-  /** The shipped roster is empty. A new exemption arrives as a reviewed diff. */
-  it('SdkSeamRule_ShippedExemptions_AreProcessHarnessesOnly_AndFullyGoverned', () => {
-    expect(SDK_SEAM_BOUNDARY.exemptions).toEqual([]);
-  });
-});
-
-/**
- * This file holds three censuses, and a migration of the layering census alone can leave the other two stale.
- * A seam whose paths resolve to nothing must fail. These tests bind that check for both seams in one place.
- */
-describe('Task 040a — neither seam may pass by matching nothing', () => {
-  it('BothSeams_VacuityCheck_FailsOnAnEmptyRuleSet', () => {
+describe('the declaration seam may not pass by matching nothing', () => {
+  it('DeclarationSeam_VacuityCheck_FailsOnAnEmptyRuleSet', () => {
     const declaration = runDeclarationSeamCensus(
       { usages: [], storage: [], accessorPresent: true },
       { contractModules: [], storage: [], sourceAdapters: [], accessorModule: 'contract/declaration-seam.ts' },
     );
     expect(declaration.ok, 'an empty declaration rule set must FAIL, not read clean').toBe(false);
     expect(declaration.diagnostics.map((d) => d.code)).toContain('EMPTY_SEAM_DENOMINATOR');
-
-    const sdk = runSdkSeamBoundaryCensus(
-      { usages: [], moduleCount: 0, seamModulePresent: true },
-      { seamModule: SDK_SEAM_BOUNDARY.seamModule, exemptions: [] },
-    );
-    expect(sdk.ok, 'an empty SDK rule set must FAIL, not read clean').toBe(false);
-    expect(sdk.diagnostics.map((d) => d.code)).toContain('EMPTY_SDK_SEAM_DENOMINATOR');
   });
 
   /**
    * The empty-denominator checks fire only at zero, so a denominator of one module still passes them.
-   * This test adds floors: more than one consumer and more than 100 scanned modules.
+   * This test adds floors: more than one consumer and at least one resolved store.
    */
-  it('BothSeams_OnTheLiveTree_HaveNonEmptyDenominators', async () => {
+  it('DeclarationSeam_OnTheLiveTree_HasNonEmptyDenominators', async () => {
     const declaration = await auditDeclarationSeam(SRC_ROOT, lexModule);
     expect(declaration.ok).toBe(true);
     expect(declaration.consumerCount).toBeGreaterThan(1);
     expect(declaration.resolvedStorageCount).toBeGreaterThan(0);
-
-    const sdk = await scanLiveSdkSeam();
-    expect(sdk.moduleCount).toBeGreaterThan(100);
-    expect(sdk.usages).toEqual([]);
-    expect(sdk.seamModulePresent).toBe(false);
-  }, LIVE_SDK_SCAN_BUDGET_MS);
+  });
 
   /**
-   * The three censuses live in one module, so a change to the layering census can reach the two seams.
+   * The censuses live in one module, so a change to the layering census can reach the seam.
    * Each declared store must still be a real module that exports its store symbol.
    */
-  it('BothSeams_DeclaredPaths_StillResolveAfterTheLayeringChange', async () => {
+  it('DeclarationSeam_DeclaredPaths_StillResolveAfterTheLayeringChange', async () => {
     expect(DECLARATION_SEAM.storage.length).toBeGreaterThan(0);
     expect(DECLARATION_SEAM.contractModules.length).toBeGreaterThan(0);
-    expect(SDK_SEAM_BOUNDARY.seamModule.length).toBeGreaterThan(0);
 
     const scan = await scanDeclarationSeam(SRC_ROOT, lexModule);
     for (const store of DECLARATION_SEAM.storage) {

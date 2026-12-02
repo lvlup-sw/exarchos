@@ -28,7 +28,7 @@ import { rmrf } from '../../test-helpers/temp-dir.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The subject package root. */
 const MCP_ROOT = SUBJECT_PACKAGE_ROOT;
-/** The guard file that ci.yml runs. `guard-inventory` proves that CI reaches it, and this file proves that it executes. */
+/** The guard file that the lane runs. This file proves that it executes. */
 const GUARD_PATH = join(MCP_ROOT, 'tools', 'audit', 'core', 'output-schema-ratchet-guard.ts');
 
 /**

@@ -35,7 +35,7 @@ const SCRIPTS_REL = ['tools', 'audit', 'core'] as const;
 
 /**
  * The entrypoint predicate that each site must carry, as exact source text so that a probe can replace it.
- * The sites share one spelling, so the guard-inventory detector, the mutation and a reviewer read the same text.
+ * The sites share one spelling, so the mutation and a reviewer read the same text.
  * `canonicalPath` resolves symlinks, because Node reports the realpath of the main module while `argv[1]` keeps the link.
  */
 const SHIPPED_PREDICATE =
@@ -58,8 +58,7 @@ interface Site {
 
 /**
  * The entrypoint sites under test.
- * This file does not check that the list is complete. `filenameCoupledEntrypoints` in `tools/audit/gates/guard-inventory/` derives that population from the guard inventory.
- * It fails on a coupled entrypoint that is neither fixed nor waived.
+ * This file does not check that the list is complete.
  */
 const SITES: readonly Site[] = Object.freeze([
   {

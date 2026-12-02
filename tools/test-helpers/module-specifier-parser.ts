@@ -1,20 +1,26 @@
-// The real specifier parser behind the SDK generation seam census.
-//
-// `tools/conformance/src/censuses/sdk-generation-seam.ts` decides which specifiers belong to which SDK
-// generation. This module decides what a specifier is, with the TypeScript parser. A specifier in
-// a comment, a string or a template literal is not an import node, so the parse excludes it by
-// construction. A regex over raw source counts such text as an import.
-//
-// The module lives outside `src/`, because `typescript` is a devDependency. An import under `src/`
-// makes the compiler a runtime dependency of the shipped binary. The effect ledger also classifies
-// `typescript` as an unvetted dependency, and `ts.sys` gives full filesystem access, so it cannot
-// be vetted as inert. The effect ledger skips `test-helpers` directories.
-
+/**
+ * A module specifier parser that uses the TypeScript compiler.
+ *
+ * A specifier in a comment, a string or a template literal is not an import node. Thus the parse
+ * excludes it by construction. A regex over raw source counts such text as an import.
+ *
+ * The module lives outside `src/`, because `typescript` is a devDependency. An import under `src/`
+ * makes the compiler a runtime dependency of the shipped binary. The effect ledger skips
+ * `test-helpers` directories.
+ */
 import ts from 'typescript';
-import type {
-  ParsedSpecifier,
-  SpecifierParser,
-} from '../conformance/src/censuses/sdk-generation-seam.js';
+
+/** One module specifier that the parser resolved, with the 1-based line of its literal. */
+export interface ParsedSpecifier {
+  readonly specifier: string;
+  readonly line: number;
+}
+
+/** Resolves each module specifier that a source text imports or re-exports. */
+export type SpecifierParser = (
+  source: string,
+  fileName?: string,
+) => readonly ParsedSpecifier[];
 
 /**
  * `parseDiagnostics` is not on the public `ts.SourceFile` type, but only it tells a clean parse
@@ -26,8 +32,8 @@ function isDiagnosticArray(value: unknown): value is readonly ts.Diagnostic[] {
 
 /**
  * Parses one module and throws on a recovered parse. `ts.createSourceFile` does not throw on
- * broken input. It returns a partial tree with missing nodes. An under-count then reads as
- * migration progress, so a recovered parse is fatal.
+ * broken input. It returns a partial tree with missing nodes. An under-count then reads as a
+ * clean result, so a recovered parse is fatal.
  */
 function parseOrThrow(source: string, fileName: string): ts.SourceFile {
   const sourceFile = ts.createSourceFile(
@@ -46,7 +52,7 @@ function parseOrThrow(source: string, fileName: string): ts.SourceFile {
       `module-specifier-parser: ${fileName} did not parse cleanly ` +
         `(${diagnostics.length} syntax error(s); first: ${detail}). Refusing to ` +
         `report specifiers derived from a recovered parse, which would silently ` +
-        `under-report and read as migration progress.`,
+        `under-report and read as a clean result.`,
     );
   }
   return sourceFile;
@@ -57,8 +63,8 @@ function parseOrThrow(source: string, fileName: string): ts.SourceFile {
  * the specifier literal. The forms are `import ... from 'p'`, `import 'p'`, `export ... from 'p'`,
  * `import('p')`, `require('p')` and `import p = require('p')`.
  *
- * Type-only imports are included. The lint asks which module names which SDK generation. A
- * type-only import of `@modelcontextprotocol/sdk` is such a coupling, although emit erases it.
+ * Type-only imports are included. A type-only import is a coupling between modules, although
+ * emit erases it.
  */
 export const parseModuleSpecifiers: SpecifierParser = (
   source: string,
