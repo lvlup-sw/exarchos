@@ -1,19 +1,11 @@
-/**
- * CopilotWriter — writes `.vscode/mcp.json` with remit MCP server entry.
- *
- * Read-modify-write: reads existing file (preserving other servers),
- * merges the remit entry, and writes atomically via tmp+rename.
- */
+import type { ConfigWriteResult } from '../schema.js';
+import type { RuntimeConfigWriter } from './writer.js';
 
-import { McpJsonWriter, type McpJsonWriterDeps } from './mcp-json-writer.js';
-
-export type CopilotWriterDeps = McpJsonWriterDeps;
-
-export class CopilotWriter extends McpJsonWriter {
+/** The runtime consumes the local skills installation without a separate config write. */
+export class CopilotWriter implements RuntimeConfigWriter {
   readonly runtime = 'copilot';
-  protected readonly configDir = '.vscode';
 
-  constructor(deps?: CopilotWriterDeps) {
-    super(deps);
+  async write(): Promise<ConfigWriteResult> {
+    return { runtime: this.runtime, status: 'skipped', componentsWritten: [] };
   }
 }

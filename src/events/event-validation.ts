@@ -55,13 +55,13 @@ export interface EventRowData {
   readonly data?: unknown;
 }
 
-/** Legacy extras have no phase authority and do not need parsing. */
+/** Additional fields have no phase authority and do not need parsing. */
 export function recordedInitialPhaseOf(row: EventRowData): string | undefined {
   if (row.type !== 'workflow.started' || row.schemaVersion !== WORKFLOW_STARTED_SCHEMA_VERSION) return undefined;
   return WorkflowStartedV11Data.parse(row.data).initialPhase;
 }
 
-/** Validate a row without changing the legacy data-only registry contract. */
+/** Validate event data at the store boundary. */
 export function validateEventRowData(row: EventRowData, registry: EventDataSchemaRegistry = EVENT_DATA_SCHEMAS): void {
   if (row.type === 'workflow.started' && row.schemaVersion === WORKFLOW_STARTED_SCHEMA_VERSION) {
     WorkflowStartedV11Data.parse(row.data);

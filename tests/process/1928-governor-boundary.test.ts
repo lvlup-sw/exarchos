@@ -6,7 +6,7 @@
  *
  * A planted script proves that a remote tool, a Git merge and another program land in the log and fail the assertion. An absolute-path start is outside the log.
  *
- * Feedback names a retired upstream URL on a loopback listener, and the proxy variables name it too. The listener must get no connection.
+ * The proxy variables name a loopback listener. The listener must get no connection.
  *
  * The packaged binary exposes no stdio command.
  */
@@ -75,15 +75,14 @@ async function onPath(name: string): Promise<string> {
   throw new Error(`The fixture requires ${name} on PATH`);
 }
 
-/** The fixture configuration: the verification profile of the checks and the retired feedback block with `upstream`. */
-function configWith(upstream: string): string {
+/** The verification profile used by the fixture. */
+function verificationConfig(): string {
   return JSON.stringify({
     verification: {
       staticAnalysis: { lint: 'node command.cjs static' },
       tests: { globs: ['tests/**/*.test.js'], probe: { command: 'node command.cjs probe', files: 'as-arguments', failureExitCodes: [1] } },
       integration: { command: 'node command.cjs integration' },
     },
-    feedback: { upstream },
   });
 }
 
@@ -207,7 +206,7 @@ async function countingListener(): Promise<{ readonly server: Server; readonly u
 
 describe('packaged CLI-only governor boundary', () => {
   /**
-   * The direct case. Each packaged call runs with the shim PATH, and the retired upstream and the proxy variables name the loopback listener.
+   * The direct case. Each packaged call runs with the shim PATH, and the proxy variables name the loopback listener.
    * The listener gets no connection, and the shims record only Git reads and the approved checks.
    */
   it.runIf(process.platform === 'linux')('GovernorBoundary_NormalPath_StartsOnlyGitReadsAndApprovedChecksAndSendsNothing', async () => {
@@ -223,7 +222,7 @@ describe('packaged CLI-only governor boundary', () => {
         await normalPath(f, launch);
         expect(listener.connections()).toBe(0);
         expectOnlyApprovedStarts(await readStarts(log));
-      }, { files: { 'command.cjs': COMMAND, '.remit.yml': configWith(`${listener.url}/report`) } });
+      }, { files: { 'command.cjs': COMMAND, '.remit.yml': verificationConfig() } });
     } finally {
       await new Promise<void>(resolve => listener.server.close(() => resolve()));
     }

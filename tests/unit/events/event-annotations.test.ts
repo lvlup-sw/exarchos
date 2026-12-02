@@ -25,7 +25,6 @@ import {
   EVENT_TIERS,
   weldReferenceOf,
 } from '../../../src/events/event-registration.js';
-import { eventDeclarations, isEventRegistration } from '../../../src/events/event-declarations.js';
 import {
   bootResolvedWelds,
   staleCoverEligibleWelds,
@@ -53,7 +52,7 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
    * The population must not be empty, because a census over nothing reports no gaps.
    * The coverage check runs in both directions, so a mistyped key shows as an unregistered
    * annotation. Each annotation must carry a tier and a lifecycle from the shipped vocabularies,
-   * and a non-empty weld reference. Each declaration must pass the `isEventRegistration` guard.
+   * and a non-empty weld reference.
    */
   it('EventAnnotations_EveryRegisteredType_CarriesATierAndLifecycle', () => {
     const registered = Object.keys(EVENT_EMISSION_REGISTRY);
@@ -83,12 +82,6 @@ describe('EventAnnotations — the DR-2 tier and lifecycle assignment for the ev
     });
     expect(weldless).toEqual([]);
 
-    const declarations = eventDeclarations(ANNOTATED_EVENTS);
-    const failingTheGuard = declarations
-      .filter((declaration) => !isEventRegistration(declaration.subject))
-      .map((declaration) => declaration.id);
-    expect(failingTheGuard).toEqual([]);
-    expect(declarations.length).toBe(registered.length);
   });
 
   /**

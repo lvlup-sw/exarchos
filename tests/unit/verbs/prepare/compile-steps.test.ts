@@ -1,3 +1,4 @@
+import { currentCompileInput } from '../../../helpers/capsule/current-compile-input.js';
 import { describe, expect, it } from 'vitest';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
@@ -8,6 +9,7 @@ import {
   type CompileCapsuleInput,
   type CompileOutcome,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
+import { stagePathFor } from '../../../../src/workflow/stages/template.js';
 import type { PinnedStageKernel } from '../../../../src/workflow/stages/kernel.js';
 import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import {
@@ -29,13 +31,13 @@ function batchOf(plan: readonly unknown[], stepId: string): DelegationBatch {
   return outcome.batch;
 }
 
-/** The input of a direct compilation of a batch under a lowered definition, with no pin and no design record. */
+/** The input of a direct compilation of a batch under a lowered definition, with an approved design and a pinned checkout. */
 function inputFor(
   lowered: PinnedStageKernel,
   batch: DelegationBatch,
   overrides: Partial<CompileCapsuleInput> = {},
 ): CompileCapsuleInput {
-  return {
+  return currentCompileInput({
     workflowId: 'compile-steps',
     capsuleVersion: 1,
     lowered,
@@ -50,19 +52,15 @@ function inputFor(
     executionProfile: { capabilities: [] },
     verificationSequence: (riskTier, boundaryTouching) => resolveVerificationPolicy(riskTier, boundaryTouching).sequence,
     compiledAt: '2026-11-11T00:00:00Z',
+    stages: lowered.workflowType === 'refactor' ? stagePathFor('refactor', { track: 'overhaul' })?.stages : undefined,
     ...overrides,
-  };
+  });
 }
 
 /** The capsule of a compilation. A refused compilation fails the case. */
 function capsuleOf(outcome: CompileOutcome): RemitCapsuleV1 {
   if (!outcome.ok) throw new Error(`${outcome.refusal.code}: ${outcome.refusal.message}`);
   return outcome.capsule;
-}
-
-/** The non-goal statement of a step that follows the batch. */
-function nonGoal(stepId: string): { statement: string } {
-  return { statement: `The work of the '${stepId}' step, which follows this batch.` };
 }
 
 describe('the stage kernel compile path', () => {
@@ -74,7 +72,7 @@ describe('the stage kernel compile path', () => {
       ['T-1', 'overhaul-delegate'],
       ['T-2', 'overhaul-delegate'],
     ]);
-    expect(capsule.intent.nonGoals).toStrictEqual([nonGoal('overhaul-review')]);
+    expect(capsule.intent.nonGoals).toStrictEqual([]);
   });
 
   /**

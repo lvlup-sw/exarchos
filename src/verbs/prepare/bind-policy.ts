@@ -1,13 +1,13 @@
 /** Resolves and captures the invariant policy a fresh prepare can authorize. */
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import { resolveCatalogSources } from '../../architecture/catalog-sources.js';
-import { isReservedUserId } from '../../architecture/catalog-merge.js';
-import { EnforcementSchema } from '../../architecture/invariant-schema.js';
-import { parseInvariantCatalog, type InvariantEntry } from '../../architecture/invariants-loader.js';
-import { appliesToIntersects } from '../../architecture/project-catalog.js';
-import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
-import { loadSdlcCatalog } from '../../architecture/sdlc-catalog.js';
+import { resolveCatalogSources } from '../../workflow/policy/catalog-sources.js';
+import { isReservedUserId } from '../../workflow/policy/catalog-merge.js';
+import { EnforcementSchema, type CatalogEnforcement } from '../../workflow/policy/invariant-schema.js';
+import { parseInvariantCatalog, type InvariantEntry } from '../../workflow/policy/invariants-loader.js';
+import { appliesToIntersects } from '../../workflow/policy/project-catalog.js';
+import { resolveEffectiveCatalog } from '../../workflow/policy/resolve-effective-catalog.js';
+import { loadSdlcCatalog } from '../../workflow/policy/sdlc-catalog.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import {
   CapsuleInvariantPolicySchema, type CapsuleInvariantPolicy, type CapsuleInvariantRule,
@@ -62,14 +62,14 @@ export async function capturePolicySources(
   return { entries, byId, ruleIds };
 }
 
-function namedEnforcement(term: { mode: 'check'; check: unknown } | { mode: 'audit'; 'audit-prompt': string }): CapsuleInvariantRule['enforcement'] {
+function namedEnforcement(term: CatalogEnforcement): CapsuleInvariantRule['enforcement'] {
   return term.mode === 'check'
     ? { mode: 'check', tree: canonicalJson(term.check) }
     : { mode: 'audit', rubric: term['audit-prompt'] };
 }
 
 /**
- * Selects review rules that can apply to this batch. Shipped audit prompts remain guidance.
+ * Selects review rules that can apply to this batch.
  * Exact opposite predicates at the same scope are decidable without a general solver.
  */
 export function bindInvariantPolicy(input: {
@@ -92,7 +92,6 @@ export function bindInvariantPolicy(input: {
   for (const entry of effective) {
     if (entry.enforcement === undefined) continue;
     const registered = captured.byId.get(entry.id);
-    if (registered === undefined && entry.enforcement.mode === 'audit') continue;
     const source = registered ?? {
       kind: 'shipped' as const, reference: 'remit:shipped-sdlc', digest: contentDigest(entry.raw),
     };

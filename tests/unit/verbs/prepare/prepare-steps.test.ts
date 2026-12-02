@@ -51,10 +51,10 @@ const PLAN: readonly Record<string, unknown>[] = [
 ];
 
 /** A phase that selects no stage path, because the type needs a track and the stream has none. */
-const TRACKLESS: readonly { readonly workflowType: string; readonly phase: string }[] = [
-  { workflowType: 'refactor', phase: 'polish-implement' },
-  { workflowType: 'debug', phase: 'debug-implement' },
-  { workflowType: 'debug', phase: 'hotfix-implement' },
+const TRACKLESS = [
+  { workflowType: 'refactor', phase: 'polish-implement', code: 'INVALID_INPUT' },
+  { workflowType: 'debug', phase: 'debug-implement', code: 'PLAN_UNSOUND' },
+  { workflowType: 'debug', phase: 'hotfix-implement', code: 'PLAN_UNSOUND' },
 ];
 
 let stateDir: string;
@@ -113,16 +113,16 @@ function wiring(): DispatchContext {
 }
 
 /** One `prepare` call of the seeded stream, as a fit runtime. */
-async function prepare(approved = false): Promise<ToolResult> {
+async function prepare(mode: 'untyped' | 'typed' | 'overhaul' = 'untyped'): Promise<ToolResult> {
+  const approved = mode !== 'untyped';
   const intent = approved ? {
     ...await approvedPlanIntent(checkout, [task('T-1'), task('T-2')], INTEGRATION_BRANCH),
-    refactor: { track: 'overhaul', scopeAssessment: 'Two tasks across components' },
+    ...(mode === 'overhaul' ? { refactor: { track: 'overhaul' as const, scopeAssessment: 'Two tasks across components' } } : {}),
   } : undefined;
   const identity = approved ? deriveLocalOperatorIdentity(stateDir) : deriveMcpCallerIdentity({ sessionId: 'prepare-steps' });
   const context = mintDispatchContext(undefined, snapshotCallerAuthorization(identity, createInMemoryResolver(FIT_CAPABILITIES)));
   return runWithDispatchContext(context, () =>
     handlePrepare({ featureId: STREAM, repoRoot: checkout, intent }, stateDir, wiring(), {
-      ...(approved ? { compilerVersion: 'remit-prepare-8' } : {}),
       catalogInvariants: () => [],
       now: () => '2026-11-11T00:00:00.000Z',
       scopeGit: scopeGit(),
@@ -176,7 +176,7 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
   it('PrepareSteps_ARefactorInOverhaulDelegate_CompilesThatStep', async () => {
     await seed('refactor', 'overhaul-delegate');
 
-    const result = await prepare(true);
+    const result = await prepare('overhaul');
 
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     const capsule = recordAt(recordAt(result.data, 'receipt').capsule, 'capsule');
@@ -185,10 +185,9 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
       'overhaul-delegate',
       'overhaul-delegate',
     ]);
-    const nonGoals = listAt(recordAt(capsule.intent, 'intent').nonGoals, 'intent.nonGoals');
-    expect(nonGoals.map((goal, index) => textAt(recordAt(goal, `nonGoal ${index}`).statement, 'statement'))).toStrictEqual([
-      "The work of the 'overhaul-review' step, which follows this batch.",
-    ]);
+    expect(capsule.graph).toMatchObject({
+      stages: expect.arrayContaining([expect.objectContaining({ kind: 'critic', stepId: 'overhaul-review' })]),
+    });
     expect(await preparedRowCount()).toBe(1);
   });
 
@@ -197,10 +196,10 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
     async (_phase, step) => {
       await seed(step.workflowType, step.phase);
 
-      const refusal = refusalOf(await prepare());
+      const refusal = refusalOf(await prepare('typed'));
 
-      expect(refusal.code).toBe('PHASE_NOT_PREPARABLE');
-      expect(refusal.message).toContain('no stage path');
+      expect(refusal.code).toBe(step.code);
+      expect(refusal.message).toMatch(/track|workflow block/i);
       expect(await preparedRowCount()).toBe(0);
       expect(await bundleBlobCount()).toBe(0);
     },
@@ -209,7 +208,7 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
   it('PrepareSteps_AFeatureInPlan_NamesThePhase', async () => {
     await seed('feature', 'plan');
 
-    const refusal = refusalOf(await prepare());
+    const refusal = refusalOf(await prepare('typed'));
 
     expect(refusal.code).toBe('PHASE_NOT_PREPARABLE');
     expect(refusal.message).toContain("Phase 'plan'");
@@ -219,10 +218,10 @@ describe('prepare compiles the task-batch step of each built-in definition', () 
   it('PrepareSteps_ARefactorInExplore_HasNoPathWithoutATrack', async () => {
     await seed('refactor', 'explore');
 
-    const refusal = refusalOf(await prepare());
+    const refusal = refusalOf(await prepare('typed'));
 
-    expect(refusal.code).toBe('PHASE_NOT_PREPARABLE');
-    expect(refusal.message).toContain('no stage path');
+    expect(refusal.code).toBe('INVALID_INPUT');
+    expect(refusal.message).toContain('requires overhaul terms or a track');
   });
 
   it.each(['implementing', 'gathering'] as const)('PrepareSteps_%s_RequiresAnApprovedIntent', async (phase) => {

@@ -9,7 +9,7 @@ It **consumes** existing infrastructure rather than duplicating it:
 
 | Concern | Reused from | Used here for |
 | --- | --- | --- |
-| Contract identity | **P03-01** `contract/authority-digest.ts` (`digestParts`) + `authority-pin.ts` (`AUTHORITY_IDS`, `AuthorityLock`) | Roll-up digest of the frozen authority lock — an aggregation of digests P03-01 already pinned, **not** a rival hash. |
+| Contract identity | `tools/release/registry-identity.ts` | Canonical digest of the public verb registry and shared error, exit and context rules. |
 | Install identity | **P05-04** `install/install-identity.ts` (`digestTree`, `buildInstallIdentity`, `InstallIdentitySchema`) | The `install` record embedded in the manifest is exactly what P05-04's freshness gate consumes — one identity format, not two. |
 | Signing | **P03-08** `extensions/trust-root.ts` (`signDetached`, `TrustRootSet.verify`, `SIGNATURE_ALGORITHM`) + `canonical.ts` (`canonicalBytes`) | Ed25519 over deterministic canonical JSON. No hand-rolled crypto. |
 
@@ -37,9 +37,9 @@ independent builds from identical source produce byte-identical text:
       "treeDigest": "sha256:<hex>"          // digestTree(): order-independent, line-ending/path-sep normalized
     },
     "contract": {
-      "digest": "sha256:<hex>",             // digestParts() roll-up of the P03-01 authority lock
-      "approvedBy": "<lock.approvedBy>",     // provenance of the underlying lock (not trust)
-      "authorityCount": 6                    // guards silent authority truncation
+      "digest": "sha256:<hex>",             // canonical registry digest
+      "approvedBy": "registry/v1",          // contract digest derivation
+      "authorityCount": 9                    // number of public verbs in this example
     },
     "install": { /* P05-04 InstallIdentity — consumed verbatim by freshness-check */ },
     "assets": [
@@ -134,7 +134,7 @@ published yet, and the network path is untestable here). To build on it:
 
 1. A build-time collector shells out to git (`rev-parse HEAD`, tree listing),
    reads the P03-01 lock, builds each asset, and calls `buildSourceIdentity` /
-   `contractIdentityFromLock` / `buildInstallIdentity` / `releaseAssetFromBytes`
+   `contractIdentityFromRegistry` / `buildInstallIdentity` / `releaseAssetFromBytes`
    → `buildReleaseManifest` → `signReleaseManifest`.
 2. The release workflow publishes `serializeSignedManifest(...)` alongside the
    assets.

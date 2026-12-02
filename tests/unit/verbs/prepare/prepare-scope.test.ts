@@ -21,7 +21,7 @@ import {
   baseValidCapsule,
   baseValidDefinition,
   scopedValidCapsule,
-} from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+} from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import {
   deriveLocalOperatorIdentity,
   snapshotCallerAuthorization,
@@ -315,28 +315,11 @@ describe('the config digest of a checkout', () => {
   });
 });
 
-describe('a prepared bundle with a scope', () => {
-  /**
-   * A bundle of this compiler holds a scope and a base commit, and it reads back with both.
-   * A bundle of an earlier compiler holds neither, and the strict decoder still reads it.
-   */
-  it('DecodePreparedBundle_ACapsuleWithAScope_DecodesAndACapsuleWithoutOneStillDecodes', () => {
+describe('prepared custody for earlier compilers', () => {
+  it('DecodePreparedBundle_UnsupportedCompiler_RefusesEvenWithAScope', () => {
     const definition = WorkflowDefinitionV1Schema.parse(baseValidDefinition());
-
-    const scoped = decodePreparedBundle(encodePreparedBundle({ capsule: scopedValidCapsule(), definition }));
-    expect(scoped.capsule.settlementContract.scope).toStrictEqual({
-      repository: '/repos/capsule-corpus/.git',
-      checkout: '/repos/capsule-corpus',
-      configDigest: sha256('[]'),
-    });
-    expect(scoped.capsule.settlementContract.taskVerification?.['task-verify']?.baseCommit).toBe('c'.repeat(40));
-
-    const earlier = decodePreparedBundle(encodePreparedBundle({ capsule: baseValidCapsule(), definition }));
-    expect(earlier.capsule.settlementContract.scope).toBeUndefined();
-    expect(earlier.capsule.settlementContract.taskVerification?.['task-verify']).toStrictEqual({
-      riskTier: 'low',
-      boundaryTouching: false,
-      baseRef: 'feature/capsule-corpus',
-    });
+    for (const capsule of [scopedValidCapsule(), baseValidCapsule()]) {
+      expect(() => decodePreparedBundle(encodePreparedBundle({ capsule, definition }))).toThrow(/compiler/i);
+    }
   });
 });

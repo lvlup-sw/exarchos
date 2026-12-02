@@ -35,8 +35,6 @@ const OWNERS: readonly string[] = [
   'src/workflow/admission/evidence-artifact.ts',
   /** A different subject: run bundles. Its own directory-name constant owns its root. */
   'src/events/bundle/run-bundle-store.ts',
-  /** A temporary `mkdtemp` root in a self-contained witness. No durable-evidence check reads it. */
-  'src/verbs/gates/gate-ownership-census.ts',
 ];
 
 /**

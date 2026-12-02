@@ -31,7 +31,7 @@ import {
   PROJECTION_DEGRADED_EVENT_TYPE,
   PROJECTION_RECOVERED_EVENT_TYPE,
 } from '../../../src/projections/freshness.js';
-import { handleView } from '../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../src/verbs/composite.js';
 import { getOrCreateMaterializer } from '../../../src/projections/views/tools.js';
 import { foldToTail } from '../../../src/projections/fold-at-tail.js';
 import { WORKFLOW_STATE_VIEW } from '../../../src/projections/views/workflow-state-projection.js';
@@ -116,7 +116,7 @@ describe('view chokepoint marks degraded reads (EFF-002)', () => {
   }
 
   it('HandleView_NoWorkflowId_LeavesResponseUntouched', async () => {
-    const result = await handleView({ action: 'describe' }, ctx);
+    const result = await handleOrchestrate({ action: 'describe' }, ctx);
     expect(degradedMeta(result)).toBeUndefined();
   });
 });

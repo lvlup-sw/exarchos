@@ -87,7 +87,7 @@ import type {
   ReceiptLeaf,
   ReceiptSteering,
 } from './types.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
+import { PREPARE_COMPILER_VERSION } from '../../contract/capsule/compiler-version.js';
 
 /**
  * The event this action commits on both outcomes. Read off the settlement
@@ -552,7 +552,7 @@ async function requireBoundTree(input: z.infer<typeof ExecuteIntentInputSchema>)
 async function executeBoundInput(intent: string, streamId: string, operationId: string, args: Record<string, unknown>,
   stateDir: string, ctx: DispatchContext, deps: ExecuteIntentDeps): Promise<ToolResult> {
   const authority = deps.verificationInput;
-  if (authority === undefined || !compilerPolicy(authority.authority.capsule.provenance.compilerVersion).immutable
+  if (authority === undefined || authority.authority.capsule.provenance.compilerVersion !== PREPARE_COMPILER_VERSION
     || authority.authority.capsule.identity.workflowId !== streamId || intent !== 'task-completion'
     || (authority.round !== 0 && authority.round !== 1)
     || settlementClaimKey(streamId, { ...authority.authority.capsule.identity, batchId: authority.batchId }, authority.round) !== authority.outerOperationId

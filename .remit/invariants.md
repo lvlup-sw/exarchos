@@ -838,7 +838,7 @@ invariants:
     references:
       - src/registry/hints.ts
       - src/dispatch/core/dispatch.ts
-      - src/dispatch/core/dispatch.economy-seam.ts
+      - tools/conformance/src/dispatch/dispatch.economy-seam.ts
       - src/dispatch/core/economy.ts
       - lvlup-sw/docs:remit/docs/specs/2026-07-12-tool-token-economy-remediation.md
     citations:
@@ -915,6 +915,63 @@ invariants:
     severity:
       default: advisory
     integrity-class: substrate
+
+  - id: SDLC-1
+    dimension: phase-observability
+    axis: substrate
+    cost-of-load: reference-only
+    integrity-class: sdlc
+    applies-to: ['src/events/**', 'src/projections/**', 'src/workflow/**']
+    summary: Every long-running workflow operation reports progress and preserves enough evidence to reconstruct its state.
+    citations:
+      - "Conductor durable execution:
+        https://conductor-oss.github.io/conductor/devguide/concepts/conductor.h\
+        tml"
+      - "AWP runtime liveness:
+        https://github.com/veegee82/agent-workflow-protocol/blob/main/docs/runt\
+        ime.md"
+      - "Microsoft Scheduler-Agent-Supervisor (negative reference — what this
+        protocol replaces):
+        https://learn.microsoft.com/en-us/azure/architecture/patterns/scheduler\
+        -agent-supervisor"
+    references:
+      - src/projections/views/workflow-state-projection.ts
+      - src/events/schemas.ts
+    phase-affinity: [review]
+    workflow-affinity: [feature, debug, refactor, oneshot]
+    severity: { default: advisory }
+    enforcement:
+      mode: audit
+      audit-prompt: >-
+        Check whether long-running steps emit lifecycle events and whether a reviewer can reconstruct workflow state from its stored evidence.
+
+  - id: SDLC-5
+    dimension: recovery-posture
+    axis: substrate
+    cost-of-load: reference-only
+    integrity-class: sdlc
+    applies-to: ['src/storage/**', 'src/verbs/settle/**', 'src/lifecycle/**']
+    summary: Recovery uses persisted workflow state and preserves uncommitted work.
+    citations:
+      - "Mohan et al., *ARIES* (ACM TODS 1992) — Compensation Log Records
+        semantics as the abstract analog:
+        https://dl.acm.org/doi/10.1145/128765.128770"
+      - "Greg Young, *Event Sourcing: The Bad Parts* (CodeCrafts 2022) —
+        local-rewind recovery posture:
+        https://www.youtube.com/watch?v=K4bj31fJGFk"
+      - "git documentation — `git merge --abort`, `git reset --keep`:
+        https://git-scm.com/docs/git-reset"
+    references:
+      - src/verbs/settle/handler.ts
+      - src/storage/sqlite-backend.ts
+    phase-affinity: [review]
+    workflow-affinity: [feature, debug, refactor, oneshot]
+    severity: { default: advisory }
+    enforcement:
+      mode: audit
+      audit-prompt: >-
+        Check whether the workflow can resume from its stored evidence and whether recovery preserves in-progress work.
+
 ---
 
 # Remit Architectural Invariants
@@ -942,12 +999,12 @@ The catalog gates behind the `.remit.yml: invariants.devCatalog: enabled` flag (
 
 ## Vocabulary
 
-The vocabulary-lint scanner (`src/architecture/vocabulary-lint.ts`, exposed via `npm run lint:invariants`) walks the live normative surfaces — `docs/architecture/`, `docs/guides/`, `content/`, and `commands/` — for tokens matching `/\b(INV-\d+[a-d]?|DIM-\d+)\b/` and cross-checks against the IDs declared here. Dated record trees under `docs/` (designs, plans, research, rca, contexts, followups, proposals) are intentionally out of scope so retired vocabulary (e.g. the `DIM-*` dimensions removed in #1477) does not fail the lint forever; the `DIM-\d+` shape is retained in the regex so a stray reference in a live surface still surfaces. Unknown references are findings; the vocabulary lint is enforcing (exits non-zero on findings).
+The vocabulary-lint scanner (`tools/conformance/src/censuses/vocabulary-lint.ts`, exposed via `npm run lint:invariants`) walks the live normative surfaces — `docs/architecture/`, `docs/guides/`, `content/`, and `commands/` — for tokens matching `/\b(INV-\d+[a-d]?|DIM-\d+)\b/` and cross-checks against the IDs declared here. Dated record trees under `docs/` (designs, plans, research, rca, contexts, followups, proposals) are intentionally out of scope so retired vocabulary (e.g. the `DIM-*` dimensions removed in #1477) does not fail the lint forever; the `DIM-\d+` shape is retained in the regex so a stray reference in a live surface still surfaces. Unknown references are findings; the vocabulary lint is enforcing (exits non-zero on findings).
 
 ## Consumers
 
 - `/remit:ideate` — surfaces relevant invariants as Constraints during Phase 0 (before Phase 1), before the clarifying questions.
-- `check_invariant_conformance` gate (`src/verbs/gates/check-invariant-conformance.ts`) — audits design proposals against INV-1..INV-15 (substrate runtime invariants). The audit prompt is catalog-generated (`src/architecture/audit-prompt.ts`). This gate replaced the retired `design-invariants` skill (T-23).
+- `check_invariant_conformance` gate (`src/verbs/gates/check-invariant-conformance.ts`) — audits design proposals against INV-1..INV-15 (substrate runtime invariants). The audit prompt is catalog-generated (`src/workflow/policy/audit-prompt.ts`). This gate replaced the retired `design-invariants` skill (T-23).
 - `vocabulary-lint` — flags references to invariant IDs not registered here.
 - Future: `#1275` MCP Resources — expose this catalog as `resources/remit-invariants` once Resources land.
 

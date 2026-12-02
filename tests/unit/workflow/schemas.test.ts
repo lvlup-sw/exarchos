@@ -7,19 +7,15 @@ import {
   WorkflowTypeSchema,
   MergeOrchestratorStateSchema,
   FeaturePhaseSchema,
-  readStoredPhase,
   GetInputSchema,
   AsOfSchema,
 } from '../../../src/workflow/schemas.js';
 import { z } from 'zod';
 
 describe('TaskStatusSchema', () => {
-  it('TaskStatusSchema_CompletedAlias_NormalizesToComplete', () => {
-    const result = TaskStatusSchema.safeParse('completed');
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data).toBe('complete');
-    }
+  it('TaskStatusSchema_CompletedAlias_Rejects', () => {
+    expect(TaskStatusSchema.safeParse('completed').success).toBe(false);
+    expect(TaskStatusSchema.parse('complete')).toBe('complete');
   });
 
   it('TaskStatusSchema_Complete_ParsesUnchanged', () => {
@@ -195,7 +191,7 @@ describe('WorkflowStateSchema _esVersion field', () => {
       version: '1.1',
       workflowType: 'feature',
       featureId: 'test-feature',
-      phase: 'ideate',
+      phase: 'plan',
       createdAt: '2026-02-19T00:00:00Z',
       updatedAt: '2026-02-19T00:00:00Z',
       artifacts: { design: null, plan: null, pr: null },
@@ -225,7 +221,7 @@ describe('WorkflowStateSchema _esVersion field', () => {
       version: '1.1',
       workflowType: 'feature',
       featureId: 'test-feature',
-      phase: 'ideate',
+      phase: 'plan',
       createdAt: '2026-02-19T00:00:00Z',
       updatedAt: '2026-02-19T00:00:00Z',
       artifacts: { design: null, plan: null, pr: null },
@@ -254,7 +250,7 @@ describe('WorkflowStateSchema _esVersion field', () => {
       version: '1.1',
       workflowType: 'feature',
       featureId: 'test-feature',
-      phase: 'ideate',
+      phase: 'plan',
       createdAt: '2026-02-19T00:00:00Z',
       updatedAt: '2026-02-19T00:00:00Z',
       artifacts: { design: null, plan: null, pr: null },
@@ -281,7 +277,7 @@ describe('WorkflowStateSchema _esVersion field', () => {
       version: '1.1',
       workflowType: 'feature',
       featureId: 'test-feature',
-      phase: 'ideate',
+      phase: 'plan',
       createdAt: '2026-02-19T00:00:00Z',
       updatedAt: '2026-02-19T00:00:00Z',
       artifacts: { design: null, plan: null, pr: null },
@@ -628,37 +624,15 @@ describe('FeatureWorkflowStateSchema mergeOrchestrator field', () => {
   });
 });
 
-/** The feature machine has no `merge-pending` substate. A persisted `merge-pending` phase still parses, and it reads as `delegate`. */
 describe('FeaturePhaseSchema', () => {
-  it('FeaturePhaseSchema_MergePending_ParsesAsDelegate', () => {
-    const parsed = FeaturePhaseSchema.safeParse('merge-pending');
-    expect(parsed.success).toBe(true);
-    expect(parsed.data).toBe('delegate');
+  it('FeaturePhaseSchema_FormerPhase_Rejects', () => {
+    expect(FeaturePhaseSchema.safeParse('merge-pending').success).toBe(false);
+    expect(FeaturePhaseSchema.safeParse('ideate').success).toBe(false);
   });
 
   it('FeaturePhaseSchema_TypoInMergePending_Rejects', () => {
     expect(FeaturePhaseSchema.safeParse('merge-Pending').success).toBe(false);
     expect(FeaturePhaseSchema.safeParse('merge_pending').success).toBe(false);
-  });
-});
-
-/** A stored or folded phase reads as the schema reads it, so the fold and the schema agree on a retired feature phase. */
-describe('readStoredPhase', () => {
-  it('ReadStoredPhase_FeatureMergePending_ReadsAsDelegate', () => {
-    expect(readStoredPhase('feature', 'merge-pending')).toBe('delegate');
-  });
-
-  it('ReadStoredPhase_FeatureIdeate_ReadsAsPlan', () => {
-    expect(readStoredPhase('feature', 'ideate')).toBe('plan');
-  });
-
-  it('ReadStoredPhase_LivePhase_IsUnchanged', () => {
-    expect(readStoredPhase('feature', 'review')).toBe('review');
-  });
-
-  it('ReadStoredPhase_OtherWorkflowType_IsUnchanged', () => {
-    expect(readStoredPhase('release-check', 'merge-pending')).toBe('merge-pending');
-    expect(readStoredPhase(undefined, 'merge-pending')).toBe('merge-pending');
   });
 });
 

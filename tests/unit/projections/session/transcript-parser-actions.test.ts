@@ -3,17 +3,16 @@
  *
  * Each case writes its transcript lines by hand, in the form that Claude Code records them.
  * A recorded Remit result has a string content, and a client refusal has `is_error: true`.
- * A native call and a call to another MCP server carry none of the four fields, and the summary line keeps its shape.
+ * A native call and a call to another MCP server carry none of the four fields.
  *
- * @oracle-sources: ../../../../src/projections/session/transcript-parser.ts, the transcript lines and the expected fields that the test writes by hand
+ * @oracle-sources: ../../../../tools/audit/core/call-shape/transcript-calls.ts, the transcript lines and the expected fields that the test writes by hand
  */
 import { describe, expect, it } from 'vitest';
 
 import {
-  buildSessionSummary,
   extractToolCalls,
-} from '../../../../src/projections/session/transcript-parser.js';
-import type { SessionMetadata, SessionToolEvent } from '../../../../src/projections/session/types.js';
+} from '../../../../tools/audit/core/call-shape/transcript-calls.js';
+import type { SessionMetadata, SessionToolEvent } from '../../../../tools/audit/core/call-shape/transcript-types.js';
 
 /** The metadata of each parse. It names no workflow, so no event gets a `wid`. */
 const SESSION: SessionMetadata = { sessionId: 'sess-actions' };
@@ -195,26 +194,5 @@ describe('TranscriptParserActions', () => {
 
     expect(events.map((event) => event.cat)).toEqual(['native', 'mcp_other']);
     expect(events.flatMap((event) => Object.keys(event).filter((key) => REMIT_CALL_FIELDS.includes(key)))).toEqual([]);
-  });
-
-  /** A twin of the case that records the action and the workflow. The summary counts each tool by name, as before. */
-  it('BuildSessionSummary_TheToolCounts_KeepTheirShape', () => {
-    const toolEvents = extractToolCalls(
-      [
-        toolUseLine('toolu_sum01', WORKFLOW_TOOL, { action: 'get', featureId: 'feat-a' }),
-        toolResultLine('toolu_sum01', { content: '{"success":false}', is_error: true }),
-        toolUseLine('toolu_sum02', WORKFLOW_TOOL, { action: 'set', featureId: 'feat-a' }),
-        toolResultLine('toolu_sum02', { content: '{"success":true}' }),
-        toolUseLine('toolu_sum03', 'Read', { file_path: '/tmp/a.ts' }),
-        toolResultLine('toolu_sum03', { content: 'export {};' }),
-      ],
-      SESSION,
-    );
-
-    const summary = buildSessionSummary(toolEvents, [], SESSION);
-
-    expect(summary.tools).toEqual({ [WORKFLOW_TOOL]: 2, Read: 1 });
-    expect(summary.files).toEqual(['/tmp/a.ts']);
-    expect(Object.keys(summary)).toEqual(['t', 'ts', 'sid', 'tools', 'tokTotal', 'files', 'dur', 'turns']);
   });
 });

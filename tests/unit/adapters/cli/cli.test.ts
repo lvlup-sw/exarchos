@@ -215,6 +215,24 @@ describe('buildCli', () => {
     expect(optionFlags.some((f) => f.includes('--follow'))).toBe(true);
   });
 
+  it('BuildCli_InspectFollow_RejectsAHistoricalQueryBeforeSubscribing', async () => {
+    const subscribe = vi.fn();
+    const program = buildCli({
+      ...ctx,
+      eventStore: { subscribe } as unknown as DispatchContext['eventStore'],
+    });
+    const stdoutSpy = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    try {
+      await program.parseAsync(['node', 'remit', 'inspect', '-f', 'fixture', '--follow', '--at', '2', '--json']);
+      expect(stdoutSpy).toHaveBeenCalledWith(expect.stringContaining('INVALID_INPUT'));
+      expect(subscribe).not.toHaveBeenCalled();
+      expect(dispatch).not.toHaveBeenCalled();
+    } finally {
+      process.exitCode = 0;
+      stdoutSpy.mockRestore();
+    }
+  });
+
   /** Negative control: `vw export` is a one-shot read, so it must not register `--follow`. */
   it('BuildCli_ViewFollow_NonFollowAction_DoesNotRegisterFollowFlag', () => {
     const program = buildCli(ctx);

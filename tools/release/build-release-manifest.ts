@@ -2,23 +2,24 @@
 /**
  * Build-time collector and CLI that turns real release build output into a signed release
  * manifest. It reuses the primitives of `src/install/release/` (`buildSourceIdentity`,
- * `contractIdentityFromLock`, `buildInstallIdentity`, `releaseAssetFromBytes`,
+ * `contractIdentityFromRegistry`, `buildInstallIdentity`, `releaseAssetFromBytes`,
  * `buildReleaseManifest`, `signReleaseManifest`) and derives no rival digest.
  *
  * The `src` release layer is pure, so this module holds the impure acts. It runs
  * `git rev-parse HEAD` and reads the committed blobs under {@link SOURCE_TREE_ROOTS}. It also reads
- * the asset bytes, the contract lockfile and the Ed25519 private key. {@link buildIdentityBanner}
+ * the asset bytes and the Ed25519 private key. {@link buildIdentityBanner}
  * renders the identity banner that `build-binary.ts` embeds in each compiled binary.
  *
  * CLI: `bun run tools/release/build-release-manifest.ts --assets-dir dist/release --out <file>
- * --key-id <id> --private-key-env <VAR>`. A missing asset, a bad lock or a missing key aborts.
+ * --key-id <id> --private-key-env <VAR>`. A missing asset, an invalid registry or a missing key aborts.
  */
 import { execFileSync } from 'node:child_process';
 import { createPrivateKey } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';import { dirname, join, resolve } from 'node:path';
+import { mkdirSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { AuthorityLockSchema } from '../../src/install/release/build-identity.js';
+import { contractIdentityFromRegistry } from './registry-identity.js';
 import {
   buildInstallIdentity,
   type DigestEntry,
@@ -26,7 +27,6 @@ import {
 } from '../../src/install/install-identity.js';
 import {
   buildSourceIdentity,
-  contractIdentityFromLock,
   type ContractIdentity,
   type SourceIdentity,
 } from '../../src/install/release/build-identity.js';
@@ -85,9 +85,6 @@ export const MAX_REPORTED_MODIFIED_PATHS = 16;
 
 /** Pathspec for the rendered skill tree, the `skill` dimension of the install identity. */
 export const SKILL_TREE_ROOTS = ['rendered/skills'] as const;
-
-/** Path of the approved contract-authority lockfile, repo-relative. */
-export const CONTRACT_LOCK_PATH = 'src/contract/contract-authority.lock.json';
 
 /** Path of the plugin manifest, digested into the `plugin` dimension of the install identity. */
 export const PLUGIN_MANIFEST_PATH = '.claude-plugin/plugin.json';
@@ -352,16 +349,12 @@ export function collectSourceState(
   };
 }
 
-/** The frozen contract-authority identity, read from the approved lock. */
+/** Derive the contract identity from the same checkout as the build tooling. */
 export function collectContractIdentity(repoRoot: string): ContractIdentity {
-  const lockText = readFileSync(join(repoRoot, CONTRACT_LOCK_PATH), 'utf8');
-  const lock = AuthorityLockSchema.parse(JSON.parse(lockText));
-  if (!lock.approved) {
-    throw new Error(
-      `contract-authority lock is not approved (${CONTRACT_LOCK_PATH}) — refusing to stamp an unapproved contract into a release`,
-    );
+  if (realpathSync(repoRoot) !== realpathSync(repoRootFromHere())) {
+    throw new Error('run the release builder from the checkout whose registry it will stamp');
   }
-  return contractIdentityFromLock(lock);
+  return contractIdentityFromRegistry();
 }
 
 /** Root `package.json` version — the release version string. */

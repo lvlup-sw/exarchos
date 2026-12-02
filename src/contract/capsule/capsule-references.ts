@@ -16,7 +16,7 @@ import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 import type { IrEdgeConditionNode } from './condition-schema.js';
 import type { RemitCapsuleV1 } from './remit-capsule.js';
 import { visitDeclaredObjects } from './kernel-derivation.js';
-import { compilerNamespace, compilerPolicy } from './compiler-policy.js';
+import { PREPARE_COMPILER_VERSION } from './compiler-version.js';
 import { contentDigest } from './capsule-digest.js';
 
 /**
@@ -188,9 +188,6 @@ function findDependencyCycles(
   return cycles;
 }
 
-/** The order of the stage kinds in a compiler 9 stage list. */
-const STAGE_ORDER: Readonly<Record<string, number>> = { 'task-batch': 0, critic: 1, boundary: 2 };
-
 /** The task stage kinds. A task stage holds the tasks of the capsule, and only the first stage can be one. */
 const TASK_STAGE_KINDS: ReadonlySet<string> = new Set(['task-batch', 'single-agent']);
 
@@ -217,7 +214,7 @@ function workflowStageSemantics(capsule: RemitCapsuleV1, fail: (ref: string, at:
     fail(kinds.join(','), 'graph.stages', 'A capsule that starts at a document stage pins no integration ref, so it holds only document stages.');
   }
   if ((tasks > 0) !== (capsule.settlementContract.integration !== undefined) || (tasks > 0) !== (capsule.settlementContract.requiredResults.length > 0)) {
-    fail(capsule.provenance.compilerVersion, 'settlementContract.integration', 'A compiler 10 capsule pins the integration ref and requires results exactly when it has tasks.');
+    fail(capsule.provenance.compilerVersion, 'settlementContract.integration', 'A prepared capsule pins the integration ref and requires results exactly when it has tasks.');
   }
 }
 
@@ -230,22 +227,13 @@ function workflowStageSemantics(capsule: RemitCapsuleV1, fail: (ref: string, at:
  */
 function stageSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
   const stages = capsule.graph.stages;
-  if (stages === undefined) return [];
+  if (stages === undefined) return [{ kind: 'compiler-semantics', ref: PREPARE_COMPILER_VERSION,
+    at: 'graph.stages', message: 'The prepared capsule requires a stage list.' }];
   const violations: CapsuleReferenceViolation[] = [];
   const fail = (ref: string, at: string, message: string): void => {
     violations.push({ kind: 'compiler-semantics', ref, at, message });
   };
-  const kinds = stages.map(stage => stage.kind);
-  if (compilerPolicy(capsule.provenance.compilerVersion).workflowStages) {
-    workflowStageSemantics(capsule, fail);
-  } else {
-    const ordered = kinds.every((kind, index) => index === 0
-      || (STAGE_ORDER[kind] ?? -1) > (STAGE_ORDER[kinds[index - 1] ?? 'task-batch'] ?? -1));
-    if (kinds[0] !== 'task-batch' || !ordered || (kinds.includes('boundary') && !kinds.includes('critic'))
-        || kinds.some(kind => STAGE_ORDER[kind] === undefined)) {
-      fail(kinds.join(','), 'graph.stages', 'The stages are one task-batch stage, then at most one critic stage, then at most one boundary stage.');
-    }
-  }
+  workflowStageSemantics(capsule, fail);
   const taskIds = new Set(capsule.graph.tasks.map(task => task.taskId));
   const invariantIds = new Set(capsule.authority.invariants.flatMap(statement => statement.id === undefined ? [] : [statement.id]));
   stages.forEach((stage, index) => {
@@ -270,12 +258,8 @@ function stageSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
   return violations;
 }
 
-/**
- * Compiler-specific completeness does not change the historical structural decoder.
- * Only compiler 8-vcs and compiler 9 pin an integration term, and only compiler 9 lists stages. Each other compiler refuses them, before the early return of a compiler that is not immutable.
- */
+/** Check the complete terms of a prepared capsule. */
 function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[] {
-  const policy = compilerPolicy(capsule.provenance.compilerVersion);
   const violations: CapsuleReferenceViolation[] = [];
   const fail = (ref: string, at: string, message: string): void => {
     violations.push({ kind: 'compiler-semantics', ref, at, message });
@@ -305,24 +289,12 @@ function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[]
     }
     if (new Set(ids).size !== ids.length) fail(expected, 'settlementContract.invariantPolicy', 'Rule ids must be unique.');
   }
-  const taskless = policy.workflowStages && capsule.graph.tasks.length === 0;
-  if (!policy.workflowStages && (capsule.graph.tasks.length === 0 || terms.requiredResults.length === 0)) {
-    fail(capsule.provenance.compilerVersion, 'graph.tasks', 'Only a compiler 10 capsule with no task stage has no task and requires no result.');
-  }
-  if (!policy.workflowStages && policy.integration !== (terms.integration !== undefined)) {
-    fail(capsule.provenance.compilerVersion, 'settlementContract.integration',
-      policy.integration ? 'Compiler 8-vcs and compiler 9 require the integration ref.' : 'Only compiler 8-vcs and compiler 9 pin an integration ref.');
-  }
-  if (policy.stages !== (capsule.graph.stages !== undefined)) {
-    fail(capsule.provenance.compilerVersion, 'graph.stages',
-      policy.stages ? 'Compiler 9 requires the stage list.' : 'Only compiler 9 and compiler 10 list the stages.');
-  }
+  const taskless = capsule.graph.tasks.length === 0;
   violations.push(...stageSemantics(capsule));
-  if (!policy.immutable) return violations;
   const sources = capsule.provenance.sources.filter(source => source.sourceId === 'design-record');
   if (terms.verificationMode !== 'immutable-task-diff-v1' || terms.scope === undefined
       || terms.verificationProfile === undefined || terms.skipPhases === undefined || sources.length !== 1) {
-    fail(capsule.provenance.compilerVersion, 'provenance.compilerVersion', 'Compiler 8 requires typed source, scope, profile, frozen skips and immutable verification.');
+    fail(capsule.provenance.compilerVersion, 'provenance.compilerVersion', 'A prepared capsule requires typed source, scope, profile, frozen skips and immutable verification.');
   }
   const taskIds = new Set(capsule.graph.tasks.map(task => task.taskId));
   const edgeKeys = new Set<string>();
@@ -345,7 +317,7 @@ function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[]
     const verification = terms.taskVerification?.[task.taskId];
     if (task.stage === undefined || task.stepId !== task.stage.stepId || context === undefined
         || verification?.baseCommit === undefined) {
-      fail(task.taskId, at, 'Compiler 8 requires a located stage, context and pinned task base.');
+      fail(task.taskId, at, 'A prepared capsule requires a located stage, context and pinned task base.');
       continue;
     }
     stages.add(task.stage.stepId);
@@ -363,8 +335,7 @@ function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[]
     const guidance = context.boundKnowledge;
     if (guidance !== undefined) {
       const decisions = guidance.decisions.map(({ reference, digest, text }) => ({ reference, digest, text }));
-      const namespace = compilerNamespace(capsule.provenance.compilerVersion);
-      const references = context.knowledgeSlice.adrRefs.map(id => `.${namespace}/knowledge/${id}.md`);
+      const references = context.knowledgeSlice.adrRefs.map(id => `.remit/knowledge/${id}.md`);
       if (JSON.stringify(decisions.map(({ reference }) => reference)) !== JSON.stringify(references)
           || decisions.some(({ digest, text }) => digest !== contentDigest(text))) {
         fail(task.taskId, at, 'The bound decisions must resolve the exact declared references and contents.');
@@ -391,7 +362,7 @@ function compilerSemantics(capsule: RemitCapsuleV1): CapsuleReferenceViolation[]
     } else if (joins.length !== 0) fail(task.taskId, 'graph.joins', 'Roots and single-blocker tasks have no fan-in join.');
   }
   if (!taskless && bases.size !== 1) fail('base', 'settlementContract.taskVerification', 'All tasks share one pinned base coordinate.');
-  if (!taskless && stages.size !== 1) fail('stage', 'graph.tasks', 'All compiler-8 tasks belong to one implementation stage.');
+  if (!taskless && stages.size !== 1) fail('stage', 'graph.tasks', 'All tasks belong to one implementation stage.');
   for (const join of capsule.graph.joins) {
     if (taskIds.has(join.joinId) || join.forTaskId === undefined || !taskIds.has(join.forTaskId)) {
       fail(join.joinId, 'graph.joins', 'Join ids cannot collide with tasks and each join must name its dependent.');
@@ -408,7 +379,7 @@ export function resolveCapsuleReferences(
   capsule: RemitCapsuleV1,
   opts: ResolveCapsuleReferencesOptions = {},
 ): CapsuleReferenceVerdict {
-  const violations: CapsuleReferenceViolation[] = compilerSemantics(capsule);
+  const violations: CapsuleReferenceViolation[] = [];
 
   const taskIds = new Set<string>();
   capsule.graph.tasks.forEach((task, i) => {
@@ -556,5 +527,19 @@ export function resolveCapsuleReferences(
     }
   }
 
+  return { ok: violations.length === 0, violations };
+}
+
+/** Resolve a capsule's references and enforce the compiler terms required for custody. */
+export function resolvePreparedCapsuleReferences(
+  capsule: RemitCapsuleV1,
+  opts: ResolveCapsuleReferencesOptions = {},
+): CapsuleReferenceVerdict {
+  const version = capsule.provenance.compilerVersion;
+  if (version !== PREPARE_COMPILER_VERSION) {
+    return { ok: false, violations: [{ kind: 'compiler-semantics', ref: version, at: 'provenance.compilerVersion',
+      message: `Unsupported prepared capsule compiler '${version}'. Start a new workflow from an approved typed plan.` }] };
+  }
+  const violations = [...compilerSemantics(capsule), ...resolveCapsuleReferences(capsule, opts).violations];
   return { ok: violations.length === 0, violations };
 }

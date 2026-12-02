@@ -193,7 +193,7 @@ export const STABLE_ERROR_REGISTRY = {
     exitCode: CONTRACT_EXIT_CODES.INVALID_INPUT,
     retry: 'none',
     description:
-      'A negotiated result version cannot be produced or migrated for this caller.',
+      'The result cannot be produced in the version negotiated with this caller.',
   },
   AUTHORIZATION_DENIED: {
     layer: 'authorization',

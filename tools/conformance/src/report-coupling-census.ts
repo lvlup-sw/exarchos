@@ -1,6 +1,4 @@
 /**
- * RESERVED(issue: #1473, owner: remit, expires: 2027-02-28)
- *
  * The report-coupling census and its shrink-only ratchet. The guard
  * `tools/audit/core/report-coupling-ratchet-guard.ts` runs the verdict, and the co-located vitest
  * runs the kill fixtures. No production code imports this module, because it governs the registry.
@@ -12,9 +10,8 @@
  * `import type`, so it adds no runtime edge. An empty census is a failure, not a clean run.
  */
 import type { DeclaredEmissionSources } from '../../../src/events/event-annotations.js';
-import type { EmissionAxes } from '../../../src/events/event-registration.js';
+import type { EmissionAxes, EventRegistration } from '../../../src/events/event-registration.js';
 import type { EventEmissionSource } from '../../../src/events/schemas.js';
-import type { EventAnnotationSource } from '../../../src/events/event-declarations.js';
 import {
   auditWaiverLedger,
   measureKeySetPin,
@@ -34,11 +31,11 @@ import {
   REPORT_COUPLING_SEED_KEY_SET_DIGEST,
 } from './report-coupling-seed-pin.js';
 
-/**
- * The shipped event-subsystem functions that this census measures against. They arrive as ports,
- * because conformance code must not import the tree that it inspects, and `events/schemas.ts` is a
- * declaration store. The composition root binds the real functions.
- */
+/** The registration lookup used by the report-coupling census. */
+export interface EventAnnotationSource {
+  registrationOf(eventType: string): EventRegistration | undefined;
+}
+
 export interface ReportCouplingPorts {
   /** Compose an emission source from a registration's two axes. */
   readonly resolveSource: (registration: EmissionAxes) => EventEmissionSource;

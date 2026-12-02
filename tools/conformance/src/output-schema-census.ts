@@ -15,7 +15,7 @@
  * and keeps its own nouns.
  */
 import { z } from 'zod';
-import type { VacuityWaiverEntry } from '../../../src/output-schema-vacuity-allowlist.js';
+import type { VacuityWaiverEntry } from './output-schema-vacuity-allowlist.js';
 import { VACUITY_SEED_DIGEST_ALGORITHM } from './output-schema-seed-pin.js';
 import {
   auditWaiverLedger,

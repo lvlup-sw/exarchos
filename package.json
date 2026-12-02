@@ -38,7 +38,7 @@
     "quality-check": "npm run lint:invariants && npm run lint:test-first-drift",
     "lint:inv6": "node tools/audit/gates/lint-inv6.mjs content/",
     "lint:test-first-drift": "node tools/audit/gates/lint-test-first-drift.mjs content rendered/agents",
-    "lint:invariants": "tsx src/architecture/vocabulary-lint-cli.ts",
+    "lint:invariants": "tsx tools/conformance/src/censuses/vocabulary-lint-cli.ts",
     "lint:envelopes": "node tools/audit/gates/lint-envelopes.mjs",
     "protected:guard": "node tools/audit/check-protected.mjs",
     "cli:vocab-guard": "bun run tools/audit/core/cli-vocab-guard.ts",

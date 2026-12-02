@@ -1,5 +1,6 @@
+// @oracle-sources: ../../../src/projections/diff-states.ts, state pairs and expected deltas authored in this test
 import { describe, it, expect } from 'vitest';
-import { diffStates } from '../../../src/projections/diff-states.js';
+import { diffStates, parseStatePath, resolveStatePath } from '../../../src/projections/diff-states.js';
 
 describe('diffStates (T4) — pure structural delta of two projected States', () => {
   describe('diffStates_identicalStates_returnsEmptyDelta', () => {
@@ -92,7 +93,7 @@ describe('diffStates (T4) — pure structural delta of two projected States', ()
       const delta = diffStates(a, b);
       expect(delta.changed).toEqual({
         phase: { from: 'plan', to: 'delegate' },
-        'tasks.0.status': { from: 'open', to: 'done' },
+        'tasks.t1.status': { from: 'open', to: 'done' },
       });
       expect(delta.added).toEqual({});
       expect(delta.removed).toEqual({});
@@ -102,7 +103,7 @@ describe('diffStates (T4) — pure structural delta of two projected States', ()
       const a = { tasks: [{ id: 't1' }] };
       const b = { tasks: [{ id: 't1' }, { id: 't2' }] };
       const delta = diffStates(a, b);
-      expect(delta.added).toEqual({ 'tasks.1.id': 't2' });
+      expect(delta.added).toEqual({ 'tasks.t2.id': 't2' });
       expect(delta.removed).toEqual({});
       expect(delta.changed).toEqual({});
     });
@@ -209,14 +210,14 @@ describe('diffStates (T4) — pure structural delta of two projected States', ()
       const a = {
         phase: 'plan',
         owner: 'reed',
-        tasks: [{ id: 't1', status: 'open' }],
+        tasks: [{ name: 't1', status: 'open' }],
         meta: { sealed: false },
       };
       const b = {
         phase: 'delegate',
         tasks: [
-          { id: 't1', status: 'done' },
-          { id: 't2', status: 'open' },
+          { name: 't1', status: 'done' },
+          { name: 't2', status: 'open' },
         ],
         meta: { sealed: false, gate: 'tdd' },
       };
@@ -242,6 +243,49 @@ describe('diffStates (T4) — pure structural delta of two projected States', ()
       const b = {};
       expect(applyDelta(a, diffStates(a, b))).toEqual(b);
     });
+  });
+
+  it('diffStates_MatchesMovedArrayEntriesById', () => {
+    const done = { id: 't1', status: 'done' };
+    const open = { id: 't2', status: 'open' };
+    expect(diffStates({ tasks: [done, open] }, { tasks: [open, done] })).toEqual({
+      added: {}, removed: {}, changed: {},
+    });
+    expect(diffStates({ tasks: [done, open] }, { tasks: [{ ...open, status: 'done' }] })).toEqual({
+      added: {},
+      removed: { 'tasks.t1.id': 't1', 'tasks.t1.status': 'done' },
+      changed: { 'tasks.t2.status': { from: 'open', to: 'done' } },
+    });
+  });
+
+  it('diffStates_EscapesDotsAndBackslashesInPathsAndResolvesThem', () => {
+    const a = { 'tasks.v1': [{ id: 't.\\1', status: 'open' }], tasks: { v1: 1 }, '': 0 };
+    const b = { 'tasks.v1': [{ id: 't.\\1', status: 'done' }], tasks: { v1: 2 }, '': 1 };
+    const expectedPaths = [String.raw`tasks\.v1.t\.\\1.status`, 'tasks.v1', String.raw`\e`];
+    const delta = diffStates(a, b);
+    expect(Object.keys(delta.changed).sort()).toEqual(expectedPaths.sort());
+    for (const path of expectedPaths) {
+      const segments = parseStatePath(path);
+      if (segments === undefined) throw new Error('Delta emitted an invalid path');
+      expect(delta.changed[path]).toEqual({
+        from: resolveStatePath(a, segments),
+        to: resolveStatePath(b, segments),
+      });
+    }
+    expect(parseStatePath(String.raw`tasks.\q`)).toBeUndefined();
+    expect(parseStatePath('tasks..status')).toBeUndefined();
+    expect(resolveStatePath({ tasks: [{ id: 't1' }] }, ['tasks', 't2'])).toBeUndefined();
+    expect(resolveStatePath({ tasks: [{ id: 't1' }] }, ['tasks', '0'])).toBeUndefined();
+    expect(resolveStatePath({}, ['constructor'])).toBeUndefined();
+  });
+
+  it('diffStates_UsesIndicesWhereIdsAreMissingOrDuplicate', () => {
+    expect(diffStates(['a', 'b'], ['b', 'a']).changed).toEqual({
+      0: { from: 'a', to: 'b' }, 1: { from: 'b', to: 'a' },
+    });
+    const duplicateIds = [{ id: 't1', status: 'open' }, { id: 't1', status: 'open' }];
+    const edited = [duplicateIds[0], { id: 't1', status: 'done' }];
+    expect(diffStates(duplicateIds, edited).changed).toEqual({ '1.status': { from: 'open', to: 'done' } });
   });
 
   describe('determinism', () => {

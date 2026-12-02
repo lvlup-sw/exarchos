@@ -7,7 +7,7 @@ import {
   DEFAULT_SPEC_DIR,
   DEFAULT_LEGACY_DESIGN_DIR,
 } from '../../../../src/config/artifacts.js';
-import type { ArtifactDirs } from '../../../../src/architecture/vocabulary-lint.js';
+import type { ArtifactDirs } from '../censuses/vocabulary-lint.js';
 
 /**
  * The artifact directories that the vocabulary lint treats as dated record trees. This module

@@ -3,7 +3,7 @@ import { test as fcTest } from '@fast-check/vitest';
 import * as fc from 'fast-check';
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
-import type { SessionToolEvent, SessionTurnEvent, SessionMetadata } from '../../../../src/projections/session/types.js';
+import type { SessionToolEvent, SessionMetadata } from '../../../../tools/audit/core/call-shape/transcript-types.js';
 
 const FIXTURE_PATH = path.resolve(import.meta.dirname, '__fixtures__', 'sample-transcript.jsonl');
 
@@ -17,7 +17,7 @@ async function loadFixtureLines(): Promise<unknown[]> {
 
 describe('Transcript Parser — Tool Call Extraction', () => {
   it('extractToolCalls_SingleToolUse_ReturnsOneToolEvent', async () => {
-    const { extractToolCalls } = await import('../../../../src/projections/session/transcript-parser.js');
+    const { extractToolCalls } = await import('../../../../tools/audit/core/call-shape/transcript-calls.js');
     const lines: unknown[] = [
       {
         sessionId: 'sess-1',
@@ -60,7 +60,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
   });
 
   it('extractToolCalls_MultipleToolUses_ReturnsAllToolEvents', async () => {
-    const { extractToolCalls } = await import('../../../../src/projections/session/transcript-parser.js');
+    const { extractToolCalls } = await import('../../../../tools/audit/core/call-shape/transcript-calls.js');
     const lines = await loadFixtureLines();
     const metadata: SessionMetadata = { sessionId: 'test-session' };
     const events = extractToolCalls(lines, metadata);
@@ -74,7 +74,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
   });
 
   it('extractToolCalls_ToolUseWithFileInput_ExtractsFilePaths', async () => {
-    const { extractToolCalls } = await import('../../../../src/projections/session/transcript-parser.js');
+    const { extractToolCalls } = await import('../../../../tools/audit/core/call-shape/transcript-calls.js');
     const lines = await loadFixtureLines();
     const metadata: SessionMetadata = { sessionId: 'test-session' };
     const events = extractToolCalls(lines, metadata);
@@ -90,7 +90,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
 
   /** A `tool_use` without a matching `tool_result` still gives a tool event, with an `outB` of 0. */
   it('extractToolCalls_MissingToolResult_SkipsGracefully', async () => {
-    const { extractToolCalls } = await import('../../../../src/projections/session/transcript-parser.js');
+    const { extractToolCalls } = await import('../../../../tools/audit/core/call-shape/transcript-calls.js');
     const lines: unknown[] = [
       {
         sessionId: 'sess-1',
@@ -121,7 +121,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
   });
 
   it('extractToolCalls_CategorizesMcpVsNativeTools', async () => {
-    const { extractToolCalls } = await import('../../../../src/projections/session/transcript-parser.js');
+    const { extractToolCalls } = await import('../../../../tools/audit/core/call-shape/transcript-calls.js');
     const lines = await loadFixtureLines();
     const metadata: SessionMetadata = { sessionId: 'test-session' };
     const events = extractToolCalls(lines, metadata);
@@ -153,7 +153,7 @@ describe('Transcript Parser — Tool Call Extraction', () => {
       { minLength: 1, maxLength: 20 },
     ),
   ])('extractToolCalls_AllToolUseBlocksProduceEvents', async (toolUses) => {
-    const { extractToolCalls } = await import('../../../../src/projections/session/transcript-parser.js');
+    const { extractToolCalls } = await import('../../../../tools/audit/core/call-shape/transcript-calls.js');
     const lines: unknown[] = [];
 
     for (let i = 0; i < toolUses.length; i++) {
@@ -192,174 +192,5 @@ describe('Transcript Parser — Tool Call Extraction', () => {
     const metadata: SessionMetadata = { sessionId: 'prop-session' };
     const events = extractToolCalls(lines, metadata);
     expect(events).toHaveLength(toolUses.length);
-  });
-});
-
-describe('Transcript Parser — Turn Extraction', () => {
-  it('extractTurns_AssistantEntry_ReturnsTokenBreakdown', async () => {
-    const { extractTurns } = await import('../../../../src/projections/session/transcript-parser.js');
-    const lines: unknown[] = [
-      {
-        sessionId: 'sess-1',
-        type: 'assistant',
-        uuid: 'a1',
-        timestamp: '2026-02-24T10:00:01.000Z',
-        message: {
-          model: 'claude-opus-4-6',
-          content: [{ type: 'text', text: 'Hello' }],
-          usage: { input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 5000, cache_creation_input_tokens: 2000 },
-        },
-      },
-    ];
-
-    const metadata: SessionMetadata = { sessionId: 'sess-1' };
-    const turns = extractTurns(lines, metadata);
-
-    expect(turns).toHaveLength(1);
-    expect(turns[0].t).toBe('turn');
-    expect(turns[0].tokIn).toBe(100);
-    expect(turns[0].tokOut).toBe(50);
-    expect(turns[0].model).toBe('claude-opus-4-6');
-    expect(turns[0].sid).toBe('sess-1');
-  });
-
-  it('extractTurns_WithCacheTokens_IncludesCacheReadAndWrite', async () => {
-    const { extractTurns } = await import('../../../../src/projections/session/transcript-parser.js');
-    const lines: unknown[] = [
-      {
-        sessionId: 'sess-1',
-        type: 'assistant',
-        uuid: 'a1',
-        timestamp: '2026-02-24T10:00:01.000Z',
-        message: {
-          model: 'claude-opus-4-6',
-          content: [{ type: 'text', text: 'Hello' }],
-          usage: { input_tokens: 100, output_tokens: 50, cache_read_input_tokens: 5000, cache_creation_input_tokens: 2000 },
-        },
-      },
-    ];
-
-    const metadata: SessionMetadata = { sessionId: 'sess-1' };
-    const turns = extractTurns(lines, metadata);
-
-    expect(turns[0].tokCacheR).toBe(5000);
-    expect(turns[0].tokCacheW).toBe(2000);
-  });
-});
-
-describe('Transcript Parser — Session Summary', () => {
-  it('buildSessionSummary_AggregatesToolCallsTokensFiles', async () => {
-    const { buildSessionSummary } = await import('../../../../src/projections/session/transcript-parser.js');
-    const metadata: SessionMetadata = { sessionId: 'sess-1', workflowId: 'wf-1' };
-
-    const toolEvents: SessionToolEvent[] = [
-      { t: 'tool', ts: '2026-02-24T10:00:01.000Z', tool: 'Write', cat: 'native', inB: 100, outB: 50, files: ['/tmp/a.ts'], sid: 'sess-1', wid: 'wf-1' },
-      { t: 'tool', ts: '2026-02-24T10:00:02.000Z', tool: 'Write', cat: 'native', inB: 200, outB: 60, files: ['/tmp/b.ts'], sid: 'sess-1', wid: 'wf-1' },
-      { t: 'tool', ts: '2026-02-24T10:00:03.000Z', tool: 'Read', cat: 'native', inB: 50, outB: 300, files: ['/tmp/a.ts'], sid: 'sess-1', wid: 'wf-1' },
-    ];
-
-    const turnEvents: SessionTurnEvent[] = [
-      { t: 'turn', ts: '2026-02-24T10:00:01.000Z', model: 'claude-opus-4-6', tokIn: 100, tokOut: 50, tokCacheR: 5000, tokCacheW: 2000, sid: 'sess-1', wid: 'wf-1' },
-      { t: 'turn', ts: '2026-02-24T10:00:03.000Z', model: 'claude-opus-4-6', tokIn: 80, tokOut: 30, tokCacheR: 6000, tokCacheW: 0, sid: 'sess-1', wid: 'wf-1' },
-    ];
-
-    const summary = buildSessionSummary(toolEvents, turnEvents, metadata);
-
-    expect(summary.t).toBe('summary');
-    expect(summary.sid).toBe('sess-1');
-    expect(summary.wid).toBe('wf-1');
-    expect(summary.tools).toEqual({ Write: 2, Read: 1 });
-    expect(summary.tokTotal.in).toBe(180);
-    expect(summary.tokTotal.out).toBe(80);
-    expect(summary.tokTotal.cacheR).toBe(11000);
-    expect(summary.tokTotal.cacheW).toBe(2000);
-    expect(summary.files).toEqual(expect.arrayContaining(['/tmp/a.ts', '/tmp/b.ts']));
-    expect(summary.files).toHaveLength(2);
-    expect(summary.turns).toBe(2);
-  });
-
-  /** `dur` is the time between the earliest and the latest event timestamp, in milliseconds. */
-  it('buildSessionSummary_CalculatesTotalDuration', async () => {
-    const { buildSessionSummary } = await import('../../../../src/projections/session/transcript-parser.js');
-    const metadata: SessionMetadata = { sessionId: 'sess-1' };
-
-    const toolEvents: SessionToolEvent[] = [
-      { t: 'tool', ts: '2026-02-24T10:00:00.000Z', tool: 'Write', cat: 'native', inB: 100, outB: 50, sid: 'sess-1' },
-    ];
-
-    const turnEvents: SessionTurnEvent[] = [
-      { t: 'turn', ts: '2026-02-24T10:00:00.000Z', model: 'claude-opus-4-6', tokIn: 100, tokOut: 50, tokCacheR: 0, tokCacheW: 0, sid: 'sess-1' },
-      { t: 'turn', ts: '2026-02-24T10:00:08.000Z', model: 'claude-opus-4-6', tokIn: 70, tokOut: 10, tokCacheR: 0, tokCacheW: 0, sid: 'sess-1' },
-    ];
-
-    const summary = buildSessionSummary(toolEvents, turnEvents, metadata);
-
-    expect(summary.dur).toBe(8000);
-  });
-
-  /** The fixture holds four assistant entries. Their token counts add to 340 in and 110 out. */
-  it('parseTranscript_FullFixture_ReturnsAllEventTypes', async () => {
-    const { parseTranscript } = await import('../../../../src/projections/session/transcript-parser.js');
-    const fixturePath = path.resolve(import.meta.dirname, '__fixtures__', 'sample-transcript.jsonl');
-    const metadata: SessionMetadata = { sessionId: 'test-session' };
-
-    const events = await parseTranscript(fixturePath, metadata);
-
-    const toolEvents = events.filter((e) => e.t === 'tool');
-    const turnEvents = events.filter((e) => e.t === 'turn');
-    const summaryEvents = events.filter((e) => e.t === 'summary');
-
-    expect(toolEvents.length).toBe(3);
-    expect(turnEvents.length).toBe(4);
-    expect(summaryEvents.length).toBe(1);
-
-    const summary = summaryEvents[0] as import('../../../../src/projections/session/types.js').SessionSummaryEvent;
-    expect(summary.turns).toBe(4);
-    expect(summary.tools).toEqual({
-      Write: 1,
-      Read: 1,
-      mcp__plugin_remit_remit__remit_workflow: 1,
-    });
-    expect(summary.tokTotal.in).toBe(340);
-    expect(summary.tokTotal.out).toBe(110);
-  });
-
-  fcTest.prop([
-    fc.array(
-      fc.record({
-        tokIn: fc.nat({ max: 100000 }),
-        tokOut: fc.nat({ max: 100000 }),
-        tokCacheR: fc.nat({ max: 100000 }),
-        tokCacheW: fc.nat({ max: 100000 }),
-      }),
-      { minLength: 1, maxLength: 50 },
-    ),
-  ])('buildSessionSummary_TokenTotalsEqualSumOfTurns', async (turns) => {
-    const { buildSessionSummary } = await import('../../../../src/projections/session/transcript-parser.js');
-    const metadata: SessionMetadata = { sessionId: 'prop-session' };
-
-    const turnEvents: SessionTurnEvent[] = turns.map((t, i) => ({
-      t: 'turn' as const,
-      ts: new Date(Date.now() + i * 1000).toISOString(),
-      model: 'claude-opus-4-6',
-      tokIn: t.tokIn,
-      tokOut: t.tokOut,
-      tokCacheR: t.tokCacheR,
-      tokCacheW: t.tokCacheW,
-      sid: 'prop-session',
-    }));
-
-    const summary = buildSessionSummary([], turnEvents, metadata);
-
-    const expectedIn = turns.reduce((sum, t) => sum + t.tokIn, 0);
-    const expectedOut = turns.reduce((sum, t) => sum + t.tokOut, 0);
-    const expectedCacheR = turns.reduce((sum, t) => sum + t.tokCacheR, 0);
-    const expectedCacheW = turns.reduce((sum, t) => sum + t.tokCacheW, 0);
-
-    expect(summary.tokTotal.in).toBe(expectedIn);
-    expect(summary.tokTotal.out).toBe(expectedOut);
-    expect(summary.tokTotal.cacheR).toBe(expectedCacheR);
-    expect(summary.tokTotal.cacheW).toBe(expectedCacheW);
-    expect(summary.turns).toBe(turns.length);
   });
 });

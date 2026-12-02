@@ -15,7 +15,7 @@ import * as path from 'node:path';
 
 import { orchestrateLogger } from '../../logger.js';
 import { atomicCopyTreeSync } from '../../install/atomic-promotion.js';
-import { findLegacyHashManifestPath } from '../../install/install-skills.js';
+import { SKILLS_MANIFEST_FILENAME } from '../../install/install-skills.js';
 
 import type { ApplyCtx } from '../../dispatch/core/onboarding/reconcile.js';
 import type { PlanStep } from '../../dispatch/core/onboarding/types.js';
@@ -60,10 +60,10 @@ export interface InstallStepDeps {
   /** Replaces the bridge call. Default is a dynamic import of `lifecycle/install-skills-bridge.js`. */
   readonly runSkillsInstall?: (opts: SkillsInstallOpts) => Promise<void>;
   /**
-   * The rename migration. It runs after a local skill set is found and before its copy, so old and new names never exist together.
-   * A refused install does not run it. Default {@link defaultRunMigrate}.
+   * The skill directory cleanup. It runs after a local skill set is found and before its copy, so old and new names never exist together.
+   * A refused install does not run it. Default {@link defaultReconcileSkillDirs}.
    */
-  readonly runMigrate?: (ctx: ApplyCtx) => void;
+  readonly reconcileSkillDirs?: (ctx: ApplyCtx) => void;
 }
 
 /** The options forwarded to `installSkills` through the bridge, a subset of `InstallSkillsOpts`. */
@@ -141,7 +141,7 @@ async function defaultRunSkillsInstall(opts: SkillsInstallOpts): Promise<void> {
 
 /**
  * The retired names of nine renamed skills. A directory with one of these names is residue from an older release.
- * No current skill name is in the list, so the migration can only delete a retired directory.
+ * No current skill name is in the list, so the cleanup can only delete a retired directory.
  */
 export const RENAMED_AWAY_SKILL_DIRS: readonly string[] = [
   /** The new name is `ideate`. */
@@ -164,7 +164,7 @@ export const RENAMED_AWAY_SKILL_DIRS: readonly string[] = [
   'workflow-state',
 ];
 
-/** The subset of a runtime map the migration reads (its native skills dir). */
+/** The subset of a runtime map the cleanup reads (its native skills dir). */
 export interface RuntimeSkillsTarget {
   readonly name: string;
   readonly skillsInstallPath: string;
@@ -176,12 +176,12 @@ export interface ProvenancePlacement {
   readonly hashes: Record<string, string>;
 }
 
-/** The part of an install provenance manifest that the migration reads. */
+/** The part of an install provenance manifest that the cleanup reads. */
 export interface ProvenanceManifest {
   readonly placements: readonly ProvenancePlacement[];
 }
 
-/** One stale dir the migration acted on (removed) or declined to act on (preserved). */
+/** One stale dir the cleanup acted on (removed) or declined to act on (preserved). */
 export interface StaleDirOutcome {
   /** Absolute path of the old-name skill dir. */
   readonly path: string;
@@ -198,32 +198,30 @@ export interface PreservedDirOutcome extends StaleDirOutcome {
 
 /** A removed dir, with which provenance source vouched for it. */
 export interface RemovedDirOutcome extends StaleDirOutcome {
-  readonly via: 'install-manifest' | 'legacy-hash';
+  readonly via: 'install-manifest';
 }
 
-export interface OnboardMigrateResult {
+export interface SkillDirReconcileResult {
   readonly removed: RemovedDirOutcome[];
   readonly preserved: PreservedDirOutcome[];
   readonly warnings: string[];
 }
 
-/** Injected filesystem seam so the migration is unit-testable without real I/O. */
-export interface MigrateFsSeam {
+/** Injected filesystem seam so the cleanup is unit-testable without real I/O. */
+export interface SkillDirFs {
   /** Lists directory entries. It returns no entries for an absent directory and does not throw. */
   readonly readdir: (dir: string) => Array<{ name: string; isDirectory: boolean; isSymbolicLink: boolean }>;
   /** Runs lstat on a path, so it does not follow symlinks. */
   readonly lstat: (p: string) => { isSymbolicLink: boolean };
   /** Content hash of the whole directory, through symlinks, for install-manifest provenance. */
   readonly hashDir: (dir: string) => string;
-  /** Content hash of `SKILL.md`, through symlinks, or undefined. It serves legacy provenance. */
-  readonly hashSkillMd: (dir: string) => string | undefined;
   /** Removes a real directory recursively. */
   readonly removeDir: (dir: string) => void;
   /** Removes a symlink, never its target. */
   readonly removeLink: (link: string) => void;
 }
 
-export interface OnboardMigrateOptions {
+export interface SkillDirReconcileOptions {
   /** Per-harness native skills dirs to scan. */
   readonly runtimes?: readonly RuntimeSkillsTarget[];
   /** Resolves the home directory for `~` and `$HOME` expansion and for the user-scope directory. */
@@ -232,12 +230,10 @@ export interface OnboardMigrateOptions {
   readonly projectRoot: string;
   /** Install manifests, one for each scope, for the first provenance source. */
   readonly installManifests?: readonly ProvenanceManifest[];
-  /** Legacy-render hash index by skill name, for the second provenance source. */
-  readonly legacyHashesBySkill?: ReadonlyMap<string, ReadonlySet<string>>;
   /** Fold skill-name keys case-insensitively (case-insensitive filesystems). */
   readonly caseInsensitive?: boolean;
   /** Filesystem seam. Default is the real `node:fs`. */
-  readonly fsSeam?: MigrateFsSeam;
+  readonly fsSeam?: SkillDirFs;
   /** Warning sink for preserved directories. Default is silent. */
   readonly warn?: (msg: string) => void;
 }
@@ -285,25 +281,8 @@ export function hashInstalledSkillDir(skillDir: string): string {
   return h.digest('hex');
 }
 
-/**
- * SHA-256 hash of the LF-normalized `SKILL.md`, the same as `hashSkillMdContent` and the `normalizeAndHash` of the legacy-hash generator.
- * A CRLF checkout thus still matches. It returns `undefined` when the directory has no `SKILL.md`.
- */
-export function hashInstalledSkillMd(
-  skillDir: string,
-  readFile: (p: string) => string = (p) => fs.readFileSync(p, 'utf8'),
-): string | undefined {
-  try {
-    return createHash('sha256')
-      .update(readFile(path.join(skillDir, 'SKILL.md')).replace(/\r\n/g, '\n'), 'utf8')
-      .digest('hex');
-  } catch {
-    return undefined;
-  }
-}
-
-/** The real `node:fs`-backed migration filesystem seam. */
-function defaultMigrateFsSeam(): MigrateFsSeam {
+/** The real `node:fs`-backed cleanup filesystem seam. */
+function defaultSkillDirFs(): SkillDirFs {
   return {
     readdir: (dir) => {
       let entries: fs.Dirent[];
@@ -320,18 +299,17 @@ function defaultMigrateFsSeam(): MigrateFsSeam {
     },
     lstat: (p) => ({ isSymbolicLink: fs.lstatSync(p).isSymbolicLink() }),
     hashDir: (dir) => hashInstalledSkillDir(dir),
-    hashSkillMd: (dir) => hashInstalledSkillMd(dir),
     removeDir: (dir) => fs.rmSync(dir, { recursive: true, force: true }),
     removeLink: (link) => fs.unlinkSync(link),
   };
 }
 
 /**
- * Returns the directories that the migration scans: the user and project `.agents/skills` directories, and each harness `skillsInstallPath`.
+ * Returns the directories that the cleanup scans: the user and project `.agents/skills` directories, and each harness `skillsInstallPath`.
  * It removes duplicates by resolved POSIX path, so a harness directory that is the user directory appears once.
  */
-export function resolveMigrationScanLocations(
-  opts: Pick<OnboardMigrateOptions, 'runtimes' | 'homeDir' | 'projectRoot'>,
+export function resolveSkillScanLocations(
+  opts: Pick<SkillDirReconcileOptions, 'runtimes' | 'homeDir' | 'projectRoot'>,
 ): string[] {
   const home = opts.homeDir();
   const raw: string[] = [
@@ -354,18 +332,16 @@ export function resolveMigrationScanLocations(
 
 /**
  * Removes the stale skill directories with a {@link RENAMED_AWAY_SKILL_DIRS} name from every scan location, when provenance proves them.
- * The first provenance source is a whole-directory hash that an install manifest records for the skill.
- * The second is a `SKILL.md` hash that matches a legacy render of the skill from any release.
+ * A whole-directory hash must match the skill in an install manifest.
  *
  * For a symlink it removes only the link. A real directory is deleted recursively.
  * A directory with no provenance match stays, with a warning, and the `doctor` check `stale-skill-dirs` reports it.
  * A second run writes nothing.
  */
-export function onboardMigrate(opts: OnboardMigrateOptions): OnboardMigrateResult {
-  const seam = opts.fsSeam ?? defaultMigrateFsSeam();
+export function reconcileStaleSkillDirs(opts: SkillDirReconcileOptions): SkillDirReconcileResult {
+  const seam = opts.fsSeam ?? defaultSkillDirFs();
   const warn = opts.warn ?? ((_msg: string) => {});
   const manifests = opts.installManifests ?? [];
-  const legacy = opts.legacyHashesBySkill;
   const caseInsensitive = opts.caseInsensitive ?? false;
   const stale = new Set(
     RENAMED_AWAY_SKILL_DIRS.map((n) => (caseInsensitive ? n.toLowerCase() : n)),
@@ -375,7 +351,7 @@ export function onboardMigrate(opts: OnboardMigrateOptions): OnboardMigrateResul
   const preserved: PreservedDirOutcome[] = [];
   const warnings: string[] = [];
 
-  const locations = resolveMigrationScanLocations(opts);
+  const locations = resolveSkillScanLocations(opts);
   for (const location of locations) {
     for (const entry of seam.readdir(location)) {
       const nameKey = caseInsensitive ? entry.name.toLowerCase() : entry.name;
@@ -402,14 +378,6 @@ export function onboardMigrate(opts: OnboardMigrateOptions): OnboardMigrateResul
         via = 'install-manifest';
       }
 
-      if (via === undefined && legacy !== undefined) {
-        const mdHash = seam.hashSkillMd(skillDir);
-        const set = legacy.get(entry.name);
-        if (mdHash !== undefined && set !== undefined && set.has(mdHash)) {
-          via = 'legacy-hash';
-        }
-      }
-
       if (via !== undefined) {
         if (symlink) seam.removeLink(skillDir);
         else seam.removeDir(skillDir);
@@ -417,7 +385,7 @@ export function onboardMigrate(opts: OnboardMigrateOptions): OnboardMigrateResul
       } else {
         const msg =
           `Preserved stale skill directory "${skillDir}" — it matches no Remit ` +
-          `install manifest or legacy render hash (modified or unrecognized). Review ` +
+          `install manifest (modified or unrecognized). Review ` +
           `and remove it by hand if it is safe to delete.`;
         preserved.push({ path: skillDir, location, symlink, reason: 'no-provenance-match' });
         warnings.push(msg);
@@ -448,10 +416,6 @@ function manifestVouches(
   return false;
 }
 
-/**
- * Filename of the install provenance manifest for each scope. It must match `SKILLS_MANIFEST_FILENAME` in `src/install/install-skills.ts`. No test compares the two.
- */
-const SKILLS_MANIFEST_FILENAME = '.remit-skills.json';
 /** Reads one install manifest and checks its shape. It returns `undefined` when the file is absent or malformed. */
 export function loadInstallManifest(manifestPath: string): ProvenanceManifest | undefined {
   let parsed: unknown;
@@ -480,62 +444,29 @@ function loadInstallManifests(home: string, projectRoot: string): ProvenanceMani
   return manifests;
 }
 
-/**
- * Loads the legacy-render hash manifest and indexes it by skill name.
- * It returns `undefined` when the manifest is absent or does not parse. That source is then unavailable, so directories stay.
- */
-export function loadLegacyHashIndexFromDisk(
-  manifestPath: string | undefined = findLegacyHashManifestPath(),
-): Map<string, Set<string>> | undefined {
-  if (manifestPath === undefined) return undefined;
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  } catch {
-    return undefined;
-  }
-  const entries = (parsed as { entries?: unknown } | null)?.entries;
-  if (!Array.isArray(entries)) return undefined;
-  const index = new Map<string, Set<string>>();
-  for (const e of entries as Array<{ skill?: unknown; hash?: unknown }>) {
-    if (typeof e?.skill !== 'string' || typeof e?.hash !== 'string') continue;
-    let set = index.get(e.skill);
-    if (!set) {
-      set = new Set<string>();
-      index.set(e.skill, set);
-    }
-    set.add(e.hash);
-  }
-  return index;
-}
-
 /** Treats `win32` and `darwin` as case-insensitive, the same as `defaultCaseInsensitiveFs` in `install-skills`. */
-function migrateCaseInsensitiveFs(platform: NodeJS.Platform): boolean {
+function caseInsensitiveSkillFs(platform: NodeJS.Platform): boolean {
   return platform === 'win32' || platform === 'darwin';
 }
 
 /**
- * The production migration hook. It loads the manifests and the legacy hash index from disk, then runs {@link onboardMigrate}.
- * A missing manifest or directory removes nothing. The hook never throws, so a migration fault does not block the skills install.
+ * The production cleanup hook. It loads the install manifests from disk, then runs {@link reconcileStaleSkillDirs}.
+ * A missing manifest or directory removes nothing. The hook never throws, so a cleanup fault does not block the skills install.
  */
-function defaultRunMigrate(deps: InstallStepDeps): (ctx: ApplyCtx) => void {
+function defaultReconcileSkillDirs(deps: InstallStepDeps): (ctx: ApplyCtx) => void {
   return (ctx: ApplyCtx): void => {
     try {
       const home = (deps.homeDir ?? (() => homedir()))();
       const projectRoot = deps.projectRoot ?? ctx.repoRoot;
       const platform = deps.platform ?? process.platform;
-      onboardMigrate({
+      reconcileStaleSkillDirs({
         ...(deps.runtimes
           ? { runtimes: deps.runtimes as readonly RuntimeSkillsTarget[] }
           : {}),
         homeDir: () => home,
         projectRoot,
         installManifests: loadInstallManifests(home, projectRoot),
-        ...((): { legacyHashesBySkill?: ReadonlyMap<string, ReadonlySet<string>> } => {
-          const legacy = loadLegacyHashIndexFromDisk();
-          return legacy ? { legacyHashesBySkill: legacy } : {};
-        })(),
-        caseInsensitive: migrateCaseInsensitiveFs(platform),
+        caseInsensitive: caseInsensitiveSkillFs(platform),
         warn: deps.errLog ?? ((msg: string) => orchestrateLogger.warn(msg)),
       });
     } catch {
@@ -545,7 +476,7 @@ function defaultRunMigrate(deps: InstallStepDeps): (ctx: ApplyCtx) => void {
 
 /**
  * Builds the {@link ApplyCtx.installStep} hook over the injected {@link InstallStepDeps}.
- * The returned function runs the local skills copy, and the migration just before the copy. It does not read `step`.
+ * The returned function runs the local skills copy, and the cleanup just before the copy. It does not read `step`.
  * The skills copy defaults to `atomicCopyTreeSync`, which stages the tree and swaps it in with a rename.
  * An interrupted copy then leaves no half-populated skill directory, and a second onboard run converges.
  * The install scope defaults to `'project'` under `ctx.repoRoot`.
@@ -556,7 +487,7 @@ export function makeInstallStep(
   return async (_step: PlanStep, ctx: ApplyCtx): Promise<void> => {
     const runSkillsInstall = deps.runSkillsInstall ?? defaultRunSkillsInstall;
     const homeDir = deps.homeDir ?? (() => homedir());
-    const runMigrate = deps.runMigrate ?? defaultRunMigrate(deps);
+    const reconcileSkillDirs = deps.reconcileSkillDirs ?? defaultReconcileSkillDirs(deps);
 
     const skillsSourceOverridden = deps.resolveSkillsSource !== undefined;
     const aliasesSourceOverridden = deps.resolveAliasesSource !== undefined;
@@ -580,7 +511,7 @@ export function makeInstallStep(
       ...(deps.platform ? { platform: deps.platform } : {}),
       ...(deps.version ? { version: deps.version } : {}),
       localSourceOnly: true,
-      beforeLocalCopy: () => runMigrate(ctx),
+      beforeLocalCopy: () => reconcileSkillDirs(ctx),
     });
   };
 }

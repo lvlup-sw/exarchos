@@ -2,7 +2,7 @@
 // Advisory lint for workflow agnosticism in skills.
 //
 // ADVISORY(control: inv6-workflow-agnosticism) — non-blocking. `ADVISORY_REGISTRY` in
-// `src/install/advisory-registry.ts` holds its governance.
+// `tools/conformance/src/install/advisory-registry.ts` holds its governance.
 //
 // It walks the SKILL.md files under a directory (default `content/`) and skips `_shared/`.
 // It flags a body line with a workflow-type literal when the frontmatter declares no

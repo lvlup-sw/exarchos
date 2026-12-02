@@ -21,7 +21,7 @@ import {
   PROJECTION_DEGRADED_EVENT_TYPE,
   readProjectionDegradedState,
 } from '../../../src/projections/freshness.js';
-import { handleView } from '../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../src/verbs/composite.js';
 import { getOrCreateMaterializer, resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import {
   WORKFLOW_STATE_VIEW,
@@ -112,7 +112,7 @@ describe('#1855 — the wedge', () => {
 
     for (let attempt = 0; attempt < 3; attempt++) {
       await store.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
-      const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
+      const result = await handleOrchestrate({ action: 'inspect', featureId: STREAM }, ctx);
       expect(result.success, `attempt ${attempt}: ${JSON.stringify(result.error)}`).toBe(true);
     }
   });
@@ -121,7 +121,7 @@ describe('#1855 — the wedge', () => {
     await seedWorkflow();
     await foldWorkflowStateThenAppend(1);
 
-    const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
+    const result = await handleOrchestrate({ action: 'inspect', featureId: STREAM }, ctx);
 
     expect(result.error?.code, JSON.stringify(result.error)).not.toBe('PROJECTION_DEGRADED');
     expect(result.success).toBe(true);
@@ -147,7 +147,7 @@ describe('#1855 — the wedge', () => {
     });
     expect(await readProjectionDegradedState(store, STREAM)).toBeDefined();
 
-    const inspected = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
+    const inspected = await handleOrchestrate({ action: 'inspect', featureId: STREAM }, ctx);
     expect(inspected.success, JSON.stringify(inspected.error)).toBe(true);
   });
 });

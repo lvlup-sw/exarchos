@@ -12,9 +12,9 @@ import { describe, it, expect } from 'vitest';
 
 import { ExecuteIntentInputSchema, SegmentInputBindingV1Schema, encodeExecuteIntentBundle, decodeExecuteIntentBundle } from '../../../../src/verbs/execute/run-bundle.js';
 import { TaskVerificationCoordinateSchema } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
-import { CAPSULE_ROUNDTRIP_FIXTURES } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { CAPSULE_ROUNDTRIP_FIXTURES } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { serializeRemitCapsuleJsonSchema } from '../../../../src/contract/capsule/remit-capsule-schema.js';
 
 const ajv = new Ajv2020({ strict: false, formats: { 'date-time': true } });

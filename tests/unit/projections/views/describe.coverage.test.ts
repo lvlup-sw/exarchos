@@ -1,7 +1,4 @@
-// Tests that the `remit_view` registry and the action switch in `projections/views/composite.ts` hold the same actions.
-// The dispatch core refuses a routed action that has no registration, and `describe` cannot return its schema.
-// A registered action with no `case` arm returns `UNKNOWN_ACTION` at runtime.
-// The tests parse `composite.ts` for the `case` arms, so a new arm with no registration fails here.
+// The view verbs in the Remit router and registry must agree.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtempSync, readFileSync } from 'node:fs';
@@ -11,40 +8,20 @@ import { fileURLToPath } from 'node:url';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../../src/events/store.js';
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
-import { handleView } from '../../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../../src/verbs/composite.js';
 import { rmrf } from '../../../../tools/test-helpers/temp-dir.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
-/**
- * Returns the sorted action names of the `case` arms in the view action switch of `composite.ts`, without `describe`.
- * The regex starts at the `handleView` declaration, takes the first `switch (action)` block after it, and stops at the `default:` arm.
- * A closing brace cannot mark the end of the switch, because each inner block also ends with one.
- */
 function collectDispatchedActionNames(): string[] {
-  const source = readFileSync(resolve(__dirname, '../../../../src/projections/views/composite.ts'), 'utf-8');
-  const switchMatch = source.match(
-    /export\s+async\s+function\s+handleView[\s\S]*?switch\s*\(\s*action\s*\)\s*\{([\s\S]*?)default\s*:/,
-  );
-  if (!switchMatch || switchMatch[1] === undefined) {
-    throw new Error(
-      'collectDispatchedActionNames: could not locate handleView action switch (or its default arm) in views/composite.ts',
-    );
-  }
-  const switchBody = switchMatch[1];
-  const matches = switchBody.matchAll(/case\s+'([^']+)'\s*:/g);
-  const names = new Set<string>();
-  for (const m of matches) {
-    const name = m[1];
-    if (name === undefined || name === 'describe') continue;
-    names.add(name);
-  }
-  return [...names].sort();
+  const source = readFileSync(resolve(__dirname, '../../../../src/verbs/composite.ts'), 'utf8');
+  const branches = [...source.matchAll(/if \(action === '(inspect|export)'\)/g)];
+  return branches.map((match) => match[1]!).sort();
 }
 
 /**
  * Returns the sorted verb names registered on `remit`.
- * `handleView` routes `inspect` and `export`. The other verbs use the verb router.
+ * `handleOrchestrate` routes `inspect` and `export`. The other verbs use the verb router.
  */
 function collectRegisteredViewActionNames(): string[] {
   const view = TOOL_REGISTRY.find((t) => t.name === 'remit');
@@ -75,7 +52,7 @@ describe('RemitView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA 
     expect(routed.length).toBeGreaterThan(0);
     expect(registered.length).toBeGreaterThan(0);
     for (const name of ['inspect', 'export']) {
-      expect(routed, `handleView must route '${name}'`).toContain(name);
+      expect(routed, `handleOrchestrate must route '${name}'`).toContain(name);
       expect(
         registered,
         `remit_view must register '${name}'`,
@@ -86,7 +63,7 @@ describe('RemitView — registry↔dispatch EQUALITY guard (DR-4/DR-7, view DOA 
     const routedNotRegistered = routed.filter((n) => !registered.includes(n));
     expect(
       routedNotRegistered,
-      `View action(s) routed by handleView but NOT registered on remit ` +
+      `View action(s) routed by handleOrchestrate but NOT registered on remit ` +
         `(Zod validation skipped + invisible to describe): ` +
         `[${routedNotRegistered.join(', ')}]. ` +
         `Add it to the remit verb registry.`,
@@ -125,7 +102,7 @@ describe('RemitViewDescribe — registry-vs-dispatch parity (T1, #1446 residue)'
       enableTelemetry: false,
     };
 
-    const result = await handleView(
+    const result = await handleOrchestrate(
       { action: 'describe', actions: dispatched },
       ctx,
     );

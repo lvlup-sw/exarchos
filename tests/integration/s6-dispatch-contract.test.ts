@@ -21,7 +21,7 @@ import { EventStore } from '../../src/events/store.js';
 import { findActionInRegistry } from '../../src/registry.js';
 import { DECIDE_ONCE_CLAIM_STREAM } from '../../src/storage/sqlite/constants.js';
 import { STORE_DB_FILENAME } from '../../src/utils/paths.js';
-import { commitPreparedCapsule } from '../../src/verbs/prepare/prepared-record.js';
+import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../src/verbs/prepare/economy.js';
 import { PreparedCapsuleReceiptData } from '../../src/verbs/prepare/schemas.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
@@ -30,7 +30,7 @@ import { loadPreparedCustody, selectPreparedAuthority } from '../../src/workflow
 import { foldGuardInput, foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { approvedProfileDigest, fixture as historicalFixture, task, textOf } from '../helpers/capsule/prepared-authority.js';
+import { approvedProfileDigest, fixture as historicalFixture, prepared as preparedRow, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { copyWorkflowStream } from '../helpers/replay/workflow-replay.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 
@@ -355,15 +355,19 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
   await s.store.append(legacy, { type: START, data: { featureId: legacy, workflowType: 'feature', initialPhase: legacyExtra } });
   await s.store.append(legacy, { type: 'workflow.transition', data: { from: 'plan', to: 'delegate' } });
   expect(await appender.append(legacy, [patch], legacyKey)).toMatchObject({ ok: true, kind: 'committed' });
-  const { capsule, definition } = historicalFixture(textOf([task(legacyTask)]), false);
-  const legacyReceipt = await commitPreparedCapsule({ stateDir: s.stateDir, eventStore: s.store, enableTelemetry: false }, {
-    streamId: legacy,
-    operationId: 'prepare:historical-mixed-stream',
-    requestDigest: 'sha256:historical-mixed-stream',
-    workflowType: 'feature',
-    capsule: { ...capsule, identity: { ...capsule.identity, workflowId: legacy } },
-    definition,
-  });
+  const historical = historicalFixture(textOf([task(legacyTask)]), false);
+  historical.capsule.provenance.compilerVersion = 'remit-prepare-7';
+  historical.capsule.identity.workflowId = legacy;
+  const historicalOperationId = 'prepare:historical-mixed-stream';
+  const bytes = encodePreparedBundle(historical);
+  const digest = await s.store.bundleStore.put(bytes);
+  const recorded = preparedRow(historical);
+  const historicalAppend = await appender.append(legacy, [{
+    type: PREPARE,
+    schemaVersion: '1.0',
+    data: { ...recorded.data, operationId: historicalOperationId, bundleRefs: [{ artifactId: 'run-bundle:historical', digest }] },
+  }], historicalOperationId);
+  expect(historicalAppend).toMatchObject({ ok: true, kind: 'committed' });
   const legacyTail = await s.store.query(legacy);
   expect(await call('remit_orchestrate', 'prepare', { featureId: legacy, repoRoot: s.repository.checkout }))
     .toMatchObject({ success: false, error: { code: 'PREPARE_INTENT_REQUIRED' } });
@@ -401,24 +405,22 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
 
   const target = await scratchStore();
   for (const [stream, startVersion, prepareId] of [
-    [legacy, '1.0', legacyReceipt.operationId],
+    [legacy, '1.0', historicalOperationId],
     [typed, '1.1', typedReceipt.operationId],
   ] as const) {
     const copied = await copyWorkflowStream(s.store, target, stream);
     const rows = await target.query(stream);
     expect(rows.map(withoutId)).toEqual(copied.rows.map(withoutId));
     expect(rows.filter(row => row.type === START)).toEqual([expect.objectContaining({ schemaVersion: startVersion })]);
-    expect(operations(s.store, stream)).toContain(prepareId);
+    if (stream === typed) expect(operations(s.store, stream)).toContain(prepareId);
+    else expect(operations(s.store, stream)).toEqual([]);
     expect(operations(target, stream)).toEqual([]);
     expect(copied.digests.length).toBeGreaterThan(0);
     for (const digest of copied.digests) {
       expect(await target.bundleStore.resolve(digest)).toEqual(await s.store.bundleStore.resolve(digest));
     }
-    const selection = selectPreparedAuthority(rows, stream);
-    if (selection === undefined) throw new Error('Missing copied prepare');
-    const authority = await loadPreparedCustody(selection, target.bundleStore);
     if (stream === legacy) {
-      expect(authority.kind).toBe('legacy');
+      expect(() => selectPreparedAuthority(rows, stream)).toThrow(/unsupported prepared capsule compiler|typed plan digest/i);
       expect(foldWorkflowState(rows).tasks.map(t => t.id)).toEqual([legacyTask]);
       expect(await target.getAppender().append(stream, [patch], legacyKey)).toMatchObject({
         ok: true, kind: 'cache-hit', sequences: [3],
@@ -426,6 +428,9 @@ async function assertMixedReplay(s: Fixture, membershipSize: number, legacyExtra
       expect(await target.query(stream)).toEqual(rows);
       continue;
     }
+    const selection = selectPreparedAuthority(rows, stream);
+    if (selection === undefined) throw new Error('Missing copied prepare');
+    const authority = await loadPreparedCustody(selection, target.bundleStore);
     if (authority.kind !== 'typed') throw new Error('Copied prepare lost typed authority');
     expect(authority.snapshot.tasks.map(t => t.id)).toEqual(ids);
     expect(foldGuardInput(rows, { authoritativeTasks: authority.snapshot.tasks }).tasks).toEqual(

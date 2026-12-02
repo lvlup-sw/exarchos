@@ -1038,7 +1038,7 @@ describe('CLI hints on core workflow actions', () => {
   it('InspectAction_IsItsOwnVerb', () => {
     const action = findAction('remit', 'inspect');
     expect(action).toBeDefined();
-    expect(action!.cli?.topLevel).toBeUndefined();
+    expect(action!.cli?.topLevel).toBe('inspect');
   });
 
   it('ExportAction_HasFlagAliases', () => {

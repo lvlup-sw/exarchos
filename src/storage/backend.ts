@@ -199,8 +199,7 @@ export interface StorageBackend {
    * Register a stream with its workflow type in the `streams` table (optional).
    * When it is absent, `EventStore.registerStream` does nothing. A second call for
    * the same `streamId` keeps the original row (`INSERT OR IGNORE`). The
-   * `workflow_type` column is immutable. A grep-gate test forbids an `UPDATE` of
-   * it outside the migration recovery path.
+   * `workflow_type` column is immutable.
    */
   registerStream?(streamId: string, workflowType: string): void;
 

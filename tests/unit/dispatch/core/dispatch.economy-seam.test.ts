@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { lintDispatchEconomyBypass } from '../../../../src/dispatch/core/dispatch.economy-seam.js';
+import { lintDispatchEconomyBypass } from '../../../../tools/conformance/src/dispatch/dispatch.economy-seam.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const DISPATCH_PATH = path.join(here, '../../../../src/dispatch/core/dispatch.ts');

@@ -16,7 +16,7 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -334,7 +334,7 @@ describe('settle — the pinned profile of a segment', () => {
 
     const receipt = receiptOf(await settle({ batchId: 'batch-profiled', claims: [completedClaim()] }, runs));
 
-    expect(receipt.acceptedTasks).toEqual([VERIFY]);
+    expect(receipt.acceptedTasks, JSON.stringify(receipt.findings)).toEqual([VERIFY]);
     const pinned = pinnedTestProfile(VERSION);
     expect(runs).toEqual(shippedLeaves().map((action) => ({ action, pinned })));
     expect(gateCalls.calls).toEqual(WRAPPED_GATES.map((gate) => ({ gate, profile: pinned })));

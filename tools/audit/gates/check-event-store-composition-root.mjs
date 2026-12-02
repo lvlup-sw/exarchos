@@ -32,8 +32,6 @@ const DEFAULT_SRC_ROOT = path.join(
 
 const ALLOWLIST = new Set([
   path.join('dispatch', 'core', 'context.ts'),
-  /** Builds a throwaway `mkdtemp` store for a durability probe. It is not the app store. */
-  path.join('verbs', 'gates', 'gate-ownership-census.ts'),
 ]);
 
 /**

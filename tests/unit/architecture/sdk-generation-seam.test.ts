@@ -9,7 +9,7 @@
  * `package.json` holds the generations that npm installs.
  * A dependency that the rule cannot classify fails that test.
  *
- * @oracle-sources: ../../../src/architecture/sdk-generation-seam.ts, ../../../package.json
+ * @oracle-sources: ../../../tools/conformance/src/censuses/sdk-generation-seam.ts, ../../../package.json
  */
 
 import { describe, it, expect } from 'vitest';
@@ -25,7 +25,7 @@ import {
   lintSdkGenerationMixing,
   runSdkSeamCensus,
   type SdkImportSite,
-} from '../../../src/architecture/sdk-generation-seam.js';
+} from '../../../tools/conformance/src/censuses/sdk-generation-seam.js';
 import { parseModuleSpecifiers } from '../../../tools/test-helpers/module-specifier-parser.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

@@ -47,7 +47,7 @@ export const errors = {
   INTERNAL_ERROR: 1,
 } as const;
 
-const legacyResultSchema = z.discriminatedUnion('ok', [
+const patchResultSchema = z.discriminatedUnion('ok', [
   z.strictObject({
     ok: z.literal(true),
     contractVersion: z.literal(1),
@@ -71,7 +71,7 @@ const legacyResultSchema = z.discriminatedUnion('ok', [
   }),
 ]);
 
-export const resultSchema = z.union([legacyResultSchema, typedSuccess, statefulSuccess, scaffoldSuccess]);
+export const resultSchema = z.union([patchResultSchema, typedSuccess, statefulSuccess, scaffoldSuccess]);
 
 export type GenerationResult = z.infer<typeof resultSchema>;
-export type Success = Extract<z.infer<typeof legacyResultSchema>, { ok: true }>;
+export type Success = Extract<z.infer<typeof patchResultSchema>, { ok: true }>;

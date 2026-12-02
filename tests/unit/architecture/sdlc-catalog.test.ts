@@ -2,17 +2,17 @@
 // The source declares the catalog inline, and `parseInvariantEntries` validates it, as it validates the dev catalog.
 
 import { describe, it, expect } from 'vitest';
-import { loadSdlcCatalog } from '../../../src/architecture/sdlc-catalog.js';
-import { parseInvariantEntries } from '../../../src/architecture/invariants-loader.js';
+import { loadSdlcCatalog } from '../../../src/workflow/policy/sdlc-catalog.js';
+import { parseInvariantEntries } from '../../../src/workflow/policy/invariants-loader.js';
 
 describe('SDLC-* consumer catalog (#1467)', () => {
-  it('loadSdlcCatalog_returnsFiveEntries_allAuditModeIntegritySdlc', () => {
+  it('loadSdlcCatalog_returnsTwoDeterministicChecks', () => {
     const entries = loadSdlcCatalog();
-    expect(entries).toHaveLength(5);
+    expect(entries).toHaveLength(2);
     const ids = entries.map((e) => e.id).sort();
-    expect(ids).toEqual(['SDLC-1', 'SDLC-2', 'SDLC-3', 'SDLC-4', 'SDLC-5']);
+    expect(ids).toEqual(['SDLC-2', 'SDLC-3']);
     for (const e of entries) {
-      expect(e.enforcement?.mode).toBe('audit');
+      expect(e.enforcement?.mode).toBe('check');
       expect(e.integrityClass).toBe('sdlc');
     }
   });
@@ -25,13 +25,11 @@ describe('SDLC-* consumer catalog (#1467)', () => {
     }
   });
 
-  it('loadSdlcCatalog_auditPrompts_areTransportNeutral', () => {
-    for (const e of loadSdlcCatalog()) {
-      const prompt = (
-        e.enforcement as { mode: 'audit'; 'audit-prompt': string }
-      )['audit-prompt'].toLowerCase();
-      expect(prompt).not.toMatch(/mcp[- ]local|local-only|on this machine/);
-    }
+  it('loadSdlcCatalog_includesAnIntegrationEvidenceCheck', () => {
+    expect(loadSdlcCatalog().find(entry => entry.id === 'SDLC-2')?.enforcement).toEqual({
+      mode: 'check',
+      check: { evidence: 'integration-suite-passed' },
+    });
   });
 
   /**

@@ -12,8 +12,8 @@ import fs, { type RmOptions } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import { Database } from '../../../src/storage/__shims__/bun-sqlite-node.js';
-import { trackedDatabases } from '../../../src/storage/__shims__/open-database-registry.js';
+import { Database } from '../../helpers/fixtures/bun-sqlite-node.js';
+import { trackedDatabases } from '../../helpers/fixtures/open-database-registry.js';
 import { SqliteBackend } from '../../../src/storage/sqlite-backend.js';
 import {
   LeakedHandleError,

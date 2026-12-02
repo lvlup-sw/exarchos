@@ -126,12 +126,6 @@ describe('resolveConfig', () => {
   });
 
   /** No code reads the retired `vcs` key, so a project value gives no resolved field. */
-  it('resolveConfig_RetiredVcsKey_GivesNoResolvedField', () => {
-    const project: ProjectConfig = { vcs: { provider: 'gitlab' } };
-    const result = resolveConfig(project);
-    expect('vcs' in result).toBe(false);
-  });
-
   it('resolveConfig_SkipPhases_AddedToEmptyDefault', () => {
     const project: ProjectConfig = { workflow: { 'skip-phases': ['plan-review', 'lint'] } };
     const result = resolveConfig(project);
@@ -148,17 +142,6 @@ describe('resolveConfig', () => {
     const project: ProjectConfig = { workflow: { 'max-plan-revisions': 3 } };
     const result = resolveConfig(project);
     expect(result.workflow.maxPlanRevisions).toBe(3);
-  });
-
-  /** The advisory mode never blocks `review → synthesize`. */
-  it('resolveConfig_MutationEnforcement_DefaultsToAdvisory', () => {
-    expect(resolveConfig({}).review.mutationEnforcement).toBe('advisory');
-  });
-
-  /** `review.mutation-enforcement` is retired, so a project that still sets it keeps the advisory default. */
-  it('resolveConfig_RetiredMutationEnforcement_StaysAdvisory', () => {
-    const project = { review: { 'mutation-enforcement': 'block' } } as unknown as ProjectConfig;
-    expect(resolveConfig(project).review.mutationEnforcement).toBe('advisory');
   });
 
   it('resolveConfig_ToolsPartial_MergesWithDefaults', () => {

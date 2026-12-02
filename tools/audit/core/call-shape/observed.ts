@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, realpathSync, statSync, type Dirent } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { extractToolCalls } from '../../../../src/projections/session/transcript-parser.js';
+import { extractToolCalls } from './transcript-calls.js';
 import type { AgentSpecId } from '../../../../src/runtime/agents/types.js';
 import { roleOf, type CallRole } from './census.js';
 import type { RegistrySnapshot, RegistryTool } from './extract.js';

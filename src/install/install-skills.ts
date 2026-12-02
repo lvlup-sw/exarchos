@@ -105,7 +105,7 @@ export interface InstallSkillsOpts {
   localSourceOnly?: boolean;
   /**
    * Runs once a local skill set for the runtime is found, before the first copy.
-   * The onboard step runs its rename migration here, so a refused install leaves the installed skills unchanged.
+   * The onboard step checks stale skill directories here, so a refused install leaves the installed skills unchanged.
    */
   beforeLocalCopy?: () => void;
   /**
@@ -858,149 +858,6 @@ export function detectLayoutDrift(
 }
 
 /**
- * Filename of the committed legacy-render hash manifest under `tools/migrations/`.
- * Its entries are the newline-normalized SHA-256 of each per-runtime `SKILL.md` render
- * across past releases. The onboard rename migration deletes a stale old-name skill dir
- * only when this manifest or the install provenance manifest proves that Remit placed it.
- */
-export const LEGACY_HASH_MANIFEST_FILENAME = 'legacy-skill-render-hashes.json';
-
-/** One past per-runtime render hash in the legacy-render manifest. */
-export interface LegacySkillRenderEntry {
-  release: string;
-  runtime: string;
-  skill: string;
-  path: string;
-  hash: string;
-}
-
-/** The committed legacy-render hash manifest, in its on-disk shape. */
-export interface LegacySkillRenderManifest {
-  algorithm: string;
-  normalization: string;
-  scope: string;
-  source: string;
-  minRelease: string;
-  releases: string[];
-  entries: LegacySkillRenderEntry[];
-}
-
-/**
- * Newline-normalized SHA-256 hex of one `SKILL.md` render. It must give the same result
- * as `normalizeAndHash` in `tools/release/generate-legacy-skill-hashes.mjs`, so a file
- * that differs only in line endings still matches the manifest.
- */
-export function hashSkillMdContent(content: string): string {
-  return createHash('sha256').update(normalizeNewlines(content), 'utf8').digest('hex');
-}
-
-/**
- * Hash the `SKILL.md` in `skillDir` for legacy-render provenance. It follows symlinks.
- * Return `undefined` when the file cannot be read.
- */
-export function hashSkillMdFile(
-  skillDir: string,
-  readFile: (p: string) => string = (p) => fs.readFileSync(p, 'utf8'),
-): string | undefined {
-  try {
-    return hashSkillMdContent(readFile(path.join(skillDir, 'SKILL.md')));
-  } catch {
-    return undefined;
-  }
-}
-
-/** Type guard for a parsed value with the shape of the legacy-render manifest. */
-export function isLegacySkillRenderManifest(v: unknown): v is LegacySkillRenderManifest {
-  if (v === null || typeof v !== 'object') return false;
-  const m = v as Record<string, unknown>;
-  return Array.isArray(m.entries) && Array.isArray(m.releases);
-}
-
-/**
- * Index the legacy-render manifest by skill name. Each skill maps to the set of its
- * render hashes across all runtimes and releases. A stale old-name dir matches when
- * the hash of its `SKILL.md` is in the set of its skill.
- */
-export function indexLegacyHashesBySkill(
-  manifest: LegacySkillRenderManifest,
-): Map<string, Set<string>> {
-  const index = new Map<string, Set<string>>();
-  for (const entry of manifest.entries) {
-    let set = index.get(entry.skill);
-    if (!set) {
-      set = new Set<string>();
-      index.set(entry.skill, set);
-    }
-    set.add(entry.hash);
-  }
-  return index;
-}
-
-/**
- * Find the committed legacy-render hash manifest under `tools/migrations/`, from two
- * levels above the binary, or from one or two levels above this module.
- * The working directory is never a candidate, because the manifest decides which global
- * skill directories the migration removes.
- * Return the first file found, or `undefined`. When the result is `undefined`, the
- * migration has no legacy provenance, and it keeps the directories.
- */
-export function findLegacyHashManifestPath(): string | undefined {
-  const candidates: string[] = [];
-  if (typeof process.execPath === 'string' && process.execPath.length > 0) {
-    candidates.push(
-      path.resolve(
-        path.dirname(process.execPath),
-        '..',
-        '..',
-        'tools',
-        'migrations',
-        LEGACY_HASH_MANIFEST_FILENAME,
-      ),
-    );
-  }
-  try {
-    if (typeof import.meta.url === 'string' && import.meta.url.startsWith('file:')) {
-      const here = path.dirname(fileURLToPath(import.meta.url));
-      candidates.push(path.resolve(here, '..', 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME));
-      candidates.push(path.resolve(here, '..', '..', 'tools', 'migrations', LEGACY_HASH_MANIFEST_FILENAME));
-    }
-  } catch (err) {
-    if (!isIgnorablePathProbeError(err)) throw err;
-  }
-  for (const c of candidates) {
-    try {
-      if (fs.statSync(c).isFile()) return c;
-    } catch (err) {
-      if (!isIgnorablePathProbeError(err)) throw err;
-    }
-  }
-  return undefined;
-}
-
-/**
- * Load the legacy-render hash manifest and return its index by skill.
- * The path defaults to {@link findLegacyHashManifestPath}.
- * Return `undefined` when the manifest is absent or does not parse.
- */
-export function loadLegacyHashIndex(
-  opts: {
-    manifestPath?: string;
-    readFile?: (p: string) => string;
-  } = {},
-): Map<string, Set<string>> | undefined {
-  const manifestPath = opts.manifestPath ?? findLegacyHashManifestPath();
-  if (manifestPath === undefined) return undefined;
-  const readFile = opts.readFile ?? ((p: string) => fs.readFileSync(p, 'utf8'));
-  try {
-    const parsed: unknown = JSON.parse(readFile(manifestPath));
-    if (!isLegacySkillRenderManifest(parsed)) return undefined;
-    return indexLegacyHashesBySkill(parsed);
-  } catch {
-    return undefined;
-  }
-}
-
-/**
  * Return `true` when a placement in `manifests` records `dirHash` for `skillName`.
  * A match proves that the dir on disk is an unchanged copy of what Remit placed.
  * When `caseInsensitive` is set, skill names compare in lowercase.
@@ -1096,8 +953,7 @@ export function readDefaultRemitVersion(): string {
  *   3. If not, `opts.localSourceOnly` throws a refusal. Otherwise spawn `npx skills add --copy` from
  *      {@link skillsInstallSource}, because symlinks into the npm cache break when the cache is cleaned.
  *      A non-zero exit throws an `InstallSkillsError` with `exitCode`.
- *   4. Install the command aliases. For `claude`, register the MCP server. A registration
- *      failure is logged and does not fail the install. Then print the summary.
+ *   4. Install command aliases and print the summary.
  */
 export async function installSkills(opts: InstallSkillsOpts): Promise<void> {
   const runtimes = opts.runtimes ?? [];

@@ -3,7 +3,7 @@
 // The cases start from the capsule contract's own fixture, so a schema change reaches them.
 // The published contract accepts each capsule here. A case that also fails the schema tests the schema, not the adjudicator.
 //
-// @oracle-sources: ../../../../src/contract/capsule/remit-capsule-fixtures.ts, the capsule contract's own corpus which is authored for the schema round trip and not for this module, so a case here cannot be tuned to the assertion it feeds
+// @oracle-sources: ../../../helpers/capsule/remit-capsule-fixtures.ts, the capsule contract's own corpus which is authored for the schema round trip and not for this module, so a case here cannot be tuned to the assertion it feeds
 
 import { describe, it, expect } from 'vitest';
 import * as fc from 'fast-check';
@@ -12,7 +12,7 @@ import {
   RemitCapsuleV1Schema,
   type RemitCapsuleV1,
 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule, scopedValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule, scopedValidCapsule as scopedCorpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import {
   INCOMPLETE_CLAIM_STATUSES,
   SETTLEMENT_FINDING_CLASSES,
@@ -37,6 +37,19 @@ import {
   type TaskVerificationOutcome,
 } from '../../../../src/verbs/settle/adjudicate.js';
 import type { CriticClaim } from '../../../../src/verbs/settle/critic.js';
+
+/** These adjudication cases use independent tasks. Fork coordinates have their own proofs. */
+function independent(capsule: RemitCapsuleV1): RemitCapsuleV1 {
+  return { ...capsule, graph: { ...capsule.graph, dependencies: [] } };
+}
+
+function baseValidCapsule(): RemitCapsuleV1 {
+  return independent(corpusCapsule());
+}
+
+function scopedValidCapsule(): RemitCapsuleV1 {
+  return independent(scopedCorpusCapsule());
+}
 
 /** The claim the base capsule's one required result is satisfied by. */
 function passingClaim(): SettlementClaim {
@@ -145,7 +158,7 @@ interface AdjudicationCase {
 /** The integration tip that the critic cases observe. */
 const OBSERVED_TIP = 'a'.repeat(40);
 
-/** The base capsule with a task-batch stage and a critic stage `review`, as compiler 9 lists them. */
+/** The base capsule with a task-batch stage and a critic stage `review`, as prepare lists them. */
 function withCriticStage(capsule: RemitCapsuleV1): RemitCapsuleV1 {
   return {
     ...capsule,
@@ -241,17 +254,6 @@ const CASES: readonly AdjudicationCase[] = [
     (b) => b,
     undefined,
     namedByALaterRevision({ 'task-verify': 2 }),
-  ),
-  bend('a required result the batch does not carry', 'missing-claim', 'refuse', 'claims', []),
-  bend(
-    'a required result the batch does not carry, for a task that a later revision names',
-    'claim-superseded-by-revision',
-    'stale',
-    'claims',
-    [passingClaim()],
-    () => requiringBothTasks(),
-    undefined,
-    namedByALaterRevision({ 'task-compile': 2 }),
   ),
   bend('a required field the claim omits', 'missing-field', 'refuse', 'claims[0].fields', [
     { taskId: 'task-verify', fields: {}, evidence: [] },
@@ -448,10 +450,10 @@ describe('settlement adjudication', () => {
     expect(verdict.outcome).toBe(outcomeFor([findingClass]));
   });
 
-  /** A kind with no case fails here, so no kind gets its class without a batch that shows it. */
-  it('Adjudicate_EveryDeclaredFindingKind_HasACase', () => {
+  /** The stored missing-claim kind remains readable. Every active kind has a case. */
+  it('Adjudicate_EveryActiveFindingKind_HasACase', () => {
     const covered = new Set(CASES.map((c) => c.kind));
-    const uncovered = SETTLEMENT_FINDING_KINDS.filter((kind) => !covered.has(kind));
+    const uncovered = SETTLEMENT_FINDING_KINDS.filter((kind) => kind !== 'missing-claim' && !covered.has(kind));
     expect(
       uncovered,
       `these finding kinds are declared and never exercised: ${uncovered.join(', ')}`,
@@ -997,104 +999,19 @@ function completeOnTheStream(...taskIds: string[]): AdjudicationContext {
   return { evidenceResolves: () => true, taskComplete: (taskId) => taskIds.includes(taskId) };
 }
 
-/**
- * A recorded completion satisfies a required result. The capsule of these cases requires
- * `task-verify` and `task-compile`, and each batch but the last claims `task-verify` only.
- */
-describe('a required result that the batch does not claim', () => {
-  function findingsOf(verdict: SettlementVerdict): string[][] {
-    return verdict.findings.map((finding) => [finding.kind, finding.subject, finding.at]);
-  }
-
-  /**
-   * The denominator. The unclaimed task is a missing claim in each of three contexts. They are no
-   * completion predicate, a predicate that says no, and a predicate that says yes for the other task only.
-   */
-  it.each([
-    ['no completion predicate', RESOLVING],
-    ['a stream that shows no task complete', completeOnTheStream()],
-    ['a stream that shows only the claimed task complete', completeOnTheStream('task-verify')],
-  ] satisfies [string, AdjudicationContext][])(
-    'Adjudicate_AnUnclaimedRequiredTaskUnder_%s_IsAMissingClaim',
-    (_name, context) => {
-      const verdict = adjudicateSettlement(requiringBothTasks(), [passingClaim()], [], context);
-      expect(findingsOf(verdict)).toEqual([['missing-claim', 'task-compile', 'claims']]);
-      expect(verdict.outcome).toBe('rejected');
-      expect(verdict.adjudicated.requiredResults).toBe(2);
-    },
-  );
-
-  /**
-   * The stream shows the unclaimed task complete, so the requirement has its result and the batch
-   * gets no finding. The accepted tasks are the claimed tasks, so the unclaimed task is not in the list.
-   */
-  it('Adjudicate_AnUnclaimedRequiredTaskThatTheStreamShowsComplete_NeedsNoClaim', () => {
-    const verdict = adjudicateSettlement(requiringBothTasks(), [passingClaim()], [], completeOnTheStream('task-compile'));
-    expect(verdict.findings).toEqual([]);
-    expect(verdict.outcome).toBe('settled');
-    expect(verdict.acceptedTasks).toEqual(['task-verify']);
-    expect(verdict.adjudicated).toMatchObject({ claims: 1, requiredResults: 2, verification: 0 });
-  });
-
-  /**
-   * On the final pass the census counts the recorded outcome of the unclaimed task beside the
-   * outcome of the claim. A final pass that carries no outcome for the unclaimed task counts one.
-   */
-  it('Adjudicate_OnTheFinalPass_TheCensusCountsTheOutcomeOfTheUnclaimedCompleteTask', () => {
-    const finalPass = (outcomes: readonly (readonly [string, TaskVerificationOutcome])[]): SettlementVerdict =>
-      adjudicateSettlement(requiringBothTasks(), [passingClaim()], [], {
-        ...completeOnTheStream('task-compile'),
-        verification: new Map(outcomes),
-      });
-
-    const both = finalPass([
-      ['task-compile', { kind: 'already-complete' }],
-      ['task-verify', { kind: 'verified' }],
-    ]);
-    expect(both.findings).toEqual([]);
-    expect(both.outcome).toBe('settled');
-    expect(both.acceptedTasks).toEqual(['task-verify']);
-    expect(both.adjudicated.verification).toBe(2);
-
-    const claimOnly = finalPass([['task-verify', { kind: 'verified' }]]);
-    expect(claimOnly.outcome).toBe('settled');
-    expect(claimOnly.adjudicated.verification).toBe(1);
-  });
-
-  /**
-   * The unclaimed task is not complete, and a later revision names it. The finding is stale and it
-   * points at the claim list, so the capsule settles no new batch and nothing is verified.
-   */
-  it('Adjudicate_AnUnclaimedIncompleteTaskThatALaterRevisionNames_IsStale', () => {
-    const verdict = adjudicateSettlement(requiringBothTasks(), [passingClaim()], [], {
-      ...namedByALaterRevision({ 'task-compile': 4 }),
-      taskComplete: () => false,
-    });
-    expect(findingsOf(verdict)).toEqual([['claim-superseded-by-revision', 'task-compile', 'claims']]);
-    expect(verdict.findings[0]?.message).toContain('the batch carries none');
-    expect(verdict.findings[0]?.message).toContain('design version 4');
-    expect(verdict.findings[0]?.message).toContain('capsule v7');
-    expect(verdict.findings[0]?.message).toContain('prepare again');
-    expect(verdict.outcome).toBe('recompile-required');
-    expect(verificationRuns(verdict.findings)).toBe(false);
-    expect(verdict.acceptedTasks).toEqual(['task-verify']);
-  });
-
-  /**
-   * A later revision names a task that the stream shows complete. Without a claim, the completion
-   * is the result and the batch settles. With a claim, the revision check comes first and the claim is stale.
-   */
-  it('Adjudicate_ACompleteTaskThatALaterRevisionNames_NeedsNoClaimAndIsStaleWhenClaimed', () => {
-    const context: AdjudicationContext = {
-      ...namedByALaterRevision({ 'task-compile': 4 }),
-      taskComplete: (taskId) => taskId === 'task-compile',
-    };
+describe('partial batches', () => {
+  it('Adjudicate_AnUnclaimedTaskCanWaitForAnotherBatch', () => {
+    const context = namedByALaterRevision({ 'task-compile': 4 });
     const unclaimed = adjudicateSettlement(requiringBothTasks(), [passingClaim()], [], context);
-    expect(unclaimed.findings).toEqual([]);
     expect(unclaimed.outcome).toBe('settled');
+    expect(unclaimed.findings).toEqual([]);
+    expect(unclaimed.acceptedTasks).toEqual(['task-verify']);
+    expect(unclaimed.adjudicated.requiredResults).toBe(2);
 
     const claimed = adjudicateSettlement(requiringBothTasks(), [passingClaim(), compileClaim()], [], context);
-    expect(findingsOf(claimed)).toEqual([['claim-superseded-by-revision', 'task-compile', 'claims[1].taskId']]);
+    expect(claimed.findings.map(({ kind, subject, at }) => [kind, subject, at])).toEqual([
+      ['claim-superseded-by-revision', 'task-compile', 'claims[1].taskId'],
+    ]);
     expect(claimed.outcome).toBe('recompile-required');
   });
 });
@@ -1168,45 +1085,8 @@ describe('a claim that reports its task as not completed', () => {
     expect(final.adjudicated).toMatchObject({ claims: 2, requiredResults: 2, verification: 1 });
   });
 
-  /**
-   * The stream shows the task complete, so the recorded completion is its result and the report
-   * makes no finding. The shape pass accepts the claim. The final pass accepts it with the outcome
-   * of a task that was complete before the batch. It refuses the claim when no outcome is supplied.
-   */
   it.each([...INCOMPLETE_CLAIM_STATUSES])(
-    'Adjudicate_AClaimWithTheStatus_%s_ForATaskTheStreamShowsComplete_MakesNoFinding',
-    (status) => {
-      const context = completeOnTheStream('task-verify');
-      const shape = adjudicateSettlement(baseValidCapsule(), [reporting(status)], [], context);
-      expect(shape.findings).toEqual([]);
-      expect(shape.acceptedTasks).toEqual(['task-verify']);
-      expect(shape.adjudicated).toMatchObject({ fields: 0, evidence: 0 });
-
-      const final = adjudicateSettlement(baseValidCapsule(), [reporting(status)], [], {
-        ...context,
-        verification: new Map<string, TaskVerificationOutcome>([['task-verify', { kind: 'already-complete' }]]),
-      });
-      expect(final.findings).toEqual([]);
-      expect(final.outcome).toBe('settled');
-      expect(final.acceptedTasks).toEqual(['task-verify']);
-      expect(final.unresolved).toEqual([]);
-      expect(final.adjudicated.verification).toBe(1);
-
-      const withoutOutcome = adjudicateSettlement(baseValidCapsule(), [reporting(status)], [], {
-        ...context,
-        verification: new Map(),
-      });
-      expect(findingsOf(withoutOutcome)).toEqual([['verification-failed', 'task-verify', 'claims[0]']]);
-    },
-  );
-
-  /**
-   * A stored claim can hold a status and a rationale, although the request reader refuses that form.
-   * The recorded completion accepts the task. The rationale is not recorded, and it is not checked
-   * against the capsule. Thus the batch is settled, and it is not accepted with rationale.
-   */
-  it.each([...INCOMPLETE_CLAIM_STATUSES])(
-    'Adjudicate_AClaimWithTheStatus_%s_ThatAlsoHoldsARationale_RecordsNoDelegatedChoice',
+    'Adjudicate_AnExplicit_%s_StatusKeepsItsFindingEvenWithAcceptedStanding',
     (status) => {
       const undelegated: ClaimRationale = { delegatedDecision: 'published-contract-change', statement: 'the event gained a field' };
       const claims = [choosing(reporting(status), CHOICE, undelegated)];
@@ -1215,10 +1095,10 @@ describe('a claim that reports its task as not completed', () => {
         verification: new Map<string, TaskVerificationOutcome>([['task-verify', { kind: 'already-complete' }]]),
       });
 
-      expect(verdict.findings).toEqual([]);
-      expect(verdict.acceptedTasks).toEqual(['task-verify']);
+      expect(findingsOf(verdict)).toEqual([[`task-${status}`, 'task-verify', 'claims[0]']]);
+      expect(verdict.acceptedTasks).toEqual([]);
       expect(verdict.rationales).toEqual([]);
-      expect(verdict.outcome).toBe('settled');
+      expect(verdict.outcome).toBe('corrective-capsule');
     },
   );
 
@@ -1479,9 +1359,8 @@ describe('a claim that records a delegated choice', () => {
     expect(refused.outcome).toBe('rejected');
     expect(refused.rationales).toEqual([]);
 
-    const stale = adjudicateSettlement(delegating(requiringBothTasks()), claims, [], {
+    const stale = adjudicateSettlement(delegating(requiringBothTasks()), [...claims, compileClaim()], [], {
       ...namedByALaterRevision({ 'task-compile': 2 }),
-      taskComplete: () => false,
     });
     expect(stale.outcome).toBe('recompile-required');
     expect(stale.acceptedTasks).toEqual(['task-verify']);
@@ -1503,7 +1382,7 @@ describe('a claim that records a delegated choice', () => {
   it('Adjudicate_ARationaleOnEachCompletedClaim_RemovesNoFindingOfTheCorpus', () => {
     const corpus = CASES.filter((c) => c.kind !== 'rationale-not-delegated');
     expect(corpus).toHaveLength(CASES.length - 1);
-    expect(corpus.length).toBeGreaterThanOrEqual(SETTLEMENT_FINDING_KINDS.length - 1);
+    expect(corpus.length).toBeGreaterThanOrEqual(SETTLEMENT_FINDING_KINDS.length - 2);
     for (const { name, capsule, claims, deviations, context } of corpus) {
       const without = adjudicateSettlement(delegating(capsule), claims, deviations ?? [], context ?? RESOLVING);
       const withChoices = adjudicateSettlement(
@@ -1914,15 +1793,15 @@ const GENERATED_TASK: fc.Arbitrary<GeneratedTask> = fc.record({
 
 /**
  * A corrective verdict names the work that is left. A correction claims only the tasks of its
- * `unresolved` list, so each other required task needs its result from the batch or from the stream.
+ * `unresolved` list. Tasks outside the batch can receive claims in a later batch.
  */
 describe('the account of a corrective verdict', () => {
   /**
-   * For each corrective verdict, each required task is accepted, complete before the batch, or unresolved.
-   * An unresolved task is in no other of the three, and its entry carries a kind of the unresolved class.
+   * For each corrective verdict, a claimed task is accepted or unresolved.
+   * An unresolved claim carries a kind of the unresolved class.
    * The generator must reach a corrective verdict, so the property is not vacuous.
    */
-  it('Adjudicate_ACorrectiveVerdict_AccountsForEachRequiredTask', () => {
+  it('Adjudicate_ACorrectiveVerdict_AccountsForEachClaimedTask', () => {
     let corrective = 0;
     fc.assert(
       fc.property(fc.array(GENERATED_TASK, { minLength: 1, maxLength: 5 }), (generated) => {
@@ -1933,10 +1812,8 @@ describe('the account of a corrective verdict', () => {
         const unresolved = new Set(verdict.unresolved.map((entry) => entry.taskId));
         expect(unresolved.size).toBeGreaterThan(0);
         for (const [taskId, task] of tasks) {
-          const accounts = [verdict.acceptedTasks.includes(taskId), task.completeBefore, unresolved.has(taskId)];
-          const count = accounts.filter(Boolean).length;
-          if (unresolved.has(taskId)) expect(count, taskId).toBe(1);
-          else expect(count, taskId).toBeGreaterThanOrEqual(1);
+          const accounted = [verdict.acceptedTasks.includes(taskId), unresolved.has(taskId)].filter(Boolean).length;
+          expect(accounted, taskId).toBe(task.report === 'none' ? 0 : 1);
         }
         for (const entry of verdict.unresolved) expect(SETTLEMENT_FINDING_CLASSES[entry.cause]).toBe('unresolved');
       }),
@@ -1946,7 +1823,7 @@ describe('the account of a corrective verdict', () => {
   });
 });
 
-/** The critic claim of a compiler 9 batch, judged by the review verdict rule at the observed integration tip. */
+/** The critic claim of a staged batch, judged by the review verdict rule at the observed integration tip. */
 describe('the critic claim', () => {
   /** An APPROVED claim at the observed tip gives no finding, settles the batch and records the verdict with its dimensions. */
   it('Critic_ApprovedAtTheObservedTip_SettlesAndRecordsTheVerdict', () => {

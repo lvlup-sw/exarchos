@@ -6,7 +6,7 @@ import {
 /**
  * The five mechanical gate classes. This module declares them because it resolves a provider for each one.
  * The taxonomy has one authority. The seeded-defect `corpus.ts` extends this union with its hidden-oracle class (`dropped-edge-case`).
- * This direction keeps the legacy guard modules out of the module set that the shared workflow IR reaches.
+ * This direction keeps the benchmark corpus independent of the runtime registry.
  */
 export type MechanicalGateClass =
   | 'test-adequacy'
@@ -113,7 +113,7 @@ export type GateProviderRegistryBuildResult =
  */
 const BUILTIN_REGISTRATIONS = {
   /**
-   * The class of the retired source-revert kill probe. No action produces it now.
+   * The original source-revert proof class. No current action produces it.
    * The registration stays, so stored evidence of the class keeps its provider and still reads.
    */
   'test-adequacy': {
@@ -199,30 +199,6 @@ export const SUPPORTED_GATE_CLASSES = Object.freeze(
 const SUPPORTED_GATE_CLASS_SET: ReadonlySet<string> = new Set(
   SUPPORTED_GATE_CLASSES,
 );
-
-/**
- * The gate classes whose action is retired and has no runner. Each keeps its registration, so stored evidence of the class keeps its provider.
- * The retired-action table refuses a call of the action, so no new evidence of the class is written.
- * The classes of the internal steps are not in this set, because settle still runs those steps.
- */
-export const RETIRED_GATE_CLASSES: ReadonlySet<SupportedGateClass> = new Set<SupportedGateClass>([
-  'test-adequacy',
-  'plan-coverage',
-  'provenance-chain',
-  'convergence',
-  'task-decomposition',
-  'spec-coverage',
-  'context-economy',
-  'coverage-thresholds',
-  'debug-review',
-  'exploration-depth',
-  'operational-resilience',
-  'post-delegation',
-  'post-merge',
-  'pre-synthesis',
-  'workflow-determinism',
-  'prepare-synthesis',
-]);
 
 /**
  * Edit distance between two strings, with two typed-array rows.

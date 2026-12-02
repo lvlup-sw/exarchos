@@ -1,7 +1,7 @@
 // @oracle-sources: real Git merges on the integration branch observed by the constrained observer, the local check executor that runs the suite at the observed tip, a suite log outside the checkout, and SQLite claims and bindings read directly
 /**
- * Settlement of a compiler 8-vcs capsule binds the accepted tasks to the tip of the pinned integration ref.
- * Each case prepares a typed plan through the public prepare handler with the 8-vcs compiler selected through its dependency.
+ * Settlement of the current capsule binds the accepted tasks to the tip of the pinned integration ref.
+ * Each case prepares a typed plan through the public prepare handler with an approved plan.
  * Settle runs the suite at the observed tip in its own local executor, in the integration checkout of the capsule scope, with no connector.
  * The suite appends the tip that it saw to a log outside the checkout, so a case counts each suite run.
  */
@@ -103,13 +103,12 @@ const COMMAND = [
 ].join('');
 
 /**
- * Prepare a typed plan with the chosen compiler and build each task in its own linked worktree.
+ * Prepare a typed plan and build each task in its own linked worktree.
  * `land` merges task branches into the integration checkout, and `settle` claims tasks with their worktree and branch.
  * `suiteTips` reads the tip of each suite run, and `queue` adds the actions that the next suite runs take.
  */
-async function fixture(edges: Readonly<Record<string, readonly string[]>>, options: { readonly suite?: boolean; readonly compilerVersion?: string } = {}) {
+async function fixture(edges: Readonly<Record<string, readonly string[]>>, options: { readonly suite?: boolean } = {}) {
   const suite = options.suite ?? true;
-  const compilerVersion = options.compilerVersion ?? 'remit-prepare-8-vcs';
   const tasks = Object.entries(edges).map(([id, parents]) => task(id, { blockedBy: [...parents], files: [`src/${id}.cjs`], testFiles: [`tests/${id}.test.cjs`] }));
   const text = textOf(tasks);
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'design.md': text, 'command.cjs': COMMAND, '.remit.yml': config(suite) } });
@@ -127,7 +126,7 @@ async function fixture(edges: Readonly<Record<string, readonly string[]>>, optio
   const prepareCtx = () => fixtureWiring(stateDir, events);
   const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'bootstrap', workflowType: 'feature', baseRef: 'integration', designRef: 'design.md',
     approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
-  const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, prepareCtx(), { compilerVersion, catalogInvariants: () => [] }));
+  const prepared = await runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, prepareCtx(), { catalogInvariants: () => [] }));
   expect(prepared.success, JSON.stringify(prepared)).toBe(true);
   const record = WorkflowPreparedData.parse((await events.query(stream)).find(row => row.type === 'workflow.prepared')?.data);
   const receipt = PreparedCapsuleReceiptData.parse(events.getAppender().ensureSqliteBackendSync().lookupOperationClaim(record.operationId)?.result);
@@ -255,14 +254,14 @@ async function toHostEra(f: Awaited<ReturnType<typeof fixture>>, local: { readon
   return { attempt, binding, evidenceDigest, observedAt: integration.observedAt, localDigest, hostDigest: hostRef.value };
 }
 
-describe('compiler 8-vcs settlement', () => {
+describe('settlement of the integration tip', () => {
   /**
    * A real landing on the integration ref accepts at its tip, and the replay reads the receipt before any Git read or suite run.
    * The bundle names the attempt binding and the digest of the stored local suite observation.
    */
   it('SettleIntegration_HarnessLanding_AcceptsAtTheTipAndReplaysTerminally', async () => {
     const f = await fixture({ root: [] });
-    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8-vcs');
+    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(f.capsule.settlementContract.integration).toEqual({ ref: 'refs/heads/integration' });
     const tip = await f.land('root');
     const result = await f.settle(['root'], 'landed');
@@ -450,20 +449,6 @@ describe('compiler 8-vcs settlement', () => {
     expect(await g.suiteTips()).toHaveLength(1);
   }, 240000);
 
-  /** A terminal receipt of compiler 8 replays unchanged, and its capsule pins no integration term, so no suite runs at a tip. */
-  it('SettleIntegration_OldCompilerEightReceipt_ReplaysUnchanged', async () => {
-    const f = await fixture({ root: [] }, { compilerVersion: 'remit-prepare-8' });
-    expect(f.capsule.provenance.compilerVersion).toBe('remit-prepare-8');
-    expect(f.capsule.settlementContract.integration).toBeUndefined();
-    const original = await f.settle(['root'], 'history');
-    expect(original.success, JSON.stringify(original)).toBe(true);
-    expect(original.data).toMatchObject({ acceptedTasks: ['root'] });
-    expect((await f.bundleOf(original)).integration).toBeUndefined();
-    expect(await f.settle(['root'], 'history')).toEqual(original);
-    expect(await f.settle(['root'], 'history')).toEqual(original);
-    expect(await f.suiteTips()).toEqual([]);
-  }, 120000);
-
   /**
    * A settlement that the retired verifier host judged reads with its original result. Its bundle names the host attempt and the host evidence digest.
    * The replay returns the stored receipt and records nothing. It runs no suite, starts no claim and reads no evidence body.
@@ -496,7 +481,7 @@ describe('compiler 8-vcs settlement', () => {
   }, 120000);
 
   /**
-   * Compiler 8-vcs with no recorded integration branch refuses before any record. It never takes the compile base or the current branch.
+   * Prepare with no recorded integration branch refuses before any record. It never takes the compile base or the current branch.
    * After the workflow records a short branch name, prepare pins its full ref.
    */
   it('SettleIntegration_PrepareWithoutRecordedIntegrationBranch_RefusesBeforeAnyRecord', async () => {
@@ -512,7 +497,7 @@ describe('compiler 8-vcs settlement', () => {
     const args = { featureId: stream, repoRoot: repo.checkout, intent: { mode: 'compile', designRef: 'design.md', baseRef: 'integration',
       approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(repo.checkout), designDigest: createHash('sha256').update(text).digest('hex') } } };
     const prepare = () => runAsTrustedCaller(stateDir, () => handlePrepare(args, stateDir, fixtureWiring(stateDir, events),
-      { compilerVersion: 'remit-prepare-8-vcs', catalogInvariants: () => [] }));
+      { catalogInvariants: () => [] }));
     const before = await events.query(stream);
     const refused = await prepare();
     expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'BASE_UNRESOLVED' } });
@@ -523,7 +508,7 @@ describe('compiler 8-vcs settlement', () => {
     const accepted = await prepare();
     expect(accepted.success, JSON.stringify(accepted)).toBe(true);
     const capsule = RemitCapsuleV1Schema.parse(PreparedCapsuleReceiptData.parse(accepted.data).capsule);
-    expect(capsule.provenance.compilerVersion).toBe('remit-prepare-8-vcs');
+    expect(capsule.provenance.compilerVersion).toBe('remit-prepare-10');
     expect(capsule.settlementContract.integration).toEqual({ ref: 'refs/heads/integration' });
   }, 120000);
 
@@ -553,13 +538,14 @@ describe('compiler 8-vcs settlement', () => {
     expect(await f.suiteTips()).toEqual([tip, tip]);
   }, 120000);
 
-  /** A critic claim on a compiler 8-vcs capsule refuses before any claim row, segment, suite run or record. */
-  it('SettleIntegration_ACriticClaimOnCompilerEightVcs_RefusesBeforeAnyClaim', async () => {
+  /** A claim for an unknown critic stage refuses before any claim row, segment, suite run or record. */
+  it('SettleIntegration_UnknownCriticStage_RefusesBeforeAnyClaim', async () => {
     const f = await fixture({ root: [] });
     const tip = await f.land('root');
     const before = await f.rows();
-    const refused = await f.settle(['root'], 'critic', { critic: { stageId: 'review', reviewedTip: tip, high: 0, medium: 0, low: 0 } });
-    expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'CRITIC_UNSUPPORTED' } });
+    const refused = await f.settle(['root'], 'critic', { critic: { stageId: 'unknown-review', reviewedTip: tip, high: 0, medium: 0, low: 0 } });
+    expect(refused, JSON.stringify(refused)).toMatchObject({ success: false, error: { code: 'INVALID_INPUT',
+      message: expect.stringContaining('names no critic stage') } });
     expect(await f.rows()).toEqual(before);
     expect(await f.suiteTips()).toEqual([]);
     expect(f.backend().lookupOperationClaim(settlementClaimKey(f.stream, { ...f.capsule.identity, batchId: 'critic' }))).toBeUndefined();

@@ -44,11 +44,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      # fetch-depth: 0 — the legacy-hash manifest test
-      # (tests/scripts/generate-legacy-skill-hashes.test.ts, in the root unit suite)
-      # derives render hashes from release tags with `git show <tag>:<path>`. A shallow
-      # checkout has no tags, so `enumerateReleaseRefs()` returns [] and the suite fails.
-      # Full history brings the tags and their tree objects.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

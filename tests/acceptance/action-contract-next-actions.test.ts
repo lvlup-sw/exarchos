@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeRegistryAdvertisements } from '../../src/action-advertisements.js';
+import { computeRegistryAdvertisements } from '../helpers/action-advertisements.js';
 
 const READ = 'remit.inspect';
 const WRITE = 'remit.export';

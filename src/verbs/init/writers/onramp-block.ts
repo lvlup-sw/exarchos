@@ -252,7 +252,7 @@ export interface DeployOnrampResult {
   /**
    * True when either on-ramp surface did not land: the `AGENTS.md` block or the `CLAUDE.md` shim.
    * `wrote` is true when either surface wrote, so it cannot show a partial failure. The onboard
-   * reconcile gate keeps the retired hooks in place while this flag is true.
+   * reconciler reports an incomplete block write when this flag is true.
    */
   readonly failed: boolean;
   readonly warnings: readonly string[];

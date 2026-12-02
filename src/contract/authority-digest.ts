@@ -1,6 +1,5 @@
 /**
- * Content digests for the frozen contract authorities. A `sha256:<hex>` digest of the canonical
- * bytes pins each authority whose identity is its content.
+ * Canonical content digests for registry and release identity.
  *
  * The hash runs on text with normalized line endings. Thus a CRLF checkout and an LF checkout
  * give the same digest. This module is pure. A caller supplies the bytes.
@@ -52,29 +51,4 @@ export function digestIdentifierSet(identifiers: readonly string[]): string {
 /** True when `digest` is a well-formed `sha256:<64 hex>` string. */
 export function isWellFormedDigest(digest: string): boolean {
   return DIGEST_RE.test(digest);
-}
-
-/**
- * True when a version spec is not an exact pin. A frozen authority must name one exact version,
- * because a range or a dist-tag lets the resolved version drift.
- *
- * These forms float: an empty or blank spec, `^` or `~`, `<` or `>`, `||`, and a spaced hyphen range.
- * An `x` or `*` segment and the `latest` and `next` tags also float. A prerelease such as
- * `2.12.0-preview.3` and a date version such as `2025-11-25` are exact pins.
- */
-export function isFloatingVersionSpec(spec: string): boolean {
-  const s = spec.trim();
-  if (s.length === 0) return true;
-  if (/^(latest|next|\*)$/i.test(s)) return true;
-  if (/[\^~]/.test(s)) return true;
-  if (/[<>]/.test(s)) return true;
-  if (/\|\|/.test(s)) return true;
-  if (/\s-\s/.test(s)) return true;
-  if (/(^|[.\s])[xX*](\.|$|\s)/.test(s)) return true;
-  return false;
-}
-
-/** Convenience inverse of {@link isFloatingVersionSpec}. */
-export function isExactVersionPin(spec: string): boolean {
-  return !isFloatingVersionSpec(spec);
 }

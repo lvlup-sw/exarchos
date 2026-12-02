@@ -1,7 +1,7 @@
 import { withCappedShape } from '../../../output-schema-declaration.js';
 import { ExportOutputSchema } from '../../../projections/views/lifecycle/export.js';
-import { InspectOutputSchema } from '../../../projections/views/lifecycle/inspect.js';
-import { followField, limitField as lifecycleLimitField, outputField as lifecycleOutputField } from '../../../projections/views/lifecycle/schema-fields.js';
+import { InspectOutputSchema, InspectQuerySchema } from '../../../projections/views/lifecycle/inspect.js';
+import { limitField as lifecycleLimitField, outputField as lifecycleOutputField } from '../../../projections/views/lifecycle/schema-fields.js';
 import { z } from 'zod';
 import { declared, none, withActionContract, type ActionContract } from '../../action-contract.js';
 import { LOCAL_MUTATION_OPEN_WORLD, READ_ONLY_LOCAL } from '../../annotations.js';
@@ -54,30 +54,26 @@ const EXPORT_VIEW_CONTRACT = {
 } satisfies ActionContract;
 
 const LIFECYCLE_VIEW_DECLARATIONS: readonly BuiltinActionDraft[] = [
-  /**
-   * The single-workflow projection. It folds one feature stream through `resolveWorkflowState`
-   * and appends nothing. A cold probe of an unknown `featureId` returns `workflowExists: false`
-   * and emits no event.
-   */
   {
     name: 'inspect',
     description:
-      'Project a single workflow in one read: state (phase / workflowType / timestamps via the canonical event-store-first resolveWorkflowState — SQLite is the only source of truth, NEVER .state.json presence), the recent event tail + the latest dispatch correlation tuple, the artifact map, and task progress (roster + counts-by-status). Read-only; emits no events. Cold-probe safe: an unknown/never-init\'d featureId returns workflowExists:false and appends nothing (no phantom stream). Bound the event tail with limit (the full state/artifacts/tasks are always complete). Use for: a one-call status snapshot of a specific workflow. Do NOT use for: advancing a workflow (a settlement or a prepare advances it: use remit settle or remit prepare).',
-    schema: z.object({
+      'Read one workflow from its event stream. The result shows its phase, artifacts, task progress, and recent events. ' +
+      'An unknown featureId returns workflowExists:false. Limit bounds the event list. Use at for a historical state, ' +
+      'diff for changes between two bounds, or firstWhen for the earliest recorded state where a path matches a value.',
+    schema: InspectQuerySchema.safeExtend({
       featureId: featureIdSchema,
-      /**
-       * Shared field shapes. `limit` bounds the recent-event tail. `follow` gives the CLI its
-       * `--follow` flag.
-       */
       limit: lifecycleLimitField.optional(),
-      follow: followField.optional(),
     }),
     phases: ALL_PHASES,
     roles: ROLE_ANY,
     cli: {
+      topLevel: 'inspect',
       flags: { featureId: { alias: 'f' } },
       examples: [
         'remit inspect -f my-feature',
+        'remit inspect -f my-feature --at 12',
+        'remit inspect -f my-feature --diff 8..12',
+        'remit inspect -f my-feature --first-when phase=delegate',
       ],
     },
     /** Admits the projection and the capped `{summary,counts,firstPage}` envelope of dispatch. */

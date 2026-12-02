@@ -24,7 +24,7 @@ export interface AtomicAppendEvent {
    * `DispatchContext` is active. The `insertEventStrict` bind copies them into the
    * `operation_id`, `correlation_id`, and `causation_id` columns. `payload` stays
    * the source of truth. The fields are optional, because test fixtures and
-   * migration paths emit unstamped events.
+   * some callers emit unstamped events.
    */
   operationId?: string;
   correlationId?: string;

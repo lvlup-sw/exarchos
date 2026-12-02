@@ -17,7 +17,7 @@ import { data, prepareRequest, record, withRaceRepository } from '../helpers/cap
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
-vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
+vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
 
 /** Resolve one executable from the PATH of the test process, before any shim directory goes first. */
 async function onPath(name: string): Promise<string> {

@@ -38,7 +38,7 @@ const RAW_MAP: Readonly<Record<AgentPosture, ReadonlySet<Capability>>> = {
   ]),
 
   /**
-   * Shared-mutating agents, such as the orchestrator or a migration runner,
+   * Shared-mutating agents, such as the orchestrator or a shared checkout runner,
    * change shared state without worktree isolation. Use this posture rarely,
    * because it gets the strictest review.
    */

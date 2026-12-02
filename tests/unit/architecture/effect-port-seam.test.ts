@@ -9,7 +9,7 @@ import {
   CONFORMANCE_EFFECT_PORTS,
   NARROW_EFFECT_PORTS,
   type EffectPortRule,
-} from '../../../src/architecture/effect-port-seam.js';
+} from '../../../tools/conformance/src/censuses/effect-port-seam.js';
 import { scanEffectOccurrences, type EffectOccurrence } from '../../../src/architecture/effect-ledger.js';
 import { lexModule } from '../../../tools/test-helpers/module-lexer.js';
 

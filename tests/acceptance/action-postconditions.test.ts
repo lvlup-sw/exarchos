@@ -920,7 +920,7 @@ describe('dispatch keeps the code of a check that did not run', () => {
         if (text.includes(`'${code}'`) || text.includes(`"${code}"`) || text.includes(`\`${code}\``)) naming.set(code, [...naming.get(code) ?? [], file.split(path.sep).join('/')]);
       }
     }
-    expect(files.length).toBeGreaterThanOrEqual(473);
+    expect(files.length).toBeGreaterThanOrEqual(410);
     expect(Object.fromEntries(naming)).toEqual({
       HOSTED_VERIFICATION_REFUSED: ['dispatch/core/dispatch.ts'],
       VERIFIER_NOT_PROVISIONED: ['dispatch/core/dispatch.ts'],

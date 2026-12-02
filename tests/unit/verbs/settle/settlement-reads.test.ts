@@ -11,7 +11,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -51,6 +51,12 @@ const VERIFY = 'task-verify';
 const SECOND = 'task-second';
 const DIGEST = { algorithm: 'sha256', value: 'a'.repeat(64) };
 
+/** A capsule whose results use independent tasks, so these read proofs need no fork claim. */
+function baseValidCapsule(): RemitCapsuleV1 {
+  const base = corpusCapsule();
+  return { ...base, graph: { ...base.graph, dependencies: [] } };
+}
+
 /** The base capsule with a second task beside `task-verify`. Both tasks are required, and both have terms. */
 function twoTaskCapsule(): RemitCapsuleV1 {
   const base = baseValidCapsule();
@@ -87,6 +93,31 @@ function inputsOf(capsule: RemitCapsuleV1, claims: readonly SettlementClaim[]): 
   return { capsule, claims, deviations: [], decided: () => undefined, round: 0, evidenceChecks: new Map() };
 }
 
+/** Mark a task as already authenticated by the caller of the pure judge. */
+function withAcceptedTask(inputs: SettlementInputs, taskId: string): SettlementInputs {
+  const commit = 'a'.repeat(40);
+  return {
+    ...inputs,
+    acceptedStanding: new Map([[taskId, {
+      taskId,
+      headCommit: commit,
+      coordinate: {
+        protocolVersion: '1', taskId, capsule: inputs.capsule.identity, repository: '/fixture/.git',
+        rootBaseCommit: commit, diffBaseCommit: commit, observedHeadCommit: commit, blockers: [],
+      },
+      outerOperationId: 'settle:fixture',
+      segmentOperationId: 'settle-task:fixture',
+      segmentRecordSequence: 3,
+      segmentRecord: { eventId: 'evt-fixture', sequence: 3, timestamp: '2026-01-01T00:00:00Z' },
+      completionSequence: 4,
+      staticAnalysisSequence: 2,
+      worktreePath: '/fixture/task',
+      runBundle: { artifactId: 'run-bundle:fixture', digest: { algorithm: 'sha256', value: DIGEST.value } },
+      recheck: () => true,
+    }]]),
+  };
+}
+
 /** The completion row of one task, as another writer or a segment appends it. */
 function completion(taskId: string, sequence: number): { type: string; sequence: number; data: unknown } {
   return { type: 'task.completed', sequence, data: { taskId, verified: true } };
@@ -108,12 +139,12 @@ function verifiedRun(taskId: string): VerificationRun {
 
 describe('judgeSettlement — the outcome of each task from the facts and the runs', () => {
   /**
-   * Both tasks are accepted. The stream shows `task-second` complete, so it needs no segment.
-   * `task-verify` has no run and no completion row, so it needs a segment. After its run, nothing is needed.
+   * Both claims pass their shape checks. Authenticated standing covers `task-second`.
+   * `task-verify` has no run and needs a segment. After its run, nothing is needed.
    */
-  it('JudgeSettlement_AnAcceptedTaskWithNoRunOrCompletion_NeedsASegment', () => {
-    const inputs = inputsOf(twoTaskCapsule(), [passing(VERIFY), passing(SECOND)]);
-    const facts = factsOf([completion(SECOND, 4)]);
+  it('JudgeSettlement_AClaimWithoutARunOrAcceptedStanding_NeedsASegment', () => {
+    const inputs = withAcceptedTask(inputsOf(twoTaskCapsule(), [passing(VERIFY), passing(SECOND)]), SECOND);
+    const facts = factsOf([]);
 
     const before = judgeSettlement(inputs, facts, new Map());
     expect(before.verifies).toBe(true);
@@ -132,10 +163,9 @@ describe('judgeSettlement — the outcome of each task from the facts and the ru
   });
 
   /**
-   * One segment halted at a leaf that is not a gate, and the other failed at a gate. With no completion row,
-   * the halt is the refusal of the call. When the facts show both tasks complete, completion wins.
+   * One segment halted outside a gate and the other failed a gate. Bare completion rows preserve both outcomes.
    */
-  it('JudgeSettlement_AHaltedOrFailedRunWhoseTaskIsNowComplete_IsAlreadyComplete', () => {
+  it('JudgeSettlement_BareCompletionRowsPreserveHaltedAndFailedRuns', () => {
     const inputs = inputsOf(twoTaskCapsule(), [passing(VERIFY), passing(SECOND)]);
     const runs = new Map<string, VerificationRun>([
       [
@@ -170,19 +200,7 @@ describe('judgeSettlement — the outcome of each task from the facts and the ru
     expect(open.alreadyComplete).toEqual([]);
 
     const complete = judgeSettlement(inputs, factsOf([completion(VERIFY, 5), completion(SECOND, 6)]), runs);
-    expect(complete).not.toHaveProperty('refusal');
-    expect(complete.alreadyComplete).toEqual([SECOND, VERIFY]);
-    expect(complete.traces).toEqual([
-      { taskId: VERIFY, outcome: 'already-complete' },
-      { taskId: SECOND, outcome: 'already-complete' },
-    ]);
-    expect([...complete.outcomes]).toEqual([
-      [VERIFY, { kind: 'already-complete' }],
-      [SECOND, { kind: 'already-complete' }],
-    ]);
-    expect(complete.verdict.outcome).toBe('settled');
-    expect(complete.verdict.findings).toEqual([]);
-    expect(complete.verdict.acceptedTasks).toEqual([SECOND, VERIFY]);
+    expect(complete).toEqual(open);
   });
 
   /** A refused run that did not halt is not an answer about its task, so a completion row does not change it. */
@@ -224,10 +242,9 @@ describe('judgeSettlement — the outcome of each task from the facts and the ru
   });
 
   /**
-   * A claim reports `task-second` as blocked. With no completion row, the task is unresolved. When the
-   * facts show it complete, adjudication accepts the claim and the task is already complete.
+   * A claim reports `task-second` as blocked. An unauthenticated completion row leaves the explicit status unresolved.
    */
-  it('JudgeSettlement_AStatusClaimWhoseTaskIsNowComplete_IsAlreadyComplete', () => {
+  it('JudgeSettlement_BareCompletionRowsPreserveExplicitClaimStatus', () => {
     const blocked: SettlementClaim = { taskId: SECOND, status: 'blocked', reason: 'waits on a review', fields: {}, evidence: [] };
     const inputs = inputsOf(twoTaskCapsule(), [passing(VERIFY), blocked]);
     const runs = new Map([[VERIFY, verifiedRun(VERIFY)]]);
@@ -237,26 +254,20 @@ describe('judgeSettlement — the outcome of each task from the facts and the ru
     expect(open.verdict.unresolved).toEqual([{ taskId: SECOND, cause: 'task-blocked' }]);
 
     const complete = judgeSettlement(inputs, factsOf([completion(VERIFY, 4), completion(SECOND, 5)]), runs);
-    expect(complete.verdict.outcome).toBe('settled');
-    expect(complete.verdict.findings).toEqual([]);
-    expect(complete.verdict.acceptedTasks).toEqual([SECOND, VERIFY]);
-    expect(complete.alreadyComplete).toEqual([SECOND]);
-    expect(complete.traces).toEqual([
-      { taskId: SECOND, outcome: 'already-complete' },
-      { taskId: VERIFY, outcome: 'verified', operationId: 'settle-task:run-of-task-verify' },
-    ]);
+    expect(complete).toEqual(open);
   });
 
   /**
-   * A deviation names `task-second`, and the plan says that the task is pending. When the facts show the
-   * task complete, it is finished. The decision round reads the decision first. No decision answers the
+   * A deviation names `task-second`. Authenticated standing finishes the task even if the plan shows it pending. The decision round reads the decision first. No decision answers the
    * deviation, so it waits for approval, and its task gets no check.
    */
-  it('JudgeSettlement_ATaskThatTheFactsShowComplete_StandsFinishedWhateverThePlanSays', () => {
+  it('JudgeSettlement_AuthenticatedStandingFinishesATaskWithAPendingPlanStatus', () => {
     const deviation = { deviationKind: 'invalidated-assumption', statement: 'the store was not SQLite', affectedTasks: [SECOND] };
     const pending = (): TaskStanding => ({ kind: 'pending' });
-    const inputs: SettlementInputs = { ...inputsOf(twoTaskCapsule(), [passing(VERIFY)]), deviations: [deviation], planStanding: pending };
-    const facts = factsOf([completion(SECOND, 4)]);
+    const inputs = withAcceptedTask({
+      ...inputsOf(twoTaskCapsule(), [passing(VERIFY)]), deviations: [deviation], planStanding: pending,
+    }, SECOND);
+    const facts = factsOf([]);
 
     const submitted = judgeSettlement(inputs, facts, new Map());
     expect(submitted.verdict.outcome).toBe('rejected');
@@ -483,7 +494,7 @@ describe('settle — the read after the segments', () => {
         streamId: STREAM,
         operationId: `seed:${fixture.capsule.identity.capsuleVersion}`,
         requestDigest: `sha256:seed-${fixture.capsule.identity.capsuleVersion}`,
-        workflowType: fixture.definition.name,
+        workflowType: 'feature',
         capsule: fixture.capsule,
         definition: fixture.definition,
         plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
@@ -556,9 +567,9 @@ describe('haltIsGateVerdict — the class of a halt', () => {
     expect(haltIsGateVerdict(haltedReceipt('check_contract_drift'))).toBe(true);
   });
 
-  /** A stored receipt can name the retired kill probe as its failed leaf. It still reads as a gate verdict. */
-  it('StoredReceiptHaltedAtTheRetiredKillProbe_IsAVerdict', () => {
-    expect(haltIsGateVerdict(haltedReceipt('check_test_adequacy'))).toBe(true);
+  /** A stored receipt can name the retired kill probe as its failed leaf. The current runbook will not use it as a new verdict. */
+  it('StoredReceiptHaltedAtTheRetiredKillProbe_IsNotAVerdict', () => {
+    expect(haltIsGateVerdict(haltedReceipt('check_test_adequacy'))).toBe(false);
   });
 
   /** A halt at the completion leaf records the result and is not a verdict. */

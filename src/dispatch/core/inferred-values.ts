@@ -114,7 +114,7 @@ const FEATURE_ID_INFERENCE: InferrableField = {
     } catch (err) {
       workspaceLogger.warn(
         { tool, action: actionName, error: err instanceof Error ? err.message : String(err) },
-        'workspace inference failed; falling back to legacy featureId validation',
+        'workspace inference failed; falling back to featureId validation',
       );
       return { kind: 'unavailable' };
     }

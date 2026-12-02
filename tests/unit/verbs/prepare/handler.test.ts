@@ -49,7 +49,7 @@ import { findActionInRegistry } from '../../../../src/registry.js';
 import { ACTION_HANDLERS } from '../../../../src/verbs/composite.js';
 import { productionExecuteDeps } from '../../../../src/verbs/execute/executor.js';
 import type { CatalogInvariant } from '../../../../src/verbs/prepare/bind-authority.js';
-import { WORKFLOW_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-policy.js';
+import { PREPARE_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-version.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../../../src/verbs/prepare/economy.js';
 import { handlePrepare, planeExecutionCapabilities } from '../../../../src/verbs/prepare/handler.js';
 import { pinStagePath } from '../../../../src/workflow/stages/kernel.js';
@@ -774,14 +774,14 @@ describe('prepare — the compilation endpoint', () => {
   });
 
   /** An in-flight log from a build with the `merge-pending` detour reads as `delegate`, so prepare compiles its batch. */
-  it('Prepare_ALogEndingInMergePending_CompilesAsDelegate', async () => {
+  it('Prepare_ALogEndingInMergePending_RefusesAnUnknownStage', async () => {
     await seedDelegatingFeature(PLAN);
     await store.append(STREAM, { type: 'workflow.transition', data: { from: 'delegate', to: 'merge-pending' } });
 
-    const receipt = receiptOf(await prepare({ featureId: STREAM }));
+    const result = await prepare({ featureId: STREAM });
 
-    expect(receipt.capsule.graph.tasks.map((t) => t.taskId)).toEqual(PLAN.map(({ id }) => id));
-    expect(receipt.capsule.graph.tasks.every((t) => t.stepId === 'delegate')).toBe(true);
+    expect(result).toMatchObject({ success: false, error: { code: 'PHASE_NOT_PREPARABLE' } });
+    expect(await preparedRows()).toHaveLength(0);
   });
 
   it('Prepare_ARetryWithUnchangedInputs_ReturnsTheRecordedCapsuleAndAppendsNothing', async () => {
@@ -1075,7 +1075,7 @@ describe('prepare — the compilation endpoint', () => {
     expect(refusalCodeOf(refused)).toBe('VERIFICATION_APPROVAL_REQUIRED');
     expect(await preparedRows()).toEqual([]);
     expect(await bundleBlobCount()).toBe(0);
-    expect(receiptOf(await prepare({ featureId: STREAM })).capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
+    expect(receiptOf(await prepare({ featureId: STREAM })).capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
   });
 
   it('Prepare_AClaimFromTheSameCompilerVersion_IsReplayed', async () => {
@@ -1084,7 +1084,7 @@ describe('prepare — the compilation endpoint', () => {
     const recorded = receiptOf(await prepare(raw));
     const prepared = receiptOf(await prepare(raw));
     expect(recorded.capsuleVersion).toBe(1);
-    expect(recorded.capsule.provenance.compilerVersion).toBe(WORKFLOW_COMPILER_VERSION);
+    expect(recorded.capsule.provenance.compilerVersion).toBe(PREPARE_COMPILER_VERSION);
     expect(prepared).toEqual(recorded);
     expect(await preparedRows()).toHaveLength(1);
     expect(await bundleBlobCount()).toBe(1);
@@ -1093,10 +1093,9 @@ describe('prepare — the compilation endpoint', () => {
   /**
    * The stored capsule is the one that this build compiles, with two fields in the form of the earlier build.
    * They are the design version id in its hash form and the name of the earlier compiler.
-   * The production commit puts the capsule in custody as the next version.
-   * The lookup that settlement uses reads it back, and the capsule of this build is still found beside it.
+   * The production commit refuses that input before writing it.
    */
-  it('Prepare_ACapsuleStoredWithTheEarlierIdentityForm_StillParsesAndIsFound', async () => {
+  it('Prepare_ACapsuleFromAnUnsupportedCompiler_IsNotRecorded', async () => {
     await seedDelegatingFeature(PLAN);
     const current = receiptOf(await prepare({ featureId: STREAM }));
     const earlierId = earlierDesignVersionId('docs/specs/prepare-unit.md');
@@ -1111,7 +1110,7 @@ describe('prepare — the compilation endpoint', () => {
     const featurePath = stagePathFor('feature', {});
     expect(featurePath).toBeDefined();
     const pinned = pinStagePath(featurePath!);
-    const stored = await runWithDispatchContext(correlation(), () =>
+    await expect(runWithDispatchContext(correlation(), () =>
       commitPreparedCapsule(wiring(), {
         streamId: STREAM,
         operationId: 'prepare:recorded-by-the-earlier-compiler',
@@ -1120,16 +1119,10 @@ describe('prepare — the compilation endpoint', () => {
         capsule: earlier,
         definition: pinned.definition,
       }),
-    );
-    expect(stored.capsuleDigest).toBe(capsuleDigest(earlier));
+    )).rejects.toThrow('Unsupported prepared capsule compiler');
 
     const found = await findPreparedCapsule(wiring(), STREAM, 2);
-    if (!found.found) throw new Error('the capsule in the earlier identity form was not found');
-    expect(RemitCapsuleV1Schema.parse(found.capsule)).toEqual(earlier);
-    expect(found.capsule.identity.designVersion).toBe(earlierId);
-    expect(found.record.designVersion).toBe(earlierId);
-    expect(found.record.compilerVersion).toBe(EARLIER_COMPILER_VERSION);
-    expect(found.record.capsuleDigest).toBe(capsuleDigest(earlier));
+    expect(found.found).toBe(false);
 
     const beside = await findPreparedCapsule(wiring(), STREAM, 1);
     if (!beside.found) throw new Error('the capsule of this build was not found');

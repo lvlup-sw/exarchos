@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
 
 import type { CapsuleScope, RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { capsuleDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import { decodePreparedBundle, PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION } from '../../../../src/contract/capsule/prepared-bundle.js';
 import {
@@ -171,7 +171,8 @@ function executeDeps(overrides: Readonly<Record<string, LeafHandler>> = {}): Exe
 async function materializeTask(taskId: string): Promise<void> {
   if (materializedWorktrees.has(taskId)) return;
   const value = passingWorktrees.has(taskId) ? 'pass' : 'fail';
-  await repository.worktreeFor(taskId, { 'fixture-verdict.txt': value });
+  await repository.worktreeFor(taskId, { [`fixture-verdict-${taskId}.txt`]: value });
+  await repository.land(taskId);
   materializedWorktrees.add(taskId);
 }
 
@@ -179,7 +180,8 @@ async function seedPassingStaticAnalysis(taskId: string): Promise<void> {
   if (passingWorktrees.has(taskId)) return;
   passingWorktrees.add(taskId);
   if (materializedWorktrees.has(taskId)) {
-    await repository.commitIn(taskId, { 'fixture-verdict.txt': 'pass' });
+    await repository.commitIn(taskId, { [`fixture-verdict-${taskId}.txt`]: 'pass' });
+    await repository.land(taskId);
   }
 }
 
@@ -285,7 +287,12 @@ async function openSeededStore(reuseRepository = false): Promise<void> {
     repository = await scopedRepository({
       integrationBranch: INTEGRATION_REF,
       files: {
-        'verify.cjs': "const fs = require('node:fs'); process.exit(fs.readFileSync('fixture-verdict.txt', 'utf8') === 'pass' ? 0 : 1);",
+        'verify.cjs': `const fs = require('node:fs');
+const cp = require('node:child_process');
+if (process.argv[2] === 'integration') process.exit(0);
+const branch = cp.execFileSync('git', ['branch', '--show-current'], { encoding: 'utf8' }).trim();
+const taskId = branch.slice('task/'.length);
+process.exit(fs.readFileSync('fixture-verdict-' + taskId + '.txt', 'utf8') === 'pass' ? 0 : 1);`,
       },
     });
     scope = await scopeOfCheckout(repository.checkout);
@@ -655,7 +662,7 @@ describe('settle — the adjudication endpoint', () => {
       expect(receiptOf(b)).toEqual(receiptOf(a));
       expect(await settledRows()).toHaveLength(1);
       expect(await rowsOf(INTENT_EXECUTED_EVENT)).toHaveLength(1);
-      expect(await bundleBlobCount()).toBe(seededBlobs + 4);
+      expect(await bundleBlobCount()).toBe(seededBlobs + 6);
     });
 
     it('Settle_TheReceiptOperationId_IsDerivedFromTheBatchIdentity', async () => {
@@ -1711,7 +1718,7 @@ describe('settle — the decision round', () => {
       ['settled', 1],
     ]);
     expect(decided.tailSequence).toBe((await rowsOf('execution.settled'))[1]?.sequence);
-    expect(await bundleBlobCount()).toBe(blobsWhileHeld + 4);
+    expect(await bundleBlobCount()).toBe(blobsWhileHeld + 6);
 
     const heldAgain = receiptOf(
       await settle({

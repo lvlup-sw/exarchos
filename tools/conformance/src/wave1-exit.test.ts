@@ -46,9 +46,9 @@ const WAVE1_GUARDS: readonly { readonly id: string; readonly artifact: string }[
  * assertion, so the two cannot drift apart.
  */
 const DR9_PREVIOUSLY_DARK: readonly string[] = [
-  'src/architecture/adapter-ownership-seam.ts',
-  'src/architecture/effect-port-seam.ts',
-  'src/architecture/audit-delivery-closure.ts',
+  'tools/conformance/src/censuses/adapter-ownership-seam.ts',
+  'tools/conformance/src/censuses/effect-port-seam.ts',
+  'tools/conformance/src/censuses/audit-delivery-closure.ts',
   'tools/conformance/src/delivery-safety.ts',
   'tools/conformance/src/import-cycles.ts',
 ];
@@ -257,7 +257,7 @@ describe('Wave 1 exit — the five guards (task 027, DR-6 / DR-24)', () => {
   it('Wave1Exit_UnreachableGuardOutsideTheFiveHeadlineGuards_StillFailsTheExit', () => {
     const inventory = buildGuardInventory();
     const subject = inventory.guards.find(
-      (g) => g.artifact === 'src/architecture/adapter-ownership-seam.ts',
+      (g) => g.artifact === 'tools/conformance/src/censuses/adapter-ownership-seam.ts',
     );
     expect(subject, 'the probe needs a real subject from the widened denominator').toBeDefined();
     if (subject === undefined) return;

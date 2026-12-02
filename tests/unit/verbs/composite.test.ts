@@ -76,21 +76,6 @@ describe('handleOrchestrate', () => {
 
   });
 
-  describe('composite actions', () => {
-
-    /** A caller copy of a retired verifier term never reaches the task completion handler. */
-    it('HandleOrchestrate_LifecycleActions_DropACallerCopyOfARetiredVerifierTerm', async () => {
-      const ctx: DispatchContext = { ...CTX };
-      const expected = successResult({ passed: true });
-      vi.mocked(handleTaskComplete).mockResolvedValue(expected);
-
-      await handleOrchestrate({ action: 'task_complete', featureId: 'feat-1', taskId: 'T1', hostCheck: 'caller copy' }, ctx);
-
-      expect(vi.mocked(handleTaskComplete).mock.calls).toEqual([[{ featureId: 'feat-1', taskId: 'T1' }, STATE_DIR, CTX.eventStore]]);
-    });
-
-  });
-
   describe('removed team actions', () => {
     it('should reject removed team actions', async () => {
       for (const action of ['team_spawn', 'team_message', 'team_broadcast', 'team_shutdown', 'team_status']) {

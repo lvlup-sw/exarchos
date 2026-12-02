@@ -5,6 +5,7 @@
  */
 
 import { z } from 'zod';
+import { InvariantOutcomeSchema } from '../../contract/capsule/invariant-policy.js';
 import { EnvelopeSchema } from '../../contract/schemas/envelope.js';
 import { FeatureIdSchema } from '../../workflow/schemas.js';
 import { SETTLEMENT_OUTCOME_RULES, SETTLEMENT_OUTCOMES, type SettlementOutcome } from './adjudicate.js';
@@ -188,6 +189,7 @@ export const SettlementReceiptData = z
     requestDigest: z.string().min(1),
     tailSequence: z.number().int().nonnegative(),
     verification: z.array(ReceiptVerificationSchema).optional(),
+    invariantResults: z.array(z.object({ id: z.string().min(1), outcome: InvariantOutcomeSchema })).max(64).optional(),
     bundleRefs: z.array(ReceiptBundleRefSchema).min(1).optional(),
     round: z.number().int().nonnegative().optional(),
     pendingDeviations: z

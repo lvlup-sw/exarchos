@@ -44,12 +44,6 @@ const DISPOSITIONS = Object.freeze([
    * detector. That literal names the one producer of `gate.executed`.
    */
   { file: 'src/verbs/gates/gate-runner.ts', kind: 'manual-gate-event', count: 1, owner: 'orchestrate/gate-runner', rationale: 'appendGateExecutedSignal inside the canonical runner is THE single gate.executed producer; the literal is its own append, not a bypass.', category: 'canonical-runner' },
-  /**
-   * The ownership census calls the real runner twice against throwaway in-memory
-   * stores, once for success and once for fail-closed. These calls observe the
-   * canonical producer. They are not a second production seam.
-   */
-  { file: 'src/verbs/gates/gate-ownership-census.ts', kind: 'durable-runner', count: 2, owner: 'orchestrate/gate-ownership-census', rationale: 'Live-witness probes drive the canonical runGate against sacrificial stores to prove success-carries-evidence and fail-closed behavior; no enforceable evidence is produced outside the runner.', category: 'diagnostic-observation' },
   { file: 'src/verbs/gates/durable-gate-producer.ts', kind: 'durable-runner', count: 2, owner: 'orchestrate/durable-gate-producer', rationale: mergedRationale, category: 'merged-durable-producer' },
   ...[
     'src/verbs/gates/check-integration-suite.ts',

@@ -15,7 +15,7 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { canonicalJson } from '../../../../src/contract/request-context.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -364,7 +364,7 @@ beforeEach(async () => {
       streamId: STREAM,
       operationId: `seed:${capsule.identity.capsuleVersion}`,
       requestDigest: `sha256:seed-${capsule.identity.capsuleVersion}`,
-      workflowType: fixture.definition.name,
+      workflowType: 'feature',
       capsule: fixture.capsule,
       definition: fixture.definition,
       plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },

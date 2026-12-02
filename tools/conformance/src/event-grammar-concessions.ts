@@ -1,4 +1,4 @@
-// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28) — policy data for the event-name
+// policy data for the event-name
 // grammar census. Only `event-grammar-census.ts` and its suite import it, and neither runs on the
 // server runtime path. Delete it when the last concession is retired.
 /**

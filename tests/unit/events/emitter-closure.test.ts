@@ -28,7 +28,7 @@ import {
   type ModuleEmission,
 } from '../../../src/events/module-emissions.js';
 import { declaredEmissionEdges } from '../../../src/events/registration-validate.js';
-import { EVIDENCE_DISCRIMINANT_CONSTANTS } from '../../../src/verbs/gates/gate-ownership-census.js';
+import { EVIDENCE_DISCRIMINANT_CONSTANTS } from '../../../tools/conformance/src/censuses/gate-ownership-census.js';
 import { scanEventConstructors, scanEvidenceEmission } from '../../../tools/test-helpers/evidence-emission-scanner.js';
 import { EventTypes } from '../../../src/events/schemas.js';
 import { EVENT_ANNOTATIONS } from '../../../src/events/event-annotations.js';

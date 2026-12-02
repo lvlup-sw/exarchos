@@ -233,8 +233,7 @@ export const WorkflowEventBase = z.object({
   /**
    * The dispatch correlation id. Each `dispatch()` call mints it, and `EventStore.append*` stamps it on
    * each event in the dispatch through AsyncLocalStorage. It is top-level, beside `correlationId`, for
-   * the projections that read these keys. It is optional because direct tests and migration tooling
-   * append outside a dispatch.
+   * the projections that read these keys. It is optional because callers can append outside a dispatch.
    */
   operationId: z.string().max(200).optional(),
   agentId: z.string().min(1).max(200).optional(),
@@ -577,7 +576,7 @@ export const ElicitationDeclinedData = z.object({
 });
 /**
  * An agent friction report. `sessionContext` records the workflow, action and error code.
- * An older row can hold the retired `feedback.upstream` URL in `configuredEndpoint` and the result of its POST in `upstreamDelivered`.
+ * Stored rows can hold the former `feedback.upstream` URL in `configuredEndpoint` and the result of its POST in `upstreamDelivered`.
  * A new row holds null and false, because the handler sends no report to a remote service.
  * The object is not strict, so an additive field keeps older rows valid.
  */

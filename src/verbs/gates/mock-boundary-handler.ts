@@ -90,7 +90,7 @@ export interface MockBoundaryHandlerArgs extends ProfiledGateArgs {
   readonly repoRoot?: string;
   /** Explicit agent worktree path — preferred resolver seam for 'auto'. */
   readonly worktreePath?: string;
-  /** Legacy field. Evidence idempotency uses only the trusted DispatchContext. */
+  /** The caller can still pass this field. Evidence idempotency uses the trusted dispatch context. */
   readonly operationId?: string;
   /**
    * Escape hatch: a reason that acknowledges an intentional unowned mock. When it is non-empty,

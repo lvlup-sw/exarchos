@@ -14,7 +14,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { scanLayerEdges } from '../../src/architecture/layer-boundaries-seam.js';
+import { scanLayerEdges } from '../../tools/conformance/src/censuses/layer-boundaries-seam.js';
 import { lexModule } from '../../tools/test-helpers/module-lexer.js';
 import { WIN32_SPAWN_HEADROOM } from '../../vitest.config.js';
 

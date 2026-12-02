@@ -35,7 +35,7 @@ const DEFAULT_MAX_CACHE_ENTRIES = 100;
 const DEFAULT_THRASHING_WINDOW_SIZE = 100;
 
 /**
- * True for a `__`-prefixed sentinel stream, such as `__migration__`, where the event store writes progress events.
+ * True for a `__`-prefixed internal sentinel stream.
  * `SnapshotStore` accepts only ids that match `/^[a-z0-9-]+$/`, so a sentinel id that reaches it crashes the view.
  * The materializer skips sentinel streams and keeps that strict id pattern, which stops a snapshot file name such as `..`.
  */

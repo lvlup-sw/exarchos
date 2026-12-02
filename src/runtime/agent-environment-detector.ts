@@ -190,12 +190,12 @@ export function isStaleBundleEntry(entry: unknown, home: string): boolean {
  * The package that an older Remit onboard wrote as the `remit` launch in `.cursor/mcp.json` and `.vscode/mcp.json`.
  * The entry ran `npx` with this package, so the editor installed and ran the registry release of the package.
  */
-const LEGACY_REGISTRY_PACKAGE = '@anthropic-ai/claude-code';
+const UNRELATED_REGISTRY_PACKAGE = '@anthropic-ai/claude-code';
 
 /**
- * True for an `remit` entry that runs `npx` with {@link LEGACY_REGISTRY_PACKAGE}, with or without a version.
+ * True for an `remit` entry that runs `npx` with {@link UNRELATED_REGISTRY_PACKAGE}, with or without a version.
  * That package is not the remit server, and the editor fetches it from the registry when it loads the project.
- * The detector reports the entry as not registered, so the doctor check warns and onboard writes the `remit mcp` entry.
+ * The detector reports the entry as unregistered.
  */
 function isRegistryPackageEntry(entry: unknown): boolean {
   if (typeof entry !== 'object' || entry === null) return false;
@@ -204,7 +204,7 @@ function isRegistryPackageEntry(entry: unknown): boolean {
   return entry.args.some(
     (arg: unknown) =>
       typeof arg === 'string' &&
-      (arg === LEGACY_REGISTRY_PACKAGE || arg.startsWith(`${LEGACY_REGISTRY_PACKAGE}@`)),
+      (arg === UNRELATED_REGISTRY_PACKAGE || arg.startsWith(`${UNRELATED_REGISTRY_PACKAGE}@`)),
   );
 }
 

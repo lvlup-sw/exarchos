@@ -563,7 +563,7 @@ export class EventStore {
    * and then by sequence.
    *
    * The SQLite backend answers with one query. A backend without `queryEventsByType` falls back
-   * to one `query` call for each matching stream. Both paths apply `migrateEvents` once.
+   * to one `query` call for each matching stream.
    */
   async queryByType(
     eventType: string,

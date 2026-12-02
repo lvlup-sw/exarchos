@@ -10,7 +10,7 @@
 // `src/events/schemas.ts` is not a third authority, because `registry.ts`
 // reaches it through its imports.
 //
-// @oracle-sources: ../../../src/contract/declaration.ts, ../../../src/registry.ts
+// @oracle-sources: ../../../tools/conformance/src/contract/declaration.ts, ../../../src/registry.ts
 
 import { describe, it, expect } from 'vitest';
 import {
@@ -24,7 +24,7 @@ import {
   isDeclaration,
   makeDeclaration,
   type AnyDeclaration,
-} from '../../../src/contract/declaration.js';
+} from '../../../tools/conformance/src/contract/declaration.js';
 import { TOOL_REGISTRY, type ToolAction } from '../../../src/registry.js';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
 

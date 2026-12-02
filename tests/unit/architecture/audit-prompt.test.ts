@@ -6,12 +6,12 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
-import type { InvariantEntry } from '../../../src/architecture/invariants-loader.js';
+import type { InvariantEntry } from '../../../src/workflow/policy/invariants-loader.js';
 import {
   renderAuditPrompt,
   projectAuditPrompt,
   EmptyAuditProjectionError,
-} from '../../../src/architecture/audit-prompt.js';
+} from '../../../src/workflow/policy/audit-prompt.js';
 
 /** Builds an `InvariantEntry`. Only the fields that the renderer reads need real values. */
 function entry(overrides: Partial<InvariantEntry>): InvariantEntry {
@@ -129,7 +129,7 @@ describe('renderAuditPrompt', () => {
    */
   it('RenderAuditPrompt_Source_HasNoInvSpecificLiteralBranching', () => {
     const src = fs.readFileSync(
-      fileURLToPath(new URL('../../../src/architecture/audit-prompt.ts', import.meta.url)),
+      fileURLToPath(new URL('../../../src/workflow/policy/audit-prompt.ts', import.meta.url)),
       'utf8',
     );
     const code = src

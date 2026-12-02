@@ -116,7 +116,7 @@ export interface CensusInputs {
   readonly pinnedFiles: Readonly<Record<string, string>>;
   readonly registry: RegistrySnapshot;
   readonly registrySource: string;
-  readonly contractLockSource: string;
+  readonly liveRegistrySource: string;
   readonly actionIdRegistryDigest: string | null;
 }
 
@@ -338,7 +338,7 @@ export function buildCallShapeCensus(
   const rosterDigest = sha256(actionIds.join('\n'));
   if (inputs.actionIdRegistryDigest !== null && inputs.actionIdRegistryDigest !== `sha256:${rosterDigest}`) {
     fail(
-      `REGISTRY_DIVERGES_FROM_CONTRACT_LOCK: ${inputs.registrySource} rosters sha256:${rosterDigest} but ${inputs.contractLockSource} pins ${inputs.actionIdRegistryDigest}`,
+      `REGISTRY_DIVERGES_FROM_LIVE_VERBS: ${inputs.registrySource} rosters sha256:${rosterDigest} but ${inputs.liveRegistrySource} derives ${inputs.actionIdRegistryDigest}`,
     );
   }
 
@@ -608,7 +608,7 @@ export function buildCallShapeCensus(
         actionIdsSha256: rosterDigest,
       },
       contractAuthority: {
-        file: inputs.contractLockSource,
+        file: inputs.liveRegistrySource,
         actionIdRegistryDigest: inputs.actionIdRegistryDigest,
       },
     },
@@ -753,7 +753,7 @@ export function renderCallShapeSummary(census: CallShapeCensus): string {
     '## Pins',
     '',
     `- Registry: ${pins.registry.actions} actions over ${pins.registry.tools} tools (${pins.registry.visibleTools} visible), action ids sha256 \`${pins.registry.actionIdsSha256}\` from \`${pins.registry.file}\`.`,
-    `- Contract authority \`action-id-registry\` digest \`${pins.contractAuthority.actionIdRegistryDigest ?? 'absent'}\` from \`${pins.contractAuthority.file}\`.`,
+    `- Live registry digest \`${pins.contractAuthority.actionIdRegistryDigest ?? 'absent'}\` from \`${pins.contractAuthority.file}\`.`,
   );
   for (const input of pins.inputs) out.push(`- \`${input.file}\` sha256 \`${input.sha256}\``);
   return `${out.join('\n')}\n`;

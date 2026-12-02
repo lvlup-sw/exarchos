@@ -69,7 +69,6 @@ describe('Logger Factory', () => {
  */
 describe('No Console in Production Code', () => {
   const TERMINAL_OUTPUT_MODULES: ReadonlyMap<string, string> = new Map([
-    ['install/wizard/wizard.ts', 'the interactive install wizard — its prompts and summary ARE the product output'],
     ['install/cli-helpers.ts', 'injectable `deps.log ?? console.log` default for CLI-facing operations'],
     ['install/install-skills.ts', 'injectable `opts.log ?? console.log` default for the skills installer'],
     ['install/runtimes/load.ts', 'injectable `deps.warn ?? console.warn` default for runtime-descriptor loading'],

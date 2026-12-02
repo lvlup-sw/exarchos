@@ -14,7 +14,7 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -277,13 +277,17 @@ describe('settle — the integration-suite leaf', () => {
     expect(leaf?.data).not.toHaveProperty('skipped');
   }, CASE_TIMEOUT_MS);
 
-  /** The suite of the worktree is red, and the policy skips the leaf at medium tier, so the task is accepted. The skip records a row. The killing assertion: with the task reverted, no such row exists. */
+  /** Medium risk skips the suite in the red task worktree. The corrected integration tip must still pass. */
   it('Settle_AMediumTierTask_SkipsTheSuiteByPolicy', async () => {
     await seedPrepared(capsuleOf('medium', nodeTestProfile()));
 
-    const receipt = receiptOf(await settle(await taskWorktree(true)));
+    const worktree = await taskWorktree(true);
+    await repository.land(TASK);
+    await repository.worktreeFor('fix-integrated-suite', { 'src/b.mjs': moduleWith('b', 2) });
+    await repository.land('fix-integrated-suite');
+    const receipt = receiptOf(await settle(worktree));
 
-    expect(receipt.outcome).toBe('settled');
+    expect(receipt.outcome, JSON.stringify(receipt.findings)).toBe('settled');
     expect(receipt.acceptedTasks).toEqual([TASK]);
     expect(await suiteRows()).toEqual([
       expect.objectContaining({ passed: false, details: expect.objectContaining({ skipped: true, discriminant: 'skipped-by-policy' }) }),

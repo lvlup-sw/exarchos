@@ -38,8 +38,8 @@ import {
   type KillProbeResult,
   type SofteningDiscoveryFs,
   type SofteningSite,
-} from '../../../src/install/advisory-registry.js';
-import { runKillProbe } from '../../../src/install/advisory-kill-probes.js';
+} from '../../../tools/conformance/src/install/advisory-registry.js';
+import { runKillProbe } from '../../../tools/conformance/src/install/advisory-kill-probes.js';
 // @ts-expect-error — no .d.ts for this .mjs gate; its contract is asserted here.
 import { analyzeCiPathFilters, isNonFilteringIf, audit } from '../../../tools/audit/gates/check-enforcer-wiring.mjs';
 
@@ -934,7 +934,7 @@ describe('discoverAdvisories (injectable fs)', () => {
     const fs = {
       listFiles: (root: string) =>
         root.endsWith('tools')
-          ? [join(REPO_ROOT, 'tools', 'audit', 'gates', 'lint-inv6.mjs'), join(REPO_ROOT, 'src', 'advisory-registry.ts')]
+          ? [join(REPO_ROOT, 'tools', 'audit', 'gates', 'lint-inv6.mjs'), join(REPO_ROOT, 'tools', 'conformance', 'src', 'install', 'advisory-registry.ts')]
           : [],
       readFile: (abs: string) =>
         abs.includes('lint-inv6')

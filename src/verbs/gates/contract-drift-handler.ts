@@ -69,14 +69,14 @@ export interface ContractDriftHandlerArgs extends ProfiledGateArgs {
   readonly repoRoot?: string;
   /** Explicit agent worktree path — preferred resolver seam for 'auto'. */
   readonly worktreePath?: string;
-  /** A legacy field. Evidence idempotency uses only the trusted DispatchContext. */
+  /** The caller can still pass this field. Evidence idempotency uses the trusted dispatch context. */
   readonly operationId?: string;
 
   /**
    * The task's stamped risk tier. When provided together with
    * {@link boundaryTouching}, the handler self-skips when the resolved
    * verification sequence does not include this gate (`skipped-by-policy`).
-   * Absent (legacy callers) → the gate runs unconditionally.
+   * Without a risk tier, the gate runs unconditionally.
    */
   readonly riskTier?: RiskTier;
   /** The task's stamped boundary-touching flag. See {@link riskTier}. */

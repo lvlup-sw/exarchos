@@ -18,7 +18,7 @@ import type { WorkflowEvent } from '../../../../../src/events/schemas.js';
 import { workflowStateProjection } from '../../../../../src/projections/views/workflow-state-projection.js';
 import { resolveWorkflowState } from '../../../../../src/verbs/resolve-state.js';
 import { handleViewExport, ExportOutputSchema } from '../../../../../src/projections/views/lifecycle/export.js';
-import { handleView } from '../../../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../../../src/verbs/composite.js';
 import { InspectOutputSchema } from '../../../../../src/projections/views/lifecycle/inspect.js';
 
 let tempDir: string;
@@ -349,11 +349,11 @@ describe('export (DR-6 diagnostic bundle)', () => {
     expect((await eventStore.query(unknown)).length).toBe(0);
   });
 
-  /** The call goes through `handleView`, so the schema parses the result in the real envelope. */
+  /** The call goes through `handleOrchestrate`, so the schema parses the result in the real envelope. */
   it('Export_CompositeSeam_ValidatesAgainstRegisteredOutputSchema', async () => {
     const featureId = 'seam-feature';
     await seedWorkflow(featureId);
-    const res = await handleView(
+    const res = await handleOrchestrate(
       { action: 'export', featureId, output: path.join(tempDir, 'seam.zip') },
       ctx,
     );
@@ -463,7 +463,7 @@ describe('export and describe of an old log with view-only rows', () => {
     const stored = await eventStore.query(legacy);
     expect(stored.filter((e) => VIEW_ONLY_TYPES.has(e.type))).toHaveLength(VIEW_ONLY_TYPES.size);
 
-    const exported = await handleView(
+    const exported = await handleOrchestrate(
       { action: 'export', featureId: legacy, output: path.join(tempDir, 'legacy.zip') },
       ctx,
     );
@@ -486,7 +486,7 @@ describe('export and describe of an old log with view-only rows', () => {
     expect(stateJson.tasks).toEqual(withoutViewRows.tasks);
     expect(stateJson.artifacts).toEqual(withoutViewRows.artifacts);
 
-    const described = await handleView({ action: 'inspect', featureId: legacy }, ctx);
+    const described = await handleOrchestrate({ action: 'inspect', featureId: legacy }, ctx);
     expect(described.success).toBe(true);
     expect(InspectOutputSchema.safeParse(described).success).toBe(true);
     const data = described.data as {

@@ -15,7 +15,7 @@ import type { CapsuleInvariantPolicy } from '../../contract/capsule/invariant-po
 import { z } from 'zod';
 import { preparedDetailDeliverable } from './economy.js';
 
-import { resolveCapsuleReferences } from '../../contract/capsule/capsule-references.js';
+import { resolvePreparedCapsuleReferences } from '../../contract/capsule/capsule-references.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import {
   CRITIC_RESULT_CONTRACT_REF,
@@ -39,14 +39,9 @@ import type { PinnedStageKernel } from '../../workflow/stages/kernel.js';
 import type { BatchTaskVerification, DelegationBatch } from './partition-tasks.js';
 import type { StageTemplate as LocatedStage } from '../../workflow/stages/template.js';
 import type { PrepareRefusal } from './types.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
+import { PREPARE_COMPILER_VERSION } from '../../contract/capsule/compiler-version.js';
 
-/**
- * Names the compiler that produced a capsule, so a reader can tell compilations apart.
- * The handler also keys its replay claim on this name, so a capsule of an earlier compiler is not replayed.
- * Raise the number when the compiler changes what it writes into a capsule.
- */
-export const PREPARE_COMPILER_VERSION = 'remit-prepare-7';
+export { PREPARE_COMPILER_VERSION } from '../../contract/capsule/compiler-version.js';
 
 /** The deviation kinds that a worker can propose when an assumption of the capsule does not hold. */
 export const DELEGATION_DEVIATION_KINDS: readonly string[] = ['invalidated-assumption', 'missing-context'];
@@ -220,7 +215,6 @@ export interface CompileCapsuleInput {
   readonly baseRef: string;
   /**
    * The full integration ref of the workflow, which the handler resolved from the recorded integration branch.
-   * Only compiler 8-vcs and later pin it, as the integration term of the settlement contract. Each other compiler ignores it.
    * A capsule with no task pins no integration term.
    */
   readonly integrationRef?: string;
@@ -252,8 +246,8 @@ export interface CompileCapsuleInput {
   readonly skipPhases?: readonly string[];
   readonly compiledAt: string;
   /**
-   * The stages of the batch step in template order. Only compiler 9 and compiler 10 write them into the capsule.
-   * A staged compilation with no stages gets the task-batch stage alone. A compiler 10 compilation gets the whole stage path of the workflow.
+   * The stages of the batch step in template order. Prepare writes them into the capsule.
+   * A staged compilation with no stages gets the task-batch stage alone.
    */
   readonly stages?: readonly LocatedStage[];
   /**
@@ -454,7 +448,7 @@ function reviewInvariantIdsOf(authority: RemitCapsuleAuthorityV1, catalog: reado
 }
 
 /**
- * The stage list of a compiler 9 capsule. The task-batch stage names the step of the batch.
+ * The stage list of a prepared capsule. The task-batch stage names the step of the batch.
  * The critic stage pins the review context: the computeVerdict rule, the ids of the critic catalog and the critic result contract.
  * The caller refuses the compilation when the critic catalog holds more ids than the limit, so no id is left out.
  */
@@ -517,6 +511,10 @@ function stageCriterion(stage: CapsuleStage): string | undefined {
  */
 export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOutcome {
   const { workflowId, capsuleVersion, lowered, batch, designRef, pin } = input;
+  if (input.compilerVersion !== PREPARE_COMPILER_VERSION) {
+    return { ok: false, refusal: { code: 'CAPSULE_UNSOUND',
+      message: `Unsupported capsule compiler '${input.compilerVersion}'. Start a new workflow from an approved typed plan.` } };
+  }
 
   const definitionAuthority = RemitCapsuleAuthorityV1Schema.safeParse(lowered.definition.authority);
   if (!definitionAuthority.success) {
@@ -547,11 +545,10 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     ],
   };
 
-  const policy = compilerPolicy(input.compilerVersion);
   const firstStep = batch.tasks[0]?.stepId ?? input.stages?.[0]?.stepId ?? '';
   const taskStageKind = input.stages?.[0]?.kind === 'single-agent' ? 'single-agent' : 'task-batch';
   const invariantIds = reviewInvariantIdsOf(authority, criticCatalog);
-  if (policy.stages && invariantIds.length > REVIEW_INVARIANT_ID_LIMIT) {
+  if (invariantIds.length > REVIEW_INVARIANT_ID_LIMIT) {
     return {
       ok: false,
       refusal: {
@@ -563,15 +560,15 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     };
   }
   const auditIds = new Set(criticCatalog.filter((entry) => entry.audit).map((entry) => entry.id));
-  const stages = policy.stages ? capsuleStagesOf(firstStep, input.stages, invariantIds, auditIds) : undefined;
-  const criticStage = stages?.find((stage) => stage.kind === 'critic');
+  const stages = capsuleStagesOf(firstStep, input.stages, invariantIds, auditIds);
+  const criticStage = stages.find((stage) => stage.kind === 'critic');
   if ((criticStage?.reviewContext.auditInvariantIds?.length ?? 0) > MAX_CRITIC_AUDIT_INVARIANTS) {
     return { ok: false, refusal: {
       code: 'CAPSULE_UNSOUND',
       message: `the critic stage can pin at most ${MAX_CRITIC_AUDIT_INVARIANTS} audit invariants alongside the review checklist`,
     } };
   }
-  const stageIds = new Set(stages?.map((stage) => stage.stageId));
+  const stageIds = new Set(stages.map((stage) => stage.stageId));
   const collision = batch.tasks.find((task) => stageIds.has(task.taskId));
   if (collision !== undefined) {
     return { ok: false, refusal: {
@@ -580,17 +577,16 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     } };
   }
   const terminalSteps = new Set(lowered.definition.steps.filter((step) => step.isTerminal).map((step) => step.stepId));
-  const batchSteps = new Set([...batch.tasks.map((task) => task.stepId), ...(stages ?? []).map((stage) => stage.stepId)]);
+  const batchSteps = new Set([...batch.tasks.map((task) => task.stepId), ...stages.map((stage) => stage.stepId)]);
   const downstream = [
     ...new Set(
       lowered.definition.transitions
         .filter((t) => batchSteps.has(t.fromStepId) && !batchSteps.has(t.toStepId))
-        .filter((t) => stages === undefined || !terminalSteps.has(t.toStepId))
+        .filter((t) => !terminalSteps.has(t.toStepId))
         .map((t) => t.toStepId),
     ),
   ];
 
-  const fullGraph = policy.immutable;
   const resultFields = delegatedTaskResultFields();
   const dependentTaskIds = new Set(batch.dependencies.map(edge => edge.to));
   const batchTaskIds = batch.tasks.map((task) => task.taskId);
@@ -624,7 +620,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       goals: [
         statement(
           batch.tasks.length === 0
-            ? `Complete the ${stages?.length ?? 0} stage(s) of workflow '${workflowId}'.`
+            ? `Complete the ${stages.length ?? 0} stage(s) of workflow '${workflowId}'.`
             : `Complete the ${batch.tasks.length} outstanding task(s) of workflow '${workflowId}'.`,
         ),
       ],
@@ -635,7 +631,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
         ...batchTaskIds.map((taskId) =>
           statement(`Task '${taskId}' returns a result this capsule's settlement contract accepts.`),
         ),
-        ...(stages ?? []).flatMap((stage) => {
+        ...stages.flatMap((stage) => {
           const criterion = stageCriterion(stage);
           return criterion === undefined ? [] : [statement(criterion)];
         }),
@@ -645,23 +641,23 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     graph: {
       tasks: batch.tasks.map((task) => ({
         taskId: task.taskId, title: task.title, stepId: task.stepId,
-        ...(fullGraph ? { stage: { kind: taskStageKind, stepId: task.stepId }, taskContext: task.taskContext } : {}),
+        stage: { kind: taskStageKind, stepId: task.stepId }, taskContext: task.taskContext,
       })),
       dependencies: batch.dependencies.map((edge) => ({ ...edge })),
       joins: batch.joins.map((join) => ({
         joinId: join.joinId, waitsFor: [...join.waitsFor], mode: 'all',
-        ...(fullGraph && join.forTaskId !== undefined ? { forTaskId: join.forTaskId } : {}),
+        ...(join.forTaskId !== undefined ? { forTaskId: join.forTaskId } : {}),
       })),
       completionPredicate: {
         condition,
         declares: { fields: { 'tasks.count': 'number', 'tasks.allComplete': 'boolean' }, events: [] },
       },
-      ...(stages === undefined ? {} : { stages }),
+      stages,
     },
     contracts: {
       taskInputs: {},
       taskResults: Object.fromEntries(batchTaskIds.map((taskId) => [taskId,
-        fullGraph && dependentTaskIds.has(taskId)
+        dependentTaskIds.has(taskId)
           ? [...resultFields, { name: 'forkCommit', type: 'string', required: true }]
           : resultFields,
       ])),
@@ -694,7 +690,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     },
     settlementContract: {
       requiredResults: [...batch.requiredResults],
-      ...(fullGraph ? { verificationMode: 'immutable-task-diff-v1' } : {}),
+      verificationMode: 'immutable-task-diff-v1',
       taskVerification: Object.fromEntries(
         batch.tasks.map((task) => [
           task.taskId,
@@ -706,14 +702,12 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
         ]),
       ),
       ...(pin !== undefined ? { scope: { ...pin.scope } } : {}),
-      ...(input.skipPhases !== undefined || input.compilerVersion === PREPARE_COMPILER_VERSION || fullGraph
-        ? { skipPhases: [...(input.skipPhases ?? [])] }
-        : {}),
+      skipPhases: [...(input.skipPhases ?? [])],
       ...(input.verificationProfile !== undefined ? { verificationProfile: input.verificationProfile } : {}),
       ...(input.invariantPolicy === undefined ? {} : { invariantPolicy: input.invariantPolicy }),
       ...(input.invariantPolicyApproval === undefined ? {} : { invariantPolicyApproval: input.invariantPolicyApproval }),
       ...(input.verificationProfileApproval === undefined ? {} : { verificationProfileApproval: input.verificationProfileApproval }),
-      ...(policy.integration && input.integrationRef !== undefined && batch.tasks.length > 0 ? { integration: { ref: input.integrationRef } } : {}),
+      ...(input.integrationRef !== undefined && batch.tasks.length > 0 ? { integration: { ref: input.integrationRef } } : {}),
     },
   };
 
@@ -730,7 +724,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     };
   }
 
-  const references = resolveCapsuleReferences(parsed.data, { definition: lowered.definition });
+  const references = resolvePreparedCapsuleReferences(parsed.data, { definition: lowered.definition });
   if (!references.ok) {
     return {
       ok: false,
@@ -743,7 +737,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
     };
   }
 
-  if (fullGraph && !preparedDetailDeliverable(parsed.data)) {
+  if (!preparedDetailDeliverable(parsed.data)) {
     return { ok: false, refusal: { code: 'CAPSULE_UNSOUND', message: 'A complete task cannot fit the bounded prepared detail response.' } };
   }
   return { ok: true, capsule: parsed.data };

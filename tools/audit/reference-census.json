@@ -1,7 +1,7 @@
 {
   "capturedAt": "2026-12-02",
-  "trackedFiles": 2482,
-  "scannedFiles": 2335,
+  "trackedFiles": 2438,
+  "scannedFiles": 2290,
   "namedFilesIncluded": [
     ".github/CODEOWNERS",
     ".gitattributes",
@@ -50,35 +50,32 @@
     "docs/plans": {
       "disposition": "delete",
       "ownFiles": 0,
-      "externalReferrers": 10,
+      "externalReferrers": 8,
       "referrersByKind": {
-        "code": 6,
+        "code": 5,
         "config": 0,
         "snapshot": 0,
-        "markdownLive": 4,
+        "markdownLive": 3,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 10,
+      "liveReferrers": 8,
       "sampleReferrers": [
         "content/design/skills/plan/references/plan-document-template.md",
-        "src/architecture/vocabulary-lint.ts",
         "src/config/vendor/package-manager-detector/README.md",
-        "src/verbs/fixtures/plans/agency-csl-auto-pr.md",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tests/unit/config/artifacts.test.ts",
         "tests/unit/verbs/prepare/handler.test.ts",
         "tests/unit/verbs/resolve-state.test.ts",
-        "tools/audit/comment-quality/audit.md"
+        "tools/audit/comment-quality/audit.md",
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/vocabulary-lint.ts",
         "tests/unit/architecture/doc-scanners-specs.test.ts",
         "tests/unit/architecture/vocabulary-lint.test.ts",
-        "tests/unit/config/artifacts.test.ts",
         "tests/unit/verbs/prepare/handler.test.ts",
-        "tests/unit/verbs/resolve-state.test.ts"
+        "tests/unit/verbs/resolve-state.test.ts",
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/research": {
@@ -102,16 +99,16 @@
         "content/design/skills/plan/references/spec-template.md",
         "rendered/skills/standard/discover/SKILL.md",
         "rendered/skills/standard/plan/references/spec-template.md",
-        "src/architecture/vocabulary-lint.ts",
         "src/workflow/design-record/exploration-depth.ts",
         "tests/integration/bootstrap-source-gates.test.ts",
         "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md",
-        "tools/audit/test-fixtures/measured-premises/rev3-internal-mechanics-overhaul.md"
+        "tools/audit/test-fixtures/measured-premises/rev3-internal-mechanics-overhaul.md",
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/vocabulary-lint.ts",
         "src/workflow/design-record/exploration-depth.ts",
-        "tests/integration/bootstrap-source-gates.test.ts"
+        "tests/integration/bootstrap-source-gates.test.ts",
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/audits": {
@@ -179,9 +176,9 @@
         "rendered/skills/standard/debug/SKILL.md"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/vocabulary-lint.ts",
         "tests/unit/event-store/single-composition-root.test.ts",
-        "tools/audit/gates/check-event-store-composition-root.mjs"
+        "tools/audit/gates/check-event-store-composition-root.mjs",
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/guides": {
@@ -255,10 +252,10 @@
       "sampleReferrers": [
         "content/design/skills/ideate/references/constraint-anchoring.md",
         "rendered/skills/standard/ideate/references/constraint-anchoring.md",
-        "src/architecture/vocabulary-lint.ts"
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/vocabulary-lint.ts"
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/bugs": {
@@ -291,10 +288,10 @@
       },
       "liveReferrers": 1,
       "sampleReferrers": [
-        "src/architecture/vocabulary-lint.ts"
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/vocabulary-lint.ts"
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/refactors": {
@@ -345,10 +342,10 @@
       },
       "liveReferrers": 1,
       "sampleReferrers": [
-        "src/architecture/vocabulary-lint.ts"
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ],
       "sampleLiveCodeReferrers": [
-        "src/architecture/vocabulary-lint.ts"
+        "tools/conformance/src/censuses/vocabulary-lint.ts"
       ]
     },
     "docs/market": {
@@ -370,18 +367,17 @@
     "docs/migrations": {
       "disposition": "delete",
       "ownFiles": 1,
-      "externalReferrers": 6,
+      "externalReferrers": 5,
       "referrersByKind": {
-        "code": 4,
+        "code": 3,
         "config": 0,
         "snapshot": 0,
         "markdownLive": 2,
         "markdownArchival": 0,
         "other": 0
       },
-      "liveReferrers": 6,
+      "liveReferrers": 5,
       "sampleReferrers": [
-        "src/events/event-name.ts",
         "tests/scripts/migration-followups.test.ts",
         "tests/unit/events/event-name.test.ts",
         "tools/audit/comment-quality/audit.md",
@@ -389,7 +385,6 @@
         "tools/audit/test-fixtures/measured-premises/internal-mechanics-overhaul.md"
       ],
       "sampleLiveCodeReferrers": [
-        "src/events/event-name.ts",
         "tests/scripts/migration-followups.test.ts",
         "tests/unit/events/event-name.test.ts",
         "tools/audit/prose-manifest.ts"

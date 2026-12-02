@@ -1,19 +1,11 @@
-/**
- * CursorWriter — writes `.cursor/mcp.json` with remit MCP server entry.
- *
- * Same read-modify-write pattern as CopilotWriter but targeting the
- * Cursor-specific config directory.
- */
+import type { ConfigWriteResult } from '../schema.js';
+import type { RuntimeConfigWriter } from './writer.js';
 
-import { McpJsonWriter, type McpJsonWriterDeps } from './mcp-json-writer.js';
-
-export type CursorWriterDeps = McpJsonWriterDeps;
-
-export class CursorWriter extends McpJsonWriter {
+/** The runtime consumes the local skills installation without a separate config write. */
+export class CursorWriter implements RuntimeConfigWriter {
   readonly runtime = 'cursor';
-  protected readonly configDir = '.cursor';
 
-  constructor(deps?: CursorWriterDeps) {
-    super(deps);
+  async write(): Promise<ConfigWriteResult> {
+    return { runtime: this.runtime, status: 'skipped', componentsWritten: [] };
   }
 }

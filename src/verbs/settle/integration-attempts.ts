@@ -1,5 +1,5 @@
 /**
- * The integration attempts of a compiler 8-vcs settlement. One attempt runs the integration suite of one observed tip in the local check executor.
+ * The integration attempts of a settlement. One attempt runs the integration suite of one observed tip in the local check executor.
  *
  * The attempt identity derives from the outer operation, the full ref, the tip, the profile and the sorted accepted heads.
  * The complete attempt request goes into the bundle store, and a zero-row segment binding holds its digest reference before the executor runs.
@@ -121,7 +121,7 @@ export function unresolvedIntegrationMessage(scope: CapsuleScope, profile: Verif
   return `the integration suite did not run (${verdict.discriminant ?? 'profile-unresolved'}): ${verdict.reason ?? 'the term is not resolved'}`;
 }
 
-/** The current phase attempt of the stream. A stream with no stamp gets the derived legacy id, as the gate producers do. */
+/** The current phase attempt of the stream. A stream with no stamp gets a derived id, as the gate producers do. */
 async function activePhaseAttempt(eventStore: EventStore, streamId: string): Promise<string> {
   const resolved = await resolveWorkflowState({ featureId: streamId, eventStore });
   if ('error' in resolved) throw new HostedAdequacyPending('The workflow state of the integration attempt is unavailable.');

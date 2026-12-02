@@ -1,6 +1,6 @@
 /**
  * Tests the `feedback` handler: the local write, the absence of any network call, the idempotency window
- * and input validation. One test sends `feedback` through `handleWorkflow` and checks the envelope.
+ * and input validation. One test sends `feedback` through `handleOrchestrate` and checks the envelope.
  * `feedback.parity.test.ts` pins CLI and MCP parity.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -16,7 +16,7 @@ import {
   FEEDBACK_IDEMPOTENCY_WINDOW_MS,
   type FeedbackOptions,
 } from '../../../src/workflow/feedback.js';
-import { handleWorkflow } from '../../../src/workflow/composite.js';
+import { handleOrchestrate } from '../../../src/verbs/composite.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -183,7 +183,7 @@ describe('handleFeedback — windowed idempotency (no log spam)', () => {
   });
 });
 
-describe('feedback dispatch seam — handleWorkflow envelope (INV-5b)', () => {
+describe('feedback dispatch seam — handleOrchestrate envelope (INV-5b)', () => {
   function makeCtx(dir: string): DispatchContext {
     return { stateDir: dir, eventStore: new EventStore(dir), enableTelemetry: false };
   }
@@ -191,7 +191,7 @@ describe('feedback dispatch seam — handleWorkflow envelope (INV-5b)', () => {
   /** Records feedback through the real dispatch path and checks the retained envelope. */
   it('Feedback_ThroughComposite_ReturnsEnvelopeWithoutNextActions', async () => {
     const ctx = makeCtx(stateDir);
-    const result = await handleWorkflow(
+    const result = await handleOrchestrate(
       { action: 'feedback', message: 'dispatched via the composite' },
       ctx,
     );
@@ -208,7 +208,7 @@ describe('feedback dispatch seam — handleWorkflow envelope (INV-5b)', () => {
   /** The list of valid actions in the error must include `feedback`. */
   it('Feedback_UnknownAction_StillRejectsWithValidActions', async () => {
     const ctx = makeCtx(stateDir);
-    const result = await handleWorkflow({ action: 'nonsense' }, ctx);
+    const result = await handleOrchestrate({ action: 'nonsense' }, ctx);
     expect(result.success).toBe(false);
     expect(result.error?.code).toBe('UNKNOWN_ACTION');
     expect(result.error?.validActions).toContain('feedback');

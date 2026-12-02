@@ -19,7 +19,7 @@ Run the preview first:
 remit onboard --dry-run --json
 ```
 
-Summarize the planned writes, including any agent configuration, skills, or hook bindings. If the repo uses `.remit.yaml` and the preview proposes a new `.remit.yml`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run `remit onboard --json`. Use `--no-hooks` if the user wants to skip the SessionStart binding. Keep the existing config and leave `--force` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
+Summarize the planned changes to agent configuration and skills. If the repo uses `.remit.yaml` and the preview proposes a new `.remit.yml`, resolve which filename the repo will keep before applying. If the user asked for a preview, report the plan and stop there. When onboarding changes are authorized, run `remit onboard --json`. Onboarding leaves existing hook bindings in place. Keep the existing config and leave `--force` off. Review the resulting diff and use a new preview to diagnose a partially applied run.
 
 ## Review the verification setup
 

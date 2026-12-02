@@ -8,11 +8,11 @@
  * of the dispatcher, and it trims itself until it is within the budget.
  */
 
+import { PREPARE_COMPILER_VERSION } from '../../contract/capsule/compiler-version.js';
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
 import { ArtifactIdSchema } from '../../workflow/admission/types.js';
 import { estimateOutputTokens, SUMMARY_FIRST_PAGE_ITEMS } from '../../dispatch/core/economy.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 
 export const PREPARE_ECONOMY_BUDGET_TOKENS = 8000;
 
@@ -156,7 +156,7 @@ export function summarizePreparedCapsuleReceipt(data: unknown): PreparedCapsuleR
       definitionVersion: receipt.definitionVersion,
       tailSequence: receipt.tailSequence,
       bundleRefs: receipt.bundleRefs,
-      ...(compilerPolicy(receipt.capsule?.provenance?.compilerVersion).immutable
+      ...(receipt.capsule?.provenance?.compilerVersion === PREPARE_COMPILER_VERSION
         && typeof receipt.workflowId === 'string' && typeof receipt.capsuleVersion === 'number'
         ? { detailRead: preparedDetailInvocation(receipt.workflowId, receipt.capsuleVersion, 0, 10) } : {}),
       ...(recorded !== undefined

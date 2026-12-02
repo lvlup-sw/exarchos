@@ -4,7 +4,7 @@
  * The segment compiler, the delegated evidence kinds of prepare and the severity wrapper read this table.
  * The walkers that need owners, emissions, effects or gate classes read the registry with this table added.
  *
- * A call of a step name through the CLI or MCP gets the refusal of its row in the retired-action table.
+ * Step names are internal and do not appear in the public verb registry.
  * In process, handleOrchestrate and the segments that settle runs through the executor reach the steps.
  */
 import { coercedNonnegativeInt, coercedPositiveInt, coercedRecord } from '../coerce.js';
@@ -410,7 +410,7 @@ export const INTERNAL_STEPS: readonly ContractedToolAction[] = Object.freeze([
       gate: { blocking: true, gateClass: 'invariant-conformance' },
       /**
        * The schema requires `auditPrompt` and `auditInvariantIds`, because a consumer acts on the audit prompt.
-       * `architecture/audit-delivery-closure.ts` fails if either field becomes optional.
+       * `tools/conformance/src/censuses/audit-delivery-closure.ts` fails if either field becomes optional.
        */
       outputSchema: withCappedShape(CheckInvariantConformanceOutputSchema),
       /**

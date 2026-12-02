@@ -4,7 +4,7 @@
  * These tests assert that each copy gives the same digest as its source.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { digestText, digestTree } from '../../../src/install/artifact-agreement.js';
+import { digestText, digestTree } from '../../../tools/conformance/src/install/artifact-agreement.js';
 
 /** The part of the dynamically imported `authority-digest` module that these tests use. */
 type TextDigester = { digestText: (t: string) => string };

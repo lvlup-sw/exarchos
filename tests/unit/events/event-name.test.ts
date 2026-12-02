@@ -21,7 +21,6 @@ import {
   EmptyGrammarVocabularyError,
   MalformedEventNameError,
   EVENT_NAME_DEFECTS,
-  EVENT_NAME_MIGRATION_NOTE,
   EVENT_NAME_PATTERN,
   LOWER_ALPHA,
   WORD_SEPARATORS,
@@ -230,11 +229,7 @@ describe('EventName_RetiredPattern_IsSupersededInBothDirections', () => {
   });
 });
 
-describe('EventName_AssertWellFormed_ThrowsAndNamesTheMigration', () => {
-  /**
-   * The message must name the migration note. The name was legal before the migration, so an
-   * error that says only "invalid" does not tell the user what changed.
-   */
+describe('EventName_AssertWellFormed_ReportsTheDefect', () => {
   it.each(NEWLY_REFUSED)('$name throws a MalformedEventNameError carrying $defect', ({ name, defect }) => {
     expect(() => {
       assertWellFormedEventName(name);
@@ -250,7 +245,7 @@ describe('EventName_AssertWellFormed_ThrowsAndNamesTheMigration', () => {
     if (caught instanceof MalformedEventNameError) {
       expect(caught.eventName).toBe(name);
       expect(caught.defect).toBe(defect);
-      expect(caught.message).toContain(EVENT_NAME_MIGRATION_NOTE);
+      expect(caught.message).toContain(defect);
       expect(caught.message).toContain(name);
     }
   });
@@ -261,9 +256,10 @@ describe('EventName_AssertWellFormed_ThrowsAndNamesTheMigration', () => {
     }).not.toThrow();
   });
 
-  /** A pointer that nobody can follow reads as an answer, so the note must have a real path shape. */
-  it('the migration note it points at is a real path shape', () => {
-    expect(EVENT_NAME_MIGRATION_NOTE).toMatch(/^docs\/migrations\/[\w.-]+\.md$/);
+  it('shows an example event name that the registration grammar accepts', () => {
+    const example = 'workflow.task_started';
+    expect(isWellFormedEventName(example)).toBe(true);
+    expect(() => assertWellFormedEventName('my-app.started2')).toThrow(example);
   });
 });
 

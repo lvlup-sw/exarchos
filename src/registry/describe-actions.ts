@@ -1,7 +1,7 @@
 import { EnvelopeSchema } from '../contract/schemas/envelope.js';
 import { EventDescribeOutputSchema, WorkflowDescribeOutputSchema } from '../contract/schemas/describe.js';
 import { vacuityWaiver, withCappedShape } from '../output-schema-declaration.js';
-import type { VacuityWaiverId } from '../output-schema-vacuity-allowlist.js';
+import type { VacuityWaiverId } from '../output-schema-declaration.js';
 import { z } from 'zod';
 import { none, withActionContract, type ActionContract } from './action-contract.js';
 import { READ_ONLY_LOCAL } from './annotations.js';

@@ -10,6 +10,7 @@
  * @oracle-sources: ../../../../src/verbs/prepare/economy.ts, the receipts that this file builds around capsules of the real compiler and the response that the dispatcher seam returns for each
  */
 
+import { currentCompileInput } from '../../../helpers/capsule/current-compile-input.js';
 import { describe, expect, it } from 'vitest';
 
 import { capsuleDigest } from '../../../../src/contract/capsule/capsule-digest.js';
@@ -75,7 +76,7 @@ function receiptOf(recompile?: PreparedRecompile): PreparedCapsuleReceipt {
   );
   if (!partition.ok) throw new Error(partition.refusal.message);
   const capsuleVersion = recompile === undefined ? 1 : recompile.priorCapsuleVersion + 1;
-  const compiled = compileDelegationCapsule({
+  const compiled = compileDelegationCapsule(currentCompileInput({
     workflowId: WORKFLOW,
     capsuleVersion,
     lowered,
@@ -91,7 +92,7 @@ function receiptOf(recompile?: PreparedRecompile): PreparedCapsuleReceipt {
     verificationSequence: (riskTier, boundaryTouching) =>
       resolveVerificationPolicy(riskTier, boundaryTouching).sequence,
     compiledAt: '2026-09-12T00:00:00.000Z',
-  });
+  }));
   if (!compiled.ok) throw new Error(compiled.refusal.message);
   const digest = capsuleDigest(compiled.capsule);
   return {
@@ -318,7 +319,6 @@ describe('the capped prepare receipt', () => {
     expect(Object.keys(WorkflowPreparedData.shape)).toContain(BUNDLE_REF_FIELD);
 
     const receipt = receiptOf();
-    receipt.capsule.provenance.compilerVersion = 'remit-prepare-8';
     const taskIds = receipt.capsule.graph.tasks.map((task) => task.taskId);
     expect(taskIds).toHaveLength(LARGE_BATCH);
     expect(Object.keys(receipt.capsule.settlementContract.taskVerification ?? {}).sort()).toStrictEqual(
@@ -338,10 +338,9 @@ describe('the capped prepare receipt', () => {
     expect(declared.safeParse(JSON.parse(JSON.stringify(toEnvelope(dispatched)))).success).toBe(true);
   });
 
-  /** Compiler-eight summary presentation preserves the full original receipt and exact historical read arguments. */
-  it('PrepareEconomy_Compiler8Invocation_PreservesOriginalReceipt', () => {
+  /** Summary presentation preserves the full original receipt and exact read arguments. */
+  it('PrepareEconomy_TypedInvocation_PreservesOriginalReceipt', () => {
     const receipt = receiptOf();
-    receipt.capsule.provenance.compilerVersion = 'remit-prepare-8';
     const original = structuredClone(receipt);
     const summary = summarizePreparedCapsuleReceipt(receipt);
     expect(summary.detailRead).toEqual({ action: 'read_prepared_capsule',
@@ -351,15 +350,9 @@ describe('the capped prepare receipt', () => {
     expect(receipt).toEqual(original);
   });
 
-  /** A compiler 8-vcs receipt keeps the same custody pointer as compiler 8. A compiler outside the immutable policy gets none. */
-  it('PrepareEconomy_Compiler8VcsInvocation_KeepsTheCustodyPointer', () => {
+  it('PrepareEconomy_UnsupportedCompiler_OmitsTheCustodyPointer', () => {
     const receipt = receiptOf();
-    receipt.capsule.provenance.compilerVersion = 'remit-prepare-8-vcs';
-    const summary = summarizePreparedCapsuleReceipt(receipt);
-    expect(summary.detailRead).toEqual({ action: 'read_prepared_capsule',
-      arguments: { streamId: receipt.workflowId, capsuleVersion: receipt.capsuleVersion, offset: 0, limit: 10 } });
-    expect(estimateOutputTokens(summary)).toBeLessThanOrEqual(PREPARE_ECONOMY_BUDGET_TOKENS);
-    for (const compilerVersion of ['remit-prepare-7', 'remit-prepare-8-other', 'capsule-compiler-0']) {
+    for (const compilerVersion of ['remit-prepare-7', 'remit-prepare-8', 'remit-prepare-8-vcs', 'remit-prepare-9']) {
       receipt.capsule.provenance.compilerVersion = compilerVersion;
       expect(summarizePreparedCapsuleReceipt(receipt).detailRead, compilerVersion).toBeUndefined();
     }

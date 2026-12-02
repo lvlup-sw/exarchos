@@ -9,13 +9,9 @@ import {
   collectConfigDeprecations,
   DEV_CATALOG_PATH,
   DEV_CATALOG_DEPRECATION_CODE,
-  MUTATION_COMMAND_RETIRED_CODE,
-  MUTATION_REVIEW_RETIRED_CODE,
-  VCS_KEY_RETIRED_CODE,
-  FEEDBACK_UPSTREAM_RETIRED_CODE,
 } from '../../../src/config/remit-config-schema.js';
 import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
-import { resolveCatalogSources } from '../../../src/architecture/catalog-sources.js';
+import { resolveCatalogSources } from '../../../src/workflow/policy/catalog-sources.js';
 
 describe('RemitConfigSchema — toolchains (tier 3)', () => {
   it('accepts a user-declared toolchain with markers + commands', () => {
@@ -145,250 +141,36 @@ describe('RemitConfigSchema', () => {
     const result = RemitConfigSchema.safeParse({ test: '' });
     expect(result.success).toBe(false);
   });
-
-  it('schema_HandoffLintHardFailTrue_Validates', () => {
-    const result = RemitConfigSchema.safeParse({
-      handoffLint: { hardFail: true },
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.handoffLint?.hardFail).toBe(true);
-    }
-  });
-
-  it('schema_HandoffLintHardFailFalse_Validates', () => {
-    const result = RemitConfigSchema.safeParse({
-      handoffLint: { hardFail: false },
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.handoffLint?.hardFail).toBe(false);
-    }
-  });
-
-  it('schema_HandoffLintAbsent_Validates', () => {
-    const result = RemitConfigSchema.safeParse({ test: 'bun test' });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.handoffLint).toBeUndefined();
-    }
-  });
-
-  /** `hardfail` is a lowercase typo of `hardFail`. */
-  it('schema_HandoffLintUnknownField_Rejected', () => {
-    const result = RemitConfigSchema.safeParse({
-      handoffLint: { hardfail: true },
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('schema_CliFollowPollIntervalMs_Validates', () => {
-    const result = RemitConfigSchema.safeParse({
-      cli: { followPollIntervalMs: 100 },
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.cli?.followPollIntervalMs).toBe(100);
-    }
-  });
-
-  it('schema_CliFollowPollIntervalMs_AcceptsLargeValue', () => {
-    const result = RemitConfigSchema.safeParse({
-      cli: { followPollIntervalMs: 5000 },
-    });
-    expect(result.success).toBe(true);
-  });
-
-  /** A 0 ms interval makes the loop spin. */
-  it('schema_CliFollowPollIntervalMs_RejectsZero', () => {
-    const result = RemitConfigSchema.safeParse({
-      cli: { followPollIntervalMs: 0 },
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('schema_CliFollowPollIntervalMs_RejectsNegative', () => {
-    const result = RemitConfigSchema.safeParse({
-      cli: { followPollIntervalMs: -50 },
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('schema_CliFollowPollIntervalMs_RejectsNonInteger', () => {
-    const result = RemitConfigSchema.safeParse({
-      cli: { followPollIntervalMs: 12.5 },
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it('schema_CliBlockAbsent_Validates', () => {
-    const result = RemitConfigSchema.safeParse({ test: 'bun test' });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.data.cli).toBeUndefined();
-    }
-  });
-
-  /** `followPollIntervalMS` is a case typo of `followPollIntervalMs`. */
-  it('schema_CliUnknownField_Rejected', () => {
-    const result = RemitConfigSchema.safeParse({
-      cli: { followPollIntervalMS: 100 },
-    });
-    expect(result.success).toBe(false);
-  });
 });
 
-/**
- * The top-level `mutation` key and the `commands.mutation` key of a toolchain are retired. The schema still
- * accepts both, so an existing file keeps loading. The parse removes both, and `collectConfigDeprecations`
- * reports one migration finding for each key.
- */
-describe('RemitConfigSchema — retired mutation command keys', () => {
-  it('RetiredMutationKeys_StillParse_AreRemoved_AndEachGetsAMigrationFinding', () => {
-    const document = {
-      mutation: 'npx stryker run',
-      toolchains: [
-        { id: 'rust', markers: ['Cargo.toml'], commands: { test: 'cargo test', mutation: 'cargo mutants' } },
-        { id: 'zig', markers: ['build.zig'], commands: { test: 'zig build test' } },
-      ],
-    };
-
-    const result = RemitConfigSchema.safeParse(document);
-
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect('mutation' in result.data).toBe(false);
-      expect(result.data.toolchains?.map((t) => 'mutation' in t.commands)).toEqual([false, false]);
-      expect(result.data.toolchains?.[0]?.commands.test).toBe('cargo test');
-    }
-    expect(collectConfigDeprecations(document)).toEqual([
-      {
-        code: MUTATION_COMMAND_RETIRED_CODE,
-        key: 'mutation',
-        replacement: null,
-        message: expect.stringContaining('Delete the key'),
-      },
-      {
-        code: MUTATION_COMMAND_RETIRED_CODE,
-        key: 'toolchains[0].commands.mutation',
-        replacement: null,
-        message: expect.stringContaining('Delete the key'),
-      },
-    ]);
+describe('Remit config rejects removed fields', () => {
+  it('ConfigSchema_RejectsRemovedHandoffAndFollowOptions', () => {
+    expect(RemitConfigSchema.safeParse({ handoffLint: { hardFail: true } }).success).toBe(false);
+    expect(RemitConfigSchema.safeParse({ cli: { followPollIntervalMs: 100 } }).success).toBe(false);
   });
 
-  /** The retired keys keep the safe-command check, so a key with shell metacharacters still fails the load. */
-  it('RetiredMutationKeys_StillRejectAnUnsafeCommand', () => {
-    expect(RemitConfigSchema.safeParse({ mutation: 'rm -rf / ; echo pwned' }).success).toBe(false);
-    expect(
-      RemitConfigSchema.safeParse({
-        toolchains: [{ id: 'x', markers: ['x.toml'], commands: { mutation: 'a | b' } }],
-      }).success,
-    ).toBe(false);
-  });
-});
-
-/**
- * No producer writes the `mutation-adequacy` review, so its settings have no effect and a required review of that name blocks its transition.
- * The schema still accepts the settings, so an existing file keeps loading. The parse removes them, and the loader reports each one.
- */
-describe('RemitConfigSchema — retired mutation review settings', () => {
-  /** The parse removes the enforcement key, the gate and the required review, and keeps the other settings. */
-  it('RetiredMutationReviewSettings_AreRemovedAndReported', () => {
-    const document = {
-      review: { 'mutation-enforcement': 'block', gates: { 'mutation-adequacy': { enabled: true }, 'security-scan': { blocking: true } } },
-      workflow: { 'required-reviews': ['mutation-adequacy', 'security'] },
-    };
-    const parsed = FullRemitConfigSchema.parse(document);
-
-    expect(parsed.review).toEqual({ gates: { 'security-scan': { blocking: true } } });
-    expect(parsed.workflow?.['required-reviews']).toEqual(['security']);
-    expect(collectConfigDeprecations(document)).toEqual([
-      { code: MUTATION_REVIEW_RETIRED_CODE, key: 'review.mutation-enforcement', replacement: null, message: expect.stringContaining('Delete it') },
-      { code: MUTATION_REVIEW_RETIRED_CODE, key: 'review.gates.mutation-adequacy', replacement: null, message: expect.stringContaining('Delete it') },
-      { code: MUTATION_REVIEW_RETIRED_CODE, key: 'workflow.required-reviews.mutation-adequacy', replacement: null, message: expect.stringContaining('Delete it') },
-    ]);
+  it('ConfigSchema_RejectsRemovedMutationCommands', () => {
+    expect(RemitConfigSchema.safeParse({ mutation: 'npm run mutate' }).success).toBe(false);
+    expect(RemitConfigSchema.safeParse({
+      toolchains: [{ id: 'rust', markers: ['Cargo.toml'], commands: { test: 'cargo test', mutation: 'cargo mutants' } }],
+    }).success).toBe(false);
   });
 
-  /** A document with no retired mutation review setting gives no finding and keeps its settings unchanged. */
-  it('ConfigWithoutRetiredMutationReview_KeepsItsSettingsAndReportsNothing', () => {
+  it('ConfigSchema_RejectsRemovedMutationEnforcement', () => {
+    expect(FullRemitConfigSchema.safeParse({ review: { 'mutation-enforcement': 'block' } }).success).toBe(false);
+  });
+
+  it('ConfigSchema_KeepsValidReviewAndWorkflowSettings', () => {
     const document = { review: { gates: { 'security-scan': { blocking: true } } }, workflow: { 'required-reviews': ['security'] } };
-
     expect(FullRemitConfigSchema.parse(document)).toMatchObject(document);
     expect(collectConfigDeprecations(document)).toEqual([]);
   });
-});
 
-/**
- * The top-level `vcs` key is retired, because Remit builds no VCS provider. A file with the key
- * still parses, the full parse removes it, and the loader reports one migration finding.
- */
-describe('FullRemitConfigSchema — retired vcs key', () => {
-  it('RetiredVcsKey_StillParses_IsRemoved_AndGetsAMigrationFinding', () => {
-    const document = { vcs: { provider: 'github' }, tools: { 'default-branch': 'main' } };
-
-    const result = FullRemitConfigSchema.safeParse(document);
-
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect('vcs' in result.data).toBe(false);
-      expect(result.data.tools?.['default-branch']).toBe('main');
-    }
-    expect(collectConfigDeprecations(document)).toEqual([
-      {
-        code: VCS_KEY_RETIRED_CODE,
-        key: 'vcs',
-        replacement: null,
-        message: expect.stringContaining('Delete the key'),
-      },
-    ]);
-    expect(collectConfigDeprecations({ tools: { 'default-branch': 'main' } })).toEqual([]);
-  });
-
-  /** Nothing reads the key, so any value of it parses. A stale provider or an unknown sub-key gives only the migration finding. */
-  it.each([
-    ['a provider that the old enum did not hold', { provider: 'bitbucket' }],
-    ['an unknown sub-key', { provider: 'github', token: 'x' }],
-    ['a scalar', 'github'],
-  ])('RetiredVcsKey_WithAnyValue_StillParses_%s', (_label, vcs) => {
-    const document = { vcs, tools: { 'default-branch': 'main' } };
-
-    const result = FullRemitConfigSchema.safeParse(document);
-
-    expect(result.success).toBe(true);
-    if (result.success) expect('vcs' in result.data).toBe(false);
-    expect(collectConfigDeprecations(document).map((finding) => finding.code)).toEqual([VCS_KEY_RETIRED_CODE]);
-  });
-});
-
-/**
- * The `feedback` block is retired, because feedback stays in the local event store. Both schemas still accept the block,
- * so an existing file keeps loading. The parse removes it, and `collectConfigDeprecations` reports one migration finding.
- */
-describe('RemitConfigSchema — retired feedback block', () => {
-  it('RetiredFeedbackBlock_StillParses_IsRemoved_AndGetsAMigrationFinding', () => {
-    const document = { feedback: { upstream: 'https://feedback.example.test/report' } };
-
-    const base = RemitConfigSchema.safeParse(document);
-    const full = FullRemitConfigSchema.safeParse(document);
-
-    expect(base.success).toBe(true);
-    expect(full.success).toBe(true);
-    if (base.success) expect('feedback' in base.data).toBe(false);
-    if (full.success) expect('feedback' in full.data).toBe(false);
-    expect(collectConfigDeprecations(document)).toEqual([
-      {
-        code: FEEDBACK_UPSTREAM_RETIRED_CODE,
-        key: 'feedback',
-        replacement: null,
-        message: expect.stringContaining('Delete the key'),
-      },
-    ]);
-  });
-
-  /** A document with no `feedback` block gets no finding for it. */
-  it('NoFeedbackBlock_GetsNoFeedbackFinding', () => {
-    expect(collectConfigDeprecations({ test: 'npm test' })).toEqual([]);
+  it('ConfigSchema_RejectsRemovedVcsAndFeedbackBlocks', () => {
+    expect(FullRemitConfigSchema.safeParse({ vcs: { provider: 'github' } }).success).toBe(false);
+    const feedback = { feedback: { upstream: 'https://feedback.example.test/report' } };
+    expect(FullRemitConfigSchema.safeParse(feedback).success).toBe(false);
+    expect(RemitConfigSchema.safeParse(feedback).success).toBe(false);
   });
 });
 

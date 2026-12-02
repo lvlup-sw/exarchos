@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { loadRemitConfig, loadRemitConfigOutcome, walkToRepoRoot } from '../../../src/config/load-remit-config.js';
-import { readInvariantsConfig } from '../../../src/architecture/invariants-loader.js';
+import { readInvariantsConfig } from '../../../src/workflow/policy/invariants-loader.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
 /**

@@ -147,7 +147,7 @@ export interface GateRunnerDependencies {
   /**
    * Whether the runner appends the `gate.executed` signal. Defaults to `true`, and then the
    * runner is the only producer of that signal for the gate class. Set it to `false` only for
-   * a legacy provider that emits its own row, so that each gate class keeps one producer.
+   * a provider that emits its own row, so that each gate class keeps one producer.
    */
   readonly emitGateExecuted?: boolean;
 }
@@ -649,7 +649,7 @@ export async function runGate(
   }
 }
 
-/** Explicit name for callers migrating from direct provider handlers. */
+/** Runs a gate and records its evidence. */
 export const runGateWithEvidence = runGate;
 
 /**

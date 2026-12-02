@@ -1,4 +1,4 @@
-// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28) — the composition root for the
+// the composition root for the
 // `outputSchema` vacuity census. It has no production importer by design, because it binds an
 // instrument that governs the tool registry. Its consumers are tests and audit tools, such as the
 // `output-schema-ratchet-guard` CI entrypoint. Delete it with the census.
@@ -20,7 +20,7 @@ import {
   VACUITY_ALLOWLIST_IDS,
   VACUITY_RETIRED_IDS,
   type VacuityWaiverEntry,
-} from '../../../../src/output-schema-vacuity-allowlist.js';
+} from '../output-schema-vacuity-allowlist.js';
 import {
   VACUITY_EXPIRY_HORIZON,
   VACUITY_SEED_DIGEST_ALGORITHM,

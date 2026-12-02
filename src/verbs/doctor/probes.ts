@@ -20,9 +20,9 @@ import {
 } from '../../runtime/agent-environment-detector.js';
 import { loadRemitConfig } from '../../config/load-remit-config.js';
 import type { ConfigDeprecation } from '../../config/remit-config-schema.js';
-import { resolveEffectiveCatalog } from '../../architecture/resolve-effective-catalog.js';
-import { resolveCatalogSources } from '../../architecture/catalog-sources.js';
-import { ReservedNamespaceError } from '../../architecture/catalog-merge.js';
+import { resolveEffectiveCatalog } from '../../workflow/policy/resolve-effective-catalog.js';
+import { resolveCatalogSources } from '../../workflow/policy/catalog-sources.js';
+import { ReservedNamespaceError } from '../../workflow/policy/catalog-merge.js';
 import { resolveVerificationRuntime } from '../../config/test-runtime-resolver.js';
 import { resolveVerificationPolicy } from '../../workflow/verification-policy-resolver.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../config/resolve.js';

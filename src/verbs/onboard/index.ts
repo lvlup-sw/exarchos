@@ -42,7 +42,7 @@ export interface HandleOnboardArgs {
   readonly dryRun?: boolean;
   /** Overwrite hand-edited config. Without it, the run keeps that config. */
   readonly force?: boolean;
-  /** Skip cleanup of legacy hook bindings. */
+  /** Accepted for existing scripts. Onboard leaves hook bindings alone. */
   readonly noHooks?: boolean;
   /** Output projection hint (the carrier is shape-stable across both). */
   readonly format?: 'table' | 'json';
@@ -143,7 +143,7 @@ async function verify(
   };
 }
 
-/** Builds the {@link ApplyCtx} for a run. `--no-hooks` replaces the hook installer with a no-op. */
+/** Builds the {@link ApplyCtx} for a run. */
 function buildApplyCtx(deps: OnboardDeps, args: HandleOnboardArgs): ApplyCtx {
   const ctx: ApplyCtx = {
     repoRoot: deps.repoRoot,
@@ -304,7 +304,7 @@ function defaultRunDoctorChecks(
 }
 
 /**
- * Production deps include the init writers, doctor checks, legacy wiring cleanup, and local skills copy. `apply` routes an `install` step to `installStep` on the CLI surface
+ * Production deps include the init writers, doctor checks, and local skills copy. `apply` routes an `install` step to `installStep` on the CLI surface
  * only. `repoRoot` is the dispatch cwd.
  */
 export function defaultOnboardDeps(

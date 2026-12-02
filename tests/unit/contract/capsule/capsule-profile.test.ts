@@ -15,7 +15,7 @@ import {
   baseValidCapsule,
   profiledValidCapsule,
   scopedValidCapsule,
-} from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+} from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { CAPSULE_SCHEMA_FILE } from '../../../../src/contract/capsule/remit-capsule-schema.js';
 
 /** True for a JSON object, which Ajv can compile as a schema. */

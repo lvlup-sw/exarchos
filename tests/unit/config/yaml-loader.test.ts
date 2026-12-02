@@ -43,10 +43,6 @@ review:
       new-files: 0.10
       infra-config: 0.15
       cross-module: 0.10
-vcs:
-  provider: github
-  settings:
-    auto-merge-strategy: squash
 workflow:
   skip-phases:
     - plan-review
@@ -71,7 +67,7 @@ hooks:
     expect(result.review?.dimensions?.D3).toBe('warning');
     expect(result.review?.gates?.['security-scan']?.enabled).toBe(true);
     expect(result.review?.routing?.['coderabbit-threshold']).toBe(0.6);
-    expect(result.vcs).toBeUndefined();
+    expect(result).not.toHaveProperty('vcs');
     expect(result.workflow?.['skip-phases']).toEqual(['plan-review']);
     expect(result.workflow?.['max-fix-cycles']).toBe(2);
     expect(result.tools?.['default-branch']).toBe('main');
@@ -93,12 +89,12 @@ hooks:
     expect(result.tools?.['default-branch']).toBe('trunk');
   });
 
-  /** A file with the retired `vcs` key still loads. The parse removes the key, so the config holds no `vcs`. */
-  it('loadProjectConfig_RetiredVcsKey_LoadsAndIsRemoved', async () => {
+  /** The lenient reader keeps valid project sections after strict validation fails. */
+  it('loadProjectConfig_UnknownVcsKey_KeptOutOfProjectSections', async () => {
     const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
     fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'vcs:\n  provider: github\ntools:\n  default-branch: main\n', 'utf-8');
     const result = loadProjectConfig(tmpDir);
-    expect(result.vcs).toBeUndefined();
+    expect(result).not.toHaveProperty('vcs');
     expect(result.tools?.['default-branch']).toBe('main');
   });
 
@@ -156,7 +152,7 @@ describe('discoverProjectRoot', () => {
     const { discoverProjectRoot } = await import('../../../src/config/yaml-loader.js');
     const childDir = path.join(tmpDir, 'src', 'deep');
     fs.mkdirSync(childDir, { recursive: true });
-    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'vcs:\n  provider: github\n', 'utf-8');
+    fs.writeFileSync(path.join(tmpDir, '.remit.yml'), 'tools:\n  default-branch: main\n', 'utf-8');
     const result = await isolatedSync(() => discoverProjectRoot(childDir));
     expect(result).toBe(tmpDir);
   });
@@ -201,14 +197,14 @@ describe('discoverProjectRoot', () => {
     /**
      * `checkpoint` is not in the `SECTION_KEYS` fallback list, so it survives only when full
      * validation passes. The fallback also recovers `agents`, so `agents` alone proves nothing.
-     * The `mutation` key of the other reader must not be in the project slice.
+     * The `test` key of the other reader stays out of the project slice.
      */
     it('loadProjectConfig_ForeignReaderKey_ValidatesWithoutDegrading', async () => {
       const { loadProjectConfig } = await import('../../../src/config/yaml-loader.js');
       fs.writeFileSync(
         path.join(tmpDir, '.remit.yml'),
         [
-          'mutation: node scripts/stryker-adapter.mjs',
+          'test: npm run test:run',
           'agents:',
           '  default-model: opus',
           'checkpoint:',
@@ -221,7 +217,7 @@ describe('discoverProjectRoot', () => {
 
       expect(config.checkpoint?.['operation-threshold']).toBe(7);
       expect(config.agents?.['default-model']).toBe('opus');
-      expect(config).not.toHaveProperty('mutation');
+      expect(config).not.toHaveProperty('test');
     });
 
     /**

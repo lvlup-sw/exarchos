@@ -1,16 +1,15 @@
-/** Shared custody reads bind stored plans to their prepared rows. Legacy named lookup remains separate from strict latest authority. */
+/** Shared custody reads bind approved plans to their prepared rows. */
 import type { z } from 'zod';
 import type { TaskVerificationCoordinateSchema } from '../../contract/capsule/remit-capsule.js';
 import { capsuleDigest, contentDigest } from '../../contract/capsule/capsule-digest.js';
 import { decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
-import { compilerNamespace, compilerPolicy } from '../../contract/capsule/compiler-policy.js';
+import { PREPARE_COMPILER_VERSION } from '../../contract/capsule/compiler-version.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
 import { WorkflowPreparedData, type WorkflowPrepared } from '../../events/schemas.js';
 import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 import { readDesignRecord } from '../design-record/read.js';
 import type { DesignRecordSnapshot } from '../design-record/schema.js';
 import { validateDesignRecord } from '../design-record/validate.js';
-import { stagePathForDefinitionVersion } from '../stages/kernel.js';
 
 export interface PreparedAuthorityRow {
   readonly streamId: string;
@@ -27,14 +26,16 @@ export interface PreparedAuthoritySelection {
   readonly tail: number;
   readonly identity: string;
   readonly record: WorkflowPrepared;
-  readonly kind: 'typed' | 'legacy';
+  readonly kind: 'typed';
 }
 
 export type PreparedAuthority = PreparedBundleV1 & {
   readonly selection: PreparedAuthoritySelection;
-  readonly pinnedDefinition?: WorkflowDefinitionV1;
-  readonly skipPhases?: readonly string[];
-} & ({ readonly kind: 'typed'; readonly snapshot: DesignRecordSnapshot } | { readonly kind: 'legacy' });
+  readonly pinnedDefinition: WorkflowDefinitionV1;
+  readonly skipPhases: readonly string[];
+  readonly kind: 'typed';
+  readonly snapshot: DesignRecordSnapshot;
+};
 
 /** A malformed marker is an integrity error even when a newer record looks valid. */
 function markerOf(data: unknown): string | undefined {
@@ -49,7 +50,6 @@ export function selectPreparedAuthority(
   rows: readonly PreparedAuthorityRow[], streamId: string,
 ): PreparedAuthoritySelection | undefined {
   const prepared = rows.filter(row => row.type === 'workflow.prepared').sort((a, b) => a.sequence - b.sequence);
-  let typed = false;
   let selected: PreparedAuthoritySelection | undefined;
   const tail = rows.reduce((value, row) => Math.max(value, row.sequence), 0);
   for (const row of prepared) {
@@ -58,16 +58,13 @@ export function selectPreparedAuthority(
     }
     if (selected?.sequence === row.sequence) throw new Error('Duplicate prepared row sequence');
     const marker = markerOf(row.data);
-    if (typed && marker === undefined) throw new Error('Prepared plan marker cannot be removed');
-    typed ||= marker !== undefined;
     const record = WorkflowPreparedData.parse(row.data);
-    if (record.workflowId !== streamId) throw new Error('Prepared row workflow identity mismatch');
-    const policy = compilerPolicy(record.compilerVersion);
-    if (marker !== undefined && policy.integration && !policy.workflowStages
-      && stagePathForDefinitionVersion(record.workflowType, record.definitionVersion) === undefined) {
-      throw new Error('Prepared capsule predates the fixed stage paths. Start a new workflow from an approved typed plan.');
+    if (record.compilerVersion !== PREPARE_COMPILER_VERSION) {
+      throw new Error(`Unsupported prepared capsule compiler '${record.compilerVersion}'. Start a new workflow from an approved typed plan.`);
     }
-    selected = { streamId, sequence: row.sequence, tail, identity: contentDigest(row), record, kind: typed ? 'typed' : 'legacy' };
+    if (marker === undefined) throw new Error('Prepared capsule record requires its typed plan digest');
+    if (record.workflowId !== streamId) throw new Error('Prepared row workflow identity mismatch');
+    selected = { streamId, sequence: row.sequence, tail, identity: contentDigest(row), record, kind: 'typed' };
   }
   return selected;
 }
@@ -76,26 +73,21 @@ export function selectPreparedAuthority(
 export function recheckPreparedAuthority(selection: PreparedAuthoritySelection, rows: readonly PreparedAuthorityRow[]): boolean {
   try {
     const current = selectPreparedAuthority(rows, selection.streamId);
-    return current !== undefined && current.identity === selection.identity && current.kind === selection.kind;
+    return current !== undefined && current.identity === selection.identity;
   } catch {
     return false;
   }
 }
 
-/** Validate full definitions when present. Older kernel-only pins retain their unsupported transition route. */
-function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): WorkflowDefinitionV1 | undefined {
-  const namespace = compilerNamespace(record.compilerVersion);
-  if (bundle.definition.name !== record.workflowType && bundle.definition.name !== `${namespace}.${record.workflowType}`) {
+/** Validate the workflow definition whose digest the row pins. */
+function definitionOf(bundle: PreparedBundleV1, record: WorkflowPrepared): WorkflowDefinitionV1 {
+  if (bundle.definition.name !== record.workflowType && bundle.definition.name !== `remit.${record.workflowType}`) {
     throw new Error('Prepared workflow type does not match its definition');
   }
-  const required = record.planRecordDigest !== undefined || compilerPolicy(record.compilerVersion).fullDefinition;
   const parsed = WorkflowDefinitionV1Schema.safeParse(bundle.definition);
   if (!parsed.success) {
-    if (!required) return undefined;
     throw new Error('Invalid prepared definition');
   }
-  const skips = bundle.capsule.settlementContract.skipPhases;
-  if (required && skips === undefined) throw new Error('Prepared capsule is missing its frozen skip policy');
   return parsed.data;
 }
 
@@ -104,7 +96,7 @@ export function verifyPreparedCustody(selection: PreparedAuthoritySelection, bun
   const { record } = selection;
   const { capsule, definition } = bundle;
   const id = capsule.identity;
-  const digest = contentDigest(bundle.sourceDefinition ?? definition);
+  const digest = contentDigest(definition);
   if (record.workflowId !== selection.streamId || id.workflowId !== record.workflowId
     || id.capsuleVersion !== record.capsuleVersion || id.definitionVersion !== record.definitionVersion
     || id.designVersion !== record.designVersion || capsule.provenance.compilerVersion !== record.compilerVersion
@@ -112,20 +104,19 @@ export function verifyPreparedCustody(selection: PreparedAuthoritySelection, bun
     || digest !== id.definitionVersion) throw new Error('Prepared custody identity mismatch');
   const pinnedDefinition = definitionOf(bundle, record);
   const skipPhases = capsule.settlementContract.skipPhases;
-  const common = { ...bundle, selection, ...(pinnedDefinition ? { pinnedDefinition } : {}), ...(skipPhases !== undefined ? { skipPhases } : {}) };
-  if (selection.kind === 'legacy') {
-    if (bundle.designRecord !== undefined) throw new Error('Stored design record has no prepared plan marker');
-    return { ...common, kind: 'legacy' };
+  if (skipPhases === undefined) throw new Error('Prepared capsule is missing its frozen skip policy');
+  if (record.compilerVersion !== PREPARE_COMPILER_VERSION || record.planRecordDigest === undefined) {
+    throw new Error('Prepared authority requires the current compiler and its typed plan digest');
   }
   if (bundle.designRecord === undefined) throw new Error('Typed custody is missing its design record');
   const sources = capsule.provenance.sources.filter(source => source.sourceId === 'design-record');
   if (sources.length !== 1 || sources[0]?.digest !== record.planRecordDigest) throw new Error('Invalid design-record source binding');
-  const read = readDesignRecord(Buffer.from(bundle.designRecord.text, 'utf8'), bundle.designRecord.reference, {}, compilerNamespace(bundle.capsule.provenance.compilerVersion));
+  const read = readDesignRecord(Buffer.from(bundle.designRecord.text, 'utf8'), bundle.designRecord.reference);
   if (read.kind !== 'typed') throw new Error('Stored design record is not a valid typed plan');
   if (read.snapshot.digest !== record.planRecordDigest) throw new Error('Stored design record digest mismatch');
   const validation = validateDesignRecord(read.snapshot);
   if (!validation.passed) throw new Error(`Invalid whole plan: ${JSON.stringify(validation.findings)}`);
-  return { ...common, kind: 'typed', snapshot: read.snapshot };
+  return { ...bundle, selection, pinnedDefinition, skipPhases, kind: 'typed', snapshot: read.snapshot };
 }
 
 /** Load immutable custody before the commit. Missing or corrupt bytes never select an older authority. */
@@ -137,7 +128,7 @@ export async function loadPreparedCustody(
   return verifyPreparedCustody(selection, decodePreparedBundle(await bundleStore.resolve(ref.digest)));
 }
 
-/** Legacy named lookup checks capsule and definition digests. Missing references return undefined, while missing or corrupt bytes throw. */
+/** Named lookup checks capsule and definition digests. Missing references return undefined, while missing or corrupt bytes throw. */
 export async function capsuleOfRecord(
   record: WorkflowPrepared,
   bundleStore: Pick<RunBundleStore, 'resolve'>,
@@ -152,7 +143,7 @@ export async function capsuleOfRecord(
         `record did not pin (record ${record.capsuleDigest}, bytes ${actual})`,
     );
   }
-  const definitionDigest = contentDigest(decoded.sourceDefinition ?? decoded.definition);
+  const definitionDigest = contentDigest(decoded.definition);
   if (definitionDigest !== decoded.capsule.identity.definitionVersion) {
     throw new Error(
       `the prepared capsule v${record.capsuleVersion} on '${record.workflowId}' names definition ` +

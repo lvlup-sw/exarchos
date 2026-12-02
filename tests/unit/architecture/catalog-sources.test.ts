@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { resolveCatalogSources, type CatalogSource } from '../../../src/architecture/catalog-sources.js';
+import { resolveCatalogSources, type CatalogSource } from '../../../src/workflow/policy/catalog-sources.js';
 import type {
   RemitConfig,
   RemitConfigInput,

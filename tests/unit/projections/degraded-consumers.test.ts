@@ -17,9 +17,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import type { ToolResult } from '../../../src/format.js';
 import { EventStore } from '../../../src/events/store.js';
-import { handleView } from '../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../src/verbs/composite.js';
 import { foldToTail } from '../../../src/projections/fold-at-tail.js';
-import { handleWorkflow } from '../../../src/workflow/composite.js';
 import { getOrCreateMaterializer, resetMaterializerCache } from '../../../src/projections/views/tools.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { seedPatch, seedTransition, seedWorkflowStart } from '../../helpers/seed-workflow.js';
@@ -106,7 +105,7 @@ describe('#1855 — every readiness and workflow consumer answers', () => {
   }> = [
     {
       label: 'remit_view inspect',
-      run: () => handleView({ action: 'inspect', featureId: STREAM }, ctx),
+      run: () => handleOrchestrate({ action: 'inspect', featureId: STREAM }, ctx),
     },
   ];
 
@@ -138,7 +137,7 @@ describe('#1855 — every readiness and workflow consumer answers', () => {
 
     await injectStaleFold(1);
 
-    const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
+    const result = await handleOrchestrate({ action: 'inspect', featureId: STREAM }, ctx);
     expect(result.success, JSON.stringify(result.error)).toBe(true);
     const data = result.data as { state?: { phase?: string } } | undefined;
     expect(
@@ -151,7 +150,7 @@ describe('#1855 — every readiness and workflow consumer answers', () => {
 describe('#1855 — the reserved code still separates its neighbours', () => {
   /** The store answers truly that a stream has no events. So `inspect` must not report `PROJECTION_DEGRADED` for that stream. */
   it('DegradedResult_IsNotConfusableWithNoData', async () => {
-    const empty = await handleView({ action: 'inspect', featureId: 'never-written' }, ctx);
+    const empty = await handleOrchestrate({ action: 'inspect', featureId: 'never-written' }, ctx);
     expect(errorCode(empty)).not.toBe(PROJECTION_DEGRADED_ERROR_CODE);
     expect(isProjectionDegradedResult(empty)).toBe(false);
   });
@@ -162,7 +161,7 @@ describe('#1855 — the reserved code still separates its neighbours', () => {
     await injectStaleFold(1);
     await publishLiveDegradation();
 
-    const bogus = await handleWorkflow({ action: 'no_such_action', featureId: STREAM }, ctx);
+    const bogus = await handleOrchestrate({ action: 'no_such_action', featureId: STREAM }, ctx);
     expect(bogus.success).toBe(false);
     expect(errorCode(bogus)).toBe('UNKNOWN_ACTION');
     expect(isProjectionDegradedResult(bogus)).toBe(false);

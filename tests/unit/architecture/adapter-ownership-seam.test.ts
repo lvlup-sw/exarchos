@@ -6,7 +6,7 @@ import {
   runAdapterOwnershipCensus,
   ADAPTER_OWNERSHIP,
   type AdapterOwnershipRule,
-} from '../../../src/architecture/adapter-ownership-seam.js';
+} from '../../../tools/conformance/src/censuses/adapter-ownership-seam.js';
 import { scanEffectOccurrences, type EffectOccurrence } from '../../../src/architecture/effect-ledger.js';
 import { lexModule } from '../../../tools/test-helpers/module-lexer.js';
 

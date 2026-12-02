@@ -21,7 +21,7 @@ import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../
 import { storedRows } from '../helpers/replay/stored-rows.js';
 import { withHermeticEnv, type HermeticEnv } from '../helpers/hermetic.js';
 
-vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
+vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
 
 const TASK = 'task-1';
 const BATCH = 'batch-1';
@@ -483,7 +483,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
   }, CASE_TIMEOUT_MS);
 
   /**
-   * A workflow in `plan` cannot be prepared, and no capsule was prepared for it, so both verbs refuse.
+   * A prepare without approved plan terms refuses, and settle has no capsule to read.
    * Each refusal must carry the same code and message on both transports, and the CLI must exit with an error code.
    */
   it('prepareAndSettle_refusedOnEachTransport_envelopesMatchAfterNormalize', async () => {
@@ -496,7 +496,7 @@ describe('parity: remit orchestrate prepare and settle — flags and stdin', () 
       const [stdinPrepare, stdinSettle] = await withRequest(env, async (call) => {
         return [await call('orchestrate', prepareCall), await call('orchestrate', settleCall(fixture, 1))];
       });
-      expect(stdinPrepare.error).toMatchObject({ code: 'PHASE_NOT_PREPARABLE' });
+      expect(stdinPrepare.error).toMatchObject({ code: 'PREPARE_INTENT_REQUIRED' });
       expect(stdinSettle.error).toMatchObject({ code: 'CAPSULE_NOT_PREPARED' });
 
       const cliPrepare = await cli(env, ['prepare', '--feature-id', fixture.featureId, '--repo-root', env.gitDir]);

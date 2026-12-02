@@ -10,7 +10,7 @@ import * as path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { bench, describe } from 'vitest';
 
-import { generateWorkflowEvents } from '../../../../../src/projections/telemetry/benchmarks/cold-start.js';
+import { generateWorkflowEvents } from '../../../../benchmarks/cold-start-fixture.js';
 import { ViewMaterializer } from '../../../../../src/projections/views/materializer.js';
 import { SnapshotStore } from '../../../../../src/projections/views/snapshot-store.js';
 import {

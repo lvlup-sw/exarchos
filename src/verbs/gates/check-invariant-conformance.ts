@@ -23,21 +23,21 @@ import type { EventStore } from '../../events/store.js';
 import type { PluginFinding } from '../../review/check-catalog.js';
 import type { RemitConfig } from '../../config/remit-config-schema.js';
 import { loadRemitConfigOutcome } from '../../config/load-remit-config.js';
-import type { InvariantEntry } from '../../architecture/invariants-loader.js';
-import { projectCatalog } from '../../architecture/project-catalog.js';
+import type { InvariantEntry } from '../../workflow/policy/invariants-loader.js';
+import { projectCatalog } from '../../workflow/policy/project-catalog.js';
 import {
   resolveEffectiveCatalog,
   type ResolveEffectiveCatalogContext,
   type ResolveEffectiveCatalogResult,
-} from '../../architecture/resolve-effective-catalog.js';
-import { evaluateTree } from '../../architecture/check-evaluator.js';
-import { MatchBudget, MatchBudgetExceededError } from '../../architecture/check-pattern.js';
+} from '../../workflow/policy/resolve-effective-catalog.js';
+import { evaluateTree } from '../../workflow/policy/check-evaluator.js';
+import { MatchBudget, MatchBudgetExceededError } from '../../workflow/policy/check-pattern.js';
 import {
   projectAuditPrompt,
   EmptyAuditProjectionError,
   type AuditProjection,
-} from '../../architecture/audit-prompt.js';
-import { AUDIT_DELIVERY_OBLIGATIONS } from '../../architecture/audit-delivery-closure.data.js';
+} from '../../workflow/policy/audit-prompt.js';
+import { AUDIT_DELIVERY_OBLIGATIONS } from '../../workflow/policy/audit-delivery-closure.data.js';
 import {
   computeVerdict,
   generateVerdictReport,
@@ -52,9 +52,7 @@ import { runPhaseGateWithEvidence } from './gate-runner.js';
 import { requireGateEvent, sameOperationGateKey } from './gate-utils.js';
 
 /**
- * Test seam that supplies the invariant catalog with no disk IO. If a caller
- * injects it, the handler takes the legacy load-and-project path and does not
- * call `resolveEffectiveCatalog`.
+ * Supplies the invariant catalog directly, without reading files.
  */
 export type LoadInvariantsFn = () => InvariantEntry[];
 
@@ -83,13 +81,11 @@ export interface CheckInvariantConformanceArgs {
   /** Explicit config. Tests use it so that they do not read `.remit.yml`. */
   readonly config?: RemitConfig;
   /**
-   * Legacy test seam that supplies the catalog. If set, the handler takes the
-   * legacy load-and-project path and does not call `resolveEffectiveCatalog`.
+   * Supplies the catalog in tests. This loader overrides `resolveEffectiveCatalog`.
    */
   readonly loadInvariantsFn?: LoadInvariantsFn;
   /**
-   * Legacy test seam for the user-catalog layer. The handler reads it only on
-   * the legacy path, and a throw gives a HIGH finding. On the production path,
+   * Supplies the user-catalog layer when `loadInvariantsFn` is set. An exception gives a HIGH finding. In production,
    * the user layer comes from `config.invariants.catalogs`, and a malformed
    * user catalog shows in the resolver `unresolvedSources`.
    */
@@ -267,7 +263,7 @@ function evaluateCheckEntries(applicable: readonly InvariantEntry[], diff: strin
   const out: PluginFinding[] = [];
   const matchBudget = new MatchBudget();
   for (const entry of applicable) {
-    if (entry.enforcement?.mode !== 'check') continue;
+    if (entry.enforcement?.mode !== 'check' || 'evidence' in entry.enforcement.check) continue;
 
     let treeFindings: PluginFinding[];
     try {

@@ -18,7 +18,7 @@ import {
   digestText,
   type Artifact,
   type DigestEntry,
-} from '../../../src/install/artifact-agreement.js';
+} from '../../../tools/conformance/src/install/artifact-agreement.js';
 import { renderBindingBlock, BINDING_SOURCE_FILE } from '../../../src/install/binding.js';
 import { buildAllSkills } from '../../../src/install/build-skills.js';
 

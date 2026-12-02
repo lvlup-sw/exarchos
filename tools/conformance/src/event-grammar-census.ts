@@ -1,6 +1,4 @@
 /**
- * RESERVED(issue: #1473, owner: remit, expires: 2027-02-28)
- *
  * The event-name grammar census and its two-way ratchet. The co-located vitest states the
  * verdict. No production code imports this module, because it governs the event catalog. Delete
  * it when {@link EVENT_GRAMMAR_CONCESSIONS} has no entries, not before.

@@ -50,4 +50,4 @@ jobs:
 
       - name: Check for regressions
         continue-on-error: true
-        run: bash tools/audit/gates/check-benchmark-regression.sh --results benchmark-results.json --baselines src/projections/telemetry/benchmarks/baselines.json
+        run: bash tools/audit/gates/check-benchmark-regression.sh --results benchmark-results.json --baselines tests/benchmarks/baselines.json

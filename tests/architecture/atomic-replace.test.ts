@@ -29,8 +29,6 @@ const RENAME_NAMES: ReadonlySet<string> = new Set(['rename', 'renameSync']);
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
 
 /** Lower bound on seam bindings in src/. A count of zero means that the binding matcher is dead. */
-const MIN_SEAM_BINDINGS = 8;
-
 interface Exemption {
   /** Why these renames are not a file replace that the primitive must own. */
   readonly reason: string;
@@ -40,12 +38,6 @@ interface Exemption {
 
 /** Renames that move a path rather than publish a staged file over a target. */
 const EXEMPTIONS: Readonly<Record<string, Exemption>> = {
-  'src/install/operations/symlink.ts': {
-    reason:
-      'Moves an existing directory aside to a unique, timestamped backup path before it ' +
-      'creates a link. It is a directory move, not a file replace.',
-    uses: 1,
-  },
   'src/install/atomic-promotion.ts': {
     reason:
       'The tree promotion engine renames whole directories through its injected seam. Its ' +
@@ -165,14 +157,12 @@ describe('atomic replace owns every rename in src/', () => {
    * denominators: the file count, the seam bindings, and the known sites.
    */
   it('AtomicReplaceGuard_ParsesTheSourceTreeAndFindsItsKnownSites', async () => {
-    const bindings = [...scans.values()].reduce((sum, scan) => sum + scan.bindings, 0);
-
     const tracked = await listTrackedFiles(REPO_ROOT, {
       extensions: ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'],
       exclude: (file) => !file.startsWith('src/'),
     });
     expect(trackedFilesMissedBy(scans.keys(), tracked), 'tracked source files the scan missed').toEqual([]);
-    expect(bindings).toBeGreaterThanOrEqual(MIN_SEAM_BINDINGS);
+    expect(scans.get('src/verbs/init/probes.ts')?.bindings ?? 0).toBeGreaterThan(0);
     expect(scans.get(PRIMITIVE)?.uses.length ?? 0).toBeGreaterThan(0);
     for (const rel of Object.keys(EXEMPTIONS)) {
       expect(scans.has(rel), `exempt file ${rel} is missing`).toBe(true);

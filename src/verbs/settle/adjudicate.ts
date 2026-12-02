@@ -14,7 +14,6 @@
 
 import type { SettlementOutcome } from '../../contract/settlement-outcomes.js';
 import type { RemitCapsuleV1 } from '../../contract/capsule/remit-capsule.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { criticShapeFindings, judgeCritic, type CriticClaim, type CriticJudgement } from './critic.js';
 import type { CriticSegmentOutcome } from './critic.js';
 import { documentShapeFindings, judgeDocuments, type DocumentClaim, type DocumentObservation, type SettledDocument } from './document-stage.js';
@@ -431,7 +430,7 @@ export type ClaimScope =
   | { readonly kind: 'in-scope' }
   | { readonly kind: 'out-of-scope'; readonly cause: string; readonly message: string };
 
-/** The failure of the integration tip of a compiler 8-vcs settlement. `ref` is the full integration ref, and `message` gives the cause. */
+/** The failure of the integration tip of a settlement. `ref` is the full integration ref, and `message` gives the cause. */
 export interface IntegrationFailure {
   readonly ref: string;
   readonly message: string;
@@ -560,36 +559,6 @@ function supersededByRevision(
       `${met} is named by the revision to design version ${revisedTo}, ` +
       `which the stream recorded after capsule v${capsule.identity.capsuleVersion} was compiled. This ` +
       'capsule holds the earlier terms of the task: prepare again, and settle the batch under the new capsule',
-  };
-}
-
-/**
- * The finding for a required task that the batch does not claim, or undefined when the task needs no claim.
- * A task that the stream shows complete needs no claim, because the recorded completion is its result.
- * An incomplete task that a later revision names is stale, so its capsule can settle no new batch.
- * Each other task is a missing claim.
- */
-function unclaimedRequirementFinding(
-  capsule: RemitCapsuleV1,
-  required: string,
-  context: AdjudicationContext,
-): SettlementFinding | undefined {
-  if (context.taskComplete?.(required) === true) return undefined;
-  const revisedTo = context.supersedingDesignVersion?.(required);
-  if (revisedTo !== undefined) {
-    return supersededByRevision(
-      capsule,
-      required,
-      revisedTo,
-      'claims',
-      `settlement requires a result from task ${JSON.stringify(required)} and the batch carries none, and the task`,
-    );
-  }
-  return {
-    kind: 'missing-claim',
-    subject: required,
-    at: 'claims',
-    message: `settlement requires a result from task ${JSON.stringify(required)} and the batch carries none`,
   };
 }
 
@@ -729,7 +698,6 @@ export function adjudicateSettlement(
     decisions: 0,
   };
 
-  const immutable = compilerPolicy(capsule.provenance.compilerVersion).immutable;
   const dependent = new Set(capsule.graph.dependencies.map(edge => edge.to));
   const taskIds = new Set(capsule.graph.tasks.map((task) => task.taskId));
   const admissibleEvidence = new Set(capsule.contracts.evidenceKinds);
@@ -782,10 +750,8 @@ export function adjudicateSettlement(
     }
 
     if (claim.status !== undefined) {
-      if (immutable || context.taskComplete?.(claim.taskId) !== true) {
-        findings.push(incompleteClaimFinding(claim.taskId, claim.status, claim.reason, at));
-        return;
-      }
+      findings.push(incompleteClaimFinding(claim.taskId, claim.status, claim.reason, at));
+      return;
     } else {
       const declared = capsule.contracts.taskResults[claim.taskId];
       if (declared === undefined) {
@@ -800,7 +766,7 @@ export function adjudicateSettlement(
         return;
       }
 
-      if (immutable && dependent.has(claim.taskId)
+      if (dependent.has(claim.taskId)
         && (typeof claim.fields.forkCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(claim.fields.forkCommit))) {
         findings.push({ kind: 'field-type-mismatch', subject: 'forkCommit', at: `${at}.fields.forkCommit`,
           message: `task ${JSON.stringify(claim.taskId)} requires a canonical full forkCommit` });
@@ -920,16 +886,7 @@ export function adjudicateSettlement(
     accept(claim);
   });
 
-  for (const required of capsule.settlementContract.requiredResults) {
-    census.requiredResults += 1;
-    if (seen.has(required) || immutable) continue;
-    const finding = unclaimedRequirementFinding(capsule, required, context);
-    if (finding !== undefined) {
-      findings.push(finding);
-      continue;
-    }
-    if (context.verification?.has(required) === true) census.verification += 1;
-  }
+  census.requiredResults = capsule.settlementContract.requiredResults.length;
 
   deviations.forEach((deviation, i) => {
     const at = `deviations[${i}].deviationKind`;

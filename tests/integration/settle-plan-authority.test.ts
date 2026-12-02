@@ -53,6 +53,8 @@ async function store() {
     [A, await repo.worktreeFor(A, { 'compile.ts': 'export {};' })],
     [B, await repo.worktreeFor(B, { 'verify.ts': 'export {};' })],
   ]);
+  await repo.land(A);
+  await repo.land(B);
   const ctx: DispatchContext = { stateDir, eventStore: events, enableTelemetry: false };
   return { stateDir, backend, events, ctx, repo, scope, trees };
 }
@@ -67,8 +69,9 @@ function bundle(s: Store, version = 7, ids = [A, B]): PreparedBundleV1 {
   profile.staticAnalysis = { state: 'resolved', source: 'config', checks: [
     { name: 'lint', command: { state: 'resolved', argv: [process.execPath, 'check.cjs'], source: 'config' } },
   ] };
+  profile.integration.command = { state: 'resolved', argv: [process.execPath, 'check.cjs'], source: 'config' };
   const compiled = settlementFixture({ capsule, scope: s.scope, baseCommit: s.repo.baseCommit,
-    baseRef: 'main', profile, tasks: ids.map(id => task(id)) });
+    baseRef: s.repo.integrationBranch, profile, tasks: ids.map(id => task(id)) });
   return { capsule: compiled.capsule, definition: compiled.definition, designRecord: compiled.designRecord };
 }
 
@@ -152,7 +155,8 @@ describe('settle whole-plan authority', () => {
       }
       await prepare(s, named); await prepare(s, latest);
       const before = await s.events.query(STREAM);
-      expect((await settle(s)).error?.code).toBe('SEGMENT_INPUT_REFUSED');
+      const code = change === 'definition' ? 'CAPSULE_UNRESOLVED' : 'SEGMENT_INPUT_REFUSED';
+      expect((await settle(s)).error?.code).toBe(code);
       expect(await s.events.query(STREAM)).toEqual(before);
       expect(await settledRows(s)).toHaveLength(0);
     });

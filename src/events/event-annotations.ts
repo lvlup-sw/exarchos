@@ -5,10 +5,7 @@
 // Each entry comes from two measurements: the code that appends the event, and the reducers
 // and views that fold it.
 //
-// This module does not name `EventAnnotationSource`, not even as a type. The reachability checks
-// follow type-only imports, and that name makes `contract/declaration.ts` reachable from every
-// registration site. A registration site must not import that envelope. The proof that this table
-// implements the port is in `event-declarations.ts`.
+// Census consumers read this table through its registration lookup.
 
 import type { EventEmissionSource } from './schemas.js';
 import {

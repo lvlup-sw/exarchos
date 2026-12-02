@@ -13,7 +13,7 @@
 // is the output and exit status of the child process. The live exit status depends on the date,
 // so the file asserts a verdict, not a green run.
 //
-// @oracle-sources: ../../../src/output-schema-vacuity-allowlist.ts, the exit status and stdout/stderr of a separate OS process running the shipped guard entrypoint under tsx
+// @oracle-sources: ../../../tools/conformance/src/output-schema-vacuity-allowlist.ts, the exit status and stdout/stderr of a separate OS process running the shipped guard entrypoint under tsx
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -21,7 +21,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { censusLiveOutputSchemas } from './bindings/output-schema.js';
 import { REPO_ROOT, SUBJECT_PACKAGE_ROOT } from './subject-root.js';
-import { VACUITY_ALLOWLIST_IDS } from '../../../src/output-schema-vacuity-allowlist.js';
+import { VACUITY_ALLOWLIST_IDS } from './output-schema-vacuity-allowlist.js';
 import { spawnAsync } from '../../test-helpers/spawn.js';
 import { rmrf } from '../../test-helpers/temp-dir.js';
 

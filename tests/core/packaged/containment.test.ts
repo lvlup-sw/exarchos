@@ -20,7 +20,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { digestText } from '../../../src/install/artifact-agreement.js';
+import { digestText } from '../../../tools/conformance/src/install/artifact-agreement.js';
 import {
   PackedContainmentError,
   assertPackedContainment,
@@ -33,7 +33,7 @@ import {
   type ContainmentResult,
   type ProjectionKind,
   type RequiredProjection,
-} from '../../../src/install/projection-containment.js';
+} from '../../../tools/conformance/src/install/projection-containment.js';
 import { spawnAsync } from '../../../tools/test-helpers/spawn.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 

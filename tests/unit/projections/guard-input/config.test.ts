@@ -12,16 +12,6 @@ import { type GuardConfigOptions, injectGuardConfig } from '../../../../src/proj
 import { resolveGateSet } from '../../../../src/workflow/phase-kind.js';
 import { resolveBoundaryTouching, resolveRiskTier } from '../../../../src/workflow/verification-policy-resolver.js';
 
-/** The three mutation fields. Only the high tier gets them. */
-const MUTATION_KEYS: readonly string[] = ['_mutationEnforcement', '_mutationThreshold', '_maxNoCoverage'];
-
-/** Options that set each mutation field to a valid value. */
-const MUTATION_OPTIONS: GuardConfigOptions = {
-  mutationEnforcement: 'block',
-  mutationThreshold: 80,
-  maxNoCoverage: 2,
-};
-
 /** Returns a new state with the given fields, so that each case changes its own copy. */
 function stateOf(fields: Record<string, unknown>): Record<string, unknown> {
   return { featureId: 'guard-config', phase: 'review', ...fields };
@@ -92,49 +82,6 @@ describe('the guard config of a phase transition', () => {
       expect(withEmptyOptions._requiredReviews).toEqual(gates.length > 0 ? gates : undefined);
       expect(Object.hasOwn(withEmptyOptions, '_requiredReviews')).toBe(expected !== undefined);
     }
-  });
-
-  /** The high tier gets each mutation field that its options give. */
-  it('InjectGuardConfig_AHighTier_AddsTheMutationFields', () => {
-    const state = inject({ workflowType: 'feature', riskTier: 'high' }, MUTATION_OPTIONS);
-
-    expect(state).toMatchObject({
-      _requiredReviews: ['review'],
-      _mutationEnforcement: 'block',
-      _mutationThreshold: 80,
-      _maxNoCoverage: 2,
-    });
-  });
-
-  /** Each tier other than high gets no mutation field, also when its options give each one. */
-  it('InjectGuardConfig_AMediumTier_AddsNoMutationField', () => {
-    const tiers: readonly Record<string, unknown>[] = [
-      { workflowType: 'feature', riskTier: 'medium' },
-      { workflowType: 'feature', riskTier: 'low' },
-      { workflowType: 'feature' },
-      { workflowType: 'feature', riskTier: 'critical' },
-    ];
-
-    for (const fields of tiers) {
-      const state = inject(fields, MUTATION_OPTIONS);
-
-      expect(state._requiredReviews).toEqual(['review']);
-      for (const key of MUTATION_KEYS) expect(Object.hasOwn(state, key)).toBe(false);
-    }
-  });
-
-  /**
-   * The NoCoverage budget goes into the config only as a non-negative integer.
-   * A negative budget and a fractional budget give no field, and a budget of 0 gives the field.
-   */
-  it('InjectGuardConfig_ANegativeOrFractionalNoCoverage_IsNotInjected', () => {
-    const negative = inject({ workflowType: 'feature', riskTier: 'high' }, { maxNoCoverage: -1 });
-    const fractional = inject({ workflowType: 'feature', riskTier: 'high' }, { maxNoCoverage: 1.5 });
-    const zero = inject({ workflowType: 'feature', riskTier: 'high' }, { maxNoCoverage: 0 });
-
-    expect(Object.hasOwn(negative, '_maxNoCoverage')).toBe(false);
-    expect(Object.hasOwn(fractional, '_maxNoCoverage')).toBe(false);
-    expect(zero._maxNoCoverage).toBe(0);
   });
 
   /**

@@ -66,7 +66,6 @@
     "tests/evals/quality-ab/tasks/*/impl.stub.ts",
     "tests/evals/quality-ab/tasks/*/oracle.ts",
     "tools/audit/__fixtures__/comment-hygiene/*.ts",
-    "src/architecture/__fixtures__/*.fixture.ts",
     "tools/conformance/src/__fixtures__/*.fixture.ts",
     "tools/audit/__shims__/*.d.ts"
   ]

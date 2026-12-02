@@ -41,7 +41,6 @@ import {
 } from './adjudicate.js';
 import { claimScopeOf, completionTreeOf, type ClaimedTree } from './settle-scope.js';
 import type { SettlementVerificationTrace } from './types.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import type { CriticClaim, CriticSegmentOutcome } from './critic.js';
 import type { DocumentClaim, DocumentObservation } from './document-stage.js';
 import type { SettledStage } from './types.js';
@@ -70,23 +69,11 @@ function isTaskCompletionLeaf(action: string): action is TaskCompletionLeaf {
   return Object.hasOwn(TASK_COMPLETION_LEAF_CLASSES, action);
 }
 
-/**
- * The gate leaves of earlier task-completion runbooks. A stored receipt can name one as its failed leaf.
- * The source-revert kill probe was such a leaf until its retirement on 2026-11-25.
- */
-const RETIRED_TASK_COMPLETION_GATE_LEAVES: ReadonlySet<string> = new Set(['check_test_adequacy']);
-
-/**
- * Whether the halt of a segment is a gate verdict about the work of its task. It is a verdict
- * when a gate leaf stopped the segment and the leaf kept its contract. A retired gate leaf of a stored
- * receipt is also a gate leaf. A halt at the completion leaf, at a leaf that the runbook does not name,
- * or on a broken contract is not a verdict.
- */
+/** Whether a current verification gate halted the segment and kept its contract. */
 export function haltIsGateVerdict(receipt: IntentReceipt): boolean {
   if (receipt.failure?.code === 'INTENT_EMISSION_CONTRACT_VIOLATED') return false;
   const leaf = receipt.failedLeaf;
   if (leaf === undefined) return false;
-  if (RETIRED_TASK_COMPLETION_GATE_LEAVES.has(leaf)) return true;
   return isTaskCompletionLeaf(leaf) && TASK_COMPLETION_LEAF_CLASSES[leaf] === 'gate';
 }
 
@@ -188,7 +175,7 @@ export interface SettlementFacts {
 
 /**
  * The facts of one batch, folded from the rows of its stream. `rows` is the whole stream in commit
- * order, after the event migration, and it can hold rows of any type.
+ * order, and it can hold rows of any type.
  *
  * `pinnedSequence` is the sequence of the prepared record of the capsule. `cited` holds the evidence
  * references that the claims carry. A revision row that its schema refuses throws.
@@ -238,7 +225,7 @@ export interface SettlementInputs {
   /** Authenticated proofs remain available for the final transaction fence. */
   readonly acceptedStanding?: ReadonlyMap<string, StandingProof>;
   /**
-   * The failure of the integration tip of a compiler 8-vcs settlement, which the integration gate set before the commit.
+   * The failure of the integration tip of a settlement, which the integration gate set before the commit.
    * The final pass reads it, so the commit judges again with the same input.
    */
   readonly integrationFailure?: IntegrationFailure;
@@ -364,7 +351,6 @@ function boundaryOf(inputs: SettlementInputs, verdict: SettlementVerdict): Synth
 
 /**
  * Typed membership comes from the latest approved plan, and authenticated accepted proofs give completion.
- * A legacy submission uses the projected plan. A legacy decision treats every task without completion as pending.
  */
 function roundStanding(
   inputs: SettlementInputs,
@@ -401,8 +387,7 @@ function claimScopeJudge(
   const terms = inputs.capsule.settlementContract.taskVerification ?? {};
   return (taskId) => {
     const task = terms[taskId];
-    const completed = compilerPolicy(inputs.capsule.provenance.compilerVersion).immutable
-      ? inputs.acceptedStanding?.has(taskId) === true : facts.completed.has(taskId);
+    const completed = inputs.acceptedStanding?.has(taskId) === true;
     if (completed || task?.baseCommit === undefined) return undefined;
     return claimScopeOf(
       taskId,
@@ -473,12 +458,11 @@ export function judgeSettlement(
   runs: ReadonlyMap<string, VerificationRun>,
 ): SettlementJudgement {
   const { capsule, claims, deviations, decided } = inputs;
-  if (compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+  {
     runs = new Map(taskGraphOrder(capsule.graph.tasks.map(task => task.taskId), capsule.graph.dependencies)
       .flatMap(taskId => { const run = runs.get(taskId); return run === undefined ? [] : [[taskId, run] satisfies [string, VerificationRun]]; }));
   }
-  const completed = compilerPolicy(capsule.provenance.compilerVersion).immutable
-    ? new Set([...(inputs.acceptedStanding?.keys() ?? [])].filter(taskId => !runs.has(taskId))) : facts.completed;
+  const completed = new Set([...(inputs.acceptedStanding?.keys() ?? [])].filter(taskId => !runs.has(taskId)));
   const checkedIntact = (cited: CitedRecord): boolean | undefined => {
     const check = inputs.evidenceChecks.get(cited.key);
     if (check === undefined || canonicalJson(check.record) !== canonicalJson(cited.record)) return undefined;
@@ -541,7 +525,7 @@ export function judgeSettlement(
     ...(inputs.criticSegment === undefined ? {} : { criticSegment: inputs.criticSegment }),
     ...(inputs.documentObservations === undefined ? {} : { documentObservations: inputs.documentObservations }) });
   const boundary = boundaryOf(inputs, verdict);
-  const judgedStages = compilerPolicy(capsule.provenance.compilerVersion).workflowStages ? judgedStagesOf(inputs, verdict) : [];
+  const judgedStages = judgedStagesOf(inputs, verdict);
   return {
     verdict,
     ...(boundary === undefined ? {} : { boundary }),

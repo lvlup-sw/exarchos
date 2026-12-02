@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import matter from 'gray-matter';
 import { isAlias, isMap, isScalar, isSeq, parseDocument } from 'yaml';
-import { parseInvariantEntries } from '../../src/architecture/invariants-loader.js';
+import { parseInvariantEntries } from '../../src/workflow/policy/invariants-loader.js';
 
 interface Edit {
   readonly start: number;

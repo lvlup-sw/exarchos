@@ -1,5 +1,5 @@
 import { afterAll } from 'vitest';
-import { closeOpenDatabases } from '../../src/storage/__shims__/bun-sqlite-node.js';
+import { closeOpenDatabases } from './fixtures/bun-sqlite-node.js';
 
 /**
  * tinypool removes the isolate before the Node `beforeExit` and `exit` hooks run, which

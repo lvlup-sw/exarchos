@@ -465,7 +465,7 @@
       "basis": "Measured 23/26 at first. The false positives were a gerund after a copula and an \"is to be\" infinitive, so the pattern needs a past participle after \"being\". The set is exhaustive.",
       "removedFalsePositives": [
         {
-          "file": "src/architecture/audit-delivery-closure.data.ts",
+          "file": "src/workflow/policy/audit-delivery-closure.data.ts",
           "line": 56,
           "why": "'is' is a copula linking 'purpose' to a passive-infinitive complement, not the be-to modal ('is to be installed') or a progressive."
         },

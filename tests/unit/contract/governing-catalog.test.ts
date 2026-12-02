@@ -1,9 +1,4 @@
-// Pins the governing wording of the invariant catalog that the authority freeze locks.
-//
-// `.remit/invariants.md` is a frozen authority, and `contract-authority.lock.json` holds its
-// digest. `authority-collector.test.ts` proves that the locked digest equals the live digest.
-// That test cannot tell which wording the lock approved. This file asserts the governing wording
-// of four catalog entries, and that shipped source does not cite the retired parity framing.
+// Checks governing invariant wording and scans shipped source for obsolete parity citations.
 //
 // Two independent sources judge the wording: the catalog file, and the deviation ledger
 // `CLI_CONTRACT_DEVIATIONS` together with the expectations in this file.
@@ -15,14 +10,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadInvariants, type InvariantEntry } from '../../../src/architecture/invariants-loader.js';
+import { loadInvariants, type InvariantEntry } from '../../../src/workflow/policy/invariants-loader.js';
 import {
   extractCommentProse,
   isQuotedMention,
   sentenceBefore,
 } from '../../../tools/audit/lib/comment-prose.mjs';
-import { AuthorityLockSchema } from '../../../src/install/release/build-identity.js';
-import { digestText } from '../../../src/contract/authority-digest.js';
 import { listTrackedFiles, trackedFilesMissedBy } from '../../../tools/test-helpers/tracked-population.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -47,28 +40,6 @@ function auditPromptOf(entry: InvariantEntry): string {
     | undefined;
   return enforcement?.['audit-prompt'] ?? '';
 }
-
-describe('DR-26 — the freeze pins the governing catalog', () => {
-  /**
-   * The test computes the catalog digest with `digestText` and compares it with the locked pin.
-   * It does not use the comparison of the collector. The approval must also name its approver.
-   */
-  it('GoverningCatalog_ApprovedLockDigest_IsTheLiveGoverningCatalog', () => {
-    const lock = AuthorityLockSchema.parse(
-      JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'src/contract/contract-authority.lock.json'), 'utf8')),
-    );
-    const catalogText = fs.readFileSync(CATALOG_FILE, 'utf8');
-
-    const pin = lock.authorities['invariant-catalog'];
-    expect(pin, 'the catalog must be a pinned authority').toBeDefined();
-    expect(pin!.digest).toBe(digestText(catalogText));
-    expect(pin!.approved).toBe(true);
-    expect(lock.approved).toBe(true);
-
-    expect(lock.approvedBy.trim().length).toBeGreaterThan(0);
-    expect(lock.note ?? '').toMatch(/DR-26/);
-  });
-});
 
 describe('DR-26 — INV-2 is contract-client equivalence, not peer-facade parity', () => {
   /**

@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
-import { resolveEffectiveCatalog } from '../../../src/architecture/resolve-effective-catalog.js';
+import { resolveEffectiveCatalog } from '../../../src/workflow/policy/resolve-effective-catalog.js';
 import type { RemitConfigInput } from '../../../src/config/remit-config-schema.js';
 import { FullRemitConfigSchema } from '../../../src/config/yaml-schema.js';
 

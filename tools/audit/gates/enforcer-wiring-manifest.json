@@ -102,7 +102,7 @@
       "workflow": ".github/workflows/ci.yml",
       "diffDependent": false,
       "unfilteredCiPath": true,
-      "rationale": "grep-gates step (task 013): every dead-in-prod module must declare intent — a RESERVED(issue, owner, expires) header with a future expiry, or a declared allowlist class whose member carries an owner and a rationale (DR-7). Fails closed on a reachability-scan crash (DR-8). Scans the whole tree (not a PR diff), so not diffDependent. Task 080 widened the default root set to BOTH first-party source trees: it was the MCP package alone, so root `src/` — advisory-registry, shim-registry, projection-containment, friction-signal — was outside the gate entirely (DR-9)."
+      "rationale": "The whole-source importer scan rejects unreachable production modules and fails closed if reachability cannot be measured."
     },
     {
       "script": "tools/audit/gates/check-no-state-json.mjs",

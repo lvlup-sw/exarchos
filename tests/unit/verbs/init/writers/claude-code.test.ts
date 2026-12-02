@@ -1,14 +1,8 @@
-/**
- * Tests for the Claude Code writer. The MCP cases compare the entry with the shipped plugin manifest and with values written by hand.
- *
- * @oracle-sources: ../../../../../.claude-plugin/plugin.json, the config files and entries written by hand in each case
- */
+/** Verifies local Claude Code command, skill and orientation deployment. */
 
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { claudeCodeWriter, writeClaudeCode, ClaudeCodeWriter, type OnrampSeam } from '../../../../../src/verbs/init/writers/claude-code.js';
-import { atomicWriteJson } from '../../../../../src/verbs/init/writers/claude-code.js';
 import { makeStubWriterDeps } from '../../../../../src/verbs/init/probes.js';
 import type { WriterFs } from '../../../../../src/verbs/init/probes.js';
 import type { WriteOptions } from '../../../../../src/verbs/init/writers/writer.js';
@@ -98,241 +92,28 @@ function defaultOptions(overrides?: Partial<WriteOptions>): WriteOptions {
   };
 }
 
-/** The plugin manifest of this repository. Its `mcpServers.remit` entry is the one registration that the writer must copy. */
-const PLUGIN_MANIFEST = path.resolve(import.meta.dirname, '../../../../../.claude-plugin/plugin.json');
-
-/** The entry that the writer must put in `/home/user/.claude.json`. */
-const EXPECTED_ENTRY = {
-  type: 'stdio',
-  command: 'remit',
-  args: ['mcp', '--operator'],
-  env: { WORKFLOW_STATE_DIR: '/home/user/.claude/workflow-state' },
-};
-
-/** Parses the JSON that the writer staged at `p`. The test fails when the writer staged nothing there. */
-function stagedJson(written: Readonly<Record<string, string>>, p: string): unknown {
-  const raw = written[p];
-  if (raw === undefined) throw new Error(`nothing staged at ${p}`);
-  return JSON.parse(raw);
-}
-
-/** The `mcpServers.remit` value of a parsed config, or `undefined` when the config has none. */
-function remitEntryOf(config: unknown): unknown {
-  if (typeof config !== 'object' || config === null || !('mcpServers' in config)) return undefined;
-  const servers = config.mcpServers;
-  if (typeof servers !== 'object' || servers === null || !('remit' in servers)) return undefined;
-  return servers.remit;
-}
-
-/** The `command` and `args` of an MCP server entry. A value that is not an object gives two `undefined` fields. */
-function commandAndArgs(entry: unknown): { command: unknown; args: unknown } {
-  if (typeof entry !== 'object' || entry === null) return { command: undefined, args: undefined };
-  return {
-    command: 'command' in entry ? entry.command : undefined,
-    args: 'args' in entry ? entry.args : undefined,
-  };
-}
-
-/**
- * The files of an installed `remit` plugin under `/home/user`, with a manifest that declares `mcpServers`.
- * `record` replaces the scope fields of the `installed_plugins.json` record. The default is a `user` install.
- */
-function pluginFiles(
-  mcpServers: Record<string, unknown>,
-  record: Record<string, unknown> = { scope: 'user' },
-): Record<string, string> {
-  const installPath = '/home/user/.claude/plugins/cache/lvlup-sw/remit/2.12.1';
-  return {
-    '/home/user/.claude/plugins/installed_plugins.json': JSON.stringify({
-      version: 2,
-      plugins: {
-        'remit@lvlup-sw': [{ ...record, installPath, version: '2.12.1' }],
-      },
-    }),
-    [`${installPath}/.claude-plugin/plugin.json`]: JSON.stringify({ name: 'remit', mcpServers }),
-  };
-}
-
-/** A settings file at `p` whose `enabledPlugins` gives `value` for the `remit@lvlup-sw` plugin. */
-function pluginSetting(p: string, value: unknown): Record<string, string> {
-  return { [p]: JSON.stringify({ enabledPlugins: { 'remit@lvlup-sw': value } }) };
-}
-
-/** The user settings file that turns on the `remit@lvlup-sw` plugin. */
-const ENABLED_IN_USER_SETTINGS = pluginSetting('/home/user/.claude/settings.json', true);
-
-describe('atomicWriteJson', () => {
-  it('AtomicWriteJson_WritesToTmpThenRenames', async () => {
-    const fs = makeMemFs();
-    const deps = makeStubWriterDeps({ fs });
-
-    await atomicWriteJson(deps, '/config/test.json', { hello: 'world' });
-
-    expect(fs.written['/config/test.json.tmp']).toBe(
-      JSON.stringify({ hello: 'world' }, null, 2),
-    );
-    expect(fs.renames).toEqual([
-      { from: '/config/test.json.tmp', to: '/config/test.json' },
-    ]);
-  });
-
-  it('AtomicWriteJson_ProducesValidJson', async () => {
-    const fs = makeMemFs();
-    const deps = makeStubWriterDeps({ fs });
-
-    await atomicWriteJson(deps, '/out.json', { a: 1, b: [2, 3] });
-
-    const parsed = JSON.parse(fs.written['/out.json.tmp']);
-    expect(parsed).toEqual({ a: 1, b: [2, 3] });
-  });
-});
-
 describe('claudeCodeWriter', () => {
   it('ClaudeCodeWriter_RuntimeIsClaudeCode', () => {
     expect(claudeCodeWriter.runtime).toBe('claude-code');
   });
 
-  it('ClaudeCodeWriter_ExistingRemitEntry_SkipsWhenNotForced', async () => {
-    const existingConfig = JSON.stringify({
-      mcpServers: {
-        remit: {
-          type: 'stdio',
-          command: 'node',
-          args: ['old-path.js'],
-        },
-      },
-    });
+  it('ClaudeCodeWriter_IgnoresHostRegistrationAndCopiesCommands', async () => {
+    const userRegistration = '/home/user/.claude.json';
+    const projectRegistration = '/project/.mcp.json';
+    const invalidJson = '{';
     const fs = makeMemFs({
-      '/home/user/.claude.json': existingConfig,
+      [userRegistration]: invalidJson,
+      [projectRegistration]: invalidJson,
+      '/project/commands/workflow.md': '# Local workflow',
     });
-    const deps = makeStubWriterDeps({
-      fs,
-      home: () => '/home/user',
-      cwd: () => '/project',
-    });
+    const deps = makeStubWriterDeps({ fs, home: () => '/home/user', cwd: () => '/project' });
 
     const result = await claudeCodeWriter.write(deps, defaultOptions());
 
-    expect(result.status).toBe('skipped');
-    expect(result.componentsWritten).not.toContain('mcp-config');
-  });
-
-  it('ClaudeCodeWriter_InvalidExistingJson_ReturnsFailedResult', async () => {
-    const fs = makeMemFs({
-      '/home/user/.claude.json': '{ not valid json !!!',
-    });
-    const deps = makeStubWriterDeps({
-      fs,
-      home: () => '/home/user',
-      cwd: () => '/project',
-    });
-
-    const result = await claudeCodeWriter.write(deps, defaultOptions());
-
-    expect(result.status).toBe('failed');
-    expect(result.error).toBeDefined();
-    expect(result.error!.length).toBeGreaterThan(0);
-  });
-
-  /**
-   * The repair matches the bundle directory only.
-   * A `node` entry in a sibling directory is a hand edit, so the writer keeps it without `forceOverwrite`.
-   */
-  it('ClaudeCodeWriter_NodeEntryOutsideTheBundleDir_IsKeptWithoutForce', async () => {
-    const existingConfig = JSON.stringify({
-      mcpServers: {
-        remit: {
-          type: 'stdio',
-          command: 'node',
-          args: ['/home/user/.claude/mcp-servers-dev/remit-mcp.js'],
-        },
-      },
-    });
-    const fs = makeMemFs({
-      '/home/user/.claude.json': existingConfig,
-    });
-    const deps = makeStubWriterDeps({
-      fs,
-      home: () => '/home/user',
-      cwd: () => '/project',
-    });
-
-    const result = await claudeCodeWriter.write(deps, defaultOptions());
-
-    expect(result.status).toBe('skipped');
-    expect(fs.written['/home/user/.claude.json.tmp']).toBeUndefined();
-  });
-
-  /**
-   * The repair matches the `node` command only.
-   * An entry with another command and a first argument in the bundle directory is a hand edit, so the writer keeps it without `forceOverwrite`.
-   */
-  it('ClaudeCodeWriter_NonNodeEntryInTheBundleDir_IsKeptWithoutForce', async () => {
-    const existingConfig = JSON.stringify({
-      mcpServers: {
-        remit: {
-          type: 'stdio',
-          command: 'bun',
-          args: ['/home/user/.claude/mcp-servers/remit-mcp.js'],
-        },
-      },
-    });
-    const fs = makeMemFs({
-      '/home/user/.claude.json': existingConfig,
-    });
-    const deps = makeStubWriterDeps({
-      fs,
-      home: () => '/home/user',
-      cwd: () => '/project',
-    });
-
-    const result = await claudeCodeWriter.write(deps, defaultOptions());
-
-    expect(result.status).toBe('skipped');
-    expect(fs.written['/home/user/.claude.json.tmp']).toBeUndefined();
-  });
-
-  /**
-   * The older installer wrote only `remit-mcp.js` in the bundle directory.
-   * A `node` entry that starts another file there is a hand edit, so the writer keeps it without `forceOverwrite`.
-   */
-  it('ClaudeCodeWriter_NodeEntryForAnotherFileInTheBundleDir_IsKeptWithoutForce', async () => {
-    const fs = makeMemFs({
-      '/home/user/.claude.json': JSON.stringify({
-        mcpServers: {
-          remit: { type: 'stdio', command: 'node', args: ['/home/user/.claude/mcp-servers/my-remit.js'] },
-        },
-      }),
-    });
-    const deps = makeStubWriterDeps({
-      fs,
-      home: () => '/home/user',
-      cwd: () => '/project',
-    });
-
-    const result = await claudeCodeWriter.write(deps, defaultOptions());
-
-    expect(result.status).toBe('skipped');
-    expect(fs.written['/home/user/.claude.json.tmp']).toBeUndefined();
-  });
-
-  /** A `node` entry with no string first argument names no bundle file. It is a hand edit, so the writer keeps it without `forceOverwrite`. */
-  it('ClaudeCodeWriter_NodeEntryWithNoStringFirstArgument_IsKeptWithoutForce', async () => {
-    const fs = makeMemFs({
-      '/home/user/.claude.json': JSON.stringify({
-        mcpServers: { remit: { type: 'stdio', command: 'node', args: [] } },
-      }),
-    });
-    const deps = makeStubWriterDeps({
-      fs,
-      home: () => '/home/user',
-      cwd: () => '/project',
-    });
-
-    const result = await claudeCodeWriter.write(deps, defaultOptions());
-
-    expect(result.status).toBe('skipped');
-    expect(fs.written['/home/user/.claude.json.tmp']).toBeUndefined();
+    expect(result.status).toBe('written');
+    expect(result.componentsWritten).toContain('commands');
+    expect(await fs.readFile(userRegistration)).toBe(invalidJson);
+    expect(await fs.readFile(projectRegistration)).toBe(invalidJson);
   });
 
   it('ClaudeCodeWriter_WithCommandsInProject_CopiesCommandsToClaudeHome', async () => {

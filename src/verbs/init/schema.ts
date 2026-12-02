@@ -17,8 +17,7 @@ export const ConfigWriteResultSchema = z
     error: z.string().optional(),
     /**
      * True when the writer converged but an on-ramp surface is not in place: the `AGENTS.md`
-     * block or the `CLAUDE.md` shim. The onboard reconcile gate then keeps the retired lifecycle
-     * hooks in place. A project thus does not lose the hooks before it has the on-ramp.
+     * block or the `CLAUDE.md` shim. Onboard uses this flag to report incomplete configuration.
      */
     onrampFailed: z.boolean().optional(),
   })

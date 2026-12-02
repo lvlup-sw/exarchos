@@ -2,7 +2,7 @@
 import { scopedRepository } from '../scoped-repository.js';
 
 export async function settlementRepository(integrationBranch: string) {
-  const scripts = { lint: 'node -e ""', typecheck: 'node -e ""' };
+  const scripts = { 'test:run': 'node -e ""', lint: 'node -e ""', typecheck: 'node -e ""' };
   const repository = await scopedRepository({
     integrationBranch,
     files: {
@@ -14,6 +14,7 @@ export async function settlementRepository(integrationBranch: string) {
   const addTask = async (taskId: string) => {
     if (trees.has(taskId)) return;
     const tree = await repository.worktreeFor(taskId, { [`src/${taskId}.mjs`]: 'export const result = true;\n' });
+    await repository.land(taskId);
     trees.set(taskId, tree);
   };
   const treeOf = (taskId: string) => {

@@ -25,16 +25,6 @@ const QualityHintsSchema = z
   .optional();
 
 /**
- * `followPollIntervalMs` set the poll interval of the task-polling `--follow` mode of the retired workflow views.
- * No code reads it now. The schema keeps the key, so an old `.remit.yml` that sets it still loads.
- */
-const CliConfigSchema = z
-  .object({
-    followPollIntervalMs: z.number().int().positive().optional(),
-  })
-  .strict();
-
-/**
  * A per-invariant override. It changes `severity` or `enabled` without an edit to the catalog.
  * The strict object turns a typo in a key into a validation error.
  */
@@ -47,7 +37,7 @@ const InvariantOverrideSchema = z
 
 /**
  * The object form of a catalog registration. It carries a source `tier` of `dev` or `user`.
- * The retired `devCatalog: 'enabled'` alias becomes a registration with `tier: dev`.
+ * The deprecated `devCatalog: 'enabled'` alias becomes a registration with `tier: dev`.
  */
 const CatalogRegistrationObjectSchema = z
   .object({
@@ -62,28 +52,13 @@ const CatalogRegistrationSchema = z.union([
 ]);
 
 /**
- * The repo-root-relative path for the retired `invariants.devCatalog: 'enabled'` alias.
+ * The repo-root-relative path for the deprecated `invariants.devCatalog: 'enabled'` alias.
  * The constant stays on the config side. Catalog discovery must not know about a privileged path.
  */
 export const DEV_CATALOG_PATH = '.remit/invariants.md';
 
-/** Stable machine-readable code for the retired `invariants.devCatalog` key. */
+/** Stable machine-readable code for the deprecated `invariants.devCatalog` key. */
 export const DEV_CATALOG_DEPRECATION_CODE = 'DEPRECATED_INVARIANTS_DEV_CATALOG';
-
-/** Stable machine-readable code for a retired mutation command key. */
-export const MUTATION_COMMAND_RETIRED_CODE = 'RETIRED_MUTATION_COMMAND';
-
-/** Stable machine-readable code for a retired mutation review setting. */
-export const MUTATION_REVIEW_RETIRED_CODE = 'RETIRED_MUTATION_REVIEW';
-
-/** The name of the retired mutation review. No producer writes it, so a setting that names it has no effect. */
-export const RETIRED_MUTATION_REVIEW = 'mutation-adequacy';
-
-/** Stable machine-readable code for the retired `vcs` key. */
-export const VCS_KEY_RETIRED_CODE = 'RETIRED_VCS_KEY';
-
-/** Stable machine-readable code for the retired `feedback` block. */
-export const FEEDBACK_UPSTREAM_RETIRED_CODE = 'RETIRED_FEEDBACK_UPSTREAM';
 
 /**
  * A typed `.remit.yml` deprecation. A consumer can branch on `code` and show `replacement` as an edit, with no match on prose.
@@ -99,211 +74,18 @@ export interface DevCatalogDeprecation {
   readonly message: string;
 }
 
-/**
- * A migration finding for a mutation command key. Remit runs no mutation testing, so the loader removes the key and has no replacement for it.
- */
-export interface MutationCommandDeprecation {
-  readonly code: typeof MUTATION_COMMAND_RETIRED_CODE;
-  /** The top-level `mutation` key, or the `commands.mutation` key of one `toolchains:` entry. */
-  readonly key: 'mutation' | `toolchains[${number}].commands.mutation`;
-  readonly replacement: null;
-  readonly message: string;
-}
+export type ConfigDeprecation = DevCatalogDeprecation;
 
-/**
- * A migration finding for a mutation review setting. No producer writes the `mutation-adequacy` review, so the loader removes the setting.
- * A required review that nothing can write blocks its transition, so the loader removes it from `workflow.required-reviews` too.
- */
-export interface MutationReviewDeprecation {
-  readonly code: typeof MUTATION_REVIEW_RETIRED_CODE;
-  readonly key: 'review.mutation-enforcement' | 'review.gates.mutation-adequacy' | 'workflow.required-reviews.mutation-adequacy';
-  readonly replacement: null;
-  readonly message: string;
-}
-
-/**
- * A migration finding for the top-level `vcs` key. Remit reads and writes no pull request and builds no
- * VCS provider, so no code reads the key. The loader removes it and has no replacement for it.
- */
-export interface VcsKeyDeprecation {
-  readonly code: typeof VCS_KEY_RETIRED_CODE;
-  readonly key: 'vcs';
-  readonly replacement: null;
-  readonly message: string;
-}
-
-/**
- * A migration finding for the `feedback` block. Feedback stays in the local event store, so the loader removes the block and has no replacement for it.
- */
-export interface FeedbackUpstreamDeprecation {
-  readonly code: typeof FEEDBACK_UPSTREAM_RETIRED_CODE;
-  readonly key: 'feedback';
-  readonly replacement: null;
-  readonly message: string;
-}
-
-/** One typed `.remit.yml` deprecation. The loader reports it and removes the key from the parsed config. */
-export type ConfigDeprecation =
-  | DevCatalogDeprecation
-  | MutationCommandDeprecation
-  | MutationReviewDeprecation
-  | VcsKeyDeprecation
-  | FeedbackUpstreamDeprecation;
-
-/** True when `value` is a plain object, not null and not an array. */
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-/** The migration finding for one mutation command key. */
-function mutationCommandFinding(key: MutationCommandDeprecation['key']): MutationCommandDeprecation {
-  return {
-    code: MUTATION_COMMAND_RETIRED_CODE,
-    key,
-    replacement: null,
-    message:
-      `\`${key}\` is retired. Remit runs no mutation testing, so the loader ignores the key. ` +
-      'Delete the key from .remit.yml.',
-  };
-}
-
-/** Collects one finding for the top-level `mutation` key and one for each `toolchains:` entry with a `commands.mutation` key. */
-function collectMutationCommandFindings(document: Record<string, unknown>): MutationCommandDeprecation[] {
-  const findings: MutationCommandDeprecation[] = [];
-  if ('mutation' in document) findings.push(mutationCommandFinding('mutation'));
-  const toolchains = document.toolchains;
-  if (!Array.isArray(toolchains)) return findings;
-  toolchains.forEach((entry: unknown, index) => {
-    if (!isPlainRecord(entry)) return;
-    const commands = entry.commands;
-    if (isPlainRecord(commands) && 'mutation' in commands) {
-      findings.push(mutationCommandFinding(`toolchains[${index}].commands.mutation`));
-    }
-  });
-  return findings;
-}
-
-/** The migration finding for one mutation review setting. */
-function mutationReviewFinding(key: MutationReviewDeprecation['key']): MutationReviewDeprecation {
-  return {
-    code: MUTATION_REVIEW_RETIRED_CODE,
-    key,
-    replacement: null,
-    message:
-      `\`${key}\` is retired. Remit runs no mutation testing and writes no \`${RETIRED_MUTATION_REVIEW}\` review, ` +
-      'so the loader ignores the setting. Delete it from .remit.yml.',
-  };
-}
-
-/** Collects one finding for each mutation review setting of the `review` and `workflow` blocks. */
-function collectMutationReviewFindings(document: Record<string, unknown>): MutationReviewDeprecation[] {
-  const findings: MutationReviewDeprecation[] = [];
-  const review = document.review;
-  if (isPlainRecord(review) && 'mutation-enforcement' in review) findings.push(mutationReviewFinding('review.mutation-enforcement'));
-  if (isPlainRecord(review) && isPlainRecord(review.gates) && RETIRED_MUTATION_REVIEW in review.gates) {
-    findings.push(mutationReviewFinding('review.gates.mutation-adequacy'));
-  }
-  const workflow = document.workflow;
-  const required = isPlainRecord(workflow) ? workflow['required-reviews'] : undefined;
-  if (Array.isArray(required) && required.includes(RETIRED_MUTATION_REVIEW)) {
-    findings.push(mutationReviewFinding('workflow.required-reviews.mutation-adequacy'));
-  }
-  return findings;
-}
-
-/**
- * Removes the retired mutation settings from a parsed `review` block: `mutation-enforcement` and the `mutation-adequacy` gate.
- * The schema still accepts them, so an existing `.remit.yml` keeps loading.
- */
-export function withoutRetiredMutationReview<T extends { readonly 'mutation-enforcement'?: unknown; readonly gates?: Readonly<Record<string, unknown>> | undefined }>(
-  block: T,
-): Omit<T, 'mutation-enforcement'> {
-  const { 'mutation-enforcement': enforcement, ...rest } = block;
-  if (rest.gates === undefined || !(RETIRED_MUTATION_REVIEW in rest.gates)) return rest;
-  const { [RETIRED_MUTATION_REVIEW]: retired, ...gates } = rest.gates;
-  return { ...rest, gates };
-}
-
-/** Removes the retired `mutation-adequacy` review from a parsed `workflow.required-reviews` list. */
-export function withoutRetiredRequiredReview<T extends { readonly 'required-reviews'?: readonly string[] | undefined }>(block: T): T {
-  const required = block['required-reviews'];
-  if (required === undefined || !required.includes(RETIRED_MUTATION_REVIEW)) return block;
-  return { ...block, 'required-reviews': required.filter((name) => name !== RETIRED_MUTATION_REVIEW) };
-}
-
-/** Collects the finding for the retired top-level `vcs` key, if the document holds it. */
-function collectVcsKeyFindings(document: Record<string, unknown>): VcsKeyDeprecation[] {
-  if (!('vcs' in document)) return [];
-  return [
-    {
-      code: VCS_KEY_RETIRED_CODE,
-      key: 'vcs',
-      replacement: null,
-      message:
-        '`vcs` is retired. Remit reads and writes no pull request, so the loader ignores the key. ' +
-        'Delete the key from .remit.yml.',
-    },
-  ];
-}
-
-/**
- * Removes the retired `vcs` key from a parsed document. The schema still accepts the key, so an existing `.remit.yml` keeps loading.
- */
-export function withoutRetiredVcsKey<T extends { readonly vcs?: unknown }>(document: T): Omit<T, 'vcs'> {
-  const { vcs, ...rest } = document;
-  return rest;
-}
-
-/**
- * Removes the retired `mutation` key from a parsed block. The schema still accepts the key, so an existing `.remit.yml` keeps loading.
- */
-export function withoutRetiredMutationCommand<T extends { readonly mutation?: unknown }>(
-  block: T,
-): Omit<T, 'mutation'> {
-  const { mutation, ...rest } = block;
-  return rest;
-}
-
-/** The finding for the retired `feedback` block, if the document holds it. */
-function collectFeedbackUpstreamFindings(document: Record<string, unknown>): FeedbackUpstreamDeprecation[] {
-  if (!('feedback' in document)) return [];
-  return [{
-    code: FEEDBACK_UPSTREAM_RETIRED_CODE,
-    key: 'feedback',
-    replacement: null,
-    message:
-      '`feedback` is retired. Feedback stays in the local event store and Remit sends no report to a remote service, ' +
-      'so the loader ignores the key. Delete the key from .remit.yml.',
-  }];
-}
-
-/**
- * Removes retired top-level keys after the schema accepts an existing `.remit.yml`.
- */
-export function withoutRetiredTopLevelKeys<T extends { readonly mutation?: unknown; readonly feedback?: unknown }>(
-  block: T,
-): Omit<T, 'mutation' | 'feedback'> {
-  const { mutation, feedback, ...rest } = block;
-  return rest;
-}
-
-/**
- * Collects typed deprecations from a raw `.remit.yml` document.
- * It must run before the parse, because the schema removes `invariants.devCatalog`, each `mutation` key, the `vcs` key and the `feedback` block.
- * It is a diagnostic, not a validator. It returns `[]` for malformed input and for a document with no deprecated key.
- */
+/** Reports the catalog alias before the schema converts it. */
 export function collectConfigDeprecations(document: unknown): ConfigDeprecation[] {
-  if (!isPlainRecord(document)) return [];
-  return [
-    ...collectDevCatalogFindings(document),
-    ...collectMutationCommandFindings(document),
-    ...collectMutationReviewFindings(document),
-    ...collectVcsKeyFindings(document),
-    ...collectFeedbackUpstreamFindings(document),
-  ];
+  return isPlainRecord(document) ? collectDevCatalogFindings(document) : [];
 }
 
-/** Collects the finding for the retired `invariants.devCatalog` key, if the document holds it. */
+/** Collects the finding for the deprecated `invariants.devCatalog` key, if the document holds it. */
 function collectDevCatalogFindings(document: Record<string, unknown>): DevCatalogDeprecation[] {
   const invariants = document.invariants;
   if (!isPlainRecord(invariants)) return [];
@@ -356,7 +138,7 @@ type InvariantsConfigBase = z.infer<typeof InvariantsConfigBaseSchema>;
 export type InvariantsConfig = Omit<InvariantsConfigBase, 'devCatalog'>;
 
 /**
- * Converts the retired `invariants.devCatalog` alias into a plain registration, and removes the key.
+ * Converts the deprecated `invariants.devCatalog` alias into a plain registration, and removes the key.
  * `'enabled'` adds `{ path: DEV_CATALOG_PATH, tier: 'dev' }`, unless that exact registration is already present. `'disabled'` adds nothing.
  * This runs at the parse boundary, so `resolveCatalogSources` reads only the `catalogs:` list.
  */
@@ -387,16 +169,6 @@ export const InvariantsConfigSchema =
   InvariantsConfigBaseSchema.transform(desugarDevCatalogAlias);
 
 /**
- * The handoff lint switch of the retired checkpoint action. No kept action reads it.
- * A configuration that sets it still loads.
- */
-const HandoffLintConfigSchema = z
-  .object({
-    hardFail: z.boolean().optional(),
-  })
-  .strict();
-
-/**
  * A detection marker for a user toolchain: a root filename or a `*.ext` glob.
  * `resolveTestRuntime` matches user toolchains before the built-in registry, so a user entry overrides a built-in one for the same marker.
  */
@@ -415,12 +187,9 @@ const ToolchainCommandsConfigSchema = z
     test: safeCommand.optional(),
     typecheck: safeCommand.optional(),
     install: safeCommand.optional(),
-    /** Retired. The schema accepts the key, and the transform removes it. `collectConfigDeprecations` reports it. */
-    mutation: safeCommand.optional(),
     lint: safeCommand.optional(),
   })
-  .strict()
-  .transform(withoutRetiredMutationCommand);
+  .strict();
 
 const ToolchainConfigSchema = z
   .object({
@@ -498,45 +267,26 @@ export const EscalationConfigSchema = z
   })
   .strict();
 
-/**
- * The retired `feedback` block. Older releases sent each report to the `feedback.upstream` URL.
- * The schema still accepts the block, so an existing file keeps loading. The parse removes it, and `collectConfigDeprecations` reports it.
- */
-export const FeedbackConfigSchema = z
-  .object({
-    upstream: z.string().url().optional(),
-  })
-  .strict();
-
-/**
- * The keys of `.remit.yml` that the test runtime reads, before the transform removes the retired `mutation` and `feedback` keys.
- * `FullRemitConfigSchema` merges this object, so it stays a plain object schema.
- */
+/** The test-runtime fields shared with the full project schema. */
 export const RemitConfigBaseSchema = z
   .object({
     test: safeCommand.optional(),
     typecheck: safeCommand.optional(),
     install: safeCommand.optional(),
-    /** Retired. The schema accepts the key, and the transform removes it. `collectConfigDeprecations` reports it. */
-    mutation: safeCommand.optional(),
     lint: safeCommand.optional(),
     contract: ContractCommandConfigSchema.optional(),
     toolchains: z.array(ToolchainConfigSchema).optional(),
     ownership: OwnershipConfigSchema,
     qualityHints: QualityHintsSchema,
-    handoffLint: HandoffLintConfigSchema.optional(),
-    cli: CliConfigSchema.optional(),
     invariants: InvariantsConfigSchema.optional(),
     storage: StorageConfigSchema.optional(),
     synthesis: SynthesisConfigSchema.optional(),
     escalation: EscalationConfigSchema.optional(),
-    /** Retired. The schema accepts the key, and the transform removes it. `collectConfigDeprecations` reports it. */
-    feedback: FeedbackConfigSchema.optional(),
   })
   .strict();
 
-/** The test-runtime keys of `.remit.yml`. The parse removes the retired `mutation` and `feedback` keys. */
-export const RemitConfigSchema = RemitConfigBaseSchema.transform(withoutRetiredTopLevelKeys);
+/** The test-runtime keys of `.remit.yml`. */
+export const RemitConfigSchema = RemitConfigBaseSchema;
 
 export type RemitConfig = z.infer<typeof RemitConfigSchema>;
 

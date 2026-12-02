@@ -4,9 +4,9 @@ import { appendFile, chmod, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it, vi } from 'vitest';
-import { capsuleDigest } from '../../src/contract/capsule/capsule-digest.js';
+import { capsuleDigest, contentDigest } from '../../src/contract/capsule/capsule-digest.js';
 import { encodePreparedBundle } from '../../src/contract/capsule/prepared-bundle.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
+import { profiledValidCapsule } from '../helpers/capsule/remit-capsule-fixtures.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
 import { canonicalJson, requestDigest } from '../../src/contract/request-context.js';
 import type { CheckPlan } from '../../src/contract/verification/harness-verification.js';
@@ -32,7 +32,7 @@ import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 
-vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
+vi.mock('bun:sqlite', () => import('../helpers/fixtures/bun-sqlite-node.js'));
 
 /** The capabilities of the trusted fixture caller. */
 const CAPABILITIES = ['fs:read', 'fs:write', 'shell:exec', 'isolation:worktree', 'remit', 'admission:issue-gate-evidence'];
@@ -130,7 +130,6 @@ async function boundFixture(actions: readonly TaskAction[]) {
   const streamId = capsule.identity.workflowId;
   const design = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
   if (design.kind !== 'typed') throw new Error(JSON.stringify(design));
-  capsule.provenance.compilerVersion = 'remit-prepare-8';
   capsule.graph.tasks = design.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
     stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
       taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
@@ -142,12 +141,14 @@ async function boundFixture(actions: readonly TaskAction[]) {
   capsule.graph.dependencies = []; capsule.graph.joins = [];
   capsule.contracts.taskInputs = {};
   capsule.contracts.taskResults = { root: [{ name: 'passed', type: 'boolean', required: true }] };
-  capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['root'], skipPhases: [],
+  capsule.settlementContract = { ...capsule.settlementContract, ...profiledValidCapsule().settlementContract, requiredResults: ['root'], skipPhases: [],
     verificationMode: 'immutable-task-diff-v1', scope: { repository: repository.repository, checkout: repo.checkout, configDigest: 'c'.repeat(64) },
+    integration: { ref: 'refs/heads/integration' },
     taskVerification: { root: { riskTier: 'high', boundaryTouching: true, baseRef: 'main', baseCommit: repo.baseCommit } } };
   const profile = capsule.settlementContract.verificationProfile;
   if (profile === undefined) throw new Error('Missing pinned fixture profile');
   pinnedChecks(profile);
+  capsule.settlementContract.verificationProfileApproval = contentDigest(profile);
   const storeDigest = await events.bundleStore.put(encodePreparedBundle(bundle));
   await events.append(streamId, { ...prepared(bundle), data: {
     ...prepared(bundle).data, capsuleDigest: capsuleDigest(capsule), bundleRefs: [{ artifactId: 'run-bundle:prepared', digest: storeDigest }],

@@ -80,7 +80,7 @@ When the config disables `check_static_analysis`, settlement refuses at prepare 
 
 ## `settle` Refuses `CAPSULE_UNRESOLVED`
 
-- **A capsule uses a retired verification policy.** Prepare an approved typed plan before settling new results. Claim the tasks and propose any outstanding deviations in a new batch.
+- **A capsule uses an unsupported compiler.** Start a new workflow from an approved typed plan. Claim the tasks and propose any outstanding deviations in a new batch.
 - **A capsule has no approved verification profile.** Prepare again with the approved profile digest, then submit the claims in a new batch.
 - **A config that changed after `prepare`.** The digest of `.remit.yml` and `.remit.yaml` at the checkout differs from `scope.configDigest`. On a submission, `prepare` again with the same `repoRoot`, then claim the tasks in a new batch. On a decision round, a new `prepare` does not help, because a held batch stays on its capsule version. Put the config files back to the bytes that `prepare` read and send the same decision again, or decide by rejecting, then `prepare` again and propose the deviation again in a new batch.
 

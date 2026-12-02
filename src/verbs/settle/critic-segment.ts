@@ -1,5 +1,5 @@
 /**
- * The critic segment of a compiler 9 settlement. Settle runs the leaves of the critic-stage runbook in order, at the tip that the integration gate observed.
+ * The critic segment of a settlement. Settle runs the leaves of the critic-stage runbook in order, at the tip that the integration gate observed.
  * The security scan is advisory. The invariant leaf evaluates the pinned check-mode trees on the diff from the capsule base to the tip.
  * The review verdict leaf applies the critic claim verdict: the review verdict rule on the counts, and a failed dimension. The first failed stop leaf ends the segment.
  *

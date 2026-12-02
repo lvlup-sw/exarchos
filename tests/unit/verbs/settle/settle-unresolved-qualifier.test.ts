@@ -14,7 +14,7 @@ import * as path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule as corpusCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule as corpusCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
 import { mintDispatchContext, runWithDispatchContext } from '../../../../src/dispatch/dispatch-context.js';
@@ -126,7 +126,7 @@ beforeEach(async () => {
   stateDir = await mkdtemp(path.join(tmpdir(), 'settle-unresolved-qualifier-'));
   store = new EventStore(stateDir);
   await store.initialize();
-  const scripts = { lint: OK, typecheck: OK, 'quality-check': OK };
+  const scripts = { lint: OK, typecheck: OK, 'quality-check': OK, 'test:run': OK };
   repository = await scopedRepository({
     integrationBranch: 'feature/settlement',
     files: {
@@ -136,6 +136,7 @@ beforeEach(async () => {
   });
   await seedActivePhaseAttempt(store, STREAM, { repoRoot: repository.checkout });
   worktreePath = await repository.worktreeFor(TASK, { 'src/task.mjs': 'export const value = 2;\n' });
+  await repository.land(TASK);
   await seedPrepared(pinnedCapsule());
 });
 

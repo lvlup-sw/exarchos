@@ -7,8 +7,8 @@
     "testFiles": 1096,
     "parsedFiles": 1052,
     "shellFiles": 44,
-    "cases": 10801,
-    "dynamicTitles": 230,
+    "cases": 10753,
+    "dynamicTitles": 241,
     "unparseableFiles": 0
   },
   "unparseable": [],
@@ -4622,68 +4622,63 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_HarnessLanding_AcceptsAtTheTipAndReplaysTerminally",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_WrongCheckoutOrDirtyCheckout_RefusesBeforeAnyClaim",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_UnmergedHead_FailsWithNoSuiteRequest",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_UnresolvedSuite_FailsWithNoSuiteRunAndReplays",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_RedSuite_FailsAtTheTip",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_ASuiteThatChangesTheCheckout_CommitsNothing",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_MovedTip_OneFreshAttemptThenRetryableRefusal",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_PartialDagHeldAndCommitFence",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
-          "name": "SettleIntegration_OldCompilerEightReceipt_ReplaysUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_HostEraReceipt_ReplaysUnchanged",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_PrepareWithoutRecordedIntegrationBranch_RefusesBeforeAnyRecord",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
+          "suite": "settlement of the integration tip",
           "name": "SettleIntegration_CrashAfterTheClaim_RunsTheIncompleteAttemptAgainAfterARestart",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs settlement",
-          "name": "SettleIntegration_ACriticClaimOnCompilerEightVcs_RefusesBeforeAnyClaim",
+          "suite": "settlement of the integration tip",
+          "name": "SettleIntegration_UnknownCriticStage_RefusesBeforeAnyClaim",
           "dynamic": false
         }
       ]
@@ -7103,37 +7098,37 @@
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
           "name": "publishes exactly nine layers, L1 through L9",
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
-          "name": "declares exactly eleven targets",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "name": "declares exactly twelve targets",
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
           "name": "L5 is the one layer served by two directories \u2014 contract and dispatch",
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
           "name": "install is a declared non-layer peer, not a tenth layer",
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
-          "name": "every target except install belongs to exactly one published layer",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "name": "every layered target belongs to exactly one published layer",
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
           "name": "nested adapter layer ids are not first-level map keys",
           "dynamic": false
         },
         {
-          "suite": "the 11 targets \u2192 9 published layers relation (what task 044 asserts)",
+          "suite": "the 12 targets \u2192 9 published layers relation (what task 044 asserts)",
           "name": "every target a directory maps to is a target the layer table knows",
           "dynamic": false
         },
@@ -8197,7 +8192,7 @@
       "cases": [
         {
           "suite": "",
-          "name": "rejects generation imports outside the owned SDK seam",
+          "name": "rejects generation imports outside the helper",
           "dynamic": false
         }
       ]
@@ -9243,7 +9238,7 @@
         },
         {
           "suite": "projection containment against packed bytes",
-          "name": "ships CLI orientation without an Remit plugin hook or server registration",
+          "name": "ships CLI orientation without a Remit plugin hook or server registration",
           "dynamic": false
         },
         {
@@ -11119,18 +11114,8 @@
           "dynamic": false
         },
         {
-          "suite": "process-free repository walks",
-          "name": "WorkflowInitAndPipeline_UnderPathShim_ShareTheMainKey",
-          "dynamic": false
-        },
-        {
-          "suite": "process-free repository walks",
-          "name": "VerifyWorktreeBoundary_UnderPathShim_FindsTheLinkedRoot",
-          "dynamic": false
-        },
-        {
           "suite": "the home directory of spawned test children",
-          "name": "HomeScrub_RunCliAndSpawnMcpClient_GiveTheChildAScratchHome",
+          "name": "HomeScrub_RunCli_GivesTheChildAScratchHome",
           "dynamic": false
         },
         {
@@ -11751,11 +11736,6 @@
         },
         {
           "suite": "complete approved graph compilation",
-          "name": "HistoricalCompiler_CannotRecordANewFrontier",
-          "dynamic": false
-        },
-        {
-          "suite": "complete approved graph compilation",
           "name": "DefaultTypedCompiler_ActivatesCompleteApprovedGraph",
           "dynamic": false
         },
@@ -11827,17 +11807,17 @@
         },
         {
           "suite": "typed prepare",
-          "name": "Prepare_CompilerEightEmptyHistory_ReplaysWithoutCustody",
+          "name": "Prepare_AnInvalidOriginalClaim_RequiresCustody",
           "dynamic": false
         },
         {
           "suite": "typed prepare",
-          "name": "Prepare_CompilerEightReplay_RequiresSelectedClaimAndEmptyHistory",
+          "name": "Prepare_TypedReplay_RequiresSelectedClaimAndEmptyHistory",
           "dynamic": false
         },
         {
           "suite": "typed prepare",
-          "name": "Prepare_CompilerEightReplayMiss_PreservesPublicationTailFence",
+          "name": "Prepare_TypedReplayMiss_PreservesPublicationTailFence",
           "dynamic": false
         },
         {
@@ -11898,12 +11878,12 @@
       "cases": [
         {
           "suite": "prepared bundle compatibility",
-          "name": "Codec_OldBundle_RoundTrips",
+          "name": "Codec_OldBundle_Refuses",
           "dynamic": false
         },
         {
           "suite": "prepared bundle compatibility",
-          "name": "Codec_GeneratedStructures_PreserveAbsenceAndEmptySkipList",
+          "name": "Codec_RequiresTypedPlanAndFrozenSkips",
           "dynamic": false
         },
         {
@@ -11918,22 +11898,22 @@
         },
         {
           "suite": "prepared bundle compatibility",
-          "name": "Compiler8_CompleteCustody_RoundTripsWithoutLegacyFallback",
+          "name": "CurrentCompiler_CompleteCustody_RoundTripsWithoutLegacyFallback",
           "dynamic": false
         },
         {
           "suite": "prepared bundle compatibility",
-          "name": "Compiler8_ContextMustMatchApprovedTaskAndSpan",
+          "name": "CurrentCompiler_ContextMustMatchApprovedTaskAndSpan",
           "dynamic": false
         },
         {
           "suite": "prepared bundle compatibility",
-          "name": "Compiler8_JoinModel_RejectsCollisionsAndReorderedWaiters",
+          "name": "CurrentCompiler_JoinModel_RejectsCollisionsAndReorderedWaiters",
           "dynamic": false
         },
         {
           "suite": "prepared bundle compatibility",
-          "name": "Compiler8_ContextUtf8AndAggregateBounds_RejectWithoutTruncation",
+          "name": "CurrentCompiler_ContextUtf8AndAggregateBounds_RejectWithoutTruncation",
           "dynamic": false
         }
       ]
@@ -12046,6 +12026,21 @@
         },
         {
           "suite": "selected coordinate execution",
+          "name": "RetiredPolicy_RefusesFreshSettlementBeforeRunningChecks",
+          "dynamic": false
+        },
+        {
+          "suite": "selected coordinate execution",
+          "name": "CapsuleWithoutApproval_RefusesFreshSettlementBeforeRunningChecks",
+          "dynamic": false
+        },
+        {
+          "suite": "selected coordinate execution",
+          "name": "WorktreeChangesBeforeProvider_RefusesBeforeSpawning",
+          "dynamic": false
+        },
+        {
+          "suite": "selected coordinate execution",
           "name": "HeadMovesBeforeCompletion_NoStanding",
           "dynamic": false
         },
@@ -12070,6 +12065,16 @@
       "file": "tests/integration/s7-dag-settlement.test.ts",
       "runner": "vitest:root",
       "cases": [
+        {
+          "suite": "partial DAG settlement",
+          "name": "AffectedTask_AcceptsOnlyApprovedMembershipAndDurableStanding",
+          "dynamic": false
+        },
+        {
+          "suite": "partial DAG settlement",
+          "name": "HeldDecision_CompletionDuringCommitPreventsRevision",
+          "dynamic": false
+        },
         {
           "suite": "partial DAG settlement",
           "name": "HeldDecision_RoundOneDependenciesAndOriginalReplay",
@@ -12282,11 +12287,6 @@
         },
         {
           "suite": "immutable segment input",
-          "name": "LeafCommittedBeforeCrash_EightVcsRestartReplaysOriginalInput",
-          "dynamic": false
-        },
-        {
-          "suite": "immutable segment input",
           "name": "InterruptedClaimRequiredLeaf_RefusesWithoutReplacement",
           "dynamic": false
         },
@@ -12398,7 +12398,7 @@
         },
         {
           "suite": "standing transaction fences",
-          "name": "Old567_RemainHistorical",
+          "name": "Old567_CompletionRemainsReadableAndConfersNoWriteAuthority",
           "dynamic": false
         },
         {
@@ -12525,17 +12525,17 @@
       "cases": [
         {
           "suite": "settle whole-plan authority",
-          "name": "Settle_DroppedPendingTask_DoesNotAdvance",
+          "name": "Settle_BareCompletionOutsideTheBatch_DoesNotAdvance",
           "dynamic": false
         },
         {
           "suite": "settle whole-plan authority",
-          "name": "Settle_NewerCompatibleFrontier_CanAdvance",
+          "name": "Settle_SupersededCapsuleCannotStartVerification",
           "dynamic": false
         },
         {
           "suite": "settle whole-plan authority",
-          "name": "Settle_StableDifferentPlanDefinitionOrSkips_PersistsMismatchOnce: %s",
+          "name": "Settle_DifferentPlanDefinitionOrSkips_RefusesFreshVerification: %s",
           "dynamic": false
         },
         {
@@ -12545,7 +12545,7 @@
         },
         {
           "suite": "settle whole-plan authority",
-          "name": "Settle_UnchangedPreparedEnvelopeMetadata_CommitsFirstAttempt",
+          "name": "Settle_CompletionLostDuringCommit_RefusesWithoutMoving",
           "dynamic": false
         },
         {
@@ -12580,7 +12580,7 @@
         },
         {
           "suite": "settle whole-plan authority",
-          "name": "Settle_GeneratedPolicyAndCompletionTraces_NeverMixAuthorities",
+          "name": "Settle_GeneratedBareCompletionTraces_NeverSupplyStanding",
           "dynamic": false
         },
         {
@@ -13042,6 +13042,11 @@
           "suite": "settle and receipt outcome",
           "name": "Settle_CompletedFeatureBatch_WritesVerifiedReceiptAndBundle",
           "dynamic": false
+        },
+        {
+          "suite": "settle and receipt outcome",
+          "name": "Settle_AConflictMarker_NamesTheFailedShippedCheckInTheVerdict",
+          "dynamic": false
         }
       ]
     },
@@ -13351,7 +13356,7 @@
         },
         {
           "suite": "CLI-only installed behavior",
-          "name": "repairs upgraded settings and preserves unrelated wiring across a retry",
+          "name": "repairs local orientation and preserves all host wiring across a retry",
           "dynamic": false
         }
       ]
@@ -13488,23 +13493,23 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "legacy state upgrade through the packaged CLI",
-          "name": "moves the history and bundle store together, then safely retries and exports",
+          "suite": "older state directories through the packaged CLI",
+          "name": "refuses a database whose schema stamp is not current and leaves the file in place",
           "dynamic": false
         },
         {
-          "suite": "legacy state upgrade through the packaged CLI",
-          "name": "refuses conflicting stores and respects an explicit override",
+          "suite": "older state directories through the packaged CLI",
+          "name": "refuses an older layout file and does not open it as a store",
           "dynamic": false
         },
         {
-          "suite": "legacy state upgrade through the packaged CLI",
-          "name": "uses the canonical path on a clean home under plugin environment variables",
+          "suite": "older state directories through the packaged CLI",
+          "name": "refuses the legacy state directory and does not copy its history",
           "dynamic": false
         },
         {
-          "suite": "legacy state upgrade through the packaged CLI",
-          "name": "leaves an open legacy SQLite store in place",
+          "suite": "older state directories through the packaged CLI",
+          "name": "opens a fresh store and reads a current stamp",
           "dynamic": false
         }
       ]
@@ -13581,8 +13586,13 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "parity: remit describe \u2014 CLI \u2194 MCP",
-          "name": "workflowDescribe_cliVsMcp_envelopesMatchAfterNormalize",
+          "suite": "workflow inspection reads",
+          "name": "inspect_flag_forms_read_the_same_history",
+          "dynamic": false
+        },
+        {
+          "suite": "workflow inspection reads",
+          "name": "inspect_cli_time_travel_reads_sequence_diff_and_first_matching_state",
           "dynamic": false
         }
       ]
@@ -13693,6 +13703,16 @@
         {
           "suite": "workflow calls through the installed CLI",
           "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "workflow calls through the installed CLI",
+          "name": "enforces the approved catalog after a same-ID edit (mechanical violation: %s)",
+          "dynamic": false
+        },
+        {
+          "suite": "workflow calls through the installed CLI",
+          "name": "<dynamic-case-2>",
           "dynamic": true
         }
       ]
@@ -14450,6 +14470,11 @@
           "suite": "DR-20 release manifest producer",
           "name": "ReleaseWorkflow_PublishesSignedManifestAsset",
           "dynamic": false
+        },
+        {
+          "suite": "release tag of a build",
+          "name": "ReadReleaseTag_EachHeadPosition_NamesTheTagOnlyAtTheTag",
+          "dynamic": false
         }
       ]
     },
@@ -14946,37 +14971,12 @@
         },
         {
           "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "ExpiredReserved_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "PollutedExpires_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "MalformedIssueRef_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "MissingOwner_Fails",
+          "name": "FormerExemptions_DoNotHideOrphans",
           "dynamic": false
         },
         {
           "suite": "check-module-intent CLI (DR-7/DR-8)",
           "name": "ScanCrash_FailsClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "ValidReservedAndClassAllowlist_Pass",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "BenchmarkSchema_IsNotAllowlisted_Fails",
           "dynamic": false
         },
         {
@@ -14987,11 +14987,6 @@
         {
           "suite": "check-module-intent CLI (DR-7/DR-8)",
           "name": "DefaultRootSet_CoversRootSrc_NotOnlyTheMcpPackage",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "FrictionSignal_DeclaresIntentRatherThanEvadingTheGate",
           "dynamic": false
         },
         {
@@ -15007,26 +15002,6 @@
         {
           "suite": "check-module-intent CLI (DR-7/DR-8)",
           "name": "SeamFilenameAlone_NoLongerGrantsAnExemption",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "DormantSurfaceMemberPastItsExpiry_Fails",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "ReservedMentionedInProse_IsNotReadAsADeclaration",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "EveryDeclaredMember_CarriesAnOwnerAndARationale",
-          "dynamic": false
-        },
-        {
-          "suite": "check-module-intent CLI (DR-7/DR-8)",
-          "name": "ModuleIntent_OutOfSubjectPrefixes_AllExist",
           "dynamic": false
         },
         {
@@ -19057,6 +19032,11 @@
         },
         {
           "suite": "buildCli",
+          "name": "BuildCli_InspectFollow_RejectsAHistoricalQueryBeforeSubscribing",
+          "dynamic": false
+        },
+        {
+          "suite": "buildCli",
           "name": "BuildCli_ViewFollow_NonFollowAction_DoesNotRegisterFollowFlag",
           "dynamic": false
         },
@@ -19078,11 +19058,6 @@
         {
           "suite": "schema command",
           "name": "SchemaCommand_WithRef_PrintsJsonSchema",
-          "dynamic": false
-        },
-        {
-          "suite": "mcp command",
-          "name": "McpCommand_Exists",
           "dynamic": false
         },
         {
@@ -19122,6 +19097,16 @@
         },
         {
           "suite": "CLI exit-code mapping (DR-3)",
+          "name": "reports missing required flags and the generated command tree as JSON",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI exit-code mapping (DR-3)",
+          "name": "maps prepare refusals and committed settlement outcomes to distinct exits",
+          "dynamic": false
+        },
+        {
+          "suite": "CLI exit-code mapping (DR-3)",
           "name": "CliInvocation_SuccessCase_Returns0AndStructuredPayload",
           "dynamic": false
         },
@@ -19138,6 +19123,11 @@
         {
           "suite": "CLI exit-code mapping (DR-3)",
           "name": "CliInvocation_UncaughtException_Returns3",
+          "dynamic": false
+        },
+        {
+          "suite": "commanderErrorToResult mapping table (F-024-CMDR)",
+          "name": "CommanderErrorMapping_commander.unknownCommand_MapsToUnknownTool",
           "dynamic": false
         },
         {
@@ -19226,38 +19216,18 @@
           "dynamic": false
         },
         {
-          "suite": "DR-25: CLI api-action dispatch path is generated, and the deviation is retired",
-          "name": "Cli_ApiAction_HasNoDirectDispatchPath",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-25: CLI api-action dispatch path is generated, and the deviation is retired",
-          "name": "CliDeviation_LedgerIsEmpty_AndTheRetiredRowCannotQuietlyReturn",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-25: CLI api-action dispatch path is generated, and the deviation is retired",
-          "name": "CliDeviation_EveryWayTheRecordCouldRot_FailsClosed",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-25: generated client addresses only compiled contract actions",
+          "suite": "generated client addresses registry verbs",
           "name": "Cli_EveryAddressedActionId_ExistsInDerivedSurface",
           "dynamic": false
         },
         {
-          "suite": "DR-25: generated client addresses only compiled contract actions",
+          "suite": "generated client addresses registry verbs",
           "name": "GeneratedClient_UnknownActionId_FailsLoud_WithoutDispatching",
           "dynamic": false
         },
         {
-          "suite": "DR-25: generated client addresses only compiled contract actions",
-          "name": "GeneratedClient_SplitsVerifiedActionId_AndDispatchesTheContractPayload",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-25: generated CLI client agrees with MCP through a real handler",
-          "name": "Cli_GeneratedClient_AgreesWithMcpViaRealHandler",
+          "suite": "generated client addresses registry verbs",
+          "name": "GeneratedClient_DispatchesTheVerb",
           "dynamic": false
         }
       ]
@@ -19820,7 +19790,7 @@
         },
         {
           "suite": "EXIT PROOF \u2014 live adapter ownership",
-          "name": "the network adapter has no owner and the live tree performs no network effect",
+          "name": "only the explicit Testgen installer owns network effects",
           "dynamic": false
         },
         {
@@ -20120,6 +20090,11 @@
       "cases": [
         {
           "suite": "evaluateLeaf",
+          "name": "EvaluateLeaf_NamedBackreference_ThrowsUnsafePattern",
+          "dynamic": false
+        },
+        {
+          "suite": "evaluateLeaf",
           "name": "EvaluateLeaf_GrepKind_DelegatesToCheckCatalogExecution",
           "dynamic": false
         },
@@ -20136,6 +20111,11 @@
         {
           "suite": "evaluateTree",
           "name": "EvaluateTree_AnyOf_PassesWhenAnyChildPasses",
+          "dynamic": false
+        },
+        {
+          "suite": "evaluateTree",
+          "name": "EvaluateTree_AnyOf_StopsAtFirstPassingChild",
           "dynamic": false
         },
         {
@@ -20207,7 +20187,7 @@
         },
         {
           "suite": "dev-catalog v3 content \u2014 CR-1 schema bump",
-          "name": "liveCatalog_hasExactly21Entries_noDimEntries",
+          "name": "liveCatalog_hasExactly23Entries_noDimEntries",
           "dynamic": false
         },
         {
@@ -20490,7 +20470,7 @@
         },
         {
           "suite": "DR-13 live tree \u2014 the widened census is green and load-bearing",
-          "name": "EffectLedger_LiveTree_HasNoNetworkOwnerAndNoNetworkOccurrence",
+          "name": "EffectLedger_LiveTree_OnlyTheOptInTestgenInstallerUsesNetwork",
           "dynamic": false
         },
         {
@@ -20738,8 +20718,23 @@
           "dynamic": false
         },
         {
+          "suite": "CheckNodeSchema pattern safety",
+          "name": "CheckNodeSchema_NamedBackreference_FailsAtLoad",
+          "dynamic": false
+        },
+        {
           "suite": "CheckNodeSchema fail-closed",
           "name": "EvaluateTree_UnknownKind_ThrowsAtLoadNotEval",
+          "dynamic": false
+        },
+        {
+          "suite": "CheckNodeSchema fail-closed",
+          "name": "CheckNodeSchema_RejectsBothLegacyAndMixedGlobSpellingsAtAnyDepth",
+          "dynamic": false
+        },
+        {
+          "suite": "CheckNodeSchema fail-closed",
+          "name": "CheckNodeSchema_PreservesNestedRE2AndGlobLimitPaths",
           "dynamic": false
         }
       ]
@@ -20765,7 +20760,7 @@
         },
         {
           "suite": "invariants-loader",
-          "name": "LoadInvariants_NoDimEntries_CatalogHas21",
+          "name": "LoadInvariants_NoDimEntries_CatalogHas23",
           "dynamic": false
         },
         {
@@ -21481,7 +21476,7 @@
       "cases": [
         {
           "suite": "SDLC-* consumer catalog (#1467)",
-          "name": "loadSdlcCatalog_returnsFiveEntries_allAuditModeIntegritySdlc",
+          "name": "loadSdlcCatalog_returnsTwoDeterministicChecks",
           "dynamic": false
         },
         {
@@ -21491,7 +21486,7 @@
         },
         {
           "suite": "SDLC-* consumer catalog (#1467)",
-          "name": "loadSdlcCatalog_auditPrompts_areTransportNeutral",
+          "name": "loadSdlcCatalog_includesAnIntegrationEvidenceCheck",
           "dynamic": false
         },
         {
@@ -21788,38 +21783,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "ArtifactDir_SymlinkedOutOfTree_ResolvesAndClassifies",
-          "name": "follows a symlink that leaves the repository",
-          "dynamic": false
-        },
-        {
-          "suite": "ArtifactDir_SymlinkedOutOfTree_ResolvesAndClassifies",
-          "name": "classification is unaffected by the link \u2014 it reads the artifact map, not disk",
-          "dynamic": false
-        },
-        {
-          "suite": "ArtifactDir_SymlinkedOutOfTree_ResolvesAndClassifies",
-          "name": "a dangling symlink degrades to the unresolved path instead of throwing",
-          "dynamic": false
-        },
-        {
           "suite": "ArtifactDir_WindowsSeparators_IsStoredPosixNormalized",
           "name": "normalizes backslash-authored config to the POSIX storage form (INV-16)",
-          "dynamic": false
-        },
-        {
-          "suite": "ArtifactDir_WindowsSeparators_IsStoredPosixNormalized",
-          "name": "a backslash-authored prefix still matches a POSIX-recorded artifact path",
-          "dynamic": false
-        },
-        {
-          "suite": "ArtifactDir_WindowsSeparators_IsStoredPosixNormalized",
-          "name": "every resolved on-disk path is POSIX-separated",
-          "dynamic": false
-        },
-        {
-          "suite": "ArtifactDir_WindowsSeparators_IsStoredPosixNormalized",
-          "name": "all separator forms of the same directory resolve to one path",
           "dynamic": false
         },
         {
@@ -21836,21 +21801,6 @@
           "suite": "ArtifactDir_MissingDirectory_DoesNotAffectWorkflowExistence",
           "name": "a dangling symlinked artifact directory does not change the verdict",
           "dynamic": false
-        },
-        {
-          "suite": "Rehydrate_WorkflowInitializedBeforeChange_StillResolves",
-          "name": "a workflow recorded under the pre-DR-6 default rehydrates unchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "Rehydrate_WorkflowInitializedBeforeChange_StillResolves",
-          "name": "a pre-collapse two-artifact workflow still completes on the old path",
-          "dynamic": false
-        },
-        {
-          "suite": "Rehydrate_WorkflowInitializedBeforeChange_StillResolves",
-          "name": "an explicitly configured directory reaches the classifier through the context",
-          "dynamic": false
         }
       ]
     },
@@ -21859,63 +21809,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "classifyArtifactLayout \u2014 characterization of the pre-DR-6 default",
-          "name": "ArtifactDir_NoConfiguration_DefaultsToDocsSpecs: $name",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 characterization of the pre-DR-6 default",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 characterization of the pre-DR-6 default",
-          "name": "ArtifactDir_NoConfiguration_DefaultsToDocsSpecs: explicit defaults agree with omission",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 characterization of the pre-DR-6 default",
+          "suite": "configured artifact directories",
           "name": "ArtifactDir_NoConfiguration_DefaultsToDocsSpecs: an empty `artifacts:` block resolves to the shipped literals",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 characterization of the pre-DR-6 default",
-          "name": "ArtifactDir_NoConfiguration_DefaultsToDocsSpecs: classifies this repository\u2019s real spec corpus as unified",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 characterization of the pre-DR-6 default",
-          "name": "<dynamic-case-2>",
-          "dynamic": true
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 configured prefixes",
-          "name": "ArtifactDir_ConfiguredPrefix_ClassifiesUnifiedSpecCorrectly",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 configured prefixes",
-          "name": "ArtifactDir_ConfiguredPrefix_ClassifiesUnifiedSpecCorrectly: the OLD default no longer wins on its own",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 configured prefixes",
-          "name": "ArtifactDir_LegacyDesignPrefix_StillClassifiesAsTwoArtifact",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 configured prefixes",
-          "name": "ArtifactDir_LegacyDesignPrefix_StillClassifiesAsTwoArtifact: a renamed legacy tree is honoured",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 configured prefixes",
-          "name": "is stable under any configured prefix: the explicit `spec` key always wins",
-          "dynamic": false
-        },
-        {
-          "suite": "classifyArtifactLayout \u2014 configured prefixes",
-          "name": "is stable under any configured prefix: a path under the configured dir always classifies unified",
           "dynamic": false
         },
         {
@@ -21939,18 +21834,13 @@
           "dynamic": false
         },
         {
-          "suite": "normalizeArtifactDir",
-          "name": "the trailing slash prevents a sibling-directory false match",
-          "dynamic": false
-        },
-        {
           "suite": "resolveArtifactDirs \u2014 a blank prefix fails back, never open",
           "name": "rejects %o in favour of the default",
           "dynamic": false
         },
         {
           "suite": "resolveArtifactDirs \u2014 a blank prefix fails back, never open",
-          "name": "<dynamic-case-3>",
+          "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
@@ -22228,103 +22118,28 @@
           "dynamic": false
         },
         {
-          "suite": "RemitConfigSchema",
-          "name": "schema_HandoffLintHardFailTrue_Validates",
+          "suite": "Remit config rejects removed fields",
+          "name": "ConfigSchema_RejectsRemovedHandoffAndFollowOptions",
           "dynamic": false
         },
         {
-          "suite": "RemitConfigSchema",
-          "name": "schema_HandoffLintHardFailFalse_Validates",
+          "suite": "Remit config rejects removed fields",
+          "name": "ConfigSchema_RejectsRemovedMutationCommands",
           "dynamic": false
         },
         {
-          "suite": "RemitConfigSchema",
-          "name": "schema_HandoffLintAbsent_Validates",
+          "suite": "Remit config rejects removed fields",
+          "name": "ConfigSchema_RejectsRemovedMutationEnforcement",
           "dynamic": false
         },
         {
-          "suite": "RemitConfigSchema",
-          "name": "schema_HandoffLintUnknownField_Rejected",
+          "suite": "Remit config rejects removed fields",
+          "name": "ConfigSchema_KeepsValidReviewAndWorkflowSettings",
           "dynamic": false
         },
         {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliFollowPollIntervalMs_Validates",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliFollowPollIntervalMs_AcceptsLargeValue",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliFollowPollIntervalMs_RejectsZero",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliFollowPollIntervalMs_RejectsNegative",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliFollowPollIntervalMs_RejectsNonInteger",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliBlockAbsent_Validates",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema",
-          "name": "schema_CliUnknownField_Rejected",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema \u2014 retired mutation command keys",
-          "name": "RetiredMutationKeys_StillParse_AreRemoved_AndEachGetsAMigrationFinding",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema \u2014 retired mutation command keys",
-          "name": "RetiredMutationKeys_StillRejectAnUnsafeCommand",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema \u2014 retired mutation review settings",
-          "name": "RetiredMutationReviewSettings_AreRemovedAndReported",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema \u2014 retired mutation review settings",
-          "name": "ConfigWithoutRetiredMutationReview_KeepsItsSettingsAndReportsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "FullRemitConfigSchema \u2014 retired vcs key",
-          "name": "RetiredVcsKey_StillParses_IsRemoved_AndGetsAMigrationFinding",
-          "dynamic": false
-        },
-        {
-          "suite": "FullRemitConfigSchema \u2014 retired vcs key",
-          "name": "RetiredVcsKey_WithAnyValue_StillParses_%s",
-          "dynamic": false
-        },
-        {
-          "suite": "FullRemitConfigSchema \u2014 retired vcs key",
-          "name": "<dynamic-case-1>",
-          "dynamic": true
-        },
-        {
-          "suite": "RemitConfigSchema \u2014 retired feedback block",
-          "name": "RetiredFeedbackBlock_StillParses_IsRemoved_AndGetsAMigrationFinding",
-          "dynamic": false
-        },
-        {
-          "suite": "RemitConfigSchema \u2014 retired feedback block",
-          "name": "NoFeedbackBlock_GetsNoFeedbackFinding",
+          "suite": "Remit config rejects removed fields",
+          "name": "ConfigSchema_RejectsRemovedVcsAndFeedbackBlocks",
           "dynamic": false
         },
         {
@@ -22470,11 +22285,6 @@
         },
         {
           "suite": "resolveConfig",
-          "name": "resolveConfig_RetiredVcsKey_GivesNoResolvedField",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveConfig",
           "name": "resolveConfig_SkipPhases_AddedToEmptyDefault",
           "dynamic": false
         },
@@ -22486,16 +22296,6 @@
         {
           "suite": "resolveConfig",
           "name": "resolveConfig_MaxPlanRevisions_OverridesDefault",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveConfig",
-          "name": "resolveConfig_MutationEnforcement_DefaultsToAdvisory",
-          "dynamic": false
-        },
-        {
-          "suite": "resolveConfig",
-          "name": "resolveConfig_MutationEnforcement_OverridesToBlock",
           "dynamic": false
         },
         {
@@ -23052,7 +22852,7 @@
         },
         {
           "suite": "resolveVerificationRuntime",
-          "name": "ResolveVerificationRuntime_RetiredMutationKeys_ResolveNoMutationCommand",
+          "name": "ResolveVerificationRuntime_RustUsesSupportedCommands",
           "dynamic": false
         },
         {
@@ -23092,7 +22892,7 @@
         },
         {
           "suite": "retired top-level mutation key (WFQ-013 / DOC-5)",
-          "name": "a top-level `mutation` key loads, and the loader removes it and reports a migration finding",
+          "name": "a top-level mutation key names the unknown key in the strict load error",
           "dynamic": false
         },
         {
@@ -23748,7 +23548,7 @@
         },
         {
           "suite": "loadProjectConfig",
-          "name": "loadProjectConfig_RetiredVcsKey_LoadsAndIsRemoved",
+          "name": "loadProjectConfig_UnknownVcsKey_KeptOutOfProjectSections",
           "dynamic": false
         },
         {
@@ -23854,7 +23654,7 @@
         },
         {
           "suite": "ProjectConfigSchema",
-          "name": "ProjectConfigSchema_RetiredVcsKey_AcceptsAnyValue",
+          "name": "ProjectConfigSchema_UnknownVcsKey_Fails",
           "dynamic": false
         },
         {
@@ -23870,11 +23670,6 @@
         {
           "suite": "ProjectConfigSchema",
           "name": "ProjectConfigSchema_MaxPlanRevisions_ValidatesRange",
-          "dynamic": false
-        },
-        {
-          "suite": "ProjectConfigSchema",
-          "name": "ProjectConfigSchema_MutationEnforcement_ValidatesEnum",
           "dynamic": false
         },
         {
@@ -23994,7 +23789,7 @@
         },
         {
           "suite": "ProjectConfigSchema > verification section",
-          "name": "ProjectConfigSchema_VerificationRetiredGateName_RemovedFromParsedCell",
+          "name": "ProjectConfigSchema_VerificationRetiredGateName_RejectsAtParse",
           "dynamic": false
         },
         {
@@ -24258,16 +24053,6 @@
         {
           "suite": "digestParts / digestIdentifierSet",
           "name": "DigestIdentifierSet_ReactsToMembershipChange",
-          "dynamic": false
-        },
-        {
-          "suite": "isFloatingVersionSpec \u2014 floating detection",
-          "name": "Floating_ExactPinsAreNotFloating",
-          "dynamic": false
-        },
-        {
-          "suite": "isFloatingVersionSpec \u2014 floating detection",
-          "name": "Floating_RangesAndTagsAreFloating",
           "dynamic": false
         }
       ]
@@ -24579,29 +24364,14 @@
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs integration term",
-          "name": "CompilerPolicy_EightVcsRequiresTheIntegrationRef",
+          "suite": "current compiler custody",
+          "name": "refuses compiler %s",
           "dynamic": false
         },
         {
-          "suite": "compiler 8-vcs integration term",
-          "name": "CompilerPolicy_OtherCompilersRefuseTheIntegrationRef",
-          "dynamic": false
-        },
-        {
-          "suite": "compiler 8-vcs integration term",
-          "name": "CompilerPolicy_DecoderKeepsEveryHistoricalMapping",
-          "dynamic": false
-        },
-        {
-          "suite": "compiler 8-vcs integration term",
-          "name": "CompilerPolicy_IntegrationRefIsAFullBranchRefPattern",
-          "dynamic": false
-        },
-        {
-          "suite": "compiler 8-vcs integration term",
-          "name": "CompilerPolicy_OnlyCompilerTenHasNoTask",
-          "dynamic": false
+          "suite": "current compiler custody",
+          "name": "<dynamic-case-3>",
+          "dynamic": true
         },
         {
           "suite": "compiler 10 stage list",
@@ -24616,6 +24386,26 @@
         {
           "suite": "compiler 10 stage list",
           "name": "WorkflowStages_DocumentPathWithBoundary_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "prepared stage identity and order",
+          "name": "Stages_PreparedCapsuleRequiresTheOrderedList",
+          "dynamic": false
+        },
+        {
+          "suite": "prepared stage identity and order",
+          "name": "Stages_%s_IsRefused",
+          "dynamic": false
+        },
+        {
+          "suite": "prepared stage identity and order",
+          "name": "<dynamic-case-4>",
+          "dynamic": true
+        },
+        {
+          "suite": "prepared stage identity and order",
+          "name": "Stages_IdentityAndReviewInvariantsAreChecked",
           "dynamic": false
         }
       ]
@@ -25375,11 +25165,6 @@
           "suite": "contract-surface \u2014 canonical serialization",
           "name": "IsSensitiveToStructuralChange",
           "dynamic": false
-        },
-        {
-          "suite": "contract-surface \u2014 bound to the frozen `contract-surface` pin",
-          "name": "DigestMatchesTheCheckedInLock",
-          "dynamic": false
         }
       ]
     },
@@ -25666,11 +25451,6 @@
       "file": "tests/unit/contract/governing-catalog.test.ts",
       "runner": "vitest:root",
       "cases": [
-        {
-          "suite": "DR-26 \u2014 the freeze pins the governing catalog",
-          "name": "GoverningCatalog_ApprovedLockDigest_IsTheLiveGoverningCatalog",
-          "dynamic": false
-        },
         {
           "suite": "DR-26 \u2014 INV-2 is contract-client equivalence, not peer-facade parity",
           "name": "GoverningCatalog_Inv2_StatesEquivalenceByConstruction_NotByParityFixture",
@@ -27373,7 +27153,7 @@
         },
         {
           "suite": "initializeContext \u2014 projectConfig (YAML)",
-          "name": "initializeContext_WithGitLabConfig_VcsKeyLoadsWithoutProvider",
+          "name": "initializeContext_WithUnknownVcsConfig_BuildsNoProvider",
           "dynamic": false
         },
         {
@@ -27410,12 +27190,12 @@
       "cases": [
         {
           "suite": "economy-seam no-bypass gate (INV-17 Axis-2)",
-          "name": "EconomySeam_RealDispatchAndMiddleware_NoBypass",
+          "name": "EconomySeam_RealDispatch_NoBypass",
           "dynamic": false
         },
         {
           "suite": "economy-seam no-bypass gate (INV-17 Axis-2)",
-          "name": "EconomySeam_UnguardedTelemetryOffBranch_Flagged",
+          "name": "EconomySeam_UnguardedBranch_Flagged",
           "dynamic": false
         },
         {
@@ -27425,22 +27205,12 @@
         },
         {
           "suite": "economy-seam no-bypass gate (INV-17 Axis-2)",
-          "name": "EconomySeam_GuardedTelemetryOffBranch_Clean",
+          "name": "EconomySeam_GuardedBranch_Clean",
           "dynamic": false
         },
         {
           "suite": "economy-seam no-bypass gate (INV-17 Axis-2)",
           "name": "EconomySeam_MultiLineWrappedCall_Clean",
-          "dynamic": false
-        },
-        {
-          "suite": "economy-seam no-bypass gate (INV-17 Axis-2)",
-          "name": "EconomySeam_MiddlewareReturnsRaw_Flagged",
-          "dynamic": false
-        },
-        {
-          "suite": "economy-seam no-bypass gate (INV-17 Axis-2)",
-          "name": "EconomySeam_MiddlewareComputesCapButReturnsRaw_Flagged",
           "dynamic": false
         },
         {
@@ -28188,7 +27958,7 @@
         },
         {
           "suite": "DetectDesiredState_DerivesCommands_FromLayeredResolver",
-          "name": "DetectDesiredState_NodeFixtureWithMutationKey_ResolvesNoMutationCommand",
+          "name": "DetectDesiredState_NodeFixture_ResolvesSupportedCommands",
           "dynamic": false
         },
         {
@@ -29960,28 +29730,28 @@
           "dynamic": false
         },
         {
-          "suite": "EventName_AssertWellFormed_ThrowsAndNamesTheMigration",
+          "suite": "EventName_AssertWellFormed_ReportsTheDefect",
           "name": "$name throws a MalformedEventNameError carrying $defect",
           "dynamic": false
         },
         {
-          "suite": "EventName_AssertWellFormed_ThrowsAndNamesTheMigration",
+          "suite": "EventName_AssertWellFormed_ReportsTheDefect",
           "name": "<dynamic-case-5>",
           "dynamic": true
         },
         {
-          "suite": "EventName_AssertWellFormed_ThrowsAndNamesTheMigration",
+          "suite": "EventName_AssertWellFormed_ReportsTheDefect",
           "name": "%s does not throw",
           "dynamic": false
         },
         {
-          "suite": "EventName_AssertWellFormed_ThrowsAndNamesTheMigration",
+          "suite": "EventName_AssertWellFormed_ReportsTheDefect",
           "name": "<dynamic-case-6>",
           "dynamic": true
         },
         {
-          "suite": "EventName_AssertWellFormed_ThrowsAndNamesTheMigration",
-          "name": "the migration note it points at is a real path shape",
+          "suite": "EventName_AssertWellFormed_ReportsTheDefect",
+          "name": "shows an example event name that the registration grammar accepts",
           "dynamic": false
         },
         {
@@ -31021,7 +30791,7 @@
         },
         {
           "suite": "registerEventType",
-          "name": "RegisterEventType_NameTheRetiredPatternAdmitted_ThrowsNamingTheMigration",
+          "name": "RegisterEventType_NameTheFormerPatternAdmitted_ThrowsNamingTheDefect",
           "dynamic": false
         },
         {
@@ -34829,21 +34599,6 @@
           "dynamic": false
         },
         {
-          "suite": "registerRemitInClaudeJson (#1217)",
-          "name": "registerRemitInClaudeJson_emptyHome_writesFreshFile",
-          "dynamic": false
-        },
-        {
-          "suite": "registerRemitInClaudeJson (#1217)",
-          "name": "registerRemitInClaudeJson_existingUserServers_arePreserved",
-          "dynamic": false
-        },
-        {
-          "suite": "registerRemitInClaudeJson (#1217)",
-          "name": "registerRemitInClaudeJson_idempotent_secondCallPreservesMtime",
-          "dynamic": false
-        },
-        {
           "suite": "installSkills command aliases (T3, #1471/#1472)",
           "name": "InstallSkills_OpencodeWithCommandsPath_CopiesAliasFiles",
           "dynamic": false
@@ -34881,26 +34636,6 @@
         {
           "suite": "installSkills canonical layout + provenance (Task 010, DR-4/DR-8)",
           "name": "doctor_CanonicalCopyStale_ReportsDrift",
-          "dynamic": false
-        },
-        {
-          "suite": "legacy-render + install-manifest provenance helpers",
-          "name": "hashSkillMdContent_MatchesLegacyGeneratorNormalizeAndHash",
-          "dynamic": false
-        },
-        {
-          "suite": "legacy-render + install-manifest provenance helpers",
-          "name": "hashSkillMdFile_ReadsSkillMd_NormalizesCrlf",
-          "dynamic": false
-        },
-        {
-          "suite": "legacy-render + install-manifest provenance helpers",
-          "name": "indexLegacyHashesBySkill_UnionsHashesAcrossRuntimesAndReleases",
-          "dynamic": false
-        },
-        {
-          "suite": "legacy-render + install-manifest provenance helpers",
-          "name": "loadLegacyHashIndex_ParsesRealCommittedManifest",
           "dynamic": false
         },
         {
@@ -35896,28 +35631,28 @@
           "dynamic": false
         },
         {
-          "suite": "contractIdentityFromLock (P05-01 contract identity)",
+          "suite": "contractIdentityFromRegistry",
           "name": "ContractIdentity_IsDeterministic",
           "dynamic": false
         },
         {
-          "suite": "contractIdentityFromLock (P05-01 contract identity)",
-          "name": "ContractIdentity_FoldsEveryAuthority_AndCarriesProvenance",
+          "suite": "contractIdentityFromRegistry",
+          "name": "ContractIdentity_FoldsEveryVerb_AndCarriesProvenance",
           "dynamic": false
         },
         {
-          "suite": "contractIdentityFromLock (P05-01 contract identity)",
-          "name": "ContractIdentity_ChangesWhenAnyAuthorityDigestChanges",
+          "suite": "contractIdentityFromRegistry",
+          "name": "ContractIdentity_ChangesWhenARequestSchemaChanges",
           "dynamic": false
         },
         {
-          "suite": "contractIdentityFromLock (P05-01 contract identity)",
-          "name": "ContractIdentity_ChangesWhenAnAuthorityVersionChanges",
+          "suite": "contractIdentityFromRegistry",
+          "name": "ContractIdentity_ChangesWhenAnActionContractChanges",
           "dynamic": false
         },
         {
-          "suite": "contractIdentityFromLock (P05-01 contract identity)",
-          "name": "ContractIdentity_FailsClosed_WhenAuthorityMissing",
+          "suite": "contractIdentityFromRegistry",
+          "name": "ContractIdentity_FailsClosed_WhenRegistryMalformed",
           "dynamic": false
         }
       ]
@@ -37462,11 +37197,6 @@
           "dynamic": false
         },
         {
-          "suite": "Logger Factory",
-          "name": "TelemetryLogger_HasSubsystem_Telemetry",
-          "dynamic": false
-        },
-        {
           "suite": "No Console in Production Code",
           "name": "NoConsoleInProduction_SourceFilesClean",
           "dynamic": false
@@ -37484,31 +37214,16 @@
       "cases": [
         {
           "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
-          "name": "should return UNKNOWN_ACTION for handleWorkflow",
-          "dynamic": false
-        },
-        {
-          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
-          "name": "should return UNKNOWN_ACTION for handleEvent",
-          "dynamic": false
-        },
-        {
-          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
-          "name": "should return UNKNOWN_ACTION for handleView",
-          "dynamic": false
-        },
-        {
-          "suite": "Unknown actions and kept composite reads > UnknownAction_AllTools_ReturnsError",
           "name": "should return UNKNOWN_ACTION for handleOrchestrate",
           "dynamic": false
         },
         {
-          "suite": "Describe_RetiredName_RefusesWithItsRow",
-          "name": "%s describe of %s refuses with ACTION_RETIRED and the %s successor",
+          "suite": "Describe_UnknownName_Refuses",
+          "name": "%s describe of %s refuses an unknown action",
           "dynamic": false
         },
         {
-          "suite": "Describe_RetiredName_RefusesWithItsRow",
+          "suite": "Describe_UnknownName_Refuses",
           "name": "<dynamic-case-1>",
           "dynamic": true
         },
@@ -37967,6 +37682,21 @@
           "dynamic": false
         },
         {
+          "suite": "diffStates (T4) \u2014 pure structural delta of two projected States",
+          "name": "diffStates_MatchesMovedArrayEntriesById",
+          "dynamic": false
+        },
+        {
+          "suite": "diffStates (T4) \u2014 pure structural delta of two projected States",
+          "name": "diffStates_EscapesDotsAndBackslashesInPathsAndResolvesThem",
+          "dynamic": false
+        },
+        {
+          "suite": "diffStates (T4) \u2014 pure structural delta of two projected States",
+          "name": "diffStates_UsesIndicesWhereIdsAreMissingOrDuplicate",
+          "dynamic": false
+        },
+        {
           "suite": "diffStates (T4) \u2014 pure structural delta of two projected States > determinism",
           "name": "produces byte-identical output across repeated calls (stable key ordering)",
           "dynamic": false
@@ -38111,27 +37841,7 @@
         },
         {
           "suite": "the guard config of a phase transition",
-          "name": "InjectGuardConfig_AHighTier_AddsTheMutationFields",
-          "dynamic": false
-        },
-        {
-          "suite": "the guard config of a phase transition",
-          "name": "InjectGuardConfig_AMediumTier_AddsNoMutationField",
-          "dynamic": false
-        },
-        {
-          "suite": "the guard config of a phase transition",
-          "name": "InjectGuardConfig_ANegativeOrFractionalNoCoverage_IsNotInjected",
-          "dynamic": false
-        },
-        {
-          "suite": "the guard config of a phase transition",
           "name": "InjectGuardConfig_AFiniteMaxPlanRevisions_IsInjected",
-          "dynamic": false
-        },
-        {
-          "suite": "the guard config of a phase transition",
-          "name": "HandleSet_TheModule_InjectsTheConfigThroughInjectGuardConfig",
           "dynamic": false
         }
       ]
@@ -38322,6 +38032,11 @@
       "file": "tests/unit/projections/project-at.test.ts",
       "runner": "vitest:root",
       "cases": [
+        {
+          "suite": "",
+          "name": "FirstProjectionMatch_StopsAfterTheFirstMatchAndFoldsEachVisitedRowOnce",
+          "dynamic": false
+        },
         {
           "suite": "projectAt \u2014 cold bounded fold (T2)",
           "name": "projectAt_untilSequenceN_equalsFoldOfEventsThroughN",
@@ -38611,11 +38326,6 @@
           "suite": "TranscriptParserActions",
           "name": "ExtractToolCalls_ANativeCall_CarriesNoneOfTheFourFields",
           "dynamic": false
-        },
-        {
-          "suite": "TranscriptParserActions",
-          "name": "BuildSessionSummary_TheToolCounts_KeepTheirShape",
-          "dynamic": false
         }
       ]
     },
@@ -38646,31 +38356,6 @@
         {
           "suite": "Transcript Parser \u2014 Tool Call Extraction",
           "name": "extractToolCalls_CategorizesMcpVsNativeTools",
-          "dynamic": false
-        },
-        {
-          "suite": "Transcript Parser \u2014 Turn Extraction",
-          "name": "extractTurns_AssistantEntry_ReturnsTokenBreakdown",
-          "dynamic": false
-        },
-        {
-          "suite": "Transcript Parser \u2014 Turn Extraction",
-          "name": "extractTurns_WithCacheTokens_IncludesCacheReadAndWrite",
-          "dynamic": false
-        },
-        {
-          "suite": "Transcript Parser \u2014 Session Summary",
-          "name": "buildSessionSummary_AggregatesToolCallsTokensFiles",
-          "dynamic": false
-        },
-        {
-          "suite": "Transcript Parser \u2014 Session Summary",
-          "name": "buildSessionSummary_CalculatesTotalDuration",
-          "dynamic": false
-        },
-        {
-          "suite": "Transcript Parser \u2014 Session Summary",
-          "name": "parseTranscript_FullFixture_ReturnsAllEventTypes",
           "dynamic": false
         }
       ]
@@ -39330,37 +39015,37 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "handleView > removed team_status",
+          "suite": "handleOrchestrate > removed team_status",
           "name": "should return UNKNOWN_ACTION for team_status",
           "dynamic": false
         },
         {
-          "suite": "handleView > stack_place",
+          "suite": "handleOrchestrate > stack_place",
           "name": "ViewComposite_StackPlace_NoLongerRouted",
           "dynamic": false
         },
         {
-          "suite": "handleView > retired workflow views",
+          "suite": "handleOrchestrate > retired workflow views",
           "name": "ViewComposite_RetiredView_%s_NoLongerRouted",
           "dynamic": false
         },
         {
-          "suite": "handleView > retired workflow views",
+          "suite": "handleOrchestrate > retired workflow views",
           "name": "<dynamic-case-1>",
           "dynamic": true
         },
         {
-          "suite": "handleView > unknown action",
+          "suite": "handleOrchestrate > unknown action",
           "name": "HandleView_UnknownAction_IncludesAllViewActions",
           "dynamic": false
         },
         {
-          "suite": "handleView > unknown action",
+          "suite": "handleOrchestrate > unknown action",
           "name": "should return error for unknown action",
           "dynamic": false
         },
         {
-          "suite": "handleView > missing action",
+          "suite": "handleOrchestrate > missing action",
           "name": "should return error when action is not provided",
           "dynamic": false
         }
@@ -39516,12 +39201,42 @@
         },
         {
           "suite": "inspect (DR-4 single-workflow projection)",
+          "name": "Inspect_AtSequence_FoldsOnlyTheRequestedHistory",
+          "dynamic": false
+        },
+        {
+          "suite": "inspect (DR-4 single-workflow projection)",
+          "name": "Inspect_AtTimestamp_UsesTheSameBoundForDataAndEventTail",
+          "dynamic": false
+        },
+        {
+          "suite": "inspect (DR-4 single-workflow projection)",
+          "name": "Inspect_Diff_UsesTheSameHistoryForBothBounds",
+          "dynamic": false
+        },
+        {
+          "suite": "inspect (DR-4 single-workflow projection)",
+          "name": "Inspect_FirstWhen_FindsATransientMatchByTaskIdAndEscapedPath",
+          "dynamic": false
+        },
+        {
+          "suite": "inspect (DR-4 single-workflow projection)",
+          "name": "Inspect_InvalidHistoricalFlags_ReturnInvalidInputWithoutQuerying",
+          "dynamic": false
+        },
+        {
+          "suite": "inspect (DR-4 single-workflow projection)",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
+        },
+        {
+          "suite": "inspect (DR-4 single-workflow projection)",
           "name": "Inspect_UnknownFeatureId_MissingFeatureId_ReturnsInvalidInput",
           "dynamic": false
         },
         {
           "suite": "inspect (DR-4 single-workflow projection)",
-          "name": "Inspect_SchemaDescribe_AllFourCompositeTools_ByteUnchanged",
+          "name": "Inspect_SchemaDescribe_OneRemitTool_ListsTheVerbs",
           "dynamic": false
         }
       ]
@@ -39835,17 +39550,12 @@
         },
         {
           "suite": "ViewMaterializer stale merge-pending workflow-state cache",
-          "name": "LoadFromSnapshot_BackendCacheInMergePending_ReadsDelegateWhenAPatchArrives",
+          "name": "LoadFromSnapshot_BackendCacheInMergePending_PreservesPhaseWhenAPatchArrives",
           "dynamic": false
         },
         {
           "suite": "ViewMaterializer stale merge-pending workflow-state cache",
-          "name": "LoadFromSnapshot_SnapshotStoreInMergePending_ReadsDelegate",
-          "dynamic": false
-        },
-        {
-          "suite": "ViewMaterializer stale merge-pending workflow-state cache",
-          "name": "FromSnapshot_CurrentPhase_ReturnsTheSameView",
+          "name": "LoadFromSnapshot_SnapshotStoreInMergePending_PreservesPhase",
           "dynamic": false
         },
         {
@@ -40113,7 +39823,7 @@
         },
         {
           "suite": "WorkflowStateProjection retired feature phases",
-          "name": "Apply_FeatureTransitionToMergePending_ReadsAsDelegate",
+          "name": "Apply_FeatureTransitionToMergePending_PreservesRecordedPhase",
           "dynamic": false
         },
         {
@@ -44741,12 +44451,12 @@
         },
         {
           "suite": "task_complete judges the named tree against the capsule scope",
-          "name": "TaskCompleteScope_ATaskWithNoBaseCommit_ObservesThroughTheSeamOnceAndRunsNoBaseRule",
+          "name": "TaskCompleteScope_MissingBaseAndScope_CannotBePrepared",
           "dynamic": false
         },
         {
           "suite": "task_complete judges the named tree against the capsule scope",
-          "name": "TaskCompleteScope_AReferenceCapsuleWithNoScopeOrThatCustodyCannotReturn_JudgesOnlyTheSameTree",
+          "name": "TaskCompleteScope_MissingBundle_CannotSupplyScope",
           "dynamic": false
         },
         {
@@ -46470,18 +46180,13 @@
           "dynamic": false
         },
         {
-          "suite": "handleOrchestrate > composite actions",
-          "name": "HandleOrchestrate_LifecycleActions_DropACallerCopyOfARetiredVerifierTerm",
-          "dynamic": false
-        },
-        {
           "suite": "handleOrchestrate > removed team actions",
           "name": "should reject removed team actions",
           "dynamic": false
         },
         {
           "suite": "handleOrchestrate > describe routing",
-          "name": "HandleOrchestrate_DescribeOfARetiredCheck_RefusesWithItsRow",
+          "name": "HandleOrchestrate_DescribeOfAnUnknownCheck_Refuses",
           "dynamic": false
         },
         {
@@ -50475,88 +50180,13 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "atomicWriteJson",
-          "name": "AtomicWriteJson_WritesToTmpThenRenames",
-          "dynamic": false
-        },
-        {
-          "suite": "atomicWriteJson",
-          "name": "AtomicWriteJson_ProducesValidJson",
-          "dynamic": false
-        },
-        {
           "suite": "claudeCodeWriter",
           "name": "ClaudeCodeWriter_RuntimeIsClaudeCode",
           "dynamic": false
         },
         {
           "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NoExistingConfig_CreatesNewWithRemitMcp",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_ExistingConfigWithOtherServers_PreservesExisting",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_ExistingRemitEntry_OverwritesWhenForced",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_ExistingRemitEntry_SkipsWhenNotForced",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_InvalidExistingJson_ReturnsFailedResult",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_AtomicWrite_UsesTmpAndRename",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_McpServerEntry_HasCorrectShape",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_McpServerEntry_MatchesThePluginRegistration",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_McpServerEntry_NamesNoMcpServersBundle",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_StaleBundleEntry_IsRewrittenWithoutForce",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NodeEntryOutsideTheBundleDir_IsKeptWithoutForce",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NonNodeEntryInTheBundleDir_IsKeptWithoutForce",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NodeEntryForAnotherFileInTheBundleDir_IsKeptWithoutForce",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NodeEntryWithNoStringFirstArgument_IsKeptWithoutForce",
+          "name": "ClaudeCodeWriter_IgnoresHostRegistrationAndCopiesCommands",
           "dynamic": false
         },
         {
@@ -50567,16 +50197,6 @@
         {
           "suite": "claudeCodeWriter",
           "name": "ClaudeCodeWriter_WithSkillsInProject_CopiesSkillsToClaudeHome",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_FullDeploy_ReturnsAllThreeComponents",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter",
-          "name": "ClaudeCodeWriter_NoCommandsOrSkillsDirs_WritesMcpOnly",
           "dynamic": false
         },
         {
@@ -50611,7 +50231,7 @@
         },
         {
           "suite": "claudeCodeWriter on-ramp phase (DR-5)",
-          "name": "ClaudeCodeWriter_OnrampFailed_SurfacesOnrampFailedButStaysWritten",
+          "name": "ClaudeCodeWriter_OnrampFailed_ReportsUnwrittenBlock",
           "dynamic": false
         },
         {
@@ -50622,61 +50242,6 @@
         {
           "suite": "claudeCodeWriter on-ramp phase (DR-5)",
           "name": "ClaudeCodeWriter_ClassSeamInjection_ThreadsThrough",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginWiresRemit_SkipsMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginWiresRemitAndForceOverwrite_StillSkipsMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_ProjectScopePluginForAnotherProject_WritesMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_ProjectScopePluginForThisProject_SkipsMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginTurnedOffInAHigherPrecedenceFile_WritesMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginWithoutRemitServer_WritesMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginThatNoSettingsFileNames_WritesMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginTurnedOnInProjectSettings_SkipsMcpConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginServesAndStaleBundleEntry_RemovesTheStaleEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginServesAndHandEditedEntry_KeepsTheEntry",
-          "dynamic": false
-        },
-        {
-          "suite": "claudeCodeWriter with the remit plugin installed",
-          "name": "ClaudeCodeWriter_PluginServesAndConfigIsMalformed_SkipsMcpConfigWithoutAFailure",
           "dynamic": false
         }
       ]
@@ -50734,99 +50299,14 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "DR-18 config promotion \u2014 injected failure",
-          "name": "McpJsonWriter_InjectedFailure_LeavesOldOrNewComplete",
+          "suite": "local skills setup in Cursor and Copilot",
+          "name": "RuntimeConfigWriter_%s_SkipsHostConfiguration",
           "dynamic": false
         },
         {
-          "suite": "DR-18 config promotion \u2014 injected failure",
-          "name": "McpJsonWriter_TruncatedStage_NeverBecomesLiveConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 injected failure",
-          "name": "McpJsonWriter_CommitLosesTarget_RestoresOldFromBackup",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 startup/doctor recovery",
-          "name": "ClaudeConfigWriter_InterruptedPromotion_RecoversAtStartup",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 startup/doctor recovery",
-          "name": "ConfigPromotionJournal_WrittenByTheWriter_IsConsumedByTheRealRecoveryEngine",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 startup/doctor recovery",
-          "name": "RecoverInterruptedConfigPromotions_NothingInterrupted_IsAnInertNoOp",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 startup/doctor recovery",
-          "name": "RecoverInterruptedConfigPromotions_RepairFails_ReportsInsteadOfThrowing",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 durable ordering (DR-16)",
-          "name": "McpJsonWriter_Promotion_FsyncsParentDirectoryAfterEveryRename",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 durable ordering (DR-16)",
-          "name": "McpJsonWriter_DirectoryFsyncCoversTheWrongDirectory_PromotionRefusesToProceed",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 durable ordering (DR-16)",
-          "name": "McpJsonWriter_SeamWithoutDurabilityCapability_StillPublishesAndReportsNotApplicable",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 concurrency and idempotency",
-          "name": "McpJsonWriter_ConcurrentWrites_DoNotShareAStagedCopyPath",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 concurrency and idempotency",
-          "name": "McpJsonWriter_IdenticalWriteTwice_DoesNotChurnOrCorrupt",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 existing merge semantics are unchanged",
-          "name": "McpJsonWriter_ExistingForeignServersAndKeys_SurviveThePromotion",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 existing merge semantics are unchanged",
-          "name": "ClaudeConfigWriter_ExistingForeignServersAndKeys_SurviveThePromotion",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 existing merge semantics are unchanged",
-          "name": "ClaudeConfigWriter_AlreadyRegistered_StillSkipsWithoutTouchingTheConfig",
-          "dynamic": false
-        },
-        {
-          "suite": "DR-18 config promotion \u2014 existing merge semantics are unchanged",
-          "name": "ClaudeConfigWriter_StagedCopyKeepsTheLegacyTmpName",
-          "dynamic": false
-        },
-        {
-          "suite": "configPromotionPaths",
-          "name": "ConfigPromotionPaths_StagedCopy_IsUniquePerAttempt",
-          "dynamic": false
-        },
-        {
-          "suite": "configPromotionPaths",
-          "name": "ConfigPromotionPaths_Parent_RoundTripsThroughDirname",
-          "dynamic": false
-        },
-        {
-          "suite": "McpJsonWriter subclasses",
-          "name": "McpJsonWriter_SubclassConfigDir_TargetsItsOwnRuntimeConfig",
-          "dynamic": false
+          "suite": "local skills setup in Cursor and Copilot",
+          "name": "<dynamic-case-1>",
+          "dynamic": true
         }
       ]
     },
@@ -51140,7 +50620,7 @@
         },
         {
           "suite": "installStep (local skills copy)",
-          "name": "Install_DoesNotRegisterMcp_SingleRegistrationInGenerate",
+          "name": "Install_MigrationRunsOnlyBeforeALocalCopy_NeverOnARefusal",
           "dynamic": false
         },
         {
@@ -51151,16 +50631,6 @@
         {
           "suite": "onboardMigrate (DR-3/DR-8 \u2014 stale old-name skill dir reconcile)",
           "name": "onboardMigrate_ManifestProvenance_Removed",
-          "dynamic": false
-        },
-        {
-          "suite": "onboardMigrate (DR-3/DR-8 \u2014 stale old-name skill dir reconcile)",
-          "name": "onboardMigrate_LegacyHashMatchAnyRelease_Removed",
-          "dynamic": false
-        },
-        {
-          "suite": "onboardMigrate (DR-3/DR-8 \u2014 stale old-name skill dir reconcile)",
-          "name": "onboardMigrate_CrlfInstalledCopy_StillMatches",
           "dynamic": false
         },
         {
@@ -51432,7 +50902,7 @@
         },
         {
           "suite": "delegation capsule compilation \u2014 the accepted design changes",
-          "name": "Compile_ARevisionWithNoDesignOfRecord_StillStatesTheChange",
+          "name": "Compile_ARevisionWithNoDesignOfRecord_IsRefused",
           "dynamic": false
         },
         {
@@ -51507,22 +50977,12 @@
         },
         {
           "suite": "delegation capsule compilation \u2014 the segment gates and the design source",
-          "name": "CompileCapsule_AnUnreadableDesignRecord_IsPinnedByItsReference",
+          "name": "CompileCapsule_AnUnreadableDesignRecord_IsRefused",
           "dynamic": false
         },
         {
           "suite": "the stage list of a compilation",
-          "name": "CompileCapsule_AnEarlierCompiler_WritesNoStageList",
-          "dynamic": false
-        },
-        {
-          "suite": "the stage list of a compilation",
-          "name": "CompileCapsule_CompilerNineWithoutTheImmutableTerms_IsRefused",
-          "dynamic": false
-        },
-        {
-          "suite": "the stage list of a compilation",
-          "name": "CompileCapsule_CompilerNineWithMoreThanSixtyFourInvariants_IsRefused",
+          "name": "CompileCapsule_WithMoreThanSixtyFourInvariants_IsRefused",
           "dynamic": false
         }
       ]
@@ -51778,12 +51238,12 @@
         },
         {
           "suite": "the capped prepare receipt",
-          "name": "PrepareEconomy_Compiler8Invocation_PreservesOriginalReceipt",
+          "name": "PrepareEconomy_TypedInvocation_PreservesOriginalReceipt",
           "dynamic": false
         },
         {
           "suite": "the capped prepare receipt",
-          "name": "PrepareEconomy_Compiler8VcsInvocation_KeepsTheCustodyPointer",
+          "name": "PrepareEconomy_UnsupportedCompiler_OmitsTheCustodyPointer",
           "dynamic": false
         }
       ]
@@ -51799,7 +51259,7 @@
         },
         {
           "suite": "prepare \u2014 the compilation endpoint",
-          "name": "Prepare_ALogEndingInMergePending_CompilesAsDelegate",
+          "name": "Prepare_ALogEndingInMergePending_RefusesAnUnknownStage",
           "dynamic": false
         },
         {
@@ -51909,7 +51369,7 @@
         },
         {
           "suite": "prepare \u2014 the compilation endpoint",
-          "name": "Prepare_ACapsuleStoredWithTheEarlierIdentityForm_StillParsesAndIsFound",
+          "name": "Prepare_ACapsuleFromAnUnsupportedCompiler_IsNotRecorded",
           "dynamic": false
         },
         {
@@ -52396,7 +51856,7 @@
         },
         {
           "suite": "prepare against recorded feature terms",
-          "name": "PrepareGolden_TheArchivedClaim_RemainsReadableAfterAnUntypedRefusal",
+          "name": "PrepareGolden_TheArchivedFixture_RetainsItsDigestAndCannotBeRepublished",
           "dynamic": false
         },
         {
@@ -52487,7 +51947,7 @@
         },
         {
           "suite": "the compiler writes the profile into the settlement contract",
-          "name": "CompileCapsule_ACallerThatPassesNoProfile_GetsNone",
+          "name": "CompileCapsule_AMissingProfile_RefusesCompilation",
           "dynamic": false
         }
       ]
@@ -52513,7 +51973,7 @@
         },
         {
           "suite": "prepare compares the repository with the latest capsule",
-          "name": "Prepare_ALatestCapsuleThatCustodyCannotReturn_IsNotComparedAndCompiles",
+          "name": "Prepare_ALatestCapsuleThatCustodyCannotReturn_RefusesFreshCompilation",
           "dynamic": false
         },
         {
@@ -52527,8 +51987,8 @@
           "dynamic": false
         },
         {
-          "suite": "a prepared bundle with a scope",
-          "name": "DecodePreparedBundle_ACapsuleWithAScope_DecodesAndACapsuleWithoutOneStillDecodes",
+          "suite": "prepared custody for earlier compilers",
+          "name": "DecodePreparedBundle_UnsupportedCompiler_RefusesEvenWithAScope",
           "dynamic": false
         }
       ]
@@ -52590,17 +52050,17 @@
         },
         {
           "suite": "the recompiled slice of a plan",
-          "name": "Slice_AFinishedTask_IsNeverInvalidated",
+          "name": "Slice_AFinishedTask_IsInvalidatedWithItsChangedAncestor",
           "dynamic": false
         },
         {
           "suite": "the recompiled slice of a plan",
-          "name": "Slice_ATaskBehindAFinishedTask_IsNotInvalidated",
+          "name": "Slice_ADependentBehindAFinishedTask_IsInvalidated",
           "dynamic": false
         },
         {
           "suite": "the recompiled slice of a plan",
-          "name": "Slice_ASeedThePlanLacksOrThatHasFinished_IsDeclaredButNotInvalidated",
+          "name": "Slice_ASeedThePlanLacks_IsDeclaredButNotInvalidated",
           "dynamic": false
         },
         {
@@ -52610,12 +52070,12 @@
         },
         {
           "suite": "the recompiled slice of a plan",
-          "name": "Slice_EveryInvalidatedTask_IsAnUnfinishedSeedOrDirectlyDependsOnOne",
+          "name": "Slice_EveryInvalidatedTask_IsASeedOrDirectlyDependsOnOne",
           "dynamic": false
         },
         {
           "suite": "the recompiled slice of a plan",
-          "name": "Slice_EveryUnfinishedDirectDependentOfTheSlice_IsInTheSlice",
+          "name": "Slice_EveryDirectDependentOfTheSlice_IsInTheSlice",
           "dynamic": false
         },
         {
@@ -53299,12 +52759,12 @@
         },
         {
           "suite": "resolveWorkflowState",
-          "name": "ResolveWorkflowState_StoredMergePendingState_ResolvesToDelegate",
+          "name": "ResolveWorkflowState_StoredMergePendingState_ReturnsRecordedPhase",
           "dynamic": false
         },
         {
           "suite": "resolveWorkflowState",
-          "name": "ResolveWorkflowState_LogEndingInMergePending_ResolvesToDelegate",
+          "name": "ResolveWorkflowState_LogEndingInMergePending_ReturnsRecordedPhase",
           "dynamic": false
         },
         {
@@ -53406,11 +52866,6 @@
         {
           "suite": "escalation-policy (DR-3, #1595) > DivergenceGuard_EscalationDefaults_MatchSdkRepeatUntilSemantics",
           "name": "inherits the contract default bound as the no-config default (kill-probe on DEFAULT_MAX_ITERATIONS)",
-          "dynamic": false
-        },
-        {
-          "suite": "escalation-policy (DR-3, #1595) > DivergenceGuard_EscalationDefaults_MatchSdkRepeatUntilSemantics",
-          "name": "maps the ask-user escalation onto the SDK awaitApproval combinator",
           "dynamic": false
         },
         {
@@ -53678,7 +53133,27 @@
         },
         {
           "suite": "settlement adjudication",
-          "name": "Adjudicate_EveryDeclaredFindingKind_HasACase",
+          "name": "Adjudicate_HasItsClass_$name",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "<dynamic-case-3>",
+          "dynamic": true
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_EveryActiveFindingKind_HasACase",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_TheClassTable_CoversEachKindAndNamesTheTwelveThatDoNotRefuse",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_TheOutcomeList_KeepsTheThreeStoredNamesAndAddsThree",
           "dynamic": false
         },
         {
@@ -53693,7 +53168,57 @@
         },
         {
           "suite": "settlement adjudication",
+          "name": "Adjudicate_ADecidedDeviation_IsNoLongerAwaiting",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_ADeviationNamingPendingTasksOutsideTheBatch_HoldsTheBatch",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_AFindingAboutAnAffectedTask_RejectsTheBatchAndAsksForNoApproval",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_AnAffectedTaskThatIsFinishedAndClaimed_GetsBothFindings",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_AnAffectedTaskWhosePlanEntryWasRefused_SaysTheEntryCouldNotBeRead",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_WithNoTaskStanding_TheAffectedTasksGetNoCheck",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_AcceptedDeviationWhoseTaskIsNoLongerInThePlan_DoesNotRevise",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_ADeviationOutsideTheEnvelope_GetsNoFindingAboutItsAffectedTasks",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_AClaimForATaskALaterRevisionNamed_IsRefusedWholeAndTheBatchNeedsARecompile",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
           "name": "Adjudicate_ManyDefects_AreAllReported",
+          "dynamic": false
+        },
+        {
+          "suite": "settlement adjudication",
+          "name": "Adjudicate_ADefectiveDuplicateClaim_IsRefusedOnlyAsADuplicate",
           "dynamic": false
         },
         {
@@ -53702,8 +53227,268 @@
           "dynamic": false
         },
         {
-          "suite": "settlement adjudication",
-          "name": "Adjudicate_TheClassTable_CoversEachKindAndNamesTheTwelveThatDoNotRefuse",
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_ThePrecedenceMatrix_HoldsEachSetOfClassesOnce",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_FindingsOfTheClasses_%j_GiveTheOutcome_%s",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "<dynamic-case-4>",
+          "dynamic": true
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_OneFailedVerificationBesideAPassedOne_NeedsACorrectionAndKeepsThePassedTask",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_WithoutARationale_NoSetOfClassesGivesAcceptedWithRationale",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_ARationaleBesideFindingsOfTheClasses_%j_DoesNotChangeTheOutcome_%s",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "<dynamic-case-5>",
+          "dynamic": true
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_ARationale_GivesItsOutcomeOnlyToTheBatchWithNoFinding",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_TheUnresolvedListOfAVerdict_HasEntriesOnlyWhenTheBatchNeedsACorrection",
+          "dynamic": false
+        },
+        {
+          "suite": "the outcome of a batch with findings of more than one class",
+          "name": "Adjudicate_TheUnresolvedList_IsSortedByTaskIdAndHoldsOnlyTheTasksThatFailed",
+          "dynamic": false
+        },
+        {
+          "suite": "partial batches",
+          "name": "Adjudicate_AnUnclaimedTaskCanWaitForAnotherBatch",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "Adjudicate_EachIncompleteStatus_HasItsOwnFindingKind",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "Adjudicate_AClaimWithTheStatus_%s_GivesOneFindingAndLeavesItsTaskUnresolved",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "<dynamic-case-6>",
+          "dynamic": true
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "Adjudicate_ABlockedClaimBesideACompletedClaim_NeedsACorrectionAndKeepsTheCompletedTask",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "Adjudicate_AnExplicit_%s_StatusKeepsItsFindingEvenWithAcceptedStanding",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "<dynamic-case-7>",
+          "dynamic": true
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "Adjudicate_AClaimThatIsNotCompleted_IsStillStaleUnknownOrDuplicateFirst",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that reports its task as not completed",
+          "name": "Adjudicate_ABlockedClaimBesideAFindingOfAnotherClass_IsNotACorrection",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_OnTheBatchOf_%s_ARecordedChoiceGivesAcceptedWithRationale",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "<dynamic-case-8>",
+          "dynamic": true
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_ARationaleThatNamesADecisionTheCapsuleDoesNotDelegate_RefusesTheBatch",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_ADelegatedDecisionWithNoId_CannotBeNamed",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_ARationaleOnAClaimWhoseVerificationFailed_DoesNotAcceptTheClaim",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_ARationaleBesideAnUnresolvedTask_IsStillListedAndTheBatchNeedsACorrection",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_ARationaleOnATaskThatWasCompleteBeforeTheBatch_IsAcceptedWithRationale",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_TheRationalesOfAVerdict_AreSortedByTaskAndDecisionAndHoldEachPairOnce",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_UnderAnOutcomeThatStopsVerification_TheVerdictListsNoRationale",
+          "dynamic": false
+        },
+        {
+          "suite": "a claim that records a delegated choice",
+          "name": "Adjudicate_ARationaleOnEachCompletedClaim_RemovesNoFindingOfTheCorpus",
+          "dynamic": false
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "Adjudicate_ADeviationNamingATaskThatItsBatchClaimsAsCompleted_RefusesTheBatch",
+          "dynamic": false
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "Adjudicate_ADeviationNamingATaskThatItsBatchReportsAs_%s_HoldsTheBatch",
+          "dynamic": false
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "<dynamic-case-9>",
+          "dynamic": true
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "Adjudicate_TheStatusesThatAdmitAnOwnTaskDeviation_AreEachIncompleteStatus",
+          "dynamic": false
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "Adjudicate_ADeviationNamingACompletedTaskAndABlockedTask_RefusesOnlyForTheCompletedTask",
+          "dynamic": false
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "Adjudicate_ABlockedTaskThatIsFinishedOrUnknown_StillRefusesTheDeviationThatNamesIt",
+          "dynamic": false
+        },
+        {
+          "suite": "a deviation that names a task of its own batch",
+          "name": "Adjudicate_TheDecisionOnAnOwnTaskDeviation_NeedsACorrectionWhenAcceptedAndRefusesWhenRejected",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "VerificationRuns_WithNoFindingOrOnlyAnUnresolvedTask_IsTrue",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "VerificationRuns_WithAFindingOfKind_%s_IsFalse",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "<dynamic-case-10>",
+          "dynamic": true
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "VerificationRuns_ForEachDeclaredKind_IsTrueOnlyForAKindThatLeavesATaskUnresolved",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "OutcomeVerifies_IsTrueForTheThreeOutcomesThatReachVerification",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "OutcomeRules_CoverEachOutcome_AndNameWhichHoldsAndWhatFollows",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "OutcomeRules_AgreeWithTheEffectOfEachFindingClass",
+          "dynamic": false
+        },
+        {
+          "suite": "the findings that stop verification",
+          "name": "VerificationRuns_OnTheShapePassOfABatch_FollowsItsFindings",
+          "dynamic": false
+        },
+        {
+          "suite": "the accepted material deviations of a round",
+          "name": "AcceptedMaterialDeviations_AMixedRound_SelectsOnlyTheAcceptedMaterialOnes",
+          "dynamic": false
+        },
+        {
+          "suite": "the accepted material deviations of a round",
+          "name": "AcceptedMaterialDeviations_ACapsuleWithNoMaterialKinds_SelectsNone",
+          "dynamic": false
+        },
+        {
+          "suite": "the account of a corrective verdict",
+          "name": "Adjudicate_ACorrectiveVerdict_AccountsForEachClaimedTask",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim",
+          "name": "Critic_ApprovedAtTheObservedTip_SettlesAndRecordsTheVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim",
+          "name": "Critic_NeedsFixes_LeavesTheStageUnresolvedAndAcceptsTheTasks",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim",
+          "name": "Critic_AStaleOrUnobservedTip_RecordsNoVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim",
+          "name": "Critic_BlockedHoldsAndACriticOnlyBatchAcceptsNoTask",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim",
+          "name": "Critic_AFailedInvariantLeafAtTheTip_GivesNeedsFixes",
+          "dynamic": false
+        },
+        {
+          "suite": "the critic claim",
+          "name": "Critic_AFailedReviewLeafAtTheTip_GivesNeedsFixes",
           "dynamic": false
         }
       ]
@@ -54766,18 +54551,8 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "settle \u2014 an unscoped capsule",
-          "name": "Settle_AnUnscopedCapsuleThatNeedsASegment_IsRefusedAndRecordsNothing",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 an unscoped capsule",
-          "name": "Settle_ADecisionThatRejectsOnAHeldUnscopedBatch_SettlesWhereAnAcceptanceIsRefused",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 an unscoped capsule",
-          "name": "Settle_ADecisionThatAcceptsOnAHeldUnscopedBatch_IsRefusedAndNamesBothRoutes",
+          "suite": "settle \u2014 retired custody",
+          "name": "Settle_AHistoricalCapsule_RefusesNewClaimsAndDecisionsBeforeReadingConfig",
           "dynamic": false
         },
         {
@@ -54804,6 +54579,11 @@
           "suite": "settle \u2014 the config of the segments",
           "name": "Settle_TheSegment_RunsUnderTheConfigOfTheCheckout",
           "dynamic": false
+        },
+        {
+          "suite": "settle \u2014 the config of the segments",
+          "name": "Settle_TheSegments_UseTheCapturedBytesAfterTheCheckoutConfigChanges",
+          "dynamic": false
         }
       ]
     },
@@ -54828,7 +54608,7 @@
         },
         {
           "suite": "settle \u2014 the decision round reads the standing of the named tasks",
-          "name": "Settle_ADecisionWhenThePlanDoesNotResolve_UsesTheCompletionRows",
+          "name": "Settle_ADecisionWhenTheMutableFoldFails_UsesApprovedMembershipAndDurableStanding",
           "dynamic": false
         },
         {
@@ -54843,7 +54623,7 @@
         },
         {
           "suite": "the accepted material deviations of a decision round",
-          "name": "AcceptedMaterialDeviations_ADeviationNamingAFinishedTask_IsNotSelected",
+          "name": "AcceptedMaterialDeviations_ADeviationNamingANonpendingTask_IsNotSelected",
           "dynamic": false
         }
       ]
@@ -54853,18 +54633,18 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "settle \u2014 a completion row that commits before the settle commit",
-          "name": "Settle_ACompletionRowAppendedBeforeTheCommit_IsReadByTheCommit",
+          "suite": "settle \u2014 a separate completion before the settle commit",
+          "name": "Settle_AnotherTaskCompletedDuringTheCommit_DoesNotExpandTheClaimedBatch",
           "dynamic": false
         },
         {
-          "suite": "settle \u2014 a completion row that commits before the settle commit",
-          "name": "Settle_ARequiredTaskCompletedBeforeTheCommit_NeedsNoClaim",
+          "suite": "settle \u2014 a separate completion before the settle commit",
+          "name": "Settle_ARequiredTaskWithAcceptedStanding_NeedsNoClaimToAdvance",
           "dynamic": false
         },
         {
-          "suite": "settle \u2014 a completion row that commits before the settle commit",
-          "name": "Settle_AStatusClaimWhoseTaskIsCompletedBeforeTheCommit_IsAlreadyComplete",
+          "suite": "settle \u2014 a separate completion before the settle commit",
+          "name": "Settle_AStatusClaimStaysExplicit_WhenAnotherBatchCompletesTheTask",
           "dynamic": false
         },
         {
@@ -54981,11 +54761,6 @@
         },
         {
           "suite": "settle preserves the phase until the current stage completes",
-          "name": "Settle_ACompilerFiveCapsule_RefusesBeforeMovingThePhase",
-          "dynamic": false
-        },
-        {
-          "suite": "settle preserves the phase until the current stage completes",
           "name": "Settle_CorrectiveOrHeldOutcome_MovesNoPhase ($name)",
           "dynamic": false
         },
@@ -55082,23 +54857,13 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "settle \u2014 a capsule that pins no profile",
-          "name": "Settle_ACapsuleThatPinsNoProfile_IsRefusedBeforeAnySegmentAndRecordsNothing",
+          "suite": "settle \u2014 missing verification profile approval",
+          "name": "Settle_AnUnapprovedProfile_IsRefusedBeforeAnySegmentAndRecordsNothing",
           "dynamic": false
         },
         {
-          "suite": "settle \u2014 a capsule that pins no profile",
-          "name": "Settle_AnAcceptingDecisionOnAHeldUnprofiledBatch_IsRefusedAndNamesBothRoutes",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a capsule that pins no profile",
-          "name": "Settle_ARejectingDecisionOnAHeldUnprofiledBatch_Settles",
-          "dynamic": false
-        },
-        {
-          "suite": "settle \u2014 a capsule that pins no profile",
-          "name": "Settle_AnUnscopedCapsule_GetsTheScopeRefusalBeforeTheProfileRefusal",
+          "suite": "settle \u2014 missing verification profile approval",
+          "name": "Settle_AnUnapprovedProfile_CannotHoldOrDecideABatch",
           "dynamic": false
         },
         {
@@ -55129,7 +54894,7 @@
         },
         {
           "suite": "settle \u2014 the arguments of the completion leaf",
-          "name": "Settle_TheCompletionLeaf_CarriesTheCapsuleVersion",
+          "name": "Settle_TheCompletionLeaf_CarriesTheCurrentCapsuleVersion",
           "dynamic": false
         }
       ]
@@ -55262,13 +55027,13 @@
       "runner": "vitest:root",
       "cases": [
         {
-          "suite": "settlement composition \u2014 parity with completing each task by hand",
-          "name": "SettlementParity_ASettledBatch_LeavesTheSameLeafFacts",
+          "suite": "settlement composition parity",
+          "name": "SettlementParity_BulkAndIndividualBatches_RecordTheSameChecksAndCompletions",
           "dynamic": false
         },
         {
-          "suite": "settlement composition \u2014 parity with completing each task by hand",
-          "name": "SettlementParity_ASettledBatch_LeavesTheSameWorkflowProjection",
+          "suite": "settlement composition parity",
+          "name": "SettlementParity_BulkAndIndividualBatches_ReachTheSameWorkflowPhase",
           "dynamic": false
         }
       ]
@@ -55279,12 +55044,12 @@
       "cases": [
         {
           "suite": "judgeSettlement \u2014 the outcome of each task from the facts and the runs",
-          "name": "JudgeSettlement_AnAcceptedTaskWithNoRunOrCompletion_NeedsASegment",
+          "name": "JudgeSettlement_AClaimWithoutARunOrAcceptedStanding_NeedsASegment",
           "dynamic": false
         },
         {
           "suite": "judgeSettlement \u2014 the outcome of each task from the facts and the runs",
-          "name": "JudgeSettlement_AHaltedOrFailedRunWhoseTaskIsNowComplete_IsAlreadyComplete",
+          "name": "JudgeSettlement_BareCompletionRowsPreserveHaltedAndFailedRuns",
           "dynamic": false
         },
         {
@@ -55299,12 +55064,12 @@
         },
         {
           "suite": "judgeSettlement \u2014 the outcome of each task from the facts and the runs",
-          "name": "JudgeSettlement_AStatusClaimWhoseTaskIsNowComplete_IsAlreadyComplete",
+          "name": "JudgeSettlement_BareCompletionRowsPreserveExplicitClaimStatus",
           "dynamic": false
         },
         {
           "suite": "judgeSettlement \u2014 the outcome of each task from the facts and the runs",
-          "name": "JudgeSettlement_ATaskThatTheFactsShowComplete_StandsFinishedWhateverThePlanSays",
+          "name": "JudgeSettlement_AuthenticatedStandingFinishesATaskWithAPendingPlanStatus",
           "dynamic": false
         },
         {
@@ -55329,7 +55094,37 @@
         },
         {
           "suite": "settle \u2014 the read after the segments",
-          "name": "Settle_AStatusClaimWhoseTaskAnotherCallCompletesWhileASegmentRuns_SettlesItAlreadyComplete",
+          "name": "Settle_AnotherBatchCompletesAnUnclaimedTaskDuringVerification_AdvancesWithItsStanding",
+          "dynamic": false
+        },
+        {
+          "suite": "haltIsGateVerdict \u2014 the class of a halt",
+          "name": "HaltAtACurrentGateLeaf_IsAVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "haltIsGateVerdict \u2014 the class of a halt",
+          "name": "StoredReceiptHaltedAtTheRetiredKillProbe_IsNotAVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "haltIsGateVerdict \u2014 the class of a halt",
+          "name": "HaltAtTheCompletionLeaf_IsNotAVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "haltIsGateVerdict \u2014 the class of a halt",
+          "name": "HaltAtAnUnknownLeaf_IsNotAVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "haltIsGateVerdict \u2014 the class of a halt",
+          "name": "ReceiptWithoutAFailedLeaf_IsNotAVerdict",
+          "dynamic": false
+        },
+        {
+          "suite": "haltIsGateVerdict \u2014 the class of a halt",
+          "name": "BrokenEmissionContract_IsNotAVerdict",
           "dynamic": false
         }
       ]
@@ -57995,11 +57790,6 @@
         },
         {
           "suite": "prepared custody",
-          "name": "Custody_LegacyAbsentSkipsAndPinnedEmptySkipsRemainDistinct",
-          "dynamic": false
-        },
-        {
-          "suite": "prepared custody",
           "name": "Custody_OrderedRepeatedAndUnknownSkipsRemainExact",
           "dynamic": false
         },
@@ -58015,12 +57805,17 @@
         },
         {
           "suite": "prepared custody",
-          "name": "Custody_KernelOnlyLegacyRemainsUnsupported_AndNewPinCannotDisappear",
+          "name": "Custody_UnsupportedCompiler_Refuses_%s",
           "dynamic": false
         },
         {
           "suite": "prepared custody",
-          "name": "Custody_EightVcsRequiresAFullDefinition_AndOtherNamesKeepTheirRule",
+          "name": "<dynamic-case-5>",
+          "dynamic": true
+        },
+        {
+          "suite": "prepared custody",
+          "name": "Custody_MissingFrozenSkipPolicy_Refuses",
           "dynamic": false
         },
         {
@@ -58031,11 +57826,6 @@
         {
           "suite": "prepared custody",
           "name": "Custody_UserDefinitionUsesItsStoredType",
-          "dynamic": false
-        },
-        {
-          "suite": "prepared custody",
-          "name": "Authority_NamedLegacyPrefix_RemainsSeparateFromLatestTypedAuthority",
           "dynamic": false
         }
       ]
@@ -58773,11 +58563,6 @@
         },
         {
           "suite": "buildConfigDescription",
-          "name": "DescribeConfig_RetiredVcsKey_GivesNoSection",
-          "dynamic": false
-        },
-        {
-          "suite": "buildConfigDescription",
           "name": "DescribeConfig_ToolsDefaults_AllDefault",
           "dynamic": false
         },
@@ -58849,11 +58634,6 @@
         {
           "suite": "buildConfigDescription",
           "name": "DescribeConfig_PluginsOverride_ShowsSource",
-          "dynamic": false
-        },
-        {
-          "suite": "describe(update).reservedFields (#1360)",
-          "name": "Describe_ActionUpdate_ReturnsReservedFieldsBlock",
           "dynamic": false
         }
       ]
@@ -59293,12 +59073,12 @@
           "dynamic": false
         },
         {
-          "suite": "feedback dispatch seam \u2014 handleWorkflow envelope (INV-5b)",
+          "suite": "feedback dispatch seam \u2014 handleOrchestrate envelope (INV-5b)",
           "name": "Feedback_ThroughComposite_ReturnsEnvelopeWithoutNextActions",
           "dynamic": false
         },
         {
-          "suite": "feedback dispatch seam \u2014 handleWorkflow envelope (INV-5b)",
+          "suite": "feedback dispatch seam \u2014 handleOrchestrate envelope (INV-5b)",
           "name": "Feedback_UnknownAction_StillRejectsWithValidActions",
           "dynamic": false
         }
@@ -60305,7 +60085,7 @@
       "cases": [
         {
           "suite": "TaskStatusSchema",
-          "name": "TaskStatusSchema_CompletedAlias_NormalizesToComplete",
+          "name": "TaskStatusSchema_CompletedAlias_Rejects",
           "dynamic": false
         },
         {
@@ -60500,32 +60280,12 @@
         },
         {
           "suite": "FeaturePhaseSchema",
-          "name": "FeaturePhaseSchema_MergePending_ParsesAsDelegate",
+          "name": "FeaturePhaseSchema_FormerPhase_Rejects",
           "dynamic": false
         },
         {
           "suite": "FeaturePhaseSchema",
           "name": "FeaturePhaseSchema_TypoInMergePending_Rejects",
-          "dynamic": false
-        },
-        {
-          "suite": "readStoredPhase",
-          "name": "ReadStoredPhase_FeatureMergePending_ReadsAsDelegate",
-          "dynamic": false
-        },
-        {
-          "suite": "readStoredPhase",
-          "name": "ReadStoredPhase_FeatureIdeate_ReadsAsPlan",
-          "dynamic": false
-        },
-        {
-          "suite": "readStoredPhase",
-          "name": "ReadStoredPhase_LivePhase_IsUnchanged",
-          "dynamic": false
-        },
-        {
-          "suite": "readStoredPhase",
-          "name": "ReadStoredPhase_OtherWorkflowType_IsUnchanged",
           "dynamic": false
         },
         {

@@ -6,8 +6,8 @@
  * A manifest over a hand-written asset list proves nothing about the release pipeline.
  *
  * The tests compare producer values with values that this file derives by a different route.
- * The routes are its own git calls, a raw sha256, its own contract roll-up, the public key, and a scan of the artifact bytes.
- * The contract roll-up is a separate implementation, because an installer pins `ContractIdentity.digest`.
+ * The routes are its own git calls, a raw sha256, its own registry projection, the public key, and a scan of the artifact bytes.
+ * The registry digest is a separate implementation, because an installer pins `ContractIdentity.digest`.
  * A layout change in the producer fails here.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
@@ -21,7 +21,6 @@ import yaml from 'js-yaml';
 import {
   BUILD_IDENTITY_GLOBAL,
   BUILD_IDENTITY_MARKER,
-  CONTRACT_LOCK_PATH,
   GENERATED_AT_BUILD_PATHS,
   MAX_REPORTED_MODIFIED_PATHS,
   RELEASE_MANIFEST_FILENAME,
@@ -33,7 +32,10 @@ import {
   renderSourceStateReport,
   type EmbeddedBuildIdentity,
 } from '../../tools/release/build-release-manifest.js';
-import { AUTHORITY_IDS } from '../../src/install/release/build-identity.js';
+import { CONTRACT_EXIT_CODES, FAMILY_DEFAULTS, STABLE_ERROR_REGISTRY } from '../../src/contract/error-families.js';
+import { PROTECTED_CONTEXT_FIELDS } from '../../src/contract/request-context.js';
+import { TOOL_REGISTRY } from '../../src/registry.js';
+import { zodToJsonSchema } from '../../src/utils/json-schema.js';
 import { digestTree } from '../../src/install/install-identity.js';
 import {
   parseSignedManifest,
@@ -169,27 +171,40 @@ function independentRawDigest(path: string): string {
   return `sha256:${createHash('sha256').update(readFileSync(path)).digest('hex')}`;
 }
 
-/**
- * A separate implementation of the contract-authority roll-up from the lockfile JSON, with only `createHash`.
- * It mirrors `digestParts`. Canonical text has LF line ends and no trailing newlines.
- * Each part is the canonical text of `id\0kind\0version\0versionSpec\0digest`, and the parts join with `\n`.
- * The digest is the sha256 of the canonical joined text as UTF-8.
- */
+const publicVerbs = TOOL_REGISTRY.flatMap(tool => tool.actions);
+
+/** Independent canonical encoding for the digest comparison against signed release bytes. */
 function independentContractDigest(): string {
-  const lock = JSON.parse(readFileSync(join(REPO_ROOT, CONTRACT_LOCK_PATH), 'utf8')) as {
-    authorities: Record<
-      string,
-      { kind: string; version: string | null; versionSpec: string | null; digest: string | null }
-    >;
+  const orderKeys = (_key: string, value: unknown): unknown => {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, Reflect.get(value, key)]));
   };
-  const canon = (s: string): string => s.replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n+$/, '');
-  const parts = AUTHORITY_IDS.map((id) => {
-    const pin = lock.authorities[id];
-    if (!pin) throw new Error(`lock is missing authority '${id}'`);
-    return canon([id, pin.kind, pin.version ?? '', pin.versionSpec ?? '', pin.digest ?? ''].join('\u0000'));
-  });
-  const joined = canon(parts.join('\n'));
-  return `sha256:${createHash('sha256').update(joined, 'utf8').digest('hex')}`;
+  const verbs = publicVerbs.map(({ name, schema, outputSchema, cli, annotations, phases, roles, posture, actionContract }) => ({
+    name,
+    input: zodToJsonSchema(schema, { io: 'input' }),
+    output: zodToJsonSchema(outputSchema, { io: 'output' }),
+    cli, annotations, posture,
+    phases: [...phases].sort(),
+    roles: [...roles].sort(),
+    contract: actionContract,
+  })).sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const payload = {
+    version: 'registry/v1',
+    verbs,
+    errorCodes: Object.fromEntries(
+      Object.entries(STABLE_ERROR_REGISTRY).map(([code, spec]) => [
+        code, { layer: spec.layer, exitCode: spec.exitCode, retry: spec.retry },
+      ]),
+    ),
+    exitCodes: CONTRACT_EXIT_CODES,
+    failureDefaults: Object.fromEntries(
+      Object.values(FAMILY_DEFAULTS).map(spec => [
+        spec.layer, { code: spec.code, exitCode: spec.exitCode, retry: spec.retry },
+      ]),
+    ),
+    protectedContextFields: Array.from(PROTECTED_CONTEXT_FIELDS).sort(),
+  };
+  return `sha256:${createHash('sha256').update(JSON.stringify(payload, orderKeys)).digest('hex')}`;
 }
 
 function hostOs(): 'linux' | 'darwin' | 'windows' {
@@ -335,7 +350,8 @@ describe('DR-20 release manifest producer', () => {
     expect(signed.manifest.source.commit).toBe(expectedCommit);
     expect(signed.manifest.source.treeDigest).toBe(expectedTreeDigest);
     expect(signed.manifest.contract.digest).toBe(expectedContractDigest);
-    expect(signed.manifest.contract.authorityCount).toBe(AUTHORITY_IDS.length);
+    expect(signed.manifest.contract.authorityCount).toBe(publicVerbs.length);
+    expect(signed.manifest.contract.approvedBy).toBe('registry/v1');
 
     expect(signed.signature.keyId).toBe(TEST_KEY_ID);
     expect(signed.signature.algorithm).toBe(SIGNATURE_ALGORITHM);
@@ -347,7 +363,7 @@ describe('DR-20 release manifest producer', () => {
       expectedContract: {
         digest: expectedContractDigest,
         approvedBy: '(pinned by installer)',
-        authorityCount: AUTHORITY_IDS.length,
+        authorityCount: publicVerbs.length,
       },
       observedAssets: new Map([[assetName, { digest: expectedAssetDigest }]]),
     });
@@ -363,7 +379,7 @@ describe('DR-20 release manifest producer', () => {
       expectedContract: {
         digest: expectedContractDigest,
         approvedBy: '(pinned by installer)',
-        authorityCount: AUTHORITY_IDS.length,
+        authorityCount: publicVerbs.length,
       },
       observedAssets: new Map([[assetName, { digest: expectedAssetDigest }]]),
     };
@@ -412,7 +428,7 @@ describe('DR-20 release manifest producer', () => {
       expectedContract: {
         digest: expectedContractDigest,
         approvedBy: '(pinned by installer)',
-        authorityCount: AUTHORITY_IDS.length,
+        authorityCount: publicVerbs.length,
       },
       observedAssets: new Map([[assetName, { digest: expectedAssetDigest }]]),
     };
@@ -434,7 +450,7 @@ describe('DR-20 release manifest producer', () => {
       expectedContract: {
         digest: `sha256:${'1'.repeat(64)}`,
         approvedBy: '(pinned by installer)',
-        authorityCount: AUTHORITY_IDS.length,
+        authorityCount: publicVerbs.length,
       },
     });
     expect(wrongContract.ok === false && wrongContract.reason).toBe('contract-mismatch');
@@ -461,7 +477,7 @@ describe('DR-20 release manifest producer', () => {
     expect(id.source.treeDigest).toBe(expectedTreeDigest);
 
     expect(id.contract.digest).toBe(expectedContractDigest);
-    expect(id.contract.authorityCount).toBe(AUTHORITY_IDS.length);
+    expect(id.contract.authorityCount).toBe(publicVerbs.length);
 
     const raw = artifactBytes.toString('latin1');
     expect(raw).toContain(`globalThis.${BUILD_IDENTITY_GLOBAL}=`);
@@ -569,7 +585,6 @@ describe('DR-20 release manifest producer', () => {
   });
 
   /**
-   * `BuildBinary_EmbedsSourceAndContractIdentity` detects a latin1 parse only while the real `approvedBy` text holds non-ASCII characters.
    * This test gives the extractor non-ASCII text directly: an em dash and an arrow (3 UTF-8 bytes each),
    * an accented letter (2 bytes) and a non-BMP character (4 bytes). A decode that handles only 2-byte sequences fails.
    * Raw bytes that are not valid UTF-8 surround the banner, because the latin1 scan exists for such bytes.
@@ -588,7 +603,7 @@ describe('DR-20 release manifest producer', () => {
       modifiedCount: 0,
       contract: {
         digest: `sha256:${'b'.repeat(64)}`,
-        authorityCount: AUTHORITY_IDS.length,
+        authorityCount: publicVerbs.length,
         approvedBy: 'v1→v2 — café — 🧪',
       },
     } as EmbeddedBuildIdentity;

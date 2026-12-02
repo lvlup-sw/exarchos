@@ -22,7 +22,7 @@ import {
   requiredDirectiveTokens,
   type AuditDeliveryObligation,
   type CapsuleStageObligation,
-} from '../../../src/architecture/audit-delivery-closure.data.js';
+} from '../../../src/workflow/policy/audit-delivery-closure.data.js';
 import {
   auditDeliveryClosure,
   formatDeliveryClosureReport,
@@ -31,7 +31,7 @@ import {
   splitIntoSections,
   type ClosureFindingCode,
   type ClosureTool,
-} from '../../../src/architecture/audit-delivery-closure.js';
+} from '../../../tools/conformance/src/censuses/audit-delivery-closure.js';
 
 const OBLIGATION: AuditDeliveryObligation = {
   id: 'fixture-obligation',

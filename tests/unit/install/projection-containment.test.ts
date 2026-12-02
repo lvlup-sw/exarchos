@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { digestText } from '../../../src/install/artifact-agreement.js';
+import { digestText } from '../../../tools/conformance/src/install/artifact-agreement.js';
 import {
   PROJECTION_KINDS,
   PROJECTION_ROOT_SPECS,
@@ -24,7 +24,7 @@ import {
   type ProjectionRootSpec,
   type RequiredProjection,
   type RepoReadFs,
-} from '../../../src/install/projection-containment.js';
+} from '../../../tools/conformance/src/install/projection-containment.js';
 
 function layer(
   name: string,

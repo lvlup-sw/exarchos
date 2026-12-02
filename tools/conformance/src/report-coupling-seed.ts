@@ -1,4 +1,4 @@
-// RESERVED(issue: #1473, owner: remit, expires: 2027-02-28) — the G3 policy data. Its
+// the G3 policy data. Its
 // production importer is `report-coupling-census.ts`, which is gate machinery, so no runtime path
 // reaches this module.
 //

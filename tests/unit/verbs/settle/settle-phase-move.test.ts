@@ -18,7 +18,7 @@ import type { WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
 import { contentDigest } from '../../../../src/contract/capsule/capsule-digest.js';
 import type { RemitCapsuleV1 } from '../../../../src/contract/capsule/remit-capsule.js';
-import { baseValidCapsule } from '../../../../src/contract/capsule/remit-capsule-fixtures.js';
+import { baseValidCapsule } from '../../../helpers/capsule/remit-capsule-fixtures.js';
 import { resolveConfig, type ResolvedProjectConfig } from '../../../../src/config/resolve.js';
 import { deriveMcpCallerIdentity, snapshotCallerAuthorization } from '../../../../src/dispatch/caller-identity.js';
 import type { DispatchContext } from '../../../../src/dispatch/core/dispatch.js';
@@ -260,7 +260,6 @@ async function prepareBatch(
     readonly capsuleVersion?: number;
     readonly workflowType?: string;
     readonly materialKinds?: readonly string[];
-    readonly legacy?: boolean;
     readonly planTasks?: readonly PlannedTask[];
     readonly featureId?: string;
   },
@@ -271,7 +270,7 @@ async function prepareBatch(
   const capsule = { ...batch, identity: { ...batch.identity, workflowId: featureId } };
   const tasks = options.planTasks ?? options.taskIds.map((id) => pending(id));
   for (const id of options.taskIds) await store.repository.addTask(id);
-  const fixture = options.legacy === true ? undefined : settlementFixture({
+  const fixture = settlementFixture({
     capsule,
     definition: options.definition,
     scope: await scopeOfCheckout(store.repository.checkout),
@@ -287,9 +286,9 @@ async function prepareBatch(
       operationId: `seed:${featureId}:${capsuleVersion}`,
       requestDigest: `sha256:seed-${featureId}-${capsuleVersion}`,
       workflowType: options.workflowType ?? 'feature',
-      capsule: fixture?.capsule ?? capsule,
+      capsule: fixture.capsule,
       definition: options.definition,
-      ...(fixture === undefined ? {} : { plan: { digest: fixture.planDigest, designRecord: fixture.designRecord } }),
+      plan: { digest: fixture.planDigest, designRecord: fixture.designRecord },
     }),
   );
   return capsuleVersion;
@@ -501,21 +500,6 @@ describe('settle advances the phase to the next stage', () => {
 });
 
 describe('settle preserves the phase until the current stage completes', () => {
-
-  /** Fresh claims cannot advance a capsule whose compiler predates typed verification. */
-  it('Settle_ACompilerFiveCapsule_RefusesBeforeMovingThePhase', async () => {
-    const store = await openStore();
-    await seedStream(store, { phase: 'delegate', tasks: [pending('task-a')] });
-    const kernel = pinnedBuiltIn('feature');
-    const capsuleVersion = await prepareBatch(store, { definition: kernel, taskIds: ['task-a'], stepId: 'delegate', legacy: true });
-    const before = await tailOf(store);
-    expect(await settle(store, { capsuleVersion, batchId: 'batch-1', claims: [completedClaim(store, 'task-a')] })).toMatchObject({
-      success: false,
-      error: { code: 'CAPSULE_UNRESOLVED', message: expect.stringContaining('retired verification policy') },
-    });
-    expect(await tailOf(store)).toBe(before);
-    expect(await phaseRowTypes(store)).toEqual(['workflow.transition']);
-  });
 
   /** A corrective outcome and a held outcome each keep the phase, because neither completes the batch. */
   it.each([

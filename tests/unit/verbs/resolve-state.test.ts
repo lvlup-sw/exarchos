@@ -262,8 +262,8 @@ describe('resolveWorkflowState', () => {
     expect(mismatches, `field-coverage divergence: ${JSON.stringify(mismatches)}`).toEqual([]);
   });
 
-  /** A state file from a build with the `merge-pending` detour reads as `delegate`, as the state schema reads it. */
-  it('ResolveWorkflowState_StoredMergePendingState_ResolvesToDelegate', async () => {
+  /** A file read returns the recorded phase as data. */
+  it('ResolveWorkflowState_StoredMergePendingState_ReturnsRecordedPhase', async () => {
     const stateFile = path.join(tempDir, 'detour.state.json');
     fs.writeFileSync(
       stateFile,
@@ -273,11 +273,11 @@ describe('resolveWorkflowState', () => {
 
     const result = await resolveWorkflowState({ stateFile });
 
-    expect('state' in result && result.state.phase).toBe('delegate');
+    expect('state' in result && result.state.phase).toBe('merge-pending');
   });
 
-  /** An in-flight feature log whose last transition went to `merge-pending` resolves to `delegate`. */
-  it('ResolveWorkflowState_LogEndingInMergePending_ResolvesToDelegate', async () => {
+  /** An event fold preserves the recorded transition target. */
+  it('ResolveWorkflowState_LogEndingInMergePending_ReturnsRecordedPhase', async () => {
     const eventStoreDir = path.join(tempDir, 'events-detour');
     await fsPromises.mkdir(eventStoreDir, { recursive: true });
     const eventStore = new EventStore(eventStoreDir);
@@ -289,7 +289,7 @@ describe('resolveWorkflowState', () => {
 
     const result = await resolveWorkflowState({ featureId: streamId, eventStore });
 
-    expect('state' in result && result.state.phase).toBe('delegate');
+    expect('state' in result && result.state.phase).toBe('merge-pending');
   });
 });
 

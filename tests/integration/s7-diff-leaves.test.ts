@@ -16,12 +16,12 @@ import { productionExecuteDeps } from '../../src/verbs/execute/executor.js';
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { fixture as preparedFixture, prepared, task, textOf } from '../helpers/capsule/prepared-authority.js';
 import { fixtureWiring } from '../unit/verbs/execute/fixtures.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
 import { EventStore } from '../../src/events/store.js';
 import { resolveConfig } from '../../src/config/resolve.js';
 import { observeRepository } from '../../src/utils/git-tree.js';
 import { nodeTestProfile } from '../helpers/verification-profile.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
+import { profiledValidCapsule } from '../helpers/capsule/remit-capsule-fixtures.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { deriveRepoKey } from '../../src/utils/paths.js';
@@ -135,8 +135,7 @@ describe('immutable diff leaves', () => {
     const bundle = preparedFixture(text); const capsule = bundle.capsule;
     const read = readDesignRecord(Buffer.from(text), bundle.designRecord?.reference ?? 'plan.md');
     if (read.kind !== 'typed') throw new Error('Invalid approved fixture');
-    capsule.provenance.compilerVersion = 'remit-prepare-8';
-    capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
+      capsule.graph.tasks = read.snapshot.tasks.map(entry => ({ taskId: entry.id, title: entry.title, stepId: 'delegate',
       stage: { kind: 'task-batch', stepId: 'delegate' }, taskContext: {
         taskId: entry.id, title: entry.title, instructions: entry.instructions, files: [...entry.files], testFiles: [...entry.testFiles],
         acceptance: [...entry.acceptance], riskTier: entry.riskTier, boundaryTouching: entry.boundaryTouching, testLayer: entry.testLayer,
@@ -147,7 +146,7 @@ describe('immutable diff leaves', () => {
     capsule.graph.dependencies = []; capsule.graph.joins = []; capsule.contracts.taskInputs = {};
     capsule.contracts.taskResults = { target: [{ name: 'worktreePath', type: 'string', required: true }] };
     const selected = await f.coordinate();
-    capsule.settlementContract = { ...profiledValidCapsule().settlementContract, requiredResults: ['target'], skipPhases: [],
+    capsule.settlementContract = { ...capsule.settlementContract, integration: { ref: 'refs/heads/integration' }, requiredResults: ['target'], skipPhases: [],
       verificationProfile: f.ctx.verificationProfile?.profile, verificationProfileApproval: contentDigest(f.ctx.verificationProfile?.profile),
       verificationMode: 'immutable-task-diff-v1', scope: { repository: selected.repository, checkout: f.repo.checkout, configDigest: await configDigestAt(f.repo.checkout) },
       taskVerification: { target: { riskTier: 'medium', boundaryTouching: true, baseRef: 'main', baseCommit: f.repo.baseCommit } } };

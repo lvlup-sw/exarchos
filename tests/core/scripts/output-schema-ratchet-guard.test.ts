@@ -3,7 +3,7 @@
  * deadlines, and CI runs it as a gate.
  *
  * The guard compares two sources that cannot observe each other. The generated data file
- * `src/output-schema-vacuity-allowlist.ts` holds `{ owner, expires }` records and imports nothing.
+ * `tools/conformance/src/output-schema-vacuity-allowlist.ts` holds `{ owner, expires }` records and imports nothing.
  * The frozen pin `tools/conformance/src/output-schema-seed-pin.ts` holds the anchor, the step and
  * the runway budget, and it also imports nothing.
  *
@@ -14,7 +14,7 @@
  * passed. The membership and seed-digest checks are in
  * `tests/unit/output-schema-vacuity-allowlist.test.ts`.
  */
-// @oracle-sources: ../src/output-schema-vacuity-allowlist.ts, ../../../tools/conformance/src/output-schema-seed-pin.ts, the Zod schema objects the live tool registry constructs at module-import time and the census walks structurally
+// @oracle-sources: ../tools/conformance/src/output-schema-vacuity-allowlist.ts, ../../../tools/conformance/src/output-schema-seed-pin.ts, the Zod schema objects the live tool registry constructs at module-import time and the census walks structurally
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -54,7 +54,7 @@ import {
   VACUITY_RETIRED_IDS,
   type VacuityRetiredEntry,
   type VacuityWaiverEntry,
-} from '../../../src/output-schema-vacuity-allowlist.js';
+} from '../../../tools/conformance/src/output-schema-vacuity-allowlist.js';
 import {
   VACUITY_EXPIRY_HORIZON,
   VACUITY_RUNWAY_BUDGET_DAYS,

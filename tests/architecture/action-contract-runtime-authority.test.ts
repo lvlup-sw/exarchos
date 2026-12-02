@@ -14,7 +14,7 @@ import { contractEmissionsOf, declared, none } from '../../src/registry/action-c
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DISPATCH_ROOT = path.join(REPO_ROOT, 'src/dispatch');
 const DISPATCH_CORE = path.join(DISPATCH_ROOT, 'core/dispatch.ts');
-const DENOMINATOR = path.join(REPO_ROOT, 'src/contract/registered-actions-denominator.ts');
+const DENOMINATOR = path.join(REPO_ROOT, 'tools/audit/registered-actions-denominator.ts');
 
 const COMPILED_AUTHORITY_IMPORT = /from\s+['"][^'"]*(?:contract\/compiler(?:\/(?:descriptors|generate|fixtures|compile))?|compiler\/generated\/proof-fixtures)(?:\.js)?['"]/;
 

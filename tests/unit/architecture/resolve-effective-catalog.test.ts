@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { resolveEffectiveCatalog } from '../../../src/architecture/resolve-effective-catalog.js';
+import { resolveEffectiveCatalog } from '../../../src/workflow/policy/resolve-effective-catalog.js';
 import type { RemitConfig } from '../../../src/config/remit-config-schema.js';
 import { rmrf } from '../../../tools/test-helpers/temp-dir.js';
 
@@ -311,7 +311,7 @@ describe('resolveEffectiveCatalog', () => {
     });
     const ids = entries.map((e) => e.id);
     expect(ids).not.toContain('INV-1');
-    expect(ids).toContain('SDLC-1');
+    expect(ids).toContain('SDLC-2');
     expect(ids).toContain('SDLC-3');
     for (const e of entries.filter((x) => x.id.startsWith('SDLC-'))) {
       expect(e.integrityClass).toBe('sdlc');
@@ -384,7 +384,7 @@ describe('resolveEffectiveCatalog', () => {
       workflowType: 'feature',
     });
 
-    expect(entries.map((e) => e.id)).toContain('SDLC-1');
+    expect(entries.map((e) => e.id)).toContain('SDLC-2');
     const warning = warnings.find((w) =>
       w.includes('docs/architecture/does-not-exist.md'),
     );

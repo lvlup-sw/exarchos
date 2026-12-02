@@ -1,7 +1,7 @@
 /**
  * The ledger fold of the guard input.
  *
- * The fold is pure and synchronous over the migrated rows of one stream.
+ * The fold is pure and synchronous over the stored rows of one stream.
  * So a caller can fold the result of an event-store query or the rows of a settle snapshot.
  * No module of this directory imports `src/workflow/state-store.ts`.
  * That module reaches `resolveWorkflowState` through a dynamic import of the registry, so the import closes a runtime cycle.

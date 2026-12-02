@@ -37,7 +37,7 @@ import { ArtifactIdSchema, type ArtifactId } from '../../workflow/admission/type
 import type { PreparedCapsuleReceipt, PreparedRecompile } from './types.js';
 
 export { PREPARED_BUNDLE_KIND, PREPARED_BUNDLE_VERSION, PreparedBundleV1Schema, encodePreparedBundle, decodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
-import { PREPARED_BUNDLE_KIND, encodePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
+import { PREPARED_BUNDLE_KIND, encodePreparedBundle, validatePreparedBundle, type PreparedBundleV1 } from '../../contract/capsule/prepared-bundle.js';
 
 export { capsuleOfRecord } from '../../workflow/capsule/prepared-custody.js';
 import { capsuleOfRecord } from '../../workflow/capsule/prepared-custody.js';
@@ -136,11 +136,13 @@ export async function commitPreparedCapsule(
   const { streamId, operationId, requestDigest, capsule, definition } = commit;
   validateBootstrapPrefix(commit);
   const digest = capsuleDigest(capsule);
-  const bytes = encodePreparedBundle({
+  const bundle = {
     capsule,
     definition,
     ...(commit.plan !== undefined ? { designRecord: commit.plan.designRecord } : {}),
-  });
+  };
+  validatePreparedBundle(bundle);
+  const bytes = encodePreparedBundle(bundle);
   const bundles = bundleStore ?? ctx.eventStore.bundleStore;
   const artifactId = preparedBundleArtifactId(capsule.identity.workflowId, capsule.identity.capsuleVersion);
   const outer = outerCorrelation(ctx);

@@ -1,7 +1,6 @@
 /**
- * Helpers that read the success `data` schema of an {@link EnvelopeSchema} union. The output-schema
- * declaration and the delivery-closure audit read them. The worktree read actions that this module
- * once typed are retired, and the helpers stay at this path for their importers.
+ * Helpers that read the success `data` schema of an {@link EnvelopeSchema} union.
+ * The output-schema declaration and the delivery-closure audit use them.
  */
 
 import { z } from 'zod';

@@ -6,12 +6,8 @@ import {
   SynthesisConfigSchema,
   EscalationConfigSchema,
   safeCommand,
-  withoutRetiredMutationReview,
-  withoutRetiredRequiredReview,
-  withoutRetiredTopLevelKeys,
-  withoutRetiredVcsKey,
 } from './remit-config-schema.js';
-import { RETIRED_VERIFICATION_GATE_NAMES, VERIFICATION_GATE_NAMES } from '../workflow/verification-policy.js';
+import { VERIFICATION_GATE_NAMES } from '../workflow/verification-policy.js';
 import {
   PROBE_FILE_FORMS,
   SUITE_REPORT_FORMATS,
@@ -66,17 +62,8 @@ const RoutingConfig = z.object({
 const ReviewConfig = z.object({
   dimensions: DimensionsMap.optional(),
   gates: z.record(z.string(), GateConfig).optional(),
-  /** Retired. The parse removes it, and the loader reports it as a migration finding. */
-  'mutation-enforcement': z.enum(['block', 'advisory']).optional(),
   routing: RoutingConfig.optional(),
-}).strict().transform(withoutRetiredMutationReview);
-
-/**
- * The retired `vcs` block. No code reads it, because Remit builds no VCS provider. The schema accepts
- * any value, so an existing `.remit.yml` keeps loading, and the full parse removes it.
- * A stale provider or an unknown sub-key thus gives only the migration finding and never a failed full parse.
- */
-const VcsConfig = z.unknown();
+}).strict();
 
 const PhaseConfig = z.object({
   'human-checkpoint': z.boolean().optional(),
@@ -93,7 +80,7 @@ const WorkflowConfig = z.object({
   'max-plan-revisions': z.number().int().min(1).max(10).optional(),
   'required-reviews': z.array(z.string().min(1)).optional(),
   phases: z.record(z.string(), PhaseConfig).optional(),
-}).strict().transform(withoutRetiredRequiredReview);
+}).strict();
 
 const AgentModelValue = z.enum(['opus', 'sonnet', 'haiku']);
 const AgentSpecIdKey = z.enum(['implementer', 'fixer', 'reviewer', 'scaffolder']);
@@ -183,21 +170,14 @@ const EventsConfig = z
   })
   .strict();
 
-/** The retired gate names as a Set, so a parsed cell can drop them. */
-const RETIRED_GATES: ReadonlySet<string> = new Set(RETIRED_VERIFICATION_GATE_NAMES);
-
 /**
- * Ordered, duplicate-free list of `VERIFICATION_GATE_NAMES` for one policy cell. An empty array
- * means "run nothing for this cell". An omitted cell inherits the base table.
- * A retired gate name still parses, so an existing `.remit.yml` keeps loading, and the parse removes it.
+ * Ordered, duplicate-free list of gates for one policy cell. An empty array
+ * runs no gates. An omitted cell inherits the base table.
  */
-const VerificationGateSequence = z
-  .array(z.enum([...VERIFICATION_GATE_NAMES, ...RETIRED_VERIFICATION_GATE_NAMES]))
-  .refine(
-    (gates) => new Set(gates).size === gates.length,
-    { message: 'verification gate sequence must not contain duplicates' },
-  )
-  .transform((gates) => gates.filter((gate): gate is (typeof VERIFICATION_GATE_NAMES)[number] => !RETIRED_GATES.has(gate)));
+const VerificationGateSequence = z.array(z.enum(VERIFICATION_GATE_NAMES)).refine(
+  (gates) => new Set(gates).size === gates.length,
+  { message: 'verification gate sequence must not contain duplicates' },
+);
 
 /**
  * The boundary-touching sub-policy: per-tier gate sequences applied when a task
@@ -366,7 +346,6 @@ export const ProjectConfigSchema = z.object({
   agents: AgentsConfig.optional(),
   artifacts: ArtifactsConfig.optional(),
   review: ReviewConfig.optional(),
-  vcs: VcsConfig.optional(),
   workflow: WorkflowConfig.optional(),
   tools: ToolsConfig.optional(),
   hooks: HooksConfig.optional(),
@@ -387,10 +366,7 @@ export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
  * The full `.remit.yml` schema: the merge of `RemitConfigBaseSchema` and `ProjectConfigSchema`.
  * It accepts a key that is valid in either schema and rejects a key that is valid in neither.
  * The config loaders and the invariants loader use it, so they reach the same verdict on a file.
- * The parse removes the retired `mutation`, `vcs` and `feedback` keys, and the loader reports each one as a migration finding.
  */
-export const FullRemitConfigSchema = RemitConfigBaseSchema.merge(ProjectConfigSchema)
-  .strict()
-  .transform((document) => withoutRetiredVcsKey(withoutRetiredTopLevelKeys(document)));
+export const FullRemitConfigSchema = RemitConfigBaseSchema.merge(ProjectConfigSchema).strict();
 
 export type FullRemitConfig = z.infer<typeof FullRemitConfigSchema>;

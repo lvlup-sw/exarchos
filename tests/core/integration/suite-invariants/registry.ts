@@ -23,7 +23,7 @@ export { LEGACY_SHAPE_DEBT };
  *
  * `observed` is the match count on the date that set the floor (2026-08-05,
  * a corpus of 920 files). A floor is about 80% of `observed`, so ordinary
- * churn does not fail it.
+ * churn does not fail it. F+G repins its changed shapes to their measured matches.
  */
 export interface ShapeRatchetEntry {
   readonly id: string;
@@ -32,13 +32,12 @@ export interface ShapeRatchetEntry {
 }
 
 export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
-  { id: 'empty-census-diff', observed: 59, corpusFloor: 47 },
+  { id: 'empty-census-diff', observed: 46, corpusFloor: 46 },
   { id: 'set-equality', observed: 22, corpusFloor: 17 },
   { id: 'sorted-parity', observed: 64, corpusFloor: 51 },
   { id: 'snapshot-drift', observed: 2, corpusFloor: 1 },
-  { id: 'every-quantified', observed: 47, corpusFloor: 35 },
-  /** Slice E and Slice B removed size assertions with their retired suites. */
-  { id: 'pinned-cardinality', observed: 34, corpusFloor: 24 },
+  { id: 'every-quantified', observed: 33, corpusFloor: 33 },
+  { id: 'pinned-cardinality', observed: 23, corpusFloor: 23 },
   { id: 'fs-corpus-sweep', observed: 69, corpusFloor: 55 },
   { id: 'golden-artifact-compare', observed: 14, corpusFloor: 11 },
   { id: 'derived-pair-parity', observed: 153, corpusFloor: 122 },
@@ -58,8 +57,8 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
  */
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
-    /** Slice B removes the suites for the retired event catalog and readers. */
-    { root: 'tests/unit', floor: 552 },
+    /** The importer and compiler cuts account for the removed suites. */
+    { root: 'tests/unit', floor: 535 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this

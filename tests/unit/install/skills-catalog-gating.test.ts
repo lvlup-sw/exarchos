@@ -1,6 +1,6 @@
 /**
  * Lint for catalog-registration gating over the `content/` source tree.
- * Registration in `invariants.catalogs` is the only opt-in for the dev-invariants catalog (see `src/architecture/catalog-sources.ts`).
+ * Registration in `invariants.catalogs` is the only opt-in for the dev-invariants catalog (see `src/workflow/policy/catalog-sources.ts`).
  * The lint reads the sources, not the rendered variants that `build:skills` generates from them.
  *
  * 1. No tracked Markdown source names the retired `devCatalog` key, in any letter case.

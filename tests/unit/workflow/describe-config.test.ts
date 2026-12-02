@@ -39,14 +39,6 @@ describe('buildConfigDescription', () => {
     expect(result.review.gates['tdd-compliance'].blocking.source).toBe('.remit.yml');
   });
 
-  /** The retired `vcs` key gives no description section. */
-  it('DescribeConfig_RetiredVcsKey_GivesNoSection', () => {
-    const config = resolveConfig({ vcs: { provider: 'gitlab' } });
-    const result = buildConfigDescription(config);
-
-    expect('vcs' in result).toBe(false);
-  });
-
   it('DescribeConfig_ToolsDefaults_AllDefault', () => {
     const result = buildConfigDescription(DEFAULTS);
     expect(result.tools.commitStyle.value).toBe('conventional');

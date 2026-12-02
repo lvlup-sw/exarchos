@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resetMaterializerCache } from '../../../src/projections/views/tools.js';
-import { handleView } from '../../../src/projections/views/composite.js';
+import { handleOrchestrate } from '../../../src/verbs/composite.js';
 import type { DispatchContext } from '../../../src/dispatch/core/dispatch.js';
 import { EventStore } from '../../../src/events/store.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
@@ -32,7 +32,7 @@ afterEach(async () => {
 describe('projections/views/tools.ts composite error paths', () => {
   describe('HandleViewAction_UnknownAction_ReturnsUnknownAction', () => {
     it('should return UNKNOWN_ACTION for an unrecognized action string', async () => {
-      const result = await handleView(
+      const result = await handleOrchestrate(
         { action: 'nonexistent_view_action' },
         makeCtx(tempDir!),
       );

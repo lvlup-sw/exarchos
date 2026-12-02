@@ -16,13 +16,13 @@
  */
 
 import { getDispatchContext } from '../../dispatch/dispatch-context.js';
-import { evaluatePinnedPolicy } from './evaluate-policy.js';
+import { evaluatePinnedPolicy, unevaluatedPolicy } from './evaluate-policy.js';
 import { createHash } from 'node:crypto';
 
 import type { WorkflowDefinitionV1 } from '@lvlup-sw/strategos-contracts';
 
 import { capsuleDigest } from '../../contract/capsule/capsule-digest.js';
-import { resolveCapsuleReferences } from '../../contract/capsule/capsule-references.js';
+import { resolvePreparedCapsuleReferences } from '../../contract/capsule/capsule-references.js';
 import {
   RemitCapsuleV1Schema,
   TaskVerificationCoordinateSchema,
@@ -130,7 +130,6 @@ import {
   type SettlementUnresolvedTask,
   type SettlementVerificationTrace,
 } from './types.js';
-import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 import { HostedAdequacyPending, hostedPendingResult } from '../gates/gate-runner.js';
 import { integrationAttemptIntact, integrationRefusal, runIntegrationAttempt, unresolvedIntegrationMessage } from './integration-attempts.js';
 import { observeDocumentTrees, observeIntegration, observeIntegrationDiff } from './integration-observation.js';
@@ -351,7 +350,7 @@ function requireHeld(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(`Invalid held origin: ${message}`);
 }
 
-/** Authenticate the original compiler-8 submission and retain its exact rows and claim for commit. */
+/** Authenticate the original submission and retain its exact rows and claim for commit. */
 async function authenticatedHeldBatch(ctx: DispatchContext, streamId: string, identity: SettledCapsuleIdentity,
   bundles: RunBundleStore): Promise<HeldBatchLookup> {
   const rows = await ctx.eventStore.query(streamId);
@@ -1043,7 +1042,7 @@ async function observeClaimedTrees(
   const { scope } = capsule.settlementContract;
   if (scope === undefined) return observed;
   const terms = capsule.settlementContract.taskVerification ?? {};
-  const policy = compilerPolicy(capsule.provenance.compilerVersion).immutable ? 'immutable' : 'mutable';
+  const policy = 'immutable';
   const observe = ctx.treeObserver ?? ((dir: string, base: string, repository?: string) =>
     observeConstrainedClaimedTree(dir, base, repository, policy));
   for (const claim of claims) {
@@ -1196,16 +1195,16 @@ async function runCompiled(
   ctx: DispatchContext = call.ctx,
   replayOnly = false,
 ): Promise<ToolResult | undefined> {
-  const immutable = compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable;
+
   const graph = call.inputs.capsule.graph;
   const byId = new Map(compiled.map(task => [task.taskId, task]));
-  const ready = immutable ? taskGraphOrder(graph.tasks.map(task => task.taskId), graph.dependencies)
-    .flatMap(taskId => { const task = byId.get(taskId); return task === undefined ? [] : [task]; }) : compiled;
+  const ready = taskGraphOrder(graph.tasks.map(task => task.taskId), graph.dependencies)
+    .flatMap(taskId => { const task = byId.get(taskId); return task === undefined ? [] : [task]; });
   let coordinateRefusal: ToolResult | undefined;
   let attempted = 0;
   for (const original of ready) {
     let task = original;
-    if (immutable && !replayOnly && !call.recoveredInputs.has(task.taskId)) {
+    if (!replayOnly && !call.recoveredInputs.has(task.taskId)) {
       try { task = { ...task, coordinate: await coordinateFor(call, task) }; }
       catch (error) {
         const message = error instanceof Error ? error.message : String(error);
@@ -1215,9 +1214,8 @@ async function runCompiled(
         continue;
       }
     }
-    const execute = compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable
-      ? { ...call.deps.execute, verificationInput: { authority: call.namedAuthority, outerOperationId: call.operationId,
-        callerDigest: call.requestDigest, batchId: call.identity.batchId, round: call.inputs.round, replayOnly, ...(task.coordinate === undefined ? {} : { coordinate: task.coordinate }) } } : call.deps.execute;
+    const execute = { ...call.deps.execute, verificationInput: { authority: call.namedAuthority, outerOperationId: call.operationId,
+        callerDigest: call.requestDigest, batchId: call.identity.batchId, round: call.inputs.round, replayOnly, ...(task.coordinate === undefined ? {} : { coordinate: task.coordinate }) } };
     attempted += 1;
     const run = await verifyTask(task, call.streamId, call.batchLabel, call.stateDir, ctx, execute);
     if (run.kind === 'refused' && !run.halted) return run.result;
@@ -1317,7 +1315,7 @@ async function readCheckout(
   call: SettlementCall, scope: CapsuleScope, profile: VerificationProfile, refresh = false,
 ): Promise<CheckoutReading> {
   if (!refresh && call.checkout !== undefined) return call.checkout;
-  const snapshot = await checkoutConfigSnapshot(scope.checkout, call.inputs.capsule.provenance.compilerVersion);
+  const snapshot = await checkoutConfigSnapshot(scope.checkout);
   const reading: CheckoutReading =
     snapshot.digest === scope.configDigest
       ? {
@@ -1364,15 +1362,14 @@ async function replayCommittedSegments(call: SettlementCall): Promise<ToolResult
   try {
     committed = [...completed]
     .filter((taskId) => backend.lookupOperationClaim(verificationOperationId(call.operationId, taskId)) !== undefined
-      || (compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable
-        && backend.lookupSegmentInput(verificationOperationId(call.operationId, taskId)) !== undefined))
+      || (backend.lookupSegmentInput(verificationOperationId(call.operationId, taskId)) !== undefined))
     .sort();
   } catch (error) {
-    if (!compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable) throw error;
+
     return refused('SEGMENT_INPUT_REFUSED', error instanceof Error ? error.message : String(error));
   }
   if (committed.length === 0) return undefined;
-  if (compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable) {
+  {
     const recovered: CompiledVerification[] = [];
     try {
       for (const taskId of committed) {
@@ -1388,12 +1385,9 @@ async function replayCommittedSegments(call: SettlementCall): Promise<ToolResult
     } catch (error) { return refused('SEGMENT_INPUT_REFUSED', error instanceof Error ? error.message : String(error)); }
     return runCompiled(call, recovered, call.ctx, true);
   }
-  const segments = compileFor(call, committed);
-  if (!segments.ok) return segments.refusal;
-  return runCompiled(call, segments.compiled);
 }
 
-/** One read of the whole stream, after the event migration, and the judgement of the batch from it. */
+/** One read of the whole stream and the judgement of the batch from it. */
 interface JudgedRead {
   readonly rows: readonly { readonly type: string; readonly data?: unknown }[];
   readonly judgement: SettlementJudgement;
@@ -1401,15 +1395,14 @@ interface JudgedRead {
 
 /** Resolves accepted custody before judgement. Compatibility completion rows confer no standing. */
 async function acceptedStandingFor(call: SettlementCall, rows: readonly WorkflowEvent[]): Promise<void> {
-  if (!compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable) return;
+
   const backend = call.ctx.eventStore.getAppender().ensureSqliteBackendSync();
   call.standingProofs.clear();
   const accepted = new Map<string, StandingProof>();
   const tasks = new Set([...call.inputs.capsule.graph.tasks, ...call.latestAuthority.capsule.graph.tasks].map(task => task.taskId));
   const affected = new Set(call.inputs.deviations.flatMap(deviation => deviation.affectedTasks ?? []));
   if (affected.size > 0) {
-    const plan = new Map(call.latestAuthority.kind === 'typed'
-      ? call.latestAuthority.snapshot.tasks.map(task => [task.id, task.blockedBy]) : []);
+    const plan = new Map(call.latestAuthority.snapshot.tasks.map(task => [task.id, task.blockedBy]));
     call.inputs = { ...call.inputs, approvedPlanTasks: new Set(plan.keys()) };
     call.affectedStanding = { taskIds: affected, through: rows.at(-1)?.sequence ?? 0 };
     for (const taskId of affected) if (plan.has(taskId)) tasks.add(taskId);
@@ -1503,9 +1496,8 @@ async function settleAttempt(call: SettlementCall): Promise<ToolResult> {
   }
   if (judgement.verifies && judgement.refusal !== undefined) return judgement.refusal;
   const gatedCapsule = call.namedAuthority.capsule;
-  const laterStages = compilerPolicy(gatedCapsule.provenance.compilerVersion).workflowStages
-    && gatedCapsule.graph.tasks.length > 0 && call.inputs.documents !== undefined;
-  if (compilerPolicy(gatedCapsule.provenance.compilerVersion).integration && gatedCapsule.settlementContract.integration !== undefined
+  const laterStages = gatedCapsule.graph.tasks.length > 0 && call.inputs.documents !== undefined;
+  if (gatedCapsule.settlementContract.integration !== undefined
     && judgement.verifies && (judgement.verdict.acceptedTasks.length > 0 || call.inputs.critic !== undefined || laterStages)) {
     const gated = await integrationGate(call, judgement);
     if (gated.kind === 'refused') return gated.result;
@@ -1522,17 +1514,16 @@ function withoutIntegrationFailure(inputs: SettlementInputs): SettlementInputs {
 }
 
 /**
- * The refusal of a compiler 8-vcs settlement whose capsule lacks its integration ref, scope or profile, or whose integration checkout is wrong.
+ * The refusal of a settlement whose capsule lacks its integration ref, scope or profile, or whose integration checkout is wrong.
  * It comes after the terminal replay and before any claim, segment or record.
  * The integration checkout is the checkout of the capsule scope. It must be registered on the integration ref, or the settlement refuses.
  * The suite runs in the local executor, so no connector and no operator identity take part.
  */
 async function integrationPrecheck(capsule: RemitCapsuleV1): Promise<ToolResult | undefined> {
-  const policy = compilerPolicy(capsule.provenance.compilerVersion);
-  if (!policy.integration || (policy.workflowStages && capsule.graph.tasks.length === 0)) return undefined;
+  if (capsule.graph.tasks.length === 0) return undefined;
   const { integration, scope, verificationProfile } = capsule.settlementContract;
   if (integration === undefined || scope === undefined || verificationProfile === undefined) {
-    return integrationRefusal('The compiler 8-vcs capsule lacks its integration ref, scope or profile. Nothing was recorded.');
+    return integrationRefusal('The capsule lacks its integration ref, scope or profile. Nothing was recorded.');
   }
   const gitPath = processObservationalGitPath();
   if (gitPath === undefined) return integrationRefusal('No usable Git executable observes the integration checkout. Nothing was recorded.');
@@ -1578,7 +1569,7 @@ async function observeBatchDocuments(
 }
 
 /**
- * Judge the integration tip of a compiler 8-vcs or compiler 9 adjudication that accepts at least one task or carries a critic claim.
+ * Judge the integration tip of an adjudication that accepts at least one task or carries a critic claim.
  * More than 64 heads refuse before any read. Then the gate observes the tip of the pinned ref and the ancestry of each accepted head.
  * An unmerged head or an unresolved suite gives the failure from that observation, with no suite run and no binding.
  * A resolved suite runs one integration attempt for the same tip in the local executor.
@@ -1587,7 +1578,7 @@ async function observeBatchDocuments(
  * A moved ref commits nothing and starts one fresh attempt, also when the move stopped the attempt. A second move in the call refuses as a pending result.
  * The result goes into the judgement inputs, so the commit judges again with the same input. The record goes into the bundle.
  *
- * A compiler 9 gate also puts the observed tip, the suite evidence and the critic segment into the inputs. The critic and the boundary are judged there.
+ * The gate puts the observed tip, the suite evidence and the critic segment into the inputs. The critic and the boundary are judged there.
  * The critic segment reads the config and the catalog of the checkout. A config that differs from the pinned bytes refuses before the segment runs.
  */
 async function integrationGate(call: SettlementCall, judgement: SettlementJudgement): Promise<IntegrationGate> {
@@ -1644,8 +1635,8 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
     }
     call.integration = { ref, tip: final.tip, observedAt: final.observedAt,
       ...(bound === undefined ? {} : { attemptBinding: bound.attemptId, suiteEvidenceDigest: bound.evidenceDigest }) };
-    const staged = compilerPolicy(capsule.provenance.compilerVersion).stages;
-    if (staged) {
+
+    {
       call.inputs = { ...call.inputs, integrationObserved: { ref, tip: final.tip,
         ...(bound === undefined || failure !== undefined ? {} : { suiteEvidenceDigest: bound.evidenceDigest }) } };
       const documents = call.inputs.documents;
@@ -1661,10 +1652,12 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
         const reading = await readCheckout(call, scope, verificationProfile, true);
         if (reading.kind === 'changed') return { kind: 'refused', result: changedConfig(call, reading) };
         const policyResult = base === undefined || diff === undefined
-          ? { failure: 'The reviewed diff could not be observed.' }
+          ? { failure: 'The reviewed diff could not be observed.',
+            evidence: unevaluatedPolicy(capsule, 'The reviewed diff could not be observed.', base, final.tip) }
           : await evaluatePinnedPolicy({
             capsule, claim: critic, localOperator: getDispatchContext()?.authorization?.identity.kind === 'local-operator',
             gitPath, scope, ref, base, tip: final.tip, phase: stage.stepId,
+            ...(bound === undefined ? {} : { integrationSuite: { passed: failure === undefined, digest: bound.evidenceDigest } }),
           });
         call.inputs = { ...call.inputs, criticSegment: runCriticSegment({ claim: critic, tip: final.tip, diff,
           ...(policyResult.failure === undefined ? {} : { invariantFailure: policyResult.failure }),
@@ -1672,7 +1665,7 @@ async function integrationGate(call: SettlementCall, judgement: SettlementJudgem
         }) };
       }
     }
-    if (failure === undefined && !staged) return { kind: 'judged', judgement };
+
     if (failure !== undefined) call.inputs = { ...call.inputs, integrationFailure: failure };
     return { kind: 'judged', judgement: (await readAndJudge(call)).judgement };
   }
@@ -1764,10 +1757,10 @@ function plannedEventOf(streamId: string, sequence: number, timestamp: string, r
  */
 function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   const { call, outcome, revised, events, version, judgement } = input;
-  const staged = compilerPolicy(call.inputs.capsule.provenance.compilerVersion).stages;
-  const stageCorrective = staged && onlyStagesUnresolved(call, outcome, judgement);
+
+  const stageCorrective = onlyStagesUnresolved(call, outcome, judgement);
   const movesOnOutcome = SETTLEMENT_OUTCOME_RULES[outcome].movesPhase || stageCorrective;
-  const failedBoundary = staged && outcome === 'corrective-capsule' && call.inputs.integrationFailure !== undefined
+  const failedBoundary = outcome === 'corrective-capsule' && call.inputs.integrationFailure !== undefined
     ? call.inputs.capsule.graph.stages?.find(stage => stage.kind === 'boundary')?.stepId
     : undefined;
   if (!movesOnOutcome && failedBoundary === undefined) return notDecided('outcome-does-not-move');
@@ -1779,46 +1772,34 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
     || canonicalJson(named.skipPhases ?? null) !== canonicalJson(latest.skipPhases ?? null)) {
     return notDecided('prepared-authority-mismatch');
   }
-  if (compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable
-    && !latest.capsule.graph.tasks.every(task => {
+  if (!latest.capsule.graph.tasks.every(task => {
       const run = call.runs.get(task.taskId);
       return run === undefined ? call.inputs.acceptedStanding?.has(task.taskId) === true
         : run.kind === 'ran' && run.outcome.kind === 'verified';
     })) return notDecided('outcome-does-not-move');
   const options = transitionOptionsOf(call.ctx.projectConfig);
-  const guardOptions = { config: options ?? {}, ...(latest.kind === 'typed' ? { authoritativeTasks: latest.snapshot.tasks } : {}) };
+  const guardOptions = { config: options ?? {}, authoritativeTasks: latest.snapshot.tasks };
   let rows: WorkflowEvent[];
   let prior: Readonly<Record<string, unknown>>;
   let guardInput: Record<string, unknown>;
   try {
     rows = events.map(workflowEventOf);
-    if (staged) rows.push(plannedEventOf(call.streamId, version + 1, input.record.timestamp, input.record));
+    rows.push(plannedEventOf(call.streamId, version + 1, input.record.timestamp, input.record));
     prior = { ...foldWorkflowState(rows) };
     guardInput = { ...foldGuardInput(rows, guardOptions) };
   } catch {
     return notDecided('fold-failed');
   }
-  if (compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable) {
+  {
     const statuses = rowStatusByTask(rows);
     if (!latest.capsule.graph.tasks.every(task => statuses.get(task.taskId) === 'complete')) return notDecided('outcome-does-not-move');
   }
   const from = typeof prior.phase === 'string' ? prior.phase : '';
   if (!movesOnOutcome && from !== failedBoundary) return notDecided('outcome-does-not-move');
   const openingFacts = completionFactsOf(guardInput);
-  const selectedPath = staged
-    ? stagePathForDefinitionVersion(call.workflowType, named.capsule.identity.definitionVersion)
-    : stagePathFor(call.workflowType, {
-      ...(typeof openingFacts.track === 'string' && openingFacts.track.length > 0 ? { track: openingFacts.track } : {}),
-      ...(typeof openingFacts['oneshot.synthesisPolicy'] === 'string' && openingFacts['oneshot.synthesisPolicy'].length > 0
-        ? { synthesisPolicy: openingFacts['oneshot.synthesisPolicy'] }
-        : {}),
-      synthesisRequested: openingFacts['synthesis.requested'] === true,
-    });
+  const selectedPath = stagePathForDefinitionVersion(call.workflowType, named.capsule.identity.definitionVersion);
   if (selectedPath === undefined) return notDecided('unpinned-definition');
-  if (named.skipPhases === undefined && (options?.skipPhases ?? []).some((skip) => selectedPath.stages.some((stage) => stage.stepId === skip))) {
-    return notDecided('skip-phases-config');
-  }
-  const judged = staged ? judgedStageSteps(call, judgement) : new Set<string>();
+  const judged = judgedStageSteps(call, judgement);
   const critic = judgement.verdict.critic;
   const failedStage = (phase: string): boolean =>
     phase === failedBoundary || (critic?.stepId === phase && critic.verdict === 'NEEDS_FIXES');
@@ -1826,14 +1807,10 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   if (opening.kind === 'stay' && (opening.reason === 'blocked' || opening.reason === 'rework-exhausted')) {
     return stayed(from, 'decision-required', []);
   }
-  if (staged) {
+  {
     if (!judged.has(from) && !failedStage(from)) return notDecided(stageCorrective ? 'outcome-does-not-move' : 'off-batch-step');
-  } else {
-    const tasks = (compilerPolicy(call.inputs.capsule.provenance.compilerVersion).immutable ? latest.capsule : call.inputs.capsule).graph.tasks;
-    const named = tasks.filter((task) => typeof task.stepId === 'string');
-    if (named.length > 0 && named.some((task) => task.stepId !== from)) return notDecided('off-batch-step');
   }
-  const limit = staged ? Math.max(1, call.inputs.capsule.graph.stages?.length ?? selectedPath.stages.length) : 1;
+  const limit = Math.max(1, call.inputs.capsule.graph.stages?.length ?? selectedPath.stages.length);
   const hops: PhaseMoveHop[] = [];
   const moveRows: EventInput[] = [];
   let phase = from;
@@ -1874,7 +1851,7 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
     first ??= { transitionId: move.transitionId };
     phase = move.to;
     attempt = phaseAttemptId;
-    if (!staged || move.rework || !judged.has(phase)) break;
+    if (move.rework || !judged.has(phase)) break;
     try {
       guardInput = { ...foldGuardInput(rows, guardOptions) };
     } catch {
@@ -1903,7 +1880,7 @@ function settledCriticOf(critic: SettlementJudgement['verdict']['critic']): Sett
 
 /**
  * Puts the bundle of a judgement in custody, then commits its record. The commit folds the rows of its
- * write transaction after the event migration, as each read before it does, and judges the batch
+ * write transaction and judges the batch
  * again. A changed key, a needed segment or a needed evidence check throws `SettlementReadsChanged`.
  * Then the transaction appends nothing, and the bundle stays as an orphan blob.
  *
@@ -1925,6 +1902,9 @@ async function commitJudgement(
   const unresolved = unresolvedOnReceipt(verdict.unresolved, traces);
   const settledAt = new Date().toISOString();
   const settledCritic = settledCriticOf(verdict.critic);
+  const invariantEvidence = inputs.criticSegment?.invariantEvidence
+    ?? unevaluatedPolicy(inputs.capsule, 'This settlement did not run the policy checks.', undefined, call.integration?.tip);
+  const invariantResults = invariantEvidence?.results.map(({ id, outcome }) => ({ id, outcome }));
   const settledBoundary = judgement.boundary === undefined ? undefined
     : { ref: judgement.boundary.ref, tip: judgement.boundary.tip, suiteEvidenceDigest: judgement.boundary.suiteEvidenceDigest };
   const judgedStages = judgement.judgedStages === undefined || judgement.judgedStages.length === 0 ? undefined
@@ -1953,7 +1933,7 @@ async function commitJudgement(
     verification: traces.map((trace) => bundleTraceOf(trace, runs.get(trace.taskId))),
     ...(call.integration === undefined ? {} : { integration: call.integration }),
     ...(inputs.critic === undefined ? {} : { criticClaim: criticTraceOf(inputs.critic) }),
-    ...(inputs.criticSegment?.invariantEvidence === undefined ? {} : { invariantEvidence: inputs.criticSegment.invariantEvidence }),
+    ...(invariantEvidence === undefined ? {} : { invariantEvidence }),
     ...(settledCritic === undefined ? {} : { critic: settledCritic }),
     ...(settledBoundary === undefined ? {} : { boundary: settledBoundary }),
     ...(inputs.documents === undefined ? {} : { documentClaims: documentTracesOf(inputs.documents) }),
@@ -2054,7 +2034,7 @@ async function commitJudgement(
                 && row.data.acceptedTasks.some(taskId => typeof taskId === 'string' && affected.taskIds.has(taskId)))) {
               throw new SettlementReadsChanged(batchLabel);
             }
-            if (compilerPolicy(call.namedAuthority.capsule.provenance.compilerVersion).immutable) {
+            {
               const backend = ctx.eventStore.getAppender().ensureSqliteBackendSync();
               for (const [taskId, run] of runs) {
                 if (run.kind !== 'ran' || run.outcome.kind !== 'verified') continue;
@@ -2130,6 +2110,7 @@ async function commitJudgement(
                 requestDigest,
                 tailSequence: snapshot.version + events.length,
                 verification: traces,
+                ...(invariantResults === undefined ? {} : { invariantResults }),
                 bundleRefs: [ref],
                 ...(pending.length > 0 ? { pendingDeviations: pending } : {}),
                 ...(deciding ? { decisions } : {}),
@@ -2356,7 +2337,7 @@ export async function handleSettle(
   if (winner !== undefined) return winner;
   const pinned = { ...namedAuthority, record: namedAuthority.selection.record, sequence: namedAuthority.selection.sequence };
   const capsule = pinned.capsule;
-  const references = resolveCapsuleReferences(capsule, { definition: pinned.definition });
+  const references = resolvePreparedCapsuleReferences(capsule, { definition: pinned.definition });
   if (!references.ok) {
     return refused(
       'CAPSULE_UNRESOLVED',
@@ -2378,35 +2359,19 @@ export async function handleSettle(
     );
   }
 
-  if (submittedCritic !== undefined && !compilerPolicy(capsule.provenance.compilerVersion).stages) {
-    return refused(
-      'CRITIC_UNSUPPORTED',
-      `the capsule of compiler ${capsule.provenance.compilerVersion} has no critic stage, so it judges no critic claim. ` +
-        'Nothing was recorded. Prepare the workflow under compiler 9 to settle a critic claim.',
-    );
-  }
   if (submittedCritic !== undefined && criticStageOf(capsule, submittedCritic.stageId) === undefined) {
     return invalid(`critic.stageId ${JSON.stringify(submittedCritic.stageId)} names no critic stage of the capsule`);
   }
-  if (submittedDocuments !== undefined && !compilerPolicy(capsule.provenance.compilerVersion).workflowStages) {
-    return refused(
-      'STAGE_UNSUPPORTED',
-      `the capsule of compiler ${capsule.provenance.compilerVersion} has no document stage, so it judges no document claim. ` +
-        'Nothing was recorded. Prepare the workflow under compiler 10 to settle a document claim.',
-    );
-  }
 
-  if (namedAuthority.kind !== 'typed' || !compilerPolicy(capsule.provenance.compilerVersion).immutable) {
-    return refused('CAPSULE_UNRESOLVED',
-      'This capsule uses a retired verification policy. Prepare an approved typed plan before settling new results.');
-  }
   if (capsule.settlementContract.verificationProfileApproval === undefined) {
     return refused('CAPSULE_UNRESOLVED',
       'The capsule has no approved verification profile. Prepare again with the approved profile digest before settling new results.');
   }
 
-  if (capsule.settlementContract.invariantPolicy === undefined
-      && capsule.graph.stages?.some(stage => stage.kind === 'critic' && stage.reviewContext.invariantIds.length > 0)) {
+  const { invariantPolicy, invariantPolicyApproval } = capsule.settlementContract;
+  const expectsPolicy = capsule.graph.stages?.some(stage => stage.kind === 'critic' && stage.reviewContext.invariantIds.length > 0);
+  if ((expectsPolicy && invariantPolicy === undefined)
+      || (invariantPolicy !== undefined && invariantPolicy.rules.length > 0 && invariantPolicyApproval === undefined)) {
     return refused('CAPSULE_UNRESOLVED',
       'This capsule has no approved invariant policy. Prepare again before settling new results.');
   }
@@ -2441,10 +2406,10 @@ export async function handleSettle(
     let heldOrigin: HeldOriginFence | undefined;
     if (deciding) {
       let held: HeldBatchLookup;
-      if (compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+      {
         try { held = await authenticatedHeldBatch(ctx, streamId, identity, deps.bundleStore ?? ctx.eventStore.bundleStore); }
         catch (error) { return (await replay()) ?? refused('CAPSULE_UNRESOLVED', `Held origin is unavailable or invalid: ${String(error)}`); }
-      } else held = await heldBatch(ctx, streamId, identity, deps.bundleStore);
+      }
       if (held.kind === 'not-settled') {
         return refused(
           'BATCH_NOT_HELD',
@@ -2489,7 +2454,7 @@ export async function handleSettle(
     const decided = (deviation: ProposedDeviation): 'accepted' | 'rejected' | undefined =>
       decidedOf.get(deviationIdOf(identity, deviation));
 
-    if (compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+    {
       const shape = adjudicateSettlement(capsule, claims, deviations, { evidenceResolves: () => true });
       const invalidShape = shape.findings.filter(finding => ['unknown-task', 'duplicate-claim', 'undeclared-result-shape',
         'missing-field', 'field-type-mismatch', 'undeclared-field'].includes(finding.kind));
@@ -2497,19 +2462,12 @@ export async function handleSettle(
     }
 
     const reads = { pinnedSequence: pinned.sequence, cited: claims.flatMap((claim) => claim.evidence) };
-    const observations = compilerPolicy(capsule.provenance.compilerVersion).immutable ? new Map<string, ClaimedTree>()
-      : await observeClaimedTrees(ctx, capsule, claims);
+    const observations = new Map<string, ClaimedTree>();
     const documentObservations: ReadonlyMap<string, DocumentObservation> | undefined = documents === undefined ? undefined
       : await observeBatchDocuments(capsule, documents, processObservationalGitPath());
     let inputs: SettlementInputs = { capsule, claims, deviations, decided, round, evidenceChecks: new Map(), observations,
       ...(critic === undefined ? {} : { critic }),
       ...(documents === undefined || documentObservations === undefined ? {} : { documents, documentObservations }) };
-    if (!compilerPolicy(capsule.provenance.compilerVersion).immutable
-        && deviations.some((deviation) => deviation.affectedTasks !== undefined)) {
-      const standing = await planStandingLookup(ctx, streamId);
-      if (standing.ok) inputs = { ...inputs, planStanding: standing.standingOf };
-      else if (!deciding) return standing.error;
-    }
 
     const call: SettlementCall = {
       ctx,
@@ -2535,9 +2493,9 @@ export async function handleSettle(
     };
     const replayRefusal = await replayCommittedSegments(call);
     if (replayRefusal !== undefined) {
-      return compilerPolicy(capsule.provenance.compilerVersion).immutable ? (await replay()) ?? replayRefusal : replayRefusal;
+      return (await replay()) ?? replayRefusal;
     }
-    if (compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+    {
       try { await acceptedStandingFor(call, await ctx.eventStore.query(streamId)); }
       catch (error) {
         if (!(error instanceof SettlementStandingCorrupt)) throw error;
@@ -2550,7 +2508,7 @@ export async function handleSettle(
     for (let attempt = 1; attempt <= MAX_SETTLE_ATTEMPTS; attempt += 1) {
       try {
         const result = await settleAttempt(call);
-        if (!result.success && compilerPolicy(capsule.provenance.compilerVersion).immutable) {
+        if (!result.success) {
           return (await replay()) ?? result;
         }
         return result;

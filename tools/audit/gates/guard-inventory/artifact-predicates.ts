@@ -211,6 +211,9 @@ export const SELF_TEST_MIRRORS: readonly (readonly [string, string])[] = Object.
   ['tools/audit/tsconfig-strictness/', 'tests/scripts/tsconfig-strictness/'],
   /** The catch-all for the loose files in `tools/audit/`. Their suites keep an `audit/` segment. */
   ['tools/audit/', 'tests/scripts/audit/'],
+  ['tools/conformance/src/censuses/', 'tests/unit/architecture/'],
+  ['tools/conformance/src/', 'tests/unit/'],
+  ['src/workflow/policy/', 'tests/unit/architecture/'],
   ['src/', 'tests/unit/'],
 ]);
 

@@ -24,7 +24,7 @@ import { handleOrchestrate } from '../../src/verbs/composite.js';
 import { resetMaterializerCache } from '../../src/projections/views/tools.js';
 import { standaloneTestHost } from '../../src/verbs/verification/lifecycle-check.js';
 import { TaskVerificationCoordinateSchema } from '../../src/contract/capsule/remit-capsule.js';
-import { profiledValidCapsule } from '../../src/contract/capsule/remit-capsule-fixtures.js';
+import { profiledValidCapsule } from '../helpers/capsule/remit-capsule-fixtures.js';
 import { deriveRepoKey, resetRepoKeyMemo } from '../../src/utils/paths.js';
 import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 import { parseModuleSpecifiers } from '../../tools/test-helpers/module-specifier-parser.js';

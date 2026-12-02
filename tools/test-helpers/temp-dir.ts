@@ -17,7 +17,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 
-import { trackedDatabases } from '../../src/storage/__shims__/open-database-registry.js';
+import { trackedDatabases } from '../../tests/helpers/fixtures/open-database-registry.js';
 import { TEST_TMP_ROOT_ENV } from './temp-run-root.js';
 
 /**

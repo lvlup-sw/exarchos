@@ -12,7 +12,7 @@ import { handleDescribe } from '../../../src/describe/handler.js';
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 import type { ToolAction } from '../../../src/registry.js';
 import { estimateOutputTokens } from '../../../src/dispatch/core/economy.js';
-import { readRegisteredActionsSnapshot } from '../../../src/contract/registered-actions-denominator.js';
+import { readRegisteredActionsSnapshot } from '../../../tools/audit/registered-actions-denominator.js';
 import { zodToJsonSchema } from '../../../src/utils/json-schema.js';
 
 /** The highest estimated token count that the `describe` reply of `settle` can have. */
