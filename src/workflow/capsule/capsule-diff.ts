@@ -13,11 +13,14 @@ import { WorkflowPreparedData, type WorkflowEvent, type WorkflowPrepared } from 
 import { rowStatusByTask } from '../../projections/guard-input/fold.js';
 import { capsuleOfRecord, custodyRefusalOf, type CustodyRefusalCode } from './prepared-custody.js';
 
+/** A section that the diff compares. */
+export type CapsuleDiffSection =
+  'intent' | 'authority' | 'graph' | 'contracts' | 'settlementContract' | 'knowledge' | 'executionProfile';
+
 /** The sections that the diff compares, in output order. */
-export const CAPSULE_DIFF_SECTIONS = [
+export const CAPSULE_DIFF_SECTIONS: readonly CapsuleDiffSection[] = [
   'intent', 'authority', 'graph', 'contracts', 'settlementContract', 'knowledge', 'executionProfile',
-] as const;
-export type CapsuleDiffSection = (typeof CAPSULE_DIFF_SECTIONS)[number];
+];
 
 /** One change of one item or leaf. `taskId` names the task that the change belongs to, when there is one. */
 export interface CapsuleDiffEntry {
@@ -63,7 +66,7 @@ function isCoordinate(section: CapsuleDiffSection, parts: readonly string[]): bo
 }
 
 /** The fields that identify an item of an array, in order of preference. */
-const ITEM_KEYS = ['taskId', 'stageId', 'joinId', 'id', 'sourceId', 'reference', 'name'] as const;
+const ITEM_KEYS: readonly string[] = ['taskId', 'stageId', 'joinId', 'id', 'sourceId', 'reference', 'name'];
 
 const RISK_ORDER: Readonly<Record<string, number>> = { low: 0, medium: 1, high: 2 };
 
@@ -93,10 +96,13 @@ function segment(key: string): string {
  */
 function keyed(value: unknown): unknown {
   if (Array.isArray(value)) {
-    const keys = value.map(itemKey);
-    if (value.length > 0 && keys.every((key) => key !== undefined) && new Set(keys).size === keys.length) {
-      return Object.fromEntries(value.map((item, index) => [keys[index] as string, typeof item === 'string' ? true : keyed(item)]));
+    const entries: [string, unknown][] = [];
+    for (const item of value) {
+      const key = itemKey(item);
+      if (key === undefined) return value.map(keyed);
+      entries.push([key, typeof item === 'string' ? true : keyed(item)]);
     }
+    if (entries.length > 0 && new Set(entries.map(([key]) => key)).size === entries.length) return Object.fromEntries(entries);
     return value.map(keyed);
   }
   if (isRecord(value)) return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, keyed(child)]));
