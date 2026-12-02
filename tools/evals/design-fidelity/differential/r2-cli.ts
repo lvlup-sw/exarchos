@@ -16,17 +16,22 @@ import { readBankRows, readGradedRows } from '../bank.js';
 import type { CliStreams } from '../run-arm.js';
 import { CORPUS_ROOT } from '../schema.js';
 import { subjectOf } from '../selection.js';
-import { AddendumSchema, cellListText, cellStatuses, enumerateCells, FirstReaderSchema, rankQuestions, SecondReaderSchema, type CellList } from './cells.js';
+import { AddendumSchema, cellListText, cellStatuses, enumerateCells, FirstReaderSchema, flagCells, flagStatuses, rankQuestions, SecondReaderSchema, type CellList } from './cells.js';
 import { confirmedViolations, replaySide } from './d3r.js';
 import { answersText, auditPacket, composeAnswers, leaksOf, privateSecrets, type AuditKey } from './operator.js';
 import { listTreeFiles } from '../tree.js';
 import { finalizePhasedRun } from './phased-run.js';
+import { decideAfterBuild, decideBeforeBuild, ledgerOf, rowsOf, type DesignDecision, type QuestionMatch } from './design-operator.js';
+import { observeExamples } from './cell-probes.js';
+import { checkContext } from '../checks.js';
+import { loadPublicItem } from '../schema.js';
+import type { RankedQuestion, Example } from './cells.js';
 import { readRunManifest } from '../run-arm.js';
 import type { DesignSpec } from './spec.js';
 import type { SpecItemFacts } from './spec-replay.js';
 
 /** The commands of this file. */
-export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r', 'phased-finalize']);
+export const R2_COMMANDS: ReadonlySet<string> = new Set(['cells-enumerate', 'cells-status', 'audit-packet', 'operator-answer', 'leak-scan', 'd3r', 'phased-finalize', 'design-answers', 'design-settle']);
 
 /** The flags of the commands of this file. */
 const FLAGS = {
@@ -52,6 +57,11 @@ const FLAGS = {
   transcripts: { type: 'string' },
   remove: { type: 'string', multiple: true },
   quiet: { type: 'string', multiple: true },
+  revision: { type: 'string' },
+  k: { type: 'string' },
+  asked: { type: 'string' },
+  decisions: { type: 'string' },
+  dir: { type: 'string' },
 } as const;
 
 /** The key file of a packet: the key of each question and the secrets of the item. */
@@ -64,6 +74,20 @@ interface KeyFile {
 /** Returns the text of each file below each public directory. */
 function publicTexts(dirs: readonly string[]): string[] {
   return dirs.flatMap((dir) => listTreeFiles(dir).map((file) => fs.readFileSync(path.join(dir, file), 'utf8')));
+}
+
+/** Reads the matches of one matcher of the sensor: for each rank, the audit questions and the reading map. */
+function questionMatches(file: string): Record<string, QuestionMatch> {
+  const value = readJson(file) as { readonly matches: readonly { readonly rank: string; readonly audit: readonly string[]; readonly readings: readonly { readonly cell: number; readonly audit: string; readonly reading: number }[] }[] };
+  const out: Record<string, QuestionMatch> = {};
+  for (const match of value.matches) {
+    const rank = String(Number(match.rank.replace(/^R/, '')));
+    const audit = [...match.audit];
+    const readings: Record<string, number> = {};
+    for (const entry of match.readings) if (audit.length > 0 && entry.audit === audit[0]) readings[String(entry.cell)] = entry.reading;
+    out[rank] = { audit, readings };
+  }
+  return out;
 }
 
 /** Reads a JSON file. */
@@ -93,7 +117,8 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
     if (sub === 'cells-enumerate') {
       const spec = readJson(need(flags.spec, 'spec')) as DesignSpec;
       const addendum = AddendumSchema.parse(readJson(need(flags.addendum, 'addendum')));
-      const list = enumerateCells({ spec, addendum, root: path.resolve(need(flags.root, 'root')), specDigest: spec.digest });
+      const revision = flags.revision === '2' ? 2 : 1;
+      const list = enumerateCells({ spec, addendum, root: path.resolve(need(flags.root, 'root')), specDigest: spec.digest, revision });
       const out = need(flags.out, 'out');
       fs.writeFileSync(out, `${JSON.stringify(list, null, 1)}\n`);
       fs.writeFileSync(`${out.replace(/\.json$/, '')}.txt`, cellListText(list));
@@ -107,8 +132,10 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
       const renders = Object.keys(readJson(need(flags.renders, 'renders')) as Record<string, unknown>);
       const first = FirstReaderSchema.parse(readJson(need(flags.first, 'first')));
       const second = SecondReaderSchema.parse(readJson(need(flags.second, 'second')));
-      const statuses = cellStatuses(list, first, second, { renders: new Set(renders), exports: new Set(addendum.exports.map((entry) => `${entry.module} ${entry.export}`)) });
-      const ranked = rankQuestions(list.cells, statuses);
+      const scope = { renders: new Set(renders), exports: new Set(addendum.exports.map((entry) => `${entry.module} ${entry.export}`)) };
+      const revision = flags.revision === '2' ? 2 : 1;
+      const statuses = [...cellStatuses(list, first, second, scope), ...(revision === 2 ? flagStatuses(first, list.anchors, scope) : [])];
+      const ranked = rankQuestions([...list.cells, ...(revision === 2 ? flagCells(first) : [])], statuses, revision === 2 ? 2 : 0);
       const counts = statuses.reduce<Record<string, number>>((all, status) => ({ ...all, [status.status]: (all[status.status] ?? 0) + 1 }), {});
       fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify({ cellsDigest: list.digest, statuses, questions: ranked }, null, 1)}\n`);
       streams.out(JSON.stringify({ cells: list.cells.length, statuses: counts, questions: ranked.length, withReadings: ranked.filter((question) => question.readings.length >= 2).length }));
@@ -201,6 +228,52 @@ export async function r2Cli(sub: string, argv: readonly string[], streams: CliSt
         secrets,
       });
       streams.out(JSON.stringify(result));
+      return 0;
+    }
+    if (sub === 'design-answers' || sub === 'design-settle') {
+      const key = readJson(need(flags.key, 'key')) as KeyFile;
+      const k = Number(flags.k ?? '12');
+      const ranked = (readJson(need(flags.questions, 'questions')) as { questions: RankedQuestion[] }).questions;
+      const first = questionMatches(need(flags.first, 'first'));
+      const second = questionMatches(need(flags.second, 'second'));
+      const itemDir = path.join(CORPUS_ROOT, need(flags.item, 'item'));
+      const secrets = privateSecrets(key.secrets, publicTexts([path.join(itemDir, 'base'), ...(flags.public ?? [])]));
+      if (sub === 'design-answers') {
+        const shown = ranked.slice(0, k);
+        const decisions = decideBeforeBuild(shown, first, second, key.key);
+        const texts = decisions.flatMap((decision) => (decision.text === null ? [] : [decision.text]));
+        const leaks = texts.flatMap((text) => leaksOf(text, secrets));
+        fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify({ shown: shown.map((question) => question.rank), decisions, leaks }, null, 1)}\n`);
+        if (leaks.length > 0) {
+          streams.out(JSON.stringify({ status: 'refused', leaks }));
+          return 1;
+        }
+        if (flags.text !== undefined) fs.writeFileSync(flags.text, `# Decisions of the designer\n\nThe designer decided these points before the work started. Follow each one.\n\n${texts.map((text) => `- ${text}`).join('\n')}\n`);
+        streams.out(JSON.stringify({ status: 'answered', shown: shown.length, accepted: decisions.filter((d) => d.kind === 'accept').length, values: decisions.filter((d) => d.kind === 'value').length }));
+        return 0;
+      }
+      const decisions: DesignDecision[] = flags.decisions === undefined ? [] : (readJson(flags.decisions) as { decisions: DesignDecision[] }).decisions;
+      const askedValue = flags.asked === undefined ? [] : (readJson(flags.asked) as number[] | { readonly shown?: number[]; readonly asked?: number[] });
+      const asked = new Set<number>(Array.isArray(askedValue) ? askedValue : (askedValue.asked ?? askedValue.shown ?? []));
+      const runDir = path.resolve(need(flags.dir, 'dir'));
+      const item = loadPublicItem(itemDir);
+      const context = checkContext({ tree: runDir, baseDir: path.join(itemDir, 'base'), renders: item.renders, checkRoot: itemDir });
+      const examples = ranked.flatMap((question) => (question.example === null ? [] : [question.example]));
+      const values = await observeExamples(examples as Example[], context);
+      const observed = new Map(values.map((entry) => [entry.fact, entry.value]));
+      const ledger = ledgerOf(ranked, decisions);
+      const rows = rowsOf(ledger, observed);
+      const corrections = decideAfterBuild(ranked, decisions, rows, observed, first, second, key.key, k, asked);
+      const texts = corrections.flatMap((entry) => (entry.text === null ? [] : [entry.text]));
+      const leaks = texts.flatMap((text) => leaksOf(text, secrets));
+      fs.writeFileSync(need(flags.out, 'out'), `${JSON.stringify({ ledgerDigest: ledger.digest, clauses: ledger.clauses.length, rows, corrections, asked: [...asked, ...corrections.map((entry) => entry.rank)].sort((a, b) => a - b), leaks }, null, 1)}\n`);
+      if (leaks.length > 0) {
+        streams.out(JSON.stringify({ status: 'refused', leaks }));
+        return 1;
+      }
+      if (flags.text !== undefined) fs.writeFileSync(flags.text, `# Answers of the designer after the build\n\nThe designer read the built product. Change the work for each point below. Keep each other point as it is.\n\n${texts.map((text) => `- ${text}`).join('\n')}\n`);
+      const count = (outcome: string): number => rows.filter((row) => row.outcome === outcome).length;
+      streams.out(JSON.stringify({ status: 'answered', rows: { passed: count('passed'), failed: count('failed'), unresolved: count('unresolved') }, shown: corrections.length, corrections: texts.length }));
       return 0;
     }
     streams.err(`unknown command ${sub}`);

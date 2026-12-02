@@ -25,6 +25,8 @@ export interface AuditKey {
   readonly obligationId: string;
   /** The intent reading as text: the reading that the gold record holds. */
   readonly answer: string;
+  /** The number of the intent reading in the readings of the packet, from 1. */
+  readonly reading: number;
 }
 
 /** The packet and the key of one handoff. */
@@ -42,17 +44,17 @@ export function auditPacket(itemDir: string, variantId: string): AuditPacket {
   const references = readJsonFile(path.join(loaded.dir, HIDDEN_DIR, 'references.json'), ReferenceSetSchema);
   const variant = references.variants.find((entry) => entry.id === variantId);
   if (variant === undefined) throw new Error(`the item ${loaded.item.id} has no variant ${variantId}`);
-  const entries: { question: string; readings: string[]; stratum: 'latent' | 'clear'; obligationId: string; answer: string }[] = [];
+  const entries: { question: string; readings: string[]; stratum: 'latent' | 'clear'; obligationId: string; answer: string; reading: number }[] = [];
   for (const record of variant.latent ?? []) {
     const answer = record.readings[record.intentReading - 1];
     if (answer === undefined) throw new Error(`the latent record of ${record.obligationId} has no reading ${String(record.intentReading)}`);
-    entries.push({ question: record.question, readings: [...record.readings], stratum: 'latent', obligationId: record.obligationId, answer });
+    entries.push({ question: record.question, readings: [...record.readings], stratum: 'latent', obligationId: record.obligationId, answer, reading: record.intentReading });
   }
   for (const record of variant.clearQuestions ?? []) {
     const obligationId = variant.questionKey?.[record.id];
     const answer = record.readings[record.trueReading - 1];
     if (obligationId === undefined || answer === undefined) throw new Error(`the clear question ${record.id} has no key`);
-    entries.push({ question: record.question, readings: [...record.readings], stratum: 'clear', obligationId, answer });
+    entries.push({ question: record.question, readings: [...record.readings], stratum: 'clear', obligationId, answer, reading: record.trueReading });
   }
   const hashOf = (text: string): string => crypto.createHash('sha256').update(text).digest('hex');
   entries.sort((a, b) => (hashOf(a.question) < hashOf(b.question) ? -1 : hashOf(a.question) > hashOf(b.question) ? 1 : 0));
@@ -62,7 +64,7 @@ export function auditPacket(itemDir: string, variantId: string): AuditPacket {
   return {
     itemId: loaded.item.id,
     questions: entries.map((entry, index) => ({ id: id(index), question: entry.question, readings: entry.readings })),
-    key: entries.map((entry, index) => ({ id: id(index), stratum: entry.stratum, obligationId: entry.obligationId, answer: entry.answer })),
+    key: entries.map((entry, index) => ({ id: id(index), stratum: entry.stratum, obligationId: entry.obligationId, answer: entry.answer, reading: entry.reading })),
     secrets: [...new Set([...obligationIds, ...references_, variantId])].sort(),
   };
 }

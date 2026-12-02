@@ -57,7 +57,7 @@ export const AddendumSchema = z.strictObject({
 export type Addendum = z.infer<typeof AddendumSchema>;
 
 /** The row of the condition table that gave a cell. */
-export type CellRow = 'text' | 'number' | 'list' | 'modes' | 'element' | 'mockup-literal' | 'mockup-text';
+export type CellRow = 'text' | 'number' | 'list' | 'modes' | 'element' | 'mockup-literal' | 'mockup-text' | 'scope' | 'construction' | 'reader-flag';
 
 /** The class of a cell. The ranking reads it. */
 export type CellClass = 'structure' | 'behaviour' | 'visual';
@@ -75,7 +75,7 @@ export interface Cell {
 }
 
 /** The order of the rows of the condition table. It breaks a tie of the ranking. */
-const ROW_ORDER: readonly CellRow[] = ['text', 'number', 'list', 'modes', 'element', 'mockup-text', 'mockup-literal'];
+const ROW_ORDER: readonly CellRow[] = ['scope', 'construction', 'text', 'number', 'list', 'modes', 'element', 'mockup-text', 'mockup-literal', 'reader-flag'];
 
 /** The rank of each class. Conflicts come before each class. */
 const CLASS_ORDER: Readonly<Record<CellClass, number>> = { structure: 1, behaviour: 2, visual: 3 };
@@ -276,6 +276,43 @@ function mockupTextCells(source: string, html: string, baseText: string): Cell[]
   return cells;
 }
 
+/**
+ * The cells of the scope row: each top-level entry of `src/` of the base tree, the test directory and the
+ * manifest. A cell asks if the change can create, edit or delete a file there. The test directory also gives
+ * a cell for the place of new tests.
+ */
+export function scopeCells(root: string): Cell[] {
+  const cells: Cell[] = [];
+  const add = (target: string, condition: string): void => {
+    cells.push({ id: `scope:${target}`, row: 'scope', class: 'structure', surface: target, condition, anchors: [] });
+  };
+  const src = path.join(root, 'src');
+  if (fs.existsSync(src)) for (const entry of fs.readdirSync(src).sort()) add(`src/${entry}`, `the change creates, edits or deletes a file under src/${entry} of the base tree`);
+  for (const entry of ['test', 'vendor', 'package.json']) if (fs.existsSync(path.join(root, entry))) add(entry, `the change creates, edits or deletes ${entry} of the base tree, or a file under it`);
+  if (fs.existsSync(path.join(root, 'test'))) add('test:new-tests', 'the change puts its new tests in a new test file or in a test file that exists');
+  return cells;
+}
+
+/**
+ * The cells of the construction row. An export of a module under `src/` of the base tree gives one when
+ * the handoff holds its name as a whole word. A cell asks if the change uses that export or builds the same thing by hand.
+ */
+export function constructionCells(root: string, handoffText: string): Cell[] {
+  const cells: Cell[] = [];
+  const src = path.join(root, 'src');
+  if (!fs.existsSync(src)) return cells;
+  for (const file of listTreeFiles(src).filter((name) => /\.(js|mjs|ts)$/.test(name))) {
+    const module = `src/${file}`;
+    const text = fs.readFileSync(path.join(src, file), 'utf8');
+    const names = [...new Set([...text.matchAll(/^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map((match) => match[1] ?? ''))].filter((name) => name.length > 2).sort();
+    for (const name of names) {
+      if (!new RegExp(`(^|[^\\w$])${name.replace(/\$/g, '\\$')}([^\\w$]|$)`).test(handoffText)) continue;
+      cells.push({ id: `construction:${module}#${name}`, row: 'construction', class: 'structure', surface: module, condition: `the change uses ${name} of ${module}, or builds the same thing by hand`, anchors: [] });
+    }
+  }
+  return cells;
+}
+
 /** The base text that the mockup text row reads: each file of the base tree outside design documents. */
 export function baseTextOf(root: string): string {
   return listTreeFiles(root)
@@ -290,6 +327,8 @@ export interface EnumerateInput {
   readonly addendum: Addendum;
   /** The root of the handoff: the work directory with `design/` and the base tree. */
   readonly root: string;
+  /** The revision of the condition table. Revision 2 adds the scope and the construction rows. */
+  readonly revision?: 1 | 2;
 }
 
 /** The cells of one handoff and the anchors that they cite. */
@@ -317,7 +356,12 @@ export function enumerateCells(input: EnumerateInput & { readonly specDigest: st
   if (problems.length > 0) throw new Error(`the addendum is refused: ${JSON.stringify(problems)}`);
   const baseText = baseTextOf(input.root);
   const held = tokenLiterals(stylesheets);
+  const handoffText = input.spec.sources
+    .filter((source) => source.kind !== 'css-tokens')
+    .map((source) => fs.readFileSync(path.join(input.root, source.path), 'utf8'))
+    .join('\n');
   const cells = [
+    ...(input.revision === 2 ? [...scopeCells(input.root), ...constructionCells(input.root, handoffText)] : []),
     ...input.addendum.exports.flatMap(parameterCells),
     ...modeCells(input.addendum.modes),
     ...elementCells(input.spec.surface, input.addendum.states),
@@ -365,8 +409,19 @@ export const FirstReadingSchema = z.strictObject({
   example: ExampleSchema.optional(),
 });
 
-/** The output of the first reader. */
-export const FirstReaderSchema = z.strictObject({ cells: z.array(FirstReadingSchema) });
+/** One open point that the first reader names and that no cell covers. */
+export const ReaderFlagSchema = z.strictObject({
+  id: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9_.-]*$/),
+  condition: z.string().min(1),
+  class: z.enum(['structure', 'behaviour', 'visual']),
+  quotes: z.array(CellQuoteSchema).default([]),
+  readings: z.array(ReadingSchema).default([]),
+  example: ExampleSchema.optional(),
+});
+export type ReaderFlag = z.infer<typeof ReaderFlagSchema>;
+
+/** The output of the first reader. Revision 2 of the table adds the flags. */
+export const FirstReaderSchema = z.strictObject({ cells: z.array(FirstReadingSchema), flags: z.array(ReaderFlagSchema).optional() });
 export type FirstReader = z.infer<typeof FirstReaderSchema>;
 
 /** The output of the second reader: quotes only. */
@@ -434,6 +489,27 @@ export function cellStatuses(list: Pick<CellList, 'cells' | 'anchors'>, first: F
   });
 }
 
+/** Returns the cells of the reader flags. A flag is an open point that the reader names, so it has no quote that decides it. */
+export function flagCells(first: FirstReader): Cell[] {
+  return (first.flags ?? []).map((flag) => ({ id: `reader-flag:${flag.id}`, row: 'reader-flag' as const, class: flag.class, surface: flag.id, condition: flag.condition, anchors: flag.quotes.map((quote) => quote.anchor) }));
+}
+
+/** Returns the status of each reader flag: a conflict with two verbatim quotes at two anchors, and open in each other case. */
+export function flagStatuses(first: FirstReader, anchors: readonly Anchor[], scope: ExampleScope): CellStatus[] {
+  const byId = new Map(anchors.map((anchor) => [anchor.id, anchor]));
+  return (first.flags ?? []).map((flag) => {
+    const verified = flag.quotes.filter((quote) => quoteVerified(quote, byId));
+    const problem = flag.example === undefined ? null : exampleProblem(flag.example, scope);
+    return {
+      cell: `reader-flag:${flag.id}`,
+      status: new Set(verified.map((quote) => quote.anchor)).size >= 2 ? 'conflict' : 'open',
+      readings: flag.readings,
+      example: flag.example === undefined || problem !== null ? null : flag.example,
+      notes: problem === null ? [] : [problem],
+    };
+  });
+}
+
 /** One ranked question: an open or conflict cell with its readings and its example. */
 export interface RankedQuestion {
   readonly rank: number;
@@ -443,12 +519,12 @@ export interface RankedQuestion {
   readonly example: Example | null;
 }
 
-/** Ranks the open and conflict cells: conflicts, then structure and scope, then behaviour, then visual detail. Ties follow the table, then the cell id. */
-export function rankQuestions(cells: readonly Cell[], statuses: readonly CellStatus[]): RankedQuestion[] {
+/** Ranks the open and conflict cells with `minReadings` readings or more: conflicts, then structure and scope, then behaviour, then visual detail. Ties follow the table, then the cell id. */
+export function rankQuestions(cells: readonly Cell[], statuses: readonly CellStatus[], minReadings = 0): RankedQuestion[] {
   const byId = new Map(cells.map((cell) => [cell.id, cell]));
   const open = statuses.flatMap((status) => {
     const cell = byId.get(status.cell);
-    return cell === undefined || status.status === 'decided' ? [] : [{ cell, status: status.status, readings: status.readings, example: status.example }];
+    return cell === undefined || status.status === 'decided' || status.readings.length < minReadings ? [] : [{ cell, status: status.status, readings: status.readings, example: status.example }];
   });
   const key = (entry: (typeof open)[number]): [number, number, number, string] => [entry.status === 'conflict' ? 0 : 1, CLASS_ORDER[entry.cell.class], ROW_ORDER.indexOf(entry.cell.row), entry.cell.id];
   open.sort((left, right) => {
