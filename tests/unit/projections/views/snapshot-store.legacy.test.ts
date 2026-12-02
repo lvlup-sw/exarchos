@@ -4,7 +4,7 @@ import { mkdtemp, writeFile, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { SnapshotStore } from '../../../../src/projections/views/snapshot-store.js';
 import type { SnapshotData } from '../../../../src/projections/views/snapshot-store.js';
-import { EVENT_SCHEMA_VERSION } from '../../../../src/events/event-migration.js';
+const EVENT_SCHEMA_VERSION = '1.0';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 
 describe('SnapshotStore', () => {

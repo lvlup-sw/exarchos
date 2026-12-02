@@ -96,9 +96,6 @@ import type { CompositeTool, ToolAction } from './types.js';
 
 export { TOOL_REGISTRY };
 
-export type { RetiredAction, RetiredActionSuccessor } from './retired-actions.js';
-export { ACTION_RETIRED, RETIRED_ACTIONS, retiredActionOf, retiredActionResult } from './retired-actions.js';
-
 export {
   INTERNAL_STEPS,
   INTERNAL_STEP_TOOL,

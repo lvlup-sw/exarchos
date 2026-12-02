@@ -1,13 +1,20 @@
 /**
- * The schema version that this binary understands, and the single source of
- * truth for the DDL and migration ledger. The install-freshness gate compares it
- * against the persisted identity of a store.
+ * The schema stamp and DDL of a v3 store.
+ * This binary creates a store from this DDL alone and reads only this stamp.
+ * Any other stamp is an older Remit store.
  */
-export const SCHEMA_VERSION = 7;
+
+/** The only schema stamp this binary writes and accepts. */
+export const SCHEMA_VERSION = 8;
+
+/** The one refusal for a state directory this binary will not open. */
+export const STORE_REMOVAL_MESSAGE =
+  'This state directory is from an older Remit. Remove it and start again.';
 
 /**
- * The DDL of the store. The outbox table has no writer and stays as inert DDL.
- * A drop of the table needs a store-version step, and the schema version stays the same until then.
+ * The DDL of a fresh store.
+ * `writer_epoch`, the writer and history triggers, `streams`, and the correlation indexes are part of this text.
+ * The writer epoch is 7. A fresh insert that omits it fails the trigger.
  */
 export const SCHEMA_DDL = `
 CREATE TABLE IF NOT EXISTS events (
@@ -20,16 +27,26 @@ CREATE TABLE IF NOT EXISTS events (
   operation_id   TEXT,
   correlation_id TEXT,
   causation_id   TEXT,
+  writer_epoch   INTEGER,
   PRIMARY KEY (streamId, sequence)
 );
 CREATE INDEX IF NOT EXISTS idx_events_type ON events(streamId, type);
 CREATE INDEX IF NOT EXISTS idx_events_time ON events(streamId, timestamp);
--- V6 indexes on the correlation columns (#1437) live in migrateV5ToV6 rather
--- than here: when SCHEMA_DDL runs against a legacy V<6 events table the
--- CREATE TABLE IF NOT EXISTS is a no-op, so the correlation columns are
--- still absent, and a CREATE INDEX on those columns would error. The
--- migration creates them after the ALTERs (or no-ops on a fresh DB where
--- the columns are already in place via the CREATE TABLE above).
+CREATE INDEX IF NOT EXISTS idx_events_correlation ON events(correlation_id, sequence);
+CREATE INDEX IF NOT EXISTS idx_events_causation ON events(causation_id);
+CREATE INDEX IF NOT EXISTS idx_events_operation ON events(operation_id);
+
+CREATE TRIGGER IF NOT EXISTS require_event_writer_epoch
+  BEFORE INSERT ON events
+  WHEN NEW.writer_epoch IS NOT 7
+  BEGIN
+    SELECT RAISE(ABORT, 'The event store requires a Remit v3 writer. Upgrade the older client.');
+  END;
+CREATE TRIGGER IF NOT EXISTS preserve_event_history
+  BEFORE DELETE ON events
+  BEGIN
+    SELECT RAISE(ABORT, 'Remit v3 preserves event history. Close older clients.');
+  END;
 
 CREATE TABLE IF NOT EXISTS workflow_state (
   featureId TEXT PRIMARY KEY,
@@ -37,19 +54,6 @@ CREATE TABLE IF NOT EXISTS workflow_state (
   version   INTEGER NOT NULL DEFAULT 1,
   updatedAt TEXT NOT NULL
 );
-
-CREATE TABLE IF NOT EXISTS outbox (
-  id          TEXT PRIMARY KEY,
-  streamId    TEXT NOT NULL,
-  event       TEXT NOT NULL,
-  status      TEXT NOT NULL DEFAULT 'pending',
-  attempts    INTEGER NOT NULL DEFAULT 0,
-  createdAt   TEXT NOT NULL,
-  lastAttemptAt TEXT,
-  nextRetryAt   TEXT,
-  error       TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_outbox_pending ON outbox(streamId, status);
 
 CREATE TABLE IF NOT EXISTS view_cache (
   streamId    TEXT NOT NULL,
@@ -70,13 +74,6 @@ CREATE TABLE IF NOT EXISTS schema_version (
   appliedAt TEXT NOT NULL
 );
 
--- Projection snapshots (V4 -> V5, #1343 Wave A). Replaces the per-stream
--- JSONL sidecar at <stateDir>/<streamId>.projections.jsonl with a relational
--- table. Composite PK (stream_id, projection_id, projection_version, sequence)
--- so multiple snapshots for the same projection coexist; the latest-by-sequence
--- index supports the readLatestProjectionSnapshot LIMIT 1 fast path. The
--- payload column holds the JSON-encoded SnapshotRecord (projectionId,
--- projectionVersion, sequence, state, timestamp).
 CREATE TABLE IF NOT EXISTS projection_snapshots (
   stream_id          TEXT NOT NULL,
   projection_id      TEXT NOT NULL,
@@ -89,13 +86,6 @@ CREATE TABLE IF NOT EXISTS projection_snapshots (
 CREATE INDEX IF NOT EXISTS idx_projection_snapshots_latest
   ON projection_snapshots(stream_id, projection_id, projection_version, sequence DESC);
 
--- Idempotency claims for AtomicAppender SQLite-backed body (#1259, T06/T07).
--- Each row records the eventIds, sequences, and timestamps committed under a
--- given (streamId, idempotencyKey) so a retry returns the canonical
--- PublicPersistedEvent shape rather than a synthesized re-walk of the
--- caller's current request body. PRIMARY KEY enforces single-claim semantics
--- per stream/key; events_json stores the full PublicPersistedEvent list as
--- JSON so cache-hit fidelity matches the in-memory v2.9 cache.
 CREATE TABLE IF NOT EXISTS idempotency_claims (
   streamId       TEXT NOT NULL,
   idempotencyKey TEXT NOT NULL,
@@ -107,4 +97,14 @@ CREATE TABLE IF NOT EXISTS idempotency_claims (
   PRIMARY KEY (streamId, idempotencyKey)
 );
 
+CREATE TABLE IF NOT EXISTS streams (
+  streamId      TEXT PRIMARY KEY,
+  workflow_type TEXT NOT NULL,
+  status        TEXT,
+  createdAt     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_streams_workflow_type
+  ON streams(workflow_type);
+CREATE INDEX IF NOT EXISTS idx_streams_workflow_type_status
+  ON streams(workflow_type, status);
 `;

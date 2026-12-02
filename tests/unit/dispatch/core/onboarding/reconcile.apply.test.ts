@@ -26,7 +26,6 @@ import { loadRemitConfig } from '../../../../../src/config/load-remit-config.js'
 import { resolveVerificationRuntime } from '../../../../../src/config/test-runtime-resolver.js';
 import type { CheckResult } from '../../../../../src/verbs/doctor/schema.js';
 import { BLOCK_DRIFT_CHECK_NAME } from '../../../../../src/verbs/onboard/block-drift.js';
-import { RETIRED_HOOKS_CHECK_NAME } from '../../../../../src/verbs/onboard/hooks.js';
 import { rmrfAsync } from '../../../../../tools/test-helpers/temp-dir.js';
 import { isolatedSync } from '../../../../../tools/test-helpers/spawn.js';
 
@@ -372,129 +371,6 @@ describe('apply', () => {
 
       expect(result.applied).toHaveLength(0);
       expect(result.residual.map((s) => s.key)).toContain('agent-mcp-registered');
-    } finally {
-      await cleanup(fx);
-    }
-  });
-
-  function blockWriteStep(): PlanStep {
-    return {
-      kind: 'generate',
-      surface: 'any',
-      key: BLOCK_DRIFT_CHECK_NAME,
-      description: 'write the on-ramp managed block',
-    };
-  }
-
-  function removalStep(): PlanStep {
-    return {
-      kind: 'hook',
-      surface: 'any',
-      key: RETIRED_HOOKS_CHECK_NAME,
-      description: 'remove the retired lifecycle hooks',
-    };
-  }
-
-  const WRITTEN_WRITER: RuntimeConfigWriter = {
-    runtime: 'claude-code',
-    write: vi.fn().mockResolvedValue({
-      runtime: 'claude-code',
-      status: 'written' as const,
-      componentsWritten: ['onramp'],
-    }),
-  };
-
-  /**
-   * With no writers, the block-write step is `residual`. `apply` then defers the removal: it does
-   * not call the hook seam, the removal step is `residual`, and an advisory explains the deferral.
-   */
-  it('onboard_BlockWriteFails_RetiredHooksKept', async () => {
-    const fx = await createFixture();
-    try {
-      const hookSpy = vi.fn().mockResolvedValue(undefined);
-      const ctx = makeCtx(fx, { writers: [], installHook: hookSpy });
-      const plan: ReconcilePlan = { steps: [blockWriteStep(), removalStep()] };
-
-      const result = await apply(plan, ctx);
-      expect(() => ReconcileResultSchema.parse(result)).not.toThrow();
-
-      expect(hookSpy).not.toHaveBeenCalled();
-
-      expect(result.residual.map((s) => s.key)).toContain(RETIRED_HOOKS_CHECK_NAME);
-      expect(result.applied.map((s) => s.key)).not.toContain(RETIRED_HOOKS_CHECK_NAME);
-
-      const advisory = result.advisories.find((a) =>
-        /deferred|kept|block/i.test(a.message),
-      );
-      expect(advisory).toBeDefined();
-    } finally {
-      await cleanup(fx);
-    }
-  });
-
-  const ONRAMP_FAILED_WRITER: RuntimeConfigWriter = {
-    runtime: 'claude-code',
-    write: vi.fn().mockResolvedValue({
-      runtime: 'claude-code',
-      status: 'written' as const,
-      componentsWritten: ['skills'],
-      onrampFailed: true,
-    }),
-  };
-
-  /**
-   * `ONRAMP_FAILED_WRITER` returns `written` with `onrampFailed: true`, as the Claude Code writer
-   * does when only the write of the on-ramp block fails. The block-write step must not count as
-   * converged, so `apply` defers the removal. An empty writer list cannot reach this path.
-   */
-  it('onboard_BlockWriteConvergesButOnrampFailed_RetiredHooksKept', async () => {
-    const fx = await createFixture();
-    try {
-      const hookSpy = vi.fn().mockResolvedValue(undefined);
-      const ctx = makeCtx(fx, { writers: [ONRAMP_FAILED_WRITER], installHook: hookSpy });
-      const plan: ReconcilePlan = { steps: [blockWriteStep(), removalStep()] };
-
-      const result = await apply(plan, ctx);
-
-      expect(hookSpy).not.toHaveBeenCalled();
-      expect(result.residual.map((s) => s.key)).toContain(RETIRED_HOOKS_CHECK_NAME);
-      expect(result.applied.map((s) => s.key)).not.toContain(RETIRED_HOOKS_CHECK_NAME);
-      const advisory = result.advisories.find((a) => /deferred|kept|block/i.test(a.message));
-      expect(advisory).toBeDefined();
-    } finally {
-      await cleanup(fx);
-    }
-  });
-
-  /** `WRITTEN_WRITER` converges with the status `written`. The block is in place, so the removal runs. */
-  it('onboard_BlockWriteSucceeds_RetiredHooksRemoved', async () => {
-    const fx = await createFixture();
-    try {
-      const hookSpy = vi.fn().mockResolvedValue(undefined);
-      const ctx = makeCtx(fx, { writers: [WRITTEN_WRITER], installHook: hookSpy });
-      const plan: ReconcilePlan = { steps: [blockWriteStep(), removalStep()] };
-
-      const result = await apply(plan, ctx);
-
-      expect(hookSpy).toHaveBeenCalledTimes(1);
-      expect(result.applied.map((s) => s.key)).toContain(RETIRED_HOOKS_CHECK_NAME);
-    } finally {
-      await cleanup(fx);
-    }
-  });
-
-  /** A plan with no block-write step means that the block already matched, so the removal runs. */
-  it('onboard_NoBlockWriteStep_RetiredHooksRemoved', async () => {
-    const fx = await createFixture();
-    try {
-      const hookSpy = vi.fn().mockResolvedValue(undefined);
-      const ctx = makeCtx(fx, { installHook: hookSpy });
-      const plan: ReconcilePlan = { steps: [removalStep()] };
-
-      const result = await apply(plan, ctx);
-
-      expect(hookSpy).toHaveBeenCalledTimes(1);
-      expect(result.applied.map((s) => s.key)).toContain(RETIRED_HOOKS_CHECK_NAME);
     } finally {
       await cleanup(fx);
     }

@@ -13,7 +13,6 @@ import { declaredEmissionEdges } from '../../../src/events/registration-validate
 import {
   INTERNAL_STEPS,
   INTERNAL_STEP_TOOL,
-  RETIRED_ACTIONS,
   TOOL_REGISTRY,
   buildRegistrationSchema,
   findInternalStep,
@@ -55,9 +54,6 @@ describe('the internal step table', () => {
     for (const name of SETTLE_STEPS) {
       expect(registered.has(name), name).toBe(false);
       expect(registration.safeParse({ action: name }).success, name).toBe(false);
-      const row = RETIRED_ACTIONS.find((entry) => entry.tool === INTERNAL_STEP_TOOL && entry.action === name);
-      expect(row?.code, name).toBe('ACTION_RETIRED');
-      expect(row?.successor, name).toBe('settle internal step');
     }
     expect(findInternalStep('remit_view', 'check_static_analysis')).toBeUndefined();
     expect(findInternalStep(INTERNAL_STEP_TOOL, 'task_claim')).toBeUndefined();

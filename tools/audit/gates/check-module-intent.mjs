@@ -243,14 +243,6 @@ const ALLOWLIST_CLASSES = [
         rationale:
           'Wizard-era `settings.json` merge/rollback operations. The live settings path is the onboard handler (`verbs/onboard/hooks.ts`). Delete with the wizard subtree at expiry.',
       },
-      'install/operations/migration.ts': {
-        owner: 'remit',
-        issue: '#1764',
-        expires: '2027-02-28',
-        rationale:
-          'Wizard-era installed-layout migration. Distinct from the live event-store and workflow-state migrations, which are fully wired. Delete with the wizard subtree at expiry.',
-      },
-
       /**
        * An install-tree ratchet. Its subject is a shipped projection, so it has an expiry and is
        * not in `declared-gate-machinery`. The deadline forces a check that the subject still exists.

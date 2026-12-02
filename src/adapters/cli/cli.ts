@@ -202,22 +202,12 @@ export function buildCli(ctx: DispatchContext, options?: BuildCliOptions): Comma
     const doctorCmd = program
       .command('doctor')
       .description(doctorAction.description)
-      .option('--import-store <database>', 'Import an existing SQLite store and its evidence into a new state directory (preview with --dry-run)')
-      .option('--migrate-store', 'Move a closed legacy plugin store to the canonical state directory');
     addFlagsFromSchema(doctorCmd, doctorAction.schema, doctorAction.cli?.flags);
 
     doctorCmd.action(async (opts: Record<string, unknown>) => {
-      const { json, migrateStore, ...flagOpts } = opts;
+      const { json, ...flagOpts } = opts;
       const isJson = Boolean(json);
       const defaultFormat = doctorAction.cli?.format;
-      if (migrateStore) {
-        emitResult({
-          success: false,
-          error: buildInvalidInput('Use doctor --migrate-store with only the optional --json flag'),
-        }, isJson, defaultFormat);
-        process.exitCode = CLI_EXIT_CODES.INVALID_INPUT;
-        return;
-      }
 
       const parsed = parseCliFlags(flagOpts, doctorAction, 'remit_orchestrate/doctor');
       if ('error' in parsed) {

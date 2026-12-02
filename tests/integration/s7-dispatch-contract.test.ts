@@ -203,7 +203,7 @@ describe('prepared detail public dispatch', () => {
     const plugin = join(home, '.claude', 'workflow-state'); await mkdir(plugin, { recursive: true }); await writeFile(join(plugin, 'remit.db'), '');
     const before = f.snapshot();
     const result = page(await f.call({ _meta: { correlationId: '界'.repeat(3000), causationId: 'quoted"'.repeat(50) } }));
-    expect(result.warnings).toHaveLength(1); expect(result.warnings?.[0]).toContain('Event-store divergence');
+    expect(result.warnings).toHaveLength(1); expect(result.warnings?.[0]).toContain('This state directory is from an older Remit.');
     expect(result.data.count).toBeGreaterThan(0); expect(result.data.count).toBeLessThan(10);
     expect(result._meta.correlationId).toBe('界'.repeat(3000));
     expect(estimateOutputTokens(result)).toBeLessThanOrEqual(8000);

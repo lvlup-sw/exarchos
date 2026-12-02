@@ -4,8 +4,6 @@ import {
   contractEmissionsOf,
   normalizeActionContract,
   resolveEconomyBudget,
-  retiredActionOf,
-  retiredActionResult,
   type ActionContract,
   type ActionEmission,
   type DeclaredSet,
@@ -201,8 +199,6 @@ export async function handleDescribe(
   if (args.actions && args.actions.length > 0) {
     for (const actionName of args.actions) {
       const action = toolActions.find(a => a.name === actionName);
-      const retired = action === undefined && options?.tool !== undefined ? retiredActionOf(options.tool, { action: actionName }) : undefined;
-      if (retired !== undefined) return retiredActionResult(retired);
       if (!action) {
         return {
           success: false,

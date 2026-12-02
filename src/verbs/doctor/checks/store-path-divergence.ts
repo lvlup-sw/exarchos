@@ -29,7 +29,7 @@ export async function storePathDivergence(
     ...base,
     status: 'Warning',
     message: `The CLI resolves ${cliPath}. A legacy store also exists at ${legacyDir}.`,
-    fix: 'Use doctor --migrate-store for a legacy-only store, or set WORKFLOW_STATE_DIR to select a store.',
+    fix: 'This state directory is from an older Remit. Remove it and start again.',
     durationMs: Date.now() - start,
   };
 }

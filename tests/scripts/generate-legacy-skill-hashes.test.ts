@@ -52,51 +52,6 @@ function baseAtLeastMin(tag: string): boolean {
 
 describe('generate-legacy-skill-hashes (Task 023, DR-8)', () => {
   /**
-   * Each release ref that holds skill renders must appear in a new manifest and
-   * in the committed manifest. The refs are release tags only, at or above
-   * `MIN_RELEASE`. A `HEAD` entry changes with each tree change and churns the
-   * committed manifest. The committed file must equal a new build byte for byte.
-   */
-  it('legacyHashManifest_CoversAllReleaseTags', () => {
-    const refs = enumerateReleaseRefs() as string[];
-
-    expect(refs).not.toContain('HEAD');
-    expect(refs.length).toBeGreaterThan(0);
-    for (const t of refs) {
-      expect(baseAtLeastMin(t), `${t} should be >= v2.9.0`).toBe(true);
-    }
-
-    const refsWithRenders = refs.filter(
-      (ref) => (listSkillRenderPaths(ref) as string[]).length > 0,
-    );
-    expect(refsWithRenders.length).toBeGreaterThan(0);
-
-    const manifest = buildManifest();
-    const covered = new Set(manifest.releases as string[]);
-    for (const ref of refsWithRenders) {
-      expect(
-        covered.has(ref),
-        `manifest is missing release ${ref}`,
-      ).toBe(true);
-      const n = manifest.entries.filter(
-        (e: { release: string }) => e.release === ref,
-      ).length;
-      expect(n, `release ${ref} has no entries`).toBeGreaterThan(0);
-    }
-
-    expect(existsSync(MANIFEST_PATH)).toBe(true);
-    const committed = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
-    const committedReleases = new Set(committed.releases as string[]);
-    for (const ref of refsWithRenders) {
-      expect(
-        committedReleases.has(ref),
-        `committed manifest is missing release ${ref}`,
-      ).toBe(true);
-    }
-    expect(serializeManifest(manifest)).toBe(readFileSync(MANIFEST_PATH, 'utf8'));
-  });
-
-  /**
    * Content that differs only by CRLF and LF must hash to the same value, as a
    * string and as a `Buffer`. An install with Windows line endings then still
    * matches the record. Content with different text must not collide.

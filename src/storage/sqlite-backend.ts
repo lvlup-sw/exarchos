@@ -6,7 +6,7 @@
  * module re-exports them, so the `./sqlite-backend.js` import path still works.
  */
 import { Database, type Statement } from 'bun:sqlite';
-import { readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { dirname, join, basename, resolve, relative, isAbsolute } from 'node:path';
 import type { WorkflowEvent } from '../events/schemas.js';
 import type { WorkflowState } from '../workflow/types.js';
@@ -44,7 +44,7 @@ import {
   OperationDigestConflictError,
   SqliteImmediateUnsupportedError,
   SqliteCorruptError,
-  SchemaVersionTooNewError,
+  OlderRemitStateError,
 } from './sqlite/errors.js';
 import type { SequenceRepair, SequenceRepairReport } from './sqlite/repair-types.js';
 import { SEQUENCE_REPAIR_LOG_CAP } from './sqlite/repair-types.js';
@@ -70,7 +70,7 @@ export {
   OperationDigestConflictError,
   SqliteImmediateUnsupportedError,
   SqliteCorruptError,
-  SchemaVersionTooNewError,
+  OlderRemitStateError,
 };
 
 /**
@@ -191,8 +191,7 @@ export class SqliteBackend implements StorageBackend {
 
   /**
    * Opens and prepares the database. A failed initialization releases its
-   * connection so the caller can retry. The correlation indexes come after `migrateSchema()`, because a
-   * legacy `events` table gets those columns only from the migration.
+   * connection so the caller can retry. A fresh file receives the DDL and the v3 stamp.
    *
    * If the file is corrupt, init closes the handle and throws
    * {@link SqliteCorruptError}. Init never rebuilds the file, because a rebuild
@@ -205,25 +204,7 @@ export class SqliteBackend implements StorageBackend {
       SqliteBackend.openInstances.add(this);
       this.applyConnectionPragmas();
       this.assertImmediateSupported();
-      this.db.exec(SCHEMA_DDL);
-      this.assertSchemaNotNewerThanBinary();
-      this.migrateSchema();
-
-      this.db.exec(`
-        CREATE INDEX IF NOT EXISTS idx_events_correlation ON events(correlation_id, sequence);
-        CREATE INDEX IF NOT EXISTS idx_events_causation ON events(causation_id);
-        CREATE INDEX IF NOT EXISTS idx_events_operation ON events(operation_id);
-      `);
-
-      const existing = this.db
-        .prepare('SELECT version FROM schema_version WHERE version = ?')
-        .get(SCHEMA_VERSION) as { version: number } | undefined;
-
-      if (!existing) {
-        this.db
-          .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
-          .run(SCHEMA_VERSION, new Date().toISOString());
-      }
+      this.acceptV3StoreOrRefuse();
 
       this.stmts = this.prepareStatements();
 
@@ -285,35 +266,6 @@ export class SqliteBackend implements StorageBackend {
   }
 
   /**
-   * Throws {@link SqliteImmediateUnsupportedError} when the driver has no
-   * `transaction(fn).immediate()`. The sequence gate needs `BEGIN IMMEDIATE`,
-   * and a deferred `BEGIN` is not a safe fallback.
-   */
-  private assertImmediateSupported(): void {
-    if (!hasImmediateTransaction(this.db.transaction(() => {}))) {
-      throw new SqliteImmediateUnsupportedError();
-    }
-  }
-
-  /**
-   * Refuses a store whose schema version is newer than this binary. It runs
-   * after `SCHEMA_DDL` creates `schema_version` and before `migrateSchema()`.
-   * A fresh or older store passes, and an older store then migrates forward.
-   * For a newer store, it closes the handle, so the file stays free for
-   * repair, and throws {@link SchemaVersionTooNewError}.
-   */
-  private assertSchemaNotNewerThanBinary(): void {
-    const row = this.db
-      .prepare('SELECT MAX(version) AS version FROM schema_version')
-      .get() as { version: number | null } | undefined;
-    const storeVersion = row?.version ?? null;
-    if (storeVersion !== null && storeVersion > SCHEMA_VERSION) {
-      this.close();
-      throw new SchemaVersionTooNewError(this.dbPath, storeVersion, SCHEMA_VERSION);
-    }
-  }
-
-  /**
    * Sets busy_timeout, WAL, synchronous, and mmap_size, in that order.
    * `busy_timeout` comes first, because without a busy handler the WAL switch
    * fails at once with SQLITE_BUSY against a concurrent opener.
@@ -333,458 +285,42 @@ export class SqliteBackend implements StorageBackend {
   }
 
   /**
-   * Runs the schema migrations for an existing database. Each step after V2
-   * runs only when `schema_version` lacks its target version, so a second run
-   * does nothing. The V1 to V2 step checks for the `payload` column instead,
-   * because it is older than that ledger. Each step helper states its change.
+   * Throws {@link SqliteImmediateUnsupportedError} when the driver has no
+   * `transaction(fn).immediate()`. The sequence gate needs `BEGIN IMMEDIATE`,
+   * and a deferred `BEGIN` is not a safe fallback.
    */
-  private migrateSchema(): void {
-    const columns = this.db
-      .prepare('PRAGMA table_info(events)')
-      .all() as Array<{ name: string }>;
-
-    const hasPayload = columns.some((col) => col.name === 'payload');
-
-    if (!hasPayload) {
-      this.db.exec('ALTER TABLE events ADD COLUMN payload TEXT');
+  private assertImmediateSupported(): void {
+    if (!hasImmediateTransaction(this.db.transaction(() => {}))) {
+      throw new SqliteImmediateUnsupportedError();
     }
-
-    const v3Existing = this.db
-      .prepare('SELECT version FROM schema_version WHERE version = ?')
-      .get(3) as { version: number } | undefined;
-
-    if (!v3Existing) {
-      this.migrateV2ToV3();
-    }
-
-    const v4Existing = this.db
-      .prepare('SELECT version FROM schema_version WHERE version = ?')
-      .get(4) as { version: number } | undefined;
-
-    if (!v4Existing) {
-      this.migrateV3ToV4();
-    }
-
-    const v5Existing = this.db
-      .prepare('SELECT version FROM schema_version WHERE version = ?')
-      .get(5) as { version: number } | undefined;
-
-    if (!v5Existing) {
-      this.migrateV4ToV5();
-    }
-
-    const v6Existing = this.db
-      .prepare('SELECT version FROM schema_version WHERE version = ?')
-      .get(6) as { version: number } | undefined;
-
-    if (!v6Existing) {
-      this.migrateV5ToV6();
-    }
-
-    this.migrateV6ToV7();
   }
 
   /**
-   * Fence the event ledger at the CLI cutover. The version stamp refuses a new connection
-   * from an older binary. The triggers also refuse append and retention statements from
-   * an older connection that already opened the store. Old event payloads stay untouched.
+   * Opens a fresh store from the DDL, or accepts a store whose stamp is the v3 stamp.
+   * Any other stamp, or a table set with no stamp, closes the handle and throws {@link OlderRemitStateError}.
+   * The DDL does not run against a refused store.
    */
-  private migrateV6ToV7(): void {
-    const current = this.db.prepare('SELECT 1 FROM schema_version WHERE version = 7');
-    if (current.get()) return;
-
-    const migrate = this.db.transaction(() => {
-      if (current.get()) return;
-      this.db.exec(`
-        ALTER TABLE events ADD COLUMN writer_epoch INTEGER;
-        CREATE TRIGGER require_event_writer_epoch
-          BEFORE INSERT ON events
-          WHEN NEW.writer_epoch IS NOT 7
-          BEGIN
-            SELECT RAISE(ABORT, 'The event store requires a Remit v3 writer. Upgrade the older client.');
-          END;
-        CREATE TRIGGER preserve_event_history
-          BEFORE DELETE ON events
-          BEGIN
-            SELECT RAISE(ABORT, 'Remit v3 preserves event history. Close older clients.');
-          END;
-      `);
-      this.db.prepare('INSERT INTO schema_version (version, appliedAt) VALUES (7, ?)')
-        .run(new Date().toISOString());
-    });
-    if (!hasImmediateTransaction(migrate)) throw new SqliteImmediateUnsupportedError();
-    migrate.immediate();
-  }
-
-  /**
-   * V2 to V3: no schema change. The step only stamps version 3, because each
-   * step stamps its own target version. Without the stamp, `migrateSchema`
-   * runs this step again on every open.
-   */
-  private migrateV2ToV3(): void {
-    this.db
-      .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
-      .run(3, new Date().toISOString());
-  }
-
-  /**
-   * V3 to V4: creates the `streams` registry, adds a `__legacy` row for each
-   * stream in `sequences`, and recovers the real types where it can. The
-   * `status` column is reserved and not written yet.
-   *
-   * The whole step and its version stamp run in one transaction. Without it, a
-   * crash before the stamp makes the next start duplicate the
-   * `migration.workflow_type_unknown` events. The nested transaction in
-   * `emitWorkflowTypeUnknownEvents` becomes a SAVEPOINT.
-   */
-  private migrateV3ToV4(): void {
-    const now = new Date().toISOString();
-    const runMigration = this.db.transaction((): void => {
-      this.db.exec(`
-        CREATE TABLE IF NOT EXISTS streams (
-          streamId      TEXT PRIMARY KEY,
-          workflow_type TEXT NOT NULL DEFAULT '__legacy',
-          status        TEXT,
-          createdAt     TEXT NOT NULL
-        );
-        -- Indexes for v2.12 filtered ps/pipeline/view queries (#1090). The
-        -- read side is deferred to v2.12, but Wave 1 lands the indexes so the
-        -- moment those queries ship, every plan is O(log n) without a separate
-        -- migration window. Single-column index serves bare workflowType
-        -- equality filters; composite serves the more common workflowType +
-        -- status filters once status starts being populated by the merge
-        -- orchestrator (Wave 4).
-        CREATE INDEX IF NOT EXISTS idx_streams_workflow_type
-          ON streams(workflow_type);
-        CREATE INDEX IF NOT EXISTS idx_streams_workflow_type_status
-          ON streams(workflow_type, status);
-      `);
-
+  private acceptV3StoreOrRefuse(): void {
+    const table = this.db.prepare(
+      "SELECT 1 AS present FROM sqlite_master WHERE type = 'table' AND name = ?",
+    );
+    const hasEvents = table.get('events') !== undefined;
+    const hasLedger = table.get('schema_version') !== undefined;
+    if (!hasEvents && !hasLedger) {
+      this.db.exec(SCHEMA_DDL);
       this.db
-        .prepare(
-          `INSERT OR IGNORE INTO streams (streamId, workflow_type, createdAt)
-           SELECT streamId, '__legacy', ? FROM sequences`,
-        )
-        .run(now);
-
-      this.backfillWorkflowTypeFromStateFiles();
-
-      this.db
-        .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
-        .run(4, now);
-    });
-    runMigration();
-  }
-
-  /**
-   * V4 to V5: creates `projection_snapshots` and its latest-row index for a
-   * database stamped at V4. `SCHEMA_DDL` creates them on a fresh database, and
-   * `IF NOT EXISTS` makes the step idempotent. The step does not backfill the
-   * old JSONL sidecar files.
-   */
-  private migrateV4ToV5(): void {
-    this.db.exec(`
-      CREATE TABLE IF NOT EXISTS projection_snapshots (
-        stream_id          TEXT NOT NULL,
-        projection_id      TEXT NOT NULL,
-        projection_version TEXT NOT NULL,
-        sequence           INTEGER NOT NULL,
-        payload            TEXT NOT NULL,
-        created_at         TEXT NOT NULL,
-        PRIMARY KEY (stream_id, projection_id, projection_version, sequence)
-      );
-      CREATE INDEX IF NOT EXISTS idx_projection_snapshots_latest
-        ON projection_snapshots(stream_id, projection_id, projection_version, sequence DESC);
-    `);
-
-    this.db
-      .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
-      .run(5, new Date().toISOString());
-  }
-
-  /**
-   * V5 to V6: adds the `operation_id`, `correlation_id`, and `causation_id`
-   * columns to `events`, with indexes, so queries filter on them without a
-   * JSON scan. Each ALTER runs only when its column is absent, because
-   * `SCHEMA_DDL` creates them on a fresh database. The step then backfills the
-   * columns from the payload JSON and stamps version 6. The whole step runs in
-   * one transaction.
-   *
-   * A payload that is not valid JSON, or that lacks the fields, keeps NULL
-   * columns. NULL marks an event that is older than correlation stamping.
-   */
-  private migrateV5ToV6(): void {
-    const now = new Date().toISOString();
-    const runMigration = this.db.transaction((): void => {
-      const columns = this.db
-        .prepare('PRAGMA table_info(events)')
-        .all() as Array<{ name: string }>;
-      const have = new Set(columns.map((c) => c.name));
-
-      if (!have.has('operation_id')) {
-        this.db.exec('ALTER TABLE events ADD COLUMN operation_id TEXT');
-      }
-      if (!have.has('correlation_id')) {
-        this.db.exec('ALTER TABLE events ADD COLUMN correlation_id TEXT');
-      }
-      if (!have.has('causation_id')) {
-        this.db.exec('ALTER TABLE events ADD COLUMN causation_id TEXT');
-      }
-
-      this.db.exec(
-        'CREATE INDEX IF NOT EXISTS idx_events_correlation ON events(correlation_id, sequence)',
-      );
-      this.db.exec(
-        'CREATE INDEX IF NOT EXISTS idx_events_causation ON events(causation_id)',
-      );
-      this.db.exec(
-        'CREATE INDEX IF NOT EXISTS idx_events_operation ON events(operation_id)',
-      );
-
-      this.backfillCorrelationColumnsChunked(now);
-
-      this.db
-        .prepare('INSERT OR IGNORE INTO schema_version (version, appliedAt) VALUES (?, ?)')
-        .run(6, now);
-    });
-    runMigration();
-  }
-
-  /**
-   * Backfills the correlation columns in chunks of 1,000 rows, with one
-   * progress event for each chunk on the `__migration__` stream. The scan
-   * skips that stream, because its progress events also have NULL columns.
-   *
-   * A row without the fields stays NULL, so a rowid cursor, not the NULL test,
-   * moves the loop forward. bun:sqlite has no `UPDATE ... LIMIT`, so the loop
-   * selects the rowids first. `json_valid` stops one malformed payload from
-   * aborting the migration. `rowsBackfilled` is the chunk size, because
-   * `changes()` skips NULL-to-NULL updates. At `MAX_ITERATIONS`, the call
-   * throws, so the outer transaction rolls back.
-   */
-  private backfillCorrelationColumnsChunked(timestamp: string): void {
-    const CHUNK_SIZE = 1000;
-    const MIGRATION_STREAM = '__migration__';
-
-    const selectNextChunkRowids = this.db.prepare(
-      `SELECT rowid FROM events
-        WHERE rowid > ?
-          AND correlation_id IS NULL
-          AND streamId != '${MIGRATION_STREAM}'
-        ORDER BY rowid
-        LIMIT ${CHUNK_SIZE}`,
-    );
-    const selectSeq = this.db.prepare(
-      'SELECT sequence FROM sequences WHERE streamId = ?',
-    );
-    const upsertSeq = this.db.prepare(
-      `INSERT INTO sequences (streamId, sequence) VALUES (?, ?)
-       ON CONFLICT(streamId) DO UPDATE SET sequence = excluded.sequence`,
-    );
-    const insertEvent = this.db.prepare(
-      `INSERT INTO events (streamId, sequence, type, timestamp, data, payload, operation_id, correlation_id, causation_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    );
-
-    const MAX_ITERATIONS = 10_000;
-
-    let cursor = 0;
-    let completed = false;
-    for (let iteration = 0; iteration < MAX_ITERATIONS; iteration++) {
-      const rowids = (
-        selectNextChunkRowids.all(cursor) as Array<{ rowid: number }>
-      ).map((r) => r.rowid);
-      if (rowids.length === 0) {
-        completed = true;
-        break;
-      }
-
-      const placeholders = rowids.map(() => '?').join(',');
-      const updateSql = `
-        UPDATE events
-           SET operation_id   = CASE WHEN json_valid(payload) THEN json_extract(payload, '$.operationId')   ELSE NULL END,
-               correlation_id = CASE WHEN json_valid(payload) THEN json_extract(payload, '$.correlationId') ELSE NULL END,
-               causation_id   = CASE WHEN json_valid(payload) THEN json_extract(payload, '$.causationId')   ELSE NULL END
-         WHERE rowid IN (${placeholders})
-      `;
-      this.db.prepare(updateSql).run(...rowids);
-      const rowsBackfilled = rowids.length;
-
-      cursor = rowids[rowids.length - 1]!;
-
-      const totalRowsRemaining = (
-        this.db
-          .prepare(
-            `SELECT COUNT(*) AS n FROM events WHERE rowid > ? AND correlation_id IS NULL AND streamId != '${MIGRATION_STREAM}'`,
-          )
-          .get(cursor) as { n: number }
-      ).n;
-
-      const seqRow = selectSeq.get(MIGRATION_STREAM) as
-        | { sequence: number }
-        | undefined;
-      const nextSeq = (seqRow?.sequence ?? 0) + 1;
-      const data = { rowsBackfilled, totalRowsRemaining };
-      const payload = JSON.stringify({
-        streamId: MIGRATION_STREAM,
-        sequence: nextSeq,
-        type: 'migration.correlation_backfill_progress',
-        timestamp,
-        schemaVersion: '1.0',
-        source: 'migration',
-        data,
-      });
-      insertEvent.run(
-        MIGRATION_STREAM,
-        nextSeq,
-        'migration.correlation_backfill_progress',
-        timestamp,
-        JSON.stringify(data),
-        payload,
-        null,
-        null,
-        null,
-      );
-      upsertSeq.run(MIGRATION_STREAM, nextSeq);
-
-      if (totalRowsRemaining === 0) {
-        completed = true;
-        break;
-      }
+        .prepare('INSERT INTO schema_version (version, appliedAt) VALUES (?, ?)')
+        .run(SCHEMA_VERSION, new Date().toISOString());
+      return;
     }
-
-    if (!completed) {
-      throw new Error(
-        `migrateV5ToV6: correlation backfill exceeded MAX_ITERATIONS=${MAX_ITERATIONS} ` +
-          `(cursor=${cursor}); aborting so migrateV5ToV6 does not record schema_version=6 ` +
-          'with incomplete backfill. Inspect the events table and the chunked cursor logic.',
-      );
+    const row = hasLedger
+      ? this.db.prepare('SELECT MAX(version) AS version FROM schema_version').get() as { version: number | null }
+      : undefined;
+    if (row?.version !== SCHEMA_VERSION) {
+      this.close();
+      throw new OlderRemitStateError(this.dbPath);
     }
-  }
-
-  /**
-   * Recovers `workflow_type` for each `__legacy` stream row. The type comes
-   * from the `workflow.started` event of the stream, or else from
-   * `<featureId>.state.json` in the state dir. Each row still at `__legacy`
-   * then gets one `migration.workflow_type_unknown` event.
-   *
-   * Only this method updates `streams.workflow_type`, and a grep-gate test
-   * forbids that UPDATE elsewhere. The `__legacy` condition keeps the rows
-   * that a concurrent init wrote.
-   */
-  private backfillWorkflowTypeFromStateFiles(): void {
-    const updateStmt = this.db.prepare(
-      `UPDATE streams SET workflow_type = ?
-       WHERE streamId = ? AND workflow_type = '__legacy'`,
-    );
-
-    const startedRows = this.db
-      .prepare(
-        `SELECT events.streamId AS streamId, events.data AS data
-         FROM events
-         INNER JOIN streams ON streams.streamId = events.streamId
-         WHERE events.type = 'workflow.started'
-           AND streams.workflow_type = '__legacy'`,
-      )
-      .all() as Array<{ streamId: string; data: string | null }>;
-
-    for (const row of startedRows) {
-      if (!row.data) continue;
-      let parsed: { workflowType?: unknown };
-      try {
-        parsed = JSON.parse(row.data) as { workflowType?: unknown };
-      } catch {
-        continue;
-      }
-      const wt = parsed.workflowType;
-      if (typeof wt !== 'string' || wt.length === 0) continue;
-      updateStmt.run(wt, row.streamId);
-    }
-
-    const stateDir = dirname(this.dbPath);
-    let entries: string[];
-    try {
-      entries = readdirSync(stateDir);
-    } catch {
-      entries = [];
-    }
-
-    for (const entry of entries) {
-      if (!entry.endsWith('.state.json')) continue;
-      const featureId = basename(entry, '.state.json');
-      let parsed: { workflowType?: unknown };
-      try {
-        const raw = readFileSync(join(stateDir, entry), 'utf-8');
-        parsed = JSON.parse(raw) as { workflowType?: unknown };
-      } catch {
-        continue;
-      }
-      const wt = parsed.workflowType;
-      if (typeof wt !== 'string' || wt.length === 0) continue;
-      updateStmt.run(wt, featureId);
-    }
-
-    this.emitWorkflowTypeUnknownEvents();
-  }
-
-  /**
-   * Appends one `migration.workflow_type_unknown` event to each stream still
-   * at `__legacy`. It runs before the appender exists, so it reads and
-   * upserts the `sequences` row itself. The INSERT is strict, so a collision
-   * fails and never advances the counter without its event.
-   *
-   * The INSERT binds six columns, because the V3 to V4 step runs before V6
-   * adds the correlation columns. Each INSERT and its sequence upsert share
-   * one transaction, so a crash between them cannot block the next start.
-   */
-  private emitWorkflowTypeUnknownEvents(): void {
-    const legacyRows = this.db
-      .prepare(
-        `SELECT streamId FROM streams WHERE workflow_type = '__legacy' ORDER BY streamId`,
-      )
-      .all() as Array<{ streamId: string }>;
-
-    if (legacyRows.length === 0) return;
-
-    const now = new Date().toISOString();
-    const insertEvent = this.db.prepare(
-      `INSERT INTO events (streamId, sequence, type, timestamp, data, payload)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    );
-    const selectSeq = this.db.prepare(
-      'SELECT sequence FROM sequences WHERE streamId = ?',
-    );
-    const upsertSeq = this.db.prepare(
-      `INSERT INTO sequences (streamId, sequence) VALUES (?, ?)
-       ON CONFLICT(streamId) DO UPDATE SET sequence = excluded.sequence`,
-    );
-
-    const emitAll = this.db.transaction((rows: ReadonlyArray<{ streamId: string }>): void => {
-      for (const { streamId } of rows) {
-        const seqRow = selectSeq.get(streamId) as { sequence: number } | undefined;
-        const nextSeq = (seqRow?.sequence ?? 0) + 1;
-        const data = JSON.stringify({ streamId });
-        const payload = JSON.stringify({
-          streamId,
-          sequence: nextSeq,
-          type: 'migration.workflow_type_unknown',
-          timestamp: now,
-          schemaVersion: '1.0',
-          source: 'migration',
-          data: { streamId },
-        });
-        insertEvent.run(
-          streamId,
-          nextSeq,
-          'migration.workflow_type_unknown',
-          now,
-          data,
-          payload,
-        );
-        upsertSeq.run(streamId, nextSeq);
-      }
-    });
-    emitAll(legacyRows);
+    this.db.exec(SCHEMA_DDL);
   }
 
   /**

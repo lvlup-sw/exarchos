@@ -13,7 +13,8 @@ import { realpathSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { logger } from './logger.js';
-import { resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from './utils/paths.js';
+import { resolveLegacyStateDir, resolveStateDir as resolveStateDirFromPaths, STORE_DB_FILENAME } from './utils/paths.js';
+import { STORE_REMOVAL_MESSAGE } from './storage/sqlite/schema.js';
 
 import type { StorageBackend } from './storage/backend.js';
 
@@ -35,7 +36,7 @@ const defaultSqliteBackendLoader: SqliteBackendLoader = () =>
 /**
  * Opens the SQLite backend for a state directory, or throws. SQLite is the only event-store backend.
  *
- * It throws when the directory holds `*.events.jsonl` files and no SQLite database. That is v2.10 state, and a new empty database next to it orphans the old workflows.
+ * It throws when the directory holds `*.events.jsonl` files or `events.db`. That directory is from an older Remit.
  * It throws when neither `better-sqlite3` nor `bun:sqlite` loads.
  *
  * It does not catch a `SqliteCorruptError` from `initialize()`. A corrupt database has no recovery path, and an automatic rebuild destroys the evidence.
@@ -53,16 +54,11 @@ export async function initializeBackend(
   } catch {
     stateEntries = [];
   }
-  const hasLegacyJsonl = stateEntries.some((name) => name.endsWith('.events.jsonl'));
-  const hasSqliteDb = stateEntries.some(
-    (name) => name === STORE_DB_FILENAME || name === 'events.db',
+  const hasOlderLayout = stateEntries.some(
+    (name) => name.endsWith('.events.jsonl') || name === 'events.db',
   );
-  if (hasLegacyJsonl && !hasSqliteDb) {
-    throw new Error(
-      `Legacy v2.10 JSONL state directory detected at ${stateDir}. ` +
-        `v2.11 has removed the JSONL importer — either stay on v2.10 ` +
-        `to use this state, or wipe the state directory to start fresh on v2.11.`,
-    );
+  if (hasOlderLayout) {
+    throw new Error(STORE_REMOVAL_MESSAGE);
   }
 
   let SqliteBackend: typeof import('./storage/sqlite-backend.js').SqliteBackend;
@@ -116,8 +112,6 @@ async function emitStoreResult(storeResult: import('./format.js').ToolResult, ar
  * `run-tests` runs the consumer test command.
  * It runs the command in the local approved-check executor with no store.
  *
- * A call of a retired action gets its refusal before the backend opens or configuration loads.
- *
  * Other commands open the backend and go through Commander.
  * Before the context starts, it primes the observational Git path from PATH only, with no process. It reads no provisioning file.
  */
@@ -148,36 +142,39 @@ async function main() {
     return;
   }
 
-  const { refuseRetiredCliCall } = await import('./adapters/cli/retired-call.js');
-  if (await refuseRetiredCliCall(process.argv)) return;
-
   const args = process.argv.slice(2);
-  if (args[0] === 'doctor' && args.includes('--import-store')) {
-    const index = args.indexOf('--import-store');
-    const source = args[index + 1];
-    const valid = source && !source.startsWith('-') && args.slice(1).every((arg, i) =>
-      i + 1 === index || i === index || arg === '--json' || arg === '--dry-run');
-    const { importStore } = await import('./storage/import-store.js');
-    const result: import('./format.js').ToolResult = valid ? importStore(source, args.includes('--dry-run')) : {
-      success: false, error: { code: 'INVALID_INPUT', message: 'Use doctor --import-store <database> [--dry-run] [--json].' },
-    };
-    return emitStoreResult(result, args);
-  }
   const stateDir = await resolveStateDir();
-  const { legacyStorePreflight, migrateLegacyState } = await import('./storage/legacy-state.js');
-  const migrationFlags = args[0] === 'doctor' && args.includes('--migrate-store')
-    && args.slice(1).every((arg) => arg === '--migrate-store' || arg === '--json');
-  const storeResult = migrationFlags ? migrateLegacyState(stateDir) : legacyStorePreflight(stateDir);
-  if (storeResult !== undefined) return emitStoreResult(storeResult, args);
+  if (stateDir === resolveLegacyStateDir() || olderStoreBeside(stateDir)) {
+    return emitStoreResult({
+      success: false,
+      error: { code: 'STORE_REMOVAL', message: STORE_REMOVAL_MESSAGE },
+    }, args);
+  }
 
   fs.mkdirSync(stateDir, { recursive: true });
+  return runStoreCli(stateDir);
+}
 
-  const { withImportedCustody } = await import('./storage/imported-custody.js');
-  return withImportedCustody(stateDir, () => runStoreCli(stateDir));
+/** A legacy directory that still holds a database, while the canonical directory does not. */
+function olderStoreBeside(stateDir: string): boolean {
+  if (fs.existsSync(stateDir)) return false;
+  const legacyDir = resolveLegacyStateDir();
+  return [STORE_DB_FILENAME, 'events.db'].some((name) => fs.existsSync(path.join(legacyDir, name)));
 }
 
 async function runStoreCli(stateDir: string): Promise<void> {
-  const backend = await initializeBackend(stateDir);
+  let backend: StorageBackend;
+  try {
+    backend = await initializeBackend(stateDir);
+  } catch (err) {
+    if (err instanceof Error && err.message === STORE_REMOVAL_MESSAGE) {
+      return emitStoreResult({
+        success: false,
+        error: { code: 'STORE_REMOVAL', message: STORE_REMOVAL_MESSAGE },
+      }, process.argv.slice(2));
+    }
+    throw err;
+  }
   registerBackendCleanup(backend);
 
   const { primeObservationalGitPath } = await import('./utils/git-tree.js');

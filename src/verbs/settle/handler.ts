@@ -39,7 +39,6 @@ import { runWithDispatchContext } from '../../dispatch/dispatch-context.js';
 import { OperationDigestMismatchError, type DecideOnceStoredEvent, type EventInput } from '../../events/atomic-appender.js';
 import { EXECUTION_SETTLED_SETTLEMENT, type BundleRefV1 } from '../../events/bundle/digest-references.js';
 import type { RunBundleStore } from '../../events/bundle/run-bundle-store.js';
-import { migrateEvents } from '../../events/event-migration.js';
 import type { EventStore } from '../../events/store.js';
 import {
   DesignRevisedData,
@@ -1876,7 +1875,7 @@ function phaseDecisionOf(input: PhaseDecisionInput): PhaseDecision {
   let prior: Readonly<Record<string, unknown>>;
   let guardInput: Record<string, unknown>;
   try {
-    rows = migrateEvents(events).map(workflowEventOf);
+    rows = events.map(workflowEventOf);
     if (staged) rows.push(plannedEventOf(call.streamId, version + 1, input.record.timestamp, input.record));
     prior = { ...foldWorkflowState(rows) };
     guardInput = { ...foldGuardInput(rows, guardOptions) };
@@ -2107,7 +2106,7 @@ async function commitJudgement(
           .getAppender()
           .decideOnce<SettlementReceipt>(operationId, requestDigest, (tx) => {
             const snapshot = tx.readStream(streamId);
-            const rows = migrateEvents(snapshot.events);
+            const rows = snapshot.events;
             if (call.heldOrigin !== undefined && !call.heldOrigin(rows,
               id => ctx.eventStore.getAppender().ensureSqliteBackendSync().lookupOperationClaim(id))) {
               throw new SettlementReadsChanged(batchLabel);

@@ -58,7 +58,7 @@ export const SHAPE_RATCHET: readonly ShapeRatchetEntry[] = Object.freeze([
 export const CORPUS_FLOORS: readonly { readonly root: string; readonly floor: number }[] =
   Object.freeze([
     /** The inventory records the seven unit files retired with the per-harness renderer. */
-    { root: 'tests/unit', floor: 622 },
+    { root: 'tests/unit', floor: 610 },
     { root: 'tests/integration', floor: 11 },
     /**
      * The floor is the sum of the floors of the two trees that are now this

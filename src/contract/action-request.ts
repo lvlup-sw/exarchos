@@ -1,6 +1,6 @@
 import { dispatch, type DispatchContext } from '../dispatch/core/dispatch.js';
 import { toEnvelope, type Envelope, type ErrorEnvelope } from '../format.js';
-import { retiredActionOf, retiredActionResult, type ToolAction } from '../registry.js';
+import { type ToolAction } from '../registry.js';
 
 /**
  * Builds the MCP `content` block from the envelope as one text block of `JSON.stringify(env)`.
@@ -75,8 +75,6 @@ export async function handleActionRequest(
   args: Record<string, unknown>,
   ctx: DispatchContext,
 ): Promise<Envelope<unknown> | ErrorEnvelope> {
-  const retired = retiredActionOf(toolName, args);
-  if (retired !== undefined) return toEnvelope(retiredActionResult(retired));
   try {
     return validateAgainstActionSchema(toolName, actions, args, toEnvelope(await dispatch(toolName, args, ctx)));
   } catch (error) {

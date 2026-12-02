@@ -21,11 +21,6 @@ import {
   DEFAULT_ECONOMY_BUDGET_TOKENS,
   DESCRIBE_ECONOMY_BUDGET_TOKENS,
   EVENT_DESCRIBE_ECONOMY_BUDGET_TOKENS,
-  RETIRED_ACTIONS,
-  retiredActionOf,
-  retiredActionResult,
-  ACTION_RETIRED,
-  INTERNAL_STEPS,
   findInternalStep,
   isInternalStep,
   withInternalSteps,
@@ -636,9 +631,6 @@ describe('TOOL_REGISTRY', () => {
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
       expect(actionNames).toEqual(['feedback', 'describe']);
-      for (const retired of RETIRED_ACTIONS) {
-        if (retired.tool === 'remit_workflow') expect(actionNames).not.toContain(retired.action);
-      }
     });
   });
 
@@ -653,7 +645,6 @@ describe('TOOL_REGISTRY', () => {
       expect(composite).toBeDefined();
       const actionNames = composite!.actions.map((a) => a.name);
       expect(actionNames).toEqual(['doctor', 'onboard', 'prepare', 'read_prepared_capsule', 'settle', 'describe']);
-      for (const retired of RETIRED_ACTIONS) expect(actionNames).not.toContain(retired.action);
     });
   });
 
@@ -2824,188 +2815,5 @@ describe('settle — the published input schema and the request reader', () => {
         }
       }
     }
-  });
-});
-
-describe('the closed retired-action table', () => {
-  /**
-   * Each row names a registered tool and an action that the tool no longer registers, or the one action of the deleted sync tool.
-   * A call of the row gets the code and the message of the row. A live action and a call with no action get no row.
-   */
-  it('RetiredActions_EachRowNamesAnUnregisteredActionOfARegisteredTool', () => {
-    expect(RETIRED_ACTIONS.map((entry) => `${entry.tool}.${entry.action}`)).toEqual([
-      'remit_orchestrate.mutation-adequacy',
-      'remit_orchestrate.check_test_adequacy',
-      'remit_orchestrate.create_pr',
-      'remit_orchestrate.merge_pr',
-      'remit_orchestrate.add_pr_comment',
-      'remit_orchestrate.create_issue',
-      'remit_orchestrate.check_ci',
-      'remit_orchestrate.list_prs',
-      'remit_orchestrate.get_pr_comments',
-      'remit_orchestrate.check_pr_comments',
-      'remit_orchestrate.check_coderabbit',
-      'remit_orchestrate.validate_pr_stack',
-      'remit_orchestrate.assess_stack',
-      'remit_orchestrate.setup_worktree',
-      'remit_orchestrate.prune_worktrees',
-      'remit_orchestrate.merge_orchestrate',
-      'remit_orchestrate.serialize_merge',
-      'remit_orchestrate.acquire_worktree',
-      'remit_orchestrate.release_worktree',
-      'remit_orchestrate.reconcile_worktrees',
-      'remit_orchestrate.check_contract_drift',
-      'remit_orchestrate.check_mock_boundary',
-      'remit_orchestrate.check_integration_suite',
-      'remit_orchestrate.check_static_analysis',
-      'remit_orchestrate.task_complete',
-      'remit_orchestrate.check_security_scan',
-      'remit_orchestrate.check_invariant_conformance',
-      'remit_orchestrate.check_review_verdict',
-      'remit_orchestrate.check_task_decomposition',
-      'remit_orchestrate.check_plan_coverage',
-      'remit_orchestrate.spec_coverage_check',
-      'remit_orchestrate.check_provenance_chain',
-      'remit_orchestrate.generate_traceability',
-      'remit_orchestrate.check_exploration_depth',
-      'remit_orchestrate.check_context_economy',
-      'remit_orchestrate.check_operational_resilience',
-      'remit_orchestrate.check_workflow_determinism',
-      'remit_orchestrate.check_convergence',
-      'remit_orchestrate.check_design_completeness',
-      'remit_orchestrate.check_post_merge',
-      'remit_orchestrate.check_event_emissions',
-      'remit_orchestrate.check_coverage_thresholds',
-      'remit_orchestrate.check_polish_scope',
-      'remit_orchestrate.review_diff',
-      'remit_orchestrate.verify_worktree',
-      'remit_orchestrate.validate_pr_body',
-      'remit_orchestrate.debug_review_gate',
-      'remit_orchestrate.classify_review_items',
-      'remit_orchestrate.verify_worktree_baseline',
-      'remit_orchestrate.verify_delegation_saga',
-      'remit_orchestrate.post_delegation_check',
-      'remit_orchestrate.pre_synthesis_check',
-      'remit_orchestrate.needs_schema_sync',
-      'remit_orchestrate.verify_doc_links',
-      'remit_orchestrate.verify_review_triage',
-      'remit_orchestrate.prepare_delegation',
-      'remit_orchestrate.prepare_review',
-      'remit_orchestrate.extract_task',
-      'remit_orchestrate.task_claim',
-      'remit_orchestrate.runbook',
-      'remit_orchestrate.discover_bridge',
-      'remit_orchestrate.request_synthesize',
-      'remit_orchestrate.cutover_readiness',
-      'remit_orchestrate.cutover_decide',
-      'remit_orchestrate.execute_intent',
-      'remit_orchestrate.task_fail',
-      'remit_orchestrate.extract_fix_tasks',
-      'remit_orchestrate.prepare_synthesis',
-      'remit_orchestrate.finalize_oneshot',
-      'remit_orchestrate.reconcile_state',
-      'remit_orchestrate.review_triage',
-      'remit_orchestrate.select_debug_track',
-      'remit_orchestrate.investigation_timer',
-      'remit_orchestrate.assess_refactor_scope',
-      'remit_orchestrate.invariants_add',
-      'remit_orchestrate.invariants_amend',
-      'remit_orchestrate.invariants_scaffold',
-      'remit_orchestrate.agent_spec',
-      'remit_orchestrate.stack_place',
-      'remit_orchestrate.prune_stale_workflows',
-      'remit_workflow.init',
-      'remit_workflow.update',
-      'remit_workflow.transition',
-      'remit_workflow.get',
-      'remit_workflow.rehydrate',
-      'remit_workflow.reconcile',
-      'remit_workflow.cancel',
-      'remit_workflow.cleanup',
-      'remit_workflow.checkpoint',
-      'remit_event.append',
-      'remit_event.batch_append',
-      'remit_event.query',
-      'remit_view.code_quality',
-      'remit_view.convergence',
-      'remit_view.eval_results',
-      'remit_view.gate_reliability',
-      'remit_view.provenance',
-      'remit_view.quality_attribution',
-      'remit_view.quality_correlation',
-      'remit_view.quality_hints',
-      'remit_view.session_provenance',
-      'remit_view.team_performance',
-      'remit_view.telemetry',
-      'remit_view.delegation_readiness',
-      'remit_view.delegation_timeline',
-      'remit_view.invariants_effective',
-      'remit_view.shepherd_status',
-      'remit_view.stack_status',
-      'remit_view.synthesis_readiness',
-      'remit_view.tasks',
-      'remit_view.workflow_status',
-      'remit_view.pipeline',
-      'remit_view.ps',
-      'remit_view.wait',
-      'remit_view.worktrees',
-      'remit_workflow.topology',
-      'remit_sync.now',
-    ]);
-    expect(new Set(RETIRED_ACTIONS.filter((entry) => entry.action !== 'mutation-adequacy' && entry.action !== 'check_test_adequacy').map((entry) => entry.code))).toEqual(new Set(['PROVIDER_WRITE_RETIRED', 'PROVIDER_READ_RETIRED', 'ACTION_RETIRED']));
-    expect(RETIRED_ACTIONS.filter((entry) => entry.code === 'PROVIDER_WRITE_RETIRED').map((entry) => entry.action)).toEqual(['create_pr', 'merge_pr', 'add_pr_comment', 'create_issue', 'setup_worktree', 'prune_worktrees', 'merge_orchestrate', 'serialize_merge', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees']);
-    expect(RETIRED_ACTIONS.filter((entry) => entry.action === 'merge_orchestrate' || entry.action === 'serialize_merge').map((entry) => entry.message)).toEqual([
-      'Remit retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
-      'Remit retires local merges. The harness lands the accepted head on the integration branch with its own tools. Settle observes the landing by ancestry.',
-    ]);
-    expect(RETIRED_ACTIONS.filter((entry) => entry.topLevel !== undefined).map((entry) => [entry.action, entry.topLevel])).toEqual([['merge_orchestrate', 'merge-orchestrate'], ['ps', 'ps'], ['wait', 'wait'], ['topology', 'topology']]);
-    expect(RETIRED_ACTIONS.filter((entry) => ['setup_worktree', 'prune_worktrees', 'acquire_worktree', 'release_worktree', 'reconcile_worktrees'].includes(entry.action)).map((entry) => entry.message)).toEqual(
-      Array.from({ length: 5 }, () => 'Remit retires worktree provisioning. The harness creates task worktrees and removes them from disk with its own tools.'),
-    );
-    expect(RETIRED_ACTIONS.filter((entry) => entry.code === 'PROVIDER_READ_RETIRED').map((entry) => entry.action)).toEqual(['check_ci', 'list_prs', 'get_pr_comments', 'check_pr_comments', 'check_coderabbit', 'validate_pr_stack', 'assess_stack']);
-    for (const entry of RETIRED_ACTIONS) {
-      const tool = TOOL_REGISTRY.find((candidate) => candidate.name === entry.tool);
-      if (entry.tool === 'remit_sync') expect(tool, 'the sync tool is deleted with its one action').toBeUndefined();
-      else expect(tool, entry.tool).toBeDefined();
-      expect(tool?.actions.map((action) => action.name) ?? []).not.toContain(entry.action);
-      expect(retiredActionOf(entry.tool, { action: entry.action })).toBe(entry);
-      expect(retiredActionResult(entry)).toEqual({ success: false, error: { code: entry.code, message: entry.message } });
-    }
-    expect(retiredActionOf('remit_view', { action: 'pipeline' })?.aliases).toEqual(['ls']);
-    expect(retiredActionOf('remit_orchestrate', { action: 'settle' })).toBeUndefined();
-    expect(retiredActionOf('remit_view', { action: 'mutation-adequacy' })).toBeUndefined();
-    expect(retiredActionOf('remit_orchestrate', {})).toBeUndefined();
-    expect(retiredActionOf('remit_orchestrate', null)).toBeUndefined();
-  });
-
-  /**
-   * Each row of the two-verb cut carries the code ACTION_RETIRED, a successor and the one message of that successor.
-   * The rows of the settle internal steps name exactly the steps of the internal step table, and no row names a registered action.
-   */
-  it('RetiredActions_TwoVerbCutRows_CarryOneCodeAndOneMessagePerSuccessor', () => {
-    const cut = RETIRED_ACTIONS.filter((entry) => entry.code === ACTION_RETIRED);
-    expect(cut).toHaveLength(97);
-    const bySuccessor = (successor: string) => cut.filter((entry) => entry.successor === successor);
-    expect(bySuccessor('settle internal step').map((entry) => entry.action).sort()).toEqual(INTERNAL_STEPS.map((step) => step.name).sort());
-    expect(bySuccessor('prepare plan check').map((entry) => entry.action)).toEqual(['check_task_decomposition', 'check_plan_coverage', 'spec_coverage_check', 'check_provenance_chain', 'generate_traceability', 'check_exploration_depth']);
-    expect(bySuccessor('skill text')).toHaveLength(28);
-    expect(bySuccessor('remit prepare').map((entry) => entry.action)).toEqual(['prepare_delegation', 'prepare_review', 'extract_task', 'task_claim', 'runbook', 'discover_bridge', 'request_synthesize', 'cutover_readiness', 'cutover_decide', 'init', 'update']);
-    expect(bySuccessor('remit settle').map((entry) => entry.action)).toEqual(['execute_intent', 'task_fail', 'extract_fix_tasks', 'prepare_synthesis', 'finalize_oneshot', 'transition', 'append', 'batch_append']);
-    expect(bySuccessor('remit describe').map((entry) => entry.action)).toEqual(['reconcile_state', 'get', 'rehydrate', 'reconcile', 'delegation_readiness', 'delegation_timeline', 'invariants_effective', 'shepherd_status', 'stack_status', 'synthesis_readiness', 'tasks', 'workflow_status', 'topology']);
-    expect(bySuccessor('remit export').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['remit_event.query', 'remit_view.code_quality', 'remit_view.convergence', 'remit_view.eval_results', 'remit_view.gate_reliability', 'remit_view.provenance', 'remit_view.quality_attribution', 'remit_view.quality_correlation', 'remit_view.quality_hints', 'remit_view.session_provenance', 'remit_view.team_performance', 'remit_view.telemetry', 'remit_view.pipeline', 'remit_view.ps', 'remit_view.wait', 'remit_view.worktrees']);
-    expect(bySuccessor('harness').map((entry) => `${entry.tool}.${entry.action}`)).toEqual(['remit_orchestrate.agent_spec', 'remit_orchestrate.stack_place', 'remit_orchestrate.prune_stale_workflows', 'remit_workflow.cancel', 'remit_workflow.cleanup', 'remit_workflow.checkpoint', 'remit_sync.now']);
-    for (const successor of ['settle internal step', 'prepare plan check', 'skill text', 'remit prepare', 'remit settle', 'remit describe', 'remit export', 'harness']) {
-      expect(new Set(bySuccessor(successor).map((entry) => entry.message)).size, successor).toBe(1);
-    }
-    expect(bySuccessor('settle internal step')[0]?.message).toContain('remit settle');
-    expect(bySuccessor('prepare plan check')[0]?.message).toContain('remit prepare');
-    expect(bySuccessor('remit prepare')[0]?.message).toContain('remit prepare');
-    expect(bySuccessor('remit settle')[0]?.message).toContain('remit settle');
-    expect(bySuccessor('remit describe')[0]?.message).toContain('remit describe');
-    expect(bySuccessor('remit export')[0]?.message).toContain('remit export');
-    expect(bySuccessor('harness')[0]?.message).toContain('harness');
-    expect(RETIRED_ACTIONS.filter((entry) => entry.code !== ACTION_RETIRED).every((entry) => entry.successor === undefined)).toBe(true);
-    const registered = new Set(TOOL_REGISTRY.flatMap((tool) => tool.actions.map((action) => `${tool.name}.${action.name}`)));
-    expect(cut.filter((entry) => registered.has(`${entry.tool}.${entry.action}`))).toEqual([]);
   });
 });

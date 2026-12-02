@@ -376,10 +376,10 @@ describe('handleDoctor — verification-toolchain roster (task 009)', () => {
       () => benignProbes(),
     );
 
-    expect(ALL_CHECKS).toHaveLength(18);
+    expect(ALL_CHECKS).toHaveLength(16);
     expect(result.success).toBe(true);
     const data = result.data as { checks: CheckResult[] };
-    expect(data.checks).toHaveLength(18);
+    expect(data.checks).toHaveLength(16);
 
     const vt = data.checks.find((c) => c.name === 'verification-toolchain');
     expect(vt).toBeDefined();
@@ -388,13 +388,8 @@ describe('handleDoctor — verification-toolchain roster (task 009)', () => {
     expect(vt!.policyCells).toHaveLength(6);
   });
 
-  /**
-   * The block-drift check and the retired-hooks check both reach the output of
-   * the composer, not only the static list. The drift check has the `agent`
-   * category. It comes before the retired-hooks check, so a derived plan puts
-   * the block-write step before the hook-removal step.
-   */
-  it('HandleDoctorWithChecks_RosterIncludesBlockDriftAndRetiredHooks', async () => {
+  /** The block-drift check reaches the output of the composer. It has the agent category. */
+  it('HandleDoctorWithChecks_RosterIncludesBlockDrift', async () => {
     const ctx = fakeContext();
     const result = await handleDoctorWithChecks(
       { timeoutMs: 5000 },
@@ -407,12 +402,10 @@ describe('handleDoctor — verification-toolchain roster (task 009)', () => {
     const data = result.data as { checks: CheckResult[] };
     const names = data.checks.map((c) => c.name);
     expect(names).toContain('onramp-block-drift');
-    expect(names).toContain('retired-hooks-present');
+    expect(names).not.toContain('retired-hooks-present');
+    expect(names).not.toContain('retired-mcp-present');
 
     const drift = data.checks.find((c) => c.name === 'onramp-block-drift');
     expect(drift!.category).toBe('agent');
-    expect(names.indexOf('onramp-block-drift')).toBeLessThan(
-      names.indexOf('retired-hooks-present'),
-    );
   });
 });

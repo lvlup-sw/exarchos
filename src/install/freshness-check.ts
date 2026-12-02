@@ -7,8 +7,8 @@
  *
  * Policy for each dimension:
  *   - binary, plugin, skill, cache: any difference is stale and blocks.
- *   - schema: only a store newer than the binary blocks. An older store migrates
- *     forward on open. The store open path enforces the same rule with `SchemaVersionTooNewError`.
+ *   - schema: a store whose stamp is not the v3 stamp blocks.
+ *     The store open path refuses that directory with one message.
  */
 
 import { UNKNOWN_VERSION_SENTINEL, type InstallIdentity } from './install-identity.js';

@@ -20,11 +20,10 @@ const EXPECTED_CONSUMERS = [
   'src/events/atomic-appender.ts',
   'src/events/store.ts',
   /**
-   * The four SQLite files hold the declarations that the appender shares with the database. They are the
-   * error family, the DDL, the prepared statements and the wire types.
+   * The SQLite files hold the declarations that the appender shares with the database. They are the
+   * error family, the prepared statements and the wire types.
    */
   'src/storage/sqlite/errors.ts',
-  'src/storage/sqlite/schema.ts',
   'src/storage/sqlite/statements.ts',
   'src/storage/sqlite/wire-types.ts',
 ] as const;

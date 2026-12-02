@@ -602,6 +602,15 @@ const RETIRED_TEST_FILES: ReadonlyArray<{ path: string; subject: string }> = [
   { path: 'tools/conformance/src/parity/lifecycle-verbs.parity.test.ts', subject: 'src/projections/views/lifecycle/ps.ts' },
   { path: 'tests/unit/adapters/cli/cli.correlation-flags.test.ts', subject: 'src/projections/views/handlers/delegation-timeline.ts' },
   { path: 'tests/unit/projections/views/parity.test.ts', subject: 'src/projections/views/handlers/pipeline.ts' },
+  { path: 'tests/scripts/check-query-upcast-choke-point.test.ts', subject: 'tools/audit/gates/check-query-upcast-choke-point.mjs' },
+  { path: 'tests/unit/adapters/cli/retired-call.test.ts', subject: 'src/adapters/cli/retired-call.ts' },
+  { path: 'tests/unit/events/event-migration.test.ts', subject: 'src/events/event-migration.ts' },
+  { path: 'tests/unit/events/golden-log-replay.test.ts', subject: 'src/events/event-migration.ts' },
+  { path: 'tests/unit/install/operations/migration.test.ts', subject: 'src/install/operations/migration.ts' },
+  { path: 'tests/unit/workflow/migration.legacy.test.ts', subject: 'src/workflow/migration.ts' },
+  { path: 'tests/unit/workflow/migration.test.ts', subject: 'src/workflow/migration.ts' },
+  { path: 'tests/unit/verbs/onboard/hooks.test.ts', subject: 'src/verbs/onboard/hooks.ts' },
+  { path: 'tests/unit/verbs/doctor/checks/retired-hooks-present.test.ts', subject: 'src/verbs/doctor/checks/retired-hooks-present.ts' },
 ];
 
 describe('test inventory', () => {

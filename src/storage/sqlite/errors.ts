@@ -95,27 +95,16 @@ export class SqliteCorruptError extends Error {
   }
 }
 
+import { STORE_REMOVAL_MESSAGE } from './schema.js';
+
 /**
- * Thrown by `initialize()` when the persisted schema version is newer than
- * `SCHEMA_VERSION`. An older binary must not open a newer store, because it does
- * not know the newer invariants. An older store migrates forward on open. Like
- * {@link SqliteCorruptError}, this error stops lifecycle startup.
+ * Thrown by `initialize()` when the store stamp is not the v3 stamp.
+ * The message is the only refusal for an older store. Like {@link SqliteCorruptError}, this error stops startup.
  */
-export class SchemaVersionTooNewError extends Error {
-  override readonly name = 'SchemaVersionTooNewError';
-  readonly code = 'SCHEMA_VERSION_TOO_NEW';
-  constructor(
-    public readonly dbPath: string,
-    public readonly storeVersion: number,
-    public readonly binaryVersion: number,
-  ) {
-    super(
-      `Event store at ${dbPath} was written under schema version ${storeVersion}, ` +
-        `but this binary understands schema version ${binaryVersion}. A store written by a ` +
-        `newer Remit release must not be opened by an older one (downgrade is unsupported). ` +
-        `Upgrade the remit binary to a release that understands schema version ` +
-        `${storeVersion} (or newer), or point WORKFLOW_STATE_DIR at a store written by this ` +
-        `binary.`,
-    );
+export class OlderRemitStateError extends Error {
+  override readonly name = 'OlderRemitStateError';
+  readonly code = 'STORE_REMOVAL';
+  constructor(public readonly dbPath: string) {
+    super(STORE_REMOVAL_MESSAGE);
   }
 }

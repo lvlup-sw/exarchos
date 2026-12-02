@@ -26,6 +26,7 @@ const ALLOWED_CLOSURE = new Set([
   'src/index.ts',
   'src/logger.ts',
   'src/utils/paths.ts',
+  'src/storage/sqlite/schema.ts',
   'src/adapters/cli/version.ts',
 ]);
 

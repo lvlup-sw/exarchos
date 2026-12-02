@@ -102,13 +102,12 @@ describe('handleOrchestrate', () => {
   });
 
   describe('describe routing', () => {
-    /** describe refuses a retired orchestrate name with the code and the message of its row. */
-    it('HandleOrchestrate_DescribeOfARetiredCheck_RefusesWithItsRow', async () => {
+    /** describe refuses a name that the registry does not hold. */
+    it('HandleOrchestrate_DescribeOfAnUnknownCheck_Refuses', async () => {
       const result = await handleOrchestrate({ action: 'describe', actions: ['check_static_analysis'] }, CTX);
 
       expect(result.success).toBe(false);
-      expect(result.error?.code).toBe('ACTION_RETIRED');
-      expect(result.error?.message).toContain('Settle runs it as an internal step');
+      expect(result.error?.code).toBe('UNKNOWN_ACTION');
     });
 
     /** The file does not mock `describe`. It reads the schemas from the live registry. */

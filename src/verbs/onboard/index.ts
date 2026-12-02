@@ -14,8 +14,6 @@ import type { ToolResult } from '../../format.js';
 import type { CheckResult } from '../doctor/schema.js';
 import { runChecksOnly } from '../doctor/index.js';
 import { getAllWriters } from '../init/index.js';
-import { RETIRED_HOOKS_CHECK_NAME } from './hooks.js';
-import { cleanupLegacyWiring } from './legacy-wiring.js';
 import { installStep as defaultInstallStep } from './install.js';
 import { scaffoldNewRepo, type ScaffoldNewResult, type ScaffoldError as ScaffoldNewError } from './new.js';
 import { buildWriterDeps } from '../init/probes.js';
@@ -147,12 +145,6 @@ async function verify(
 
 /** Builds the {@link ApplyCtx} for a run. `--no-hooks` replaces the hook installer with a no-op. */
 function buildApplyCtx(deps: OnboardDeps, args: HandleOnboardArgs): ApplyCtx {
-  const cleanup = deps.installHook;
-  const installHook = cleanup
-    ? async (step: PlanStep, ctx: ApplyCtx) => {
-        if (step.key !== RETIRED_HOOKS_CHECK_NAME || !args.noHooks) await cleanup(step, ctx);
-      }
-    : undefined;
   const ctx: ApplyCtx = {
     repoRoot: deps.repoRoot,
     surface: args.surface ?? 'any',
@@ -161,7 +153,7 @@ function buildApplyCtx(deps: OnboardDeps, args: HandleOnboardArgs): ApplyCtx {
     writers: deps.writers,
     ...(deps.seed ? { seed: deps.seed } : {}),
     ...(deps.installStep ? { installStep: deps.installStep } : {}),
-    ...(installHook ? { installHook } : {}),
+    ...(deps.installHook ? { installHook: deps.installHook } : {}),
   };
   return ctx;
 }
@@ -329,7 +321,6 @@ export function defaultOnboardDeps(
     writers: getAllWriters(),
     runDoctorChecks: defaultRunDoctorChecks(ctx),
     installStep: defaultInstallStep,
-    installHook: cleanupLegacyWiring,
     ...(Object.keys(detectOptions).length > 0 ? { detectOptions } : {}),
   };
 }

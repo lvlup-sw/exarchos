@@ -3,6 +3,8 @@
  *
  * Records the stage sequence, done rule and rework bounds of each `(workflowType, track, synthesisPolicy)` row
  * from the built-in definitions. The stage template table must reproduce this golden without drift.
+ *
+ * @oracle-sources: ../../../src/workflow/definitions/step-locator.ts, ./__fixtures__/stage-golden.json
  */
 
 import * as fs from 'node:fs';

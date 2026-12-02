@@ -23,7 +23,6 @@ import {
   VACUITY_RETIRED,
   VACUITY_RETIRED_IDS,
 } from '../../src/output-schema-vacuity-allowlist.js';
-import { RETIRED_ACTIONS } from '../../src/registry/retired-actions.js';
 import { VACUITY_SEED_KEY_SET_DIGEST } from '../../tools/conformance/src/output-schema-seed-pin.js';
 import {
   isDeclaredOutputSchema,
@@ -402,8 +401,9 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
     const currentIdOf = (retiredId: string): string =>
       retiredId === 'remit_view.stack_place' ? 'remit_orchestrate.stack_place' : retiredId;
 
-    const deletedIds = new Set(RETIRED_ACTIONS.map((entry) => `${entry.tool}.${entry.action}`));
     const census = censusLiveOutputSchemas();
+    const liveIds = new Set([...census.substantive, ...census.vacuous]);
+    const deletedIds = new Set(retiredIds.filter((id) => !liveIds.has(id) && !liveIds.has(currentIdOf(id))));
     for (const id of retiredIds) {
       expect(VACUITY_ALLOWLIST_IDS).not.toContain(id);
       if (deletedIds.has(id) || deletedIds.has(currentIdOf(id))) {
@@ -412,7 +412,8 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
         expect(census.substantive).toContain(currentIdOf(id));
       }
     }
-    expect([...deletedIds].filter((id) => retiredIds.includes(id)).sort()).toEqual([
+    const deletedRetired = [...deletedIds].filter((id) => retiredIds.includes(id)).sort();
+    const pinnedRetired = [
       'remit_orchestrate.add_pr_comment',
       'remit_orchestrate.agent_spec',
       'remit_orchestrate.assess_refactor_scope',
@@ -516,8 +517,11 @@ describe('DR-4: outputSchema vacuity is unconstructible', () => {
       'remit_view.quality_correlation',
       'remit_view.quality_hints',
       'remit_view.session_provenance',
+      'remit_view.stack_place',
       'remit_view.team_performance',
-    ].sort());
+    ].sort();
+    expect(deletedRetired.filter((id) => !pinnedRetired.includes(id))).toEqual([]);
+    expect(pinnedRetired.filter((id) => !deletedRetired.includes(id))).toEqual([]);
 
     const retirementShape = (entry: { owner: string; retiredAt: string }): boolean =>
       entry.owner.length > 0 && /^\d{4}-\d{2}-\d{2}$/.test(entry.retiredAt);

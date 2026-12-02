@@ -276,7 +276,8 @@ describe('SqliteBackend Schema', () => {
 
     expect(tables).toContain('events');
     expect(tables).toContain('workflow_state');
-    expect(tables).toContain('outbox');
+    expect(tables).toContain('streams');
+    expect(tables).not.toContain('outbox');
     expect(tables).toContain('view_cache');
     expect(tables).toContain('sequences');
     expect(tables).toContain('schema_version');

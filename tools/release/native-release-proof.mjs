@@ -1,26 +1,20 @@
 /** Installs real signed native assets and exercises the installed binaries in isolated homes. */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { createReadStream, createWriteStream } from 'node:fs';
-import { cp, mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
+import { cp, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
 import { spawnCommand } from '../../dist/utils/process.js';
 
 const manifestName = 'remit-release-manifest.json';
-const stableVersion = '2.15.0';
-const stableCommit = 'a3a7dc0bd08729aaf028a800d80b20b1b340ef05';
 const windows = process.platform === 'win32';
 const executable = windows ? 'remit.exe' : 'remit';
 const root = process.env.REMIT_PROOF_ROOT;
 assert(root && path.isAbsolute(root), 'REMIT_PROOF_ROOT must be an absolute scratch directory');
 const repo = process.cwd();
 const candidateVersion = JSON.parse(await readFile('package.json', 'utf8')).version;
-const legacyFeature = 'upgrade-from-2-15';
-
 function scenario(name) {
   const dir = path.join(root, name);
   const home = path.join(dir, 'home');
@@ -38,7 +32,6 @@ const helperAsset = path.join(root, helperName);
 let blockForge = false;
 
 const clean = scenario('clean');
-const upgrade = scenario('upgrade');
 
 function environment(target, extra = {}) {
   const allowed = new Set(['PATH', 'COMSPEC', 'SYSTEMROOT', 'WINDIR', 'PATHEXT', 'TEMP', 'TMP', 'TMPDIR']);
@@ -107,23 +100,6 @@ async function bytesHash(file) {
   return hash.digest('hex');
 }
 
-async function stageStable(directory, names, priorManifest) {
-  await mkdir(directory);
-  const base = 'https://github.com/lvlup-sw/remit/releases/download/v' + stableVersion;
-  await Promise.all(names.map(async (name) => {
-    if (process.env.REMIT_PROOF_STABLE_ASSETS) {
-      await cp(path.join(process.env.REMIT_PROOF_STABLE_ASSETS, name), path.join(directory, name));
-      return;
-    }
-    const response = await fetch(base + '/' + name, { signal: AbortSignal.timeout(180_000) });
-    assert(response.ok && response.body, 'Cannot fetch prior signed release asset: ' + name + ' ' + response.status);
-    await pipeline(Readable.fromWeb(response.body), createWriteStream(path.join(directory, name)));
-  }));
-  const signed = JSON.parse(await readFile(path.join(directory, priorManifest), 'utf8'));
-  assert.equal(signed.manifest.version, stableVersion);
-  assert.equal(signed.manifest.source.commit, stableCommit);
-}
-
 async function withOrigin(directory, version, names, work) {
   const routes = new Map(names.map((name) => ['/download/v' + version + '/' + name, path.join(directory, name)]));
   const server = createServer((request, response) => {
@@ -159,20 +135,6 @@ async function install(target, version, directory, names, prior) {
   assert.equal(stdout.trim(), version);
 }
 
-async function upgradeFileHashes(state) {
-  const home = upgrade.home;
-  const hashes = {
-    '.claude.json': await bytesHash(path.join(home, '.claude.json')),
-    '.claude/settings.json': await bytesHash(path.join(home, '.claude', 'settings.json')),
-  };
-  const files = await readdir(state, { recursive: true, withFileTypes: true });
-  for (const file of files.filter((entry) => entry.isFile())) {
-    const absolute = path.join(file.parentPath, file.name);
-    hashes[path.relative(home, absolute)] = await bytesHash(absolute);
-  }
-  return hashes;
-}
-
 async function installScenarios() {
   const osTarget = windows ? 'windows' : process.platform;
   const nativeTarget = osTarget + '-' + os.arch();
@@ -189,61 +151,24 @@ async function installScenarios() {
   assert.equal(candidateDigest, 'sha256:' + await bytesHash(path.join(candidate, asset)));
 
   await mkdir(root);
-  await Promise.all([initScenario(clean), initScenario(upgrade)]);
-  const stable = path.join(root, 'stable');
-  const priorSource = async file => checked('git', ['show', stableCommit + ':' + file], { env: process.env });
-  const priorPackage = JSON.parse(await priorSource('package.json'));
-  assert.equal(priorPackage.version, stableVersion);
-  const product = priorPackage.name.split('/').at(-1);
-  assert.match(product, /^[a-z][a-z0-9-]*$/);
-  const priorManifest = product + '-release-manifest.json';
-  const priorAsset = product + '-' + nativeTarget + (windows ? '.exe' : '');
-  const priorNames = [priorAsset, priorAsset + '.sha512', priorManifest];
-  await stageStable(stable, priorNames, priorManifest);
-  const installerFile = 'get-' + product + (windows ? '.ps1' : '.sh');
-  const installer = path.join(stable, installerFile);
-  await writeFile(installer, await priorSource('tools/release/' + installerFile));
-  const oldInstall = { ...upgrade, binary: path.join(upgrade.installDir, product + (windows ? '.exe' : '')) };
-  await install(oldInstall, stableVersion, stable, priorNames, { product, installer });
-  const legacyState = path.join(upgrade.home, '.claude', 'workflow-state');
-  await call(oldInstall, ['wf', 'init', '-f', legacyFeature, '-t', 'feature'], { WORKFLOW_STATE_DIR: legacyState });
-  await call(oldInstall, ['wf', 'update', '-f', legacyFeature, '--updates', '{"artifacts":{"spec":"preserved-v2.15.md"}}'], {
-    WORKFLOW_STATE_DIR: legacyState,
-  });
-  await mkdir(path.join(upgrade.home, '.claude'), { recursive: true });
-  await writeFile(path.join(upgrade.home, '.claude.json'), JSON.stringify({ mcpServers: {
-    remit: { command: 'remit', args: ['mcp'] },
-    other: { command: 'unrelated-helper', args: [] },
-  } }));
-  await writeFile(path.join(upgrade.home, '.claude', 'settings.json'), JSON.stringify({ hooks: { SessionStart: [
-    { hooks: [{ type: 'command', command: 'remit session-start' }] },
-  ] } }));
-  const saved = await upgradeFileHashes(legacyState);
-  await Promise.all([
-    install(clean, candidateVersion, candidate, names),
-    install(upgrade, candidateVersion, candidate, names),
-  ]);
-  assert(Object.keys(saved).some((name) => name.startsWith(path.relative(upgrade.home, legacyState) + path.sep)));
-  await install(upgrade, candidateVersion, candidate, names);
-  assert.deepEqual(await upgradeFileHashes(legacyState), saved);
-  await unlink(upgrade.binary);
-  await assertMissing(upgrade.binary);
-  assert.deepEqual(await upgradeFileHashes(legacyState), saved);
-  await install(upgrade, candidateVersion, candidate, names);
-  assert.deepEqual(await upgradeFileHashes(legacyState), saved);
+  await initScenario(clean);
+  await install(clean, candidateVersion, candidate, names);
+  await unlink(clean.binary);
+  await assertMissing(clean.binary);
+  await install(clean, candidateVersion, candidate, names);
   const component = signed.manifest.assets.find((item) => item.name === helperName);
   assert(component, 'The signed manifest must cover the opt-in native Testgen helper');
   const source = path.join(candidate, helperName);
   assert.equal('sha256:' + await bytesHash(source), component.digest);
   await cp(source, helperAsset);
-  for (const target of [clean, upgrade]) {
+  for (const target of [clean]) {
     await cp(path.join(repo, 'rendered', 'skills'), path.join(target.packageRoot, 'rendered', 'skills'), { recursive: true });
     await cp(path.join(repo, '.codex-plugin'), path.join(target.packageRoot, '.codex-plugin'), { recursive: true });
     await cp(path.join(repo, '.claude-plugin'), path.join(target.packageRoot, '.claude-plugin'), { recursive: true });
     await cp(path.join(repo, 'plugin.json'), path.join(target.packageRoot, 'plugin.json'));
     await cp(path.join(repo, 'skills'), path.join(target.packageRoot, 'skills'), { recursive: true });
   }
-  console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including upgrade from v' + stableVersion + ', repeated install and uninstall/reinstall');
+  console.log('Verified signed ' + nativeTarget + ' installs for ' + actualCommit + ', including repeated install and uninstall/reinstall');
 }
 
 async function assertMissing(file) {
@@ -284,16 +209,11 @@ async function verifyInstalled() {
     await writeFile(path.join(forgeDir, forge + (windows ? '.cmd' : '')), shim, { mode: 0o755 });
   }
   blockForge = true;
-  const store = path.join(upgrade.home, '.claude', 'workflow-state');
-  const databases = (await readdir(store)).filter(file => file.endsWith('.db'));
-  assert.equal(databases.length, 1, 'The prior release initialized exactly one state database');
-  await call(upgrade, ['doctor', '--import-store', path.join(store, databases[0])]);
-  for (const target of [clean, upgrade]) {
+  for (const target of [clean]) {
     await call(target, ['onboard', '--runtime', 'claude,codex']);
     const doctor = await call(target, ['doctor']);
-    for (const name of ['retired-mcp-present', 'retired-hooks-present', 'onramp-block-drift']) {
-      assert.equal(doctor.checks.find((check) => check.name === name)?.status, 'Pass', name);
-    }
+    assert.equal(doctor.checks.find((check) => check.name === 'onramp-block-drift')?.status, 'Pass');
+    assert.equal(doctor.checks.some((check) => check.name === 'retired-mcp-present' || check.name === 'retired-hooks-present'), false);
     await verifyPackagedRuntimes(target);
     for (const command of ['mcp', 'session-start', 'session-end', 'subagent-stop', 'verify-worktree-boundary']) {
       const result = await run(target.binary, [command], { env: environment(target), cwd: target.checkout });
@@ -306,16 +226,6 @@ async function verifyInstalled() {
   }
   await assertMissing(path.join(clean.home, '.claude.json'));
   await assertMissing(path.join(clean.home, '.claude', 'settings.json'));
-  const archived = await call(upgrade, ['describe', '-f', legacyFeature]);
-  assert.equal(archived.workflowExists, true);
-  assert.equal(archived.artifacts.spec, 'preserved-v2.15.md');
-  const archive = await call(upgrade, ['export', '-f', legacyFeature, '-o', 'legacy-history.zip']);
-  assert.equal(archive.workflowExists, true);
-  assert.equal(archive.exported, true);
-  assert(archive.eventCount >= 2, 'Export must include the legacy workflow events');
-  assert.equal(await bytesHash(path.join(upgrade.checkout, 'legacy-history.zip')), archive.contentHash);
-  const userConfig = JSON.parse(await readFile(path.join(upgrade.home, '.claude.json'), 'utf8'));
-  assert.deepEqual(userConfig.mcpServers, { other: { command: 'unrelated-helper', args: [] } });
 
   const testgenOptions = { env: environment(clean), cwd: clean.checkout };
   await assertMissing(path.join(clean.home, '.remit', 'testgen'));

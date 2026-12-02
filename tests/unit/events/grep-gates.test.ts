@@ -58,7 +58,6 @@ describe('Grep Gates (Wave 1, R-1, #1313)', () => {
 
     const exempt = new Set<string>([
       join(SRC_ROOT, 'storage', 'sqlite-backend.ts'),
-      join(SRC_ROOT, 'events', 'event-migration.ts'),
       join(SRC_ROOT, '../tests/unit/events/grep-gates.test.ts'),
     ]);
 

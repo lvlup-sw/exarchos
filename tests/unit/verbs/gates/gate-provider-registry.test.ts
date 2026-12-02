@@ -7,7 +7,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
-import { RETIRED_ACTIONS } from '../../../../src/registry/retired-actions.js';
 import { withInternalSteps } from '../../../../src/registry/internal-steps.js';
 import {
   BUILTIN_GATE_PROVIDER_REGISTRY,
@@ -136,7 +135,6 @@ describe('gate provider registry', () => {
     for (const provider of BUILTIN_GATE_PROVIDER_REGISTRY.list()) {
       expect(provider.providerRef).toBe(provider.actionName);
       if (RETIRED_GATE_CLASSES.has(provider.gateClass)) {
-        expect(RETIRED_ACTIONS.some((entry) => entry.tool === 'remit_orchestrate' && entry.action === provider.actionName)).toBe(true);
         expect(ownedActions.filter((action) => action.gate?.gateClass === provider.gateClass)).toEqual([]);
         continue;
       }

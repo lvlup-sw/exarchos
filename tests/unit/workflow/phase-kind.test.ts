@@ -8,17 +8,20 @@ import {
 import type { ResolvedGate, ResolveGateSetCtx } from '../../../src/workflow/phase-kind.js';
 import { resolveVerificationPolicy } from '../../../src/workflow/verification-policy-resolver.js';
 import type { RiskTier } from '../../../src/workflow/verification-policy.js';
-import { RETIRED_ACTIONS, TOOL_REGISTRY, retiredActionOf } from '../../../src/registry.js';
+import { TOOL_REGISTRY } from '../../../src/registry.js';
 import { getRequiredReviews } from '../../../src/workflow/review-contract.js';
 import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
 import { compileDecideDefinition } from '../../../src/workflow/decide/edges.js';
 
 /** The plan checks that prepare runs at the standard depth: each prepare plan check row except the deep exploration check. */
 function standardPreparePlanChecks(): ReadonlySet<string> {
-  return new Set(
-    RETIRED_ACTIONS.filter((entry) => entry.successor === 'prepare plan check' && entry.action !== 'check_exploration_depth')
-      .map((entry) => entry.action),
-  );
+  return new Set([
+    'check_task_decomposition',
+    'check_plan_coverage',
+    'spec_coverage_check',
+    'check_provenance_chain',
+    'generate_traceability',
+  ]);
 }
 
 describe('KIND_OBLIGATIONS', () => {
@@ -192,7 +195,6 @@ describe('plan-structure resolver (DR-9)', () => {
     expect(planChain.some(isDesignCompleteness)).toBe(false);
 
     expect(TOOL_REGISTRY.flatMap((t) => t.actions).some((a) => a.name === 'check_design_completeness')).toBe(false);
-    expect(retiredActionOf('remit_orchestrate', { action: 'check_design_completeness' })?.successor).toBe('skill text');
   });
 
   /** The `deep` rung adds `check_exploration_depth` after the five gates of `standard`. */

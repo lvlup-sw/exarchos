@@ -418,12 +418,8 @@ export function detectActiveStoreDivergence(
  * that this surface ignores. It also names the env var that pins one store, and the
  * env var that accepts two.
  */
-export function describeStoreDivergence(d: ActiveStoreDivergence): string {
-  return (
-    `Event-store divergence: the canonical store is ${d.activePath}. A legacy store also exists at ${d.otherPath}. ` +
-    `Use remit doctor --migrate-store to move a legacy-only store. If both stores contain ` +
-    `state, use WORKFLOW_STATE_DIR to select one explicitly, or set ${ALLOW_STORE_DIVERGENCE_ENV}=1 to accept the split.`
-  );
+export function describeStoreDivergence(_d: ActiveStoreDivergence): string {
+  return 'This state directory is from an older Remit. Remove it and start again.';
 }
 
 /**
