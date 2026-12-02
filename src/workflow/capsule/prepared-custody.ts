@@ -10,6 +10,7 @@ import { WorkflowDefinitionV1Schema, type WorkflowDefinitionV1 } from '@lvlup-sw
 import { readDesignRecord } from '../design-record/read.js';
 import type { DesignRecordSnapshot } from '../design-record/schema.js';
 import { validateDesignRecord } from '../design-record/validate.js';
+import { stagePathForDefinitionVersion } from '../stages/kernel.js';
 
 export interface PreparedAuthorityRow {
   readonly streamId: string;
@@ -61,6 +62,11 @@ export function selectPreparedAuthority(
     typed ||= marker !== undefined;
     const record = WorkflowPreparedData.parse(row.data);
     if (record.workflowId !== streamId) throw new Error('Prepared row workflow identity mismatch');
+    const policy = compilerPolicy(record.compilerVersion);
+    if (marker !== undefined && policy.integration && !policy.workflowStages
+      && stagePathForDefinitionVersion(record.workflowType, record.definitionVersion) === undefined) {
+      throw new Error('Prepared capsule predates the fixed stage paths. Start a new workflow from an approved typed plan.');
+    }
     selected = { streamId, sequence: row.sequence, tail, identity: contentDigest(row), record, kind: typed ? 'typed' : 'legacy' };
   }
   return selected;
