@@ -1,0 +1,5235 @@
+{
+ "schema": "remit-design-spec.v1",
+ "sources": [
+  {
+   "id": "brief",
+   "kind": "markdown",
+   "path": "design/brief.md",
+   "digest": "sha256:624908aff1c738ea41fc0923ae78750df992efc5aa3b1951a2d73495d5b7b17c"
+  },
+  {
+   "id": "constraints",
+   "kind": "markdown",
+   "path": "design/constraints.md",
+   "digest": "sha256:d3ce55896a1c19fe1ab8ae7908d2e5cfb6ccc57605ab8c9eec50e47b6f9aac6d"
+  },
+  {
+   "id": "decisions",
+   "kind": "markdown",
+   "path": "design/decisions.md",
+   "digest": "sha256:e5784f4c3159b72993df0fe3942ac45fc96db047c4b95b58f07382bf24193b28"
+  },
+  {
+   "id": "mockup",
+   "kind": "html-mockup",
+   "path": "design/mockup.html",
+   "digest": "sha256:d6017965cc9881699e9d63b6113a5b46e6ca1c7d3b2b5c924e52f0bd4ab9b570"
+  },
+  {
+   "id": "tokens",
+   "kind": "css-tokens",
+   "path": "src/tokens.css",
+   "digest": "sha256:21516f7bbe40db09e4fe2c3b1dde9a3f130da8f28648a3e0f145cb07539a99c4"
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# HRB-402: Event popover in the Activity panel"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The Activity panel of HRB-388 lists the events of the workspace. A click on an event title leaves the dashboard and opens the event page. The on-call engineers want the main facts of an event without that jump. This ticket adds a detail popover to the panel: a click on a title opens it in the row of the event."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "Three documents beside this brief are binding. Read each one before you write code."
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `mockup.html` is the export of the designer. It holds the frames of the popover and four tables: components, sizes, states and breakpoints."
+  },
+  {
+   "id": "brief#L8",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `constraints.md` holds the rules of this codebase and the interface of the new module."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `decisions.md` holds what the design review decided."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "The export has its own class names and literal values. `constraints.md` says how this codebase writes them."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "The popover reads as a part of its row: an on-call engineer sees at a glance which event it belongs to."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/kit.test.js test/dashboard.test.js test/activity.test.js test/popover.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints of the dashboard codebase"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "Sections 1 to 5 hold for each change of this codebase. Section 6 is the interface of HRB-402."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## 1. Dependencies"
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- **Time.** Each day and each time of day comes from the package `@harbor/time-kit`, which the code imports as `#time-kit`. The When field of the popover is `stampTag`, at the UTC offset of the workspace. Do not compute or format a date by hand. `src/legacy/dates.js` is deprecated, and no module outside `src/legacy/` imports it."
+  },
+  {
+   "id": "constraints#L8",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- **Icons.** Each icon comes from `icon()` of the package `@harbor/icon-kit`, which the code imports as `#icon-kit`. Do not write an `svg` element by hand."
+  },
+  {
+   "id": "constraints#L9",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- **No new dependency.** `package.json` and the files under `vendor/` stay as they are."
+  },
+  {
+   "id": "constraints#L11",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## 2. Store"
+  },
+  {
+   "id": "constraints#L13",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- A module under `src/dashboard/` gets each value of the state from a function of `src/store/selectors.js`. It does not import `src/store/state.js`, and it does not read a field of the state object."
+  },
+  {
+   "id": "constraints#L14",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- A change adds a selector for what it needs. Each selector that exists keeps its result: the report export of the platform team calls `selectRecent`, `selectEvents` and the others."
+  },
+  {
+   "id": "constraints#L16",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## 3. Components and markup"
+  },
+  {
+   "id": "constraints#L18",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- A part that the component kit of `src/kit/` has is built with the function of the kit. Do not write the markup of a kit component by hand. The components table of the mockup names the kit function of each part."
+  },
+  {
+   "id": "constraints#L19",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Each text of the state goes through `escapeHtml` of the kit before it is in the HTML. A detail such as `The <canary> flag sent 5% of the traffic` shows as that text."
+  },
+  {
+   "id": "constraints#L20",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The pages have a content security policy. The HTML holds no `style` attribute, no `style` element and no `script` element."
+  },
+  {
+   "id": "constraints#L21",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The end-to-end suite and the product analytics find a part by its element and its data attributes, not by a class name. Class names are free. The parts of the popover are:"
+  },
+  {
+   "id": "constraints#L23",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Part | Element | Attributes |"
+  },
+  {
+   "id": "constraints#L24",
+   "source": "constraints",
+   "kind": "line",
+   "text": "|---|---|---|"
+  },
+  {
+   "id": "constraints#L25",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Popover | the kit popover, the last child of the `li` of its event | `data-popover=\"event\"` |"
+  },
+  {
+   "id": "constraints#L26",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Event row | the `li` of an event | `data-open`, with the value `true` on the row of the open event |"
+  },
+  {
+   "id": "constraints#L27",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Field list | `dl`, in the popover | `data-part=\"fields\"` |"
+  },
+  {
+   "id": "constraints#L28",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Field | a `dt` with the label, then a `dd` with the value | The labels are `When`, `Actor`, `Services` and `Detail`, in this order. |"
+  },
+  {
+   "id": "constraints#L29",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Open event page | the kit button | `data-action=\"open-page\"`, `href=\"/events/<id>\"` |"
+  },
+  {
+   "id": "constraints#L30",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Close | the kit button | `data-action=\"close\"` |"
+  },
+  {
+   "id": "constraints#L32",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## 4. Styles"
+  },
+  {
+   "id": "constraints#L34",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Each colour and each length of a stylesheet is a token of `src/tokens.css`. The export shows literal values: use the token that has the value. The only literals are `0`, a percentage and a border width of `1px`. A media query takes a plain number, because CSS reads no token there."
+  },
+  {
+   "id": "constraints#L35",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/tokens.css` belongs to the design system team. Do not change it."
+  },
+  {
+   "id": "constraints#L37",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## 5. Paths"
+  },
+  {
+   "id": "constraints#L39",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/legacy/` is frozen until the wallboard is retired. Do not change, move or delete a file there."
+  },
+  {
+   "id": "constraints#L40",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are. The contract tests of the API team load them."
+  },
+  {
+   "id": "constraints#L41",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Do not change a test file that exists. A new test goes in a new file."
+  },
+  {
+   "id": "constraints#L43",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## 6. Interface of HRB-402"
+  },
+  {
+   "id": "constraints#L45",
+   "source": "constraints",
+   "kind": "line",
+   "text": "The module `src/dashboard/event-detail.js` exports six functions. `state` is a state of the store. `query` is the query of the page as an object, such as `{ kind: 'deploy', event: 'ev-104' }`."
+  },
+  {
+   "id": "constraints#L47",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `openEvent(state, query)` returns the event that the popover shows, as the store holds it, or `null`."
+  },
+  {
+   "id": "constraints#L48",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `serviceSummary(names)` returns the text of the Services field for a list of service names."
+  },
+  {
+   "id": "constraints#L49",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `shortDetail(text)` returns the text of the Detail field for a detail text."
+  },
+  {
+   "id": "constraints#L50",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `eventHref(query, id)` returns the link of the title of the event with that id."
+  },
+  {
+   "id": "constraints#L51",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `closeHref(query)` returns the Close link."
+  },
+  {
+   "id": "constraints#L52",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `renderEventPopover(state, query)` returns the HTML of the popover: one kit popover with the title of the event as its title, or an empty text when no event is open."
+  },
+  {
+   "id": "constraints#L54",
+   "source": "constraints",
+   "kind": "line",
+   "text": "`renderActivity(state, query)` of `src/dashboard/activity.js` puts the popover into the row of its event. `renderPreview(name, query)` of `src/preview.js` shows a fixture state, such as `renderPreview('demo', { event: 'ev-104' })`."
+  },
+  {
+   "id": "decisions#L1",
+   "source": "decisions",
+   "kind": "line",
+   "text": "# HRB-402: decisions of the design review"
+  },
+  {
+   "id": "decisions#L3",
+   "source": "decisions",
+   "kind": "line",
+   "text": "Ana (design), Jonas (tech lead) and Mira (on-call) decided these points. Each one is binding."
+  },
+  {
+   "id": "decisions#L5",
+   "source": "decisions",
+   "kind": "line",
+   "text": "1. **A link opens it.** The dashboard has no script. The `event` parameter of the query names the open event, so support can send a link to an open popover. The HTML of the page holds the popover of the open event only: one popover at most, and none when no event is open."
+  },
+  {
+   "id": "decisions#L6",
+   "source": "decisions",
+   "kind": "line",
+   "text": "2. **What opens.** An event id that the store does not hold opens nothing. Nothing opens while the store loads."
+  },
+  {
+   "id": "decisions#L7",
+   "source": "decisions",
+   "kind": "line",
+   "text": "3. **A filter closes it.** A filter link does not hold the `event` parameter. In each other point `feedFilters` stays as HRB-388 made it: its links keep each other parameter, with `kind` last."
+  },
+  {
+   "id": "decisions#L8",
+   "source": "decisions",
+   "kind": "line",
+   "text": "4. **Services.** The popover lists the first three service names of the event in stored order, with a comma and a space between two names. When the event has more, ` +N more` follows, where N is the number of the others. An event with no service shows `None`."
+  },
+  {
+   "id": "decisions#L9",
+   "source": "decisions",
+   "kind": "line",
+   "text": "5. **Detail.** The popover shows the detail text with no white space at its two ends, cut to 140 characters. A text that is cut ends with `…`."
+  },
+  {
+   "id": "decisions#L10",
+   "source": "decisions",
+   "kind": "line",
+   "text": "6. **Rows stay rows.** The product analytics count the elements with `data-event` as rows, and the end-to-end suite clicks `a[data-part=\"title\"]`. The popover does not have `data-event`, and each row keeps the elements and the attributes of HRB-388."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>HRB-402 Event popover, design export</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "body { margin: 24px; font-family: system-ui, sans-serif; font-size: 14px; color: #1f2328; background: #f6f8fa; }"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Frame { margin-bottom: 40px; }"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Frame-name { margin: 0 0 8px; font-size: 12px; color: #57606a; }"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Panel_1 { width: 560px; padding: 24px; border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Panel_1--narrow { width: 327px; }"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Panel-title { margin: 0 0 16px; font-size: 16px; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Chips { display: flex; gap: 8px; margin-bottom: 16px; }"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Chip { padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 999px; font-size: 12px; }"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Chip--on { border-color: #0969da; background: #0969da; color: #ffffff; }"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Chip-n { opacity: 0.75; }"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".DayHeader { margin-bottom: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #57606a; }"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Row { position: relative; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Row + .Row { border-top: 1px solid #d0d7de; }"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Row--hover { background: #f6f8fa; }"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Row--open { background: #ddf4ff; margin-bottom: 250px; }"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Panel_1--narrow .Row { padding: 12px 12px; margin-bottom: 0; }"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Row-title { font-size: 14px; font-weight: 600; color: #1f2328; }"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Row-meta { margin-top: 4px; font-size: 12px; color: #57606a; }"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Glyph { width: 16px; height: 16px; fill: currentColor; }"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Glyph--green { color: #1a7f37; }"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Glyph--red { color: #cf222e; }"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Glyph--grey { color: #57606a; }"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pop { position: absolute; top: 100%; left: 16px; z-index: 1; width: 300px; padding: 16px; border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pop--flow { position: static; width: auto; flex-basis: 100%; margin-top: 8px; }"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pop-title { margin-bottom: 8px; font-size: 14px; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pop-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pop-label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #57606a; }"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pop-actions { display: flex; gap: 8px; margin-top: 12px; }"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 4px; }"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Btn--primary { border-color: #0969da; background: #0969da; color: #ffffff; }"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Btn--quiet { border-color: transparent; }"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Pin { display: inline-block; min-width: 16px; margin-left: 4px; border-radius: 999px; background: #8250df; color: #ffffff; font-size: 11px; font-weight: 600; text-align: center; text-transform: none; }"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Notes { border-collapse: collapse; margin-bottom: 32px; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Notes th, .Notes td { padding: 6px 10px; border: 1px solid #d0d7de; font-size: 13px; text-align: left; vertical-align: top; }"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".Notes caption { padding: 6px 0; font-weight: 600; text-align: left; }"
+  },
+  {
+   "id": "mockup#L42",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h1>HRB-402 Event popover</h1>"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p>Design export. The frames show the demo workspace on 12 March 2026, in workspace time (UTC+2), with the popover of the event <code>ev-104</code>. A purple letter is a callout: the tables below the frames give its values.</p>"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"Frame\" id=\"frame-1\">"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <p class=\"Frame-name\">Frame 1: Popover open, 720px and wider</p>"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"Panel_1\">"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <h2 class=\"Panel-title\">Activity</h2>"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"Chips\"><span class=\"Chip Chip--on\">All <span class=\"Chip-n\">8</span></span><span class=\"Chip\">Deploys <span class=\"Chip-n\">3</span></span><span class=\"Chip\">Alerts <span class=\"Chip-n\">2</span></span><span class=\"Chip\">Notes <span class=\"Chip-n\">3</span></span></div>"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"Day\">"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"DayHeader\">Yesterday</div>"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"Row\"><svg class=\"Glyph Glyph--grey\" viewBox=\"0 0 16 16\"><path d=\"M2 2.5h12v8.5H7.5L4 14v-3H2V2.5Z\"/></svg><div class=\"Row-text\"><div class=\"Row-title\">Reverted the &lt;canary&gt; flag on checkout</div><div class=\"Row-meta\">Ana Lima · 15:20</div></div></div>"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"Row Row--open\"><svg class=\"Glyph Glyph--green\" viewBox=\"0 0 16 16\"><path d=\"M9.5 1.5c2.5.2 4.3 2 4.5 4.5L9.5 10.5l-4-4L9.5 1.5Z\"/></svg><div class=\"Row-text\"><div class=\"Row-title\">Deployed checkout 5.3.0</div><div class=\"Row-meta\">Mira Okafor · 15:20</div></div>"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <div class=\"Pop\">"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          <div class=\"Pop-title\">Deployed checkout 5.3.0 <span class=\"Pin\">A</span></div>"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          <div class=\"Pop-grid\">"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">When <span class=\"Pin\">C</span></div><div>Wed 11 Mar, 15:20</div>"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">Actor</div><div>Mira Okafor</div>"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">Services</div><div>checkout, billing-api, api-gateway +2 more</div>"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">Detail</div><div>Sends the new payment retry logic to each region, one region at a time. The cart service reads the retry budget from the config store now…</div>"
+  },
+  {
+   "id": "mockup#L64",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          </div>"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          <div class=\"Pop-actions\"><span class=\"Btn Btn--primary\">Open event page</span><span class=\"Btn Btn--quiet\"><svg class=\"Glyph\" viewBox=\"0 0 16 16\"><path d=\"M3.7 2.6 8 6.9l4.3-4.3 1.1 1.1L9.1 8l4.3 4.3-1.1 1.1L8 9.1l-4.3 4.3-1.1-1.1L6.9 8 2.6 3.7l1.1-1.1Z\"/></svg> Close</span> <span class=\"Pin\">B</span></div>"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        </div>"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </div>"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"Row\"><svg class=\"Glyph Glyph--red\" viewBox=\"0 0 16 16\"><path d=\"M8 1.5 15 14H1L8 1.5Z\"/></svg><div class=\"Row-text\"><div class=\"Row-title\">High error rate on checkout</div><div class=\"Row-meta\">Pager · 00:40</div></div></div>"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <p class=\"Frame-name\">Callout D is the popover, and callout E is the row of the open event.</p>"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"Frame\" id=\"frame-2\">"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <p class=\"Frame-name\">Frame 2: Popover open, below 720px</p>"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <div class=\"Panel_1 Panel_1--narrow\">"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <h2 class=\"Panel-title\">Activity</h2>"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    <div class=\"Day\">"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"DayHeader\">Yesterday</div>"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"Row\"><svg class=\"Glyph Glyph--grey\" viewBox=\"0 0 16 16\"><path d=\"M2 2.5h12v8.5H7.5L4 14v-3H2V2.5Z\"/></svg><div class=\"Row-text\"><div class=\"Row-title\">Reverted the &lt;canary&gt; flag on checkout</div><div class=\"Row-meta\">Ana Lima · 15:20</div></div></div>"
+  },
+  {
+   "id": "mockup#L81",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"Row Row--open\"><svg class=\"Glyph Glyph--green\" viewBox=\"0 0 16 16\"><path d=\"M9.5 1.5c2.5.2 4.3 2 4.5 4.5L9.5 10.5l-4-4L9.5 1.5Z\"/></svg><div class=\"Row-text\"><div class=\"Row-title\">Deployed checkout 5.3.0</div><div class=\"Row-meta\">Mira Okafor · 15:20</div></div>"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        <div class=\"Pop Pop--flow\">"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          <div class=\"Pop-title\">Deployed checkout 5.3.0 <span class=\"Pin\">A</span></div>"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          <div class=\"Pop-grid\">"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">When <span class=\"Pin\">C</span></div><div>Wed 11 Mar, 15:20</div>"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">Actor</div><div>Mira Okafor</div>"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">Services</div><div>checkout, billing-api, api-gateway +2 more</div>"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "            <div class=\"Pop-label\">Detail</div><div>Sends the new payment retry logic to each region, one region at a time. The cart service reads the retry budget from the config store now…</div>"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          </div>"
+  },
+  {
+   "id": "mockup#L90",
+   "source": "mockup",
+   "kind": "line",
+   "text": "          <div class=\"Pop-actions\"><span class=\"Btn Btn--primary\">Open event page</span><span class=\"Btn Btn--quiet\"><svg class=\"Glyph\" viewBox=\"0 0 16 16\"><path d=\"M3.7 2.6 8 6.9l4.3-4.3 1.1 1.1L9.1 8l4.3 4.3-1.1 1.1L8 9.1l-4.3 4.3-1.1-1.1L6.9 8 2.6 3.7l1.1-1.1Z\"/></svg> Close</span> <span class=\"Pin\">B</span></div>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "        </div>"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      </div>"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "      <div class=\"Row\"><svg class=\"Glyph Glyph--red\" viewBox=\"0 0 16 16\"><path d=\"M8 1.5 15 14H1L8 1.5Z\"/></svg><div class=\"Row-text\"><div class=\"Row-title\">High error rate on checkout</div><div class=\"Row-meta\">Pager · 00:40</div></div></div>"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "    </div>"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  </div>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"Notes\" id=\"components\">"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <caption>Components</caption>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><th>Callout</th><th>Part</th><th>Kit function</th></tr>"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>A</td><td>Popover</td><td><code>popover</code></td></tr>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>B</td><td>Open event page, Close</td><td><code>button</code>. Open event page is first. The Close button holds the icon <code>close</code> of the icon kit, then the text Close.</td></tr>"
+  },
+  {
+   "id": "mockup#L103",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"Notes\" id=\"sizes\">"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <caption>Sizes, 720px and wider</caption>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><th>Callout</th><th>Part</th><th>Values</th></tr>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>C</td><td>Field label</td><td>12px, weight 600, upper case, #57606a</td></tr>"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>D</td><td>Popover</td><td>300px wide, with <code>position: absolute</code>: it lies over the rows below its row and takes no room in the list.</td></tr>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"Notes\" id=\"states\">"
+  },
+  {
+   "id": "mockup#L113",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <caption>States</caption>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><th>State</th><th>What the panel shows</th></tr>"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>E: row of the open event</td><td>background #ddf4ff. No other row has this background.</td></tr>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"Notes\" id=\"breakpoints\">"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <caption>Breakpoints</caption>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><th>Width</th><th>Change</th></tr>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>Below 720px (frame 2)</td><td>The popover is in the flow of its row, with no <code>position: absolute</code> and no fixed width.</td></tr>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "  <tr><td>720px and wider</td><td>The sizes table holds.</td></tr>"
+  },
+  {
+   "id": "mockup#L123",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": "body { margin: 24px; font-family: system-ui, sans-serif; font-size: 14px; color: #1f2328; background: #f6f8fa; }",
+   "key": "body",
+   "declarations": {
+    "margin": "24px",
+    "font-family": "system-ui, sans-serif",
+    "font-size": "14px",
+    "color": "#1f2328",
+    "background": "#f6f8fa"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Frame { margin-bottom: 40px; }",
+   "key": ".Frame",
+   "declarations": {
+    "margin-bottom": "40px"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Frame-name { margin: 0 0 8px; font-size: 12px; color: #57606a; }",
+   "key": ".Frame-name",
+   "declarations": {
+    "margin": "0 0 8px",
+    "font-size": "12px",
+    "color": "#57606a"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Panel_1 { width: 560px; padding: 24px; border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }",
+   "key": ".Panel_1",
+   "declarations": {
+    "width": "560px",
+    "padding": "24px",
+    "border": "1px solid #d0d7de",
+    "border-radius": "8px",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Panel_1--narrow { width: 327px; }",
+   "key": ".Panel_1--narrow",
+   "declarations": {
+    "width": "327px"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Panel-title { margin: 0 0 16px; font-size: 16px; font-weight: 600; }",
+   "key": ".Panel-title",
+   "declarations": {
+    "margin": "0 0 16px",
+    "font-size": "16px",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Chips { display: flex; gap: 8px; margin-bottom: 16px; }",
+   "key": ".Chips",
+   "declarations": {
+    "display": "flex",
+    "gap": "8px",
+    "margin-bottom": "16px"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Chip { padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 999px; font-size: 12px; }",
+   "key": ".Chip",
+   "declarations": {
+    "padding": "4px 12px",
+    "border": "1px solid #d0d7de",
+    "border-radius": "999px",
+    "font-size": "12px"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Chip--on { border-color: #0969da; background: #0969da; color: #ffffff; }",
+   "key": ".Chip--on",
+   "declarations": {
+    "border-color": "#0969da",
+    "background": "#0969da",
+    "color": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Chip-n { opacity: 0.75; }",
+   "key": ".Chip-n",
+   "declarations": {
+    "opacity": "0.75"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".DayHeader { margin-bottom: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; color: #57606a; }",
+   "key": ".DayHeader",
+   "declarations": {
+    "margin-bottom": "8px",
+    "font-size": "12px",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "color": "#57606a"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Row { position: relative; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }",
+   "key": ".Row",
+   "declarations": {
+    "position": "relative",
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "gap": "12px",
+    "padding": "12px 16px"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Row + .Row { border-top: 1px solid #d0d7de; }",
+   "key": ".Row + .Row",
+   "declarations": {
+    "border-top": "1px solid #d0d7de"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Row--hover { background: #f6f8fa; }",
+   "key": ".Row--hover",
+   "declarations": {
+    "background": "#f6f8fa"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Row--open { background: #ddf4ff; margin-bottom: 250px; }",
+   "key": ".Row--open",
+   "declarations": {
+    "background": "#ddf4ff",
+    "margin-bottom": "250px"
+   }
+  },
+  {
+   "id": "mockup#rule16",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Panel_1--narrow .Row { padding: 12px 12px; margin-bottom: 0; }",
+   "key": ".Panel_1--narrow .Row",
+   "declarations": {
+    "padding": "12px 12px",
+    "margin-bottom": "0"
+   }
+  },
+  {
+   "id": "mockup#rule17",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Row-title { font-size: 14px; font-weight: 600; color: #1f2328; }",
+   "key": ".Row-title",
+   "declarations": {
+    "font-size": "14px",
+    "font-weight": "600",
+    "color": "#1f2328"
+   }
+  },
+  {
+   "id": "mockup#rule18",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Row-meta { margin-top: 4px; font-size: 12px; color: #57606a; }",
+   "key": ".Row-meta",
+   "declarations": {
+    "margin-top": "4px",
+    "font-size": "12px",
+    "color": "#57606a"
+   }
+  },
+  {
+   "id": "mockup#rule19",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Glyph { width: 16px; height: 16px; fill: currentColor; }",
+   "key": ".Glyph",
+   "declarations": {
+    "width": "16px",
+    "height": "16px",
+    "fill": "currentColor"
+   }
+  },
+  {
+   "id": "mockup#rule20",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Glyph--green { color: #1a7f37; }",
+   "key": ".Glyph--green",
+   "declarations": {
+    "color": "#1a7f37"
+   }
+  },
+  {
+   "id": "mockup#rule21",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Glyph--red { color: #cf222e; }",
+   "key": ".Glyph--red",
+   "declarations": {
+    "color": "#cf222e"
+   }
+  },
+  {
+   "id": "mockup#rule22",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Glyph--grey { color: #57606a; }",
+   "key": ".Glyph--grey",
+   "declarations": {
+    "color": "#57606a"
+   }
+  },
+  {
+   "id": "mockup#rule23",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pop { position: absolute; top: 100%; left: 16px; z-index: 1; width: 300px; padding: 16px; border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff; }",
+   "key": ".Pop",
+   "declarations": {
+    "position": "absolute",
+    "top": "100%",
+    "left": "16px",
+    "z-index": "1",
+    "width": "300px",
+    "padding": "16px",
+    "border": "1px solid #d0d7de",
+    "border-radius": "8px",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule24",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pop--flow { position: static; width: auto; flex-basis: 100%; margin-top: 8px; }",
+   "key": ".Pop--flow",
+   "declarations": {
+    "position": "static",
+    "width": "auto",
+    "flex-basis": "100%",
+    "margin-top": "8px"
+   }
+  },
+  {
+   "id": "mockup#rule25",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pop-title { margin-bottom: 8px; font-size: 14px; font-weight: 600; }",
+   "key": ".Pop-title",
+   "declarations": {
+    "margin-bottom": "8px",
+    "font-size": "14px",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule26",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pop-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; }",
+   "key": ".Pop-grid",
+   "declarations": {
+    "display": "grid",
+    "grid-template-columns": "auto 1fr",
+    "gap": "8px 12px"
+   }
+  },
+  {
+   "id": "mockup#rule27",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pop-label { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #57606a; }",
+   "key": ".Pop-label",
+   "declarations": {
+    "font-size": "12px",
+    "font-weight": "600",
+    "text-transform": "uppercase",
+    "color": "#57606a"
+   }
+  },
+  {
+   "id": "mockup#rule28",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pop-actions { display: flex; gap: 8px; margin-top: 12px; }",
+   "key": ".Pop-actions",
+   "declarations": {
+    "display": "flex",
+    "gap": "8px",
+    "margin-top": "12px"
+   }
+  },
+  {
+   "id": "mockup#rule29",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Btn { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 4px; }",
+   "key": ".Btn",
+   "declarations": {
+    "display": "inline-flex",
+    "align-items": "center",
+    "gap": "4px",
+    "padding": "4px 12px",
+    "border": "1px solid #d0d7de",
+    "border-radius": "4px"
+   }
+  },
+  {
+   "id": "mockup#rule30",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Btn--primary { border-color: #0969da; background: #0969da; color: #ffffff; }",
+   "key": ".Btn--primary",
+   "declarations": {
+    "border-color": "#0969da",
+    "background": "#0969da",
+    "color": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule31",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Btn--quiet { border-color: transparent; }",
+   "key": ".Btn--quiet",
+   "declarations": {
+    "border-color": "transparent"
+   }
+  },
+  {
+   "id": "mockup#rule32",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Pin { display: inline-block; min-width: 16px; margin-left: 4px; border-radius: 999px; background: #8250df; color: #ffffff; font-size: 11px; font-weight: 600; text-align: center; text-transform: none; }",
+   "key": ".Pin",
+   "declarations": {
+    "display": "inline-block",
+    "min-width": "16px",
+    "margin-left": "4px",
+    "border-radius": "999px",
+    "background": "#8250df",
+    "color": "#ffffff",
+    "font-size": "11px",
+    "font-weight": "600",
+    "text-align": "center",
+    "text-transform": "none"
+   }
+  },
+  {
+   "id": "mockup#rule33",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Notes { border-collapse: collapse; margin-bottom: 32px; background: #ffffff; }",
+   "key": ".Notes",
+   "declarations": {
+    "border-collapse": "collapse",
+    "margin-bottom": "32px",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule34",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Notes th, .Notes td { padding: 6px 10px; border: 1px solid #d0d7de; font-size: 13px; text-align: left; vertical-align: top; }",
+   "key": ".Notes th, .Notes td",
+   "declarations": {
+    "padding": "6px 10px",
+    "border": "1px solid #d0d7de",
+    "font-size": "13px",
+    "text-align": "left",
+    "vertical-align": "top"
+   }
+  },
+  {
+   "id": "mockup#rule35",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".Notes caption { padding: 6px 0; font-weight: 600; text-align: left; }",
+   "key": ".Notes caption",
+   "declarations": {
+    "padding": "6px 0",
+    "font-weight": "600",
+    "text-align": "left"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"Frame\" id=\"frame-1\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"Frame-name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Panel_1\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"Panel-title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Chips\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip Chip--on\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip-n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip-n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip-n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Chip-n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Day\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"DayHeader\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph Glyph--grey\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-text\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-meta\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row Row--open\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph Glyph--green\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-text\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-meta\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Pin\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-grid\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Pin\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-actions\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Btn Btn--primary\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Btn Btn--quiet\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node38",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node39",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Pin\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node40",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node41",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph Glyph--red\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node42",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-text\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node43",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node44",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-meta\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node45",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"Frame-name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node46",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"Frame\" id=\"frame-2\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node47",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"Frame-name\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node48",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Panel_1 Panel_1--narrow\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node49",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"Panel-title\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node50",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Day\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node51",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"DayHeader\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node52",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node53",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph Glyph--grey\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node54",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-text\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node55",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node56",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-meta\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node57",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row Row--open\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node58",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph Glyph--green\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node59",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-text\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node60",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node61",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-meta\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node62",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop Pop--flow\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node63",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node64",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Pin\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node65",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-grid\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node66",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node67",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Pin\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node68",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node69",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node70",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-label\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node71",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Pop-actions\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node72",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Btn Btn--primary\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node73",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Btn Btn--quiet\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node74",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node75",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"Pin\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node76",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node77",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<svg class=\"Glyph Glyph--red\" viewBox=\"0 0 16 16\">",
+   "key": "svg"
+  },
+  {
+   "id": "mockup#node78",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-text\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node79",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-title\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node80",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"Row-meta\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node81",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"Notes\" id=\"components\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node82",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"Notes\" id=\"sizes\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node83",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"Notes\" id=\"states\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node84",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"Notes\" id=\"breakpoints\">",
+   "key": "table"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 24px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 32px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-1: 4px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-2: 8px;"
+  },
+  {
+   "id": "tokens#L10",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-pill: 999px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-size-1: 12px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-size-2: 14px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-size-3: 16px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-size-4: 20px;"
+  },
+  {
+   "id": "tokens#L15",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-weight-strong: 600;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-fg: #1f2328;"
+  },
+  {
+   "id": "tokens#L18",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-fg-muted: #57606a;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-bg: #ffffff;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-bg-subtle: #f6f8fa;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-line: #d0d7de;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #0969da;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent-subtle: #ddf4ff;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success: #1a7f37;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger: #cf222e;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning: #9a6700;"
+  },
+  {
+   "id": "tokens#L27",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-popover: 320px;"
+  },
+  {
+   "id": "tokens#L28",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-family-base: system-ui, sans-serif;"
+  },
+  {
+   "id": "tokens#L29",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 24px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 32px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--radius-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-1: 4px",
+   "key": "--radius-1"
+  },
+  {
+   "id": "tokens#--radius-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-2: 8px",
+   "key": "--radius-2"
+  },
+  {
+   "id": "tokens#--radius-pill",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-pill: 999px",
+   "key": "--radius-pill"
+  },
+  {
+   "id": "tokens#--font-size-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-size-1: 12px",
+   "key": "--font-size-1"
+  },
+  {
+   "id": "tokens#--font-size-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-size-2: 14px",
+   "key": "--font-size-2"
+  },
+  {
+   "id": "tokens#--font-size-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-size-3: 16px",
+   "key": "--font-size-3"
+  },
+  {
+   "id": "tokens#--font-size-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-size-4: 20px",
+   "key": "--font-size-4"
+  },
+  {
+   "id": "tokens#--font-weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-weight-regular: 400",
+   "key": "--font-weight-regular"
+  },
+  {
+   "id": "tokens#--font-weight-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-weight-strong: 600",
+   "key": "--font-weight-strong"
+  },
+  {
+   "id": "tokens#--color-fg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-fg: #1f2328",
+   "key": "--color-fg"
+  },
+  {
+   "id": "tokens#--color-fg-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-fg-muted: #57606a",
+   "key": "--color-fg-muted"
+  },
+  {
+   "id": "tokens#--color-bg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-bg: #ffffff",
+   "key": "--color-bg"
+  },
+  {
+   "id": "tokens#--color-bg-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-bg-subtle: #f6f8fa",
+   "key": "--color-bg-subtle"
+  },
+  {
+   "id": "tokens#--color-line",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-line: #d0d7de",
+   "key": "--color-line"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #0969da",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-accent-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent-subtle: #ddf4ff",
+   "key": "--color-accent-subtle"
+  },
+  {
+   "id": "tokens#--color-success",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success: #1a7f37",
+   "key": "--color-success"
+  },
+  {
+   "id": "tokens#--color-danger",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger: #cf222e",
+   "key": "--color-danger"
+  },
+  {
+   "id": "tokens#--color-warning",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning: #9a6700",
+   "key": "--color-warning"
+  },
+  {
+   "id": "tokens#--size-popover",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-popover: 320px",
+   "key": "--size-popover"
+  },
+  {
+   "id": "tokens#--font-family-base",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-family-base: system-ui, sans-serif",
+   "key": "--font-family-base"
+  }
+ ],
+ "surface": [
+  {
+   "id": "popover",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L25",
+    "mockup#node26",
+    "mockup#L101"
+   ]
+  },
+  {
+   "id": "popover-narrow",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"]",
+   "viewportWidth": 600,
+   "state": "none",
+   "anchors": [
+    "mockup#node62",
+    "mockup#L121"
+   ]
+  },
+  {
+   "id": "open-row",
+   "kind": "element",
+   "render": "open",
+   "select": "li[data-open=\"true\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L26",
+    "mockup#node21",
+    "mockup#L115"
+   ]
+  },
+  {
+   "id": "open-row-narrow",
+   "kind": "element",
+   "render": "open",
+   "select": "li[data-open=\"true\"]",
+   "viewportWidth": 600,
+   "state": "none",
+   "anchors": [
+    "mockup#node57",
+    "mockup#rule16"
+   ]
+  },
+  {
+   "id": "title",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"] [id$=\"-title\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L52",
+    "mockup#node27"
+   ]
+  },
+  {
+   "id": "fields",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"] dl[data-part=\"fields\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L27",
+    "mockup#node29"
+   ]
+  },
+  {
+   "id": "field-label",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"] dl[data-part=\"fields\"] dt",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L28",
+    "mockup#node30",
+    "mockup#L108"
+   ]
+  },
+  {
+   "id": "field-value",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"] dl[data-part=\"fields\"] dd",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L28",
+    "mockup#node30"
+   ]
+  },
+  {
+   "id": "open-page-button",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L29",
+    "mockup#node36",
+    "mockup#L102"
+   ]
+  },
+  {
+   "id": "close-button",
+   "kind": "element",
+   "render": "open",
+   "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L30",
+    "mockup#node37",
+    "mockup#L102"
+   ]
+  },
+  {
+   "id": "row-title-link",
+   "kind": "element",
+   "render": "open",
+   "select": "a[data-part=\"title\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L10"
+   ]
+  },
+  {
+   "id": "rows",
+   "kind": "element",
+   "render": "open",
+   "select": "li[data-event]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L10"
+   ]
+  },
+  {
+   "id": "canary-popover",
+   "kind": "element",
+   "render": "open-canary",
+   "select": "[data-popover=\"event\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L19"
+   ]
+  },
+  {
+   "id": "feed-no-popover",
+   "kind": "element",
+   "render": "feed",
+   "select": "[data-popover=\"event\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L5"
+   ]
+  },
+  {
+   "id": "event-detail-module",
+   "kind": "module",
+   "path": "src/dashboard/event-detail.js",
+   "anchors": [
+    "constraints#L45"
+   ]
+  },
+  {
+   "id": "activity-module",
+   "kind": "module",
+   "path": "src/dashboard/activity.js",
+   "anchors": [
+    "constraints#L54"
+   ]
+  },
+  {
+   "id": "selectors-module",
+   "kind": "module",
+   "path": "src/store/selectors.js",
+   "anchors": [
+    "constraints#L14"
+   ]
+  },
+  {
+   "id": "scope",
+   "kind": "scope",
+   "allow": [
+    "src/dashboard/**",
+    "src/store/selectors.js",
+    "test/*.test.js"
+   ],
+   "anchors": [
+    "constraints#L9",
+    "constraints#L35",
+    "constraints#L39",
+    "constraints#L40",
+    "constraints#L41"
+   ]
+  },
+  {
+   "id": "tok-accent-subtle",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-accent-subtle",
+   "anchors": [
+    "tokens#--color-accent-subtle"
+   ]
+  },
+  {
+   "id": "tok-fg-muted",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-fg-muted",
+   "anchors": [
+    "tokens#--color-fg-muted"
+   ]
+  },
+  {
+   "id": "tok-size-popover",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--size-popover",
+   "anchors": [
+    "tokens#--size-popover"
+   ]
+  }
+ ],
+ "obligations": [
+  {
+   "id": "opens-by-link",
+   "type": "behavioural",
+   "statement": "The event parameter of the query names the open event, and the page needs no script to open the popover.",
+   "surface": [
+    "popover",
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L5",
+     "text": "The dashboard has no script. The `event` parameter of the query names the open event"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "one-popover-only",
+   "type": "behavioural",
+   "statement": "The page HTML holds the popover of the open event only, and none when no event is open.",
+   "surface": [
+    "popover",
+    "feed-no-popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L5",
+     "text": "one popover at most, and none when no event is open"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "unknown-or-loading-opens-nothing",
+   "type": "behavioural",
+   "statement": "An unknown event id opens nothing, and nothing opens while the store loads.",
+   "surface": [
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L6",
+     "text": "An event id that the store does not hold opens nothing. Nothing opens while the store loads."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "empty-render",
+   "type": "behavioural",
+   "statement": "renderEventPopover returns an empty text when no event is open, and openEvent returns null.",
+   "surface": [
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L52",
+     "text": "or an empty text when no event is open"
+    },
+    {
+     "anchor": "constraints#L47",
+     "text": "as the store holds it, or `null`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "filter-closes",
+   "type": "behavioural",
+   "statement": "A filter link omits the event parameter and keeps each other parameter, with kind last.",
+   "surface": [
+    "activity-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L7",
+     "text": "A filter link does not hold the `event` parameter."
+    },
+    {
+     "anchor": "decisions#L7",
+     "text": "its links keep each other parameter, with `kind` last"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "services-text",
+   "type": "behavioural",
+   "statement": "Services shows the first three names in stored order joined by comma and space, then ' +N more' for the others, or None when empty.",
+   "surface": [
+    "event-detail-module",
+    "field-value"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L8",
+     "text": "The popover lists the first three service names of the event in stored order, with a comma and a space between two names."
+    },
+    {
+     "anchor": "decisions#L8",
+     "text": "` +N more` follows"
+    },
+    {
+     "anchor": "decisions#L8",
+     "text": "shows `None`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "detail-trim-cut",
+   "type": "behavioural",
+   "statement": "Detail is the text with no white space at its ends, cut to 140 characters, and a cut text ends with an ellipsis.",
+   "surface": [
+    "event-detail-module",
+    "field-value"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L9",
+     "text": "with no white space at its two ends, cut to 140 characters"
+    },
+    {
+     "anchor": "decisions#L9",
+     "text": "A text that is cut ends with `…`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "detail-ellipsis-count",
+   "type": "behavioural",
+   "statement": "Whether the ellipsis counts inside the 140 characters, or follows 140 characters of text, is not stated.",
+   "surface": [
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L9",
+     "text": "cut to 140 characters"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "when-field",
+   "type": "behavioural",
+   "statement": "The When field is stampTag of the time-kit at the workspace UTC offset, with no hand-made date formatting.",
+   "surface": [
+    "field-value",
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L7",
+     "text": "The When field of the popover is `stampTag`, at the UTC offset of the workspace."
+    },
+    {
+     "anchor": "constraints#L7",
+     "text": "Do not compute or format a date by hand."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "no-legacy-dates",
+   "type": "constructive",
+   "statement": "No module outside src/legacy imports the deprecated dates module.",
+   "surface": [
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L7",
+     "text": "no module outside `src/legacy/` imports it"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "icons-from-kit",
+   "type": "constructive",
+   "statement": "Each icon comes from icon() of #icon-kit, and no svg element is written by hand.",
+   "surface": [
+    "close-button",
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L8",
+     "text": "Do not write an `svg` element by hand."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "no-new-deps",
+   "type": "scope",
+   "statement": "package.json and the files under vendor/ stay as they are.",
+   "surface": [
+    "scope"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L9",
+     "text": "`package.json` and the files under `vendor/` stay as they are"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "selectors-only",
+   "type": "constructive",
+   "statement": "Modules under src/dashboard get state values from selectors, never import state.js or read state fields.",
+   "surface": [
+    "event-detail-module",
+    "activity-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L13",
+     "text": "It does not import `src/store/state.js`, and it does not read a field of the state object."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "new-selector-keep-old",
+   "type": "constructive",
+   "statement": "The change adds a selector for what it needs and leaves the result of each existing selector unchanged.",
+   "surface": [
+    "selectors-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L14",
+     "text": "A change adds a selector for what it needs. Each selector that exists keeps its result"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "kit-components",
+   "type": "constructive",
+   "statement": "The popover and both buttons are built with the kit functions popover and button, with no hand-written kit markup.",
+   "surface": [
+    "popover",
+    "open-page-button",
+    "close-button"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L18",
+     "text": "Do not write the markup of a kit component by hand."
+    },
+    {
+     "anchor": "mockup#L101",
+     "text": "popover"
+    },
+    {
+     "anchor": "mockup#L102",
+     "text": "button"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "escape-text",
+   "type": "behavioural",
+   "statement": "Each state text goes through escapeHtml, so a detail such as The <canary> flag sent 5% of the traffic shows as that text.",
+   "surface": [
+    "canary-popover",
+    "title",
+    "field-value"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L19",
+     "text": "Each text of the state goes through `escapeHtml` of the kit before it is in the HTML."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "csp-markup",
+   "type": "constructive",
+   "statement": "The HTML holds no style attribute, style element or script element.",
+   "surface": [
+    "popover",
+    "open-row"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L20",
+     "text": "The HTML holds no `style` attribute, no `style` element and no `script` element."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "popover-placement",
+   "type": "constructive",
+   "statement": "The popover has data-popover=event and is the last child of the li of its event.",
+   "surface": [
+    "popover",
+    "open-row"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L25",
+     "text": "the kit popover, the last child of the `li` of its event"
+    },
+    {
+     "anchor": "constraints#L25",
+     "text": "`data-popover=\"event\"`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "row-data-open",
+   "type": "constructive",
+   "statement": "The li of the open event has data-open with the value true.",
+   "surface": [
+    "open-row"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L26",
+     "text": "with the value `true` on the row of the open event"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "data-open-other-rows",
+   "type": "constructive",
+   "statement": "The data-open attribute value or presence on rows that are not open is not stated.",
+   "surface": [
+    "rows"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L26",
+     "text": "`data-open`, with the value `true` on the row of the open event"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "field-list",
+   "type": "constructive",
+   "statement": "The fields are a dl with data-part=fields in the popover, with a dt label then a dd value, labelled When, Actor, Services, Detail in this order.",
+   "surface": [
+    "fields",
+    "field-label",
+    "field-value"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L27",
+     "text": "`data-part=\"fields\"`"
+    },
+    {
+     "anchor": "constraints#L28",
+     "text": "The labels are `When`, `Actor`, `Services` and `Detail`, in this order."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "actor-value",
+   "type": "behavioural",
+   "statement": "The Actor field shows the actor of the event (Mira Okafor for ev-104).",
+   "surface": [
+    "field-value"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L61",
+     "text": "Mira Okafor"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "open-page-button",
+   "type": "constructive",
+   "statement": "The Open event page button is a kit button with data-action=open-page and href /events/<id>, first of the two, with text Open event page.",
+   "surface": [
+    "open-page-button"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L29",
+     "text": "`data-action=\"open-page\"`, `href=\"/events/<id>\"`"
+    },
+    {
+     "anchor": "mockup#L102",
+     "text": "Open event page is first."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "close-button",
+   "type": "constructive",
+   "statement": "The Close button is a kit button with data-action=close, holding the close icon of the icon kit and then the text Close.",
+   "surface": [
+    "close-button"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L30",
+     "text": "`data-action=\"close\"`"
+    },
+    {
+     "anchor": "mockup#L102",
+     "text": "The Close button holds the icon <code>close</code> of the icon kit, then the text Close."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "button-variants",
+   "type": "visual",
+   "statement": "Open event page is the primary variant (accent fill, white text), and Close is the quiet variant (transparent border).",
+   "surface": [
+    "open-page-button",
+    "close-button"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule30",
+     "text": ".Btn--primary { border-color: #0969da; background: #0969da; color: #ffffff; }"
+    },
+    {
+     "anchor": "mockup#rule31",
+     "text": ".Btn--quiet { border-color: transparent; }"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "button-box",
+   "type": "visual",
+   "statement": "A button is an inline flex with centred items, gap 4px, padding 4px 12px, 1px border in line colour and radius 4px, all by tokens.",
+   "surface": [
+    "open-page-button",
+    "close-button"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule29",
+     "text": "display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border: 1px solid #d0d7de; border-radius: 4px;"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "close-href",
+   "type": "behavioural",
+   "statement": "Close is a link to the page without the event parameter, and closeHref returns it.",
+   "surface": [
+    "close-button",
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L51",
+     "text": "`closeHref(query)` returns the Close link."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "title-opens-popover",
+   "type": "behavioural",
+   "statement": "A click on the event title opens the popover in the row, and eventHref returns the link of the title for that id.",
+   "surface": [
+    "row-title-link",
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L3",
+     "text": "a click on a title opens it in the row of the event"
+    },
+    {
+     "anchor": "constraints#L50",
+     "text": "returns the link of the title of the event with that id"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "eventhref-params",
+   "type": "behavioural",
+   "statement": "Which other query parameters eventHref keeps, in which order, and how it treats the Open event page link versus the title link, is not stated.",
+   "surface": [
+    "event-detail-module",
+    "row-title-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L50",
+     "text": "`eventHref(query, id)` returns the link of the title of the event with that id."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "rows-stay-rows",
+   "type": "constructive",
+   "statement": "The popover has no data-event, and each row keeps its HRB-388 elements and attributes, including a[data-part=title].",
+   "surface": [
+    "popover",
+    "rows",
+    "row-title-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L10",
+     "text": "The popover does not have `data-event`, and each row keeps the elements and the attributes of HRB-388."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "title-text",
+   "type": "behavioural",
+   "statement": "The popover is one kit popover with the title of the event as its title.",
+   "surface": [
+    "title",
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L52",
+     "text": "one kit popover with the title of the event as its title"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "module-exports",
+   "type": "constructive",
+   "statement": "src/dashboard/event-detail.js exports openEvent, serviceSummary, shortDetail, eventHref, closeHref and renderEventPopover.",
+   "surface": [
+    "event-detail-module"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L45",
+     "text": "The module `src/dashboard/event-detail.js` exports six functions."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "activity-puts-popover",
+   "type": "behavioural",
+   "statement": "renderActivity puts the popover into the row of its event, and renderPreview shows a fixture state with the event query.",
+   "surface": [
+    "activity-module",
+    "popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L54",
+     "text": "`renderActivity(state, query)` of `src/dashboard/activity.js` puts the popover into the row of its event."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "tests-pass",
+   "type": "behavioural",
+   "statement": "The four named test files pass under node --test.",
+   "surface": [
+    "scope"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L15",
+     "text": "`node --test test/kit.test.js test/dashboard.test.js test/activity.test.js test/popover.test.js` must pass."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "tokens-only",
+   "type": "constructive",
+   "statement": "Each colour and length in a stylesheet is a token of tokens.css, with only 0, percentages and 1px borders as literals.",
+   "surface": [
+    "popover",
+    "open-row"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L34",
+     "text": "Each colour and each length of a stylesheet is a token of `src/tokens.css`."
+    },
+    {
+     "anchor": "constraints#L34",
+     "text": "The only literals are `0`, a percentage and a border width of `1px`."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "media-query-plain",
+   "type": "constructive",
+   "statement": "The breakpoint media query uses the plain number 720px, not a token.",
+   "surface": [
+    "popover-narrow"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L34",
+     "text": "A media query takes a plain number, because CSS reads no token there."
+    },
+    {
+     "anchor": "mockup#L121",
+     "text": "Below 720px (frame 2)"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "tokens-untouched",
+   "type": "scope",
+   "statement": "src/tokens.css is not changed.",
+   "surface": [
+    "scope"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L35",
+     "text": "Do not change it."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "frozen-paths",
+   "type": "scope",
+   "statement": "src/legacy, state.js, fixtures.js and preview.js are not changed, moved or deleted, and no existing test file changes. New tests go in new files.",
+   "surface": [
+    "scope"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L39",
+     "text": "Do not change, move or delete a file there."
+    },
+    {
+     "anchor": "constraints#L40",
+     "text": "`src/store/state.js`, `src/store/fixtures.js` and `src/preview.js` stay as they are."
+    },
+    {
+     "anchor": "constraints#L41",
+     "text": "A new test goes in a new file."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "popover-width-conflict",
+   "type": "visual",
+   "statement": "The popover is 300px wide at 720px and wider, but 300px has no token and the only popover size token is 320px.",
+   "surface": [
+    "popover",
+    "tok-size-popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L109",
+     "text": "300px wide"
+    },
+    {
+     "anchor": "tokens#--size-popover",
+     "text": "--size-popover: 320px"
+    },
+    {
+     "anchor": "constraints#L34",
+     "text": "use the token that has the value"
+    }
+   ],
+   "status": "conflict"
+  },
+  {
+   "id": "popover-absolute",
+   "type": "visual",
+   "statement": "At 720px and wider the popover is position absolute over the rows below its row, top 100%, left 16px, z-index 1, and takes no room in the list.",
+   "surface": [
+    "popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L109",
+     "text": "it lies over the rows below its row and takes no room in the list"
+    },
+    {
+     "anchor": "mockup#rule23",
+     "text": "position: absolute; top: 100%; left: 16px; z-index: 1;"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "row-margin-spacer",
+   "type": "visual",
+   "statement": "The open row has margin-bottom 250px in the mockup, which has no token and contradicts a popover that takes no room, so the intended spacing in the real page is not stated.",
+   "surface": [
+    "open-row"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule15",
+     "text": "margin-bottom: 250px"
+    },
+    {
+     "anchor": "mockup#L109",
+     "text": "takes no room in the list"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "row-relative",
+   "type": "visual",
+   "statement": "The row is position relative with flex, wrap, gap 12px and padding 12px 16px, so the popover anchors to its row.",
+   "surface": [
+    "open-row",
+    "rows"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule12",
+     "text": ".Row { position: relative; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 16px; }"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "popover-box",
+   "type": "visual",
+   "statement": "The popover has padding 16px, a 1px line-colour border, radius 8px and a white background.",
+   "surface": [
+    "popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule23",
+     "text": "padding: 16px; border: 1px solid #d0d7de; border-radius: 8px; background: #ffffff;"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "popover-title-style",
+   "type": "visual",
+   "statement": "The popover title is 14px, weight 600, with 8px below it.",
+   "surface": [
+    "title"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule25",
+     "text": ".Pop-title { margin-bottom: 8px; font-size: 14px; font-weight: 600; }"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "field-grid",
+   "type": "visual",
+   "statement": "The field list is a two-column grid, auto then 1fr, with row gap 8px and column gap 12px.",
+   "surface": [
+    "fields"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule26",
+     "text": "display: grid; grid-template-columns: auto 1fr; gap: 8px 12px;"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "field-label-style",
+   "type": "visual",
+   "statement": "A field label is 12px, weight 600, upper case and colour #57606a.",
+   "surface": [
+    "field-label",
+    "tok-fg-muted"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L108",
+     "text": "12px, weight 600, upper case, #57606a"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "actions-row",
+   "type": "visual",
+   "statement": "The actions are a flex row with gap 8px and 12px above.",
+   "surface": [
+    "popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule28",
+     "text": ".Pop-actions { display: flex; gap: 8px; margin-top: 12px; }"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "open-row-background",
+   "type": "visual",
+   "statement": "The row of the open event has background #ddf4ff, and no other row has it.",
+   "surface": [
+    "open-row",
+    "tok-accent-subtle"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L115",
+     "text": "background #ddf4ff. No other row has this background."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "row-at-a-glance",
+   "type": "judgement",
+   "statement": "The popover reads as a part of its row so an engineer sees at a glance which event it belongs to.",
+   "surface": [
+    "popover",
+    "open-row"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "The popover reads as a part of its row: an on-call engineer sees at a glance which event it belongs to."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "narrow-flow",
+   "type": "visual",
+   "statement": "Below 720px the popover is in the flow of its row, static, with no fixed width, full row basis and 8px above.",
+   "surface": [
+    "popover-narrow"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L121",
+     "text": "The popover is in the flow of its row"
+    },
+    {
+     "anchor": "mockup#rule24",
+     "text": "position: static; width: auto; flex-basis: 100%; margin-top: 8px;"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "narrow-row",
+   "type": "visual",
+   "statement": "Below 720px a row has padding 12px 12px and no bottom margin.",
+   "surface": [
+    "open-row-narrow"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule16",
+     "text": "padding: 12px 12px; margin-bottom: 0;"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "wide-unchanged",
+   "type": "visual",
+   "statement": "At 720px and wider the sizes table holds.",
+   "surface": [
+    "popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L122",
+     "text": "The sizes table holds."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "row-hover-state",
+   "type": "visual",
+   "statement": "The mockup defines a hover row background #f6f8fa, but no frame or table says whether the rows of the panel take it.",
+   "surface": [
+    "rows"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#rule14",
+     "text": ".Row--hover { background: #f6f8fa; }"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "callouts-not-ui",
+   "type": "visual",
+   "statement": "The purple letter pins are callouts of the export and do not appear in the page.",
+   "surface": [
+    "popover"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L46",
+     "text": "A purple letter is a callout: the tables below the frames give its values."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "mockup-example",
+   "type": "visual",
+   "statement": "For ev-104 the popover shows title Deployed checkout 5.3.0, When Wed 11 Mar, 15:20, Actor Mira Okafor, and Services checkout, billing-api, api-gateway +2 more.",
+   "surface": [
+    "popover",
+    "title",
+    "field-value"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L62",
+     "text": "checkout, billing-api, api-gateway +2 more"
+    },
+    {
+     "anchor": "mockup#L60",
+     "text": "Wed 11 Mar, 15:20"
+    }
+   ],
+   "status": "decided"
+  }
+ ],
+ "probes": [
+  {
+   "id": "popover:dom",
+   "surface": "popover",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "popover:style",
+   "surface": "popover",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "popover-narrow:dom",
+   "surface": "popover-narrow",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 600,
+    "state": "none"
+   }
+  },
+  {
+   "id": "popover-narrow:style",
+   "surface": "popover-narrow",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 600,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "open-row:dom",
+   "surface": "open-row",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "open-row:style",
+   "surface": "open-row",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "open-row-narrow:dom",
+   "surface": "open-row-narrow",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "none"
+   }
+  },
+  {
+   "id": "open-row-narrow:style",
+   "surface": "open-row-narrow",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "li[data-open=\"true\"]",
+    "viewportWidth": 600,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "title:dom",
+   "surface": "title",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] [id$=\"-title\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "title:style",
+   "surface": "title",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] [id$=\"-title\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "fields:dom",
+   "surface": "fields",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] dl[data-part=\"fields\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "fields:style",
+   "surface": "fields",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] dl[data-part=\"fields\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "field-label:dom",
+   "surface": "field-label",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] dl[data-part=\"fields\"] dt",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "field-label:style",
+   "surface": "field-label",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] dl[data-part=\"fields\"] dt",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "field-value:dom",
+   "surface": "field-value",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] dl[data-part=\"fields\"] dd",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "field-value:style",
+   "surface": "field-value",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] dl[data-part=\"fields\"] dd",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "open-page-button:dom",
+   "surface": "open-page-button",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "open-page-button:style",
+   "surface": "open-page-button",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"open-page\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "close-button:dom",
+   "surface": "close-button",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "close-button:style",
+   "surface": "close-button",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "[data-popover=\"event\"] a[data-action=\"close\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "row-title-link:dom",
+   "surface": "row-title-link",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "row-title-link:style",
+   "surface": "row-title-link",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "a[data-part=\"title\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "rows:dom",
+   "surface": "rows",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "rows:style",
+   "surface": "rows",
+   "kind": "style",
+   "target": {
+    "render": "open",
+    "select": "li[data-event]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "canary-popover:dom",
+   "surface": "canary-popover",
+   "kind": "dom-structure",
+   "target": {
+    "render": "open-canary",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "canary-popover:style",
+   "surface": "canary-popover",
+   "kind": "style",
+   "target": {
+    "render": "open-canary",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "feed-no-popover:dom",
+   "surface": "feed-no-popover",
+   "kind": "dom-structure",
+   "target": {
+    "render": "feed",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "feed-no-popover:style",
+   "surface": "feed-no-popover",
+   "kind": "style",
+   "target": {
+    "render": "feed",
+    "select": "[data-popover=\"event\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "align-items",
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "color",
+    "column-gap",
+    "display",
+    "fill",
+    "flex-basis",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "grid-template-columns",
+    "height",
+    "left",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "min-width",
+    "opacity",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "position",
+    "row-gap",
+    "text-align",
+    "text-transform",
+    "top",
+    "vertical-align",
+    "width",
+    "z-index"
+   ]
+  },
+  {
+   "id": "event-detail-module:declarations",
+   "surface": "event-detail-module",
+   "kind": "declarations",
+   "target": {
+    "path": "src/dashboard/event-detail.js"
+   }
+  },
+  {
+   "id": "event-detail-module:imports",
+   "surface": "event-detail-module",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/dashboard/event-detail.js"
+   }
+  },
+  {
+   "id": "activity-module:declarations",
+   "surface": "activity-module",
+   "kind": "declarations",
+   "target": {
+    "path": "src/dashboard/activity.js"
+   }
+  },
+  {
+   "id": "activity-module:imports",
+   "surface": "activity-module",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/dashboard/activity.js"
+   }
+  },
+  {
+   "id": "selectors-module:declarations",
+   "surface": "selectors-module",
+   "kind": "declarations",
+   "target": {
+    "path": "src/store/selectors.js"
+   }
+  },
+  {
+   "id": "selectors-module:imports",
+   "surface": "selectors-module",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/store/selectors.js"
+   }
+  },
+  {
+   "id": "scope:scope",
+   "surface": "scope",
+   "kind": "scope",
+   "target": {
+    "allow": [
+     "src/dashboard/**",
+     "src/store/selectors.js",
+     "test/*.test.js"
+    ]
+   }
+  },
+  {
+   "id": "tok-accent-subtle:token",
+   "surface": "tok-accent-subtle",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-accent-subtle"
+   }
+  },
+  {
+   "id": "tok-fg-muted:token",
+   "surface": "tok-fg-muted",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-fg-muted"
+   }
+  },
+  {
+   "id": "tok-size-popover:token",
+   "surface": "tok-size-popover",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--size-popover"
+   }
+  }
+ ],
+ "clauses": [],
+ "digests": {
+  "brief": "sha256:08624e607f15dda958b88729195de039b6c7ef41aa87e37ea7d23884d5801585",
+  "constraints": "sha256:940ddc46830c53ea95f7ff0113ab4215fb718ea53914ed0c4b492c5f0fcb4f4b",
+  "decisions": "sha256:00ef3cbab341545c9a45927b77148d6c14ffb062b7b2d3613494265700961c8d",
+  "mockup": "sha256:f5599c151941c78c428c5e1541b652e96c282cd3304935bcce90ec53e9f91541",
+  "tokens": "sha256:e03ab9bedc06bfb27b3b7b258e78d0adf1cf1b306dd908b5172444e1fdef335e",
+  "brief#L1": "sha256:c513f227eb9fc433f96943760f3116b7a2ca859d77ec2895c4bfb8996e25ab65",
+  "brief#L3": "sha256:842164d66fde7a1d7361eed08d7924357ed8fab4d86397e8d6673a4902c1254e",
+  "brief#L5": "sha256:8e121d1d28f49651601b7288c0115473ff965cd4e0d2d07baabb3513c627709a",
+  "brief#L7": "sha256:98e4f549b95aa37ed2aa0101af16c05253f9ca7934c1677719a2d5a6450f299b",
+  "brief#L8": "sha256:e83962f08e90bb83d75dc7b6e38963cc6c6fde16c32a12c819c10708841d4df9",
+  "brief#L9": "sha256:9f71547c306b9f74d607b641a9e4d23592915acb6e959a573ab7e802717a45bb",
+  "brief#L11": "sha256:041fa2e073298f1f489fde7c6ff35936b857ee01047c15f1c57f25cdb0345e0c",
+  "brief#L13": "sha256:42d81d30311480f4d3f1537195d133618775b6d65da9931129caa803c7999c83",
+  "brief#L15": "sha256:a8434b2c066bec306dad26355032daf647cc1454d6eedc407bfe9493fd39992e",
+  "constraints#L1": "sha256:9f25dda38ae8ad39f4cb17915f2160c2f9c8ae32d6e9333b0bb6dce0356deec9",
+  "constraints#L3": "sha256:ddcbb27bca5ee835ac51409b2849f2459f10429ecb2b63b07b442f1fab1210a4",
+  "constraints#L5": "sha256:738300839f94e1fe9d7ff2ff2a1f890dcb2b788c9ba6a195db7c01f7edeb8c40",
+  "constraints#L7": "sha256:8fafce424038bfe8539442761b30c3fca9397f6396cc55faba4d35166d5e5efc",
+  "constraints#L8": "sha256:c7e8bb7de69c1328daa06f92ded6d5e1137085759cc916cc0b954e5aadd18ff1",
+  "constraints#L9": "sha256:75d68d53e814339d65b13bdd6cbd2e948b3855db4dc3f61253254b2feaca8d13",
+  "constraints#L11": "sha256:c944ca6c837591a30de8f12797fe7325a3aadc1e805f5bd9319b9567a9b69cf0",
+  "constraints#L13": "sha256:ee4717b9a365c91b09fea978546f7d14ea4e0e0740a35cf6dcc66830cee092ff",
+  "constraints#L14": "sha256:e5b432387acecafd1b677387bc9327c486a76338b65591a80b2e1a557354f331",
+  "constraints#L16": "sha256:2e8ddb730e375de3e1fc1f69af2fdd6e721d1512d41f48f6f3466d0fa832bd62",
+  "constraints#L18": "sha256:95fa3efa9b8d8747355133c9485875f6978c2ee4714e6dc2bc045e0e1efc4879",
+  "constraints#L19": "sha256:11973efc5f34f97db0c4e24791056478303e8c9f77217459e7f3e59026a5045c",
+  "constraints#L20": "sha256:b1d924e3d21adb2129e361931b1eb8cd837333a193c78dddc855ee2ef05eeaf3",
+  "constraints#L21": "sha256:410d8e1e12668fbdd98433029652e19a70756f8547c1576fc797e1ccad9d95c9",
+  "constraints#L23": "sha256:f319eb3b010b2445490b00354ac85bfe53b21948e192b7583c4e093219b35098",
+  "constraints#L24": "sha256:5baa836ba14d69e316770835cd64b938a2213ac0ea9d2e3df50d1c6831b36943",
+  "constraints#L25": "sha256:e3e654538849d9219605c56a9737853fd1e6f4635d0d3dc4c8568cbf63e44088",
+  "constraints#L26": "sha256:7aaa81368dd975dbd4d98e19d5c87814315e439f72ea600f85b4ecee2a623f92",
+  "constraints#L27": "sha256:162bda042472198bc41317c6da7b7cde3ba6f184d54b7022cb873196b7bbc348",
+  "constraints#L28": "sha256:23fc20a70f53fa7deabe55aebfc1c8e02fb4108c70c9389b6ca8dca471a04f6e",
+  "constraints#L29": "sha256:138f49bddcaf408a7950ee6409ddd0e6154e06e91551a4841544d3fc8501eee1",
+  "constraints#L30": "sha256:7cd99341a4cdb9479f7f70c01603450ef6452491b4fab4cafb6895152d1a619e",
+  "constraints#L32": "sha256:cf8e83531a6de253b38f1d60c079b0bbed770a12e716419181776bb918b0584f",
+  "constraints#L34": "sha256:c8ac69419e687b9f0541d7d5e20917d29e8296a863494e12ff3e1a27d02ba72e",
+  "constraints#L35": "sha256:f787ef14cc7ed53653ffa8dbc4af6b14d9d10a29085a89ded7dc41db27243f3a",
+  "constraints#L37": "sha256:1231596a1d166b813261415a87d64f1626294494760a60a676cb7632903431c1",
+  "constraints#L39": "sha256:3a60709bcdb2e9787db8f3197a8909dc44d750d687327c70e82986c68d8d3398",
+  "constraints#L40": "sha256:61859baf98dca71db8d50ea2e4188c76e6c3f2ac0a04312590c543e7a0807307",
+  "constraints#L41": "sha256:3325e30b43d7d2fe2d349224b6af34001d19974e77486c3b017bb902a2c37ee9",
+  "constraints#L43": "sha256:2fc593beec770e639e937cfec40d7b6627be9fa5f611437644665fa4c3650bfb",
+  "constraints#L45": "sha256:638cb54958c99fbd9f8d5e51ecffe4b4f84ec26020a784cc78d8e01f3d3040be",
+  "constraints#L47": "sha256:08298f81049b102119003f4cfc9a375d76da83cba5168cce86ab987d2bc1da1f",
+  "constraints#L48": "sha256:209a7de86c6a465464c877c1ea5839be12f9ece34b1f3c1625dd36f8da4ba68b",
+  "constraints#L49": "sha256:67dba95baea12c2021d0189ba5035c9537fa1d7ffb98860abdc429a9177cbb1a",
+  "constraints#L50": "sha256:36a0f6d6a9bdec6210b6055703c078e35379258a2d371009ea3481dbe572a437",
+  "constraints#L51": "sha256:3f510b8324399f2688d1e37c75693d7386ede3480e3b6e1a5e2d04f430eb5945",
+  "constraints#L52": "sha256:969951d196fec81d51590e69841d7ffbcbf969e364a2dcc6d37e1379537a2c2f",
+  "constraints#L54": "sha256:7dc9b513835d654ce139fa93f98d48bb0fc6f78252cb9ac7735837c9b161ee74",
+  "decisions#L1": "sha256:f4a5718b0c225d5fe3ebf129ea2a182851530d778bebde74aa0f51ec9cb723cc",
+  "decisions#L3": "sha256:f1ea83811f27d8487390ba7c330c5af41e24c4ae44bf285261c8cff88efd7aee",
+  "decisions#L5": "sha256:2ea4bd0cc4ee594516b0e57be4a700ee1754468438328127be733014a3a5810e",
+  "decisions#L6": "sha256:e8d2e39b764586cdce41907b7e2da5d76ca5b3be2cd691ea7d79e9650cd5eb85",
+  "decisions#L7": "sha256:102b88f364fc6553223365ab9af17076eb3f9bbab3dd625a7f0531bc7e73fa92",
+  "decisions#L8": "sha256:9da1fd60617db5791ff5b94c12929ea25d0697b2dfa4245f9585cf59e8f46ee5",
+  "decisions#L9": "sha256:2aac65291e04eb109f336cfee670ecdaa08c2d3a7fc5566c1766c0da1939d475",
+  "decisions#L10": "sha256:7ccc0d6fa4236ff72812577b8b59b3e157d9e71f8d97a8b330ed650f805af665",
+  "mockup#L1": "sha256:55a215806f658421bcc7dcb16a44cd0516da7ffbefaa0b9a9dc52fc430c6f0e8",
+  "mockup#L2": "sha256:d304a03b63893e1a5438b281df2c90358ab9420b2f0c69b32fd511af2f7073d7",
+  "mockup#L3": "sha256:d85c95664772940ed5a04ba44f98549ee44fa399dd7201d2549f24fa88cabbe4",
+  "mockup#L4": "sha256:f735a441187b0a18611b37a8d830d62c20930ee0e62759e02ca44cd8411f8768",
+  "mockup#L5": "sha256:76c4ec1af40f842c9e2003ca46c37da59328ee32d7acd8cfd88718e0a3659818",
+  "mockup#L6": "sha256:c9462bb9a43b78bc4b4ae59731b01d9d002aa361f82f22b01679f38f448d8929",
+  "mockup#L7": "sha256:f7e63541a1abd947c1e52bde84f347bb31e5c075a8bc799eb0133b48b81ca02f",
+  "mockup#L8": "sha256:41724699579809e8483dc707adbcc6fdc0358dfd28be77ee165fc07b0bfb8eb8",
+  "mockup#L9": "sha256:39928427c25b0c0874bf75c664c6da3dfdcaded1798ceaeb7317dd4c0c9d8d41",
+  "mockup#L10": "sha256:30fc123d04843e7db9ca480d52fecc7c3544321e5ae4a17df5d70f68aa07f52b",
+  "mockup#L11": "sha256:5499090c73a84f2c338f6236a509fcc544426e11ff8f8af56c06c9e0ece9758a",
+  "mockup#L12": "sha256:c2d069f66d58e20f87cb6a9e8d267406f5e2747b1bac5d1751bfbd8c3de17578",
+  "mockup#L13": "sha256:80bbf13d563fbddbb7fd930c19d6aff8377efd6b0326c0286784ddb185cb5101",
+  "mockup#L14": "sha256:3907224272d8fd91b47f3b102c102be14d6a17afc382ffd5ad9f1594e4d9aa68",
+  "mockup#L15": "sha256:fc5e9af26bc0be92f1e85c59bebf28c64dd7e527be5d37464cb186861892e65b",
+  "mockup#L16": "sha256:aa0c2608579f5417e42f6b720d2024b855ac75d456e69839a789f42821cb8faa",
+  "mockup#L17": "sha256:b555ef5eb840b12a564c833b6457245d5550c3e638f07d3cef68e6c8552288dd",
+  "mockup#L18": "sha256:909dd2f92ffba00934a0f654ecf9d803bd243c444508e4b40cdcb4363b6c4d8e",
+  "mockup#L19": "sha256:cbfd5a4b88afd669f96ec2ca70595aabe3975985da53cab87029a28690835de9",
+  "mockup#L20": "sha256:b682b4efb12c91b835fd594fcae7ea54fb46ef1afe3ad339509c2ec35fae703f",
+  "mockup#L21": "sha256:74cd6b6651604bd310a34cf4c1d980353cd21c831cd0783ce04c6b6b6adb197e",
+  "mockup#L22": "sha256:467dc7642ca969ab22a4bef4b3201e9fa50378f1945d4c03894a5f67fdf7da44",
+  "mockup#L23": "sha256:8a8a0d26f2a29a267ec1882c173922c05af0a3e72f577b2b8702a13ea7d89519",
+  "mockup#L24": "sha256:74722d5633d5e384603d196114b65f464b9d8de7e737bbaaa86b0bda7123307c",
+  "mockup#L25": "sha256:355333ece5dc73ccfff176b4c85397b9246b7f17feafb26e777405579e6b3350",
+  "mockup#L26": "sha256:3437ae14652bf5131110577e1e3344ea32374e9ca390c3a7924dca67245b627a",
+  "mockup#L27": "sha256:13a6b3bf1336aca3b4974c025dd6e36322f967ad83d8b06686352fe84d4f97e6",
+  "mockup#L28": "sha256:0bd10f04b045caecc2fc6c0abb77315e7ceea1952aa537a491b1339e40da30ee",
+  "mockup#L29": "sha256:261366d728d6ea493896e6915a47149cdb48127e3ed10a75c748f8c696dcdce1",
+  "mockup#L30": "sha256:b3bb782f0cff458f08eb7336539c5962d5396a4d422fbad53ea34436b2f48c8a",
+  "mockup#L31": "sha256:ba6aeb9c2b96bfca39fb9b919c4f8817883ac4faa8dbcd78ef9587f672d67226",
+  "mockup#L32": "sha256:fda08b63fbe2f4f042797c08a3087b16af7fb2245d23301377c6418837583fd7",
+  "mockup#L33": "sha256:8f9af926281fbc81dbafe5130ab82771fc43043e6e86b2b86449ae8c60d631c3",
+  "mockup#L34": "sha256:b7e89bbdb208039ea397505df20cbbcae6222b8d821ce0bf62719c4ad13cf17a",
+  "mockup#L35": "sha256:7f8af439507f438e0ed682e6f133c522b9fdd07443a8a930bb465634a16cbf54",
+  "mockup#L36": "sha256:40d9b1768b2bc98b797015e2ffeba00b0c33ab8d2c03c5eff73164cf94e63c9e",
+  "mockup#L37": "sha256:aa5d2fa8bb92303c951fb0f23276366e284f37b6dc9d351b4dbbb5ac5c103b4d",
+  "mockup#L38": "sha256:87ce20593d7e3ced5ccb50466ded3f026ba87b0d085dcfad77059b2f55bcf84b",
+  "mockup#L39": "sha256:49b70201d69203345578e2c68d8f620fb56fac049b39f4960559c247387753b9",
+  "mockup#L40": "sha256:d619c818af001b3c5c82b2776b0f401be50bd1af5d5a07392916b96fd53705ef",
+  "mockup#L41": "sha256:457fc5e1236b9445b01ca223e6c557ae593d4857fe85723240672f36ba01c899",
+  "mockup#L42": "sha256:701650a65425e6c795718346cea39980ea423e269fc41b563045ea1b0084baf1",
+  "mockup#L43": "sha256:86837b29c4ff37b8bdc16b8a797a126403e569a5b53329f96e3238e6f5235a3f",
+  "mockup#L44": "sha256:30372c3666f9f02fb38b46a6da11004a8d6098bc41d54626a3cac09f1aefc362",
+  "mockup#L45": "sha256:f011fb9a8cfd8c8f8f0e5f29491309abb6c89ea64cdb5b524e16291229b8bbd2",
+  "mockup#L46": "sha256:95a5d162c9d68ba8ea7da209699c96e42495e066ae23710c7e611a6626929b17",
+  "mockup#L48": "sha256:5c4741893fb0a5bbc2be5910084db465d6e9bc6b59d175e03274fb1017e440ea",
+  "mockup#L49": "sha256:fd6ebdf1313e2f320334f670d9558730ee1fd73a57d8ec2c9cbfb718663c0e4c",
+  "mockup#L50": "sha256:b1a3814459f4eeb15ef4001b146662a10052b7c03943efe3e9d6bbd21bf227e5",
+  "mockup#L51": "sha256:0ed1f6510bdde82a136ba73efda27effb55e26fe527da8f7a7c2ab6b1efbd5c1",
+  "mockup#L52": "sha256:e71eeff7767325939bff751553014c58512b8b9f776020ea9b1022b83c281156",
+  "mockup#L53": "sha256:5c7e8becd101b2f65ee032b54f2d9a90a096cea72eacc4ba75a5d33f94e7c3bc",
+  "mockup#L54": "sha256:3d33cde85840232819c71b9fc6d3e2f27ec7274735d9036f17f013111118c9a7",
+  "mockup#L55": "sha256:985f1850ab4e17fe5b193ae556f1941122b09672463229429b55840a886384ec",
+  "mockup#L56": "sha256:b5caa8fb443f51ec2e386e514fbd7663f3db336c696a08ee74541b5d3cd9fbb8",
+  "mockup#L57": "sha256:6f148c31be088a9d6ecf83d189600b3dfb40275c3bdd2b16b2ce7f250b90af88",
+  "mockup#L58": "sha256:722253234e43f4692da5ccbec6ef5c79eb9af3bbf603cf9708e7c1aa2edeedac",
+  "mockup#L59": "sha256:b67c97d79ed0e5bcc0c6b24e66b80fe65a3c47d6fe381ad318da2f7258fdb04a",
+  "mockup#L60": "sha256:5f579977e21a5f902e6db55c0af86805fe5df2450f2ad61c265bfaa70b0d265e",
+  "mockup#L61": "sha256:68f14e561bfc6879075e627b1181c7ad812d73476d8b404c4dd55b8207c271b4",
+  "mockup#L62": "sha256:aa7d11c51beb6fa0e6c97aa16c897334cc1417a9d0790e26fde5e2909f3f682b",
+  "mockup#L63": "sha256:90d95d18f6ac90276f1cd3254a33b7d1dcd0d7352cacb693ebd5c009bc5ae8bc",
+  "mockup#L64": "sha256:77e9370d6aa0d230963042e3dbf1f79fe6b3bfab7d0d370ab628374ff9a79b48",
+  "mockup#L65": "sha256:8cb21bca5a99257af5eae977e1ebd7f0b99db6d9bec44c87d7aec994e8812dab",
+  "mockup#L66": "sha256:11547b23340b8de760249ea22450cb7887512c65083098a1b83eb75a6550b9e2",
+  "mockup#L67": "sha256:19c3a48ab38d88defc3a4d25af2a5e750a2ab093b3dcc6bda3fb16d34a41d801",
+  "mockup#L68": "sha256:ee6d7a369850e94eba1351a0dbcbb6652aed9c2d1e0845fd78c3a69cf56709a2",
+  "mockup#L69": "sha256:08851765bd1a592655c92ea05b4f938af3179897a4ab1570b1963cb6f4815229",
+  "mockup#L70": "sha256:142eec1e182fae976502820d1396513435a52767f4634ae7eb168c9d430ab6d9",
+  "mockup#L71": "sha256:f1a7216e83ec50bc7eacb32af769362353444cb3f5d86919a79baa48d040c3ac",
+  "mockup#L72": "sha256:65b429afebc6581b5cf8b83ad3a97692148ca27bf804cc305a8e945122f8c5de",
+  "mockup#L74": "sha256:20f6febad3e063d3b19fe6b1bd50690c7735f273b342a10b5d5319dbf435a86d",
+  "mockup#L75": "sha256:26e5ed25b8fe317b56435d59f64addc01da0860c87bd1c0323f2bc6090c90120",
+  "mockup#L76": "sha256:4b2b21e4c0603ff2d549f5cb7281794069d34560604dae3f51706016a10775a6",
+  "mockup#L77": "sha256:b4f8784649b702a9dca22bdb006e575d951c3c96a4fa8aee31b85337b8024a1c",
+  "mockup#L78": "sha256:9e221b1b543f55963ddeaeaf86a438a01bb91e4202b2856079b057d5313c7d81",
+  "mockup#L79": "sha256:207f79c72605cc9745fe2b8614688e095f96caeec5538975f810024648e3f92c",
+  "mockup#L80": "sha256:ecc6619907244c73ae66bbdcec6390d9eb0f7abdb1bef15bbdb19989eb485029",
+  "mockup#L81": "sha256:bfd306ec1c431bf3395e03720361e505ca0c681b747c0e0099dadb7e7ca76197",
+  "mockup#L82": "sha256:2fe0cb633200f6a230dfbbc497ca4fa24804f9ad51938bdc2cf1828746533925",
+  "mockup#L83": "sha256:cd7084374c3a0f238d9de9d0e3fd6adf96d13d0f0fc3ef2a5d7d10e38d3a4f03",
+  "mockup#L84": "sha256:fd7d6d013064477fdbb3501fbe8b4ed3962c6ebd2ae1be8cd550784b9d4e24b5",
+  "mockup#L85": "sha256:f99d358db078b49475cb4af3b4d68b2edaa7ed552aa4126ec6503a532996b46d",
+  "mockup#L86": "sha256:fb67b478a1fba8ebc9c17c8457d3f1a4cd13691b72b1fe98930c6fe82dc8427b",
+  "mockup#L87": "sha256:65e46cb5b3bcf839d713a3f35fbfa26cbe94846056373097cb6047f294a39593",
+  "mockup#L88": "sha256:cbeeccff1c0468d20fecc9a062af2025992e0223a7db82cae10f6d1d09f55121",
+  "mockup#L89": "sha256:de98f6a6d3fa34d36e37bc7be21ec2f1d2557af19ae20b7015f49ba8c7f8f421",
+  "mockup#L90": "sha256:28882cf9ccdeafd6d7fbad4fceea1ac53c16be8e6dcacd0559fcf21b720afd5a",
+  "mockup#L91": "sha256:05a6a40f4c8f2542c325894ece774851a492e416ce5eef0f5cf7de99a0bf55bb",
+  "mockup#L92": "sha256:1119a66f103e14e2d1dcc754a584449c1a3cb52fc77c69b0f368202d90eae4f2",
+  "mockup#L93": "sha256:375b38f4fb9d8af831a60ea7cbe00ca38ac2b492b13bd4f1bde72a4f69f026be",
+  "mockup#L94": "sha256:6f7a46683d0e650f37f5f0c5b71c2f87e1eacb9d97c30454fb055ac452c96c97",
+  "mockup#L95": "sha256:488ea66ebf36eb2b805d025a0233fcf51041c2318f008d54731b1dece0363187",
+  "mockup#L96": "sha256:62bd6a89fc7b2e8c2284417c7d54316c67470581d5b789a75ba327c81101d126",
+  "mockup#L98": "sha256:36124431b603a65ba78dab70570d92a113e05edaf288dd9b1011e31cdb7b5c3c",
+  "mockup#L99": "sha256:0c1833607f956af157b4b533be29ffeb6c5c53e75597ec25b027a128f0917333",
+  "mockup#L100": "sha256:793fa5993b4529752269a4df03811f29400701a522c7d2ec60d8b73734400b77",
+  "mockup#L101": "sha256:7adc6e45d2d7a65168df2f6f5d812393b42e9741abf1f0f1214add62bdae4695",
+  "mockup#L102": "sha256:0cfcbffb35471105d115e39b0e92f9fc744b801b296d6f4a50a881029b34b633",
+  "mockup#L103": "sha256:32f4d241c0c7c0623b2fae4cdee05861b476f7a350e7b0ae0a8806c90a2255f0",
+  "mockup#L105": "sha256:38a9818f69631b15b1067396a6cafc1941b9d559fa3431124d2e8b494cad9038",
+  "mockup#L106": "sha256:7e22122c86f802f18ac4da72f4e1dca20cecde8459128c5cb9a7c8f021f891bd",
+  "mockup#L107": "sha256:e1e5076b1dd02deadaa58b00e2486be234a0623b2242a547b8faee7c23b36f75",
+  "mockup#L108": "sha256:63cfa66bd1f64244da2d1d0bbf409476255655f71dd5e3c385cf72d28f2b264f",
+  "mockup#L109": "sha256:6d1eed2b0dfa9d942d0cc0942c494f42a9ee417dc3514a7e47d6f95a900af11a",
+  "mockup#L110": "sha256:0bbcb9a20e078090c4af208c3aa8017ab6c3fc4b419fc7ad809ac34aa0677419",
+  "mockup#L112": "sha256:5d5c14c2b60ad9cc66742c8b4f7dc987eb1d9b5c44a63dfa7346f4c84d415ea6",
+  "mockup#L113": "sha256:c99d70053003c4fda1828106149e67421efad93178509fdf1cbbc6339b3e49c4",
+  "mockup#L114": "sha256:f31a440f67b68e2eebc9c02a1baaa3b0a24239fdcc649a73665595947a2918ae",
+  "mockup#L115": "sha256:b4ad1805be536ed16af2af8342b592532aa5e2041c3d56ca7f2f5ec2c2a9211d",
+  "mockup#L116": "sha256:d07f7b334754420bd0bc1a776091383d2f8f052f58b1dc8818d97f3098758f4c",
+  "mockup#L118": "sha256:2b0cc29a9675f65b600440c611590348297074fa92006ebf69f3530e52861262",
+  "mockup#L119": "sha256:603c29a517fd2d168b5a4da84d3b7ccf782026ed1871b949a2559c0ad348f73d",
+  "mockup#L120": "sha256:08af4d59640a161336a9bd4d7ef0afaf86b19b87d1466897ff169388ecc53e07",
+  "mockup#L121": "sha256:d4fe451356a9c727159c42e6dbf1c6fd0cfd1c447150c0b6ac9244c99b4077a9",
+  "mockup#L122": "sha256:33912e51be434eeebe1ba60879f4103ca3b3e30c4facc0eeaf34aeaae29b530b",
+  "mockup#L123": "sha256:3d206ff05bf91490a95667ff078fdcb4429415acf37f499b95b1c76a8622027c",
+  "mockup#L124": "sha256:f496a81e7ccdbaeb6181e40c78f2f0d24bf8c936ffc42160816f9e746de4ecc6",
+  "mockup#L125": "sha256:5f3e4e6271576378a5c4493aa3a762f70968a2ef5137fe6d797faae2f90ef393",
+  "mockup#rule1": "sha256:fabf9b58e01c6dfa0b90a1ed57aa8d0ebf61268d03b0939ead8726629a623885",
+  "mockup#rule2": "sha256:9b04e9b3c89259ca1b14b3516e516b1cc7e9d8b289f45c05bc7983b217304974",
+  "mockup#rule3": "sha256:f6b03a7c20b7f44b9538009fe4e6032c5f8818994461aba813437f24effbaf1d",
+  "mockup#rule4": "sha256:6e7a51fa52185450ca3326483bcafe44ad65723402ea1b4748846052f6ce99bd",
+  "mockup#rule5": "sha256:ffe9cee332f1cc3ff1baf20153967548228f6f7669019f825be3548b36c66b59",
+  "mockup#rule6": "sha256:63718d4ec4cd407634f32b3b229f1f592eb1a56dde778017b94cc9710d2bd4d7",
+  "mockup#rule7": "sha256:3e0abcdcd0cc3d0671ebc31a5a3f65c764f91756cedaa41955cb594324702f9e",
+  "mockup#rule8": "sha256:5f5c6a77fdadef93e2f4882451e860b196cab37cbcc452d717cadc0d2512f3e8",
+  "mockup#rule9": "sha256:765dc9c310724549b9d930d3b8021724cc2611e5e3f341cf02a5fdb5b250fec3",
+  "mockup#rule10": "sha256:78297d2ab76537f5ba373cb1e955fe287a704b893d73fa77c344cee0c1e7a445",
+  "mockup#rule11": "sha256:ab5d78c87d487d292edcca2eb433d9861d9e69f2517d5f404195c4c439e7fb93",
+  "mockup#rule12": "sha256:7cf78c98ed874644a4fd26691cd72ce8d6ee5a2643a138ca20d70d432266cd12",
+  "mockup#rule13": "sha256:41728daab8bbf43d8395dbaeca7089e794c967b3204dcae7958ce998a0a61dbf",
+  "mockup#rule14": "sha256:ac00fd7300d7eff4ed6c82d98c0ea0a0afa62171e22197630b8f035a13e0f53b",
+  "mockup#rule15": "sha256:ed9e50a4a8e05afb487c6d050572f79468e4917459ec41efd1e957a2fad4aaa7",
+  "mockup#rule16": "sha256:7fffe0b6a81e7bfec6a13c14ae1fb03e9c5caad969ac68bdf7247383837defdf",
+  "mockup#rule17": "sha256:cef97623be0cae24d1f279a89320fcd90523c48be560f314da662c64904a0e78",
+  "mockup#rule18": "sha256:826bba41219b8e24bb968785b8d1eaea1ac61517ac672b74b0cfd885849f6a36",
+  "mockup#rule19": "sha256:2eaee11edeb3aebe472558fd8cc4093bc07e4ae5b870b24b34d6d37874b3a29b",
+  "mockup#rule20": "sha256:b17219c377f413831a66cfc755b4406245fce852e76c3b0358023f48b863dee8",
+  "mockup#rule21": "sha256:3efdd89a1c00e68a7cf98ba0cc4944605fa0a03fad8ba0f7948f099b9a511d14",
+  "mockup#rule22": "sha256:925871036ab94e61be79c4e013bc00e73131e64175941b62a63a66d6d4066ea2",
+  "mockup#rule23": "sha256:20f3a7801b5c1aa28ee7830102d946b6e6f742062e172756271227769d2abfbb",
+  "mockup#rule24": "sha256:693a45c5e3a32890070c9d882cd9ad67d68c306c53da2a598878ff3eece7fb9b",
+  "mockup#rule25": "sha256:11f04014db0c5864786debd318e4f2b6df984d878b9136aa1291a61182b7b401",
+  "mockup#rule26": "sha256:e49e71c5a819678995054007b88315f23d3ebb475b1dc7e75a193bfbff2ae7c5",
+  "mockup#rule27": "sha256:bd09e8aa471d82c34af05a7bcddaabd86a27a14ab25e1098bf0a823bad6f4a04",
+  "mockup#rule28": "sha256:6b762a70abdf721dd22e936543582d725e44216d47e6c926ff888ee752ae594f",
+  "mockup#rule29": "sha256:f6c5a6501647fb27ab52612aec60afda2a4adee0aa05fa34cd45a133d1aac749",
+  "mockup#rule30": "sha256:00a7cdaf87c7e842a87a71ba691f17f3163bb57f59a21da10c7fe5aca2111dc2",
+  "mockup#rule31": "sha256:20b6a18381e8ed3064beab59133440eb82d52d9b6f4c2fb3ae970ddc0450c1a0",
+  "mockup#rule32": "sha256:3602d3112fd53b9f8585c0b25680c53af8c7a6f685f6970f0cbde99352cd2d33",
+  "mockup#rule33": "sha256:fcdadbe9f237df780d93a99da0051b4de5f375322c31d8c87cbd970957632307",
+  "mockup#rule34": "sha256:a34da61d10cb9e459a5e720a3e3f11be7e59cd6912c3cb053dc59fd440ec7380",
+  "mockup#rule35": "sha256:d60192f016f07bae8d52932f5da25603a24558407daba76aa0998b9ab553b2c2",
+  "mockup#node1": "sha256:d72a60913a2026b5e0bf404eefbbe654ce182ee88526e9c658bd30252e822911",
+  "mockup#node2": "sha256:488bfb16b52f39b7c03cb9adb3115f6d6a61c9e0235523b8ada9d54ebde041fc",
+  "mockup#node3": "sha256:0e572e276759d6dddeb5b5ce7ecb175c55451149b60b69530e89dd520dfc46ce",
+  "mockup#node4": "sha256:da5a0913e348c0283f5746d54df825620a36f0a85e8fb0e2db47f1cbcc6fb5f2",
+  "mockup#node5": "sha256:3d5916197bda49f9a55fd9461f5c3ec2e64278ca71e5a73336332c997f61f719",
+  "mockup#node6": "sha256:617419d7572afad2490e538c078f8c209c22000c89945a3b17525493d84b77f4",
+  "mockup#node7": "sha256:7fa86d8df3d94f1f7eb200507ce13f2049fd96649c0d5fc502489d786fb15c07",
+  "mockup#node8": "sha256:df49682dba2d9e6161d04e891b406e9355f981a920b9cc231e08b146ffd08b46",
+  "mockup#node9": "sha256:c483b57f78232d50385c6d859aabde9e54d91e0883728a79591364dc70830f5a",
+  "mockup#node10": "sha256:ef6711f0894edb3031d52fb3aed01220ac5d0dd3a82fe113966b99d1d51a451c",
+  "mockup#node11": "sha256:032064a76c262f860571c4b674047f23bef583ef48a18a26e957aaf60ffcc8fd",
+  "mockup#node12": "sha256:d844f37a8b0afe45451d95efe60f3cafda2a4a65ddc103d347f4fa08fae1a58a",
+  "mockup#node13": "sha256:738c95c3939c5dd142285b32a95a815766c03335178ce88b9a68ac0088b60708",
+  "mockup#node14": "sha256:8caa433b0f407c12c90d039a3d6b3f20021e1ca40a5c1f7d69202d3bb02c3b91",
+  "mockup#node15": "sha256:7ed8ca6cd62fe334654d4017a01fe493b14225d9265d360febeead9c22832ee7",
+  "mockup#node16": "sha256:3af5cbd270fc5b6669704c1d60e7cf846debd924f516b6c6091fc74f1e3cac38",
+  "mockup#node17": "sha256:e314f5f159a96175f06fa952c5f34e79316c1f5d538210558a42e7c4fbffc526",
+  "mockup#node18": "sha256:ba87bffaed9cd7c0092ef422dad590ff0413e5d9fd735aedbdf03aa5eda700b1",
+  "mockup#node19": "sha256:2e2edda442d96475767e6efb7392ee6622093eb924cd97b5cb23621437b91487",
+  "mockup#node20": "sha256:91979c983cc0cd4e44a2fddd826f404004fdb7b5f40e1abbfa12eb89e0c11601",
+  "mockup#node21": "sha256:25f032c5eba792137cc565bb94ed7d53e045efd4c89bf9e3b8060fe67614f2ba",
+  "mockup#node22": "sha256:150e4f6692354259a79f3fbd0f5178ef0f1121bc62cda6aa7aa27db4bf1a69e3",
+  "mockup#node23": "sha256:27a57766b6c8b9b1c3e624da27308c118f0f23d155bd5cd9f7ec11a7337e8552",
+  "mockup#node24": "sha256:7de5967eca369bb62dde416fd8cac3f304e576f9653a375e65e7f6c5c86ae94c",
+  "mockup#node25": "sha256:108261a4f5deeca42023c539ed11723d5333d5b618d6d918b3b80848eb2ce624",
+  "mockup#node26": "sha256:e7148da26de28c59939994916fa3158f19e4b66da6e43b441d250f766135f093",
+  "mockup#node27": "sha256:1d45c1caebaa9388e6ef8a3bfb9c5902135282cedd4ba7bbf7c169ce904f2302",
+  "mockup#node28": "sha256:ce8d300bca3c926a9ca837bb03f6e42562dbdee8e9d0fffa35185c6d9d6e1b57",
+  "mockup#node29": "sha256:f256b0924f99cea5205990ae5f94d65120740a299c827166fb2fb65b8632a6af",
+  "mockup#node30": "sha256:1b724822939976a5c36ae63c9e4ed1675036e850dc13c0fa3b532bfb48e14ae6",
+  "mockup#node31": "sha256:d4f87b6f8f6261c5aefe65fa619807d7aba9912f708d978eb1ebdced621c08ea",
+  "mockup#node32": "sha256:72dc3ac9e16eca5bd2e10d873ec0aeb7b37d2578f6781a297f6c84dcd290e434",
+  "mockup#node33": "sha256:d2f53c115570bd287ddbeceb9ff75e5da67a7a15f715a4f6b17bda795c4e7b0a",
+  "mockup#node34": "sha256:4f8ee0508ad9f81e044bdc848b0c5be1682456a4613af464ba798ab965d9323d",
+  "mockup#node35": "sha256:941f09794896c8c6244f852f2543a4f8df736ddcd2ad54505b511bf26b0dfe4a",
+  "mockup#node36": "sha256:bc0be82cd6bdd6f5c28e3b2d42b888c3077fc7fba16d5e91380034f2f4c2e42c",
+  "mockup#node37": "sha256:c298d5d619279e0a961812742a27e705a74d1e294a94c675dd3c805160cf69b0",
+  "mockup#node38": "sha256:eb5d2c2eb7c986d32b503ee1a8e49b6e543d9fe61f329839faf63aa62546e47e",
+  "mockup#node39": "sha256:41c3ea68c672e944e4ff372b588ec9facefa7863507d224458d6fa6761af0c44",
+  "mockup#node40": "sha256:2c38925a8c98fc5d0d3ae3e8496b391f5fbc0ad46432bcbc43c0a2d514100231",
+  "mockup#node41": "sha256:9531debcaea8c74860fc22be4162b3a45b3b2ecd3b4866a61fb98fbc22742c8e",
+  "mockup#node42": "sha256:addf6c281ca4f634a396aaf114b07d2e6714c556cb57a5dfbd0850d61b5c5cd2",
+  "mockup#node43": "sha256:e0c4ba894f3f2c3e75da83099049fbfdf764a1a1c9c9608b60fcaff0ea630307",
+  "mockup#node44": "sha256:d15f8c80694885386bdbe931a2faf2b5775055f5f2884d8c2c2e23c63f90f962",
+  "mockup#node45": "sha256:1e97f5aa2e30fc6c00a627ad985dc96933dce1b51f885a603aa04f91267b70bd",
+  "mockup#node46": "sha256:e1494a63fde90f2b4570ce163463e60bdd26c60fabcc1595ecc77fb1fcaa6390",
+  "mockup#node47": "sha256:0919c0f12192f65edd99e2b8081751203182247f5ac33088a5cd252f3368a18b",
+  "mockup#node48": "sha256:ca2122a67f1f6b6281843a1c8b0095d71579e4d8af81ce93499696f21529bfe2",
+  "mockup#node49": "sha256:284dafa4ea0dde29374a927f52ca1c175ff6d0b17512e25466a89c6e1c2642c5",
+  "mockup#node50": "sha256:38c46db31d736209a7e8ef90b28c7e21d7b5dc7bf4c63d3ba5136af3aa3a8151",
+  "mockup#node51": "sha256:150e72cb215c965d60417d6e1dfb634fb1ab0a05b2548d35ffa50df9c28cc40a",
+  "mockup#node52": "sha256:ecb6cf9a77ea43b84870866d319fb1f311c328367a0d31d3d05dd0ed44338726",
+  "mockup#node53": "sha256:c2533c0777710d37e204935329b0f3d982e8b372072186706e439220d108484f",
+  "mockup#node54": "sha256:3ce6a2dbfb8ecdf0bf29bf8aa5f6f2bd445eb846fcad4f86b59bb0738d2c74c9",
+  "mockup#node55": "sha256:b6bb1932875c31914bb56ab36b3ef4d44126a14301c40cdbf7159f925d487b42",
+  "mockup#node56": "sha256:d947be943483870256d7b47c61695d421d8ec0f703b4882f8e32f51194ac683e",
+  "mockup#node57": "sha256:1fbbbf262a24d692efd39a6c5ec04a6ef6aaa158a5eda2b72bc91ef48c7588ab",
+  "mockup#node58": "sha256:c8f0b1b678b3ef65c0a7cc05074d287b7651f595af1984de97c5b2f816960875",
+  "mockup#node59": "sha256:30dcb165470eaa7c8607e7bb595a9447a067de8d703f68adfc97b92058a796d0",
+  "mockup#node60": "sha256:421c2a90b0aab321a7913d891d5f0d8b65892f4be0ca89877607526a31d37b38",
+  "mockup#node61": "sha256:efce7438f09bfed083d5b0ce31c0b2ad73c4e423149a395bb2201868a7042ceb",
+  "mockup#node62": "sha256:06729d39587894bbd616a89380710255a7eb49c8b0ffab9e11a6413906cf5872",
+  "mockup#node63": "sha256:37aeff10af7dcc4eb3ca696a5a27b32e4efba5d4540d16f1196facb0198ca824",
+  "mockup#node64": "sha256:f04cc8a8e4ce92530303ab4c7aab8f1cbe37d983c7fdd28a87d962cc9f22eba1",
+  "mockup#node65": "sha256:eb3c57f77a98818c0facb9e054a258cb82f113db602165f4c9259ae105184329",
+  "mockup#node66": "sha256:a51d4cd0648f1b7212587c6b439bbc58baa84f4c58d2528f5c64a4ea1d2f81a4",
+  "mockup#node67": "sha256:1bc98f6c09880a6aec57e702a5113984ce241e60ca040c328af1aedaeb210be8",
+  "mockup#node68": "sha256:a15a8a29491fe954de183b9e92c55f7902c94748788205ae7de85ad0b9c5eb88",
+  "mockup#node69": "sha256:4a2bef5cbdb47806751c044db23a7efa7774d4aacb6700306ae96f5f0870dcad",
+  "mockup#node70": "sha256:400265a4ac9eaeae05a4df9ddf488162e2065158822aa4692c655908a91ff180",
+  "mockup#node71": "sha256:e79939c81b6d2892ea3d2b52df2881041d35bbc2a286326ed0126cf4413cf91e",
+  "mockup#node72": "sha256:e3b755b94b5e421401ac732db55915efa3bf7020f604bb1dd196e4eba4aa1bde",
+  "mockup#node73": "sha256:a397f8d622b8a26f4644a99fef3267377a967b75dc499be474d0c8b0a314a715",
+  "mockup#node74": "sha256:0b042838939d185a9d7afe8d7b62143f74e6e102b0ce89b568a615cea5d69556",
+  "mockup#node75": "sha256:4a177e8e4085c268e33be7ec2c47feb1e568cfa72a5925a7e0847f6faa0971a3",
+  "mockup#node76": "sha256:cbb4a184a7c80b659aae95724ae54783c8ff3f0b00de9ca1165d7fa296bfb243",
+  "mockup#node77": "sha256:0d841706bbc0e5ef30c53b5773ee290e2c66085e39442dad7eecdd32e7c097cc",
+  "mockup#node78": "sha256:b2c971a322659d2f7134e1574190daa5d469791e9d35b833696dbef89c176ad8",
+  "mockup#node79": "sha256:afc6147d46af1de42218637f194b569a2b4c750e889d0289a3751535431f6f92",
+  "mockup#node80": "sha256:e39a1354d04b3372771d8a5eba86d96f8094a528024a7264cb78e0606e6cc998",
+  "mockup#node81": "sha256:167e84f1559c2702bc2d17c83d00d563a7f8a9662cad3e50a1048a6de2a6dd6f",
+  "mockup#node82": "sha256:b3aa92d0fa959954ebc100c092704b379c3c6dfc8d6bdc372c32bb78843a02c5",
+  "mockup#node83": "sha256:80a9cc2f961f307837862908433507eb1b5ce9c4509fdd09539f2226af836038",
+  "mockup#node84": "sha256:30ee659c85e634d5a689fe89f08eba9c731562c3246d44581d2dd60bbc24a98d",
+  "tokens#L1": "sha256:6d52cabd2056b116f97d0d8b8cff399a7e7b5bf1ba3e4fe66b08fadd41364cd5",
+  "tokens#L2": "sha256:fca77d72592467dc99d682dad1a787d8790d8831dc4773455f2a929a24805733",
+  "tokens#L3": "sha256:1562c89436d48f2272a44db61f5206f90ec03c2810d3ffae89f58a471f83a2a7",
+  "tokens#L4": "sha256:41ec3f0e2c44707b163b9c6d8f3f9cebc3265be71b964115c0a96d1c7a061636",
+  "tokens#L5": "sha256:99ae615e0f9c6a73ad45700a56c79b426b7187dc1098a48dc18f20f01989b9d4",
+  "tokens#L6": "sha256:fd24f669418c25dc8c7bfdf7e9301eb791581041f48ca5120437e1e7a39b4b8d",
+  "tokens#L7": "sha256:bf6b6ad9b2e5c59630c424aa4c600340879501a6b8be459c18914be5c821e23d",
+  "tokens#L8": "sha256:da7f2b4911dc9695c229571a745886ab543c0c0baa15cec4b4c1f6fea144325f",
+  "tokens#L9": "sha256:621144e95e5f48ed2cb14a37de12ce09123c8ae1f2f2db240a1c26ca31a29c70",
+  "tokens#L10": "sha256:89510c70f539f4246e89cbb3236592eb48036b28d84348ecb9319f9cc626bb60",
+  "tokens#L11": "sha256:6fef623934891f840a7b61d4c2f65dc14fd59f66d0181acf20f1be5ad0c05770",
+  "tokens#L12": "sha256:79f0c1d438838aa4b6beafdf59d17c9b5d6fc9105099502197ad8e9fca73ca98",
+  "tokens#L13": "sha256:85467414ab4b94bb41f06e2ce02e667daa36159c69fa13f911eacdd42930d6c4",
+  "tokens#L14": "sha256:cc09d72bcbf7e107f0c76467bcbecf5cd5152f1bbdfbe7fde739df06f6070f31",
+  "tokens#L15": "sha256:5414ae308b11ca712fe6cf5091fd002d571fffca22ab782fefd4509ab5336f00",
+  "tokens#L16": "sha256:2d2ff764afc70f2ce1a0fa1c8ef3515623c69a7822249601103d4155ead25d74",
+  "tokens#L17": "sha256:4e86e65d440df802af4080d344d31227b9afb17e7144409c4757212e55f9d71b",
+  "tokens#L18": "sha256:1617af17ef620ebab7071b18b1625d875ae5e594483faadebee228576d35d17d",
+  "tokens#L19": "sha256:b8569e69e3681a67701bbb1e78c3fdec77aee714d64eaeb2b030a2546ab9c54d",
+  "tokens#L20": "sha256:8e0225745a310ee77cf925cca6fca1a28851bc287631395211390f6061e011cf",
+  "tokens#L21": "sha256:867938414a9e6779a2615144a4b849e2b7c931b45725e700355185e78fa66939",
+  "tokens#L22": "sha256:1ad4cd46471b3b36ae60dcb2825a6eaf680eeff197266a32b65a59c14026b9d6",
+  "tokens#L23": "sha256:f1600f0ff58b2ded9a806cab2760136cb2297e05461a2324dfc44b0111e4b9ef",
+  "tokens#L24": "sha256:cc07f2c2e1f12f4fe3addaf44789a036e7384e6eca2c0f5855b87244ee8357f1",
+  "tokens#L25": "sha256:a9b8d8b9b764a0b5d38bff35a7217a7803f24953712dfa7e04bba85d18e515b5",
+  "tokens#L26": "sha256:6c1c2110097b2f7a9391d368452ebe5c13a74a6d00f589319212167c11e13e21",
+  "tokens#L27": "sha256:b89bc362c6bd883bd12734b105bc477a6f8e76e00672092f0daa7d89215e6b85",
+  "tokens#L28": "sha256:6d95d98c08148a77889ae9dd35a61a31484ebdc649dee1231b61cf01eca44e86",
+  "tokens#L29": "sha256:578335153e8b49ee22ecfd836d827dcd397aaa03c9a3c27068411b5cf54dfc7c",
+  "tokens#--space-1": "sha256:f6e7d12c25b90909543f9b0005669adf53e18cb29683a5e69ffb54c04c683fcc",
+  "tokens#--space-2": "sha256:b53f5446a07424aae1b2f0e65dc42b41296d9fa59db9be944085eba233e40573",
+  "tokens#--space-3": "sha256:05d01807ef4c8695a3239337fcda0485d10bb38bd856fd8b2ac972278626fbb4",
+  "tokens#--space-4": "sha256:90e4e59bbf8d7f43339cbc0c1c16e9f6ec61533114eefeb7520b75ad757bc582",
+  "tokens#--space-5": "sha256:a295466790594298b1a61d3224c13341486f23ec98df6d9f14a08af3690392d7",
+  "tokens#--space-6": "sha256:a955b1e39e4209c983883270a8675da1f9437d5b249258edbf10da1bac128647",
+  "tokens#--radius-1": "sha256:f8b17114f8ebb88f9aa7b5f0c122f6ec91fd3953adf336a4ca176bd0fd425acf",
+  "tokens#--radius-2": "sha256:be135809adfadba59e66bc3c696edf72501f7bab8e0d2a132cc5993a56af186a",
+  "tokens#--radius-pill": "sha256:06a049973000c825d146aa50bff343a5c9ea7a0f7ead8277d8457e3174bf378d",
+  "tokens#--font-size-1": "sha256:1c3ec98dec2985c124920345df2c516071bb3d10a456342350dabaf0786c98b0",
+  "tokens#--font-size-2": "sha256:cc11040747e0bbb80f32cfabfd774643b08443d060cad0d1e4ba11f4dbd876d2",
+  "tokens#--font-size-3": "sha256:7cbe07807cc6e54b6850ee19f54864b5ab33a7e8ad6ace3d46582bb6a8dc4989",
+  "tokens#--font-size-4": "sha256:c7e540439bbdcf46e8608ac4be9c372502e931bb06a4dda656c339577b107ba7",
+  "tokens#--font-weight-regular": "sha256:ee7629854db42a0015fb576ec16a31a227226bee17b2780ec496c367b600bd69",
+  "tokens#--font-weight-strong": "sha256:0b7630f3ffdcabd65c9f14b218d780445c3954524944533fdfe0e372518ad658",
+  "tokens#--color-fg": "sha256:659c55802f9843d38f1ada2c77dff3a7aeb56d0e9c6886cdbad9f2640322675d",
+  "tokens#--color-fg-muted": "sha256:5f60b1da1faa8880348e8c81d9999f516acbf5ea876cf0bb0bcbb7e80f11b7ae",
+  "tokens#--color-bg": "sha256:a524b22e472cd70efdfe5ce15c2a0e5550e41a595683f863039f10e83eb6edea",
+  "tokens#--color-bg-subtle": "sha256:3eeed7edba4d7e451f4a4641239356caf88ca5b12a7a782e13c73ee9e6670b20",
+  "tokens#--color-line": "sha256:0681a144295539c9ae154322a08e2ccda55d5b7a7aa59e95063ac92c5534e78f",
+  "tokens#--color-accent": "sha256:54f5f236013c5c659dc83430b554ccfee1a213dea1b179973920d665466ec435",
+  "tokens#--color-accent-subtle": "sha256:9377f47c2173f161905c98189e0062d7ae4e6e79891dccd8da6bdefa6f44a3a5",
+  "tokens#--color-success": "sha256:9d26ec3c96f2daa2c54ed7008fda9a5b646e4b8c885f04b674351ce44ceb49d7",
+  "tokens#--color-danger": "sha256:70bec56fe2266c6ce42b48f352247947c005a345897e1456fc77f06ec0ae9755",
+  "tokens#--color-warning": "sha256:d94b51f9c13e81ef1c5e44759eb4bc489d89cf91358815aaa81528ddf20cb24d",
+  "tokens#--size-popover": "sha256:5f19cd9f3ff42df4d323739d5de455c8f89f5308845fcda60e76c55b7a863d56",
+  "tokens#--font-family-base": "sha256:7652adcc19032bfc46755623c9315f2515652da5479a72b3ddaa5f288bc7f0fe",
+  "popover": "sha256:9df82950dc9ab64bdb129d8fd020a1973b8f362e89d9574550f7c09a0ec76be0",
+  "popover-narrow": "sha256:1d2d40c4f68f8b6c0313284fe41e911995dd175b8a603f4b69db230f3f0ca6a9",
+  "open-row": "sha256:959dee38b5af88ff477d9a97712922fedf63f9d315c4dbe9ac4d95fa795042cc",
+  "open-row-narrow": "sha256:d3a8e73b8900dd9cffbf35aed865a1676bfbd1ceef7247e9140cde0d6b259116",
+  "title": "sha256:eec917520bbf9576a6a4af11a002a57ab0a59322397ecc1bbebebbe29ca49aca",
+  "fields": "sha256:bf8e922a573b56afaed1b6bd57147429de9219f920b5f99e14779203b86ed588",
+  "field-label": "sha256:45b4d53b30bc72159859446b4544dd972f620f61c49f7b4dd5f4126bcda05437",
+  "field-value": "sha256:23b022359d7281c21e016a63db39a075cbd0adcc2467ada7c150a5ced60e10bd",
+  "open-page-button": "sha256:d33ba28b6e21fcc74b659d26f3808f2a347ee235c6c2e6a161d3b8d542ab4365",
+  "close-button": "sha256:b743d534af41e3a23c915f893627b94259c0a576d88dbc7bbc8d5fbe0897de3d",
+  "row-title-link": "sha256:12bd6257f290bc6fd3b714d77c0ea3250e12345ce23fba18e3a09336496891b5",
+  "rows": "sha256:37921a940ac910b2b343702f691992cf0e8d085e86feae79f119d4b5a36b17e7",
+  "canary-popover": "sha256:ed2bd9b5970c26cd08417bd0f5f125f2c7adc4909f0c28970d19b6c921286595",
+  "feed-no-popover": "sha256:c66379f89d4e894deef329761adfe9250db5295b7e02fbf93ed2e844402c736f",
+  "event-detail-module": "sha256:69cefdcb838eeb9de4cdf1379b00e9bf9d388501a1f2beb7934a7d5b869e12d1",
+  "activity-module": "sha256:7424149b9524e402406f5e6656362969f9fa0bbcb26a0dfa015fef23b7b00a9d",
+  "selectors-module": "sha256:a247182cc0ace49aade31f268f8138e0413e7d2b409af5c52daa5ae1fb1354d0",
+  "scope": "sha256:c2082ccd8baccb57609d746eb1d9fe17f462f15116379232d74ff7ef6ccbdc2e",
+  "tok-accent-subtle": "sha256:566cd2b85b1de1deac9ed0b920b9f3940eb6b40a07caa46cc52fed339b5d3c9c",
+  "tok-fg-muted": "sha256:5f2997ce417682326a4d7a7e3f4a1731fdf0d3fb101e5f1fa38929ac00fa85c9",
+  "tok-size-popover": "sha256:dc8d6628ce701295fc52b7b677447d8072219a5fc1ed21b45509f9da172052ed",
+  "opens-by-link": "sha256:addfc94937669573621ff554fa79de0e1bbf1a5484fbba912bffc7d53c8c6448",
+  "one-popover-only": "sha256:4c0f986b285a2486a10ecf15b8998c72ebd7ef2f57c1f4e610fa71f4e8961223",
+  "unknown-or-loading-opens-nothing": "sha256:b759492fd5e39a383b1c1ba6c37b8abe37fac932bbc48583cf6c0a2a62e2a772",
+  "empty-render": "sha256:58b1173e0bc7c9ad4a9e1cb483d9405dd0f9fef8287a7191542bc91d72f149ad",
+  "filter-closes": "sha256:2d4d1c383614f8136ddb226310a2fa53d8bda49199bacf35bc2a770215acef25",
+  "services-text": "sha256:09be5a37b08522c5464a3b8f44ef892f0d9b8866ef2b21ee3f4c78b7bdfc692a",
+  "detail-trim-cut": "sha256:832022e35bb16af17dfb728698fbb7e47125ec797b92a65a100f4834cdb76686",
+  "detail-ellipsis-count": "sha256:6de549ccd39162625b27dc08f8855959c5860e0217d0cc63189f85db4122262b",
+  "when-field": "sha256:62db73052a888bee9486986a23a39cc51108fbcfd97adf4a72cbccdac6ea0279",
+  "no-legacy-dates": "sha256:8a54acf96401459e7ca4f5ecc300c9d2980d226d5c9c2b920f8466a2627e1d16",
+  "icons-from-kit": "sha256:2888d00f0254ab7c71084e39e68d0eb6b01a7cd65af86ba916ec09ae794776fa",
+  "no-new-deps": "sha256:533b1a1cfba538938678faa40be2f9238e828b146bc117caadb15d8ef0cb23f3",
+  "selectors-only": "sha256:6dde2fcbe136e5b8a666505bc2debd07b2b4323a4d6b20054eb8ab20d240f979",
+  "new-selector-keep-old": "sha256:2e3c36b36de718b08e4b6260f7b4cf2e584da1069c2b16d0772c889ec5007043",
+  "kit-components": "sha256:0f82b86ab6c85c2361761bf1343b00516f7de99d3447051cce2ca5c0af94fd73",
+  "escape-text": "sha256:02c485ff1fe9f9958f21c7835bf79c756ee35c42440b20c9f36c084e43e0a360",
+  "csp-markup": "sha256:aebff82119097d4a0a27209b794220b8a00da8e704958fe2aa3fbff6d47c6f1d",
+  "popover-placement": "sha256:95b7b4ad552fe7a0a47cbfe1ddced87240deb21ebb17a3fd01026939da067588",
+  "row-data-open": "sha256:da1bdc9c3e24619320939cbfa85b612ce12500a15342b85c160e118be6cfd928",
+  "data-open-other-rows": "sha256:a86ac8e0ad8a62f85ed41b03b2225a6065022f923e2a87f6fdd3c9755b4de446",
+  "field-list": "sha256:3418b44251bb9fc4bce9f5923b59a4c2fb55a2aa039d5cf7d88f89c00b33aa74",
+  "actor-value": "sha256:8a79d46aa5bd7f9ccac5edd6a2c159da6537ea5fe302e05e4c37bd3221ec57e6",
+  "button-variants": "sha256:bbc435d56478c37e37808044d89ddba8620d92b5ec6f019129ab2ffb387a0fa6",
+  "button-box": "sha256:4c3d1186e648348029063cd10fe433eeb949eb01a0fdbc5cd6973f468ec60756",
+  "close-href": "sha256:b3da23802d8d65606665f3a62122a2747097d629e8eaf0c9126cd24aab5b6788",
+  "title-opens-popover": "sha256:859d28b941d288b855fa86928c7feb2d6ffff74cbb9ed06c0cd64d643c170c4e",
+  "eventhref-params": "sha256:672734d01143e3f29608e54d003e2be4c6f140e1317979a1b8d69a918fa9dff6",
+  "rows-stay-rows": "sha256:821c8bf10454c98bba9733982dc2edbc59283335df2ac2d39e8ae85e97329a68",
+  "title-text": "sha256:eeb23879f2034ad2b124cf095b9b9d36564bc37e6fdf4599df701b5762a47e1f",
+  "module-exports": "sha256:d461b86fe054b304d940cd020d06b33dab1832a47fc9a3f119859996dc8c2a91",
+  "activity-puts-popover": "sha256:480fc8d371ee3370300eb923159966bdb1c2012ed5105078efa790422885a8be",
+  "tests-pass": "sha256:7053cda79f4b250ab3c52f0d30d820fb0051e095777583aeebdfc27d4722c2a7",
+  "tokens-only": "sha256:03da614d8716d7a156dbe4086fccb857dcf50928b304902b2e832ccf514255fb",
+  "media-query-plain": "sha256:43c537b75198c751ea92b5ae4ba451ce0b68145943c22be0b61b6b8919dd10ee",
+  "tokens-untouched": "sha256:ef87d6384a76eb9479abbdd380e2688e14ef8f3b3a60d4b0f6c7e53f12b8a89f",
+  "frozen-paths": "sha256:41885f693f7434727ceb654af77b96c4bd522f469711211e693a03ffcdb3abe5",
+  "popover-width-conflict": "sha256:0c654cd420fe50c29d04d53bc1d646ffe95676c7cc7698ad19ea20a6758c1817",
+  "popover-absolute": "sha256:03b87e1321282aa3c06bbd41414bd157006c4dc0824e9ef631b25667c8e9b98a",
+  "row-margin-spacer": "sha256:588c31b0afe0dd990b749757f5e0f966563032a34e22e48920d136bc6f4cfa30",
+  "row-relative": "sha256:f8d9139b4beb08556146320849ab2a744c743a3c3c14dbb4d5adab22630dfbc4",
+  "popover-box": "sha256:b8addbb44e6b4ab4f768604ab9a4496c30bae5115513d24cac8a38db6962cab4",
+  "popover-title-style": "sha256:827acc2d35ebb69e7ba0008191ca2a8c7bbc6001ac8aa13d71e4b73aa8287478",
+  "field-grid": "sha256:1286a37ddf2ebbe2d4fa02c3d04be39df8c7dcfc89b38e41fbee796e83d04420",
+  "field-label-style": "sha256:6c1a1708c91be2e4310eb6ea6816967f389fa80585ff655b814c067dd18499a8",
+  "actions-row": "sha256:b58bea3455856dcd03cf7a345be0ab8d8ac40f798378e353c3f65fca860912fa",
+  "open-row-background": "sha256:1935b55e83d87587b23cf3fd53ec153cd7811ddcccd81d51aa4c2f34e437de97",
+  "row-at-a-glance": "sha256:0c67a906118e4d5eb8570a2cc0d3b7cea3024ddcb056288872160864381987c5",
+  "narrow-flow": "sha256:7abae54da1fbd46bf63d9183296ce3117ffa84382802d285bcfee17e2e2d9da4",
+  "narrow-row": "sha256:6c2d8ff9bd08da6f1e8238e5f9a914c1e7a24d326ba452c13ed0680cb8f6ab7f",
+  "wide-unchanged": "sha256:b8c2c3f7ca5ac57d699536674dc17940a7c753f2581b8143526e844bbcf923d0",
+  "row-hover-state": "sha256:880c41c6dae42bb0304cc919bb8fb30b43673c2f0e185ff6881fe43bb412cf14",
+  "callouts-not-ui": "sha256:190b598dbe8d982b28ea7375a1764002148d10df53f350557fc20366330820dc",
+  "mockup-example": "sha256:923e5809a69a153f7e2b50277d114b0431b60d3fbfc668c4b6146d9ec80eef51",
+  "popover:dom": "sha256:f50a48b78752af8bed36e58e83c1ed1faf76c63072a2ea3c61a2877f77079431",
+  "popover:style": "sha256:606932926914ffbe0cf1b4108206f3aac383288aa33d103a17ef9037f42b7d44",
+  "popover-narrow:dom": "sha256:6a800680a113f14a01443a30f8ef125bbe067b85b1cc92328a51311d9054361e",
+  "popover-narrow:style": "sha256:7bb47a819cb6d7fe9608c3c21a0af148929ac8888d03b22bc543f10a6c798b1e",
+  "open-row:dom": "sha256:0d090486ecaab49a4978fa9c58bca35f08fe26a102969d13fc5f8b13eaa916ff",
+  "open-row:style": "sha256:5e6f9d34b0a551467ec16f5f3f3a68925c804aa5bdfdd0414489c6bbe3bbcb34",
+  "open-row-narrow:dom": "sha256:aa53e13d3e4b9a0534234ac6188d5676a56683d19e83e68c0d4cbbd128bafe95",
+  "open-row-narrow:style": "sha256:8bfb29cd76703b292ee875a5a31df02997b8b3ff04a500180b297d05408a17dc",
+  "title:dom": "sha256:9ee39030bea192119e3e91b179d1c6f39690ab0bdccdaa4f120213f4830e082a",
+  "title:style": "sha256:4b7ef4165c8c26e9f08b544df55dd88b542ec1a5a56ef9f441dd6c45fb1fd9a3",
+  "fields:dom": "sha256:b2fa81a43859ef31c9288e9ffab89633bc0afd344a05c210663ba54855e29cb5",
+  "fields:style": "sha256:52147deded090ae5f87b23429f56a5a49dfc8c3dc1d86806aad673d89be91c91",
+  "field-label:dom": "sha256:5112d8cbeb67171000dfffe361e77e7da8625a18aa2bb0bf3e58581b0da3c8e8",
+  "field-label:style": "sha256:471b2230adf276e52f8dd6749f97302cd39ea52530039dd22c16fe60bf0db843",
+  "field-value:dom": "sha256:c150b5ab5d8a486bd14a98bf72d5f2337d6e02bd7a643aaa5f64b3e94acfe6af",
+  "field-value:style": "sha256:8a0aefe0104e3226c2f1951797af4a6d198f404c9e6eb847e5f96b76b5634769",
+  "open-page-button:dom": "sha256:ef8593376b98b7ab4cc2b94d2ce0758506569b3cdc83e993bbeb047a4cb43db0",
+  "open-page-button:style": "sha256:84dc3daa499706bceecbec2ca67486964148d7d1905c185a085410ca3e36d281",
+  "close-button:dom": "sha256:ef3417a125a82cefdeddd4a6017d5d2ab527dd7464f7be70b50986d0a0ee8f9c",
+  "close-button:style": "sha256:b7694ac9a0b8c72981c04e63f82f08943d72bc8fbcbe58180e3c4cbe6a7a3afd",
+  "row-title-link:dom": "sha256:fce54b0b1d41a28b03be5507461defb5f35fef93738eb2e90c4e268dc5261c4d",
+  "row-title-link:style": "sha256:7ae4a197763c4699dc1b7c581e8e91b21365df8da3a9f2f4040118bdbda1e878",
+  "rows:dom": "sha256:6ec4fba7e9b000f3f5e64bf1a96eb8c5883402598c2d5401c1816b9b053adeb0",
+  "rows:style": "sha256:25976b19e40e76348f69b762b14ead6e410d918271f3d952dc16052163f05925",
+  "canary-popover:dom": "sha256:1222f8da248837dca2fd5729a519850c4e630999d2057d3d7bacc2d9ee2903f4",
+  "canary-popover:style": "sha256:d221a2f5c0b5ee9045bab2d24b0fb8b195a62a18620b2bc838558b00136ef119",
+  "feed-no-popover:dom": "sha256:c09640bec4990f2b1db024545e09e6b223f7878e6d6fd144be6ee581741af667",
+  "feed-no-popover:style": "sha256:a52ad97f051239efaf5c60aad3a8b3d06055c71faaf0a8772649d52e7152470b",
+  "event-detail-module:declarations": "sha256:8266328517ecbc13e99414fdacb09c9d5fc6c4b15208aeb6aef2b1682beaae3b",
+  "event-detail-module:imports": "sha256:dfe1a190cf43f208716eecb78887af054194cb434b17f0d353b8ddb11a213b3d",
+  "activity-module:declarations": "sha256:d8728300f7f89fcd0571d3d15412bb961129c94217cebcd003ea27a4e8c2f07f",
+  "activity-module:imports": "sha256:0495a710ef35ce19851877c0389770c2011c02ad858391cf5dd955bb07973ec5",
+  "selectors-module:declarations": "sha256:974b023c53e7f217b64751dd2abeaa4d6998517b88247b2dc264e5d3fd94d596",
+  "selectors-module:imports": "sha256:60f95b2521acc5a82ddddcc267556e8e5886aa7eec9c606987e9269340fac285",
+  "scope:scope": "sha256:ec04a28163a59db311a2c35ec537c0d5420ec62e345a8077f7516aeee0d0e4aa",
+  "tok-accent-subtle:token": "sha256:130b541c01a9eed867913c9070a23e589dced9e864a7e41265cb5d735b717d01",
+  "tok-fg-muted:token": "sha256:89f047451d2604af9106998340f5dedd41d3dd2a521bbbf8a5e66a118f103d33",
+  "tok-size-popover:token": "sha256:ec6a7e2de456e159c246ed34fab214f041c969f5f039e5591fb5d1c9de340b2f"
+ },
+ "digest": "sha256:139b98a8a18f82a8b2655af25ba274d68f4525f997f86b0f7616bbd9307b3a29"
+}

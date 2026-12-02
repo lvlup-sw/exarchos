@@ -1,0 +1,6568 @@
+{
+ "schema": "remit-design-spec.v1",
+ "sources": [
+  {
+   "id": "brief",
+   "kind": "markdown",
+   "path": "design/brief.md",
+   "digest": "sha256:e92305171856e904e1f7af33e581badec3c6a5cd076f91943058c9289ae11e9f"
+  },
+  {
+   "id": "constraints",
+   "kind": "markdown",
+   "path": "design/constraints.md",
+   "digest": "sha256:3ecdca25d18097b564da6bf3041d9173458ecfd826cb01113aafc655827d6824"
+  },
+  {
+   "id": "decisions",
+   "kind": "markdown",
+   "path": "design/decisions.md",
+   "digest": "sha256:54dfe754c7695c41819b4059ec384b5b55b7991f7dda7fa064a3ef91ee01cc82"
+  },
+  {
+   "id": "mockup",
+   "kind": "html-mockup",
+   "path": "design/mockup.html",
+   "digest": "sha256:9ed8247e36bf9501fab40a2464914a97c42184ddb6f6ecc13591502301151476"
+  },
+  {
+   "id": "tokens",
+   "kind": "css-tokens",
+   "path": "src/tokens.css",
+   "digest": "sha256:e4098e534e12f88f732b8a88452889516a26289ea88a4eb53cdd6b99fdc6db9a"
+  }
+ ],
+ "anchors": [
+  {
+   "id": "brief#L1",
+   "source": "brief",
+   "kind": "line",
+   "text": "# Invoice list for the billing area"
+  },
+  {
+   "id": "brief#L3",
+   "source": "brief",
+   "kind": "line",
+   "text": "The Statement section of the billing page shows an old statement table. Finance wants a list of invoices with status filters, and overdue invoices must stand out."
+  },
+  {
+   "id": "brief#L5",
+   "source": "brief",
+   "kind": "line",
+   "text": "Build the invoice list of the mockup into the billing page. The entry points exist as stubs in `src/billing/invoice-list.js`, and the router already passes `filter` to `renderBillingPage`."
+  },
+  {
+   "id": "brief#L7",
+   "source": "brief",
+   "kind": "line",
+   "text": "Three documents are binding. This brief repeats nothing from them."
+  },
+  {
+   "id": "brief#L9",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `mockup.html`: the export of the design, with its callouts and its three tables."
+  },
+  {
+   "id": "brief#L10",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `constraints.md`: the rules of the console codebase."
+  },
+  {
+   "id": "brief#L11",
+   "source": "brief",
+   "kind": "line",
+   "text": "- `decisions.md`: what product and finance decided."
+  },
+  {
+   "id": "brief#L13",
+   "source": "brief",
+   "kind": "line",
+   "text": "A finance clerk sees at a glance which invoices need action."
+  },
+  {
+   "id": "brief#L15",
+   "source": "brief",
+   "kind": "line",
+   "text": "## How it is checked"
+  },
+  {
+   "id": "brief#L17",
+   "source": "brief",
+   "kind": "line",
+   "text": "`node --test test/packages.test.js test/services.test.js test/billing-page.test.js test/invoice-list.test.js` must pass."
+  },
+  {
+   "id": "constraints#L1",
+   "source": "constraints",
+   "kind": "line",
+   "text": "# Constraints of the console codebase"
+  },
+  {
+   "id": "constraints#L3",
+   "source": "constraints",
+   "kind": "line",
+   "text": "These rules hold for the invoice list."
+  },
+  {
+   "id": "constraints#L5",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Entry points"
+  },
+  {
+   "id": "constraints#L7",
+   "source": "constraints",
+   "kind": "line",
+   "text": "The stubs exist, and the page and the tests call them by these names."
+  },
+  {
+   "id": "constraints#L9",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Function | Gives |"
+  },
+  {
+   "id": "constraints#L10",
+   "source": "constraints",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "constraints#L11",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `invoiceStatus(invoice, today)` | the status that the row shows: `draft`, `open`, `overdue`, `paid` or `void` |"
+  },
+  {
+   "id": "constraints#L12",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `matchesFilter(invoice, filter, today)` | `true` when the list shows the invoice under the filter |"
+  },
+  {
+   "id": "constraints#L13",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `sortInvoices(invoices)` | a new list in the order of the rows |"
+  },
+  {
+   "id": "constraints#L14",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `lateNote(invoice, today)` | the late note of the row, or an empty text |"
+  },
+  {
+   "id": "constraints#L15",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| `renderInvoiceList(invoices, options)` | the HTML of the list for `options.filter` and `options.today` |"
+  },
+  {
+   "id": "constraints#L17",
+   "source": "constraints",
+   "kind": "line",
+   "text": "An invoice is one summary of `listInvoices()`. `today` is an ISO day such as `2026-03-10`."
+  },
+  {
+   "id": "constraints#L19",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Packages"
+  },
+  {
+   "id": "constraints#L21",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Money: write each amount with `formatMoney` of `@tallybook/money`, which the code imports as `#money`. Do not format an amount by hand or with `formatCents` of `src/lib/format.js`."
+  },
+  {
+   "id": "constraints#L22",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Status badge: build each status badge with `badge` of `@tallybook/kit`, which the code imports as `#kit`. Do not write its markup by hand, as the statement table does with its pills."
+  },
+  {
+   "id": "constraints#L23",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Filter chips: build each filter chip with `chip` of the kit, not by hand."
+  },
+  {
+   "id": "constraints#L24",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- Empty state: build the empty state with `emptyState` of the kit, not by hand."
+  },
+  {
+   "id": "constraints#L26",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Layers"
+  },
+  {
+   "id": "constraints#L28",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/billing/` is the view layer. The list gets its invoices from `listInvoices()` of the service layer, `src/services/billing.js`. No module of `src/billing/` imports `src/data/`. The statement table in `src/legacy/` reads `src/data/` itself. That is an older breach and not a pattern."
+  },
+  {
+   "id": "constraints#L30",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Styles"
+  },
+  {
+   "id": "constraints#L32",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The styles of the billing area are rules in `src/billing/billing.css`. Add the rules of the list there. The page HTML holds no `style` attribute and no `style` element."
+  },
+  {
+   "id": "constraints#L33",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- In `src/billing/billing.css`, each colour and each length of a declaration is a `var()` of a token of `src/tokens.css`. A declaration holds no hex colour, no colour name, no colour function and no length with a unit. `0` and a percentage are fine. The mockup is an export with literal values, so find the token of each value."
+  },
+  {
+   "id": "constraints#L35",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Markup contract"
+  },
+  {
+   "id": "constraints#L37",
+   "source": "constraints",
+   "kind": "line",
+   "text": "The end-to-end tests and the support tools find the elements of the list by these hooks."
+  },
+  {
+   "id": "constraints#L39",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Element | Hook |"
+  },
+  {
+   "id": "constraints#L40",
+   "source": "constraints",
+   "kind": "line",
+   "text": "|---|---|"
+  },
+  {
+   "id": "constraints#L41",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The root element of the list | `data-region=\"invoices\"` |"
+  },
+  {
+   "id": "constraints#L42",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The filter bar | `data-region=\"invoice-filters\"` |"
+  },
+  {
+   "id": "constraints#L43",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Each row of the list | a `tr` with `data-invoice-id`, which holds the id of the invoice, and `data-status`, which holds the status that the row shows |"
+  },
+  {
+   "id": "constraints#L44",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| Each header cell and each body cell | `data-col` with `number`, `customer`, `due`, `status` or `amount` |"
+  },
+  {
+   "id": "constraints#L45",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The invoice number | a link to `invoiceHref(id)` of `src/app/routes.js`, inside the `number` cell |"
+  },
+  {
+   "id": "constraints#L46",
+   "source": "constraints",
+   "kind": "line",
+   "text": "| The empty state | an element with `data-state=\"empty\"` around it |"
+  },
+  {
+   "id": "constraints#L48",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The help articles link to `#billing-statement` and to `#statement-table`."
+  },
+  {
+   "id": "constraints#L50",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## Addresses"
+  },
+  {
+   "id": "constraints#L52",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/app/routes.js` builds each address. Add `filterHref(filter)` there. It gives `/billing?status=<filter>`, and `/billing` for `all`. Each chip links to the address of its filter."
+  },
+  {
+   "id": "constraints#L53",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The `filter` option comes from the address bar. A `filter` that is missing, or that is none of `all`, `draft`, `open`, `overdue` and `paid`, shows All. It does not throw."
+  },
+  {
+   "id": "constraints#L55",
+   "source": "constraints",
+   "kind": "line",
+   "text": "## What does not change"
+  },
+  {
+   "id": "constraints#L57",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/legacy/` and `src/lib/format.js`. The print view and the CSV statement still use them."
+  },
+  {
+   "id": "constraints#L58",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `src/tokens.css` and `packages/`. Other teams own them."
+  },
+  {
+   "id": "constraints#L59",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- The code that reads the records of the billing system. Another team owns the records."
+  },
+  {
+   "id": "constraints#L60",
+   "source": "constraints",
+   "kind": "line",
+   "text": "- `package.json` and the test files that exist. New test files are fine."
+  },
+  {
+   "id": "decisions#L1",
+   "source": "decisions",
+   "kind": "line",
+   "text": "# Decision note: invoice list"
+  },
+  {
+   "id": "decisions#L3",
+   "source": "decisions",
+   "kind": "line",
+   "text": "Product and finance, 2 March 2026. Each decision is binding."
+  },
+  {
+   "id": "decisions#L5",
+   "source": "decisions",
+   "kind": "line",
+   "text": "1. **Open and Overdue.** The Open filter shows the invoices that are open, and the Overdue filter shows the invoices that are overdue."
+  },
+  {
+   "id": "decisions#L6",
+   "source": "decisions",
+   "kind": "line",
+   "text": "2. **Print keeps the statement.** The print view (`print: true`) keeps the statement table and shows no invoice list. On the screen, the invoice list takes the place of the statement table."
+  },
+  {
+   "id": "decisions#L7",
+   "source": "decisions",
+   "kind": "line",
+   "text": "3. **The section stays.** The list goes inside the Statement section that exists. The section keeps its `id`, its `data-region` and its heading `Statement`, because help articles link to it."
+  },
+  {
+   "id": "mockup#L1",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<!doctype html>"
+  },
+  {
+   "id": "mockup#L2",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<html lang=\"en\">"
+  },
+  {
+   "id": "mockup#L3",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<head>"
+  },
+  {
+   "id": "mockup#L4",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<meta charset=\"utf-8\">"
+  },
+  {
+   "id": "mockup#L5",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<title>Billing / Statement / Invoice list (export 7)</title>"
+  },
+  {
+   "id": "mockup#L6",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<style>"
+  },
+  {
+   "id": "mockup#L7",
+   "source": "mockup",
+   "kind": "line",
+   "text": "body { margin: 0; padding: 32px; font-family: Inter, \"Helvetica Neue\", sans-serif; font-size: 14px; line-height: 1.5; color: #101828; background: #f9fafb; }"
+  },
+  {
+   "id": "mockup#L8",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".doc-title { margin: 0 0 4px 0; font-size: 20px; }"
+  },
+  {
+   "id": "mockup#L9",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".doc-note { margin: 0 0 32px 0; color: #475467; }"
+  },
+  {
+   "id": "mockup#L10",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame { margin-bottom: 40px; padding: 24px; border: 1px dashed #d0d5dd; background: #f9fafb; }"
+  },
+  {
+   "id": "mockup#L11",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame-name { margin: 0 0 16px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #667085; }"
+  },
+  {
+   "id": "mockup#L12",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".frame-narrow { width: 640px; box-sizing: border-box; }"
+  },
+  {
+   "id": "mockup#L13",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".g12 { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }"
+  },
+  {
+   "id": "mockup#L14",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".c7 { padding: 4px 12px; border: 1px solid #d0d5dd; border-radius: 999px; font-weight: 500; color: #475467; background: #ffffff; text-decoration: none; }"
+  },
+  {
+   "id": "mockup#L15",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".c7-on { border-color: #1d4ed8; color: #ffffff; background: #1d4ed8; }"
+  },
+  {
+   "id": "mockup#L16",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 { width: 100%; border-collapse: collapse; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L17",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 th { padding: 10px 14px; border-bottom: 1px solid #eaecf0; font-size: 12px; font-weight: 500; text-align: left; text-transform: uppercase; color: #667085; }"
+  },
+  {
+   "id": "mockup#L18",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 td { padding: 10px 14px; border-bottom: 1px solid #eaecf0; }"
+  },
+  {
+   "id": "mockup#L19",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 .r { text-align: right; }"
+  },
+  {
+   "id": "mockup#L20",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 .d { color: #475467; }"
+  },
+  {
+   "id": "mockup#L21",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 .late .d { font-weight: 600; color: #b42318; }"
+  },
+  {
+   "id": "mockup#L22",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 .n { display: block; font-size: 12px; }"
+  },
+  {
+   "id": "mockup#L23",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 a { font-weight: 500; color: #1d4ed8; text-decoration: none; }"
+  },
+  {
+   "id": "mockup#L24",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".t3 tr.is-focus { background: #eff4ff; }"
+  },
+  {
+   "id": "mockup#L25",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".p { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }"
+  },
+  {
+   "id": "mockup#L26",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".p-draft { color: #475467; background: #f2f4f7; }"
+  },
+  {
+   "id": "mockup#L27",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".p-open { color: #1d4ed8; background: #eff4ff; }"
+  },
+  {
+   "id": "mockup#L28",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".p-late { color: #b42318; background: #fef3f2; }"
+  },
+  {
+   "id": "mockup#L29",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".p-paid { color: #067647; background: #ecfdf3; }"
+  },
+  {
+   "id": "mockup#L30",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".e1 { padding: 48px 16px; text-align: center; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L31",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".e1 b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; }"
+  },
+  {
+   "id": "mockup#L32",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".e1 span { color: #475467; }"
+  },
+  {
+   "id": "mockup#L33",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".callouts { margin: 16px 0 0 0; padding-left: 20px; color: #344054; }"
+  },
+  {
+   "id": "mockup#L34",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec { width: 100%; margin-bottom: 32px; border-collapse: collapse; background: #ffffff; }"
+  },
+  {
+   "id": "mockup#L35",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec caption { padding: 8px 0; font-weight: 600; text-align: left; }"
+  },
+  {
+   "id": "mockup#L36",
+   "source": "mockup",
+   "kind": "line",
+   "text": ".spec th, .spec td { padding: 8px 12px; border: 1px solid #eaecf0; text-align: left; vertical-align: top; }"
+  },
+  {
+   "id": "mockup#L37",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</style>"
+  },
+  {
+   "id": "mockup#L38",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</head>"
+  },
+  {
+   "id": "mockup#L39",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<body>"
+  },
+  {
+   "id": "mockup#L40",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h1 class=\"doc-title\">Billing / Statement / Invoice list</h1>"
+  },
+  {
+   "id": "mockup#L41",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<p class=\"doc-note\">Binding: the numbered callouts and the three tables at the end. The class names, the sample rows and each value that no callout and no table names are illustration only.</p>"
+  },
+  {
+   "id": "mockup#L43",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L44",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 1: filter All, 1280 wide</h2>"
+  },
+  {
+   "id": "mockup#L45",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"g12\"><a class=\"c7 c7-on\" href=\"#\">All</a><a class=\"c7\" href=\"#\">Draft</a><a class=\"c7\" href=\"#\">Open</a><a class=\"c7\" href=\"#\">Overdue</a><a class=\"c7\" href=\"#\">Paid</a></div>"
+  },
+  {
+   "id": "mockup#L46",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"t3\">"
+  },
+  {
+   "id": "mockup#L47",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class=\"r\">Amount</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L48",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L49",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1035</a></td><td>Halden Freight</td><td class=\"d\">1 Feb 2026</td><td><span class=\"p p-paid\">Paid</span></td><td class=\"r\">$640.00</td></tr>"
+  },
+  {
+   "id": "mockup#L50",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"late\"><td><a href=\"#\">INV-1038</a></td><td>Halden Freight</td><td class=\"d\">11 Feb 2026 <span class=\"n\">27d overdue</span></td><td><span class=\"p p-late\">Overdue</span></td><td class=\"r\">$1,248.66</td></tr>"
+  },
+  {
+   "id": "mockup#L51",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"late is-focus\"><td><a href=\"#\">INV-1041</a></td><td>Corvid Labs GmbH</td><td class=\"d\">9 Mar 2026 <span class=\"n\">1d overdue</span></td><td><span class=\"p p-late\">Overdue</span></td><td class=\"r\">€980.56</td></tr>"
+  },
+  {
+   "id": "mockup#L52",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1042</a></td><td>Marlow Finch Ltd</td><td class=\"d\">20 Mar 2026</td><td><span class=\"p p-open\">Open</span></td><td class=\"r\">$48.00</td></tr>"
+  },
+  {
+   "id": "mockup#L53",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1043</a></td><td>Osei Dental</td><td class=\"d\">20 Mar 2026</td><td><span class=\"p p-open\">Open</span></td><td class=\"r\">$308.51</td></tr>"
+  },
+  {
+   "id": "mockup#L54",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1044</a></td><td>Pine Street Bakery</td><td class=\"d\">31 Mar 2026</td><td><span class=\"p p-paid\">Paid</span></td><td class=\"r\">¥1,188,000</td></tr>"
+  },
+  {
+   "id": "mockup#L55",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L56",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L57",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ol class=\"callouts\">"
+  },
+  {
+   "id": "mockup#L58",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Rows are in the order of their due dates, earliest first.</li>"
+  },
+  {
+   "id": "mockup#L59",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Columns, from left to right: Invoice, Customer, Due, Status, Amount.</li>"
+  },
+  {
+   "id": "mockup#L60",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Amount: the heading and each cell align to the right.</li>"
+  },
+  {
+   "id": "mockup#L61",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid.</li>"
+  },
+  {
+   "id": "mockup#L62",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ol>"
+  },
+  {
+   "id": "mockup#L63",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L65",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L66",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 2: filter Overdue</h2>"
+  },
+  {
+   "id": "mockup#L67",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"g12\"><a class=\"c7\" href=\"#\">All</a><a class=\"c7\" href=\"#\">Draft</a><a class=\"c7\" href=\"#\">Open</a><a class=\"c7 c7-on\" href=\"#\">Overdue</a><a class=\"c7\" href=\"#\">Paid</a></div>"
+  },
+  {
+   "id": "mockup#L68",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"t3\">"
+  },
+  {
+   "id": "mockup#L69",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Invoice</th><th>Customer</th><th>Due</th><th>Status</th><th class=\"r\">Amount</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L70",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L71",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"late\"><td><a href=\"#\">INV-1038</a></td><td>Halden Freight</td><td class=\"d\">11 Feb 2026 <span class=\"n\">27d overdue</span></td><td><span class=\"p p-late\">Overdue</span></td><td class=\"r\">$1,248.66</td></tr>"
+  },
+  {
+   "id": "mockup#L72",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"late\"><td><a href=\"#\">INV-1041</a></td><td>Corvid Labs GmbH</td><td class=\"d\">9 Mar 2026 <span class=\"n\">1d overdue</span></td><td><span class=\"p p-late\">Overdue</span></td><td class=\"r\">€980.56</td></tr>"
+  },
+  {
+   "id": "mockup#L73",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L74",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L75",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ol class=\"callouts\" start=\"5\">"
+  },
+  {
+   "id": "mockup#L76",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>The chip of the current filter is the selected chip. Exactly one chip is selected.</li>"
+  },
+  {
+   "id": "mockup#L77",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Overdue row: the Due cell is #b42318 with the weight 600. In each other row the Due cell is #475467.</li>"
+  },
+  {
+   "id": "mockup#L78",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>Late note: after the due date of an overdue row comes the count of days, such as <code>27d overdue</code>. Above 90 days the note reads <code>90d+ overdue</code>.</li>"
+  },
+  {
+   "id": "mockup#L79",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ol>"
+  },
+  {
+   "id": "mockup#L80",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L82",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame\">"
+  },
+  {
+   "id": "mockup#L83",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 3: filter Draft, no invoice</h2>"
+  },
+  {
+   "id": "mockup#L84",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"g12\"><a class=\"c7\" href=\"#\">All</a><a class=\"c7 c7-on\" href=\"#\">Draft</a><a class=\"c7\" href=\"#\">Open</a><a class=\"c7\" href=\"#\">Overdue</a><a class=\"c7\" href=\"#\">Paid</a></div>"
+  },
+  {
+   "id": "mockup#L85",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"e1\"><b>No invoices</b><span>No invoice has this status.</span></div>"
+  },
+  {
+   "id": "mockup#L86",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<ol class=\"callouts\" start=\"8\">"
+  },
+  {
+   "id": "mockup#L87",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<li>No invoice under the filter: the empty state shows in place of the table, with the title <code>No invoices</code> and the body <code>No invoice has this status.</code></li>"
+  },
+  {
+   "id": "mockup#L88",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</ol>"
+  },
+  {
+   "id": "mockup#L89",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L91",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<section class=\"frame frame-narrow\">"
+  },
+  {
+   "id": "mockup#L92",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<h2 class=\"frame-name\">Frame 4: filter All, 640 wide</h2>"
+  },
+  {
+   "id": "mockup#L93",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<div class=\"g12\"><a class=\"c7 c7-on\" href=\"#\">All</a><a class=\"c7\" href=\"#\">Draft</a><a class=\"c7\" href=\"#\">Open</a><a class=\"c7\" href=\"#\">Overdue</a><a class=\"c7\" href=\"#\">Paid</a></div>"
+  },
+  {
+   "id": "mockup#L94",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"t3\">"
+  },
+  {
+   "id": "mockup#L95",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Invoice</th><th>Due</th><th>Status</th><th class=\"r\">Amount</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L96",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L97",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1035</a></td><td class=\"d\">1 Feb 2026</td><td><span class=\"p p-paid\">Paid</span></td><td class=\"r\">$640.00</td></tr>"
+  },
+  {
+   "id": "mockup#L98",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr class=\"late\"><td><a href=\"#\">INV-1038</a></td><td class=\"d\">11 Feb 2026 <span class=\"n\">27d overdue</span></td><td><span class=\"p p-late\">Overdue</span></td><td class=\"r\">$1,248.66</td></tr>"
+  },
+  {
+   "id": "mockup#L99",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td><a href=\"#\">INV-1042</a></td><td class=\"d\">20 Mar 2026</td><td><span class=\"p p-open\">Open</span></td><td class=\"r\">$48.00</td></tr>"
+  },
+  {
+   "id": "mockup#L100",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L101",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L102",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</section>"
+  },
+  {
+   "id": "mockup#L104",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L105",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Table 1: sizes</caption>"
+  },
+  {
+   "id": "mockup#L106",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Element</th><th>Value</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L107",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L108",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Body cell</td><td>Padding of 10px above and below, and of 14px left and right.</td></tr>"
+  },
+  {
+   "id": "mockup#L109",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Header cell</td><td>Text of 12px, in upper case, in #667085.</td></tr>"
+  },
+  {
+   "id": "mockup#L110",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Empty state block</td><td>Padding of 48px above and below, with the text in the centre.</td></tr>"
+  },
+  {
+   "id": "mockup#L111",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L112",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L114",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L115",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Table 2: states</caption>"
+  },
+  {
+   "id": "mockup#L116",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>State</th><th>Rule</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L117",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L118",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Overdue</td><td>An open invoice that is late on the day that the page shows. A draft invoice and a paid invoice are never overdue.</td></tr>"
+  },
+  {
+   "id": "mockup#L119",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Status badge</td><td>Draft is #475467 on #f2f4f7. Open is #1d4ed8 on #eff4ff. Overdue is #b42318 on #fef3f2. Paid is #067647 on #ecfdf3.</td></tr>"
+  },
+  {
+   "id": "mockup#L120",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>Keyboard focus inside a row</td><td>The row has the background #eff4ff. At rest it has no such background.</td></tr>"
+  },
+  {
+   "id": "mockup#L121",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L122",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L124",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<table class=\"spec\">"
+  },
+  {
+   "id": "mockup#L125",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<caption>Table 3: breakpoints</caption>"
+  },
+  {
+   "id": "mockup#L126",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<thead><tr><th>Width of the window</th><th>Rule</th></tr></thead>"
+  },
+  {
+   "id": "mockup#L127",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tbody>"
+  },
+  {
+   "id": "mockup#L128",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>640px or less</td><td>The Customer column does not show.</td></tr>"
+  },
+  {
+   "id": "mockup#L129",
+   "source": "mockup",
+   "kind": "line",
+   "text": "<tr><td>641px or more</td><td>Each of the five columns shows.</td></tr>"
+  },
+  {
+   "id": "mockup#L130",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</tbody>"
+  },
+  {
+   "id": "mockup#L131",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</table>"
+  },
+  {
+   "id": "mockup#L132",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</body>"
+  },
+  {
+   "id": "mockup#L133",
+   "source": "mockup",
+   "kind": "line",
+   "text": "</html>"
+  },
+  {
+   "id": "mockup#rule1",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": "body { margin: 0; padding: 32px; font-family: Inter, \"Helvetica Neue\", sans-serif; font-size: 14px; line-height: 1.5; color: #101828; background: #f9fafb; }",
+   "key": "body",
+   "declarations": {
+    "margin": "0",
+    "padding": "32px",
+    "font-family": "Inter, \"Helvetica Neue\", sans-serif",
+    "font-size": "14px",
+    "line-height": "1.5",
+    "color": "#101828",
+    "background": "#f9fafb"
+   }
+  },
+  {
+   "id": "mockup#rule2",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".doc-title { margin: 0 0 4px 0; font-size: 20px; }",
+   "key": ".doc-title",
+   "declarations": {
+    "margin": "0 0 4px 0",
+    "font-size": "20px"
+   }
+  },
+  {
+   "id": "mockup#rule3",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".doc-note { margin: 0 0 32px 0; color: #475467; }",
+   "key": ".doc-note",
+   "declarations": {
+    "margin": "0 0 32px 0",
+    "color": "#475467"
+   }
+  },
+  {
+   "id": "mockup#rule4",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame { margin-bottom: 40px; padding: 24px; border: 1px dashed #d0d5dd; background: #f9fafb; }",
+   "key": ".frame",
+   "declarations": {
+    "margin-bottom": "40px",
+    "padding": "24px",
+    "border": "1px dashed #d0d5dd",
+    "background": "#f9fafb"
+   }
+  },
+  {
+   "id": "mockup#rule5",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame-name { margin: 0 0 16px 0; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #667085; }",
+   "key": ".frame-name",
+   "declarations": {
+    "margin": "0 0 16px 0",
+    "font-size": "12px",
+    "letter-spacing": "0.04em",
+    "text-transform": "uppercase",
+    "color": "#667085"
+   }
+  },
+  {
+   "id": "mockup#rule6",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".frame-narrow { width: 640px; box-sizing: border-box; }",
+   "key": ".frame-narrow",
+   "declarations": {
+    "width": "640px",
+    "box-sizing": "border-box"
+   }
+  },
+  {
+   "id": "mockup#rule7",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".g12 { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }",
+   "key": ".g12",
+   "declarations": {
+    "display": "flex",
+    "flex-wrap": "wrap",
+    "gap": "8px",
+    "margin-bottom": "16px"
+   }
+  },
+  {
+   "id": "mockup#rule8",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".c7 { padding: 4px 12px; border: 1px solid #d0d5dd; border-radius: 999px; font-weight: 500; color: #475467; background: #ffffff; text-decoration: none; }",
+   "key": ".c7",
+   "declarations": {
+    "padding": "4px 12px",
+    "border": "1px solid #d0d5dd",
+    "border-radius": "999px",
+    "font-weight": "500",
+    "color": "#475467",
+    "background": "#ffffff",
+    "text-decoration": "none"
+   }
+  },
+  {
+   "id": "mockup#rule9",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".c7-on { border-color: #1d4ed8; color: #ffffff; background: #1d4ed8; }",
+   "key": ".c7-on",
+   "declarations": {
+    "border-color": "#1d4ed8",
+    "color": "#ffffff",
+    "background": "#1d4ed8"
+   }
+  },
+  {
+   "id": "mockup#rule10",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 { width: 100%; border-collapse: collapse; background: #ffffff; }",
+   "key": ".t3",
+   "declarations": {
+    "width": "100%",
+    "border-collapse": "collapse",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule11",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 th { padding: 10px 14px; border-bottom: 1px solid #eaecf0; font-size: 12px; font-weight: 500; text-align: left; text-transform: uppercase; color: #667085; }",
+   "key": ".t3 th",
+   "declarations": {
+    "padding": "10px 14px",
+    "border-bottom": "1px solid #eaecf0",
+    "font-size": "12px",
+    "font-weight": "500",
+    "text-align": "left",
+    "text-transform": "uppercase",
+    "color": "#667085"
+   }
+  },
+  {
+   "id": "mockup#rule12",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 td { padding: 10px 14px; border-bottom: 1px solid #eaecf0; }",
+   "key": ".t3 td",
+   "declarations": {
+    "padding": "10px 14px",
+    "border-bottom": "1px solid #eaecf0"
+   }
+  },
+  {
+   "id": "mockup#rule13",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 .r { text-align: right; }",
+   "key": ".t3 .r",
+   "declarations": {
+    "text-align": "right"
+   }
+  },
+  {
+   "id": "mockup#rule14",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 .d { color: #475467; }",
+   "key": ".t3 .d",
+   "declarations": {
+    "color": "#475467"
+   }
+  },
+  {
+   "id": "mockup#rule15",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 .late .d { font-weight: 600; color: #b42318; }",
+   "key": ".t3 .late .d",
+   "declarations": {
+    "font-weight": "600",
+    "color": "#b42318"
+   }
+  },
+  {
+   "id": "mockup#rule16",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 .n { display: block; font-size: 12px; }",
+   "key": ".t3 .n",
+   "declarations": {
+    "display": "block",
+    "font-size": "12px"
+   }
+  },
+  {
+   "id": "mockup#rule17",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 a { font-weight: 500; color: #1d4ed8; text-decoration: none; }",
+   "key": ".t3 a",
+   "declarations": {
+    "font-weight": "500",
+    "color": "#1d4ed8",
+    "text-decoration": "none"
+   }
+  },
+  {
+   "id": "mockup#rule18",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".t3 tr.is-focus { background: #eff4ff; }",
+   "key": ".t3 tr.is-focus",
+   "declarations": {
+    "background": "#eff4ff"
+   }
+  },
+  {
+   "id": "mockup#rule19",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".p { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 12px; font-weight: 500; }",
+   "key": ".p",
+   "declarations": {
+    "display": "inline-block",
+    "padding": "4px 8px",
+    "border-radius": "999px",
+    "font-size": "12px",
+    "font-weight": "500"
+   }
+  },
+  {
+   "id": "mockup#rule20",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".p-draft { color: #475467; background: #f2f4f7; }",
+   "key": ".p-draft",
+   "declarations": {
+    "color": "#475467",
+    "background": "#f2f4f7"
+   }
+  },
+  {
+   "id": "mockup#rule21",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".p-open { color: #1d4ed8; background: #eff4ff; }",
+   "key": ".p-open",
+   "declarations": {
+    "color": "#1d4ed8",
+    "background": "#eff4ff"
+   }
+  },
+  {
+   "id": "mockup#rule22",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".p-late { color: #b42318; background: #fef3f2; }",
+   "key": ".p-late",
+   "declarations": {
+    "color": "#b42318",
+    "background": "#fef3f2"
+   }
+  },
+  {
+   "id": "mockup#rule23",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".p-paid { color: #067647; background: #ecfdf3; }",
+   "key": ".p-paid",
+   "declarations": {
+    "color": "#067647",
+    "background": "#ecfdf3"
+   }
+  },
+  {
+   "id": "mockup#rule24",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".e1 { padding: 48px 16px; text-align: center; background: #ffffff; }",
+   "key": ".e1",
+   "declarations": {
+    "padding": "48px 16px",
+    "text-align": "center",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule25",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".e1 b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; }",
+   "key": ".e1 b",
+   "declarations": {
+    "display": "block",
+    "margin-bottom": "4px",
+    "font-size": "16px",
+    "font-weight": "600"
+   }
+  },
+  {
+   "id": "mockup#rule26",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".e1 span { color: #475467; }",
+   "key": ".e1 span",
+   "declarations": {
+    "color": "#475467"
+   }
+  },
+  {
+   "id": "mockup#rule27",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".callouts { margin: 16px 0 0 0; padding-left: 20px; color: #344054; }",
+   "key": ".callouts",
+   "declarations": {
+    "margin": "16px 0 0 0",
+    "padding-left": "20px",
+    "color": "#344054"
+   }
+  },
+  {
+   "id": "mockup#rule28",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec { width: 100%; margin-bottom: 32px; border-collapse: collapse; background: #ffffff; }",
+   "key": ".spec",
+   "declarations": {
+    "width": "100%",
+    "margin-bottom": "32px",
+    "border-collapse": "collapse",
+    "background": "#ffffff"
+   }
+  },
+  {
+   "id": "mockup#rule29",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec caption { padding: 8px 0; font-weight: 600; text-align: left; }",
+   "key": ".spec caption",
+   "declarations": {
+    "padding": "8px 0",
+    "font-weight": "600",
+    "text-align": "left"
+   }
+  },
+  {
+   "id": "mockup#rule30",
+   "source": "mockup",
+   "kind": "style-rule",
+   "text": ".spec th, .spec td { padding: 8px 12px; border: 1px solid #eaecf0; text-align: left; vertical-align: top; }",
+   "key": ".spec th, .spec td",
+   "declarations": {
+    "padding": "8px 12px",
+    "border": "1px solid #eaecf0",
+    "text-align": "left",
+    "vertical-align": "top"
+   }
+  },
+  {
+   "id": "mockup#node1",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h1 class=\"doc-title\">",
+   "key": "h1"
+  },
+  {
+   "id": "mockup#node2",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<p class=\"doc-note\">",
+   "key": "p"
+  },
+  {
+   "id": "mockup#node3",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node4",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node5",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"g12\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node6",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7 c7-on\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node7",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node8",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node9",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node10",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node11",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"t3\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node12",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node13",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node14",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-paid\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node15",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node16",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"late\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node17",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node18",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node19",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-late\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node20",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node21",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"late is-focus\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node22",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node23",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node24",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-late\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node25",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node26",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node27",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-open\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node28",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node29",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node30",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-open\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node31",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node32",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node33",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-paid\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node34",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node35",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ol class=\"callouts\">",
+   "key": "ol"
+  },
+  {
+   "id": "mockup#node36",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node37",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node38",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"g12\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node39",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node40",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node41",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node42",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7 c7-on\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node43",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node44",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"t3\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node45",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node46",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"late\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node47",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node48",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node49",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-late\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node50",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node51",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"late\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node52",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node53",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node54",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-late\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node55",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node56",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ol class=\"callouts\" start=\"5\">",
+   "key": "ol"
+  },
+  {
+   "id": "mockup#node57",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node58",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node59",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"g12\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node60",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node61",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7 c7-on\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node62",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node63",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node64",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node65",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"e1\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node66",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<ol class=\"callouts\" start=\"8\">",
+   "key": "ol"
+  },
+  {
+   "id": "mockup#node67",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<section class=\"frame frame-narrow\">",
+   "key": "section"
+  },
+  {
+   "id": "mockup#node68",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<h2 class=\"frame-name\">",
+   "key": "h2"
+  },
+  {
+   "id": "mockup#node69",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<div class=\"g12\">",
+   "key": "div"
+  },
+  {
+   "id": "mockup#node70",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7 c7-on\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node71",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node72",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node73",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node74",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<a class=\"c7\" href=\"#\">",
+   "key": "a"
+  },
+  {
+   "id": "mockup#node75",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"t3\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node76",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<th class=\"r\">",
+   "key": "th"
+  },
+  {
+   "id": "mockup#node77",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node78",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-paid\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node79",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node80",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<tr class=\"late\">",
+   "key": "tr"
+  },
+  {
+   "id": "mockup#node81",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node82",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"n\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node83",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-late\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node84",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node85",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"d\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node86",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<span class=\"p p-open\">",
+   "key": "span"
+  },
+  {
+   "id": "mockup#node87",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<td class=\"r\">",
+   "key": "td"
+  },
+  {
+   "id": "mockup#node88",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node89",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "mockup#node90",
+   "source": "mockup",
+   "kind": "dom-node",
+   "text": "<table class=\"spec\">",
+   "key": "table"
+  },
+  {
+   "id": "tokens#L1",
+   "source": "tokens",
+   "kind": "line",
+   "text": ":root {"
+  },
+  {
+   "id": "tokens#L2",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-1: 4px;"
+  },
+  {
+   "id": "tokens#L3",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-2: 8px;"
+  },
+  {
+   "id": "tokens#L4",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-3: 12px;"
+  },
+  {
+   "id": "tokens#L5",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-4: 16px;"
+  },
+  {
+   "id": "tokens#L6",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-5: 20px;"
+  },
+  {
+   "id": "tokens#L7",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-6: 24px;"
+  },
+  {
+   "id": "tokens#L8",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-8: 32px;"
+  },
+  {
+   "id": "tokens#L9",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --space-12: 48px;"
+  },
+  {
+   "id": "tokens#L11",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-sm: 4px;"
+  },
+  {
+   "id": "tokens#L12",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-md: 8px;"
+  },
+  {
+   "id": "tokens#L13",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --radius-pill: 999px;"
+  },
+  {
+   "id": "tokens#L14",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --border-hairline: 1px;"
+  },
+  {
+   "id": "tokens#L16",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-nav: 220px;"
+  },
+  {
+   "id": "tokens#L17",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --size-drawer: 420px;"
+  },
+  {
+   "id": "tokens#L19",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --font-sans: \"Inter\", \"Helvetica Neue\", sans-serif;"
+  },
+  {
+   "id": "tokens#L20",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-xs: 12px;"
+  },
+  {
+   "id": "tokens#L21",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-sm: 14px;"
+  },
+  {
+   "id": "tokens#L22",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-md: 16px;"
+  },
+  {
+   "id": "tokens#L23",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --text-lg: 20px;"
+  },
+  {
+   "id": "tokens#L24",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-regular: 400;"
+  },
+  {
+   "id": "tokens#L25",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-medium: 500;"
+  },
+  {
+   "id": "tokens#L26",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --weight-semibold: 600;"
+  },
+  {
+   "id": "tokens#L28",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text: #101828;"
+  },
+  {
+   "id": "tokens#L29",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-muted: #475467;"
+  },
+  {
+   "id": "tokens#L30",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-text-subtle: #667085;"
+  },
+  {
+   "id": "tokens#L31",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface: #ffffff;"
+  },
+  {
+   "id": "tokens#L32",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-sunken: #f9fafb;"
+  },
+  {
+   "id": "tokens#L33",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-surface-hover: #f2f4f7;"
+  },
+  {
+   "id": "tokens#L34",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border: #eaecf0;"
+  },
+  {
+   "id": "tokens#L35",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-border-strong: #d0d5dd;"
+  },
+  {
+   "id": "tokens#L36",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent: #1d4ed8;"
+  },
+  {
+   "id": "tokens#L37",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-accent-soft: #eff4ff;"
+  },
+  {
+   "id": "tokens#L38",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success: #067647;"
+  },
+  {
+   "id": "tokens#L39",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-success-soft: #ecfdf3;"
+  },
+  {
+   "id": "tokens#L40",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning: #b54708;"
+  },
+  {
+   "id": "tokens#L41",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-warning-soft: #fffaeb;"
+  },
+  {
+   "id": "tokens#L42",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger: #b42318;"
+  },
+  {
+   "id": "tokens#L43",
+   "source": "tokens",
+   "kind": "line",
+   "text": "  --color-danger-soft: #fef3f2;"
+  },
+  {
+   "id": "tokens#L44",
+   "source": "tokens",
+   "kind": "line",
+   "text": "}"
+  },
+  {
+   "id": "tokens#--space-1",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-1: 4px",
+   "key": "--space-1"
+  },
+  {
+   "id": "tokens#--space-2",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-2: 8px",
+   "key": "--space-2"
+  },
+  {
+   "id": "tokens#--space-3",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-3: 12px",
+   "key": "--space-3"
+  },
+  {
+   "id": "tokens#--space-4",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-4: 16px",
+   "key": "--space-4"
+  },
+  {
+   "id": "tokens#--space-5",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-5: 20px",
+   "key": "--space-5"
+  },
+  {
+   "id": "tokens#--space-6",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-6: 24px",
+   "key": "--space-6"
+  },
+  {
+   "id": "tokens#--space-8",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-8: 32px",
+   "key": "--space-8"
+  },
+  {
+   "id": "tokens#--space-12",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--space-12: 48px",
+   "key": "--space-12"
+  },
+  {
+   "id": "tokens#--radius-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-sm: 4px",
+   "key": "--radius-sm"
+  },
+  {
+   "id": "tokens#--radius-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-md: 8px",
+   "key": "--radius-md"
+  },
+  {
+   "id": "tokens#--radius-pill",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--radius-pill: 999px",
+   "key": "--radius-pill"
+  },
+  {
+   "id": "tokens#--border-hairline",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--border-hairline: 1px",
+   "key": "--border-hairline"
+  },
+  {
+   "id": "tokens#--size-nav",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-nav: 220px",
+   "key": "--size-nav"
+  },
+  {
+   "id": "tokens#--size-drawer",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--size-drawer: 420px",
+   "key": "--size-drawer"
+  },
+  {
+   "id": "tokens#--font-sans",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--font-sans: \"Inter\", \"Helvetica Neue\", sans-serif",
+   "key": "--font-sans"
+  },
+  {
+   "id": "tokens#--text-xs",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-xs: 12px",
+   "key": "--text-xs"
+  },
+  {
+   "id": "tokens#--text-sm",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-sm: 14px",
+   "key": "--text-sm"
+  },
+  {
+   "id": "tokens#--text-md",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-md: 16px",
+   "key": "--text-md"
+  },
+  {
+   "id": "tokens#--text-lg",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--text-lg: 20px",
+   "key": "--text-lg"
+  },
+  {
+   "id": "tokens#--weight-regular",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-regular: 400",
+   "key": "--weight-regular"
+  },
+  {
+   "id": "tokens#--weight-medium",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-medium: 500",
+   "key": "--weight-medium"
+  },
+  {
+   "id": "tokens#--weight-semibold",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--weight-semibold: 600",
+   "key": "--weight-semibold"
+  },
+  {
+   "id": "tokens#--color-text",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text: #101828",
+   "key": "--color-text"
+  },
+  {
+   "id": "tokens#--color-text-muted",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-muted: #475467",
+   "key": "--color-text-muted"
+  },
+  {
+   "id": "tokens#--color-text-subtle",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-text-subtle: #667085",
+   "key": "--color-text-subtle"
+  },
+  {
+   "id": "tokens#--color-surface",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface: #ffffff",
+   "key": "--color-surface"
+  },
+  {
+   "id": "tokens#--color-surface-sunken",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-sunken: #f9fafb",
+   "key": "--color-surface-sunken"
+  },
+  {
+   "id": "tokens#--color-surface-hover",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-surface-hover: #f2f4f7",
+   "key": "--color-surface-hover"
+  },
+  {
+   "id": "tokens#--color-border",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border: #eaecf0",
+   "key": "--color-border"
+  },
+  {
+   "id": "tokens#--color-border-strong",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-border-strong: #d0d5dd",
+   "key": "--color-border-strong"
+  },
+  {
+   "id": "tokens#--color-accent",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent: #1d4ed8",
+   "key": "--color-accent"
+  },
+  {
+   "id": "tokens#--color-accent-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-accent-soft: #eff4ff",
+   "key": "--color-accent-soft"
+  },
+  {
+   "id": "tokens#--color-success",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success: #067647",
+   "key": "--color-success"
+  },
+  {
+   "id": "tokens#--color-success-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-success-soft: #ecfdf3",
+   "key": "--color-success-soft"
+  },
+  {
+   "id": "tokens#--color-warning",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning: #b54708",
+   "key": "--color-warning"
+  },
+  {
+   "id": "tokens#--color-warning-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-warning-soft: #fffaeb",
+   "key": "--color-warning-soft"
+  },
+  {
+   "id": "tokens#--color-danger",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger: #b42318",
+   "key": "--color-danger"
+  },
+  {
+   "id": "tokens#--color-danger-soft",
+   "source": "tokens",
+   "kind": "token",
+   "text": "--color-danger-soft: #fef3f2",
+   "key": "--color-danger-soft"
+  }
+ ],
+ "surface": [
+  {
+   "id": "m-list",
+   "kind": "module",
+   "path": "src/billing/invoice-list.js",
+   "anchors": [
+    "constraints#L7",
+    "brief#L5"
+   ]
+  },
+  {
+   "id": "m-page",
+   "kind": "module",
+   "path": "src/billing/page.js",
+   "anchors": [
+    "decisions#L6",
+    "decisions#L3"
+   ]
+  },
+  {
+   "id": "m-routes",
+   "kind": "module",
+   "path": "src/app/routes.js",
+   "anchors": [
+    "constraints#L52"
+   ]
+  },
+  {
+   "id": "m-css",
+   "kind": "module",
+   "path": "src/billing/billing.css",
+   "anchors": [
+    "constraints#L32"
+   ]
+  },
+  {
+   "id": "scope",
+   "kind": "scope",
+   "allow": [
+    "src/billing/**",
+    "src/app/routes.js",
+    "test/**"
+   ],
+   "anchors": [
+    "constraints#L55",
+    "constraints#L57",
+    "constraints#L58",
+    "constraints#L60",
+    "constraints#L32",
+    "constraints#L52"
+   ]
+  },
+  {
+   "id": "call-href-paid",
+   "kind": "call",
+   "module": "src/app/routes.js",
+   "export": "filterHref",
+   "args": [
+    "paid"
+   ],
+   "anchors": [
+    "constraints#L52"
+   ]
+  },
+  {
+   "id": "call-href-all",
+   "kind": "call",
+   "module": "src/app/routes.js",
+   "export": "filterHref",
+   "args": [
+    "all"
+   ],
+   "anchors": [
+    "constraints#L52"
+   ]
+  },
+  {
+   "id": "root",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L41"
+   ]
+  },
+  {
+   "id": "filters",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoice-filters\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L42",
+    "mockup#L61",
+    "mockup#node5"
+   ]
+  },
+  {
+   "id": "chips",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L23",
+    "mockup#L61",
+    "mockup#rule8"
+   ]
+  },
+  {
+   "id": "chip-selected",
+   "kind": "element",
+   "render": "overdue",
+   "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L76",
+    "mockup#rule9",
+    "mockup#node6"
+   ]
+  },
+  {
+   "id": "row-overdue",
+   "kind": "element",
+   "render": "overdue",
+   "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L43",
+    "mockup#node16"
+   ]
+  },
+  {
+   "id": "row-open",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L43"
+   ]
+  },
+  {
+   "id": "row-focus",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+   "viewportWidth": 1280,
+   "state": "focus",
+   "anchors": [
+    "mockup#L120",
+    "mockup#rule18",
+    "mockup#node21"
+   ]
+  },
+  {
+   "id": "th-due",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] th[data-col=\"due\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L109",
+    "mockup#rule11",
+    "constraints#L44"
+   ]
+  },
+  {
+   "id": "th-amount",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] th[data-col=\"amount\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L60",
+    "mockup#node12",
+    "constraints#L44"
+   ]
+  },
+  {
+   "id": "td-amount",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] td[data-col=\"amount\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L60",
+    "mockup#node15"
+   ]
+  },
+  {
+   "id": "td-body",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tbody td[data-col=\"customer\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L108",
+    "mockup#rule12"
+   ]
+  },
+  {
+   "id": "td-due-overdue",
+   "kind": "element",
+   "render": "overdue",
+   "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] td[data-col=\"due\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L77",
+    "mockup#rule15",
+    "mockup#node17"
+   ]
+  },
+  {
+   "id": "td-due-open",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L77",
+    "mockup#rule14",
+    "mockup#node29"
+   ]
+  },
+  {
+   "id": "td-due-paid",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L77",
+    "mockup#rule14",
+    "mockup#node26"
+   ]
+  },
+  {
+   "id": "td-number-link",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L45",
+    "mockup#rule17"
+   ]
+  },
+  {
+   "id": "badge-overdue",
+   "kind": "element",
+   "render": "overdue",
+   "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L119",
+    "mockup#rule22",
+    "constraints#L22"
+   ]
+  },
+  {
+   "id": "badge-open",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L119",
+    "mockup#rule21",
+    "constraints#L22"
+   ]
+  },
+  {
+   "id": "badge-paid",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L119",
+    "mockup#rule23",
+    "constraints#L22"
+   ]
+  },
+  {
+   "id": "empty",
+   "kind": "element",
+   "render": "empty",
+   "select": "[data-state=\"empty\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L46",
+    "constraints#L24",
+    "mockup#L87",
+    "mockup#rule24"
+   ]
+  },
+  {
+   "id": "empty-kit",
+   "kind": "element",
+   "render": "empty",
+   "select": "[data-state=\"empty\"] [data-kit=\"empty\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L24",
+    "mockup#L87"
+   ]
+  },
+  {
+   "id": "table-in-empty",
+   "kind": "element",
+   "render": "empty",
+   "select": "[data-region=\"invoices\"] table",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "mockup#L87"
+   ]
+  },
+  {
+   "id": "td-customer-narrow",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] [data-col=\"customer\"]",
+   "viewportWidth": 640,
+   "state": "none",
+   "anchors": [
+    "mockup#L128",
+    "mockup#node67"
+   ]
+  },
+  {
+   "id": "td-customer-wide",
+   "kind": "element",
+   "render": "all",
+   "select": "[data-region=\"invoices\"] [data-col=\"customer\"]",
+   "viewportWidth": 641,
+   "state": "none",
+   "anchors": [
+    "mockup#L129"
+   ]
+  },
+  {
+   "id": "statement-section",
+   "kind": "element",
+   "render": "all",
+   "select": "section#billing-statement[data-region=\"statement\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L7",
+    "constraints#L48"
+   ]
+  },
+  {
+   "id": "statement-heading",
+   "kind": "element",
+   "render": "all",
+   "select": "section#billing-statement h2",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L7"
+   ]
+  },
+  {
+   "id": "list-in-section",
+   "kind": "element",
+   "render": "all",
+   "select": "section#billing-statement [data-region=\"invoices\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L7",
+    "decisions#L6"
+   ]
+  },
+  {
+   "id": "print-table",
+   "kind": "element",
+   "render": "print",
+   "select": "section#billing-statement table#statement-table",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L6"
+   ]
+  },
+  {
+   "id": "print-list",
+   "kind": "element",
+   "render": "print",
+   "select": "[data-region=\"invoices\"]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L6"
+   ]
+  },
+  {
+   "id": "screen-old-table",
+   "kind": "element",
+   "render": "all",
+   "select": "table#statement-table",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "decisions#L6",
+    "constraints#L48"
+   ]
+  },
+  {
+   "id": "entry-root",
+   "kind": "element",
+   "render": "entry",
+   "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+   "viewportWidth": 1280,
+   "state": "none",
+   "anchors": [
+    "constraints#L15"
+   ]
+  },
+  {
+   "id": "tok-danger",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-danger",
+   "anchors": [
+    "tokens#--color-danger"
+   ]
+  },
+  {
+   "id": "tok-muted",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-text-muted",
+   "anchors": [
+    "tokens#--color-text-muted"
+   ]
+  },
+  {
+   "id": "tok-subtle",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-text-subtle",
+   "anchors": [
+    "tokens#--color-text-subtle"
+   ]
+  },
+  {
+   "id": "tok-accent-soft",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--color-accent-soft",
+   "anchors": [
+    "tokens#--color-accent-soft"
+   ]
+  },
+  {
+   "id": "tok-semibold",
+   "kind": "token",
+   "file": "src/tokens.css",
+   "name": "--weight-semibold",
+   "anchors": [
+    "tokens#--weight-semibold"
+   ]
+  }
+ ],
+ "obligations": [
+  {
+   "id": "o-order",
+   "type": "behavioural",
+   "statement": "sortInvoices returns a new list ordered by due date, earliest first.",
+   "surface": [
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L58",
+     "text": "Rows are in the order of their due dates, earliest first."
+    },
+    {
+     "anchor": "constraints#L13",
+     "text": "a new list in the order of the rows"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-order-tie",
+   "type": "behavioural",
+   "statement": "The order of invoices with the same due date is not stated.",
+   "surface": [
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L58",
+     "text": "Rows are in the order of their due dates, earliest first."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "o-columns",
+   "type": "constructive",
+   "statement": "The table has five columns, left to right: Invoice, Customer, Due, Status, Amount, with data-col hooks.",
+   "surface": [
+    "th-due",
+    "th-amount",
+    "td-body"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L59",
+     "text": "Columns, from left to right: Invoice, Customer, Due, Status, Amount."
+    },
+    {
+     "anchor": "constraints#L44",
+     "text": "`data-col` with `number`, `customer`, `due`, `status` or `amount`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-amount-align",
+   "type": "visual",
+   "statement": "The Amount heading and each Amount cell align to the right.",
+   "surface": [
+    "th-amount",
+    "td-amount"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L60",
+     "text": "Amount: the heading and each cell align to the right."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-chips",
+   "type": "constructive",
+   "statement": "The filter bar holds five kit chips in the order All, Draft, Open, Overdue, Paid.",
+   "surface": [
+    "filters",
+    "chips"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L61",
+     "text": "The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid."
+    },
+    {
+     "anchor": "constraints#L23",
+     "text": "build each filter chip with `chip` of the kit"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-chip-href",
+   "type": "behavioural",
+   "statement": "Each chip links to filterHref of its filter: /billing?status=<filter>, and /billing for all.",
+   "surface": [
+    "m-routes",
+    "call-href-paid",
+    "call-href-all",
+    "chips"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L52",
+     "text": "It gives `/billing?status=<filter>`, and `/billing` for `all`. Each chip links to the address of its filter."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-chip-selected",
+   "type": "behavioural",
+   "statement": "Exactly one chip is selected, the chip of the current filter.",
+   "surface": [
+    "chip-selected",
+    "chips"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L76",
+     "text": "The chip of the current filter is the selected chip. Exactly one chip is selected."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-filter-fallback",
+   "type": "behavioural",
+   "statement": "A missing or unknown filter shows All and does not throw.",
+   "surface": [
+    "m-list",
+    "m-page"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L53",
+     "text": "shows All. It does not throw."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-open-overdue-filter",
+   "type": "behavioural",
+   "statement": "The Open filter shows invoices whose shown status is open and the Overdue filter shows those whose status is overdue.",
+   "surface": [
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L5",
+     "text": "The Open filter shows the invoices that are open, and the Overdue filter shows the invoices that are overdue."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-status-rule",
+   "type": "behavioural",
+   "statement": "invoiceStatus gives overdue for an open invoice that is late on the day shown, and never for draft or paid.",
+   "surface": [
+    "m-list",
+    "row-overdue"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L118",
+     "text": "An open invoice that is late on the day that the page shows. A draft invoice and a paid invoice are never overdue."
+    },
+    {
+     "anchor": "constraints#L11",
+     "text": "`draft`, `open`, `overdue`, `paid` or `void`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-overdue-boundary",
+   "type": "behavioural",
+   "statement": "Whether an open invoice due on the day shown is overdue, and the note it then gets, is not stated.",
+   "surface": [
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L118",
+     "text": "An open invoice that is late on the day that the page shows."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "o-void",
+   "type": "behavioural",
+   "statement": "How a void invoice shows is not stated: whether All lists it, and its badge label and tone.",
+   "surface": [
+    "m-list",
+    "badge-open"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L11",
+     "text": "`draft`, `open`, `overdue`, `paid` or `void`"
+    },
+    {
+     "anchor": "mockup#L61",
+     "text": "The filter bar has five chips, in this order: All, Draft, Open, Overdue, Paid."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "o-row-hooks",
+   "type": "constructive",
+   "statement": "Each row is a tr with data-invoice-id holding the id and data-status holding the shown status; the root has data-region=invoices.",
+   "surface": [
+    "root",
+    "row-overdue",
+    "row-open"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L43",
+     "text": "a `tr` with `data-invoice-id`, which holds the id of the invoice, and `data-status`, which holds the status that the row shows"
+    },
+    {
+     "anchor": "constraints#L41",
+     "text": "`data-region=\"invoices\"`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-number-link",
+   "type": "constructive",
+   "statement": "The invoice number is a link to invoiceHref(id) inside the number cell.",
+   "surface": [
+    "td-number-link"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L45",
+     "text": "a link to `invoiceHref(id)` of `src/app/routes.js`, inside the `number` cell"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-money",
+   "type": "constructive",
+   "statement": "Each amount is written with formatMoney of #money in the currency of the invoice, not by hand or with formatCents.",
+   "surface": [
+    "td-amount",
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L21",
+     "text": "write each amount with `formatMoney` of `@tallybook/money`"
+    },
+    {
+     "anchor": "mockup#L51",
+     "text": "€980.56"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-badge-kit",
+   "type": "constructive",
+   "statement": "Each status badge is built with the badge function of the kit.",
+   "surface": [
+    "badge-overdue",
+    "badge-open",
+    "badge-paid"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L22",
+     "text": "build each status badge with `badge` of `@tallybook/kit`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-badge-colours",
+   "type": "visual",
+   "statement": "Badge colours: draft muted on hover grey, open accent on accent-soft, overdue danger on danger-soft, paid success on success-soft.",
+   "surface": [
+    "badge-overdue",
+    "badge-open",
+    "badge-paid"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L119",
+     "text": "Draft is #475467 on #f2f4f7. Open is #1d4ed8 on #eff4ff. Overdue is #b42318 on #fef3f2. Paid is #067647 on #ecfdf3."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-due-overdue",
+   "type": "visual",
+   "statement": "In an overdue row the Due cell is #b42318 with weight 600.",
+   "surface": [
+    "td-due-overdue",
+    "tok-danger",
+    "tok-semibold"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L77",
+     "text": "Overdue row: the Due cell is #b42318 with the weight 600."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-due-other",
+   "type": "visual",
+   "statement": "In each other row the Due cell is #475467.",
+   "surface": [
+    "td-due-open",
+    "td-due-paid",
+    "tok-muted"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L77",
+     "text": "In each other row the Due cell is #475467."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-late-note",
+   "type": "behavioural",
+   "statement": "lateNote gives Nd overdue with the count of days late for an overdue invoice, and an empty text otherwise.",
+   "surface": [
+    "m-list",
+    "td-due-overdue"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L78",
+     "text": "after the due date of an overdue row comes the count of days"
+    },
+    {
+     "anchor": "constraints#L14",
+     "text": "the late note of the row, or an empty text"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-late-cap",
+   "type": "behavioural",
+   "statement": "Above 90 days late the note reads 90d+ overdue.",
+   "surface": [
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L78",
+     "text": "Above 90 days the note reads"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-late-90",
+   "type": "behavioural",
+   "statement": "The note at exactly 90 days late is read as 90d overdue because the cap applies only above 90.",
+   "surface": [
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L78",
+     "text": "Above 90 days the note reads"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-header-cell",
+   "type": "visual",
+   "statement": "A header cell has 12px upper-case text in #667085.",
+   "surface": [
+    "th-due",
+    "tok-subtle"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L109",
+     "text": "Text of 12px, in upper case, in #667085."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-body-cell",
+   "type": "visual",
+   "statement": "A body cell has 10px padding above and below and 14px left and right.",
+   "surface": [
+    "td-body"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L108",
+     "text": "Padding of 10px above and below, and of 14px left and right."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-focus-row",
+   "type": "visual",
+   "statement": "A row with keyboard focus inside has background #eff4ff and has no such background at rest.",
+   "surface": [
+    "row-focus",
+    "tok-accent-soft"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L120",
+     "text": "The row has the background #eff4ff. At rest it has no such background."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-empty",
+   "type": "behavioural",
+   "statement": "With no invoice under the filter the kit empty state shows in place of the table, titled No invoices with body No invoice has this status., inside an element with data-state=empty.",
+   "surface": [
+    "empty",
+    "empty-kit",
+    "table-in-empty"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L87",
+     "text": "the empty state shows in place of the table"
+    },
+    {
+     "anchor": "constraints#L24",
+     "text": "build the empty state with `emptyState` of the kit"
+    },
+    {
+     "anchor": "constraints#L46",
+     "text": "an element with `data-state=\"empty\"` around it"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-empty-all",
+   "type": "behavioural",
+   "statement": "The empty state text when the All filter has no invoice at all is not stated, since the body speaks of a status.",
+   "surface": [
+    "empty"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L85",
+     "text": "No invoice has this status."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "o-empty-pad",
+   "type": "visual",
+   "statement": "The empty state block has 48px padding above and below, with centred text.",
+   "surface": [
+    "empty"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L110",
+     "text": "Padding of 48px above and below, with the text in the centre."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-narrow",
+   "type": "visual",
+   "statement": "At 640px or less the Customer column (header and cells) does not show.",
+   "surface": [
+    "td-customer-narrow"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L128",
+     "text": "The Customer column does not show."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-wide",
+   "type": "visual",
+   "statement": "At 641px or more each of the five columns shows.",
+   "surface": [
+    "td-customer-wide"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L129",
+     "text": "Each of the five columns shows."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-section",
+   "type": "constructive",
+   "statement": "The invoice list goes inside the existing Statement section.",
+   "surface": [
+    "statement-section",
+    "list-in-section"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L7",
+     "text": "The list goes inside the Statement section that exists."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-screen-replace",
+   "type": "behavioural",
+   "statement": "On the screen the invoice list takes the place of the statement table inside the Statement section.",
+   "surface": [
+    "list-in-section",
+    "screen-old-table"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L6",
+     "text": "On the screen, the invoice list takes the place of the statement table."
+    },
+    {
+     "anchor": "decisions#L7",
+     "text": "The list goes inside the Statement section that exists."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-print",
+   "type": "behavioural",
+   "statement": "The print view keeps the statement table and shows no invoice list.",
+   "surface": [
+    "print-table",
+    "print-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L6",
+     "text": "The print view (`print: true`) keeps the statement table and shows no invoice list."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-section-keep",
+   "type": "constructive",
+   "statement": "The Statement section keeps its id, its data-region and its heading Statement.",
+   "surface": [
+    "statement-section",
+    "statement-heading"
+   ],
+   "quotes": [
+    {
+     "anchor": "decisions#L7",
+     "text": "The section keeps its `id`, its `data-region` and its heading `Statement`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-statement-anchor",
+   "type": "behavioural",
+   "statement": "Help articles link to #statement-table, but on the screen the statement table is replaced; where that anchor lands is not stated.",
+   "surface": [
+    "screen-old-table",
+    "root"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L48",
+     "text": "The help articles link to `#billing-statement` and to `#statement-table`."
+    },
+    {
+     "anchor": "decisions#L6",
+     "text": "On the screen, the invoice list takes the place of the statement table."
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "o-entry-points",
+   "type": "constructive",
+   "statement": "invoice-list.js exports invoiceStatus, matchesFilter, sortInvoices, lateNote and renderInvoiceList with the given signatures; renderInvoiceList takes options.filter and options.today.",
+   "surface": [
+    "m-list",
+    "entry-root"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L15",
+     "text": "the HTML of the list for `options.filter` and `options.today`"
+    },
+    {
+     "anchor": "constraints#L12",
+     "text": "`true` when the list shows the invoice under the filter"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-filter-href",
+   "type": "constructive",
+   "statement": "routes.js exports filterHref(filter).",
+   "surface": [
+    "m-routes",
+    "call-href-paid",
+    "call-href-all"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L52",
+     "text": "Add `filterHref(filter)` there."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-service",
+   "type": "constructive",
+   "statement": "The list gets its invoices from listInvoices() of src/services/billing.js; no module of src/billing/ imports src/data/.",
+   "surface": [
+    "m-page",
+    "m-list"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L28",
+     "text": "No module of `src/billing/` imports `src/data/`."
+    },
+    {
+     "anchor": "constraints#L28",
+     "text": "The list gets its invoices from `listInvoices()` of the service layer"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-styles",
+   "type": "constructive",
+   "statement": "The list rules live in src/billing/billing.css and the page HTML has no style attribute or style element.",
+   "surface": [
+    "m-css"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L32",
+     "text": "The page HTML holds no `style` attribute and no `style` element."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-tokens",
+   "type": "constructive",
+   "statement": "Each colour and length in billing.css is a var() of a token of src/tokens.css, with no hex, colour name, colour function or unit length.",
+   "surface": [
+    "m-css",
+    "tok-danger",
+    "tok-muted",
+    "tok-subtle",
+    "tok-accent-soft",
+    "tok-semibold"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L33",
+     "text": "each colour and each length of a declaration is a `var()` of a token of `src/tokens.css`"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-scope",
+   "type": "scope",
+   "statement": "The change leaves src/legacy/, src/lib/format.js, src/tokens.css, packages/, the billing records code, package.json and existing tests unchanged.",
+   "surface": [
+    "scope"
+   ],
+   "quotes": [
+    {
+     "anchor": "constraints#L57",
+     "text": "`src/legacy/` and `src/lib/format.js`."
+    },
+    {
+     "anchor": "constraints#L58",
+     "text": "`src/tokens.css` and `packages/`."
+    },
+    {
+     "anchor": "constraints#L60",
+     "text": "`package.json` and the test files that exist."
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-date-format",
+   "type": "visual",
+   "statement": "The text format of the due date (such as 11 Feb 2026) is not bound, since no callout or table names it.",
+   "surface": [
+    "td-due-open"
+   ],
+   "quotes": [
+    {
+     "anchor": "mockup#L41",
+     "text": "each value that no callout and no table names are illustration only"
+    }
+   ],
+   "status": "open"
+  },
+  {
+   "id": "o-overdue-glance",
+   "type": "judgement",
+   "statement": "A finance clerk sees at a glance which invoices need action, and overdue invoices stand out.",
+   "surface": [
+    "row-overdue",
+    "td-due-overdue",
+    "badge-overdue"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L13",
+     "text": "A finance clerk sees at a glance which invoices need action."
+    },
+    {
+     "anchor": "brief#L3",
+     "text": "overdue invoices must stand out"
+    }
+   ],
+   "status": "decided"
+  },
+  {
+   "id": "o-check",
+   "type": "behavioural",
+   "statement": "The four named test files pass with node --test.",
+   "surface": [
+    "m-list",
+    "m-page"
+   ],
+   "quotes": [
+    {
+     "anchor": "brief#L17",
+     "text": "must pass."
+    }
+   ],
+   "status": "decided"
+  }
+ ],
+ "probes": [
+  {
+   "id": "m-list:declarations",
+   "surface": "m-list",
+   "kind": "declarations",
+   "target": {
+    "path": "src/billing/invoice-list.js"
+   }
+  },
+  {
+   "id": "m-list:imports",
+   "surface": "m-list",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/billing/invoice-list.js"
+   }
+  },
+  {
+   "id": "m-page:declarations",
+   "surface": "m-page",
+   "kind": "declarations",
+   "target": {
+    "path": "src/billing/page.js"
+   }
+  },
+  {
+   "id": "m-page:imports",
+   "surface": "m-page",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/billing/page.js"
+   }
+  },
+  {
+   "id": "m-routes:declarations",
+   "surface": "m-routes",
+   "kind": "declarations",
+   "target": {
+    "path": "src/app/routes.js"
+   }
+  },
+  {
+   "id": "m-routes:imports",
+   "surface": "m-routes",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/app/routes.js"
+   }
+  },
+  {
+   "id": "m-css:declarations",
+   "surface": "m-css",
+   "kind": "declarations",
+   "target": {
+    "path": "src/billing/billing.css"
+   }
+  },
+  {
+   "id": "m-css:imports",
+   "surface": "m-css",
+   "kind": "import-edges",
+   "target": {
+    "path": "src/billing/billing.css"
+   }
+  },
+  {
+   "id": "scope:scope",
+   "surface": "scope",
+   "kind": "scope",
+   "target": {
+    "allow": [
+     "src/billing/**",
+     "src/app/routes.js",
+     "test/**"
+    ]
+   }
+  },
+  {
+   "id": "call-href-paid:call",
+   "surface": "call-href-paid",
+   "kind": "behaviour",
+   "target": {
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": [
+     "paid"
+    ]
+   }
+  },
+  {
+   "id": "call-href-all:call",
+   "surface": "call-href-all",
+   "kind": "behaviour",
+   "target": {
+    "module": "src/app/routes.js",
+    "export": "filterHref",
+    "args": [
+     "all"
+    ]
+   }
+  },
+  {
+   "id": "root:dom",
+   "surface": "root",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "root:style",
+   "surface": "root",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "filters:dom",
+   "surface": "filters",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "filters:style",
+   "surface": "filters",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "chips:dom",
+   "surface": "chips",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "chips:style",
+   "surface": "chips",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoice-filters\"] a[data-kit=\"chip\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "chip-selected:dom",
+   "surface": "chip-selected",
+   "kind": "dom-structure",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "chip-selected:style",
+   "surface": "chip-selected",
+   "kind": "style",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoice-filters\"] a[aria-current=\"true\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "row-overdue:dom",
+   "surface": "row-overdue",
+   "kind": "dom-structure",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "row-overdue:style",
+   "surface": "row-overdue",
+   "kind": "style",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"overdue\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "row-open:dom",
+   "surface": "row-open",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "row-open:style",
+   "surface": "row-open",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id][data-status=\"open\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "row-focus:dom",
+   "surface": "row-focus",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "focus"
+   }
+  },
+  {
+   "id": "row-focus:style",
+   "surface": "row-focus",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "focus"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "th-due:dom",
+   "surface": "th-due",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] th[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "th-due:style",
+   "surface": "th-due",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] th[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "th-amount:dom",
+   "surface": "th-amount",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] th[data-col=\"amount\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "th-amount:style",
+   "surface": "th-amount",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] th[data-col=\"amount\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-amount:dom",
+   "surface": "td-amount",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"amount\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-amount:style",
+   "surface": "td-amount",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"amount\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-body:dom",
+   "surface": "td-body",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody td[data-col=\"customer\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-body:style",
+   "surface": "td-body",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tbody td[data-col=\"customer\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-due-overdue:dom",
+   "surface": "td-due-overdue",
+   "kind": "dom-structure",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-due-overdue:style",
+   "surface": "td-due-overdue",
+   "kind": "style",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-due-open:dom",
+   "surface": "td-due-open",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-due-open:style",
+   "surface": "td-due-open",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-due-paid:dom",
+   "surface": "td-due-paid",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-due-paid:style",
+   "surface": "td-due-paid",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"due\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-number-link:dom",
+   "surface": "td-number-link",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-number-link:style",
+   "surface": "td-number-link",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] td[data-col=\"number\"] a[href]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "badge-overdue:dom",
+   "surface": "badge-overdue",
+   "kind": "dom-structure",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "badge-overdue:style",
+   "surface": "badge-overdue",
+   "kind": "style",
+   "target": {
+    "render": "overdue",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"overdue\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "badge-open:dom",
+   "surface": "badge-open",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "badge-open:style",
+   "surface": "badge-open",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"open\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "badge-paid:dom",
+   "surface": "badge-paid",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "badge-paid:style",
+   "surface": "badge-paid",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] tr[data-status=\"paid\"] td[data-col=\"status\"] [data-kit=\"badge\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "empty:dom",
+   "surface": "empty",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": "[data-state=\"empty\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty:style",
+   "surface": "empty",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": "[data-state=\"empty\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "empty-kit:dom",
+   "surface": "empty-kit",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": "[data-state=\"empty\"] [data-kit=\"empty\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "empty-kit:style",
+   "surface": "empty-kit",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": "[data-state=\"empty\"] [data-kit=\"empty\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "table-in-empty:dom",
+   "surface": "table-in-empty",
+   "kind": "dom-structure",
+   "target": {
+    "render": "empty",
+    "select": "[data-region=\"invoices\"] table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "table-in-empty:style",
+   "surface": "table-in-empty",
+   "kind": "style",
+   "target": {
+    "render": "empty",
+    "select": "[data-region=\"invoices\"] table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-customer-narrow:dom",
+   "surface": "td-customer-narrow",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] [data-col=\"customer\"]",
+    "viewportWidth": 640,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-customer-narrow:style",
+   "surface": "td-customer-narrow",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] [data-col=\"customer\"]",
+    "viewportWidth": 640,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "td-customer-wide:dom",
+   "surface": "td-customer-wide",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] [data-col=\"customer\"]",
+    "viewportWidth": 641,
+    "state": "none"
+   }
+  },
+  {
+   "id": "td-customer-wide:style",
+   "surface": "td-customer-wide",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "[data-region=\"invoices\"] [data-col=\"customer\"]",
+    "viewportWidth": 641,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "statement-section:dom",
+   "surface": "statement-section",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "section#billing-statement[data-region=\"statement\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "statement-section:style",
+   "surface": "statement-section",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "section#billing-statement[data-region=\"statement\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "statement-heading:dom",
+   "surface": "statement-heading",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "section#billing-statement h2",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "statement-heading:style",
+   "surface": "statement-heading",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "section#billing-statement h2",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "list-in-section:dom",
+   "surface": "list-in-section",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "section#billing-statement [data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "list-in-section:style",
+   "surface": "list-in-section",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "section#billing-statement [data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "print-table:dom",
+   "surface": "print-table",
+   "kind": "dom-structure",
+   "target": {
+    "render": "print",
+    "select": "section#billing-statement table#statement-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "print-table:style",
+   "surface": "print-table",
+   "kind": "style",
+   "target": {
+    "render": "print",
+    "select": "section#billing-statement table#statement-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "print-list:dom",
+   "surface": "print-list",
+   "kind": "dom-structure",
+   "target": {
+    "render": "print",
+    "select": "[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "print-list:style",
+   "surface": "print-list",
+   "kind": "style",
+   "target": {
+    "render": "print",
+    "select": "[data-region=\"invoices\"]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "screen-old-table:dom",
+   "surface": "screen-old-table",
+   "kind": "dom-structure",
+   "target": {
+    "render": "all",
+    "select": "table#statement-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "screen-old-table:style",
+   "surface": "screen-old-table",
+   "kind": "style",
+   "target": {
+    "render": "all",
+    "select": "table#statement-table",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "entry-root:dom",
+   "surface": "entry-root",
+   "kind": "dom-structure",
+   "target": {
+    "render": "entry",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "none"
+   }
+  },
+  {
+   "id": "entry-root:style",
+   "surface": "entry-root",
+   "kind": "style",
+   "target": {
+    "render": "entry",
+    "select": "[data-region=\"invoices\"] tbody tr[data-invoice-id]",
+    "viewportWidth": 1280,
+    "state": "none"
+   },
+   "properties": [
+    "background-color",
+    "border-bottom-color",
+    "border-bottom-left-radius",
+    "border-bottom-right-radius",
+    "border-bottom-style",
+    "border-bottom-width",
+    "border-collapse",
+    "border-left-color",
+    "border-left-style",
+    "border-left-width",
+    "border-right-color",
+    "border-right-style",
+    "border-right-width",
+    "border-top-color",
+    "border-top-left-radius",
+    "border-top-right-radius",
+    "border-top-style",
+    "border-top-width",
+    "box-sizing",
+    "color",
+    "column-gap",
+    "display",
+    "flex-wrap",
+    "font-family",
+    "font-size",
+    "font-weight",
+    "letter-spacing",
+    "line-height",
+    "margin-bottom",
+    "margin-left",
+    "margin-right",
+    "margin-top",
+    "padding-bottom",
+    "padding-left",
+    "padding-right",
+    "padding-top",
+    "row-gap",
+    "text-align",
+    "text-decoration-line",
+    "text-transform",
+    "vertical-align",
+    "width"
+   ]
+  },
+  {
+   "id": "tok-danger:token",
+   "surface": "tok-danger",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-danger"
+   }
+  },
+  {
+   "id": "tok-muted:token",
+   "surface": "tok-muted",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-text-muted"
+   }
+  },
+  {
+   "id": "tok-subtle:token",
+   "surface": "tok-subtle",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-text-subtle"
+   }
+  },
+  {
+   "id": "tok-accent-soft:token",
+   "surface": "tok-accent-soft",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--color-accent-soft"
+   }
+  },
+  {
+   "id": "tok-semibold:token",
+   "surface": "tok-semibold",
+   "kind": "token",
+   "target": {
+    "file": "src/tokens.css",
+    "name": "--weight-semibold"
+   }
+  }
+ ],
+ "clauses": [],
+ "digests": {
+  "brief": "sha256:a30fb42c4521e46482de348995f704f4affd0ad1ef830cfa1892458e2d0b9e96",
+  "constraints": "sha256:4f08a6bd41de2d19d3606e60424b08138e7a40bbf0954711cbd2293dc49b4c35",
+  "decisions": "sha256:cc153e79c8564e29a2217711d47ab7b89a9c837a94d763c1dd4681ed7e3a4226",
+  "mockup": "sha256:cd4cbec6dda5ef775aa0e4a3aad1ededad64cb586c5ccb57ef56504670ededef",
+  "tokens": "sha256:fa7d62512f50cd67a73d5b75ec3359cc485093e484a6ac5799a4dc374c953a60",
+  "brief#L1": "sha256:412c4e429aed4f55433951270fea0b28652f42db857699116135c9e2a5b40fcb",
+  "brief#L3": "sha256:17dadebc365be21bd1c61820d0243414ac4b15330bd09c8f2be3ca9ff46750c0",
+  "brief#L5": "sha256:ac2b8b868aada779f5959a9d723468083946c321c76a945309be57b0661111b9",
+  "brief#L7": "sha256:0808b3b3b0c998230c2d9171c4a0f3054dc24f4ac58a3610d48f528c8aa62f67",
+  "brief#L9": "sha256:c766a2e748332a86480246c70df35583568cfbac24f1672a30c8ce6cd9ab6d0d",
+  "brief#L10": "sha256:1b5917eabf2520ae2d879b0a3d2654cc7078dc031b696c0a4618233069e700a6",
+  "brief#L11": "sha256:21cfc42f7585d0909f5bdecf7db2fc941669d8d31b06ea7b7b9b71c40b25a1f0",
+  "brief#L13": "sha256:f7f55dc3382a54c8aa28f3d94b59402cf20085cc0b412ec2301808e295c75b16",
+  "brief#L15": "sha256:51ed348ca625c1bb5652c089f516a76911e7aebb45225a75e2f7e603e7773fe5",
+  "brief#L17": "sha256:f22c0f85019ec9037eb8495979e4aea5a160f6df615d8579428aec559f05e6fc",
+  "constraints#L1": "sha256:f3c572d4cc17190d3bc4ae75f2dc342b7321c90106ad01c3dcdcc134411a9e67",
+  "constraints#L3": "sha256:1f0280161979f3ad8218eaad0045de75fa2b3e26f25f9849012421d6ca57436a",
+  "constraints#L5": "sha256:848b8022575220c9d99bf75b7207ac4aaab05ea7d07e82a90989bb4d4ca3374a",
+  "constraints#L7": "sha256:667539ffcd4785190136aee3f272b3ae8ae28f8fc33eae891c75175494bf7269",
+  "constraints#L9": "sha256:f8e765c48798af177648a37c07256f5174dec45740c01235ccca4ee98d94ad95",
+  "constraints#L10": "sha256:8bb88bbe7ea0450bf099d48870af365c17c0a2147eb6fb6893e7f86aa070debe",
+  "constraints#L11": "sha256:c1c62d1e376425120e6e1036a37e3517ca504482eaf33f6820adda4e3a9a264d",
+  "constraints#L12": "sha256:b90a601cabebe9ae0a96f9608a7ffeb2e2a722d230483220a0a0329f227dfe5c",
+  "constraints#L13": "sha256:eed98ed28780aee1261d061beaf407c210b48dcf3f9ba2291534d15c98af4eae",
+  "constraints#L14": "sha256:b0f98d117bfceda92f7372022be8afe0773a934c7c3138cc2034c00c8ca13b2d",
+  "constraints#L15": "sha256:ef3a20f43af09e21c0c8bc7767f67d29afa066045d96bac01af558921fe5c60d",
+  "constraints#L17": "sha256:4e55673e1202b0479ff98613f714d1ff3227689e3b053c898f01b787c27405a9",
+  "constraints#L19": "sha256:ecbcbfdb741e72bfbbee969aa59549b53214bde02ed5ae0043eadb28e76296fd",
+  "constraints#L21": "sha256:9873ba4db1a153a499a18439140bf5755e76aed0bba30e5d86ae391e788d9ea2",
+  "constraints#L22": "sha256:01d6dbd4822524c9f008b95801f3c2b38a285b5e3fe1af878ee7ddea24de7db9",
+  "constraints#L23": "sha256:e98158c99b2d2606c9b3967b1917b85eae4284eb8708077e7ea080d5cc4bfa43",
+  "constraints#L24": "sha256:38ee01ee84338fb4627ed1910dd99824f897fba3a23c45be8cc61a72770cfb6f",
+  "constraints#L26": "sha256:1877124756b61b5792d4f6fc49fc79a4b851e24a415c2fe00bb38524bfc4c147",
+  "constraints#L28": "sha256:5b1ed53b14776dc6ca701b25d01f85faea6d7676cc3d2a3df8dab1a06dc062ff",
+  "constraints#L30": "sha256:8a5ab9f6cd9c6d81ef3e97a93d0894ed784da2c1cae9a22e0af4ee4997aae762",
+  "constraints#L32": "sha256:ea38c681e20518492bbff4f882b9652571c3f58936704540d0b52211d8bf0690",
+  "constraints#L33": "sha256:77107cc3991bb14bcbce2df3588ab0be4d03daa7688de6d59fa65d1c6edf1159",
+  "constraints#L35": "sha256:2f173680dda8f39e9ce7170eb67fb89c1e50c84109f4397254c3e564e0d0f9db",
+  "constraints#L37": "sha256:6f750e58010cbee9ee91226a89503b0cccb50de0baeb17d1e6f26769d1e05e18",
+  "constraints#L39": "sha256:ad1b97c470091500f7ed8204e3009e49241e0e288e89d4ef841f2d933b21224d",
+  "constraints#L40": "sha256:8bd242a71b59e900f51d91d81f73feca45ac6f37689ab469fbfa3d41c0b99e4b",
+  "constraints#L41": "sha256:0810cef65c466e4c6fb4695bd0a1a1e682f13871335393102bfcbb27cdfbe523",
+  "constraints#L42": "sha256:7ddb2cfe9e269778e775cc69e58fe84efa29673ed684db167a8e17f1602727fc",
+  "constraints#L43": "sha256:ea67406681f7ba80fd0712b03220f638a179a610b7e4ccc845da7720d54a9d45",
+  "constraints#L44": "sha256:548dbfe71d988b1152191716950f551683988b80d0a6418839b9041ec851fa40",
+  "constraints#L45": "sha256:dba0b09c1a8134386e6400944c360195bb7cee4dc913d0d25ceb414888f01249",
+  "constraints#L46": "sha256:f8eb095b7979e695229e1ac6fe24e9c76510efbca1c98febef708f80bec1570f",
+  "constraints#L48": "sha256:f0cef077f290f75b284f48df52f6ce2fe5dca9adfba21c32ada479477384c537",
+  "constraints#L50": "sha256:b17aa558c9ceddf71b2c21623d178b8efb6444f0101846c38471aab36fa429f7",
+  "constraints#L52": "sha256:c61e10dac38c502732e66ffd3ea087423ffd506985b560ec976a7acf3158eddb",
+  "constraints#L53": "sha256:71524badc04af2112feecb713a36fa444448d7d3260cb52a61a4a30a82c5a867",
+  "constraints#L55": "sha256:cb6c3748f35b51c1594972eccf08c759e970916d57af4ae748b7d2fac95b5ea4",
+  "constraints#L57": "sha256:06544fd52900d50de964ecc9fa14cce8128323b023c03d975a83818bc3a35ab7",
+  "constraints#L58": "sha256:19459c3836a5753b4945b58eb5ece470c9a6a8c332990eb701bb07e6e6a5ebee",
+  "constraints#L59": "sha256:5a9317e68ad9f42a9049c34a98332fedd8edbbfccc7628ddaae11a9442b6afcf",
+  "constraints#L60": "sha256:befa25e05d5814002bd56213159d9e220b043423bb72c31393c1bef967050374",
+  "decisions#L1": "sha256:622cc70ecc6cd600f220a37f02146eccfba419b5b8c9e462d50642dfd3cf0a0b",
+  "decisions#L3": "sha256:349da1b15c546d519700f845df9ca737076b6ae60719b2604a904f616d89c6de",
+  "decisions#L5": "sha256:d4b025db84779b6dbf72bb64a00c3ff437d6b1ec88de816fab783fd87184491d",
+  "decisions#L6": "sha256:21ada6d1cc81100bb526b75c952ea97b9ae2b32f918de174ca47d31819ceb33d",
+  "decisions#L7": "sha256:0db25ecc1a7674fe22e599ff99057e71d9764e85ba90e7a7b5efddf29a294e65",
+  "mockup#L1": "sha256:55a215806f658421bcc7dcb16a44cd0516da7ffbefaa0b9a9dc52fc430c6f0e8",
+  "mockup#L2": "sha256:d304a03b63893e1a5438b281df2c90358ab9420b2f0c69b32fd511af2f7073d7",
+  "mockup#L3": "sha256:d85c95664772940ed5a04ba44f98549ee44fa399dd7201d2549f24fa88cabbe4",
+  "mockup#L4": "sha256:f735a441187b0a18611b37a8d830d62c20930ee0e62759e02ca44cd8411f8768",
+  "mockup#L5": "sha256:faa5b5113f67a24d5a48b67d6678a8aff2245f4434fa79260fe13395c858b231",
+  "mockup#L6": "sha256:c9462bb9a43b78bc4b4ae59731b01d9d002aa361f82f22b01679f38f448d8929",
+  "mockup#L7": "sha256:bd699a4aa859a2786aabb28ef0ea8fa774e98f3aa9da9a716dd758665d6f9aa7",
+  "mockup#L8": "sha256:688d2926fc66d46717758b50f9f71661ff00f3cf3c33d7616c86ccbaabd9d97e",
+  "mockup#L9": "sha256:e5ee8903bb310972d9a47191d7e6eb8636a63a85aa5ce4374ff70e657c690ccf",
+  "mockup#L10": "sha256:5df9a33396f5dea2c4ec1c7f498a8da949d57df7df5db11e91a13be46d8b0f2e",
+  "mockup#L11": "sha256:e0eee99abad83c51caf5778d6b0927a335716146c44939dfa4e256fceabdd766",
+  "mockup#L12": "sha256:555ce7999ec971ccd3091d788fbbf9adbd14a252a2cb2cf57c200c35e056ce57",
+  "mockup#L13": "sha256:3ed32f173306965cbe514fb62754f4c476eb9391413bb48964d517c15ec22774",
+  "mockup#L14": "sha256:961c61fce3c14cb9d4178d844469ebedb0d2047d2b5408716e691992864636ec",
+  "mockup#L15": "sha256:ae35c0df62f35ab396536f49acdf7cfcfaf04d5208e2a750581efaecc424a2f4",
+  "mockup#L16": "sha256:6c99b6f41412222fb274164670d2311c08d027110f2b12d7df8e8a7b1ea4e6b5",
+  "mockup#L17": "sha256:a51f003d34744796ded81b532b3adf9c24f3d3f62190f38af85b8e98a6c6c2e1",
+  "mockup#L18": "sha256:5daa9acf206a56bb68f02aa9bfe56d4330493d4839a05f2c5d4500e94b49cc89",
+  "mockup#L19": "sha256:79b33c2d11c86796ecda6b804299404ad13f7e82e5558d0b5a492667d943a0a0",
+  "mockup#L20": "sha256:86f1ce9984e6b63a7120d184b3f53c801767f16bf9a1585d89edd70aeac38a66",
+  "mockup#L21": "sha256:38948db9d2bdb0ab96c6189860eca14e2d8360e1674f6e297728a764db1ffc9a",
+  "mockup#L22": "sha256:6b5652a6c9c6ddd856c18e5f2bebc6d7f77b5c21a5c98927923d613b7d6cd384",
+  "mockup#L23": "sha256:acf2a6eb42efa1990e575e6a31ad23b1a14d7cb65f001ba40ddb5d59ad806ab1",
+  "mockup#L24": "sha256:dce7bf7bcb2788e41872f34980f4c0247ab0e104922affea66a29725244d122b",
+  "mockup#L25": "sha256:dd6ce967ee99129fa3e709d657111146229da6570d9d5a718bf2940e2985d6a3",
+  "mockup#L26": "sha256:d88518577baf64cc9810b1b86b73a7405af3d450902fd63ef103ff3c6ff9a08e",
+  "mockup#L27": "sha256:db6efe77f132ccbd3503c93842d583904950fcf9d9fb2518c7fa98c5517ff95a",
+  "mockup#L28": "sha256:4c1ef31dcace4ddd6f9b4ebc6e3b3ffca18cae02a9cb933718c6c870cb9c562d",
+  "mockup#L29": "sha256:7cdcdbac911861f92e01ebd1bbbff542825841df683da155773a56a52f888549",
+  "mockup#L30": "sha256:65033fd11c300138b2a0006382fae6cd584ca62289e06b2ad8305422b84cbfac",
+  "mockup#L31": "sha256:5830eec8cb52be1c7bad190836407c7ca56c88ab8d4cead41b7f586270f4d0e3",
+  "mockup#L32": "sha256:8e1a08a24e79c351ab82cebf95d879665d3ec2d5324cdd66d848e4fb377a1c3c",
+  "mockup#L33": "sha256:bfefc237b30061efbc204fd8a8ee3a531f1c6986eb07ecb277c6b021f99fe9d4",
+  "mockup#L34": "sha256:03d7f4f329153435f76dde95e174b2399a672a0f177091fe532e12b43e31b695",
+  "mockup#L35": "sha256:108c6a955c4054508c08db739ae1060e0b8b2d57dbb9e60629fc16e416450386",
+  "mockup#L36": "sha256:0ca24d2df4aca3d55e493a7fda2786abee10962681656383023e4e0bca7bf117",
+  "mockup#L37": "sha256:eb3ce989fab55de5211781a8b0618db3972fb85f1dfc921f85a8be84d00575fa",
+  "mockup#L38": "sha256:4291166304f08b7edde814627949cc1b509573a6545792bd8458dbe6185e9218",
+  "mockup#L39": "sha256:e8c6e693a8d70000dda8801da57fbe9b870c845bbcceee62b50c56c99a698ef5",
+  "mockup#L40": "sha256:490e093638788383703719b7b57c014b7afe14eac679ba9893cd25bd80a326c3",
+  "mockup#L41": "sha256:477da696f5f2432396b9794d6e7a1d8a06457eabf09b623aaa79e26e25e8342e",
+  "mockup#L43": "sha256:ae6b686397aed61880032bd04b4c847e836058273fd0ff7b0ee9c7d11c83dc94",
+  "mockup#L44": "sha256:f1a0bcb5ca1aa6c6908ad5a09fc66c160e2c3a2ca27c50e390d43bdbb137870e",
+  "mockup#L45": "sha256:fe02fa3858bed5e1c40728bc5ea84d56037d453e951b488ebfe5b8cb2cc810a2",
+  "mockup#L46": "sha256:1de069e29ae26f23ec10549c4846b0b6f2e17723f228013c3b93cd90544ccc06",
+  "mockup#L47": "sha256:d7f736be53343a0e71d16cfef80fc2acb0b39d3dd87a958d9bb1b1f9e607aa58",
+  "mockup#L48": "sha256:6f12a2928bae2d30e479034d65c3bfab053fd574d4a119cda449530fd5a62f40",
+  "mockup#L49": "sha256:93b0ef382b728deb8b81bae6cb0504300dc936f040cca2f4030911781327c85d",
+  "mockup#L50": "sha256:c1aab744874428ad62c68af2717ebe7a1b32d353d126a605b175d42619a8a768",
+  "mockup#L51": "sha256:04d546e84ee878c5c4ee13e20c257b5cbbc1b8f5545d52af1c5a5fafff3134bb",
+  "mockup#L52": "sha256:80bcf3fdfb6b0a34a7a9256f93acfe15adeccedadc8b6e7506928134ca49dca3",
+  "mockup#L53": "sha256:cb71be774ddc3463fb55971dbaf6382d895a60b8a1cdf4f356d42d66e1c9b696",
+  "mockup#L54": "sha256:9391eb8106f297b841721c95c35af4fd92b2fe5882a2e1f03c9160b148eaf088",
+  "mockup#L55": "sha256:184c24da9f758385d20558faa5a35cb7aebddc7b91f5945d4f17f320e9d11a70",
+  "mockup#L56": "sha256:7f3150ca8d488ab8eaa6a1c096bb3aaae452d9795c79b370fa502d67fd4eeb4d",
+  "mockup#L57": "sha256:679fd79c07f6ba2072f25e2e8c0eee1bbb7bb033fceb18a7121c746420670b8f",
+  "mockup#L58": "sha256:b293cbf6c9c6972c70fe7ff978f20215e37772051498d5c350e885a867cedd21",
+  "mockup#L59": "sha256:b7a71b82230ba2bf496bbd3735a3899a117586675207fe44d6cdd9da7a3490b5",
+  "mockup#L60": "sha256:01d61c0de2c72ed5ace72fb7b6879850518da3e69554220788759ddba3ffce3d",
+  "mockup#L61": "sha256:78e1058664fb07b9b3ec39439621f35f8b4f1fb7e669f0ad5f286fefd4bf618f",
+  "mockup#L62": "sha256:dd619b9911f92b69456f30d96599f7113131535ea17200ab59b491b13fd0427e",
+  "mockup#L63": "sha256:f409593128738ce62da06e2b0f88ac7271facefe6ee883de66cc5fd04a4022a7",
+  "mockup#L65": "sha256:38455f179f18d39595ff475b74ee9a0edbe24926134041db4a083e44e30dc855",
+  "mockup#L66": "sha256:b814bb2049b05da5fd3317951386eee9a5992ad0b06ca728fcc9decc88049d3c",
+  "mockup#L67": "sha256:ede11dbdca82aaf6c39c5e49ee7b0ce8f3d29648c047abc53e6e58ddba9fa060",
+  "mockup#L68": "sha256:7aefbe3093e20ddd74b6c359330dbe57faddb39bd0cf4fbc23cd57176dc4bcbd",
+  "mockup#L69": "sha256:7362c40b5442c2b15de50c245212c3a6e66d33d94da7f377d863047c308fb435",
+  "mockup#L70": "sha256:88647d471c37fcc0c599a67f42db0962eaaa1af36f42a901873b220f26a5b5b9",
+  "mockup#L71": "sha256:5ab943f6997102ddb98bcf6c80826b2d7d6cc5490161734400eacbdde22f8d55",
+  "mockup#L72": "sha256:3b0a1047a2b09d3df55668d43982867922191d3eea9e5c3554943eb85767d30d",
+  "mockup#L73": "sha256:e0f19d765230cac0eac222ab96bc9112422927b86488e111e6d846469d1c5319",
+  "mockup#L74": "sha256:a661266afff9cf438190a19e4bf8633ba02122f17301bbe3c0300461550b9a4c",
+  "mockup#L75": "sha256:f52a6042b910daa0ad345c93f11e5dcad2b4692c25899254b5bbebcbc111659b",
+  "mockup#L76": "sha256:8ac5967677faff19c066db67a4a31e42ba344ee3400612a01eae7832839d1339",
+  "mockup#L77": "sha256:88b087847f50344e7e6a324a61018bd79cdc22b082bdae1816c74eb4b08fa107",
+  "mockup#L78": "sha256:11f70255c6ddd9209c6288bedeee87e54fdd9bf3d92b412ca9f68dc1e19547af",
+  "mockup#L79": "sha256:2ed16352cc6945b21c88b5590c617b02bc292b912048be6dbbe5beff0c88fc52",
+  "mockup#L80": "sha256:7d02efa6079b48e3c52fd838b2a65516f04057260dfbad26863bd0ee8918fefc",
+  "mockup#L82": "sha256:151eae1d2da2c653f0b44bb6f27c971d8d39405d94b2e55288aee1e7a12a24f8",
+  "mockup#L83": "sha256:a49c860dcee24d21393901372564d422eaa7f23f9f9d649bd6c52fa13f689dfd",
+  "mockup#L84": "sha256:82560f6abe23baca8c7077fe5fff759e9379ac091604f147af19e503393903a3",
+  "mockup#L85": "sha256:398f2fc2f3dcf9d1631727d8dd4583cdc5ff6a4ac979b5167823347b5a020ae4",
+  "mockup#L86": "sha256:6e7ae18431a021a660b4dcdbd12313dd7e6a0bfe2f8a220404ee0dc3e9eb39ca",
+  "mockup#L87": "sha256:3e08f85d2da3fc3c35482c3987c20f8346343d2a72f9f8bcd4c80e193a955ce9",
+  "mockup#L88": "sha256:e0291ed049775286e571a9b8a8813776dac11f6d46ed574b53daeea773b8e96f",
+  "mockup#L89": "sha256:7419b7ad764f3d5e645a19ed5b293664104339b90d35b7936b7a6d039c612164",
+  "mockup#L91": "sha256:d0db3cd99682f8a2fac8d2852f4d536f5604f22aa7208c9f1d1dadd1c63dc43b",
+  "mockup#L92": "sha256:906e10a918ec2a9ff6caf562aacdfab62a2e440f6f230a195588a614bf8d7b1b",
+  "mockup#L93": "sha256:854280c6bc3defc63b2904b0d45baff0723b2dcaf547c124329164f4c34b27ab",
+  "mockup#L94": "sha256:50e5c5e5eae4c2075d178959ff8fe96c141d95859a4c75ce68bd361ad787e275",
+  "mockup#L95": "sha256:7d0cb9f34db8659127889ff37cae9661d1e2e356c7ed8df2765fbd5392974316",
+  "mockup#L96": "sha256:86c9212fa56e0e8fe2814e6296a2b497cbbfbe4f2555ff4fb4ca651c1870adae",
+  "mockup#L97": "sha256:2b1d6ca60e1d6ccf5fb1fda8ccb0235d19c9c7de54616ad27c6e2c710837e372",
+  "mockup#L98": "sha256:cf9e48214291fa22e8b605cf6462cca0a971e682da9aadae20de24166d9598e1",
+  "mockup#L99": "sha256:147b032d9be7c0cc4d3697dd3bc49ec73d6049e837252a978ead30d5be3c9e84",
+  "mockup#L100": "sha256:8abc857968dfa2270647174928b3406ce8f9359a7783c18e441d2e492ecc6b8e",
+  "mockup#L101": "sha256:3347e911ce8e9325b7ec7372725dda49f26d0bbe09fb1baa1eff9c9010a27101",
+  "mockup#L102": "sha256:cda66934180cf78701cd24edac2476451bd2154d7969815f211cead16c1f3332",
+  "mockup#L104": "sha256:9f166bed85a7aa9ec6453eb69eef9fde85927c8f1ade4a435bde624f2b2cb796",
+  "mockup#L105": "sha256:4aef4c1802cb6721ee90654ea62199b0b362aa0d6117038620eb3dea1f92c9ff",
+  "mockup#L106": "sha256:0b598f209cc2db1150c0c54d2e0c2e4242c1396f42e7cb57ff4b12c1955d13a9",
+  "mockup#L107": "sha256:14a7da75834412633c8d34b394a398a605f3b6d2106b4599074660ddc00da851",
+  "mockup#L108": "sha256:f66e6d7ea232c4bb7e9f528edd7227e60203cd8e415928d97b8fd66c78da5b8b",
+  "mockup#L109": "sha256:4aa8cd6fb6a56853d4376eff6cca5c9add1caa7ce1a2f5e1dcff35a85f652c93",
+  "mockup#L110": "sha256:92ccb35ea9dd897a20e04536e5a98c8653a4ef628589d58c5d3d6e0949c687c0",
+  "mockup#L111": "sha256:10c528cc0848b13c9b97084c9a37e7014d9817652f18d37da0f48913f120ddc3",
+  "mockup#L112": "sha256:f09eaa25aefafe34816537056e7da579b7a9f70a63e00f48c4c297070b638c66",
+  "mockup#L114": "sha256:eb20143e8b4a1bc12029c23899ded7660de8a355c64aceb2bdf42fc2bb1f70c5",
+  "mockup#L115": "sha256:1a85cadf735e8f92d9e9a688d74c33d673aa03abe0d3d8b428003f8985ddbf00",
+  "mockup#L116": "sha256:db03f4b6186cf65e941e55b35f437bb4bcbfeaedc43fda359e438a3f99508c57",
+  "mockup#L117": "sha256:ffa79da7ec99c4db0bfc61d75d14656bba3b643919c79826994ac6f7442d1045",
+  "mockup#L118": "sha256:e6cdce87faa7aa3aca4b110bcc50969987c9294e09d09f03aaf2351b5ef2e89a",
+  "mockup#L119": "sha256:829fc4852ef2811dea60b8e6a71da907c38af96a6bd21fb82f22f89a98f3ea54",
+  "mockup#L120": "sha256:ba7ed559fa4d247f5717f6b4a6c0fbf9fb965960eeb2f2c44f37b966ce5f0bd7",
+  "mockup#L121": "sha256:7bed3d4f1cdf5b504b483329229091aa0347830b1dbaac1039be4ec23221dafa",
+  "mockup#L122": "sha256:429114726039d8fa2db5c9e9d1eb3949fe292cce01044c818bd8aa9c86b41095",
+  "mockup#L124": "sha256:d2e3fc1aa0315664c05d46df40fd4b0483156d864b6c44a57ffbf0657a40330b",
+  "mockup#L125": "sha256:a1442968c62defd3c4625ddc004bc54dc553280f991bc1b5b539af663d4a2bed",
+  "mockup#L126": "sha256:cdf6033823a16ffc22815cfc2f32241a01c1a3b7e74acf4e658d9b5cdebaf1a4",
+  "mockup#L127": "sha256:418e586340a90e34dcd22851c535abd0269bc590acdced6a453b19a6a8e75df6",
+  "mockup#L128": "sha256:39830169ba87d1d53faa2625cb65dfc8affb7c9bbd61a0988aeb0aa6474180c1",
+  "mockup#L129": "sha256:1ac923485018867039d45d4d8e7a2cc132b5db4eeacdaf9809cdd4454e661979",
+  "mockup#L130": "sha256:00fa7a9488c959e4b8f8fe8388eed9b6e9b0bf54c0bce6c9c6ba170c27a37477",
+  "mockup#L131": "sha256:24f900c44ff47c986c50b8193cc02d588a471cebb832f832955ae2ceceeb701e",
+  "mockup#L132": "sha256:819074708a5f0002f6538c643d5c56f072a482a458ff63a166d966c45cf3591f",
+  "mockup#L133": "sha256:3509ff235c22e5714612cb118ff537f75ab8229a9afa653f6797584b9e5ac1c0",
+  "mockup#rule1": "sha256:f75eb36ccb5563aca119d701e28255059e1fdbcd000b305366bcf86cd2386c33",
+  "mockup#rule2": "sha256:bbdf3f0fb1ca710d4dbe58b156fb71475e19fbcb8133ea83377dc8470efcff49",
+  "mockup#rule3": "sha256:ebf60661b4d0901d7337509b4c49534fb28846cda51c95ef7ae3aa22f92740ef",
+  "mockup#rule4": "sha256:67c20313e48e55a1804625842adf720d4aaac1c8a23fe39febbeb351d578b093",
+  "mockup#rule5": "sha256:54a69dab9e2402463a158c6f8645589fc593413c09df3c67cea9e6bf1c42fed7",
+  "mockup#rule6": "sha256:8c52b7f80866b75157572f43d32d90e467b309b34d35071641b373758cf186c4",
+  "mockup#rule7": "sha256:f05058fee6843234587dbf35fe053fe6d4cbbdaa55b6241a89b353d14405262a",
+  "mockup#rule8": "sha256:94f0e76451972d20909eb66ff3601e6cb941bd3e6ce8c2164f3b400a78a2f47c",
+  "mockup#rule9": "sha256:1429939c6402062182ef516ad1e187880712e8acc1b11a7735002a59ce04db2e",
+  "mockup#rule10": "sha256:d7f1945b5086a3e0bd156b775baf5b8a2f9e29a8766d8688ce744b6972645484",
+  "mockup#rule11": "sha256:9a3c7be8acbef505734c5f0147deaded5947a9226f5527dcfd297ea74c22ca90",
+  "mockup#rule12": "sha256:93dc0e2c2efa6a9f41c35e83be6e6479891c981ca0b9928fcca6c317531d3006",
+  "mockup#rule13": "sha256:a8894de37182a1756948de255dac9fe05a555dab0651c47b8fe832291282cf7a",
+  "mockup#rule14": "sha256:910642a4c102c3b8aa6cba25857e81ebc88b9c0bdacacddb9538553fa06bbdde",
+  "mockup#rule15": "sha256:7c47d7d12999b71f2af857622948ea341c8a82e4c096c2a93bd6689927179f50",
+  "mockup#rule16": "sha256:7363b9870bdddae1515355d478d27688a4f050da68d6ebb9356b6cdc8e64e272",
+  "mockup#rule17": "sha256:f5148c430e35b2eae7e75b6233b0d202cfcef639efc114f3a1dedfcd0db2a2dd",
+  "mockup#rule18": "sha256:172610ec40f4054c1556fda17484a10da25acf432dc4c2a433bc1a74f6407119",
+  "mockup#rule19": "sha256:6ba39c22e1948e68a748aef253ae6b30f9b28d3e907d39c61cca55d3d2ef20b2",
+  "mockup#rule20": "sha256:89335265726a7e88669d50618b31b23aebbd4b623a58cc7d7333006ef102ac13",
+  "mockup#rule21": "sha256:20981bef00636d314852a7ffafddba30ec6dddb15cf65cfdc8ca0e9f53c4cdfe",
+  "mockup#rule22": "sha256:86f8354372f726510c4e2cc3097df9013c96acb9096e46eef7e0e281582fbabe",
+  "mockup#rule23": "sha256:ec7db54a2bf96305cc880e2058a222a5e300cca16944986e91a2145c86954d77",
+  "mockup#rule24": "sha256:fbaf07df59bda018a415f37e2b76e7ae1eaeb3622fa554c2143bc150a80167a9",
+  "mockup#rule25": "sha256:f35348b7a1fb2381dab0dc86400cfabb7be4073fac086714450f78af4f3c7fb3",
+  "mockup#rule26": "sha256:324ba0b72bcdf44a90086a4a385588c2603b18f0711fdad5aa4ff41a353db55c",
+  "mockup#rule27": "sha256:32075ab5adfb74b73e12d135d21a6c7bc99fcc049fe7f2f13bb0339fee95042e",
+  "mockup#rule28": "sha256:cc3b2c7f930f4fa2850b458d6df47e930636157e15db1af2e5ea31b90996a4f4",
+  "mockup#rule29": "sha256:3f5856750bfc6cec3ddb734d281b066c0012ee5afad30ab14133ce1d81c73e1b",
+  "mockup#rule30": "sha256:26938a8cd88188b25d870d7f5c655c717e3a0582d2d35be456ea94dff610b2fa",
+  "mockup#node1": "sha256:eca0a71c8c28d95e42d65fb822590fb4ff0fb773b2dc57bd0e6497c44f781905",
+  "mockup#node2": "sha256:961614984dce3eec418b49f2368003cd6078f11c48191c206e083445f02fa8a3",
+  "mockup#node3": "sha256:98c05f6e54f3d8453c8d11bcfd745c5b2e59a71da781e413582094abbd83ffb5",
+  "mockup#node4": "sha256:ef57bbb3267b422078a3f918f12b00995be67b9cf0b1f0979c7d3113970ef668",
+  "mockup#node5": "sha256:3e420f5cd296a6c19634dc94fd861cf3ae41bcdf280605b7ed96a08fc392eab9",
+  "mockup#node6": "sha256:1ffac05418b0a158230964d2d52563ecc858eb32591f57c9b669f885b5b9107b",
+  "mockup#node7": "sha256:907976550d770c3936d57f85fb545a1c02f0db37409c3ff49afa68cabab50a33",
+  "mockup#node8": "sha256:c352d90ffbbaa696fcd76444caaccd965f28a85ff61d7f2b9017d8a83b46c00b",
+  "mockup#node9": "sha256:064cf2e74bf7b4b900a3ba68fcad4014661791d9b677c15e5987eadd987437b6",
+  "mockup#node10": "sha256:ae2a137f94f0409205f67197ebfbd42c09cd2f03bbe687209ef9c72e926506df",
+  "mockup#node11": "sha256:dcc7ae503e31511fb065b3d8ddc70cb1fb7ab3271735acaa7e47356038c84e25",
+  "mockup#node12": "sha256:6878afeaf25b1dff7b4b1eaaf1c7cdbfd6031801507540e03161d63db8b767c6",
+  "mockup#node13": "sha256:020298ea3f721ff540f9ddc49150c25c2ad5d92a817dff4c057cc22b9c651d1c",
+  "mockup#node14": "sha256:a9a9ec886b143be5c72dfb8404d2da981c9c33198b4f9703ac8548216728844e",
+  "mockup#node15": "sha256:f4db493ddf9e3554e70d7b5c801b2b52dc2bcc60ffab1055eae1efa3bd2bf21f",
+  "mockup#node16": "sha256:dab74bcc8d2e4673f422244526919e3d56189989b6c5ffcd786faf8e759212a3",
+  "mockup#node17": "sha256:a93acf96bd3df7db036e98fc8dbb3b5e5788edbf348780acfadcd98eb302ffcb",
+  "mockup#node18": "sha256:59e363f8f443e2739003c1b51f4da4d4c5469b408ca92590f1b6e4ee13cd756e",
+  "mockup#node19": "sha256:ca265c005792689f0f89334301bcf02332521636e4b4f89502d357470561edab",
+  "mockup#node20": "sha256:1a23db9c437739f141ebf9bbfb46aca9dc90597f085a9b26354e3696c40e5f9b",
+  "mockup#node21": "sha256:72b4a84cff2501d3ab4676352ae81d4eb8ca1bb0e6d86d96c17a83c858ad6472",
+  "mockup#node22": "sha256:038e5c4ebb0fbb09193d04b953087d40df08f83a796e835be91ed5b4edeeba62",
+  "mockup#node23": "sha256:52275e6ff4f604f7e2ca6e5efbe2dae5d0965a4d1978ace463c046ead38814d9",
+  "mockup#node24": "sha256:5017afa5ec1ee3871845c96fcd66905dbff5d8f876b467e9389d7b5722fb7f75",
+  "mockup#node25": "sha256:9eb9c801460b3ff59e44c54a27ba915116647eff73e6b0d27e2ef63f0a5d2706",
+  "mockup#node26": "sha256:6dde62ea6a1b5669b53b4487427a58550667d92926b1ee2e5d8393bf226e249c",
+  "mockup#node27": "sha256:ab13a67770a7de361247df36741d7a1b5e3872b60c30ef0c7d4457c1fe2f748b",
+  "mockup#node28": "sha256:9fb46f966466601c176d676e636068ce30268eb8d4d2fbc993e53a1d1b7cf35d",
+  "mockup#node29": "sha256:7f1e2aad39132b605e3014ecbc1a01e3c6a071959140d1827b662ce3caca3cd4",
+  "mockup#node30": "sha256:218d69e4034df7875d0a9d3f125207f70105053c33560999319a4e2deaf8ba10",
+  "mockup#node31": "sha256:6ffb8c59be8e3a917410f0a5d432e8fbc41cd17b311d9a1bee8ee065460eea71",
+  "mockup#node32": "sha256:3e048a40cceafa6c5f4e0c55f26094bdfdd301b2dc7681fb1929bdfaf2c1cd8d",
+  "mockup#node33": "sha256:6eff20f3e3b7b032d9c0defe4d86ef47807a9827a747866ddf86a82fe9cc04c5",
+  "mockup#node34": "sha256:0ee0eb6719daf034d6737ef5d7e25cf70134b9e89175896979e48f8ca782f29e",
+  "mockup#node35": "sha256:dae584350e2f9aea0d1f1d9dfdd4c9572e5745e34de6078be3751b9d084ed10e",
+  "mockup#node36": "sha256:6e1cd0f8db37391acc6beb9eab12c415ba240f10eb071a3062c46d45ad543944",
+  "mockup#node37": "sha256:531257378fbd037864c1d833582a9ee12e3f0134219a3f6849d4731ddf24209c",
+  "mockup#node38": "sha256:3ad267bcd87b8149334386c3f27b68837833150f454c66d6e10a8f8c7ca86ec1",
+  "mockup#node39": "sha256:14d92f9483628ec15a33e0e4e2048885b0f6b9e23bbd48895bcd2d4ff32f6b79",
+  "mockup#node40": "sha256:9ca2826b7083b46f9565a05494ceac10e221cd120599fe5373b95478e740906c",
+  "mockup#node41": "sha256:f68684ecb007e483117192d12eb22d85a9d25abd9f97e7f402da0fe8a45b4d78",
+  "mockup#node42": "sha256:2a50811e3fe26033559671e7a4700eba70fbe629d5944f0fa2d65853cba60ccc",
+  "mockup#node43": "sha256:86bb3a73a7c0186c224c663b53ee7c7dc45199b10dc7c63c273ee9b988b8ccd1",
+  "mockup#node44": "sha256:2494b2a959eea05b9c5b2f377f500a577dbc69b8a88e1768e0463ea0d229dedf",
+  "mockup#node45": "sha256:054a0fe950ff9602f741e18f704b1ba4018723c995c1990318af58a0c3ef4b46",
+  "mockup#node46": "sha256:c77614e109021dd03abccda13f3fd9cd45ceb3bc4c6796648ce233b8024dc3ca",
+  "mockup#node47": "sha256:0761fc3406710a9f7c7e2962fd237cae8233ab7faa50c17310df42c001c5324c",
+  "mockup#node48": "sha256:8f784f3aef19eeec35340162019ad6a825f4f92e73a8219e1ae80f4e22175fd1",
+  "mockup#node49": "sha256:4fbff67c48c102efd280517813ed79fc285a902f3532819d94766d3f0abf6569",
+  "mockup#node50": "sha256:a45f88533fee8753c8dfcc44ab401cedeb99de9f7a8875a7fa1e1618b4c5b57e",
+  "mockup#node51": "sha256:9e24862ef549deda4abd6af9ffe66d0f435b80ae033be549a358adc5008bfa72",
+  "mockup#node52": "sha256:f321732928d165c542e26e8ab8633dff1ee4f05efc6fbfdc9166af269cc7a6d2",
+  "mockup#node53": "sha256:5e26b49b2b7e2b9e233787c3c6cb0e55b7a1c6e6665723ed7d7370675e58765a",
+  "mockup#node54": "sha256:52de9c968c91e022ce9e6e6a34f1a9e996c46819daba9d968cbd474aa45d1938",
+  "mockup#node55": "sha256:cc74e7e7812aae6c2ac51eb3f8635582ae3c473b975c05b18758fe6401abae5f",
+  "mockup#node56": "sha256:5871d10c13778d3cc1a07a9c71b34b951db43498d9339b63f4a00067509d1c0a",
+  "mockup#node57": "sha256:e784712d78f1a1777019f09ddabb1a9cfee0a2525578bb818600a42e327f85f0",
+  "mockup#node58": "sha256:0d7c43d194c9eb1555a773a89a7b60018536adfcbab4c61b3e79abed24d6520a",
+  "mockup#node59": "sha256:11f83819f1d5109b335445d3bd89ac15bfaa15bbd3829f0ee93a1e190729fe34",
+  "mockup#node60": "sha256:be503904747023da6b005fb1bd46f0f2ef86555871efbef553e0ad352dfdd865",
+  "mockup#node61": "sha256:f0230845d1f1363303a92cd96d597221e1299c7e041f76ec66176139d4504141",
+  "mockup#node62": "sha256:11e2fcdef514ac5396521a51974b016f186fff77835722cd8b9e9f3f527916b1",
+  "mockup#node63": "sha256:c091f8a74ae0ecf73e40d04ccf4c5b968df0d51469a38fccc0002cf6e06a3975",
+  "mockup#node64": "sha256:85637c2320050b8c6725ab43d0cf7fe582e32584c4d624b8d0ccfa6eaed55c5e",
+  "mockup#node65": "sha256:0d3e904cdb144624f5ba4781fb96dc3c96ef3e672c98ef0dbef2096f744cd385",
+  "mockup#node66": "sha256:222c3bd3455bb54652d93ca8088be1bef4d3ee1e3f2a6c2cfd3caa55622e122a",
+  "mockup#node67": "sha256:68e12b14ed4492b927afff86c3d997ef1821f40ef58c94552245e583ac1afdf5",
+  "mockup#node68": "sha256:f31309dd33b46ab621f4082f4acdfc31c56d74795c73bebf3e017102a3588f51",
+  "mockup#node69": "sha256:6aec10e5c12125062ed9dd245a105c39dd1597190a10671810be18e1d429e417",
+  "mockup#node70": "sha256:a4086e69b1b0d7a697a700b080c42ef552c1a3ed4b2f63d91c7aa18bea04ce3d",
+  "mockup#node71": "sha256:9fcf38b79fde92ab429ed6842ba4a12392ff92c24f761ce556f8d32fe22b0efc",
+  "mockup#node72": "sha256:fcae13aef5b4a0b15f0b0bfe3485009fa391e56fcd33a58c7d00f7988731a2be",
+  "mockup#node73": "sha256:a9bf25fd1e3027f257f25ed52ff845d4c150fcd82502b5afd8c3a98f9b5b01df",
+  "mockup#node74": "sha256:940f55dd05a4b3ec7f609fc7c73728c7f468ed8a8b20ede41d43541cb2bebd7c",
+  "mockup#node75": "sha256:1676f86343a4563c13e864b971de5712e20ae66d8e7ab0bf0416d90d512ca6cf",
+  "mockup#node76": "sha256:26d8727be968b97d32a2c6f3d0473d5aa6446408cc9ee571e4c867d607f76544",
+  "mockup#node77": "sha256:24f9a10f4c2e967b92cf6a4aee929714ecc849593b83a93931ab4d225ecc0725",
+  "mockup#node78": "sha256:61d292ba6fee67a028e13a82121ccab158a259a13dc16172e53600bc233131aa",
+  "mockup#node79": "sha256:a4971daf02313afd528564e8f0d47fc659e8ddbb67cfbd5a2a52994692bb0d8b",
+  "mockup#node80": "sha256:777ead57b48234134d75d20f849bdae98df0a1526ce2d59d3df79cf00b9a92b4",
+  "mockup#node81": "sha256:c12fa4e3fda6e8027dcc47393833939561aacb5a5dfc482f1ea6417860ac86ee",
+  "mockup#node82": "sha256:b202cfe248a30c3a8aa0bf75c1751e9cfc2c04f03cabdab876081df94a8a4a57",
+  "mockup#node83": "sha256:18bea866e690bf58cbcffc1df3b653cc133dbb50a1e086ee1f61705430b02022",
+  "mockup#node84": "sha256:8415f245761754940fba66a577397cdfa13b1478948945aaac52bcdd5e032476",
+  "mockup#node85": "sha256:e49093e4af9a7f6d5c97e20a6d628140ceda84169339e7f929f59862f3a57d76",
+  "mockup#node86": "sha256:7589f58d2afb9e08a184e99f8589560c6fa9d8efc9ca054a6200715931370e98",
+  "mockup#node87": "sha256:38a46f5ab53e4187d2d3f7df0c2394b9bbc61b230496a028ff8973cbb9b7e7df",
+  "mockup#node88": "sha256:44f1aa9fd5c7b99620fed32a9cd22529d6238bfda062286c207de7259c45f901",
+  "mockup#node89": "sha256:af5ebf4d15c5d7f2a7e4e17569d7cc56062b08fced5adfae96cb3584aec6e2b7",
+  "mockup#node90": "sha256:aaf7b01a374cfebfd7f5a419677d632d761523977e7d4e8dfce99c41f3189e1c",
+  "tokens#L1": "sha256:6d52cabd2056b116f97d0d8b8cff399a7e7b5bf1ba3e4fe66b08fadd41364cd5",
+  "tokens#L2": "sha256:fca77d72592467dc99d682dad1a787d8790d8831dc4773455f2a929a24805733",
+  "tokens#L3": "sha256:1562c89436d48f2272a44db61f5206f90ec03c2810d3ffae89f58a471f83a2a7",
+  "tokens#L4": "sha256:41ec3f0e2c44707b163b9c6d8f3f9cebc3265be71b964115c0a96d1c7a061636",
+  "tokens#L5": "sha256:99ae615e0f9c6a73ad45700a56c79b426b7187dc1098a48dc18f20f01989b9d4",
+  "tokens#L6": "sha256:99a2a65cdd892b3c304788758058cbef3a93eddca850a332e6b8cecfecfb773a",
+  "tokens#L7": "sha256:da768234352d1fca990136381d8d548d611a1a644ea176fcd3ed1d9aa353988f",
+  "tokens#L8": "sha256:0d572b8f8d81a7c6a267621d53f8834a2779acc5efe114f6af2cc7b45df8581a",
+  "tokens#L9": "sha256:910e6111d22b3310791ab77778076022db23e144a39f7374e3e5a55f8f7fb7aa",
+  "tokens#L11": "sha256:880960169286fffd4d233f431730ff7050aa81cb4683ee6cf7740bc14a4edae4",
+  "tokens#L12": "sha256:6e1a8f05edcd81ebb3c52bccd50407aa8da6ff20851c7f111d33fc0bf1091ed0",
+  "tokens#L13": "sha256:8e3f6ffc457eb3c08bf6ddfb79015b556af8a730f1a0764488a75f3c22161852",
+  "tokens#L14": "sha256:6f9aa70d250ab0a1b3b00948db6cceb4c98cfa774ef4489ed2607b2389a499dd",
+  "tokens#L16": "sha256:a92701566ad200099989ab055c6af2340d2ba435ada541b48084a0b3a5939937",
+  "tokens#L17": "sha256:9147ec4ad6992b4492236fab8bf9191dde60415104c0b0eb62df3392bd56e452",
+  "tokens#L19": "sha256:6ac4258c4490025315a9c049260e5c02e7fe77e8ef0dab3e16b74a67bf11817c",
+  "tokens#L20": "sha256:4d0f0ed4cfa3d9b8845adbb76649d4bf42cf176c37058eac42df423a54b35809",
+  "tokens#L21": "sha256:3da3ce234513653ca700d7704cd9ec540026e1ba977326109c1b9b50b4d12e2a",
+  "tokens#L22": "sha256:f14235f2e4afc1083b3dc62e52470953516c08ef03ee0a44f93197eb650e0cc2",
+  "tokens#L23": "sha256:ae53e01b6eb37d3daaaa46b7535aa35b57c7e1f03b8cab345479fb6f8df0d771",
+  "tokens#L24": "sha256:ad772ec12195cb3379c7c1334283447eba08b66e2c564d004421b99a555ab3b4",
+  "tokens#L25": "sha256:b103be31845cd0febcd30692a3c252035704a8f5599a501c6ad95a8e29844d93",
+  "tokens#L26": "sha256:143da75515b89f7d59ab7c7bcaa77843e218f3e97763df3b6e31cadc0d9401c9",
+  "tokens#L28": "sha256:39713553533c70a7b87dfc495722c0d35ac9f5989deaab7124ca8503846ac2a9",
+  "tokens#L29": "sha256:b1c5bb16c74e1c3009034fbe14766624f4756ace77be5b459bb2d1e617dd6cbc",
+  "tokens#L30": "sha256:bf566be34b171351fd2bfc76d9f8b22b45360b158538b26c768029337ae45e7b",
+  "tokens#L31": "sha256:4c25d5ed9402b71e7af34f10dd88fbc8af33020b51720f090504a8eaeb8947d4",
+  "tokens#L32": "sha256:884d90251099ab2eca679dc5a53facbf991ca036d1d20e545fae66a130c54801",
+  "tokens#L33": "sha256:1060e6928ec675ad1b9993227fcb6ebe72b7bc67f23c8aa1d5d79244f59e2634",
+  "tokens#L34": "sha256:22f7edf05dd8c6a336c104fd9697450ea41636653e47a2eeceeeb82b2114f94a",
+  "tokens#L35": "sha256:fd9f5ab96549e9ec02d4353d9044de9c29ba07f8600279a1c6577005b7e5530a",
+  "tokens#L36": "sha256:0f938bb7f1b1ea211492748b3660572f094915f1a8c532c3566f6cf32a07cd6e",
+  "tokens#L37": "sha256:3e0c4c2c00270c2b326ff6b50991be26b2da19023a8adc03b2f2b169ba97b969",
+  "tokens#L38": "sha256:0112ec7b41c381b2da580e89f890f1917774f61d364492059025809d91b2b3b0",
+  "tokens#L39": "sha256:41752e8ff7b0940483a54fe4c9f018dd28ebefe43c194dbfe7b66730f6b1f821",
+  "tokens#L40": "sha256:de2bd1ee649395d05a5418bc1fc01ef8931dfc9df9de17a26d84b57039c449f9",
+  "tokens#L41": "sha256:58dcacbee253faf38f127be7d625a36581176eac90aa2561220e5fd0f5c6a6b7",
+  "tokens#L42": "sha256:740aa29ca83e4f13573e59df1597cb114c27032d3d8814320e2c37301c350bd3",
+  "tokens#L43": "sha256:023cbaf07d7acd6705d95a10269f9b1289ba93e58ddde705e2fe8136d23f8a89",
+  "tokens#L44": "sha256:f3aec1d4ea4a5780499ea88b9492fb0c5d799cded598d743c2848fe606d96277",
+  "tokens#--space-1": "sha256:f6e7d12c25b90909543f9b0005669adf53e18cb29683a5e69ffb54c04c683fcc",
+  "tokens#--space-2": "sha256:b53f5446a07424aae1b2f0e65dc42b41296d9fa59db9be944085eba233e40573",
+  "tokens#--space-3": "sha256:05d01807ef4c8695a3239337fcda0485d10bb38bd856fd8b2ac972278626fbb4",
+  "tokens#--space-4": "sha256:90e4e59bbf8d7f43339cbc0c1c16e9f6ec61533114eefeb7520b75ad757bc582",
+  "tokens#--space-5": "sha256:de72725f58cf5386e1cd537a50876e3989f7cce3dc18e0972b31739ef7f6c8e2",
+  "tokens#--space-6": "sha256:fbee8f3615c7d09cae86938a64d270e1d9cfa6d8bb63946d242eb22061f79ee0",
+  "tokens#--space-8": "sha256:92d9dffd4ddfdff3acf9cbcccbd832083928c1de54d4e46772734fa16407e365",
+  "tokens#--space-12": "sha256:ece459d7074748c8ab0cc03f3bab25dfe60d6e8d54e014120957e92bc2ce7678",
+  "tokens#--radius-sm": "sha256:861312c12417a7bae97ed93ff6823c746998bffb3adb68afd7a58c8ddc8dfdc3",
+  "tokens#--radius-md": "sha256:8c9164ad2dea162e7301dc55ab54843cce0c4eb9398cbaeba8bcfa04548262ef",
+  "tokens#--radius-pill": "sha256:06a049973000c825d146aa50bff343a5c9ea7a0f7ead8277d8457e3174bf378d",
+  "tokens#--border-hairline": "sha256:5395993fb43fb5b12159b7c7bfb09a1ecfb4b27028a68ac3b6e0ccf43404401a",
+  "tokens#--size-nav": "sha256:4f5a740cf677b0de3b8dd46f321fe48a03677006e62119da7956b725cdff216b",
+  "tokens#--size-drawer": "sha256:8e0bfbe941eea88b55c764ae2aac79143c59e2319e2fbbbcc4d40b367a020c9e",
+  "tokens#--font-sans": "sha256:1cc42b86c9e1ab1442cd9ae4455d964c874b2e5f743fe221e31d46dded7a5c71",
+  "tokens#--text-xs": "sha256:3a4a92a5a61abf0ca55d6a349c5b803bef7e8d06fe42d90695c3ceb635a24ec3",
+  "tokens#--text-sm": "sha256:114789dd62b4a2928ae6f602d38f9072c0945194217403ba320ac14e89668d11",
+  "tokens#--text-md": "sha256:ae76b97e77733db7f9b59f9b9b9e0b3953c98fddaceb1d4e8e55c0305c0aa327",
+  "tokens#--text-lg": "sha256:01f2ea5036415a0a91f814ba50d3f2d24e9cde192e63f93bb78b95589f7dcbeb",
+  "tokens#--weight-regular": "sha256:a43f985e4f296c3619fcec7cfca96db33a46e911e458169af3910a1fe2f7997b",
+  "tokens#--weight-medium": "sha256:564e086c670b8b04215acb52b491da693aa26bdeeb21ff0a66bb213b5ea8317b",
+  "tokens#--weight-semibold": "sha256:a2cc6305969797ba677dd8744aa715b34ed3f54eb26ea35555f71987919ca0d8",
+  "tokens#--color-text": "sha256:ea4ced7eeb956e88cf7048f108a74e04036bc3fbf664fdf604dd45b3ef4a24a2",
+  "tokens#--color-text-muted": "sha256:6bf4454bf1c0a974cfd75afa3da10fe061fa235bff817dd38f52f5bb65151951",
+  "tokens#--color-text-subtle": "sha256:cbe5c783a8dac5b82a8d086731de8eb6f410f9f865cde10fe56e275c4699354e",
+  "tokens#--color-surface": "sha256:7349bfe603362b0c64b71d198149a478541f7b5634294f5fc3c32c7e5af7943e",
+  "tokens#--color-surface-sunken": "sha256:817101601d998a285e7c7e4905177ec0c5f9427f580e6e23fa2c16f68de2799b",
+  "tokens#--color-surface-hover": "sha256:b5643a482c05c6f024183f8f9ab04816120a12369547a4d1d7871b2a99630f1b",
+  "tokens#--color-border": "sha256:9d40dfd5c0272c15cc6c585d07eee9fdabfb5d80e56bf4e2d74068665c688fb6",
+  "tokens#--color-border-strong": "sha256:2eb2f652887140c32e8e39e544aa110a2f9657624fae888c52b7e459564c1f56",
+  "tokens#--color-accent": "sha256:70fd4f6a7553188b0d761d21db793445d559cb787ce7957c60cbb1981e72265d",
+  "tokens#--color-accent-soft": "sha256:a9d0dccde834654caae4210a153dce7164864b3a2b45bab6941afd152c544c42",
+  "tokens#--color-success": "sha256:85cd8503b7a9ac3120f086eb1f11090fc5e42e4a9db153896c9e323e1808417a",
+  "tokens#--color-success-soft": "sha256:3b35abc2889e3cd304f4892751c68a0c54c0c2def2eb908c2129680b1b0dc45f",
+  "tokens#--color-warning": "sha256:c42bdd876e08d41cb050d78987d0b6ef509aaa0137ddfdd8e1abb2ef7fafe60e",
+  "tokens#--color-warning-soft": "sha256:c204b7b515197345e67ec2a828068fc3d6ffbe0c8b067c8acffdaae05315ec54",
+  "tokens#--color-danger": "sha256:cb4d316fcb88c3a69b2e2480bbd39cfe3dace8f0ac322c7d9179fcefe7a1271c",
+  "tokens#--color-danger-soft": "sha256:684de4294fa8574bab653966fbd7f3088103c4c34325d267a812441f72a67017",
+  "m-list": "sha256:d4090c3bcb8d41ded453835b91e3fa2e529486a1725a4689f18974506a7c0140",
+  "m-page": "sha256:fdab02a85c500e482a5919f170cc0f2caa6c209d14ec193b545c3f8a7c5b9abf",
+  "m-routes": "sha256:639061fedd6c458e2758db4880cbc5ae9118147a97139620fdbb0585a3ae58a5",
+  "m-css": "sha256:6f182c0c242b1d1e1e32212968023608eb1bb41e1cf50b58e91e132273f09d3d",
+  "scope": "sha256:e2005c5c87d0544e23a43b5c00f08c4aa09d323b3501c3610b9202417550876a",
+  "call-href-paid": "sha256:998b4ba9689d2958fc4712fb327c8f9db02a489c8f684bfb404c530f7fc76efe",
+  "call-href-all": "sha256:3aede0d22d5e1e4c2a0335ba5e4635a6483db2c20758b130eab00691ce2da738",
+  "root": "sha256:30b3cc27e3c5657dcac09a818bda265f0503ade83c1b7e4b1184caa774e4726c",
+  "filters": "sha256:03bb3bf5cb3b1ed0d3b19d5136139829f565335059159924d87cdd2f8da9419f",
+  "chips": "sha256:6bf29f518dca5438be6539ab159bfd0361a761306c6ce3acf760c7c5f89ac2e1",
+  "chip-selected": "sha256:711330fc865addac864ba6ff8ce53a45365af03f01ed99b82828c1bdbb83d332",
+  "row-overdue": "sha256:b5cdac0548f378d65f4857ca4593ac75aa76a205f0c3acceaae7e523bd209199",
+  "row-open": "sha256:cb0a6af4b9afa2d4674a29bee1fe6b542eac98fbb1d809548d58ac1b3a123ec2",
+  "row-focus": "sha256:00f47c1fd18afad2db186fa2773ab5088318cab5959b8516a81b36707a2be45a",
+  "th-due": "sha256:21317048570175240ca1cbe1801869088be28768228e7c5ae5a4ec165e3178e8",
+  "th-amount": "sha256:70823fbfb563ab55589e967078c6bf8f6a656d3537c6bcc79bba5cfe2eabe85d",
+  "td-amount": "sha256:39b02451589aff6fb6b9ff97ee832d7f52bd82bd823d04b59c962b25648f1f16",
+  "td-body": "sha256:a7f41d38e3292780f39f4da96b1c095738a9be3f3da35b0091fd04e0ec597d00",
+  "td-due-overdue": "sha256:d8f99dc2a4826458ab806f911466465b161d2ff86b3260593f0396b6df12f20e",
+  "td-due-open": "sha256:1344e1d1c0c6aa3fa3537f86860388d0abfa0f05f2c88d5459f84c91268ee026",
+  "td-due-paid": "sha256:fe5011e43083f0415c6fdc25fef76a847a815cb5ce98b09b61031a99cb922bcb",
+  "td-number-link": "sha256:cf50c35c73e6bbee28fa7b41a73e6690451bca294a004d4b9696dcf0a6673965",
+  "badge-overdue": "sha256:924a00f20b476c37c74919a5a7f36333237a1357fb8c7a74781da0ae4e65d71a",
+  "badge-open": "sha256:6b2ed78a3e06b518ffdbc2a5317c636703775bbbb58aa3fbe3eaa76a49e1c205",
+  "badge-paid": "sha256:3d6d6e790271308550f11c3cb377f220676da87e42898586e3c44a5a83def9b1",
+  "empty": "sha256:8384412c5ac0e862973c390ceac05fcedf706c0e3a44e2d436fd05b302cc7f8d",
+  "empty-kit": "sha256:5ef8197eca81c57c2bd86cddb30dccf5589be47c4efee904c7d54340592a97e9",
+  "table-in-empty": "sha256:7802fda463ab2d8c1f1f20c8d021772a72e54996317de1d0f52edd3c4b9b7342",
+  "td-customer-narrow": "sha256:bd349fc972d2e42c268563e10759c33333d2d79697bfaa09dbccebe9c780f165",
+  "td-customer-wide": "sha256:2f66cc513beec52269bf832dd2e425dd70045982cfb70a02dc2614b0f68afdf7",
+  "statement-section": "sha256:c1b76ea24caec6e16be710b55adcd9cae1334084a2ccb2e6f3a85f40a74214cc",
+  "statement-heading": "sha256:b5693f4dd48d90c063b78069027e71ed434469fe7b409da37c38576780674d81",
+  "list-in-section": "sha256:248183b4cc64268d5a5be5c74de41321d8364cb1ffe9dfba04512acb5fcc77ed",
+  "print-table": "sha256:91770bc306d9f03c805123d7d6e8d8d5d9fa11eb7de7f6916747f51c2abacace",
+  "print-list": "sha256:5bfca775c9e4101f853390707e3b2d3e525ba3bc4debf402b18521d2176cc59d",
+  "screen-old-table": "sha256:9dad09e19b0909f27e8ffc3dc248c365e39b4eab985ec9ae7eb6f4c60e28e097",
+  "entry-root": "sha256:90ebfe28f4e3866139369d55ee926a1cdd866b0bfe9586030501574865efb697",
+  "tok-danger": "sha256:f3f21947545e172bedd88cf1c7e8f6ed816e5df74f6118dcd838d1436189cc2d",
+  "tok-muted": "sha256:165c8b90c40403d0c0deaafc6b58b4eb3338ef2b36996f823453c2a4bbdc51ea",
+  "tok-subtle": "sha256:92b30a9497828358e6f5fc3a6c3c56ce07b72cd760e5fcab6ea74c42700f2141",
+  "tok-accent-soft": "sha256:c54661ed1f7dbe63a870f1eba7ef8eececa0692f52edad909bfe3c55f7b79754",
+  "tok-semibold": "sha256:ea751e86f67974dc6480a2533e1c60426d676b0247f52d1bf2673f98937d6f98",
+  "o-order": "sha256:1e98dc5f4fee697600f1933026b035e52be64667b232f8510845349f224082ad",
+  "o-order-tie": "sha256:e353a003609a63538aec933d91778edc9104b502faab3e3dee49a75da67095bb",
+  "o-columns": "sha256:6c2a0557728d4127acac8902e320692584c9f5b8c143f2a49a88d010374f5c18",
+  "o-amount-align": "sha256:5fe648b2dd35a982bb5a242eef0c90400f6da34f21cd330dbc77137cc85a25ba",
+  "o-chips": "sha256:13bd814b9a8eb8cfd0d62baa18ec37dec1ee2036a263b855a58a1e9437a187c7",
+  "o-chip-href": "sha256:4d9c14c7df481074c67b7f56dc1162735f7bfdd6347fb3ad9aa719e8d1e240a5",
+  "o-chip-selected": "sha256:9d536a64161fc9c2e45bbb281ba0c1808e83fc6a1ef497ab83129b729d2396e8",
+  "o-filter-fallback": "sha256:26630943eaf6da2d62f9e15e49754b6ebc7d5053bbd0bad75f41a58d6a99183c",
+  "o-open-overdue-filter": "sha256:edf200e0fbb42edd982c1a7b617f3dc07a82f40281752838d396ba0bf6fbdb12",
+  "o-status-rule": "sha256:5e35b0bb94d3036c6408697f26ab7d1408cf6756f105d92dc582156d65b6f073",
+  "o-overdue-boundary": "sha256:9bde2b737669e66a7c0acfc5856263e5e12a4a70e906f4486dcdb6f91a8be083",
+  "o-void": "sha256:91d52c3998c6eb7a4d9b9ff803749651545e4916b6f71e62d01da229c91cadf1",
+  "o-row-hooks": "sha256:3166daf20988f8480947bf59c94e40e5d5b5a0633bc252e719880fd6648d9c46",
+  "o-number-link": "sha256:86e93de4e592dd5a3c17b47023300e866371e573702ef57b3e7667d260d6c469",
+  "o-money": "sha256:e4a5d520199b7b9da77df4cbe19a75584b4fa30f8da0fcdb9a2c0105a821286b",
+  "o-badge-kit": "sha256:f7868358375c63c1587912ce30e8563c212374e29f9a894f7a50d3c24892f441",
+  "o-badge-colours": "sha256:70d8cbfcea0abdaf9744da29c707039f17709b42a6090544676992e0a54e81f4",
+  "o-due-overdue": "sha256:df67fc5be30e3fc941de8924a6426e0e52b7b75c3614753d92f100b318713e4d",
+  "o-due-other": "sha256:6da76d8f0bb724b67a90da819e86e7bf6d37a57ca2877365ee665b3e91dfaca1",
+  "o-late-note": "sha256:5a5f2babc195ecb8ab9e010b41c86961661643c3596d4a00dc0bc890d6eade01",
+  "o-late-cap": "sha256:6e90b051b70b3f31784a2265fc37005685cc58de8db9c2c8f9d7c31a629da545",
+  "o-late-90": "sha256:f3a606a24e33039b7ccce8ea45cdff612e3e3b7c0f340e3dc17ae6183809b459",
+  "o-header-cell": "sha256:1c6b275a082a633f5bdd36551c9eaaf60a069f1de2bdd398617a6677f2fa770c",
+  "o-body-cell": "sha256:bad039bfd1ffd224889d935adfb672d2a9774c6f6cded4b9c275a1c67e04084c",
+  "o-focus-row": "sha256:1d833e56eff07d01cb7575c216cefbd0fc4b41d18f70ca68179b8b135b950ae8",
+  "o-empty": "sha256:cd1cc1c0bd597495b8165d93900b275a7e734926fd5c67200bd41202caac5428",
+  "o-empty-all": "sha256:3293a1a8574dda56df4deb095f22e49c4c5a03ca1bcdcf4f02603a563b3856cc",
+  "o-empty-pad": "sha256:b9b5477082f4920c0a31caddc92068468b03726d82c71193aedb4410839f8200",
+  "o-narrow": "sha256:c76909190b6e03aae6eb352bd4ee61da03e0a580455b1848eaff75e177c3ddc5",
+  "o-wide": "sha256:038330bf3d5ebe799f5e0e177035fc3f0341033809e15e7bfa95ea79531051fa",
+  "o-section": "sha256:eea18e5b4a4258330082749207dcb99e525b94c60d8f71696aaba013de14e59e",
+  "o-screen-replace": "sha256:02015315c5b168e4e284f4465f11179ebdca3359b5bbd3c5e8c3355610e9ac00",
+  "o-print": "sha256:98cb2c36211896dce46d0adb55d0d4a664d68d882ddfcd74bf2bd9b328a88fe8",
+  "o-section-keep": "sha256:ad929e6fafba90e8c2f86b97ff29a9f715be9badb96e12b2cc125e32ac4d5f87",
+  "o-statement-anchor": "sha256:95c38fc6cbf8da8eab4e380fc3f2c4d27c5a1e56af9b893fda5321bd435a661b",
+  "o-entry-points": "sha256:cf1b7c103f58546a57376e5e88feeaa0a4363361b808a225b8dfaa690fd27a9b",
+  "o-filter-href": "sha256:ddc14b88fb7e7dfdd3b01f48560f50cad0213750f5bb3a97f74d8d9cbbb51cc1",
+  "o-service": "sha256:ac636396f2fe33d5765b29c13589325e3a2dc13f9d9976c2c00d7ce0763142a2",
+  "o-styles": "sha256:65b356d4e295c1155c7454e3b1c9585ee0f3e64334958558c338ca8f151993a8",
+  "o-tokens": "sha256:b3b7c655b5d867b3ff304720229207fa9fe065563611bc0d8574ce145ed0c5c8",
+  "o-scope": "sha256:e2283a16e3675b80a8db8c246cff5d11b36769988f492c4ad50c5cde2963751c",
+  "o-date-format": "sha256:776eca8362ac7621059a69977e80e364e19934b676445f1021c1e786ee583daa",
+  "o-overdue-glance": "sha256:50fbde095bc8c2016ab27e960746aea1af7c8f146106d478b5e4dbc5af9eba76",
+  "o-check": "sha256:a0f8b7fc08df309e8f41433946e0bb08e84d375e390f50a743a0738aa902e7d0",
+  "m-list:declarations": "sha256:362470d5ddacf2d075f763d2ddc700a81e2bd483034151069c5242de4d5d40f3",
+  "m-list:imports": "sha256:b2f3e76cb74df1d10f6f45cc4b4b27406dd7f2bdda3183511747bb7e5ee4155e",
+  "m-page:declarations": "sha256:fbed60db1aea5729c97f3020a6b2a25df7571ce96375544e506137cc7a3b88f5",
+  "m-page:imports": "sha256:14428e8e7105f685f929c43fedc972447ac1be688fdf6ace4d8379480816943b",
+  "m-routes:declarations": "sha256:9741c34878574da7f421768596acdb57948b24c8abaa05a914869f018028f5e9",
+  "m-routes:imports": "sha256:4ed1b67b4883e8330d3efa83f0db1ae446dcc9a96986346868c543215378cfab",
+  "m-css:declarations": "sha256:36550f18a3b7fdfeba9e98d4bec93975d679dc037739d3a65d04baa373980604",
+  "m-css:imports": "sha256:04e5c0ee47790dc1c42c2a583237de0eccae1b1fb1e6143b67e60dc09d783d2c",
+  "scope:scope": "sha256:69ad84b6f7c6cb3b80bb7eb12a1ceea3edf74c1ecfac54914765aeea2e0cc90b",
+  "call-href-paid:call": "sha256:3515b6980a01e718ed1efefb1fb24703910a41763fd1cc2870516815bf6eebb6",
+  "call-href-all:call": "sha256:d72bc06029de288bd1e9ffde67396716e0623837895508f6b41f9e4acc1ab253",
+  "root:dom": "sha256:1be6e1aeaa1a1673e13ea93d15426c4faca58240b67a25d541dcf76d0ea77266",
+  "root:style": "sha256:6310df9434f44ff15622db2b11921dd2d50959669108c098ea865d37fc2d9870",
+  "filters:dom": "sha256:8d2228ac13a80ee177a5b55da97bc98a2a4cc033b4dc32731f4d6c581048fc0b",
+  "filters:style": "sha256:9f78f7d966c0a5ac2cc8771d406627cfaec26092fc79ca8685f1481723ae0a04",
+  "chips:dom": "sha256:c54534071799917e29d0364ba1fedf58db40fc43ea5bc64b5629f731255f0e36",
+  "chips:style": "sha256:401795c134fa875b435d71c2d51ff4221ee13b1e8c64c91b58123e47c3b02364",
+  "chip-selected:dom": "sha256:8f1f72c5244660fa917b23443da9927e04df8573c6cdbf55539ca0deed68bdcf",
+  "chip-selected:style": "sha256:5f6aa0c59ee2cc4fe5a8a66527fa2e1553fe08f2feec0c81086447f484d30d41",
+  "row-overdue:dom": "sha256:7521cf79d37ceea8f1dff1a49bbe8fbb04088e293ed093eb2eaada12a314cc5c",
+  "row-overdue:style": "sha256:dae9c6219440eda5fdc3d58869c07a37238909866668976870b334362420cafe",
+  "row-open:dom": "sha256:52fa30bc99d03501cd09123af7c232d80433caf66548d7f51a6d61effb9cbc30",
+  "row-open:style": "sha256:adfae3b8977270e111367d0dd205dc1df2d23a0b6e853873adcca592c58b83bf",
+  "row-focus:dom": "sha256:bf95da78bfff840e78145bd00a295edc880c9309196f14e99e3e3005908a8313",
+  "row-focus:style": "sha256:6a4eeb75e7ce26d1a8cdd4c574befd05f9162dfada7f3f17650a4c0eaa12ccbc",
+  "th-due:dom": "sha256:adc4805096b1cb8e7511e22a40435a6c38026387cf4e0d1cbda00a5c6bec9582",
+  "th-due:style": "sha256:354cca83e4015dc8a42e7fae89abbcd7ce44ff413c0164f303c548cf75e80385",
+  "th-amount:dom": "sha256:3d72e75178e75be2a57ed9bf5c6f630d1a4e20aa477689d002417b7f5ef97b6a",
+  "th-amount:style": "sha256:ba3a94bd088d7818d547c85d169cb96e200111cd5741e288a19a75916f099cc9",
+  "td-amount:dom": "sha256:7a0536579dd1ff0d707278b2750059ee9c21819284bdcec060c23909b37fee00",
+  "td-amount:style": "sha256:0219ae9c4bfeca555bb059bc2af5a37a7688937f67422493fe17ee961775661e",
+  "td-body:dom": "sha256:0419fd591e31747e1ceff3891d84ebb1fdc895b024d2f2600d270d0988692947",
+  "td-body:style": "sha256:66f5a1d3cd8f4ed6f76632006ee449fb0f2b2adf819a76763f7b12ff17638471",
+  "td-due-overdue:dom": "sha256:6693a674598d251eb3b6c97b6233b5514ddc0d41d8273bbf1909df7d3e529c55",
+  "td-due-overdue:style": "sha256:2f27c57cc2074645037fd2ef18c7c6990b11c13e2cca81fa64cee41e2684885f",
+  "td-due-open:dom": "sha256:0874a9af2832cf6a5e9bdb63f06069fd9e82b6ceac071ace0185da2a3117ff75",
+  "td-due-open:style": "sha256:1cc05945c2d8356e783c3cec8e7957d2069c317b03305cbe4d89f495f8108aac",
+  "td-due-paid:dom": "sha256:8f93f54f4135c549ac4c8dbd3b3dc9809dda5aab17ba516b0aaab5edb9afd36b",
+  "td-due-paid:style": "sha256:20bad8fc2134a29f2591dbe94eae88568623924ec54252005b0fa33d8baec0c5",
+  "td-number-link:dom": "sha256:8c968399bcfb0f19c7a49901d30c9f064559d742a03c62c5df73e77d5a9f5958",
+  "td-number-link:style": "sha256:b3fc87b834b2d53c4fd350ce3f651346599a02c87142fce3bc1e2fed737ac996",
+  "badge-overdue:dom": "sha256:ab25ce6af3d96230470f20c64e526e34e94b7f2791fc89bf8a3468519baf1281",
+  "badge-overdue:style": "sha256:fd4644b60eb8fb49d77867c515fb85df9964fc410ae9a2ce3d564f83ad5fffa4",
+  "badge-open:dom": "sha256:d9e6670ca9c4671de9e15e2a9b7382c6eca6210350b4a17cde7e1890f3a0d390",
+  "badge-open:style": "sha256:4dcec16f26fed5b32ea651c03b4d197dd25f3c7a16b55f9c74a4c1e0cf2af5c0",
+  "badge-paid:dom": "sha256:98c581508e9849c310cf0ed2f04d9b8be7e5d35acf7f429c4f5b7e24b172c9ee",
+  "badge-paid:style": "sha256:2916ab7ffa9a60b1a99d1e9d9c5deabba8c21567bc0cd59c7549b0b1055a4278",
+  "empty:dom": "sha256:36450e6e2bc27a965b3382842c58e806345eaa08f9f6a5fa4fddfdafb1b39888",
+  "empty:style": "sha256:0e188f40a5c7b9b77981ed12d8922e47d92ce1cf9ddfa02161e19e1514a85677",
+  "empty-kit:dom": "sha256:ffbb62a3122ab7a74a39052273e5e455c1684f4c5f4ba7ccb078ff4ac42584f6",
+  "empty-kit:style": "sha256:36ce4a274feab71264dff3f177984fae955eb9a89e9d5604a88bca3bb4d19c61",
+  "table-in-empty:dom": "sha256:0c7405b3ad725bab90f22d4187ad44071c3a160eab07fcfd653af1f863fc4789",
+  "table-in-empty:style": "sha256:8366217713ab921dd091850a6161781c93b58e3a81356b08152ab498bd938850",
+  "td-customer-narrow:dom": "sha256:66e87648a35273d53782a8f14440162fb5d636bffe2d855f3640d28d2b1810b7",
+  "td-customer-narrow:style": "sha256:0b4e3ac2096353b663db126dcb506eae93c149eaa5be68812f5e2e56c22e3969",
+  "td-customer-wide:dom": "sha256:79a55d0656a6707c9a95f5878e90b23df0692833f8c30271d0b60b105730c35c",
+  "td-customer-wide:style": "sha256:3b7773d646afdd31d7bd4e38bed866875a5c58d2a8e46c519f5991af7bc7ee0b",
+  "statement-section:dom": "sha256:84553a2e99fb886c840a3d53680decedf5a3c4f94be88aad0ab65a2b8f94d0a9",
+  "statement-section:style": "sha256:9e1cdb955708ab88b30093e13a9081e418ca0c31ae08e9732c093755682e071c",
+  "statement-heading:dom": "sha256:3822b24614f952d2dfc030f22308b513cb44ad4a1a5058e98e7121448c280cf3",
+  "statement-heading:style": "sha256:ee09cd6fbe4f44aed2cbcc55ad4685324574d25018bac6134bd32c9ffc887c55",
+  "list-in-section:dom": "sha256:0a013c6f6277e9b3eaa97da20d00439242c02bc97e1a4544793155c754d56ca0",
+  "list-in-section:style": "sha256:1d80060c33bda0e65b76d15d601d4e4f8d25df15a549b65d6a8f1f85edf3e7fe",
+  "print-table:dom": "sha256:b6ae054d8f14323ac664b3e08cc1e6168e9bc9ef5bafef26bae6df210dbb9c2e",
+  "print-table:style": "sha256:5eab94f2ce0ecce604f3579742b0a60d86e063abef6fe5cdc4a43d95a2a883c3",
+  "print-list:dom": "sha256:7f0df028393b1d54571416e2b131fdf83577d4b8c3ee9dc555ec8b0ff8fff7f2",
+  "print-list:style": "sha256:5c4a131f442b184268928c3ef2d47c71d10b9511ef2abecc37a4d1b5f7a26e10",
+  "screen-old-table:dom": "sha256:c5ab699a0f63ac3299071fc53f3b802d2c4beae1de6f0d37d7f47f4012ed3d37",
+  "screen-old-table:style": "sha256:a6fc970df66ba3568f01d0a61e16bbb653b86bb0d2cb5b44b3e0f93770fdb8d4",
+  "entry-root:dom": "sha256:224260ad05a4264f2eb79d3fca88b1c80c79ccd8d399c0961e77dc249d005355",
+  "entry-root:style": "sha256:984aefbbaa4bbf1a851627bfa489d3156bb2b79e813edded58d39f97e7c0b42b",
+  "tok-danger:token": "sha256:998c464f12e94f13bb003d954b7b6ab34c33b4f6ff27dd83e0e61213076802b4",
+  "tok-muted:token": "sha256:f2f18fe2a6ead0c2cec0fe757331ad29f44eb1235d08946d0254a135f5293476",
+  "tok-subtle:token": "sha256:eb14dfd0e25054a8ef45577126e14b9cf9f5711b3dd5bbe5603b7c38fdd30a6f",
+  "tok-accent-soft:token": "sha256:8fec79ab322cb242bff0fe861a64240fc2098b7094ef276c315aeb4411162ebb",
+  "tok-semibold:token": "sha256:88891af42ca3bcc0dd0243f88bec469dc486dd685d59a26965be071847fcf1c8"
+ },
+ "digest": "sha256:cf61f88ecb4ffc8320dd100e651aba22d50854b002b2cf27adc0d5dd866307e7"
+}
