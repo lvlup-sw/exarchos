@@ -152,6 +152,7 @@ async function changeMember(f: Awaited<ReturnType<typeof fixture>>, kind: string
   const db = new Database(join(f.stateDir, 'remit.db'));
   try {
     const data = { ...row.data, fenceProbe: tick }; const payload = { ...row, data };
+    db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
     db.prepare('UPDATE events SET data=?,payload=? WHERE streamId=? AND sequence=?').run(JSON.stringify(data), JSON.stringify(payload), row.streamId, row.sequence);
   } finally { db.close(); }
 }
@@ -256,6 +257,7 @@ describe('standing transaction fences', () => {
               .run(JSON.stringify(envelope), DECIDE_ONCE_CLAIM_STREAM, ancestor.proof.segmentOperationId).changes).toBe(1);
           } else {
             const data = { ...selected.data, sharedAncestorFenceProbe: attempt }; const payload = { ...selected, data };
+            db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
             expect(db.prepare('UPDATE events SET data=?,payload=? WHERE streamId=? AND sequence=?')
               .run(JSON.stringify(data), JSON.stringify(payload), selected.streamId, selected.sequence).changes).toBe(1);
           }

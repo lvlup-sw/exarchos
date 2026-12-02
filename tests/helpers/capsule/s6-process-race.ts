@@ -147,6 +147,7 @@ export function readLedger(database: string, stream: string) {
 export function changeDatabase(database: string, sql: string, ...args: string[]): void {
   const db = new Database(database);
   try {
+    if (/^\s*UPDATE events\b/i.test(sql)) db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
     db.prepare(sql).run(...args);
   } finally {
     db.close();

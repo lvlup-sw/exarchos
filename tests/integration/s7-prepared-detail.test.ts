@@ -146,6 +146,7 @@ describe('authenticated prepared detail', () => {
           const stored = db.query('SELECT payload FROM events WHERE streamId=? AND sequence=?').get(f.args.streamId, rows[0]?.sequence);
           if (typeof stored !== 'object' || stored === null || !('payload' in stored) || typeof stored.payload !== 'string') throw new Error('Missing payload');
           const payload = JSON.parse(stored.payload); payload.data = { ...recorded, bundleRefs: [{ ...ref, digest }] };
+          db.exec('DROP TRIGGER IF EXISTS refuse_event_update');
           db.query('UPDATE events SET data=?, payload=? WHERE streamId=? AND sequence=?').run(JSON.stringify(payload.data), JSON.stringify(payload), f.args.streamId, rows[0]?.sequence);
         } finally { db.close(); }
       }

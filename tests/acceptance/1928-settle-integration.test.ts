@@ -246,6 +246,7 @@ async function toHostEra(f: Awaited<ReturnType<typeof fixture>>, local: { readon
       .run(SEGMENT_INPUT_CLAIM_STREAM, f.attemptId(batchId, tip, ['root']), `${prefix}:%`).changes).toBe(3);
     expect(db.prepare('UPDATE idempotency_claims SET events_json=replace(events_json,?,?) WHERE streamId=? AND idempotencyKey=? AND instr(events_json,?)>0')
       .run(localDigest, hostRef.value, DECIDE_ONCE_CLAIM_STREAM, outerOperationId, localDigest).changes).toBe(1);
+    db.exec('DROP TRIGGER refuse_event_update');
     expect(db.prepare("UPDATE events SET data=replace(data,?,?),payload=replace(payload,?,?) WHERE streamId=? AND type='execution.settled' AND instr(data,?)>0")
       .run(localDigest, hostRef.value, localDigest, hostRef.value, f.stream, localDigest).changes).toBe(1);
   } finally { db.close(); }
