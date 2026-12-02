@@ -131,17 +131,6 @@ export const WELD_RESOLUTION_POLICY: Readonly<Record<EventTier, WeldResolutionPo
         'Historical events retain their stored workflow identifier. The event can be decoded ' +
         'even if no current stage path uses it.',
     },
-    harness: {
-      resolvedAt: 'never',
-      note:
-        '`HarnessModuleId` is a repo-relative path to a developer entry point OUTSIDE `src/`. There ' +
-        'is no registry of harnesses to resolve against, and reading the filesystem on every process ' +
-        'start to check one path would be a real cost for a developer-tooling concern. Resolved is ' +
-        'not the same as UNCHECKED: `auditHarnessWelds` in this module checks both halves — the ' +
-        'path is outside the governed root, and the module appends the event it claims — against ' +
-        'the tree, and `harness-welds.test.ts` runs it. A `never` here records where the check is ' +
-        'NOT, and the note is what says where it is.',
-    },
   });
 
 /**
@@ -1159,105 +1148,6 @@ export function auditStaleCoverDispositions(
     dispositionedCount: dispositions.length,
     diagnostics: Object.freeze(sorted),
   };
-}
-
-/** The governed source root a `harness` module must sit outside of. */
-const GOVERNED_SOURCE_ROOT = 'src/';
-
-/** A `harness` registration whose declared module does not hold up against the tree. */
-export type HarnessWeldDiagnostic =
-  | {
-      readonly code: 'HARNESS_MODULE_INSIDE_GOVERNED_ROOT';
-      readonly event: string;
-      readonly module: string;
-      readonly message: string;
-    }
-  | {
-      readonly code: 'HARNESS_MODULE_MISSING';
-      readonly event: string;
-      readonly module: string;
-      readonly message: string;
-    }
-  | {
-      readonly code: 'HARNESS_MODULE_DOES_NOT_APPEND';
-      readonly event: string;
-      readonly module: string;
-      readonly message: string;
-    };
-
-/** The verdict, carrying the population so an empty finding list cannot pass for a clean one. */
-export interface HarnessWeldAuditResult {
-  readonly ok: boolean;
-  /** How many `harness` registrations were assessed — the denominator. */
-  readonly assessedCount: number;
-  readonly diagnostics: readonly HarnessWeldDiagnostic[];
-}
-
-/** Reads one repo-relative module, or `undefined` when it is not there. */
-export type HarnessModuleReader = (relativePath: string) => string | undefined;
-
-/**
- * Checks every `harness` registration against the tree, because no registry of harnesses exists.
- * The module must be outside `src/`, because an emitter under `src/` has a real weld. The module
- * must exist and mention the event. The reader is a parameter, so a test can show that the check
- * fails.
- */
-export function auditHarnessWelds(
-  annotations: Readonly<Record<string, EventRegistration>>,
-  readModule: HarnessModuleReader,
-): HarnessWeldAuditResult {
-  const diagnostics: HarnessWeldDiagnostic[] = [];
-  let assessedCount = 0;
-
-  for (const [event, registration] of Object.entries(annotations)) {
-    if (registration.tier !== 'harness') continue;
-    assessedCount += 1;
-    const module = registration.module;
-
-    if (module.startsWith(GOVERNED_SOURCE_ROOT)) {
-      diagnostics.push({
-        code: 'HARNESS_MODULE_INSIDE_GOVERNED_ROOT',
-        event,
-        module,
-        message:
-          `event '${event}' is registered tier 'harness' naming '${module}', which is inside the ` +
-          `governed source root '${GOVERNED_SOURCE_ROOT}'. The harness tier names developer ` +
-          'tooling that has no registered surface to weld to; an emitter in the governed root ' +
-          'has one — a provider, a gate, the store, or a workflow definition — and must name it.',
-      });
-      continue;
-    }
-
-    const source = readModule(module);
-    if (source === undefined) {
-      diagnostics.push({
-        code: 'HARNESS_MODULE_MISSING',
-        event,
-        module,
-        message:
-          `event '${event}' is registered tier 'harness' naming '${module}', which does not exist. ` +
-          'A weld pointing at a file that is gone is cover, not coupling.',
-      });
-      continue;
-    }
-
-    if (!source.includes(event)) {
-      diagnostics.push({
-        code: 'HARNESS_MODULE_DOES_NOT_APPEND',
-        event,
-        module,
-        message:
-          `event '${event}' is registered tier 'harness' naming '${module}', but that module never ` +
-          'mentions the event. The row claims an append the tree does not perform.',
-      });
-    }
-  }
-
-  return Object.freeze({
-    ok: diagnostics.length === 0,
-    assessedCount,
-    diagnostics: Object.freeze(diagnostics),
-  });
 }
 
 /**

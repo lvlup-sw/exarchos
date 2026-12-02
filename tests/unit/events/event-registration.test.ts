@@ -49,12 +49,6 @@ const FIXTURE_BY_TIER: Readonly<Record<EventTier, EventRegistration>> = {
     tier: 'workflow-local',
     workflow: 'sdlc',
   },
-  harness: {
-    lifecycle: 'active',
-    tier: 'harness',
-    module: 'tools/evals/evals/harness.ts',
-    consumedBy: ['eval-results'],
-  },
 };
 
 /** The weld reference that each fixture must give. A person writes it, so it is a second authority. */
@@ -64,7 +58,6 @@ const EXPECTED_WELD_REF: Readonly<Record<EventTier, string>> = {
   observation: 'worktree',
   judgment: 'test-adequacy',
   'workflow-local': 'sdlc',
-  harness: 'tools/evals/evals/harness.ts',
 };
 
 describe('EventRegistration', () => {
@@ -89,7 +82,6 @@ describe('EventRegistration', () => {
       'observation',
       'judgment',
       'workflow-local',
-      'harness',
     ]);
   });
 
@@ -125,8 +117,6 @@ describe('EventRegistration', () => {
    * Each active tier gives exactly one of `auto`, `model` and `hook`, and never a lifecycle value.
    * The expected list is in `EVENT_TIERS` order.
    * `workflow-local` is `model`: a step of a workflow definition composes the emission.
-   * `harness` is `auto`: the harness code computes the payload, and `model` requires a
-   * `.describe()` on each schema field for a model.
    */
   it('ResolveEmissionSource_ActiveRegistration_DerivesFromTierAloneAcrossAllTiers', () => {
     const derived: string[] = [];
@@ -136,7 +126,7 @@ describe('EventRegistration', () => {
       expect(source).not.toBe('retired');
       derived.push(source);
     }
-    expect(derived).toEqual(['auto', 'auto', 'hook', 'model', 'model', 'auto']);
+    expect(derived).toEqual(['auto', 'auto', 'hook', 'model', 'model']);
   });
 
   /**

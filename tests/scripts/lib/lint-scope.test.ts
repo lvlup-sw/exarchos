@@ -30,8 +30,8 @@ describe('isInLintScope', () => {
     }
   });
 
-  it('IsInLintScope_OtherFilesAndIgnoredFixtures_AreOut', () => {
-    for (const p of ['docs/a.ts', 'src/a.md', 'tools/evals/evals/benchmarks/seeded-defects/fixtures/x.ts']) {
+  it('IsInLintScope_OtherFiles_AreOut', () => {
+    for (const p of ['docs/a.ts', 'src/a.md', 'README.md']) {
       expect(isInLintScope(p), p).toBe(false);
     }
   });

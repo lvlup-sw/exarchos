@@ -104,9 +104,6 @@ const PWSH = await resolvePwsh();
  * A bare `skipIf` drops every test of an absent shell, and the run still reports success.
  * Off CI, the skip stays, so a contributor without pwsh can run the rest of the suite.
  * On CI, both shells are required. The waiver names an issue and an expiry date, and a test asserts the expiry.
- *
- * The same date is in `ci.yml` and in `tools/audit/gates/validate-manifest.json`.
- * `tests/scripts/run-validate.test.ts` requires the three dates to agree.
  */
 const SHELL_SKIP_WAIVER = Object.freeze({
   issue: '#2144',

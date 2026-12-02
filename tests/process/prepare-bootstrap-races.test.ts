@@ -10,7 +10,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   PLAN, STREAM, TASKS, changeDatabase, data, digest, gitBarrier, makeBarrier, prepareRequest, prepareRows,
   typedTasks, withRaceRepository, type RaceRepository,
-} from '../helpers/capsule/s6-process-race.js';
+} from '../helpers/capsule/process-race.js';
 import { textOf } from '../helpers/capsule/prepared-authority.js';
 import { EventStore } from '../../src/events/store.js';
 

@@ -61,7 +61,7 @@ describe('DR-14: strict-flag ratchet (product project)', () => {
  * tsconfig. A satellite project is where a strict-flag gap opens with no notice.
  */
 describe('DR-14: strict-flag ratchet (satellite projects)', () => {
-  const SATELLITES = ['tools/conformance', 'tools/evals-pkg'] as const;
+  const SATELLITES = ['tools/conformance'] as const;
 
   for (const pkg of SATELLITES) {
     it(`Tsconfig_${pkg.replace(/[^A-Za-z]/g, '')}_BothStrictFlagsEnabled`, () => {
@@ -80,7 +80,7 @@ describe('DR-14: strict-flag ratchet (satellite projects)', () => {
  * `PACKAGE_ROOTS` holds the directories whose tsconfig projects the census roots must cover.
  */
 describe('DR-14: escape-hatch census', () => {
-  const BASELINE: CastCounts = { nonNull: 25, asCast: 560, asAny: 0 };
+  const BASELINE: CastCounts = { nonNull: 25, asCast: 552, asAny: 0 };
 
   const DELTA_BUDGET: CastCounts = { nonNull: 5, asCast: 5, asAny: 0 };
 
@@ -89,11 +89,9 @@ describe('DR-14: escape-hatch census', () => {
     'tools/audit',
     'tools/release',
     'tools/conformance',
-    'tools/evals-pkg',
-    'tools/migrations',
   ];
 
-  const PACKAGE_ROOTS: readonly string[] = ['.', 'tools/conformance', 'tools/evals-pkg'];
+  const PACKAGE_ROOTS: readonly string[] = ['.', 'tools/conformance'];
 
   /**
    * A count less than the baseline fails too, because a stale baseline hides a later regression.
@@ -124,7 +122,7 @@ describe('DR-14: escape-hatch census', () => {
    * The census roots must cover each file that a tsconfig project in `PACKAGE_ROOTS` compiles. The
    * test reads each `tsconfig*.json` in those directories, so a new config there or a wider
    * `include` fails until the census covers it. A project in another directory is outside this
-   * check. The test requires at least four configs, so an empty discovery does not pass.
+   * check. The test requires at least three configs, so an empty discovery does not pass.
    *
    * It skips `.d.ts` files, because a declaration file holds no expression.
    */
@@ -135,7 +133,7 @@ describe('DR-14: escape-hatch census', () => {
         if (/^tsconfig(\..+)?\.json$/.test(entry)) configs.push(join(pkg, entry));
       }
     }
-    expect(configs.length).toBeGreaterThanOrEqual(4);
+    expect(configs.length).toBeGreaterThanOrEqual(3);
 
     const compiled = new Set<string>();
     for (const config of configs) {
@@ -168,7 +166,7 @@ describe('DR-14: escape-hatch census', () => {
   /**
    * A root that does not exist counts nothing. A root inside another root counts its files twice.
    * Thus the list names `tools/audit` and `tools/release` and not `tools`, which also holds
-   * `tools/conformance` and `tools/evals-pkg`.
+   * `tools/conformance`.
    */
   it('CensusRoots_RealRepo_AllExistAndNoneNests', () => {
     for (const root of CENSUS_ROOTS) {

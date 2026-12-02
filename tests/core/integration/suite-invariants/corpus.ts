@@ -57,8 +57,6 @@ export const SCAN_ROOTS: readonly ScanRoot[] = Object.freeze([
     mandatedByDr30: true,
     excludePrefixes: ['tests/core/scripts/'],
   },
-  /** The eval suite, which is outside the product tree. */
-  { id: 'tools/evals', dir: path.join(REPO_ROOT, 'tools/evals'), mandatedByDr30: true },
   /**
    * The conformance suite. Its files carry `@oracle-sources` annotations, and
    * some of them have entries in the shape-debt register.

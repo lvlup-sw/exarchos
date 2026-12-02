@@ -36,7 +36,6 @@ const TIER_OWNER: Readonly<Record<string, string | null>> = {
   smoke: 'unit',
   migration: 'unit',
   benchmarks: 'unit',
-  evals: 'unit',
   /**
    * The suites of the build and gate scripts. They test tooling, not the product, so they
    * do not get the `bun:sqlite` alias or the 60s Windows headroom. The script suites that
@@ -114,6 +113,17 @@ function ownersByGlob(tier: string): string[] {
     .map((p) => p.name)
     .sort();
 }
+
+/**
+ * The roots that held tests before every test moved into `tests/`. A test file under one of
+ * them runs under no tier policy, so each root must hold no tracked test file.
+ */
+const FORMER_TEST_ROOTS: readonly string[] = [
+  'src/', 'scripts/', 'test/', 'benchmarks/', 'docs/evals/', 'eslint-rules/', 'renovate-config/',
+];
+
+/** A test file by its name, whichever runner runs it. */
+const IS_TEST_FILE = /\.(test|spec|bench)\.(ts|tsx|mts|cts|js|mjs|cjs|jsx)$|\.test\.sh$/;
 
 describe('TestTree', () => {
   /** A tier directory with no declared owner fails here, before a file arrives in it. */
@@ -236,10 +246,7 @@ describe('TestTree', () => {
   /**
    * `unit/` and `integration/` hold latent type errors, so `tests/tsconfig.json` excludes them
    * until they compile. The test pins that debt list, so a new exemption fails here. Delete an
-   * entry when its tier compiles.
-   *
-   * The `NOT_CODE` entries are a separate, fixed list, so a debt entry cannot pass as
-   * not-code. Each debt entry must name a tier directory that exists.
+   * entry when its tier compiles. Each debt entry must name a tier directory that exists.
    */
   it('TestsTsconfig_ExcludedTiers_OnlyShrink', () => {
     const cfg = JSON.parse(
@@ -247,15 +254,11 @@ describe('TestTree', () => {
     ) as { exclude?: string[] };
     const local = (cfg.exclude ?? []).filter((e) => !e.startsWith('../'));
 
-    const NOT_CODE = ['evals/**/runs/**', 'evals/**/tasks/*/oracle.ts'];
-    const debt = local.filter((e) => !NOT_CODE.includes(e)).sort();
+    const debt = [...local].sort();
     expect(debt, 'a tier was added to the typecheck exemption').toEqual([
       'integration/**',
       'unit/**',
     ]);
-    expect(local.filter((e) => NOT_CODE.includes(e)).sort(), 'the not-code exclusion changed').toEqual(
-      [...NOT_CODE].sort(),
-    );
 
     for (const t of debt) {
       expect(existsSync(join(TESTS_ROOT, t.replace('/**', ''))), `exempted tier ${t} does not exist`).toBe(true);
@@ -279,30 +282,15 @@ describe('TestTree', () => {
   });
 
   /**
-   * The captured eval artifacts are under `tests/evals`, where the test globs reach. Each one
-   * is a verbatim record of model output, with a module-load harness that calls
-   * `process.exit`. In a vitest worker, it stops the worker and fails no assertion.
-   *
-   * The test reads what the resolved runner collects, because the glob string alone proves
-   * only that a line exists. It first requires a tracked run artifact, so it cannot pass with
-   * nothing to exclude.
+   * The test reads the tracked files, not a runner glob, because a file under a former root is
+   * what a glob misses. A seeded path proves that the matcher sees each root.
    */
-  it('CapturedEvalRuns_AfterMove_RemainExcludedFromCollection', async () => {
-    const runFiles = (
-      await execFileAsync('git', ['ls-files', 'tests/evals'], {
-        cwd: REPO_ROOT,
-      })
-    )
-      .split('\n')
-      .filter((f) => f.includes('/runs/') && /\.test\.ts$/.test(f));
+  it('FormerTestRoots_HoldNoTrackedTestFile', async () => {
+    const tracked = (await execFileAsync('git', ['ls-files', '-z'], { cwd: REPO_ROOT })).split('\0');
+    const misplaced = (files: readonly string[]): string[] =>
+      files.filter((f) => IS_TEST_FILE.test(f) && FORMER_TEST_ROOTS.some((root) => f.startsWith(root)));
 
-    expect(runFiles.length, 'no captured run artifacts found — this guard is vacuous').toBeGreaterThan(0);
-
-    const collected = new Set<string>();
-    for (const p of projects) for (const t of p.collectedTiers) collected.add(t);
-    expect(collected.has('evals'), 'the evals tier is collected by no project').toBe(true);
-
-    const collectedRunFiles = collectedFiles.filter((f) => f.includes('/runs/'));
-    expect(collectedRunFiles, 'a captured run artifact reached a vitest project').toEqual([]);
+    expect(misplaced(FORMER_TEST_ROOTS.map((root) => `${root}seeded.test.ts`))).toHaveLength(FORMER_TEST_ROOTS.length);
+    expect(misplaced(tracked), 'test files under a former test root').toEqual([]);
   });
 });

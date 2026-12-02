@@ -26,7 +26,7 @@ export const DEFAULT_MANIFEST_PATH = path.join('tools', 'audit', 'gates', 'valid
 
 /**
  * @typedef {object} DeclaredOutcome
- * @property {string} verdict    Rendered in place of PASS/FAIL, for example `gaps`.
+ * @property {string} verdict    Rendered in place of PASS/FAIL, for example `skipped`.
  * @property {'advisory' | 'fail'} severity
  * @property {string} [issue]    Tracking issue for the toleration.
  * @property {string} [expires]  `YYYY-MM-DD`. Required when the severity is advisory.
@@ -224,7 +224,7 @@ function utcToday() {
 /**
  * Classifies one step outcome against its declared outcomes. Exit 0 is a pass, a step that
  * did not run is `not-run`, and an undeclared code fails. An advisory holds through its
- * `expires` day. `check-measured-premises.mjs` reads `--tolerate-gaps-until` the same way.
+ * `expires` day, and it fails on the next day.
  *
  * @param {ValidateStep | undefined} step
  * @param {StepOutcome} outcome

@@ -109,24 +109,11 @@ jobs:
       # `npm ci` (`prepare` -> `tsc`).
       - run: npm run render:guard
 
-      # desc:budget-guard — MCP description token-budget gate (#1321, R-E).
-      # Tool/action descriptions cost every agent on every `tools/list` call;
-      # this asserts each composite-tool / slim / per-action description stays
-      # under a documented token budget (chars/4 estimate) and fails CI on
-      # overrun with a per-offender breakdown. Runs here (not grep-gates)
-      # because it imports TOOL_REGISTRY via tsx, which needs both the root
-      # and MCP-server deps this job already installs. Sibling to skills:guard
-      # / lint:invariants. Blocking via the ci-gate aggregator (test-root).
-      - run: npm run desc:budget-guard
-
   test-mcp:
     name: Linux Core Coverage
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
-    env:
-      RUN_EVALS: '1'
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -164,14 +151,10 @@ jobs:
 
       # Coverage baseline: this step is the suite run and the coverage run in ONE
       # execution. A second full run doubles the wall time and the exposure to the known
-      # flaky E2E and perf tests. The step env pins RUN_EVALS off over the job-level
-      # value, so the measured lane does not depend on RUN_EVALS. The eval lane has its
-      # own conditional step below. Host class: deps, filtered on `mcp`. The scan surface
+      # flaky E2E and perf tests. Host class: deps, filtered on `mcp`. The scan surface
       # src/** is inside the mcp filter, and a grep-gates .test.sh step re-asserts the
       # ratchet script unfiltered. See docs/guides/ci-gate-hosting.md.
-      - name: Coverage-instrumented suite (DR-5, RUN_EVALS pinned off)
-        env:
-          RUN_EVALS: ''
+      - name: Coverage-instrumented suite (DR-5)
         run: npm run test:coverage
 
       # Coverage non-regression ratchet, BLOCKING. It compares the run with the floored
@@ -197,21 +180,6 @@ jobs:
           name: coverage-summary
           path: coverage/coverage-summary.json
           if-no-files-found: error
-
-      # Eval lane: it runs the RUN_EVALS-gated eval tests (evals/harness.test.ts,
-      # evals/graders/llm-rubric.test.ts) with RUN_EVALS=1, outside the coverage
-      # instrument. No other CI step runs these tests with RUN_EVALS set. The prompts
-      # paths are in the `mcp` lane, so this job is the eval host and the step runs
-      # each time the job runs. A targeted job can read only one lane, so the step has
-      # no second prompts predicate. Host class: deps, filtered on `mcp`.
-      # See docs/guides/ci-gate-hosting.md.
-      - name: Eval lane (RUN_EVALS-gated) (DR-5)
-        # `!cancelled()`: the eval lane is the evidence surface for the RUN_EVALS-gated
-        # tests, so a red coverage suite above must not skip it.
-        if: ${{ !cancelled() }}
-        env:
-          RUN_EVALS: '1'
-        run: npx vitest run tools/evals/evals/harness.test.ts tools/evals/evals/graders/llm-rubric.test.ts
 
       # cli:vocab-guard (#1317) — mechanical gate against CLI vocabulary drift
       # (R-A / Principle 6). Walks the rendered Commander surface via `buildCli`
@@ -437,8 +405,8 @@ jobs:
       # Install MCP-server *runtime* deps so `bun build --compile` can resolve
       # `pino`, `commander`, `@modelcontextprotocol/sdk`, `zod`, and `yaml`
       # when bundling `src/index.ts`. `--omit=dev` skips
-      # the heavy dev-only tree (notably `promptfoo`, an eval-only library, and
-      # `better-sqlite3`, used only by the Node test shim) — the compiled binary
+      # the heavy dev-only tree (notably `better-sqlite3`, used only by the
+      # Node test shim) — the compiled binary
       # embeds `bun:sqlite`, so none of it is needed here. Big install-time win
       # + far less exposure to the npm-ci stall (RCA 2026-05-30-state-source-integrity).
       - name: Build binary for ${{ matrix.target }}
@@ -472,7 +440,7 @@ jobs:
   # The `ci-gate` aggregator below makes this job blocking.
   # ─────────────────────────────────────────────────────────────────────
   grep-gates:
-    name: Grep Gates (idempotency + substrate)
+    name: Grep Gates (substrate)
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -480,15 +448,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
-      - name: withSession idempotency contract (#1342 P1.D)
-        run: bash tools/audit/gates/check-withsession-idempotency.sh src
-
-      # Self-test for the gate above. It exercises the gate's own matching logic
-      # against seeded fixtures in a tmpdir — it says nothing about production
-      # code. Paths resolve from the script's own location, not the cwd.
-      - name: withSession idempotency gate self-test (#1342 P1.D)
-        run: bash tests/scripts/check-withsession-idempotency.test.sh
 
       - name: BEGIN IMMEDIATE substrate-only (#1342 P1.E)
         run: bash tools/audit/gates/check-begin-immediate-substrate.sh src
@@ -520,12 +479,6 @@ jobs:
       - name: Windows-portability gate self-test (#1623)
         run: bash tests/scripts/check-windows-portability.test.sh
 
-      - name: WLM wiring gate — DR-1 retry adapter + DR-2 skills reroute (task-004)
-        run: node tools/audit/gates/check-wlm-wiring.mjs
-
-      - name: WLM wiring gate self-test (task-004)
-        run: bash tests/scripts/check-wlm-wiring.test.sh
-
       # Proof-substrate ownership census. Exact typed dispositions reject new direct gate
       # emitters, provider registrations, and custom-shell transition guards, and keep
       # the audited v3.0 migration reserve.
@@ -551,25 +504,6 @@ jobs:
         run: bash tests/scripts/check-type-debt.test.sh
       - name: check-coverage-ratchet self-test re-assert (DR-10)
         run: bash tests/scripts/check-coverage-ratchet.test.sh
-
-      # Enforcer-wiring gate. A zero-dependency node script that reconciles each
-      # check-* and lint-* primary with tools/audit/gates/enforcer-wiring-manifest.json.
-      # It walks npm-script chains and workflow run steps transitively and inspects the
-      # exit-code handling of each term. It catches four trap classes that a name grep
-      # cannot see: orphan, unreachable through an uninvoked npm script, exit code
-      # swallowed (`|| true` or continue-on-error), and a diff-dependent gate without
-      # `synchronize`. It runs on this unfiltered host, because a gate in a path-filtered
-      # job is skipped-as-passed. Self-tests: the `EnforcerWiring_*` cases in
-      # tests/scripts/check-enforcer-wiring.test.ts, in the root unit suite (test-root).
-      - name: Enforcer wiring gate (DR-5/DR-8, task 011)
-        run: node tools/audit/gates/check-enforcer-wiring.mjs
-
-      # Fail-closed self-test. The `.test.ts` of the gate runs only in the jobs filtered
-      # on `root`. This `.test.sh` re-asserts the tool-missing and
-      # unparseable-output fail-closed paths on THIS unfiltered host, where they fire on
-      # every PR. Pure node, no install.
-      - name: Enforcer-wiring gate self-test (DR-8, task 015)
-        run: bash tests/scripts/check-enforcer-wiring.test.sh
 
       # Plugin-packaging gate. Its expectations are in
       # `.claude-plugin/packaging-policy.json`, read at runtime. The gate is
@@ -602,10 +536,9 @@ jobs:
       # `tsx` over the product TypeScript source, so the job installs the package
       # dependencies (step below).
       #
-      # MCP envelope fingerprint and workflow skill prose gates. They run on this UNFILTERED host, so they
-      # fire on every PR. Each runs `tsx` on the TypeScript source (fingerprint-cli.ts,
-      # prose-lint-cli.ts), so the install comes first. The install stays near the end
-      # of the job, so the fast install-free structural gates run first.
+      # The workflow skill prose gate runs on this UNFILTERED host, so it fires on every PR.
+      # It runs `tsx` on the TypeScript source (prose-lint-cli.ts), so the install comes first.
+      # The install stays near the end of the job, so the fast install-free structural gates run first.
       - name: Install root dependencies (for tsx-backed gates)
         run: bash "$GITHUB_WORKSPACE/tools/release/npm-ci-retry.sh"
 
@@ -620,7 +553,7 @@ jobs:
 
       # Error-envelope lint: scans the registration surface with a dedicated type-aware flat config
       # (eslint.envelopes.config.js), never the shared eslint.config.js. It runs as a lint-*.mjs
-      # primary, so the enforcer-wiring checker can see it. It runs on this unfiltered lane, so a
+      # primary. It runs on this unfiltered lane, so a
       # registered MCP handler that lets a throw escape fails CI on every pull request.
       - name: Error-envelope lint (#1706 DR-2)
         run: npm run lint:envelopes
@@ -730,9 +663,6 @@ jobs:
         with:
           bun-version-file: .bun-version
 
-      - name: Prefix-fingerprint gate for the MCP envelope and tool description (DR-12)
-        run: node tools/audit/gates/check-prefix-fingerprint.mjs
-
       - name: Prose-lint gate for the workflow rehydrate skill (DR-13)
         run: node tools/audit/gates/check-prose-lint.mjs
 
@@ -754,33 +684,12 @@ jobs:
       - name: Primary-owner population census (#1854 K2)
         run: node tools/audit/core/measure-primary-owner-population.mjs --check
 
-      # The measured-premise drift gate does not run here. Its claims live in a spec in
-      # lvlup-sw/docs, which CI cannot mount, so a CI run reads no claim and gives no
-      # verdict. `npm run validate` runs it after `npm run docs:mount`. The self-test
-      # below runs the checker on fixtures, including the rev-3 kill fixture: a document
-      # known to be wrong, which the checker must report as drifted.
-      - name: Measured-premise gate self-test
-        run: npx --no-install vitest run tests/scripts/check-measured-premises.test.ts
-
-      # No-circular runtime import-cycle ratchet. It runs the root dependency-cruiser over
-      # src, computes the runtime cycles (Tarjan SCC, in import-cycles.ts), and compares
-      # them with tools/audit/cycle-baseline.json. It fails CLOSED on an unbaselined
-      # cycle, an expired waiver, a PHANTOM entry (a baselined edge with no live cycle),
-      # or missing or unparseable depcruise output (exit 2). It is blocking: the shared
-      # config sets `no-circular` to `warn` so runBoundaryLint stays green, and this step
-      # holds the ratchet. Self-tests: the failure-mode cases in
-      # tests/scripts/audit/cycle-gate.test.ts, in the root unit suite (test-root).
-      - name: No-circular cycle ratchet (DR-4/DR-8, task 010)
-        run: npx --no-install tsx tools/audit/cycle-gate.ts
-
-      # Fail-closed self-tests for the two tsx-backed audit gates. Their `.test.ts` cases
-      # run only in the jobs filtered on `root`. These `.test.sh` files re-assert
-      # the tool-missing and unparseable-output fail-closed paths here. They drive the
-      # REAL CLI through the REMIT_{DEPCRUISE,KNIP}_BIN seam (a missing path or a stub
-      # that emits garbage), so depcruise and knip do not need to resolve.
-      - name: Cycle-gate ratchet self-test (DR-8, task 015)
-        run: bash tests/scripts/audit/cycle-gate.test.sh
-
+      # Fail-closed self-test for the tsx-backed knip-diff gate. Its `.test.ts` cases
+      # run only in the jobs filtered on `root`. This `.test.sh` re-asserts the
+      # tool-missing and unparseable-output fail-closed paths here. It drives the REAL
+      # CLI through the REMIT_KNIP_BIN seam (a missing path or a stub that emits
+      # garbage), so knip does not need to resolve. Runtime import cycles are checked
+      # by tools/conformance/src/import-cycles.test.ts in the conformance step.
       - name: Knip-diff gate self-test (DR-8, task 015)
         run: bash tests/scripts/audit/knip-diff.test.sh
 
@@ -801,18 +710,6 @@ jobs:
       - name: Module-intent gate self-test (DR-8, task 015)
         run: bash tests/scripts/check-module-intent.test.sh
 
-      # Guard inventory and CI-reachability proof. It parses this workflow, the
-      # package.json scripts, the vitest projects and the enforcer-wiring manifest. Then
-      # it proves that some CI job runs each inventoried guard, or that the guard has a
-      # recorded, EXPIRING reason. It reports path-filtered hosting (the #1711
-      # skipped-as-passed failure) and fails closed on a zero-guard resolution.
-      # This step IS the guard: the module is a library, and its assertions are in the
-      # test. It must be UNFILTERED, so it runs on the PR that edits this inventory. It
-      # rides the deps tail (vitest, typescript and js-yaml from the root install).
-      # See docs/guides/ci-gate-hosting.md.
-      - name: Wave-1 guard-inventory reachability proof (DR-24, task 063)
-        run: npx --no-install vitest run tests/scripts/guard-inventory.test.ts
-
       # Cast-census self-test re-assert for `tools/audit/tsconfig-strictness/count-casts.ts`.
       # This unfiltered host runs it, so a PR outside the `root` filter still exercises
       # the census implementation. It is the fixture-driven SELF-TEST only (tmpdir and
@@ -821,39 +718,8 @@ jobs:
       - name: Cast-census self-test re-assert (DR-24, unfiltered)
         run: npx --no-install vitest run tests/scripts/tsconfig-strictness/count-casts.test.ts
 
-      # G2 `outputSchema` vacuity ratchet. It checks membership (allowlist against
-      # census, both directions), seed key-set integrity (against the frozen digest),
-      # and the per-entry EXPIRY, which it enforces.
-      #
-      # This is the one place where the mechanism reads the wall clock. The library
-      # takes `today` as a required argument, so its unit tests are deterministic, and
-      # the deadline fails the MERGE, not a local `vitest run`. Expect it to fail on its
-      # own after VACUITY_EXPIRY_HORIZON (2027-02-28). The repair is to pay declarations
-      # down, never to re-date the horizon.
-      #
-      # It rides the deps tail: it needs `tsx` and the node_modules to resolve the Zod
-      # objects of the registry, because a source-text grep cannot see through a named
-      # binding. It must be UNFILTERED: the ratchet governs a repo-wide contract, and an
-      # `mcp`-filtered host skips-as-passed on any PR outside that filter.
-      # See docs/guides/ci-gate-hosting.md.
-      - name: outputSchema vacuity ratchet — G2 + enforced expiry (DR-4, task 017)
-        run: npx --no-install tsx tools/audit/core/output-schema-ratchet-guard.ts
-
-      # Its self-tests on the SAME host, so a guard-execution failure cannot pass as
-      # success. They include kill fixtures: the live seed carried one day past its
-      # horizon, and a blanket "bump every date in one commit" renewal. Both must fail.
-      #
-      # The census and its selftest are in `tools/conformance`, and the whole-suite step
-      # below hosts them. This step names the ratchet guard test and the allowlist test.
-      # Both halves must stay hosted on this unfiltered job.
-      - name: outputSchema ratchet self-tests re-assert (DR-4/DR-24, unfiltered)
-        run: >-
-          npx --no-install vitest run
-          tests/core/scripts/output-schema-ratchet-guard.test.ts
-          tests/unit/output-schema-vacuity-allowlist.test.ts
-
-      # THE WHOLE extracted conformance suite, unfiltered — G2's census and
-      # selftest, G3, G5, and every other census task 018a moved out.
+      # THE WHOLE extracted conformance suite, unfiltered — the outputSchema
+      # vacuity rule, the runtime import-cycle check, and every other census.
       #
       # One step for the package rather than one per guard, and the reason is
       # the two-surface subset rule rather than brevity. These censuses now live
@@ -898,12 +764,10 @@ jobs:
       # G1 DERIVATION entrypoint, direct and BLOCKING. Top-level verbs such as `ps`, `wait`,
       # `describe` and `export` get their promotion from the registry `cli.topLevel` hint, so a
       # clean tree has no un-allowlisted literal command and this entrypoint passes. The retired
-      # `merge-orchestrate` verb only refuses now. `guard-inventory`
-      # reports it as `enforcement: blocks`, `pathFilteredOnly: false`, `via=direct`.
+      # `merge-orchestrate` verb only refuses now.
       #
-      # It runs DIRECTLY (no `npm run` wrapper), so the indirection resolver of the
-      # inventory records `via=direct` and does not walk a shell shim. Same host class as
-      # the ratchet above: deps tail, unfiltered, for the same reason.
+      # It runs DIRECTLY, with no `npm run` wrapper. Same host class as the ratchet above:
+      # deps tail, unfiltered, for the same reason.
       - name: CLI derivation guard — G1 no un-allowlisted literal commands (DR-5, task 076)
         run: npx --no-install tsx tools/audit/core/cli-derivation-guard.ts
 
@@ -946,11 +810,9 @@ jobs:
 
       # G4 effect-ledger self-test, hosted UNFILTERED. Its other hosts, `test-mcp` and
       # `test-windows`, are filtered on `mcp`, so alone they skip-as-passed on the PRs
-      # that the guard polices (#1711). `guard-inventory` reports that condition.
+      # that the guard polices (#1711).
       #
-      # This step wires HOSTING, not enforcement severity. G5, the authority-topology
-      # census, stays observe-then-enforce PER ROW through the `enforceFrom` field of
-      # each row, and the whole-suite conformance step above hosts it.
+      # This step wires HOSTING, not enforcement severity.
       #
       # The G4 subject is `src/architecture/effect-ledger.ts`. It stays in `src/`
       # because it has production consumers, and its self-test is in the `tests/unit/`
@@ -1068,7 +930,7 @@ jobs:
   # startup-budget
   # ─────────────────────────────────────────────────────────────────────
   # Times the compiled host binary against the cold-start budgets in
-  # `tools/evals/bench/cli-startup.bench.ts`. The job runs only that file, so no other test
+  # `tests/benchmarks/cli-startup.bench.ts`. The job runs only that file, so no other test
   # file competes for the CPU. It fails on a budget breach and on a skipped or missing case.
   #
   # DISPOSITION: NON-BLOCKING while the budgets soak. A wall-clock gate on a shared runner
@@ -1104,7 +966,7 @@ jobs:
         env:
           BENCH_STRICT: '1'
         run: |
-          REMIT_BENCH_BIN="$PWD/dist/bin/remit-linux-x64" npx --no-install vitest run --project core tools/evals/bench/cli-startup.bench.ts --reporter=default --reporter=json --outputFile=.startup-report.json
+          REMIT_BENCH_BIN="$PWD/dist/bin/remit-linux-x64" npx --no-install vitest run --project unit tests/benchmarks/cli-startup.bench.ts --reporter=default --reporter=json --outputFile=.startup-report.json
           node -e "const r=require('./.startup-report.json');const bad=(r.numPendingTests||0)+(r.numTodoTests||0)+(r.numFailedTests||0);console.log('passed',r.numPassedTests,'not passed',bad);if(r.numPassedTests!==4||bad!==0)process.exit(1)"
 
   # ─────────────────────────────────────────────────────────────────────

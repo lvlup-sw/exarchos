@@ -18,7 +18,7 @@ code here is TypeScript like `src/`, and none of it is in the tarball.
   that audit the product's contracts. Its suites are co-located under `src/`
   because that is the directory the `conformance` vitest project collects.
 - `tools/eslint-rules/`, `tools/renovate-config/`, `tools/migrations/`,
-  `tools/evals/`, `tools/test-helpers/` — the rest of the automation, one
+  `tools/test-helpers/` — the rest of the automation, one
   directory per concern. Named with their prefix because several of them used
   to sit at the repository root, and a bare name here would read as the old
   location.
@@ -38,9 +38,8 @@ code here is TypeScript like `src/`, and none of it is in the tarball.
 
 ## Before adding a gate
 
-Register it. `tools/audit/gates/guard-inventory.ts` discovers guards through
-four independent channels and reports which CI job runs each one, whether that
-job is path-filtered, and whether it blocks or merely observes. A guard that
-ships and is called by nothing is the failure that inventory exists to catch —
-it has happened repeatedly, and every instance was reported by the work that
-shipped it, against itself.
+Wire it into a lane. `tools/ci/pr-lane.json` is the one map of what runs on a
+pull request. `tests/scripts/pr-lane-parity.test.ts` fails when a
+`tools/audit/gates/{check,lint}-*` script or a `tools/audit/core/*-guard.ts`
+module is named by no lane step and has no off-lane reason. A guard that
+nothing calls passes forever, so the lane map is the check.

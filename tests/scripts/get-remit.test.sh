@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for tools/release/get-remit.sh, in the style of validate-rm.test.sh.
+# Tests for tools/release/get-remit.sh.
 #
 #   1. A dry run prints the install plan and exits 0.
 #   2. Linux x64 selects remit-linux-x64.

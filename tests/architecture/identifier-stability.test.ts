@@ -690,7 +690,7 @@ describe('identifier stability across decomposition', () => {
     }));
 
     expect(live).toEqual(recorded);
-    expect(live).toHaveLength(36);
+    expect(live).toHaveLength(32);
   });
 
   it('RegisteredActions_AcrossDecomposition_AreStable', () => {

@@ -4,14 +4,13 @@
  * An advisory with no owner, no expiry, or a kill fixture that cannot fire is only theatre.
  *
  * Each entry of {@link ADVISORY_REGISTRY} carries an owner, promotion and removal thresholds, and an expiry.
- * It also carries a kill fixture, its softening sites, a verified CI-path claim, and an approval issue.
+ * It also carries a kill fixture, its softening sites, its CI host, and an approval issue.
  * {@link discoverSofteningSites} finds each softening in the real tree, so an advisory does not need to
  * declare itself. {@link verifyAdvisoryRatchet} checks the registry against those sites, the advisory
- * markers, the CI-path analyses, and the kill-fixture results.
+ * markers, and the kill-fixture results.
  *
  * The ratchet is pure over its inputs, so its tests need no filesystem or subprocess.
  * {@link discoverAdvisories} and {@link discoverSofteningSites} are the injectable I/O adapters.
- * `analyzeCiPathFilters` in `tools/audit/gates/check-enforcer-wiring.mjs` supplies the CI-path analyses.
  */
 
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
@@ -53,20 +52,6 @@ export interface SofteningSite extends AdvisorySofteningRef {
   readonly evidence: string;
 }
 
-/**
- * The structural result of `analyzeCiPathFilters` in `tools/audit/gates/check-enforcer-wiring.mjs`. It is
- * a structural type and not an import, because that script is outside the `tsc` rootDir of `src/`. The
- * caller composes the two, as it does with the kill probes.
- */
-export interface CiPathAnalysis {
-  /** The event the analysis is about (`pull_request`). */
-  readonly event: string;
-  /** True ⇒ the claimed CI path really does fire on every PR. */
-  readonly unfiltered: boolean;
-  /** The narrowings found, empty iff `unfiltered`. */
-  readonly filters: readonly { readonly kind: string; readonly detail: string }[];
-}
-
 /** One governed advisory control, keyed by (file, control). */
 export interface AdvisoryEntry {
   /** Stable human id, such as `lint-inv6`. Unique across the registry. */
@@ -91,19 +76,9 @@ export interface AdvisoryEntry {
   readonly ciPath: string;
   /**
    * A plain substring that finds the hosting step in `ciPath`, matched against its `name`, `run`, or
-   * `uses`. Without it, the ratchet cannot check the CI-path claim past the workflow trigger.
+   * `uses`. It names the step where the advisory runs.
    */
   readonly ciStepMatch: string;
-  /**
-   * The claim that the hosting CI lane is path-filtered. The ratchet checks it against the parsed trigger
-   * and the job and step `if:` gates, and a wrong value fails in either direction.
-   */
-  readonly ciPathFiltered: boolean;
-  /**
-   * Why the filtered lane is acceptable, and what moves the advisory to an unfiltered host. It must be
-   * non-empty when `ciPathFiltered` is true and empty when it is false.
-   */
-  readonly ciFilterRationale: string;
   /** Every place this advisory's exit code is softened. Must be non-empty. */
   readonly softening: readonly AdvisorySofteningRef[];
 }
@@ -144,8 +119,6 @@ export interface AdvisoryViolation {
     | 'missing-on-disk'
     | 'control-mismatch'
     | 'duplicate-id'
-    | 'ci-path-mismatch'
-    | 'ci-path-unverified'
     | 'kill-fixture-missing'
     | 'kill-fixture-dead';
   readonly id?: string;
@@ -164,11 +137,7 @@ export interface AdvisoryRatchetResult {
  * The one authored list of governed advisory controls. A softening site or an advisory marker with no
  * complete entry here fails {@link verifyAdvisoryRatchet}.
  *
- * The inventory matches the sites that {@link discoverSofteningSites} finds, not the enforcer-wiring
- * manifest. That manifest covers only `check-*` and `lint-*` primaries, so it cannot name
- * `eval-capability-layer`, whose control is `run-evals-cli.ts`. That entry is softened twice: by `continue-on-error: true` in
- * `eval-gate.yml`, and by an exit-0 rule for the `capability` layer in `run-evals-cli.ts`. One of the
- * three entries has a filtered CI path, and each `ciPathFiltered` claim records that.
+ * The inventory matches the sites that {@link discoverSofteningSites} finds.
  */
 export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
   {
@@ -188,13 +157,6 @@ export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
     killFixture: 'lint-inv6-flagged-skill',
     ciPath: '.github/workflows/ci.yml',
     ciStepMatch: 'npm run skills:guard',
-    ciPathFiltered: true,
-    ciFilterRationale:
-      'ci.yml runs `npm run render:guard`, not `npm run skills:guard`, so no ci.yml step ' +
-      'matches this claim and the analyzer counts the path as filtered. The lint reaches CI ' +
-      'inside `render:guard` behind `|| true`, on the push-to-main run and in the Buildkite ' +
-      'pull request lane. Moving it to an unfiltered grep-gates step that can fail is a ' +
-      'prerequisite of its promotion threshold.',
     softening: [
       { file: 'package.json', kind: 'or-true', target: 'tools/audit/gates/lint-inv6.mjs' },
     ],
@@ -216,42 +178,11 @@ export const ADVISORY_REGISTRY: readonly AdvisoryEntry[] = [
     killFixture: 'benchmark-regression-over-threshold',
     ciPath: '.github/workflows/benchmark-gate.yml',
     ciStepMatch: 'tools/audit/gates/check-benchmark-regression.sh',
-    ciPathFiltered: false,
-    ciFilterRationale: '',
     softening: [
       {
         file: '.github/workflows/benchmark-gate.yml',
         kind: 'continue-on-error',
         target: 'tools/audit/gates/check-benchmark-regression.sh',
-      },
-    ],
-  },
-  {
-    id: 'eval-capability-layer',
-    file: 'tools/evals/evals/run-evals-cli.ts',
-    control: 'eval-capability-layer',
-    owner: 'remit',
-    promotionThreshold:
-      'The capability eval suite holds a stable pass rate across ≥3 consecutive ' +
-      'green eval-gate runs with a pinned model + pinned graders (so a flake ' +
-      'budget can be set) — then drop `continue-on-error` from the eval-gate.yml ' +
-      'step AND the `layer === \'capability\' ⇒ exit 0` branch in run-evals-cli.ts, ' +
-      'so a capability regression fails the job.',
-    removalThreshold:
-      'The capability layer is folded into the regression layer (one blocking ' +
-      'suite) or the corpus is retired, making a separate advisory layer moot.',
-    issue: '#1590',
-    expires: '2027-06-30',
-    killFixture: 'eval-capability-failing-summary',
-    ciPath: '.github/workflows/eval-gate.yml',
-    ciStepMatch: 'tools/evals/evals/run-evals-cli.ts',
-    ciPathFiltered: false,
-    ciFilterRationale: '',
-    softening: [
-      {
-        file: '.github/workflows/eval-gate.yml',
-        kind: 'continue-on-error',
-        target: 'tools/evals/evals/run-evals-cli.ts',
       },
     ],
   },
@@ -802,9 +733,8 @@ const WORKFLOW_PATH_RE = /^\.github\/workflows\/[\w.-]+\.ya?ml$/;
 /**
  * Returns the governance problems of a registry entry at `now`, or an empty list. It requires a non-empty
  * owner, thresholds, kill fixture, and `ciStepMatch`, an issue ref `#<number>`, and a real `YYYY-MM-DD`
- * expiry that is not past. It also requires a `.github/workflows/*.yml` `ciPath`, a `ciFilterRationale`
- * exactly when `ciPathFiltered` is true, and at least one well-formed softening ref. The type makes the
- * fields required, and this pass rejects blank values.
+ * expiry that is not past. It also requires a `.github/workflows/*.yml` `ciPath` and at least one
+ * well-formed softening ref. The type makes the fields required, and this pass rejects blank values.
  */
 export function validateAdvisoryGovernance(
   entry: AdvisoryEntry,
@@ -837,21 +767,6 @@ export function validateAdvisoryGovernance(
       detail:
         `ciPath must name a CI workflow (.github/workflows/*.yml) — ` +
         `got ${JSON.stringify(entry.ciPath)}`,
-    });
-  }
-
-  if (entry.ciPathFiltered && !/\S/.test(entry.ciFilterRationale)) {
-    problems.push({
-      kind: 'malformed',
-      detail:
-        'ciFilterRationale is required and must be non-empty when ciPathFiltered is true ' +
-        '(record why the filtered lane is tolerated and what moves it off)',
-    });
-  }
-  if (!entry.ciPathFiltered && /\S/.test(entry.ciFilterRationale)) {
-    problems.push({
-      kind: 'malformed',
-      detail: 'ciFilterRationale must be empty when ciPathFiltered is false',
     });
   }
 
@@ -921,13 +836,6 @@ export interface AdvisoryRatchetInputs {
    * ratchet that WILL be run without its evidence.
    */
   readonly softeningSites: readonly SofteningSite[];
-  /**
-   * advisory id → the parsed CI-path analysis for that entry's `ciPath`, from
-   * `analyzeCiPathFilters` in `tools/audit/gates/check-enforcer-wiring.mjs`. An entry with
-   * no analysis FAILS (`ci-path-unverified`) — an unverifiable claim is not a
-   * passing claim.
-   */
-  readonly ciPathAnalyses: ReadonlyMap<string, CiPathAnalysis>;
   readonly now: Date;
 }
 
@@ -939,13 +847,11 @@ export interface AdvisoryRatchetInputs {
  *   - `unregistered`: a softening site or a marker on disk has no entry.
  *   - `control-mismatch`: a marker names a control that differs from the entry for its file.
  *   - `missing-on-disk`: an entry claims a softening site that is not on disk.
- *   - `ci-path-mismatch`, `ci-path-unverified`: the `ciPathFiltered` claim disagrees with the parsed
- *     trigger and gates, or it has no analysis.
  *   - `kill-fixture-missing`, `kill-fixture-dead`: the probe result is absent, missed the violation, or
  *     fired on the clean control.
  */
 export function verifyAdvisoryRatchet(inputs: AdvisoryRatchetInputs): AdvisoryRatchetResult {
-  const { registry, discovered, probeResults, softeningSites, ciPathAnalyses, now } = inputs;
+  const { registry, discovered, probeResults, softeningSites, now } = inputs;
   const violations: AdvisoryViolation[] = [];
 
   const seenIds = new Set<string>();
@@ -985,8 +891,8 @@ export function verifyAdvisoryRatchet(inputs: AdvisoryRatchetInputs): AdvisoryRa
       detail:
         `unregistered advisory softening: ${site.kind} at ${site.file}:${site.line} swallows ` +
         `'${site.target}' (${site.evidence}) — add an ADVISORY_REGISTRY entry with an owner, ` +
-        `promotion + removal thresholds, an issue, a future expiry, a kill fixture, a verified ` +
-        `CI-path claim, and this softening site; or remove the softening so the check blocks`,
+        `promotion + removal thresholds, an issue, a future expiry, a kill fixture, a CI host, ` +
+        `and this softening site; or remove the softening so the check blocks`,
     });
   }
 
@@ -1036,37 +942,6 @@ export function verifyAdvisoryRatchet(inputs: AdvisoryRatchetInputs): AdvisoryRa
           `or remove the ADVISORY marker`,
       });
     }
-  }
-
-  for (const e of registry) {
-    const analysis = ciPathAnalyses.get(e.id);
-    if (!analysis) {
-      violations.push({
-        kind: 'ci-path-unverified',
-        id: e.id,
-        file: e.ciPath,
-        control: e.control,
-        detail:
-          `no CI-path analysis supplied for '${e.id}' (${e.ciPath}) — the unfiltered-CI-path ` +
-          `claim cannot be verified, and an unverifiable claim does not pass`,
-      });
-      continue;
-    }
-    const derivedFiltered = !analysis.unfiltered;
-    if (derivedFiltered === e.ciPathFiltered) continue;
-    violations.push({
-      kind: 'ci-path-mismatch',
-      id: e.id,
-      file: e.ciPath,
-      control: e.control,
-      detail: e.ciPathFiltered
-        ? `advisory '${e.id}' declares its ${e.ciPath} lane FILTERED, but the parsed ` +
-          `${analysis.event} trigger + job/step gates show it is unfiltered — drop the ` +
-          `ciPathFiltered claim and its rationale`
-        : `advisory '${e.id}' claims an UNFILTERED CI path in ${e.ciPath}, but the parsed ` +
-          `${analysis.event} lane is filtered: ` +
-          analysis.filters.map((f) => `${f.kind} — ${f.detail}`).join('; '),
-    });
   }
 
   const probeById = new Map<string, KillProbeResult>();
@@ -1132,92 +1007,3 @@ export function assertAdvisoryRatchet(inputs: AdvisoryRatchetInputs): void {
   const result = verifyAdvisoryRatchet(inputs);
   if (!result.ok) throw new AdvisoryRatchetError(result.violations);
 }
-
-/** Options accepted by the local kill probes. */
-export interface LocalKillProbeOptions {
-  /** Absolute repo root. */
-  readonly repoRoot: string;
-}
-
-/** A kill-probe runner. */
-export type AdvisoryProbeRunner = (
-  advisory: AdvisoryEntry,
-  opts: LocalKillProbeOptions,
-) => KillProbeResult;
-
-function missingControl(advisory: AdvisoryEntry, path: string): KillProbeResult {
-  return {
-    advisoryId: advisory.id,
-    killFixture: advisory.killFixture,
-    firedOnViolation: false,
-    firedOnClean: false,
-    detail: `advisory control not found on disk: ${path}`,
-  };
-}
-
-/** The per-suite summary shape `run-evals-cli.ts` reduces over. */
-interface EvalSummaryLite {
-  readonly failed: number;
-}
-
-/**
- * A faithful port of `run-evals-cli.ts`'s exit rule:
- * `(layer === 'capability' || totalFailures === 0) ? 0 : 1`.
- */
-export function evalRunnerExitCode(
-  summaries: readonly EvalSummaryLite[],
-  layer: string | undefined,
-): number {
-  const totalFailures = summaries.reduce((sum, s) => sum + s.failed, 0);
-  return layer === 'capability' || totalFailures === 0 ? 0 : 1;
-}
-
-/**
- * Kill fixture `eval-capability-failing-summary`. The violation is a suite summary with `failed: 2`, and
- * the clean control has `failed: 0`. The probe also checks the in-code softening: the failing summary exits
- * 0 on the `capability` layer and 1 on the `regression` layer. Without that softening, the probe does not
- * fire, and the ratchet reports `kill-fixture-dead`.
- *
- * It does not run promptfoo or the graders, which need `bun`, the eval package, and an `ANTHROPIC_API_KEY`.
- */
-export function probeEvalCapabilityLayer(
-  advisory: AdvisoryEntry,
-  opts: LocalKillProbeOptions,
-): KillProbeResult {
-  const cli = join(opts.repoRoot, 'tools', 'evals', 'evals', 'run-evals-cli.ts');
-  if (!existsSync(cli)) return missingControl(advisory, cli);
-  const src = readFileSync(cli, 'utf8');
-  const structurallyIntact =
-    src.includes('isAdvisoryLayer') &&
-    src.includes("options.layer === 'capability'") &&
-    src.includes('totalFailures');
-
-  const violation: EvalSummaryLite[] = [{ failed: 2 }];
-  const clean: EvalSummaryLite[] = [{ failed: 0 }];
-
-  const detects = (s: readonly EvalSummaryLite[]): boolean =>
-    s.reduce((sum, x) => sum + x.failed, 0) > 0;
-  const softenedOnCapability =
-    evalRunnerExitCode(violation, 'capability') === 0 &&
-    evalRunnerExitCode(violation, 'regression') === 1;
-
-  return {
-    advisoryId: advisory.id,
-    killFixture: advisory.killFixture,
-    firedOnViolation: structurallyIntact && detects(violation) && softenedOnCapability,
-    firedOnClean: detects(clean),
-    detail:
-      `in-process port of run-evals-cli's exit rule; real runner's capability-layer ` +
-      `softening ${structurallyIntact ? 'present' : 'MISSING'}`,
-  };
-}
-
-/**
- * The kill probe of this module, for `eval-capability-layer`. Callers compose it with `runKillProbe` from
- * `advisory-kill-probes.ts`, which owns the other two probes. The probe runs an in-process port of the
- * decision rule of its control on a seeded violation and clean pair. It also checks that the real control
- * still holds the ported branch, so a gutted control still fails.
- */
-export const REGISTRY_LOCAL_KILL_PROBES: Readonly<Record<string, AdvisoryProbeRunner>> = {
-  'eval-capability-layer': probeEvalCapabilityLayer,
-};

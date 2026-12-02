@@ -20,10 +20,7 @@ import {
   createEvidenceSubject,
   verifyEvidenceSubject,
 } from '../../../../src/workflow/admission/evidence-subject.js';
-import {
-  mapExternalToInternalType,
-  mapInternalToExternalType,
-} from '../../../../src/workflow/events.js';
+import { mapExternalToInternalType } from '../../../../src/workflow/events.js';
 import { INTERNAL_ADMISSION_EVENT_TYPES } from '../../../../src/events/schemas.js';
 
 const SHA256_A = 'a'.repeat(64);
@@ -383,7 +380,6 @@ describe('admission event vocabulary', () => {
     const name = 'admission.evidence-recorded';
     expect(INTERNAL_ADMISSION_EVENT_TYPES).toEqual([name]);
     expect(ADMISSION_EVENT_TYPES).toEqual({ EVIDENCE_RECORDED: name });
-    expect(mapInternalToExternalType(name)).toBe(name);
     expect(mapExternalToInternalType(name)).toBe(name);
   });
 });

@@ -19,11 +19,9 @@ import type { EffectProvider } from './providers.js';
 import type { SupportedGateClass } from '../verbs/gates/gate-provider-registry.js';
 
 /**
- * The six coupling tiers, in weld-strength order. Each tier names the emitter: `substrate` (the
+ * The five coupling tiers, in weld-strength order. Each tier names the emitter: `substrate` (the
  * store), `capability` (an effect provider), `observation` (a reconciler), `judgment` (a gate),
- * `workflow-local` (one workflow definition), and `harness` (developer tooling outside the
- * governed source root). `harness` exists because only the evaluation harness under `tools/`
- * appends `eval.judge.calibrated`, and no other tier describes that emitter.
+ * and `workflow-local` (one workflow definition).
  *
  * A new tier must go here, because `_EventRegistration_DeclaredTiers_MatchTheVariantArms` fails
  * on a parallel arm. The tuple has an explicit readonly type, not `as const`, so this module
@@ -35,11 +33,10 @@ export const EVENT_TIERS: readonly [
   'observation',
   'judgment',
   'workflow-local',
-  'harness',
-] = ['substrate', 'capability', 'observation', 'judgment', 'workflow-local', 'harness'];
+] = ['substrate', 'capability', 'observation', 'judgment', 'workflow-local'];
 
 /**
- * `'substrate' | 'capability' | 'observation' | 'judgment' | 'workflow-local' | 'harness'`.
+ * `'substrate' | 'capability' | 'observation' | 'judgment' | 'workflow-local'`.
  */
 export type EventTier = (typeof EVENT_TIERS)[number];
 
@@ -113,14 +110,6 @@ export type GroundTruthSource = Extract<EffectClass, 'process' | 'network'>;
  * `string | number`, which is wider.
  */
 export type WorkflowDefinitionId = string;
-
-/**
- * The repo-relative, forward-slash path of the module that appends a `harness` event, for example
- * `tools/evals/evals/harness.ts`. It is a plain `string`, and the path must be outside `src/`.
- * `auditHarnessWelds` in `registration-validate.ts` rejects a path under `src/`, because an
- * emitter there has a real weld.
- */
-export type HarnessModuleId = string;
 
 /**
  * {@link SubstrateRationale} as data, in the same order. A runtime guard needs each closed
@@ -244,18 +233,6 @@ export interface WorkflowLocalRegistration {
 }
 
 /**
- * Emitted by developer tooling outside the governed source root, and read by named consumers.
- * The weld is {@link HarnessModuleId}, the path of the module that appends. It names a file,
- * because a harness has no registered surface. A check against the tree keeps it from becoming
- * an escape hatch. `consumedBy` is non-empty for the same reason as in `capability`.
- */
-export interface HarnessRegistration {
-  readonly tier: 'harness';
-  readonly module: HarnessModuleId;
-  readonly consumedBy: readonly [ConsumerId, ...ConsumerId[]];
-}
-
-/**
  * The coupling arm: a discriminated union on `tier`. It is separate from the lifecycle
  * intersection, because an intersection of an object with a union does not reliably distribute
  * in a conditional type.
@@ -265,8 +242,7 @@ export type EventTierVariant =
   | CapabilityRegistration
   | ObservationRegistration
   | JudgmentRegistration
-  | WorkflowLocalRegistration
-  | HarnessRegistration;
+  | WorkflowLocalRegistration;
 
 /**
  * One registered event: the weld of its emission ({@link EventTierVariant}) and whether it is
@@ -303,20 +279,13 @@ export const EMISSION_SOURCE_BY_TIER: Readonly<Record<EventTier, EmissionSource>
      * Historical runbooks composed these events within one workflow phase.
      */
     'workflow-local': 'model',
-    /**
-     * The harness code computes the payload and owns the append, as with `operation-record`.
-     * `'model'` is wrong here, because it requires a `.describe()` on each schema field for a
-     * model, and no model fills these fields. The arm demands a consumer to make up for the weak
-     * weld.
-     */
-    harness: 'auto',
   },
 );
 
 /**
  * The two axes without the weld: the only inputs of {@link resolveEmissionSource}. A static
- * analyzer, such as `tools/audit/core/authority-live-proof.ts`, passes a pair that it parsed from
- * source and reuses the lifecycle-first rule. {@link EventRegistration} is assignable to it.
+ * analyzer passes a pair that it parsed from source and reuses the lifecycle-first rule.
+ * {@link EventRegistration} is assignable to it.
  */
 export interface EmissionAxes {
   readonly lifecycle: EventLifecycle;
@@ -418,7 +387,7 @@ export function findTierSourceDisagreement(
 /** The identifier a registration is welded to, tagged with the tier that produced it. */
 export interface WeldReference {
   readonly tier: EventTier;
-  /** The weld id: a rationale, a provider, a reconciler, a gate, a workflow, or a module path. */
+  /** The weld id: a rationale, a provider, a reconciler, a gate, or a workflow. */
   readonly ref: string;
 }
 
@@ -438,8 +407,6 @@ export function weldReferenceOf(registration: EventRegistration): WeldReference 
       return { tier: registration.tier, ref: registration.gate };
     case 'workflow-local':
       return { tier: registration.tier, ref: registration.workflow };
-    case 'harness':
-      return { tier: registration.tier, ref: registration.module };
     default: {
       const unhandled: never = registration;
       return unhandled;

@@ -1,42 +1,5 @@
 import { z } from 'zod';
-import { coercedStringArray } from '../coerce.js';
 import { isBuiltInWorkflowType } from './stages/template.js';
-
-/**
- * The handoff payload of the checkpoint dispatch input.
- * A change to one needs the same change to the other. This file cannot import it, because `events/schemas.ts` imports this file.
- * `z.strictObject` rejects unknown keys, so a malformed payload fails validation and is not truncated silently.
- */
-export const CheckpointHandoffSchema = z.strictObject({
-  context: z.string().max(2048).optional(),
-  nextSteps: z.array(z.string().max(256)).max(10).optional(),
-  suggestions: z.array(z.string().max(256)).max(10).optional(),
-});
-
-export const EventTypeSchema = z.enum([
-  'transition',
-  'checkpoint',
-  'guard-failed',
-  'compound-entry',
-  'compound-exit',
-  'fix-cycle',
-  'circuit-open',
-  'compensation',
-  'cancel',
-  'cleanup',
-  'field-update',
-]);
-
-export const EventSchema = z.object({
-  sequence: z.number().int().positive(),
-  version: z.literal('1.0'),
-  timestamp: z.string().datetime(),
-  type: EventTypeSchema,
-  from: z.string().optional(),
-  to: z.string().optional(),
-  trigger: z.string(),
-  metadata: z.record(z.string(), z.unknown()).optional(),
-});
 
 export const CheckpointStateSchema = z.object({
   timestamp: z.string().datetime(),
@@ -47,22 +10,6 @@ export const CheckpointStateSchema = z.object({
   lastActivityTimestamp: z.string().datetime(),
   staleAfterMinutes: z.number().int().positive().default(120),
 });
-
-export const CheckpointMetaSchema = z.union([
-  /** The slim form: no action is necessary. */
-  z.object({
-    checkpointAdvised: z.literal(false),
-  }),
-  /** The full form: a checkpoint is advised, or the state is stale. */
-  z.object({
-    checkpointAdvised: z.boolean(),
-    operationsSinceCheckpoint: z.number().int().min(0),
-    lastCheckpointPhase: z.string(),
-    lastCheckpointTimestamp: z.string().datetime(),
-    stale: z.boolean(),
-    minutesSinceActivity: z.number().min(0),
-  }),
-]);
 
 export const FEATURE_PHASES = [
   'plan',
@@ -326,19 +273,6 @@ export const WorkflowStateSchema = z.union([
   CustomWorkflowStateSchema,
 ]);
 
-export const InitInputSchema = z.object({
-  featureId: FeatureIdSchema,
-  workflowType: WorkflowTypeSchema,
-  /**
-   * Initial synthesis policy for oneshot workflows. Silently ignored for
-   * non-oneshot workflow types. Defaults (when omitted) to `on-request`
-   * via {@link OneshotWorkflowStateSchema}.
-   */
-  synthesisPolicy: SynthesisPolicySchema.optional(),
-});
-
-export const ListInputSchema = z.object({});
-
 /**
  * The storage format of an event timestamp: UTC `Z` with millisecond precision, as `toISOString()` writes it.
  * `boundEvents` compares timestamps as strings, so all widths must be equal. `z.string().datetime()` accepts other precisions.
@@ -368,58 +302,6 @@ export const AsOfSchema = z
         'asOf must carry exactly one of untilSequence or untilTimestamp, not both',
     },
   );
-
-export const GetInputSchema = z.object({
-  featureId: FeatureIdSchema,
-  query: z.string().optional(),
-  fields: coercedStringArray().optional(),
-  /** An optional bounded read. When it is absent, the read sees the live tip. */
-  asOf: AsOfSchema.optional(),
-});
-
-export const SetInputSchema = z.object({
-  featureId: FeatureIdSchema,
-  updates: z.record(z.string(), z.unknown()).optional(),
-  phase: z.string().optional(),
-});
-
-export const SummaryInputSchema = z.object({
-  featureId: FeatureIdSchema,
-});
-
-export const ReconcileInputSchema = z.object({
-  featureId: FeatureIdSchema,
-});
-
-export const NextActionInputSchema = z.object({
-  featureId: FeatureIdSchema,
-});
-
-export const TransitionsInputSchema = z.object({
-  workflowType: WorkflowTypeSchema,
-  fromPhase: z.string().optional(),
-});
-
-export const CancelInputSchema = z.object({
-  featureId: FeatureIdSchema,
-  reason: z.string().optional(),
-  dryRun: z.boolean().optional(),
-});
-
-export const CleanupInputSchema = z.object({
-  featureId: FeatureIdSchema,
-  mergeVerified: z.boolean(),
-  prUrl: z.union([z.string(), z.array(z.string())]).optional(),
-  mergedBranches: z.array(z.string()).optional(),
-  dryRun: z.boolean().optional(),
-});
-
-export const CheckpointInputSchema = z.object({
-  featureId: FeatureIdSchema,
-  summary: z.string().optional(),
-  /** The optional handoff payload, with the per-field size caps of `CheckpointHandoffSchema`. */
-  handoff: CheckpointHandoffSchema.optional(),
-});
 
 export const ErrorCode = {
   STATE_NOT_FOUND: 'STATE_NOT_FOUND',
@@ -488,13 +370,6 @@ export const RESERVED_FIELDS_DESCRIPTOR = {
     '^_.*': 'Event-store/projection metadata. Settle, the prepare bootstrap and task_complete write it. Do not write the underscore field directly.',
   },
 } as const;
-
-export const ReservedFieldsDescriptorSchema = z.object({
-  topLevelImmutable: z.array(z.string()).min(1),
-  underscorePrefixRule: z.string().min(1),
-  examples: z.array(z.string()).min(1),
-  alternateWritePaths: z.record(z.string(), z.string()),
-});
 
 /** The top-level immutable keys from the descriptor, so the describe output and the guard share one list. */
 const IMMUTABLE_FIELDS = new Set<string>(RESERVED_FIELDS_DESCRIPTOR.topLevelImmutable);

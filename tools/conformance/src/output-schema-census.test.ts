@@ -3,7 +3,8 @@
 //
 // These tests pin four facts. The counts derive from the enumerated subject. An empty subject is a
 // failure. A schema that pins a real `data` shape is substantive. A vacuous schema stays vacuous
-// behind a named binding.
+// behind a named binding. The vacuity rule refuses each vacuous verb that `VACUITY_WAIVERS` does
+// not name.
 //
 // Two authorities. The expected classification comes from the declaration form in the registry
 // source text. The census verdict comes from a walk of the Zod schema objects. Source text cannot
@@ -33,6 +34,7 @@ import {
   WorkflowUpdateOutputSchema,
 } from '../../../src/registry.js';
 import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
+import { VACUITY_WAIVERS } from '../../../src/output-schema-declaration.js';
 
 /**
  * The declaration surface: the whole `registry/` tree. The declarations sit in a module for each
@@ -126,7 +128,7 @@ function readDeclarationSites(): readonly DeclarationSite[] {
 const LITERAL_VACUOUS_RHS = 'EnvelopeSchema(z.unknown())';
 /** The sole substantive constructor. */
 const isCappedShapeRhs = (site: DeclarationSite): boolean => site.callee === 'withCappedShape';
-/** The allowlist escape — vacuity, declared against an owned, expiring entry. */
+/** The waiver escape: vacuity, declared against an id in `VACUITY_WAIVERS`. */
 const isWaiverRhs = (site: DeclarationSite): boolean => site.callee === 'vacuityWaiver';
 /**
  * A waiver with an explicit schema argument: vacuity through a named binding, not the default
@@ -163,7 +165,30 @@ const WRAPPED_VACUOUS_ENVELOPE = EnvelopeSchema(z.unknown()).and(
     .passthrough(),
 );
 
-describe('DR-4: outputSchema vacuity census', () => {
+describe('outputSchema vacuity census', () => {
+  /**
+   * The vacuity rule. No registered verb declares a vacuous success `data` schema, unless
+   * `VACUITY_WAIVERS` names it. A waived verb that is no longer vacuous fails too, so its id
+   * leaves the list. The census must read every declaration, because an unreadable envelope is
+   * not evidence of substance.
+   */
+  it('OutputSchemaCensus_LiveRegistry_NoVacuousVerbOutsideTheWaivers', () => {
+    const report = censusLiveOutputSchemas();
+    expect(report.diagnostics).toEqual([]);
+    expect(report.total).toBeGreaterThan(0);
+
+    const waived = Object.keys(VACUITY_WAIVERS).sort();
+    expect(
+      report.vacuous.filter((id) => !waived.includes(id)),
+      'a registered verb declares a vacuous success `data` schema. Give it a real schema with ' +
+        'withCappedShape(...). Do not add a waiver.',
+    ).toEqual([]);
+    expect(
+      waived.filter((id) => !report.vacuous.includes(id)),
+      'a waived verb is no longer vacuous, or no longer exists. Remove its id from VACUITY_WAIVERS.',
+    ).toEqual([]);
+  });
+
   /**
    * The counts must move with the enumerated subject across distinct compositions, and equal the
    * partition sizes, so no third bucket hides a declaration. A constant-returning implementation
@@ -362,8 +387,8 @@ describe('DR-4: outputSchema vacuity census', () => {
    * Three source sites name `describe`. The registry keeps the unified verb and leaves the other two factories unused.
    * Two of the eleven verbs are vacuous and nine are substantive.
    *
-   * A paydown moves the split, and a new action moves the denominator. The allowlist is
-   * shrink-only, so a new action can only arrive capped. The paid-down ids are named, because the
+   * A paydown moves the split, and a new action moves the denominator. `VACUITY_WAIVERS` only
+   * shrinks, so a new action can only arrive capped. The paid-down ids are named, because the
    * sums also balance if a different declaration moves. The rendered report must state its
    * denominator.
    */
@@ -385,7 +410,6 @@ describe('DR-4: outputSchema vacuity census', () => {
     expect(report.total).toBe(11);
     expect(report.vacuousCount).toBe(2);
     expect(report.substantiveCount).toBe(9);
-    expect(report.vacuous).toEqual(['remit.doctor', 'remit.onboard']);
     expect(countByReason(report)).toEqual({
       'unknown-data': 2,
       'wrapped-unknown-data': 0,

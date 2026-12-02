@@ -182,13 +182,6 @@ describe('the repository policy datum', () => {
     }
   });
 
-  /** Captured agent output is evidence, not authored code. A rewrite destroys the record. */
-  it('Policy_EvalRunArtifact_NotScanned', () => {
-    const policy = loadPolicy(REPO_POLICY);
-
-    expect(isExempt(policy, 'tests/evals/some-suite/runs/2026-08-01/output.md', 'comment-content')).toBe(true);
-  });
-
   it('Policy_OwnSourcesAndFixtures_AreExempt', () => {
     const policy = loadPolicy(REPO_POLICY);
 
@@ -208,7 +201,7 @@ describe('the repository policy datum', () => {
     const policy = loadPolicy(REPO_POLICY);
 
     expect(isExempt(policy, 'src/registry.ts', 'comment-content')).toBe(false);
-    expect(isExempt(policy, 'tests/evals/harness/grader.ts', 'comment-content')).toBe(false);
+    expect(isExempt(policy, 'tests/helpers/global.ts', 'comment-content')).toBe(false);
   });
 
   /** Each pattern was measured on the tree. Its reason records the measurement, so a reader can audit the decision. */

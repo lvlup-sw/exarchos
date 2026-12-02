@@ -48,16 +48,6 @@ const EXEMPTIONS: Record<string, Exemption> = {
       'adding a gate is a deliberate act rather than a drift.',
     grantedAt: 40,
   },
-  'src/workflow': {
-    reason:
-      'The workflow HSM and its primitives. This IS the orchestrate/ failure mode in miniature. ' +
-      'The composite-surface decomposition did NOT reduce it and was never going to: splitting ' +
-      '`tools.ts` into `handlers/` replaced one large file with a small barrel plus a ' +
-      'subdirectory, and own-level counts do not see subdirectories. Reducing this number means ' +
-      'moving modules OUT of this level, which is different work. Recorded rather than ' +
-      'suppressed so the number stays quotable and cannot grow in the meantime.',
-    grantedAt: 35,
-  },
   'src/workflow/admission': {
     reason:
       'Admission-control policy modules, largely declarative and independently testable. Owed the ' +
@@ -67,21 +57,6 @@ const EXEMPTIONS: Record<string, Exemption> = {
       'reads here — housing it beside its evidence and requirement modules is what keeps the two ' +
       'admission paths comparable; a sibling directory would have split one subject in half.',
     grantedAt: 31,
-  },
-  'tools/audit': {
-    reason:
-      'Repo-automation oracles, baselines and CLIs that the product tree is not allowed to hold. ' +
-      'Breadth here is a count of instruments, not a second orchestrate/. Grouping them into ' +
-      'subdirectories is the reduction; until then the count is pinned so the next file is argued.',
-    grantedAt: 56,
-  },
-  'tools/audit/gates': {
-    reason:
-      'One script or module per gate, same honest-breadth case as src/verbs/gates. The ' +
-      'guard-inventory split moved a monolith into a subdirectory and left this level as the ' +
-      'index of every other gate. Pinned so adding a gate is deliberate. Raised to 41 for the ' +
-      'comment gate, which the enforcer-wiring checker can see only as a primary at this level.',
-    grantedAt: 41,
   },
   'src/install': {
     reason:
