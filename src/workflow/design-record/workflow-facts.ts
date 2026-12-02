@@ -1,11 +1,11 @@
 /**
- * The facts of the workflow block of a typed plan. Bootstrap writes them into the compatibility patch, so the prefix walk can admit its edges.
- * The stage path of compiler 10 reads the same facts, so prepare compiles the track and the synthesis path that the plan selects.
- * Each field of the block must name a fact that an edge of the definition reads. Each track must be a value of a track route.
+ * The facts of the workflow block of a typed plan.
+ * Bootstrap writes them into the compatibility patch. The stage table reads the track and the synthesis policy.
+ * The policy `on-request` has no writer, so bootstrap refuses it.
  */
-import type { EdgeConditionNode, FactScalar } from '../admission/edge-condition.js';
-import type { RemitDefinition } from '../definitions/extension.js';
+
 import type { DesignWorkflow } from './schema.js';
+import { isBuiltInWorkflowType, STAGE_PATHS, stagePathFor, type StageSelectionFacts } from '../stages/template.js';
 
 /** The refactor terms of a bootstrap intent. They supply the track and the scope assessment when the plan has no workflow block. */
 export interface RefactorTerms {
@@ -13,52 +13,13 @@ export interface RefactorTerms {
   readonly scopeAssessment: string;
 }
 
-/** The fact that each field of the workflow block supplies. The synthesis policy supplies two facts. */
-const FIELD_FACTS: Readonly<Record<keyof DesignWorkflow, readonly string[]>> = {
-  track: ['track'],
-  synthesisPolicy: ['oneshot.synthesisPolicy', 'synthesis.requested'],
-  symptom: ['triage.symptom'],
-  rcaPath: ['artifacts.rca'],
-  fixDesignPath: ['artifacts.fixDesign'],
-  scopeAssessment: ['explore.scopeAssessment'],
-};
-
-/** The workflow block field of each fact, for the refusal of a prefix that lacks the fact. */
-export const WORKFLOW_FIELD_OF_FACT: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(FIELD_FACTS).flatMap(([field, facts]) => facts.map((fact) => [fact, `workflow.${field}`])),
-);
-
-/** The synthesis policy that a oneshot plan with no policy gets: a direct commit, which the oneshot skill names as the default. */
+/** The synthesis policy that a oneshot plan with no policy gets. */
 const DEFAULT_ONESHOT_POLICY = 'never';
 
-/** The field of each leaf, with the value of each `factEquals` leaf. */
-function leavesOf(node: EdgeConditionNode): { readonly field: string; readonly value?: FactScalar }[] {
-  switch (node.kind) {
-    case 'all':
-    case 'any':
-      return node.operands.flatMap(leavesOf);
-    case 'not':
-      return leavesOf(node.operand);
-    case 'eventObserved':
-      return [];
-    case 'factEquals':
-      return [{ field: node.field, value: node.value }];
-    default:
-      return [{ field: node.field }];
-  }
-}
-
-/** Every leaf of every route and presence of a definition. */
-function definitionLeaves(definition: RemitDefinition): { readonly field: string; readonly value?: FactScalar }[] {
-  return Object.values(definition.remit.edges).flatMap((edge) => [
-    ...(edge.route === undefined ? [] : leavesOf(edge.route as EdgeConditionNode)),
-    ...(edge.obligation.kind === 'none' ? [] : leavesOf(edge.obligation.presence as EdgeConditionNode)),
-  ]);
-}
-
 /**
- * The compatibility patch of a workflow block, keyed by state path. The refactor terms of the intent supply the track and the scope assessment first.
- * A oneshot plan with no synthesis policy gets `never`. A debug plan with the policy `always` requests synthesis, so the hotfix track reaches synthesize.
+ * The compatibility patch of a workflow block, keyed by state path.
+ * The refactor terms of the intent supply the track and the scope assessment first.
+ * A oneshot plan with no synthesis policy gets `never`. A debug plan with the policy `always` requests synthesis.
  */
 export function workflowPatchOf(
   workflowType: string,
@@ -79,29 +40,34 @@ export function workflowPatchOf(
   };
 }
 
-/** The facts of a workflow block that the stage path reads: the track, the oneshot synthesis policy and the synthesis request. */
+/** The facts of a workflow block that the stage table reads. */
 export function workflowPlanFactsOf(
   workflowType: string,
   workflow: DesignWorkflow | undefined,
   refactor?: RefactorTerms,
-): Record<string, FactScalar> {
+): StageSelectionFacts {
   const patch = workflowPatchOf(workflowType, workflow, refactor);
-  const facts: Record<string, FactScalar> = {};
-  if (typeof patch.track === 'string') facts.track = patch.track;
-  const policy = patch['oneshot.synthesisPolicy'];
-  if (typeof policy === 'string') facts['oneshot.synthesisPolicy'] = policy;
-  facts['synthesis.requested'] = patch['synthesis.requested'] === true;
-  return facts;
+  return {
+    ...(typeof patch.track === 'string' ? { track: patch.track } : {}),
+    ...(typeof patch['oneshot.synthesisPolicy'] === 'string' ? { synthesisPolicy: patch['oneshot.synthesisPolicy'] } : {}),
+    ...(workflow?.synthesisPolicy === 'always' || workflow?.synthesisPolicy === 'never'
+      ? { synthesisPolicy: workflow.synthesisPolicy }
+      : {}),
+    synthesisRequested: patch['synthesis.requested'] === true,
+  };
+}
+
+/** The tracks that a workflow type can select. */
+function tracksOf(workflowType: string): ReadonlySet<string> {
+  return new Set(STAGE_PATHS.filter((row) => row.key.workflowType === workflowType).flatMap((row) => row.key.track === null ? [] : [row.key.track]));
 }
 
 /**
- * The refusal text for a workflow block that the definition cannot use, or undefined for a usable block.
- * The policy `on-request` refuses, because no settlement writes the synthesis request.
- * The track is the folded track of the compatibility patch. It must be a value of a track route, and a definition with track routes requires one.
- * Each other field must name a fact that an edge of the definition reads.
+ * The refusal text for a workflow block that selects no stage path, or undefined for a usable block.
+ * The policy `on-request` refuses. A type with tracks requires a known track.
  */
 export function workflowBlockRefusal(
-  definition: RemitDefinition,
+  workflowType: string,
   workflow: DesignWorkflow | undefined,
   foldedTrack: unknown,
   refactor?: RefactorTerms,
@@ -114,21 +80,24 @@ export function workflowBlockRefusal(
         || (workflow.scopeAssessment !== undefined && workflow.scopeAssessment !== refactor.scopeAssessment))) {
     return 'The refactor terms of the intent differ from the workflow block of the plan.';
   }
-  const leaves = definitionLeaves(definition);
-  const read = new Set(leaves.map((leaf) => leaf.field));
-  const tracks = new Set(leaves.flatMap((leaf) => leaf.field === 'track' && typeof leaf.value === 'string' ? [leaf.value] : []));
-  const track = typeof foldedTrack === 'string' && foldedTrack.length > 0 ? foldedTrack : undefined;
-  if (tracks.size > 0 && track === undefined) {
-    return `The '${definition.name}' definition routes on a track, so the workflow block names one of: ${[...tracks].sort().join(', ')}.`;
+  if (!isBuiltInWorkflowType(workflowType)) {
+    return `Workflow type '${workflowType}' has no stage path.`;
   }
-  if (track !== undefined && !tracks.has(track)) {
-    return `The '${definition.name}' definition has no track '${track}'.`;
+  const tracks = tracksOf(workflowType);
+  const track = typeof foldedTrack === 'string' && foldedTrack.length > 0 ? foldedTrack : refactor?.track ?? workflow?.track;
+  if (tracks.size > 0 && (track === undefined || !tracks.has(track))) {
+    const allowed = [...tracks].join(', ');
+    return track === undefined
+      ? `The workflow block needs a track of: ${allowed}.`
+      : `Workflow type '${workflowType}' has no track '${track}'. Use ${allowed}.`;
   }
-  for (const [field, facts] of Object.entries(FIELD_FACTS)) {
-    if (field === 'track' || workflow?.[field as keyof DesignWorkflow] === undefined) continue;
-    if (!facts.some((fact) => read.has(fact))) {
-      return `The '${definition.name}' definition reads no fact of the workflow block field '${field}'.`;
-    }
+  const facts: StageSelectionFacts = {
+    ...(track === undefined ? {} : { track }),
+    ...(workflow?.synthesisPolicy === 'always' || workflow?.synthesisPolicy === 'never' ? { synthesisPolicy: workflow.synthesisPolicy } : {}),
+    synthesisRequested: workflow?.synthesisPolicy === 'always',
+  };
+  if (stagePathFor(workflowType, facts) === undefined) {
+    return `The workflow block selects no stage path of '${workflowType}'.`;
   }
   return undefined;
 }

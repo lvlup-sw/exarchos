@@ -122,8 +122,7 @@ export const prepareActions: readonly BuiltinToolAction[] = [
     ),
     /**
      * `fs:read` reads the repository config, the invariants catalog, and the settlement bundles of
-     * the design revisions that the capsule binds. For a type that is not built in, it also
-     * reads the definition files in `.remit/workflows/` of the checkout. `fs:write` puts the
+     * the design revisions that the capsule binds. It also reads the approved plan from the checkout. `fs:write` puts the
      * capsule into content-addressed custody before the record commits. `shell:exec` runs git to
      * pin the repository and the base commit.
      */
@@ -133,10 +132,7 @@ export const prepareActions: readonly BuiltinToolAction[] = [
     emissions: declared(
       bootstrapEmission('workflow.started', 'the validated start of a new bootstrap'),
       bootstrapEmission('state.patched', 'the approved compatibility fields of a new bootstrap'),
-      bootstrapEmission('phase.entered', 'the initial entry and each admitted bootstrap entry'),
-      bootstrapEmission('workflow.transition', 'each admitted hop in a new bootstrap'),
-      bootstrapEmission('phase.exited', 'each discharged source in a new bootstrap'),
-      bootstrapEmission('workflow.compound-entry', 'each group entry in a new bootstrap'),
+      bootstrapEmission('phase.entered', 'the initial stage entry'),
       {
         event: 'workflow.prepared',
         condition: 'conditional',

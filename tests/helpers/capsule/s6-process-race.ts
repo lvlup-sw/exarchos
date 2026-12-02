@@ -11,7 +11,6 @@ import { setTimeout } from 'node:timers/promises';
 import { STORE_DB_FILENAME } from '../../../src/utils/paths.js';
 import { approvedProfileDigest, task, textOf } from './prepared-authority.js';
 import { execFileAsync } from '../../../tools/test-helpers/spawn.js';
-import { releaseCheckDefinition } from '../definitions/user-definition.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { runCli, runCliAction } from '../cli-runner.js';
 import { scopedRepository } from '../scoped-repository.js';
@@ -19,7 +18,6 @@ import { withHermeticEnv } from '../hermetic.js';
 
 export const STREAM = 's6-process-race';
 export const PLAN = 'design.md';
-const DEFINITION = '.remit/workflows/release-check.json';
 export const BASE = 'integration';
 export const TASKS = ['T-01', 'T-02'] as const;
 export const DRIVER = fileURLToPath(new URL('./s6-race-driver.mjs', import.meta.url));
@@ -41,10 +39,6 @@ export function typedTasks(ids: readonly string[], high: readonly string[] = [])
     files: [`src/${id}.js`], testFiles: [`tests/${id}.test.js`],
     riskTier: high.includes(id) ? 'high' : 'low',
   }));
-}
-
-export function directDefinition() {
-  return { ...releaseCheckDefinition(), entryStepId: 'build' };
 }
 
 export function digest(bytes: string | Buffer): string {
@@ -168,7 +162,6 @@ export async function withRaceRepository<T>(
       integrationBranch: BASE,
       files: {
         [PLAN]: options.plan ?? textOf(typedTasks([TASKS[0]])),
-        [DEFINITION]: JSON.stringify(directDefinition()),
         'package.json': JSON.stringify({
           type: 'module', scripts: { lint: 'node -e ""', typecheck: 'node -e ""', 'test:files': 'node --test', 'test:run': 'node --test' },
         }),

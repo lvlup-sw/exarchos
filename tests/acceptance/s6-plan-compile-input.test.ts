@@ -1,6 +1,6 @@
 /**
  * Exercises a complete typed feature through registered prepare and settle.
- * The bootstrap compiles compiler 8-vcs. Before the settle, each task branch lands on the integration branch, as a harness does.
+ * The bootstrap compiles remit-prepare-10. Before the settle, each task branch lands on the integration branch, as a harness does.
  * @oracle-sources: The approved bytes, authored task IDs and durable phase and completion rows.
  */
 import { createHash } from 'node:crypto';
@@ -89,7 +89,7 @@ it('Acceptance_TypedFeature_PrepareAndSettleUsesApprovedPlan', async () => {
     expect(verdict.data).toMatchObject({ outcome: 'settled', acceptedTasks: IDS, phaseMove: { kind: 'moved', from: 'delegate', to: 'review' } });
     const after = await events.query(STREAM);
     expect(after.filter(row => row.type === 'task.completed').map(row => row.data?.taskId)).toEqual(IDS);
-    expect(after.filter(row => row.type === 'workflow.started')).toMatchObject([{ schemaVersion: '1.1', data: { initialPhase: 'plan' } }]);
+    expect(after.filter(row => row.type === 'workflow.started')).toMatchObject([{ schemaVersion: '1.1', data: { initialPhase: 'delegate' } }]);
     expect(after.filter(row => row.type === 'workflow.prepared')).toHaveLength(1);
     expect(after.filter(row => row.type === 'execution.settled')).toHaveLength(1);
     expect(after.filter(row => row.type === 'phase.entered').at(-1)?.data).toMatchObject({ phase: 'review' });

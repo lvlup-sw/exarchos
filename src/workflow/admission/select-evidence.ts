@@ -1,7 +1,5 @@
 import {
-  AdmissionContradictionRecordedData,
   AdmissionEvidenceRecordedData,
-  type AdmissionContradictionRecorded,
   type AdmissionEvidenceRecorded,
 } from '../../events/schemas.js';
 import type {
@@ -19,15 +17,11 @@ export type EvidenceSelectionDiagnosticCode =
   | 'INCOMPATIBLE_POLICY_DIGEST'
   | 'CYCLIC_SUPERSESSION'
   | 'INVALID_PREDECESSOR'
-  | 'MALFORMED_CONTRADICTION'
-  | 'MISSING_CONTRADICTION_EVIDENCE'
-  | 'CONTRADICTION_SCOPE_MISMATCH'
   | 'CONVERGED_EQUIVALENT_EVIDENCE';
 
 export interface EvidenceSelectionDiagnostic {
   readonly code: EvidenceSelectionDiagnosticCode;
   readonly evidenceId?: string;
-  readonly contradictionId?: string;
   readonly message: string;
 }
 
@@ -48,18 +42,11 @@ export interface EvidenceScope {
 
 export type EvidenceStatement = 'satisfied' | 'unsatisfied' | 'indeterminate';
 
-export type EvidenceContradiction =
-  | (EvidenceScope & {
-      readonly source: 'active-evidence';
-      readonly evidenceIds: readonly string[];
-      readonly statements: readonly EvidenceStatement[];
-    })
-  | (EvidenceScope & {
-      readonly source: 'downstream-event';
-      readonly contradictionId: string;
-      readonly evidenceIds: readonly string[];
-      readonly detectedAt: string;
-    });
+export interface EvidenceContradiction extends EvidenceScope {
+  readonly source: 'active-evidence';
+  readonly evidenceIds: readonly string[];
+  readonly statements: readonly EvidenceStatement[];
+}
 
 export interface EvidenceSelection {
   readonly activeEvidence: readonly AdmissionEvidenceRecorded[];
@@ -71,7 +58,6 @@ export interface EvidenceSelection {
 export interface EvidenceSelectionInput {
   /** Unknown is intentional: projections must diagnose malformed historical facts. */
   readonly evidence: readonly unknown[];
-  readonly contradictionEvents?: readonly unknown[];
 }
 
 function digestKey(digest: ContentDigestV1): string {
@@ -159,8 +145,8 @@ function compareDiagnostics(
   left: EvidenceSelectionDiagnostic,
   right: EvidenceSelectionDiagnostic,
 ): number {
-  const leftKey = `${left.code}|${left.evidenceId ?? ''}|${left.contradictionId ?? ''}|${left.message}`;
-  const rightKey = `${right.code}|${right.evidenceId ?? ''}|${right.contradictionId ?? ''}|${right.message}`;
+  const leftKey = `${left.code}|${left.evidenceId ?? ''}|${left.message}`;
+  const rightKey = `${right.code}|${right.evidenceId ?? ''}|${right.message}`;
   return compareText(leftKey, rightKey);
 }
 
@@ -376,82 +362,10 @@ export function selectEvidence(input: EvidenceSelectionInput): EvidenceSelection
     (record) => !convergedIds.has(record.evidence.evidenceId),
   );
 
-  for (const candidate of input.contradictionEvents ?? []) {
-    const parsed = AdmissionContradictionRecordedData.safeParse(candidate);
-    if (!parsed.success) {
-      const contradictionId = inferId(candidate, 'contradictionId');
-      diagnostics.push({
-        code: 'MALFORMED_CONTRADICTION',
-        ...(contradictionId === undefined ? {} : { contradictionId }),
-        message: 'contradiction event does not satisfy the internal proof schema',
-      });
-      continue;
-    }
-
-    const contradiction = parsed.data;
-    const evidenceIds = [...new Set(contradiction.evidenceIds)].sort();
-    const referenced = evidenceIds.map((id) => validById.get(id));
-    if (
-      evidenceIds.length < 2 ||
-      referenced.some((record) => record === undefined)
-    ) {
-      diagnostics.push({
-        code: 'MISSING_CONTRADICTION_EVIDENCE',
-        contradictionId: contradiction.contradictionId,
-        message: 'contradiction references fewer than two available evidence records',
-      });
-      continue;
-    }
-
-    const records = referenced as AdmissionEvidenceRecorded[];
-    const [firstRecord] = records;
-    if (firstRecord === undefined) continue;
-    const first = firstRecord.evidence;
-    const eventScopeMatches = records.every(
-      (record) =>
-        record.evidence.requirementId === first.requirementId &&
-        record.evidence.phaseAttemptId === contradiction.phaseAttemptId &&
-        subjectKey(record.evidence.subject) === subjectKey(contradiction.subject) &&
-        digestKey(record.evidence.policyDigest) ===
-          digestKey(contradiction.policyDigest) &&
-        record.evidence.policyId === contradiction.policyId,
-    );
-    if (
-      !eventScopeMatches ||
-      (contradiction.requirementId !== undefined &&
-        contradiction.requirementId !== first.requirementId)
-    ) {
-      diagnostics.push({
-        code: 'CONTRADICTION_SCOPE_MISMATCH',
-        contradictionId: contradiction.contradictionId,
-        message: 'contradiction evidence does not share the declared requirement scope',
-      });
-      continue;
-    }
-
-    contradictions.push({
-      source: 'downstream-event',
-      contradictionId: contradiction.contradictionId,
-      requirementId: first.requirementId,
-      phaseAttemptId: contradiction.phaseAttemptId,
-      subject: contradiction.subject,
-      policyDigest: contradiction.policyDigest,
-      evidenceIds,
-      detectedAt: contradiction.detectedAt,
-    });
-  }
-
-  contradictions.sort((left, right) => {
-    const leftId =
-      left.source === 'downstream-event'
-        ? `1|${left.contradictionId}`
-        : `0|${left.requirementId}|${left.evidenceIds.join('|')}`;
-    const rightId =
-      right.source === 'downstream-event'
-        ? `1|${right.contradictionId}`
-        : `0|${right.requirementId}|${right.evidenceIds.join('|')}`;
-    return compareText(leftId, rightId);
-  });
+  contradictions.sort((left, right) => compareText(
+    `${left.requirementId}|${left.evidenceIds.join('|')}`,
+    `${right.requirementId}|${right.evidenceIds.join('|')}`,
+  ));
 
   return Object.freeze({
     activeEvidence: Object.freeze(canonicalActiveEvidence),

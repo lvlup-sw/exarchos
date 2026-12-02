@@ -36,7 +36,7 @@ import {
 } from '../../../../src/verbs/prepare/compile-capsule.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../../../src/verbs/prepare/economy.js';
 import { handlePrepare } from '../../../../src/verbs/prepare/handler.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
+import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import { partitionDelegationBatch } from '../../../../src/verbs/prepare/partition-tasks.js';
 import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
@@ -187,7 +187,7 @@ async function preparedRowCount(stream: string = STREAM): Promise<number> {
 
 /** The input of a direct compilation of a batch of one ready task. */
 function compileInput(profile?: VerificationProfile): CompileCapsuleInput {
-  const lowered = lowerBuiltInDefinition('feature');
+  const lowered = fixtureStageKernel();
   if (lowered === undefined) throw new Error('the feature workflow did not lower');
   const partition = partitionDelegationBatch([{ id: 'T-1', title: 'first', status: 'pending', blockedBy: [] }], 'delegate');
   if (!partition.ok) throw new Error(partition.refusal.message);

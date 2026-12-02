@@ -1,6 +1,6 @@
 /**
  * Bootstrap binds the first entry to the exact durable claim.
- * @oracle-sources: ../../src/workflow/definitions/feature.workflow.json, authored requests and ledger trails in this file
+ * @oracle-sources: ../../src/workflow/stages/template.ts, authored requests and ledger trails in this file
  */
 import { mkdir, rename, symlink, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -11,7 +11,6 @@ import * as eventFactory from '../../src/events/event-factory.js';
 import * as designReader from '../../src/workflow/design-record/read.js';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
 import { bootstrapFixture, BASE, planText, receipt, REF, STREAM } from '../helpers/capsule/bootstrap-store.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 
 const cleanup: (() => Promise<void> | void)[] = [];
 afterEach(async () => {
@@ -26,21 +25,18 @@ describe('bootstrap receipt identity', () => {
     const rows = await s.events.query(STREAM);
     expect(rows.map(({ type }) => type)).toEqual([
       'workflow.started', 'state.patched', 'phase.entered',
-      'workflow.transition', 'phase.exited', 'phase.entered',
-      'workflow.transition', 'workflow.compound-entry', 'phase.exited', 'phase.entered',
       'task.assigned', 'workflow.prepared',
     ]);
     expect(rows[0]).toMatchObject({
       schemaVersion: '1.1', streamId: STREAM, sequence: 1,
-      data: { initialPhase: 'plan', phaseAttemptId: expect.any(String), repoRoot: path.join(s.checkout, '.git') },
+      data: { initialPhase: 'delegate', phaseAttemptId: expect.any(String), repoRoot: path.join(s.checkout, '.git') },
     });
     expect(rows.at(-1)?.data?.bootstrapRequestDigest).toBe(requestDigest({
       protocol: 'prepare-bootstrap-request-v1', streamId: STREAM, repoRoot: s.checkout,
       intent: { ...s.intent(), designDepth: 'standard', refactor: null },
     }));
     expect(first.tailSequence).toBe(rows.length);
-    const group = rows.find(({ type }) => type === 'workflow.compound-entry');
-    expect(group?.data).toMatchObject({ featureId: STREAM, compoundStateId: 'implementation' });
+    expect(rows[2]?.data).toMatchObject({ phase: 'delegate', kind: 'IMPLEMENT' });
     expect(foldWorkflowState(await s.events.query(STREAM))).toMatchObject({
       featureId: STREAM, workflowType: 'feature', phase: 'delegate',
       artifacts: { plan: REF, design: REF }, planReview: { approved: true },
@@ -84,10 +80,8 @@ describe('bootstrap receipt identity', () => {
     const intent = s.intent(undefined, { workflowType: 'refactor', refactor });
     const first = receipt(await s.call(intent));
     const rows = await s.events.query(STREAM);
-    expect(rows[0]?.data?.initialPhase).toBe('explore');
-    expect(rows.filter(({ type }) => type === 'phase.exited').map(({ data }) => data?.phase)).toEqual([
-      'explore', 'brief', 'overhaul-plan', 'overhaul-plan-review',
-    ]);
+    expect(rows[0]?.data?.initialPhase).toBe('overhaul-delegate');
+    expect(rows[2]?.data).toMatchObject({ phase: 'overhaul-delegate', kind: 'IMPLEMENT' });
     expect(foldWorkflowState(await s.events.query(STREAM))).toMatchObject({ workflowType: 'refactor', track: 'overhaul',
       explore: { scopeAssessment: refactor.scopeAssessment } });
     expect(receipt(await s.call(intent))).toEqual(first);
@@ -131,17 +125,17 @@ describe('bootstrap receipt identity', () => {
     expect(await s.events.query(STREAM)).toEqual(rows);
   });
 
-  it.each(['claim-stream', 'claim-digest', 'claim-sequence', 'claim-event', 'receipt-tail', 'receipt-bundle', 'frozen-depth'] as const)(
+  it.each(['claim-stream', 'claim-digest', 'claim-sequence', 'claim-event', 'receipt-tail', 'receipt-bundle', 'entry-phase'] as const)(
     'Bootstrap_Corrupt_%s_RefusesTheReplay', async (corruption) => {
       const s = await bootstrapFixture(cleanup);
       const first = receipt(await s.call());
       const claim = s.backend.lookupOperationClaim(first.operationId);
       if (claim === undefined) throw new Error('The bootstrap did not commit a claim.');
-      if (corruption === 'frozen-depth') {
+      if (corruption === 'entry-phase') {
         const query = s.events.query.bind(s.events);
         vi.spyOn(s.events, 'query').mockImplementation(async (...args) => (await query(...args)).map((row) =>
-          row.type === 'phase.entered' && row.data?.kind === 'PLAN'
-            ? { ...row, data: { ...row.data, designDepth: 'thin' } } : row));
+          row.type === 'phase.entered'
+            ? { ...row, data: { ...row.data, phase: 'review' } } : row));
       } else {
         vi.spyOn(s.backend, 'lookupOperationClaim').mockReturnValue({
           ...claim,
@@ -195,20 +189,6 @@ describe('bootstrap receipt identity', () => {
     expect(s.backend.hasState(STREAM)).toBe(false);
   });
 
-  it('Bootstrap_UserEntryAndDefinitionLoss_ReplayWithoutRegistration', async () => {
-    const s = await bootstrapFixture(cleanup);
-    await mkdir(path.join(s.checkout, '.remit/workflows'), { recursive: true });
-    const ref = '.remit/workflows/release-check.json';
-    await s.write(JSON.stringify(releaseCheckDefinition()), ref);
-    const intent = s.intent(undefined, { workflowType: 'release-check' });
-    const first = receipt(await s.call(intent));
-    expect((await s.events.query(STREAM))[0]?.data?.initialPhase).toBe('scope');
-    expect(foldWorkflowState(await s.events.query(STREAM))).toMatchObject({ workflowType: 'release-check', phase: 'build' });
-    await unlink(path.join(s.checkout, ref));
-    s.observe.mockClear();
-    expect(receipt(await s.call(intent))).toEqual(first);
-    expect(s.observe).not.toHaveBeenCalled();
-  });
 
   it('Bootstrap_LexicalContainment_AllowsMountedPlanAndRefusesEscape', async () => {
     const s = await bootstrapFixture(cleanup);

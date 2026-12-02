@@ -1,4 +1,4 @@
-// @oracle-sources: ../../../src/events/consumer-closure-audit.ts, live reducer IDs and the seeded consumer population declared in this test
+// @oracle-sources: ../../../tools/conformance/src/consumer-closure-audit.ts, live reducer IDs and the seeded consumer population declared in this test
 // The audit reads the annotation table. This file builds the live consumer population
 // from the reducers, because the events layer cannot import the projections. This file
 // is the one place where the two sides meet.
@@ -12,10 +12,9 @@
 
 import { describe, it, expect } from 'vitest';
 
-import { auditConsumerClosure } from '../../../src/events/consumer-closure-audit.js';
+import { auditConsumerClosure } from '../../../tools/conformance/src/consumer-closure-audit.js';
 import type { EventRegistration } from '../../../src/events/event-registration.js';
 import { workflowStateReducer } from '../../../src/projections/workflow-state/reducer.js';
-import { createWorktreesReducer } from '../../../src/verbs/worktree/projections/worktrees.js';
 
 /**
  * The live consumer population: every reducer id. The workflow views that once named consumers are deleted.
@@ -23,10 +22,7 @@ import { createWorktreesReducer } from '../../../src/verbs/worktree/projections/
  * The population cannot shrink without a failure of this suite.
  */
 function liveConsumerPopulation(): ReadonlySet<string> {
-  return new Set([
-    workflowStateReducer.id,
-    createWorktreesReducer().id,
-  ]);
+  return new Set([workflowStateReducer.id]);
 }
 
 describe('consumer closure', () => {
@@ -38,13 +34,12 @@ describe('consumer closure', () => {
   it('ConsumerClosure_LiveTree_EveryConsumedByResolves', () => {
     const population = liveConsumerPopulation();
 
-    expect(population.size, 'the live population is not every reducer').toBe(2);
+    expect(population.size, 'the live population is not every reducer').toBe(1);
     expect(population.has('workflow-state@v1')).toBe(true);
-    expect(population.has('worktrees@v1')).toBe(true);
 
     const audit = auditConsumerClosure(population);
 
-    expect(audit.rowsWithConsumers, 'no registration carries a consumedBy').toBeGreaterThan(25);
+    expect(audit.rowsWithConsumers, 'no registration carries a consumedBy').toBeGreaterThan(0);
     expect(audit.referencedConsumerCount, 'each live consumer must be referenced').toBe(population.size);
 
     expect(audit.unresolved, 'a consumedBy names a consumer that does not exist').toEqual([]);

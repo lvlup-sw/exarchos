@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import { AuthoredPolicyCheckSchema } from '../../contract/capsule/invariant-policy.js';
 import { CapsuleKnowledgeSliceSchema } from '../../contract/capsule/remit-capsule.js';
-import { SharedStableIdSchema } from '../../contract/ir/admission-ir.js';
+import { SharedStableIdSchema } from '../../contract/capsule/stable-id.js';
 
 const TextSchema = z.string().refine((value) => value.trim().length > 0, 'Expected nonempty text');
 const RequirementSchema = z.string().regex(/^DR-[1-9][0-9]*$/);

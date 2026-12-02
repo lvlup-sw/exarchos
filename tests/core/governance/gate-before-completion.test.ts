@@ -18,7 +18,6 @@
  * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { randomUUID } from 'node:crypto';
 import * as path from 'node:path';
 import {
   createPublicRootHarness,
@@ -32,7 +31,7 @@ import { scopedRepository } from '../../helpers/scoped-repository.js';
 import { ALL_RUNBOOKS } from '../../../src/runbooks/definitions.js';
 import { findStepOrAction } from '../../../src/registry/internal-steps.js';
 import { seedStaticAnalysisVerdict } from '../../helpers/static-analysis-verdict.js';
-import { seedWorkflowStart, readLegacyStateFile } from '../../helpers/seed-workflow.js';
+import { seedPatch, seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -58,13 +57,14 @@ function nodeManifest(scripts: Record<string, string>): string {
  * Makes a real Node project that the production static-analysis gate can run, and returns its checkout.
  * The local check executor runs a direct call only in the root of a branch checkout with a clean tree.
  * So the project is a committed Git repository.
- * The workflow has no prepared scope, so a direct call runs only in a worktree of the workflow. The worktree registry names the checkout for the workflow.
+ * The direct checks have no prepared scope. The workflow state binds each fixture checkout.
  */
 async function makeNodeFixture(scripts: Record<string, string>): Promise<string> {
   const repository = await scopedRepository({ integrationBranch: 'gov-t2-fixture', files: { 'package.json': nodeManifest(scripts) } });
   scratchDirs.push(repository.root);
-  await harness.appendEvent('worktrees', { type: 'worktree.adopted', data: { worktreeId: repository.checkout, path: repository.checkout,
-    featureId: FEATURE_ID, operationId: randomUUID(), ownerPid: null, ownerStartedAt: null } });
+  await seedPatch(harness.eventStore, FEATURE_ID, {
+    [`worktrees.fixture${scratchDirs.length}`]: { path: repository.checkout },
+  });
   return repository.checkout;
 }
 

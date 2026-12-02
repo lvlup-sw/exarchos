@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-02",
-  "tree": "7522f36409ba64a90eadb3bf724cd1cb63e30564",
+  "tree": "a98a4d00837e10c68e14b326a7bdc1ffd4aa30a6",
   "source": "src",
   "authority": "This file maps first-level src/ directories onto the published L1-L9 targets. Nested layer ids (adapters/cli, adapters/mcp) are named by LAYER_ALLOWED_IMPORTS and resolved by longest declared prefix; they are not first-level map keys. docs/system-design.html is orientation prose, not the nameability of those nested ids.",
   "counts": {

@@ -209,15 +209,6 @@
         }
       },
       {
-        "file": "tests/unit/verbs/prepare/prepare-user-definitions.test.ts",
-        "default": "prepare-scope-git",
-        "twin": {
-          "file": "tests/acceptance/prepare-scope.test.ts",
-          "test": "Prepare_FromAServerInAForeignRepository_PinsTheScopeOfRepoRoot",
-          "keeps": "repoRoot: repository.checkout"
-        }
-      },
-      {
         "file": "tests/unit/verbs/prepare/handler.test.ts",
         "default": "git-tree-observer",
         "twin": {
@@ -235,7 +226,7 @@
       "owner": "who accepts the record of a reason"
     },
     "minimumScannedFiles": 20,
-    "minimumContexts": 11,
+    "minimumContexts": 10,
     "killFixture": {
       "drops": [
         {

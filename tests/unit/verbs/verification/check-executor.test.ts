@@ -147,25 +147,26 @@ describe('the approved-check policy', () => {
 
   /**
    * A stream with no prepared scope confines the check to the workflow. A worktree of another repository refuses before any process.
-   * A stream with no start refuses. A registered worktree of the workflow runs, also when the workflow start names another repository.
+   * A stream with no start refuses. A checkout named in the workflow state can run.
    */
   it('CheckExecutor_AnUnpreparedStream_ConfinesTheCheckToTheWorkflowWorktrees', async () => {
     const plan = nodePlan(markerScript('confined'));
     const other = await scopedRepository({ integrationBranch: 'integration', files: { 'value.txt': 'other\n' } });
     try {
       const foreign = await runAsTrustedCaller(root, () => runApprovedCheck(requestOf(plan, { checkout: other.checkout }), everyLeg(plan)));
-      expect(foreign).toMatchObject({ kind: 'refused', reason: expect.stringContaining('not a registered worktree of the workflow') });
+      expect(foreign).toMatchObject({ kind: 'refused', reason: expect.stringContaining('not a worktree of the workflow') });
       const unknown = await runAsTrustedCaller(root, () => runApprovedCheck(requestOf(plan, { streamId: 'feat-unknown' }), everyLeg(plan)));
-      expect(unknown).toMatchObject({ kind: 'refused', reason: expect.stringContaining('not a registered worktree of the workflow') });
+      expect(unknown).toMatchObject({ kind: 'refused', reason: expect.stringContaining('not a worktree of the workflow') });
       await startWorkflow('feat-elsewhere', other.checkout);
       const elsewhere = await runAsTrustedCaller(root, () => runApprovedCheck(requestOf(plan, { streamId: 'feat-elsewhere' }), everyLeg(plan)));
-      expect(elsewhere).toMatchObject({ kind: 'refused', reason: expect.stringContaining('not a registered worktree of the workflow') });
+      expect(elsewhere).toMatchObject({ kind: 'refused', reason: expect.stringContaining('not a worktree of the workflow') });
       expect(await markerLines('confined')).toBe(0);
 
-      await events.append('worktrees', { type: 'worktree.adopted', data: { worktreeId: worktree, path: worktree, featureId: 'feat-elsewhere',
-        operationId: '00000000-0000-4000-8000-000000000001', ownerPid: null, ownerStartedAt: null } });
-      const registered = await runAsTrustedCaller(root, () => runApprovedCheck(requestOf(plan, { streamId: 'feat-elsewhere' }), everyLeg(plan)));
-      expect(registered).toMatchObject({ kind: 'ran', replayed: false });
+      await events.append('feat-elsewhere', { type: 'state.patched', data: {
+        fields: ['worktrees'], patch: { worktrees: { chosen: { path: worktree } } },
+      } });
+      const selected = await runAsTrustedCaller(root, () => runApprovedCheck(requestOf(plan, { streamId: 'feat-elsewhere' }), everyLeg(plan)));
+      expect(selected).toMatchObject({ kind: 'ran', replayed: false });
       const { streamId: _stream, ...standaloneRequest } = requestOf(plan, { checkout: other.checkout });
       const standalone = await runAsTrustedCaller(root, () => runApprovedCheck(standaloneRequest, everyLeg(plan)));
       expect(standalone).toMatchObject({ kind: 'ran', replayed: false });

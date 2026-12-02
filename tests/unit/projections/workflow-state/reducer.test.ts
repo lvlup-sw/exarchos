@@ -9,7 +9,7 @@ import { workflowStateReducer } from '../../../../src/projections/workflow-state
 import { workflowStateProjection } from '../../../../src/projections/views/workflow-state-projection.js';
 import { assertReducerImmutable } from '../../../../src/projections/testing.js';
 import { EventTypes, type WorkflowEvent } from '../../../../src/events/schemas.js';
-import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
+import { BUILT_IN_WORKFLOW_TYPES } from '../../../../src/workflow/stages/template.js';
 
 function ev(type: string, data: Record<string, unknown>, sequence: number): WorkflowEvent {
   return {
@@ -155,19 +155,6 @@ describe('workflow-state@v1 exhaustiveness (#1554-2)', () => {
     expect(workflowStateReducer.apply(seed, custom)).toBe(seed);
   });
 
-  /** `team.spawned` is one of the four event types that append a record to `_events`. */
-  it('fold_ObservabilityEvent_AppendsToEventsBreadcrumb', () => {
-    const event = {
-      type: 'team.spawned',
-      timestamp: '2026-06-20T00:00:00.000Z',
-      sequence: 1,
-      data: { teamSize: 2 },
-    } as unknown as WorkflowEvent;
-    const next = workflowStateReducer.apply(workflowStateReducer.initial, event);
-    expect(next._events).toHaveLength(1);
-    expect(next._events[0]).toMatchObject({ type: 'team.spawned' });
-  });
-
   it('fold_ParityWithViewProjection_AcrossAllTypes', () => {
     for (const type of EventTypes) {
       const event = {
@@ -182,12 +169,13 @@ describe('workflow-state@v1 exhaustiveness (#1554-2)', () => {
   });
 });
 
-describe('workflow-state@v1 initial phase from authored definitions (#1554-3)', () => {
-  /** `workflow.started` takes the initial phase of the authored entry step. */
+describe('workflow-state@v1 initial phase on older starts', () => {
+  /** Older start rows without a phase use the original phase of the workflow type. */
   it('initialPhase_UsesTheAuthoredEntryStep', () => {
-    for (const workflowType of BUILT_IN_WORKFLOW_TYPES) {
+    const defaults = ['plan', 'triage', 'explore', 'plan', 'gathering'];
+    for (const [index, workflowType] of BUILT_IN_WORKFLOW_TYPES.entries()) {
       const view = fold([ev('workflow.started', { featureId: 'demo', workflowType }, 1)]);
-      expect(view.phase).toBe(builtInDefinition(workflowType).entryStepId);
+      expect(view.phase).toBe(defaults[index]);
       expect(view.workflowType).toBe(workflowType);
     }
   });

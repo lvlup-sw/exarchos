@@ -271,7 +271,7 @@ export function classifyEventName(name: string): EventNameVerdict {
       name,
       'MISSING_SEPARATOR',
       `'${name}' has ${segments.length} segment(s); an event name needs at least ` +
-        `${MIN_NAME_SEGMENTS} separated by '${SEGMENT_SEPARATOR}' (e.g. 'merge.executed').`,
+        `${MIN_NAME_SEGMENTS} separated by '${SEGMENT_SEPARATOR}' (e.g. 'execution.settled').`,
     );
   }
   if (segments.length > MAX_NAME_SEGMENTS) {
@@ -596,18 +596,18 @@ export const MALFORMED_EVENT_NAMES: readonly [
  */
 export const WELL_FORMED_EVENT_NAME_SAMPLES: readonly [
   'workflow.started',
-  'merge.executed',
-  'team.task.assigned',
-  'workflow.plan-review-dispatched',
-  'migration.correlation_backfill_progress',
-  'pr.create.requested',
+  'execution.settled',
+  'eval.run.started',
+  'admission.evidence-recorded',
+  'orchestrate.intent_executed',
+  'export.requested',
 ] = [
   'workflow.started',
-  'merge.executed',
-  'team.task.assigned',
-  'workflow.plan-review-dispatched',
-  'migration.correlation_backfill_progress',
-  'pr.create.requested',
+  'execution.settled',
+  'eval.run.started',
+  'admission.evidence-recorded',
+  'orchestrate.intent_executed',
+  'export.requested',
 ];
 
 /**
@@ -687,7 +687,7 @@ export type _EventName_UnconstrainedString_IsNotWellFormed = Expect<
  * @proof
  */
 export type _EventName_WellFormedEventName_FiltersAUnion = Expect<
-  MutuallyAssignable<WellFormedEventName<'merge.executed' | 'mergeexecuted'>, 'merge.executed'>
+  MutuallyAssignable<WellFormedEventName<'execution.settled' | 'executionsettled'>, 'execution.settled'>
 >;
 
 /**

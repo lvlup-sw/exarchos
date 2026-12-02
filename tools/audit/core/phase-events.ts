@@ -1,10 +1,10 @@
 /**
  * Audits runtime emissions declared for built-in workflow phases.
- * The validators check each event against the catalog and each phase against the built-in definitions.
+ * The validators check each event against the catalog and each phase against the stage table.
  */
 import type { EventType } from '../../../src/events/schemas.js';
 import { EVENT_EMISSION_REGISTRY } from '../../../src/events/schemas.js';
-import { builtInWorkflowStepIds } from '../../../src/workflow/definitions/built-in.js';
+import { stageStepIds } from '../../../src/workflow/stages/template.js';
 
 /**
  * An expected model-emitted event.
@@ -200,4 +200,4 @@ export function assertContractPhasesAreRegistered<T extends string>(
   }
 }
 
-assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, builtInWorkflowStepIds());
+assertContractPhasesAreRegistered(PHASE_EVENT_CONTRACTS, stageStepIds());

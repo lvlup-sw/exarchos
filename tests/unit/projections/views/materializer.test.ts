@@ -536,8 +536,8 @@ describe('ViewMaterializer StorageBackend Integration', () => {
 
 /**
  * The view cache and the snapshot store have no fold version. An older fold can have cached a feature view in the retired
- * `merge-pending` phase. A load reads that phase as `delegate`, so a later merge event does not leave it in place.
- * The fixture view is cached at sequence 3, and the `merge.executed` event is past that high-water mark.
+ * `merge-pending` phase. A load reads that phase as `delegate`, so a later event does not leave it in place.
+ * The fixture view is cached at sequence 3, and the next patch is past that high-water mark.
  */
 describe('ViewMaterializer stale merge-pending workflow-state cache', () => {
   function staleMergePendingView(): WorkflowStateView {
@@ -549,23 +549,23 @@ describe('ViewMaterializer stale merge-pending workflow-state cache', () => {
     return { ...folded, phase: 'merge-pending' };
   }
 
-  const mergeExecuted = {
+  const nextPatch = {
     streamId: 'feat-stale',
     sequence: 4,
     timestamp: '2026-11-01T00:00:03.000Z',
-    type: 'merge.executed',
+    type: 'state.patched',
     schemaVersion: '1.0',
-    data: { taskId: 'T1', mergeSha: 'abc1234' },
+    data: { fields: ['integrationTip'], patch: { integrationTip: 'abc1234' } },
   } as WorkflowEvent;
 
-  it('LoadFromSnapshot_BackendCacheInMergePending_ReadsDelegateAfterMergeExecuted', async () => {
+  it('LoadFromSnapshot_BackendCacheInMergePending_ReadsDelegateWhenAPatchArrives', async () => {
     const backend = new InMemoryBackend();
     backend.setViewCache('feat-stale', WORKFLOW_STATE_VIEW, staleMergePendingView(), 3);
     const materializer = new ViewMaterializer({ backend });
     materializer.register(WORKFLOW_STATE_VIEW, workflowStateProjection);
 
     expect(await materializer.loadFromSnapshot('feat-stale', WORKFLOW_STATE_VIEW)).toBe(true);
-    const view = materializer.materialize<WorkflowStateView>('feat-stale', WORKFLOW_STATE_VIEW, [mergeExecuted]);
+    const view = materializer.materialize<WorkflowStateView>('feat-stale', WORKFLOW_STATE_VIEW, [nextPatch]);
 
     expect(view.phase).toBe('delegate');
   });

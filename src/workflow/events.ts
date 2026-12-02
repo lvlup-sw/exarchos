@@ -1,7 +1,6 @@
 import type { Event, EventType } from './types.js';
 import type { EventStore } from '../events/store.js';
 import type { WorkflowEvent } from '../events/schemas.js';
-import { ADMISSION_EVENT_TYPE_VALUES } from './admission/types.js';
 
 /** The cap of the event log. The `EVENT_LOG_MAX` environment variable sets it, and the default is 100. */
 export const EVENT_LOG_MAX = (() => {
@@ -120,60 +119,24 @@ export function getPhaseDuration(events: readonly Event[], phase: string): numbe
   return new Date(exitTimestamp).getTime() - new Date(entryTimestamp).getTime();
 }
 
-/**
- * Maps an internal event type of `_events` to its external event store type.
- * Phase-kind and admission types are canonical store types, so they pass unchanged.
- * Without these entries, the `workflow.${type}` fallback gives unregistered types, which the refine of `WorkflowEventBase` rejects.
- */
+/** Maps the in-memory workflow log labels to their persisted event names. */
 export function mapInternalToExternalType(internalType: string): string {
   const typeMap: Record<string, string> = {
     'transition': 'workflow.transition',
     'fix-cycle': 'workflow.fix-cycle',
-    'guard-failed': 'workflow.guard-failed',
-    'checkpoint': 'workflow.checkpoint',
-    'compound-entry': 'workflow.compound-entry',
-    'compound-exit': 'workflow.compound-exit',
-    'circuit-open': 'workflow.circuit-open',
-    'cancel': 'workflow.cancel',
-    'cleanup': 'workflow.cleanup',
     'phase.entered': 'phase.entered',
     'phase.exited': 'phase.exited',
-    'phase.blocked': 'phase.blocked',
+    'admission.evidence-recorded': 'admission.evidence-recorded',
   };
-
-  for (const admissionType of ADMISSION_EVENT_TYPE_VALUES) {
-    typeMap[admissionType] = admissionType;
-  }
-
-  return typeMap[internalType] ?? `workflow.${internalType}`;
+  const stored = Object.hasOwn(typeMap, internalType) ? typeMap[internalType] : undefined;
+  return stored ?? `workflow.${internalType}`;
 }
 
-/**
- * Maps an external event store type back to its internal `_events` type.
- * An unmapped type, such as `team.spawned`, returns unchanged.
- * The phase-kind and admission entries match that fallback, and they mirror {@link mapInternalToExternalType}.
- */
+/** Maps persisted stage events to the labels used by the workflow log. */
 export function mapExternalToInternalType(externalType: string): string {
-  const reverseMap: Record<string, string> = {
-    'workflow.transition': 'transition',
-    'workflow.fix-cycle': 'fix-cycle',
-    'workflow.guard-failed': 'guard-failed',
-    'workflow.checkpoint': 'checkpoint',
-    'workflow.compound-entry': 'compound-entry',
-    'workflow.compound-exit': 'compound-exit',
-    'workflow.circuit-open': 'circuit-open',
-    'workflow.cancel': 'cancel',
-    'workflow.cleanup': 'cleanup',
-    'phase.entered': 'phase.entered',
-    'phase.exited': 'phase.exited',
-    'phase.blocked': 'phase.blocked',
-  };
-
-  for (const admissionType of ADMISSION_EVENT_TYPE_VALUES) {
-    reverseMap[admissionType] = admissionType;
-  }
-
-  return reverseMap[externalType] ?? externalType;
+  if (externalType === 'workflow.transition') return 'transition';
+  if (externalType === 'workflow.fix-cycle') return 'fix-cycle';
+  return externalType;
 }
 
 /** Returns the N most recent events from the event store. */

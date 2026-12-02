@@ -43,7 +43,7 @@ interface StaticAnalysisArgs extends ProfiledGateArgs {
   readonly repoRoot?: string;
   /**
    * Explicit agent worktree path, which `repoRoot: 'auto'` uses first.
-   * When it is absent, `'auto'` uses the latest `worktree.created` event for `taskId`.
+   * It is required with `repoRoot: 'auto'`.
    */
   readonly worktreePath?: string;
   readonly taskId?: string;

@@ -2,16 +2,12 @@
   "version": 1,
   "instrument": "tools/audit/gates/check-type-debt.mjs",
   "censusHash": "82c0aa3167a214b89f747e2f70b16ba2a536577a322f16aa21ae8268ce1e6da1",
-  "generatedAt": "2026-11-30T00:08:38.963Z",
+  "generatedAt": "2026-12-02T06:07:40.496Z",
   "generatedVia": "node tools/audit/gates/check-type-debt.mjs --update",
   "files": {
     "src/adapters/cli/schema-to-flags.ts": 2,
-    "src/adapters/mcp/mcp.ts": 1,
-    "src/contract/bindings/binding-table.ts": 1,
     "src/contract/capsule/kernel-derivation.ts": 1,
-    "src/contract/oracle/fixtures.ts": 1,
     "src/dispatch/core/dispatch.ts": 1,
-    "src/dispatch/tasks-augmented.ts": 3,
     "src/events/subscriptions.ts": 1,
     "src/format.ts": 3,
     "src/projections/cursor.ts": 1,
@@ -20,8 +16,6 @@
     "src/projections/workflow-state/index.ts": 1,
     "src/verbs/composite.ts": 3,
     "src/verbs/resolve-state.ts": 1,
-    "src/verbs/worktree/projections/index.ts": 1,
-    "src/workflow/admission/edge-condition.ts": 1,
     "src/workflow/admission/freeze-requirements.ts": 2,
     "src/workflow/capabilities/elicitation.ts": 1
   }

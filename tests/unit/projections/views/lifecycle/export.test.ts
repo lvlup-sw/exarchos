@@ -436,22 +436,19 @@ const VIEW_ONLY_TYPES: ReadonlySet<string> = new Set([
   'tool.completed',
 ]);
 
-/** Appends the rows that a retired view consumed, as an old log holds them. */
+/** Seed old rows directly in SQLite. The current catalog rejects new appends of these types. */
 async function seedViewOnlyRows(streamId: string): Promise<void> {
-  await eventStore.append(streamId, { type: 'shepherd.started', data: { featureId: streamId } });
-  await eventStore.append(streamId, {
-    type: 'shepherd.iteration',
-    data: { iteration: 1, prsAssessed: 2, fixesApplied: 1, status: 'tending' },
-  });
-  await eventStore.append(streamId, {
-    type: 'worktree.created',
-    data: { taskId: 't1', path: '/tmp/wt-t1', branch: 'feat/t1' },
-  });
-  await eventStore.append(streamId, { type: 'tool.invoked', data: { tool: 'remit_view' } });
-  await eventStore.append(streamId, {
-    type: 'tool.completed',
-    data: { tool: 'remit_view', durationMs: 4, responseBytes: 120, tokenEstimate: 30 },
-  });
+  const rows = [
+    { type: 'shepherd.started', data: { featureId: streamId } },
+    { type: 'shepherd.iteration', data: { iteration: 1, prsAssessed: 2, fixesApplied: 1, status: 'tending' } },
+    { type: 'worktree.created', data: { taskId: 't1', path: '/tmp/wt-t1', branch: 'feat/t1' } },
+    { type: 'tool.invoked', data: { tool: 'remit_view' } },
+    { type: 'tool.completed', data: { tool: 'remit_view', durationMs: 4, responseBytes: 120, tokenEstimate: 30 } },
+  ];
+  const result = await eventStore.getAppender().appendUnkeyed(
+    streamId, rows.map(row => ({ ...row, schemaVersion: '1.0' })),
+  );
+  expect(result.ok).toBe(true);
 }
 
 /**

@@ -24,7 +24,6 @@ import { processObservationalGitPath } from '../../utils/git-tree.js';
 import { loadPreparedCustody, selectPreparedAuthority } from '../../workflow/capsule/prepared-custody.js';
 import { WorkflowStartedData, type WorkflowEvent } from '../../events/schemas.js';
 import { foldWorkflowState } from '../../projections/guard-input/fold.js';
-import { createWorktreesReducer } from '../worktree/projections/worktrees.js';
 import { ContentDigestV1Schema } from '../../workflow/admission/types.js';
 import type { CommandResult } from '../pure/static-analysis.js';
 import type { ToolResult } from '../../format.js';
@@ -76,12 +75,6 @@ export function removeProbeScratch(scratchDir: string): void {
     return;
   }
 }
-
-/**
- * The singleton stream of the worktree registry, as the worktree manager names it.
- * The executor does not import the manager, because the manager loads the storage backend.
- */
-const WORKTREE_REGISTRY_STREAM = 'worktrees';
 
 /** The time cap of one leg when the check names none. */
 export const DEFAULT_LEG_TIMEOUT_MS = 600_000;
@@ -165,7 +158,7 @@ export interface IntegrationCheckSubject {
  * One request of one check. The plan holds every approved leg, and the coordinate binds a task segment.
  * A check with no stream is a standalone check, and it runs in any registered branch checkout.
  * A check of a stream with a prepared scope runs only in a worktree of that repository.
- * A check of a stream with no prepared scope runs only in a worktree of the workflow repository or a registered worktree of the workflow.
+ * Without a prepared scope, the workflow repository and the recorded checkout determine where the check can run.
  */
 export interface ApprovedCheckRequest {
   readonly eventStore: EventStore;
@@ -439,9 +432,9 @@ function stateWorktreePaths(events: readonly WorkflowEvent[]): readonly string[]
 
 /**
  * True when the checkout belongs to a workflow with no prepared scope.
- * The checkout must be in the repository that the workflow start names, a worktree of the workflow state, or a registered worktree of the workflow.
+ * The checkout must belong to the repository that the workflow start names or to a worktree named in workflow state.
  */
-async function workflowHoldsCheckout(eventStore: EventStore, streamId: string, events: readonly WorkflowEvent[], checkout: string,
+async function workflowHoldsCheckout(events: readonly WorkflowEvent[], checkout: string,
   repository: string): Promise<boolean> {
   for (const event of events) {
     const started = event.type === 'workflow.started' ? WorkflowStartedData.safeParse(event.data) : undefined;
@@ -449,11 +442,6 @@ async function workflowHoldsCheckout(eventStore: EventStore, streamId: string, e
     if (repoRoot !== undefined && await samePath(repoRoot, repositoryKey(repository))) return true;
   }
   for (const path of stateWorktreePaths(events)) if (await samePath(path, checkout)) return true;
-  const reducer = createWorktreesReducer();
-  const registry = (await eventStore.query(WORKTREE_REGISTRY_STREAM)).reduce((state, event) => reducer.apply(state, event), reducer.initial);
-  for (const entry of Object.values(registry.worktrees)) {
-    if (entry.featureId === streamId && (await samePath(entry.path, checkout) || entry.worktreeId === checkout)) return true;
-  }
   return false;
 }
 
@@ -494,9 +482,9 @@ async function observeWorkingDirectory(request: WorkingDirectoryTerms): Promise<
     if (scoped !== undefined && !await samePath(scoped.repository, value.repository)) {
       return { kind: 'refused', reason: 'The working directory is not a worktree of the repository that the workflow prepared.' };
     }
-    if (scoped === undefined && eventStore !== undefined && streamId !== undefined && events !== undefined
-      && !await workflowHoldsCheckout(eventStore, streamId, events, checkout, value.repository)) {
-      return { kind: 'refused', reason: 'The working directory is not a registered worktree of the workflow or a worktree of its repository.' };
+    if (scoped === undefined && events !== undefined
+      && !await workflowHoldsCheckout(events, checkout, value.repository)) {
+      return { kind: 'refused', reason: 'The working directory is not a worktree of the workflow or its repository.' };
     }
     const integration = request.integration;
     if (integration !== undefined && (scoped === undefined || !await samePath(scoped.checkout, checkout))) {

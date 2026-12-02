@@ -82,10 +82,6 @@ describe('EmissionDerivation — source follows the tier, and cannot be authored
    * The case builds the registry again from the inputs that `schemas.ts` uses and compares each entry.
    * A hand-written registry that drifts from the annotations fails here. The counts come first,
    * because an empty catalog makes the comparison vacuous. The live catalog has no standing exception.
-   *
-   * `benchmark.completed` is `capability` and `planned`, so its lifecycle gives the source.
-   * With an `active` lifecycle, the tier gives `'auto'`, a claim that an effect provider appends the event.
-   * No module appends that event, so the claim is false.
    */
   it('EmissionDerivation_LiveRegistry_IsTheDerivationOfEveryAnnotation', () => {
     const rebuilt = deriveEmissionRegistry(EventTypes, ANNOTATED_EVENTS.registrationOf);
@@ -101,7 +97,7 @@ describe('EmissionDerivation — source follows the tier, and cannot be authored
 
     expect(tierSourceDisagreements(EVENT_EMISSION_REGISTRY)).toEqual([]);
 
-    expect(EVENT_EMISSION_REGISTRY['benchmark.completed']).toBe('planned');
+    expect(Object.values(EVENT_EMISSION_REGISTRY)).toEqual(EventTypes.map(() => 'auto'));
   });
 
   /** A moved or renamed catalog resolves zero event types. An empty registry reads as "no event has a source". */

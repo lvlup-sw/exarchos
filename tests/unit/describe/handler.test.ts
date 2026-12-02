@@ -150,31 +150,29 @@ describe('handleDescribe', () => {
 
 describe('handleEventTypeDescribe', () => {
   it('EventTypeDescribe_ValidType_ReturnsSchemaSourceAndBuiltIn', async () => {
-    const result = await handleEventTypeDescribe(['shepherd.iteration']);
+    const result = await handleEventTypeDescribe(['task.failed']);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, Record<string, unknown>>;
-    expect(data).toHaveProperty('shepherd.iteration');
-    const desc = data['shepherd.iteration'];
+    expect(data).toHaveProperty('task.failed');
+    const desc = data['task.failed'];
     expect(desc).toMatchObject({
-      source: 'retired',
+      source: 'auto',
       isBuiltIn: true,
       schema: {
         properties: {
-          iteration: { type: 'integer' },
-          prsAssessed: { type: 'integer' },
-          fixesApplied: { type: 'integer' },
-          status: { type: 'string' },
+          taskId: { type: 'string' },
+          error: { type: 'string' },
         },
       },
     });
   });
 
   it('EventTypeDescribe_MultipleTypes_ReturnsAll', async () => {
-    const result = await handleEventTypeDescribe(['team.spawned', 'workflow.started']);
+    const result = await handleEventTypeDescribe(['task.assigned', 'workflow.started']);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(Object.keys(data)).toHaveLength(2);
-    expect(data).toHaveProperty('team.spawned');
+    expect(data).toHaveProperty('task.assigned');
     expect(data).toHaveProperty('workflow.started');
   });
 
@@ -213,7 +211,7 @@ describe('handleEventDescribe', () => {
   });
 
   it('EventDescribe_EventTypesOnly_ReturnsEventSchemas', async () => {
-    const result = await handleEventDescribe({ eventTypes: ['shepherd.iteration'] }, eventTool.actions);
+    const result = await handleEventDescribe({ eventTypes: ['task.failed'] }, eventTool.actions);
     expect(result.success).toBe(true);
     const data = result.data as Record<string, unknown>;
     expect(data).toHaveProperty('eventTypes');
@@ -222,7 +220,7 @@ describe('handleEventDescribe', () => {
 
   it('EventDescribe_BothActionsAndEventTypes_ReturnsBoth', async () => {
     const result = await handleEventDescribe(
-      { actions: ['describe'], eventTypes: ['team.spawned'] },
+      { actions: ['describe'], eventTypes: ['task.assigned'] },
       eventTool.actions,
     );
     expect(result.success).toBe(true);

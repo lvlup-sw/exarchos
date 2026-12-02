@@ -17,8 +17,7 @@ import {
   type GuardInput,
   type GuardInputOptions,
 } from '../../../../src/projections/guard-input/fold.js';
-import { tallyPlanRevisions } from '../../../../src/projections/shared/plan-revision-count.js';
-import { projectStateToFacts } from '../../../../src/workflow/admission/legacy-state-translation.js';
+import { completionFactsOf } from '../../../../src/workflow/stages/facts.js';
 import { resolveGateSet } from '../../../../src/workflow/phase-kind.js';
 
 /** The stream id of the rows of this file. */
@@ -195,54 +194,6 @@ describe('the guard fold', () => {
   });
 
   /**
-   * The facts step counts the plan revisions from `_events` of the input, so the count is the tally of the rows.
-   * Three dispatches and one revise row give 2. The projection field `planReview.revisionCount` gives 3, and the facts do not read it.
-   */
-  it('FoldGuardInput_TheRevisionCount_IsTheTallyOfTheRows', () => {
-    const rows = [
-      row(1, 'workflow.started', { featureId: FEATURE_ID, workflowType: 'feature' }),
-      row(2, 'workflow.transition', { featureId: FEATURE_ID, from: 'plan', to: 'plan-review', trigger: 'execute-transition' }),
-      row(3, 'workflow.plan-review-dispatched', { featureId: FEATURE_ID, ordinal: 0 }),
-      row(4, 'workflow.plan-review-dispatched', { featureId: FEATURE_ID, ordinal: 1 }),
-      row(5, 'workflow.plan-review-dispatched', { featureId: FEATURE_ID, ordinal: 2 }),
-      row(6, 'workflow.plan-revision', { featureId: FEATURE_ID }),
-    ];
-
-    const input = foldGuardInput(rows, { config: { maxPlanRevisions: 2 } });
-    const facts = projectStateToFacts(input).fields;
-
-    expect(tallyPlanRevisions(rows).revisions).toBe(2);
-    expect(facts['planReview.revisionCount']).toBe(2);
-    expect(facts['policy.maxPlanRevisions']).toBe(2);
-    expect(facts['planReview.revisionsExhausted']).toBe(true);
-    expect(foldWorkflowState(rows)).toMatchObject({ planReview: { revisionCount: 3 } });
-  });
-
-  /**
-   * Each terminal merge row gives the orchestrator phase. A failed preflight gives `aborted`, and an execution gives `completed`.
-   * A recovery and the retired rollback give `rolled-back`. A passing preflight gives no orchestrator block.
-   */
-  it('FoldGuardInput_TheFourMergeRows_GiveTheOrchestratorPhase', () => {
-    const cases: readonly { readonly type: string; readonly data: Record<string, unknown>; readonly phase: string }[] = [
-      { type: 'merge.preflight', data: { taskId: 't1', passed: false }, phase: 'aborted' },
-      { type: 'merge.executed', data: { taskId: 't1', mergeSha: 'abc1234' }, phase: 'completed' },
-      { type: 'merge.recovered', data: { taskId: 't1', recoveryPointSha: 'def5678' }, phase: 'rolled-back' },
-      { type: 'merge.rollback', data: { taskId: 't1', rollbackSha: 'def5678' }, phase: 'rolled-back' },
-    ];
-
-    const phases = cases.map(({ type, data }) => {
-      const input = foldGuardInput([...delegateRows(), row(4, type, data)]);
-      return { type, orchestrator: input.mergeOrchestrator };
-    });
-    const passingPreflight = foldGuardInput([...delegateRows(), row(4, 'merge.preflight', { taskId: 't1', passed: true })]);
-
-    expect(phases).toEqual(
-      cases.map(({ type, phase }) => ({ type, orchestrator: expect.objectContaining({ phase, taskId: 't1' }) })),
-    );
-    expect(Object.hasOwn(passingPreflight, 'mergeOrchestrator')).toBe(false);
-  });
-
-  /**
    * With `config`, the fold computes the config from its own tier and boundary status.
    * Only the high-tier stream gets the mutation fields.
    */
@@ -318,24 +269,12 @@ describe('the guard input of the settlement stages', () => {
   const settledRow = (sequence: number, fields: Record<string, unknown>): WorkflowEvent =>
     row(sequence, 'execution.settled', { operationId: `settle:${sequence}`, ...fields });
 
-  /** The injected required reviews are satisfied only when the critic claim names each required dimension and each passes. */
-  it('GuardInput_CriticDimensions_FillTheRequiredReviews', () => {
-    const rows = [...delegateRows(),
-      settledRow(4, { critic: { stepId: 'review', verdict: 'APPROVED', tip: TIP, dimensions: { spec: true, quality: true } } })];
-    const satisfied = projectStateToFacts({ ...foldGuardInput(rows, { config: { requiredReviews: ['review', 'spec', 'quality'] } }) });
-    expect(satisfied.fields['reviews.requiredSatisfied']).toBe(true);
-    const missing = projectStateToFacts({ ...foldGuardInput(rows, { config: { requiredReviews: ['review', 'security'] } }) });
-    expect(missing.fields['reviews.requiredSatisfied']).toBe(false);
-    const defaults = projectStateToFacts({ ...foldGuardInput(rows, { config: {} }) });
-    expect(defaults.fields['reviews.requiredSatisfied']).toBe(true);
-  });
-
   /** A boundary on a settlement record gives the fact, and a stream with no boundary gives false. */
   it('GuardInput_Boundary_GivesTheSynthesisBoundaryFact', () => {
-    const without = projectStateToFacts({ ...foldGuardInput(delegateRows(), { config: {} }) });
-    expect(without.fields['synthesis.boundaryReached']).toBe(false);
+    const without = completionFactsOf({ ...foldGuardInput(delegateRows(), { config: {} }) });
+    expect(without['synthesis.boundaryReached']).toBe(false);
     const rows = [...delegateRows(), settledRow(4, { boundary: { ref: 'refs/heads/integration', tip: TIP, suiteEvidenceDigest: 'e'.repeat(64) } })];
-    const reached = projectStateToFacts({ ...foldGuardInput(rows, { config: {} }) });
-    expect(reached.fields['synthesis.boundaryReached']).toBe(true);
+    const reached = completionFactsOf({ ...foldGuardInput(rows, { config: {} }) });
+    expect(reached['synthesis.boundaryReached']).toBe(true);
   });
 });

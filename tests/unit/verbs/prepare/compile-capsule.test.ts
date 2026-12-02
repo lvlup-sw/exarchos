@@ -10,7 +10,7 @@ import { resolveCapsuleReferences } from '../../../../src/contract/capsule/capsu
 import { RemitCapsuleV1Schema } from '../../../../src/contract/capsule/remit-capsule.js';
 import { DesignRevisedData, type DesignRevised } from '../../../../src/events/schemas.js';
 import { bindCatalogInvariants } from '../../../../src/verbs/prepare/bind-authority.js';
-import { builtInWorkflowAuthority } from '../../../../src/verbs/prepare/built-in-authority.js';
+import { builtInWorkflowAuthority } from '../../../../src/workflow/stages/authority.js';
 import {
   compileDelegationCapsule,
   PREPARE_COMPILER_VERSION,
@@ -18,7 +18,7 @@ import {
   type AcceptedDesignChange,
   type CompileCapsuleInput,
 } from '../../../../src/verbs/prepare/compile-capsule.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
+import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import {
   partitionDelegationBatch,
   type DelegationBatch,
@@ -26,8 +26,8 @@ import {
 import { adjudicateSettlement } from '../../../../src/verbs/settle/adjudicate.js';
 import { resolveVerificationPolicy } from '../../../../src/workflow/verification-policy-resolver.js';
 
-function featureDefinition(): NonNullable<ReturnType<typeof lowerBuiltInDefinition>> {
-  const lowered = lowerBuiltInDefinition('feature');
+function featureDefinition(): ReturnType<typeof fixtureStageKernel> {
+  const lowered = fixtureStageKernel();
   if (lowered === undefined) throw new Error('the feature workflow did not lower');
   return lowered;
 }

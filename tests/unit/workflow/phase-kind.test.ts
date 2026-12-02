@@ -10,9 +10,8 @@ import { resolveVerificationPolicy } from '../../../src/workflow/verification-po
 import type { RiskTier } from '../../../src/workflow/verification-policy.js';
 import { TOOL_REGISTRY } from '../../../src/registry.js';
 import { getRequiredReviews } from '../../../src/workflow/review-contract.js';
-import { BUILT_IN_WORKFLOW_TYPES, builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
-import { compileDecideDefinition } from '../../../src/workflow/decide/edges.js';
-
+import { BUILT_IN_WORKFLOW_TYPES } from '../../../src/workflow/stages/template.js';
+import { STAGE_PATHS, phaseKindOfStage } from '../../../src/workflow/stages/template.js';
 /** The plan checks that prepare runs at the standard depth: each prepare plan check row except the deep exploration check. */
 function standardPreparePlanChecks(): ReadonlySet<string> {
   return new Set([
@@ -348,23 +347,16 @@ describe('synthesis-readiness resolver (DR-9)', () => {
 
 /** Gate sets bind to the phase kind, not to the workflow type and phase name. */
 describe('INV-6 cross-workflow-type acceptance', () => {
-  function stepsOf(type: (typeof BUILT_IN_WORKFLOW_TYPES)[number]) {
-    return compileDecideDefinition(type, builtInDefinition(type)).steps;
-  }
-
-  it('PlanKind_DebugRcaAndFeaturePlanReview_ResolveIdenticalGateSet', () => {
-    expect(stepsOf('feature').find((step) => step.stepId === 'plan-review')?.kind).toBe('PLAN');
-    expect(stepsOf('debug').find((step) => step.stepId === 'rca')?.kind).toBe('PLAN');
+  it('PlanKind_FeatureAndDebug_ResolveIdenticalGateSet', () => {
     const featurePlan = resolveGateSet('PLAN', { riskTier: 'medium', boundaryTouching: false, workflowType: 'feature' });
     const debugPlan = resolveGateSet('PLAN', { riskTier: 'medium', boundaryTouching: false, workflowType: 'debug' });
     expect(featurePlan).toEqual(debugPlan);
   });
 
   it('EveryAtomicPhase_AcrossAllWorkflowTypes_ResolvesWithoutThrowing', () => {
+    const kinds = [...new Set(STAGE_PATHS.flatMap((path) => path.stages.map((stage) => phaseKindOfStage(stage.kind))))];
     for (const type of BUILT_IN_WORKFLOW_TYPES) {
-      for (const step of stepsOf(type)) {
-        const kind = step.kind;
-        if (kind === undefined) continue;
+      for (const kind of kinds) {
         expect(() => resolveGateSet(kind, { riskTier: 'high', boundaryTouching: true, workflowType: type })).not.toThrow();
       }
     }

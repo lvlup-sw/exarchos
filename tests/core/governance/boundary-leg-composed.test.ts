@@ -12,7 +12,6 @@
  * The integration tier must not mock the wiring, and a public call of a step name gets its retired row.
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
-import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import * as path from 'node:path';
@@ -22,7 +21,7 @@ import { deriveLocalOperatorIdentity } from '../../../src/dispatch/caller-identi
 import { findLocalDepcruise } from '../../../src/config/boundary-adapters.js';
 import { rmrfAsync } from '../../../tools/test-helpers/temp-dir.js';
 import { scopedRepository, type FixtureFiles } from '../../helpers/scoped-repository.js';
-import { seedWorkflowStart } from '../../helpers/seed-workflow.js';
+import { seedPatch, seedWorkflowStart } from '../../helpers/seed-workflow.js';
 
 vi.mock('../../../src/registry.js', async (importOriginal) =>
   (await import('../../helpers/internal-step-registry.js')).withInternalStepRegistry(await importOriginal()));
@@ -104,7 +103,7 @@ function modules(base: string, violation: boolean): FixtureFiles {
  * The local check executor runs a direct call only in the root of a branch checkout with a clean tree.
  * So the fixture is a committed Git repository.
  * Its `.gitignore` keeps the `node_modules` link of a local install out of the tree.
- * The workflow has no prepared scope, so a direct call runs only in a worktree of the workflow. The worktree registry names the checkout for the workflow.
+ * The direct checks have no prepared scope. The workflow state binds each fixture checkout.
  */
 async function fixture(opts: FixtureOptions): Promise<string> {
   const files: Record<string, string> = {
@@ -124,8 +123,7 @@ async function fixture(opts: FixtureOptions): Promise<string> {
   const repository = await scopedRepository({ integrationBranch: 'gov-boundary-fixture', files });
   scratchDirs.push(repository.root);
   const dir = repository.checkout;
-  await harness.appendEvent('worktrees', { type: 'worktree.adopted', data: { worktreeId: dir, path: dir, featureId: FEATURE_ID,
-    operationId: randomUUID(), ownerPid: null, ownerStartedAt: null } });
+  await seedPatch(harness.eventStore, FEATURE_ID, { worktrees: { fixture: { path: dir } } });
   if (opts.localInstall) {
     await fs.symlink(CHECKOUT_NODE_MODULES, path.join(dir, 'node_modules'), process.platform === 'win32' ? 'junction' : 'dir');
   }

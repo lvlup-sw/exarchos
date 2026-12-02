@@ -397,11 +397,6 @@ describe('Oneshot workflow type and schema', () => {
     }
   });
 
-  it('workflowTypeSchema_getValidWorkflowTypesIncludesOneshot', async () => {
-    const { getValidWorkflowTypes } = await import('../../../src/workflow/schemas.js');
-    expect(getValidWorkflowTypes()).toContain('oneshot');
-  });
-
   it('oneshotStateSchema_acceptsValidState', async () => {
     const { WorkflowStateSchema } = await import('../../../src/workflow/schemas.js');
     const input = {

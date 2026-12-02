@@ -71,7 +71,7 @@ import {
 } from '../../../../src/verbs/gates/durable-gate-producer.js';
 import { runGate } from '../../../../src/verbs/gates/gate-runner.js';
 import { SKIPPED_BY_POLICY } from '../../../../src/verbs/gates/gate-utils.js';
-import { builtInWorkflowAuthority } from '../../../../src/verbs/prepare/built-in-authority.js';
+import { builtInWorkflowAuthority } from '../../../../src/workflow/stages/authority.js';
 import { commitPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { resolveWorkflowState } from '../../../../src/verbs/resolve-state.js';
 import {

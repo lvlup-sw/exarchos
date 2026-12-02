@@ -107,7 +107,6 @@ describe('copyWorkflowStream', () => {
       correlationId: 'correlation-seeded',
       causationId: 'causation-seeded',
       agentId: 'agent-seeded',
-      agentRole: 'implementer',
       source: 'replay-self-test',
     };
     await appendKeyed([seeded], 'key-seeded');
@@ -278,7 +277,7 @@ describe('copyWorkflowStream', () => {
       [
         { type: 'state.patched', data: { featureId: STREAM, fields: ['synthesis'], patch: {} }, idempotencyKey: 'trail-patch' },
         {
-          type: 'workflow.cleanup',
+          type: 'workflow.transition',
           data: { featureId: STREAM, from: 'synthesize', to: 'completed', trigger: 'cleanup' },
           idempotencyKey: 'trail-complete',
         },

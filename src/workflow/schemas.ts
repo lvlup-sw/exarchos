@@ -1,8 +1,9 @@
 import { z } from 'zod';
 import { coercedStringArray } from '../coerce.js';
+import { isBuiltInWorkflowType } from './stages/template.js';
 
 /**
- * The handoff payload of the checkpoint dispatch input. It matches `HandoffEntryData` in `events/schemas.ts`.
+ * The handoff payload of the checkpoint dispatch input.
  * A change to one needs the same change to the other. This file cannot import it, because `events/schemas.ts` imports this file.
  * `z.strictObject` rejects unknown keys, so a malformed payload fails validation and is not truncated silently.
  */
@@ -230,7 +231,7 @@ export const MergeOrchestratorStateSchema = z.object({
   /** A terminal-failure descriptor. Explicit fields give consumers strong types, so they do not depend on `.passthrough()`. */
   reason: z.enum(['merge-failed', 'verification-failed', 'timeout']).optional(),
   recoveryErrorDetail: z.string().min(1).optional(),
-  /** The recovery outcome of a rolled-back merge, with the values of `MergeRollbackData.recoveryError`. */
+  /** The recovery outcome of a rolled-back merge in stored workflow state. */
   recoveryError: z
     .enum(['reset-keep-blocked', 'reset-failed', 'unexpected-mid-merge-drift'])
     .optional(),
@@ -269,45 +270,12 @@ export const ArtifactsSchema = z.object({
 
 export const FeatureIdSchema = z.string().min(1).regex(/^[a-z0-9-]+$/);
 
-const BUILT_IN_WORKFLOW_TYPES = ['feature', 'debug', 'refactor', 'oneshot', 'discovery'] as const;
-const customWorkflowTypes = new Set<string>();
-
 /** Stored names decode without process registration, including historical prototype names. */
 export const DurableWorkflowTypeSchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 
-export const WorkflowTypeSchema = z.string().refine(
-  (val) => (BUILT_IN_WORKFLOW_TYPES as readonly string[]).includes(val) || customWorkflowTypes.has(val),
-  { message: 'Invalid workflow type' },
-);
-
-/**
- * Extend the WorkflowTypeSchema to accept a custom workflow type name.
- * Validates that the name is non-empty, lowercase kebab-case, and not a built-in type.
- */
-export function extendWorkflowTypeEnum(name: string): void {
-  const trimmed = name.trim();
-  if (!trimmed || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(trimmed)) {
-    throw new Error(`Invalid custom workflow type name: '${name}'. Must be non-empty lowercase kebab-case.`);
-  }
-  if ((BUILT_IN_WORKFLOW_TYPES as readonly string[]).includes(trimmed)) {
-    throw new Error(`Cannot extend built-in workflow type: '${trimmed}'`);
-  }
-  customWorkflowTypes.add(trimmed);
-}
-
-/**
- * Remove a custom workflow type from the schema. Used for test cleanup.
- */
-export function unextendWorkflowTypeEnum(name: string): void {
-  customWorkflowTypes.delete(name);
-}
-
-/**
- * Get all currently valid workflow type names (built-in + custom).
- */
-export function getValidWorkflowTypes(): readonly string[] {
-  return [...BUILT_IN_WORKFLOW_TYPES, ...customWorkflowTypes];
-}
+export const WorkflowTypeSchema = z.string().refine(isBuiltInWorkflowType, {
+  message: 'Invalid workflow type',
+});
 
 const BaseWorkflowStateSchema = z.object({
   version: z.string().default('1.1'),
@@ -371,10 +339,10 @@ export const DiscoveryWorkflowStateSchema = BaseWorkflowStateSchema.extend({
 
 export const CustomWorkflowStateSchema = BaseWorkflowStateSchema.extend({
   workflowType: DurableWorkflowTypeSchema.refine(
-    (val) => !(BUILT_IN_WORKFLOW_TYPES as readonly string[]).includes(val),
+    (val) => !isBuiltInWorkflowType(val),
     { message: 'Must be a custom workflow type' },
   ),
-  /** A custom workflow defines its own phases in its configuration. */
+  /** Read the phase recorded by earlier versions that supported authored workflows. */
   phase: z.string(),
 });
 

@@ -14,7 +14,6 @@ import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared
 import { decodeExecuteIntentBundle } from '../../src/verbs/execute/run-bundle.js';
 import { decodeSettlementBundle } from '../../src/verbs/settle/settlement-bundle.js';
 import { normalize } from '../helpers/normalizers.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 import { rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { runCli, runCliAction } from '../helpers/cli-runner.js';
 import { scopedRepository, type FixtureFiles, type ScopedRepository } from '../helpers/scoped-repository.js';
@@ -220,7 +219,6 @@ async function withBootstrapRepository(
           scripts: { lint: OK, typecheck: OK, 'test:files': OK, 'test:run': OK },
         }),
         [PLAN_PATH]: text,
-        '.remit/workflows/release-check.json': JSON.stringify({ ...releaseCheckDefinition(), entryStepId: 'build' }),
       },
     });
     try {
@@ -232,9 +230,9 @@ async function withBootstrapRepository(
   });
 }
 
-function bootstrapCalls(featureId: string, checkout: string, designDigest: string, workflowType = 'feature') {
+function bootstrapCalls(featureId: string, checkout: string, designDigest: string) {
   const intent = {
-    mode: 'bootstrap', workflowType, baseRef: INTEGRATION_BRANCH, designRef: PLAN_PATH,
+    mode: 'bootstrap', workflowType: 'feature', baseRef: INTEGRATION_BRANCH, designRef: PLAN_PATH,
     approval: { decision: 'approved', verificationProfileDigest: approvedProfileDigest(checkout), designDigest },
   };
   return {
@@ -274,7 +272,7 @@ describe('packaged bootstrap parity', () => {
         expect(await rowCount(fixture, type), type).toBe(1);
       }
       const events = storedRows(env.stateDir, featureId, 'workflow.started');
-      expect(events).toMatchObject([{ schemaVersion: '1.1', data: { initialPhase: 'plan' } }]);
+      expect(events).toMatchObject([{ schemaVersion: '1.1', data: { initialPhase: 'delegate' } }]);
     });
   }, CASE_TIMEOUT_MS);
 
@@ -294,21 +292,21 @@ describe('packaged bootstrap parity', () => {
     });
   }, CASE_TIMEOUT_MS);
 
-  it('Dispatch_ColdUserType_UsesRecordedEntry', async () => {
+  it('Dispatch_ColdRead_UsesRecordedStageAfterPlanRemoval', async () => {
     await withBootstrapRepository(async (env, checkout, digest) => {
-      const featureId = 'cold-release-check';
-      const args = bootstrapCalls(featureId, checkout, digest, 'release-check');
+      const featureId = 'cold-feature';
+      const args = bootstrapCalls(featureId, checkout, digest);
       const prepared = await cli(env, args.cli);
       expect(prepared.exitCode, JSON.stringify(prepared.envelope)).toBe(0);
       expect(dataOf(prepared.envelope)).toMatchObject({
-        capsule: { graph: { tasks: [{ taskId: 'T-01', stepId: 'build' }] } },
+        capsule: { graph: { tasks: [{ taskId: 'T-01', stepId: 'delegate' }] } },
       });
-      await unlink(path.join(checkout, '.remit/workflows/release-check.json'));
+      await unlink(path.join(checkout, PLAN_PATH));
       const fixture = { env, featureId, worktree: checkout };
       expect(await rowCount(fixture, 'workflow.transition')).toBe(0);
       await withRequest(env, async (call) => {
         const described = await call('view', { action: 'inspect', featureId });
-        expect(dataOf(described)).toMatchObject({ featureId, state: { workflowType: 'release-check', phase: 'build' } });
+        expect(dataOf(described)).toMatchObject({ featureId, state: { workflowType: 'feature', phase: 'delegate' } });
       });
     });
   }, CASE_TIMEOUT_MS);

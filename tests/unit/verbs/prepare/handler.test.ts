@@ -52,7 +52,8 @@ import type { CatalogInvariant } from '../../../../src/verbs/prepare/bind-author
 import { WORKFLOW_COMPILER_VERSION } from '../../../../src/contract/capsule/compiler-policy.js';
 import { PREPARE_ECONOMY_BUDGET_TOKENS } from '../../../../src/verbs/prepare/economy.js';
 import { handlePrepare, planeExecutionCapabilities } from '../../../../src/verbs/prepare/handler.js';
-import { pinDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
+import { pinStagePath } from '../../../../src/workflow/stages/kernel.js';
+import { stagePathFor } from '../../../../src/workflow/stages/template.js';
 import type { ScopeGit } from '../../../../src/verbs/prepare/prepare-scope.js';
 import { commitPreparedCapsule, findPreparedCapsule } from '../../../../src/verbs/prepare/prepared-record.js';
 import { PREPARE_REFUSAL_CODES, type PreparedCapsuleReceipt } from '../../../../src/verbs/prepare/types.js';
@@ -65,7 +66,6 @@ import {
 } from '../../../../src/verbs/settle/settlement-bundle.js';
 import type { SettlementReceipt } from '../../../../src/verbs/settle/types.js';
 import { createInMemoryResolver } from '../../../../src/workflow/capabilities/resolver.js';
-import { builtInDefinition } from '../../../../src/workflow/definitions/built-in.js';
 import { seedLegacyStateFile } from '../../../helpers/seed-workflow.js';
 import { rmrfAsync } from '../../../../tools/test-helpers/temp-dir.js';
 import { inScopeObserver } from '../../../helpers/scoped-capsule.js';
@@ -755,7 +755,9 @@ describe('prepare — the compilation endpoint', () => {
     expect(receipt.capsule.graph.tasks.map((t) => t.taskId)).toEqual(PLAN.map(({ id }) => id));
     expect(receipt.capsule.graph.dependencies).toEqual([{ from: 'T-1', to: 'T-2' }, { from: 'T-3', to: 'T-4' }]);
     expect(receipt.capsuleDigest).toBe(capsuleDigest(receipt.capsule));
-    expect(receipt.definitionVersion).toBe(pinDefinition('feature', builtInDefinition('feature')).definitionVersion);
+    const featurePath = stagePathFor('feature', {});
+    expect(featurePath).toBeDefined();
+    expect(receipt.definitionVersion).toBe(pinStagePath(featurePath!).definitionVersion);
 
     const rows = await preparedRows();
     expect(rows).toHaveLength(1);
@@ -1106,7 +1108,9 @@ describe('prepare — the compilation endpoint', () => {
       identity: { ...current.capsule.identity, designVersion: earlierId, capsuleVersion: 2 },
       provenance: { ...current.capsule.provenance, compilerVersion: EARLIER_COMPILER_VERSION },
     };
-    const pinned = pinDefinition('feature', builtInDefinition('feature'));
+    const featurePath = stagePathFor('feature', {});
+    expect(featurePath).toBeDefined();
+    const pinned = pinStagePath(featurePath!);
     const stored = await runWithDispatchContext(correlation(), () =>
       commitPreparedCapsule(wiring(), {
         streamId: STREAM,

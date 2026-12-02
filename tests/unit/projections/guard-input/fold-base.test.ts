@@ -166,7 +166,7 @@ describe('the base fold and the map of the guard events', () => {
     const rows: WorkflowEvent[] = [
       row(2, 'workflow.transition', { from: 'plan', to: 'plan-review', trigger: 'execute-transition' }),
       row(6, 'task.completed', { taskId: 't1', worktree: 'worktrees/t1' }),
-      { streamId: FEATURE_ID, sequence: 8, timestamp: '2026-11-10T10:07:00.000Z', type: 'workflow.checkpoint', schemaVersion: '1.0' },
+      { streamId: FEATURE_ID, sequence: 8, timestamp: '2026-11-10T10:07:00.000Z', type: 'state.patched', schemaVersion: '1.0' },
     ];
 
     expect(toGuardEvents(rows)).toStrictEqual([
@@ -186,7 +186,7 @@ describe('the base fold and the map of the guard events', () => {
         metadata: { taskId: 't1', worktree: 'worktrees/t1' },
       },
       {
-        type: 'checkpoint',
+        type: 'state.patched',
         timestamp: '2026-11-10T10:07:00.000Z',
         metadata: {},
       },

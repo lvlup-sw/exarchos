@@ -1,4 +1,4 @@
-// @oracle-sources: ../../../src/events/append-site-census.ts, ../../../src/events/registration-validate.ts
+// @oracle-sources: ../../../tools/conformance/src/append-site-census.ts, ../../../src/events/registration-validate.ts
 // The two sources are independent. The census measures the appends in the tree, and
 // `registration-validate` supplies the declared action edges. `module-emissions` is reachable
 // from `registration-validate`, so it is a derived authority and not a second source.
@@ -12,23 +12,28 @@
 // - The module-emission arm has no baseline. A stale row fails immediately.
 
 import { describe, it, expect } from 'vitest';
+import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
-import { scanAppendSites, type AppendSiteCensus } from '../../../src/events/append-site-census.js';
+import { scanAppendSites, type AppendSiteCensus } from '../../../tools/conformance/src/append-site-census.js';
 import {
   ACTION_APPEND_OWNERSHIP,
   UNRESOLVED_ACTION_EVENT_ALLOWANCE,
   auditActionOwnedAppends,
   auditEmitterClosure,
   reasonedAbstentions,
-} from '../../../src/events/emitter-closure-audit.js';
+} from '../../../tools/conformance/src/emitter-closure-audit.js';
 import {
   MODULE_EMISSIONS,
   type ModuleEmission,
 } from '../../../src/events/module-emissions.js';
 import { declaredEmissionEdges } from '../../../src/events/registration-validate.js';
 import { EVIDENCE_DISCRIMINANT_CONSTANTS } from '../../../src/verbs/gates/gate-ownership-census.js';
-import { scanEvidenceEmission } from '../../../tools/test-helpers/evidence-emission-scanner.js';
+import { scanEventConstructors, scanEvidenceEmission } from '../../../tools/test-helpers/evidence-emission-scanner.js';
+import { EventTypes } from '../../../src/events/schemas.js';
+import { EVENT_ANNOTATIONS } from '../../../src/events/event-annotations.js';
+import { EXECUTION_SETTLED_SETTLEMENT, INTENT_EXECUTED_SETTLEMENT } from '../../../src/events/bundle/digest-references.js';
+import { DESIGN_REVISED_TYPE } from '../../../src/verbs/prepare/design-version.js';
 import { EnvelopeSchema } from '../../../src/contract/schemas/envelope.js';
 import { none, type ActionContract } from '../../../src/registry/action-contract.js';
 import type { ActionAnnotations, CompositeTool } from '../../../src/registry.js';
@@ -37,6 +42,23 @@ import { z } from 'zod';
 import { listTrackedFiles, trackedFilesMissedBy } from '../../../tools/test-helpers/tracked-population.js';
 
 const SOURCE_ROOT = join(process.cwd(), 'src');
+
+/** These constructors compose durable rows before the shared appender sees their type. */
+const COMPOSED_WRITES = [
+  { fileName: 'dispatch/core/onboarding/reconcile.ts', callee: 'ctx.emit', argument: 0 },
+  { fileName: 'verbs/execute/executor.ts', callee: 'stampFromAmbient', argument: 0 },
+  { fileName: 'verbs/prepare/bootstrap.ts', callee: 'buildValidatedEvent', argument: 2 },
+  { fileName: 'verbs/prepare/prepared-record.ts', callee: 'stampFromAmbient', argument: 0 },
+  { fileName: 'verbs/settle/handler.ts', callee: 'stampFromAmbient', argument: 0 },
+  { fileName: 'workflow/design-record/bootstrap-plan.ts', callee: 'buildValidatedEvent', argument: 2 },
+  { fileName: 'workflow/stages/advance.ts', callee: 'push', argument: 0, direct: true },
+] as const;
+
+const COMPOSED_DISCRIMINANTS = new Map([
+  ['DESIGN_REVISED_TYPE', DESIGN_REVISED_TYPE],
+  ['EXECUTION_SETTLED_SETTLEMENT.type', EXECUTION_SETTLED_SETTLEMENT.type],
+  ['INTENT_EXECUTED_SETTLEMENT.type', INTENT_EXECUTED_SETTLEMENT.type],
+]);
 
 /**
  * The count of unresolved append sites for each module. The parser cannot reduce the
@@ -128,12 +150,12 @@ describe('emitter closure', () => {
     );
     const closure = auditEmitterClosure(census, declaredEmissionEdges());
 
-    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(17);
+    expect(closure.measuredSiteCount, 'no append site was measured').toBeGreaterThanOrEqual(16);
     expect(closure.explainedByAction, 'no site was explained by an action edge').toBeGreaterThan(7);
     expect(
       closure.explainedByModule,
       'no site was explained by the non-action surface',
-    ).toBeGreaterThanOrEqual(9);
+    ).toBeGreaterThanOrEqual(8);
 
     expect(closure.undeclared, 'an append site is undeclared').toEqual([]);
 
@@ -147,6 +169,25 @@ describe('emitter closure', () => {
       'the unresolved append census drifted from its pinned, shrink-only per-module baseline',
     ).toEqual(UNRESOLVED_BASELINE);
   }, 120_000);
+
+  it('EmitterClosure_EveryCatalogEvent_HasALiveWriter', async () => {
+    const [source, evaluations] = await Promise.all([
+      scanAppendSites(SOURCE_ROOT, scanEvidenceEmission, EVIDENCE_DISCRIMINANT_CONSTANTS),
+      scanAppendSites(join(process.cwd(), 'tools', 'evals'), scanEvidenceEmission, EVIDENCE_DISCRIMINANT_CONSTANTS),
+    ]);
+    const composed = await Promise.all(COMPOSED_WRITES.map(async (constructor) => {
+      const { fileName } = constructor;
+      const text = await readFile(join(SOURCE_ROOT, fileName), 'utf8');
+      return scanEventConstructors(text, { fileName, knownConstants: COMPOSED_DISCRIMINANTS }, constructor);
+    }));
+    const writers = new Set([
+      ...source.modulesByEvent.keys(),
+      ...[...evaluations.modulesByEvent.keys()].filter((event) => event.startsWith('eval.')),
+      ...composed.flatMap((sites) => sites.flatMap(({ discriminant }) => discriminant === undefined ? [] : [discriminant])),
+    ]);
+    expect(EventTypes.filter((event) => !writers.has(event))).toEqual([]);
+    expect([...writers].filter((event) => EVENT_ANNOTATIONS[event]?.lifecycle !== 'active').sort()).toEqual([]);
+  });
 
   /**
    * No exemption list applies. A row whose append is gone reads as coverage and covers nothing,

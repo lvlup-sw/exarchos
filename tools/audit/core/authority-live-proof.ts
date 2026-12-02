@@ -808,7 +808,7 @@ export const PHASE_EVENTS_SOURCES: {
   readonly prose: readonly string[];
 } = Object.freeze({
   contract: 'tools/audit/core/phase-events.ts',
-  roster: 'src/workflow/definitions/built-in.ts',
+  roster: 'src/workflow/stages/template.ts',
   /**
    * The skill trees that speak prepare and settle. They name no phase event, and
    * the scan keeps them at zero. A name that comes back opens the row again.
@@ -868,9 +868,9 @@ function unwrapParentheses(node: ts.Expression): ts.Expression {
 /** Measures the load-time call that checks each event-contract phase against the authored roster. */
 function measurePhaseKeyValidation(source: string, file: string, rosterSource: string): readonly MeasuredSite[] {
   const VALIDATOR = 'assertContractPhasesAreRegistered';
-  const ROSTER = 'builtInWorkflowStepIds';
+  const ROSTER = 'stageStepIds';
   const sourceFile = parseOrThrow(source, file, LABEL);
-  const rosterImport = namedImportsFrom(source, file, '../../../src/workflow/definitions/built-in.js').has(ROSTER);
+  const rosterImport = namedImportsFrom(source, file, '../../../src/workflow/stages/template.js').has(ROSTER);
   const rosterFile = parseOrThrow(rosterSource, PHASE_EVENTS_SOURCES.roster, LABEL);
   const rosterExport = rosterFile.statements.some((statement) =>
     ts.isFunctionDeclaration(statement) && statement.name?.text === ROSTER
@@ -906,7 +906,7 @@ function measurePhaseKeyValidation(source: string, file: string, rosterSource: s
 /**
  * Measures the phase-events boundary from source. `PHASE_EVENT_CONTRACTS`
  * declares which events the runtime emits. The contract checks its phase keys
- * against the authored built-in step roster at load time.
+ * against the stage table at load time.
  * A phase event name in the prepare and settle skills is an unbound prose
  * representation that the committed row does not list.
  */
@@ -928,7 +928,7 @@ export function measurePhaseEvents(sources: PhaseEventsSources): MeasuredBoundar
       binding: bindingFor(
         phaseValidation,
         PHASE_EVENTS_REPRESENTATION_IDS.authority,
-        'the load-time validator checks every contract phase against the authored built-in step roster',
+        'the load-time validator checks every contract phase against the stage table',
         'the phase-event contract can name a retired or unknown phase if this check loses its authored roster.',
       ),
       sites: phaseValidation,

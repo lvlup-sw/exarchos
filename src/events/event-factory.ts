@@ -9,9 +9,6 @@ export interface EventInput {
   correlationId?: string;
   causationId?: string;
   agentId?: string;
-  agentRole?: string;
-  tenantId?: string;
-  organizationId?: string;
   source?: string;
   schemaVersion?: string;
 }

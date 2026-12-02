@@ -47,10 +47,10 @@ describe('EventStore concurrent append atomicity (EFF-001)', () => {
 
     const writes = [
       ...Array.from({ length: PER_INSTANCE }, (_, i) =>
-        storeA.append(STREAM_ID, { type: 'task.progressed', data: { from: 'A', i } }),
+        storeA.append(STREAM_ID, { type: 'state.patched', data: { from: 'A', i } }),
       ),
       ...Array.from({ length: PER_INSTANCE }, (_, i) =>
-        storeB.append(STREAM_ID, { type: 'task.progressed', data: { from: 'B', i } }),
+        storeB.append(STREAM_ID, { type: 'state.patched', data: { from: 'B', i } }),
       ),
     ];
 
@@ -84,10 +84,10 @@ describe('EventStore concurrent append atomicity (EFF-001)', () => {
 
     await Promise.all([
       ...Array.from({ length: 10 }, () =>
-        storeA.append(STREAM_ID, { type: 'task.progressed', data: { from: 'A' } }),
+        storeA.append(STREAM_ID, { type: 'state.patched', data: { from: 'A' } }),
       ),
       ...Array.from({ length: 10 }, () =>
-        storeB.append(STREAM_ID, { type: 'task.progressed', data: { from: 'B' } }),
+        storeB.append(STREAM_ID, { type: 'state.patched', data: { from: 'B' } }),
       ),
     ]);
 
@@ -122,7 +122,7 @@ describe('EventStore startup sequence repair (EFF-001)', () => {
     const seedStore = new EventStore(stateDir);
     await seedStore.initialize();
     for (let i = 0; i < 5; i++) {
-      await seedStore.append(STREAM_ID, { type: 'task.progressed', data: { i } });
+      await seedStore.append(STREAM_ID, { type: 'state.patched', data: { i } });
     }
     seedStore.close?.();
 
@@ -184,7 +184,7 @@ describe('EventStore startup sequence repair (EFF-001)', () => {
     const seedStore = new EventStore(stateDir);
     await seedStore.initialize();
     for (let i = 0; i < 3; i++) {
-      await seedStore.append(STREAM_ID, { type: 'task.progressed', data: { i } });
+      await seedStore.append(STREAM_ID, { type: 'state.patched', data: { i } });
     }
     seedStore.close?.();
 

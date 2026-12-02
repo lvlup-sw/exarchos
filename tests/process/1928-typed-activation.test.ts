@@ -47,7 +47,7 @@ async function withActivation(work: (a: Activation) => Promise<void>): Promise<v
   await withRaceRepository(async f => {
     const log = path.join(f.controls, 'suite.log');
     const env = { FIXTURE_SUITE_LOG: log };
-    const request = await prepareRequest(f, { workflowType: 'release-check' });
+    const request = await prepareRequest(f);
     const prepared = data((await f.cli(request.cli, env)).envelope);
     expect(prepared).toMatchObject({ capsuleVersion: 1, capsule: {
       provenance: { compilerVersion: 'remit-prepare-10' }, settlementContract: { integration: { ref: INTEGRATION_REF } } } });

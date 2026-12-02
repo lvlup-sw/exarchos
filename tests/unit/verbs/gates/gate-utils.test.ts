@@ -70,64 +70,25 @@ describe('emitGateEvent', () => {
 });
 
 describe('resolveRepoRoot', () => {
-  function storeWith(events: Array<{ type: string; data: unknown }>): EventStore {
-    return { query: vi.fn().mockResolvedValue(events) } as unknown as EventStore;
-  }
-
-  it('resolveRepoRoot_NoRepoRoot_DefaultsToProcessCwd', async () => {
-    const store = storeWith([]);
-    const result = await resolveRepoRoot({ featureId: 'feat-1' }, store);
-    expect(result).toEqual({ ok: true, repoRoot: process.cwd() });
+  it('resolveRepoRoot_NoRepoRoot_DefaultsToProcessCwd', () => {
+    expect(resolveRepoRoot({})).toEqual({ ok: true, repoRoot: process.cwd() });
   });
 
-  it('resolveRepoRoot_LiteralPath_ReturnedVerbatim', async () => {
-    const store = storeWith([]);
-    const result = await resolveRepoRoot(
-      { featureId: 'feat-1', repoRoot: '/home/user/project' },
-      store,
-    );
-    expect(result).toEqual({ ok: true, repoRoot: '/home/user/project' });
-    expect((store.query as ReturnType<typeof vi.fn>)).not.toHaveBeenCalled();
+  it('resolveRepoRoot_LiteralPath_ReturnedVerbatim', () => {
+    expect(resolveRepoRoot({ repoRoot: '/home/user/project' }))
+      .toEqual({ ok: true, repoRoot: '/home/user/project' });
   });
 
-  it('resolveRepoRoot_AutoWithWorktreePathArg_PrefersArg', async () => {
-    const store = storeWith([
-      { type: 'worktree.created', data: { taskId: 'task-9', path: '/from/event' } },
-    ]);
-    const result = await resolveRepoRoot(
-      {
-        featureId: 'feat-1',
-        repoRoot: AUTO_REPO_ROOT,
-        worktreePath: '/from/arg',
-        taskId: 'task-9',
-      },
-      store,
-    );
-    expect(result).toEqual({ ok: true, repoRoot: '/from/arg' });
-    expect((store.query as ReturnType<typeof vi.fn>)).not.toHaveBeenCalled();
+  it('resolveRepoRoot_AutoWithWorktreePath_UsesThePath', () => {
+    expect(resolveRepoRoot({ repoRoot: AUTO_REPO_ROOT, worktreePath: '/chosen/tree' }))
+      .toEqual({ ok: true, repoRoot: '/chosen/tree' });
   });
 
-  it('resolveRepoRoot_AutoNoArg_ResolvesLatestWorktreeCreatedEventForTask', async () => {
-    const store = storeWith([
-      { type: 'worktree.created', data: { taskId: 'task-9', path: '/old' } },
-      { type: 'worktree.created', data: { taskId: 'other', path: '/wrong-task' } },
-      { type: 'worktree.created', data: { taskId: 'task-9', path: '/latest' } },
-    ]);
-    const result = await resolveRepoRoot(
-      { featureId: 'feat-1', repoRoot: AUTO_REPO_ROOT, taskId: 'task-9' },
-      store,
-    );
-    expect(result).toEqual({ ok: true, repoRoot: '/latest' });
-  });
-
-  it('resolveRepoRoot_AutoUnresolvable_ReturnsError', async () => {
-    const store = storeWith([]);
-    const result = await resolveRepoRoot(
-      { featureId: 'feat-1', repoRoot: AUTO_REPO_ROOT, taskId: 'task-9' },
-      store,
-    );
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toContain('task-9');
+  it('resolveRepoRoot_AutoWithoutWorktreePath_ReturnsError', () => {
+    for (const worktreePath of [undefined, ' ']) {
+      expect(resolveRepoRoot({ repoRoot: AUTO_REPO_ROOT, worktreePath }))
+        .toEqual({ ok: false, error: "repoRoot 'auto' requires worktreePath" });
+    }
   });
 });
 

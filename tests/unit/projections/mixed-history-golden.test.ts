@@ -4,7 +4,7 @@
  * The rows come from one run of `walkSettledFeature` in `tests/helpers/replay/settled-feature-walk.ts`.
  * A scratch script ran the walk once under `bun` and saved the rows of its stream, each without its event id.
  * No row is hand-written, because a transition appends a trail of rows and not one row.
- * The test folds `migrateEvents(rows)` through the workflow-state projection, as a stored history reaches the fold.
+ * The test folds the stored history through the workflow-state projection.
  * It pins the phase after each row, so a later change that lets settle append transition rows keeps this history green.
  *
  * @oracle-sources: ../../../src/projections/views/workflow-state-projection.ts, the runs of phases that the lead writes by hand from a read of the fixture
@@ -27,6 +27,13 @@ import {
 
 /** The fixture. Each element is one stored row of the walk stream without its event id. */
 const FIXTURE_PATH = path.resolve(import.meta.dirname, '__fixtures__', 'mixed-history.events.json');
+
+/** The captured history predates direct bootstrap and includes this group-entry event. */
+const ARCHIVED_GROUP_ENTRY = 'workflow.compound-entry';
+const StoredFixtureRow = z.union([
+  WorkflowEventBase,
+  WorkflowEventBase.extend({ type: z.literal(ARCHIVED_GROUP_ENTRY) }),
+]);
 
 /** The six kinds of the settlement ledger. The projection folds each one as a no-op. */
 const SETTLEMENT_KINDS: readonly string[] = [
@@ -71,7 +78,7 @@ function fixtureElements(): unknown[] {
 /** The rows of the fixture, each parsed with the base schema of a stored row. A refused row throws with its position. */
 function fixtureRows(): WorkflowEvent[] {
   return fixtureElements().map((element, index) => {
-    const parsed = WorkflowEventBase.safeParse(element);
+    const parsed = StoredFixtureRow.safeParse(element);
     if (!parsed.success) throw new Error(`fixture element ${index + 1} does not parse: ${parsed.error.message}`);
     return parsed.data;
   });
@@ -83,7 +90,7 @@ function dataSchemaOf(type: string): z.ZodType | undefined {
   return builtIn === undefined ? undefined : EVENT_DATA_SCHEMAS[builtIn];
 }
 
-/** Folds `migrateEvents(rows)` through the projection. It records the phase after each row and returns the last view. */
+/** Folds stored rows through the projection. It records the phase after each row and returns the last view. */
 function foldRowByRow(rows: readonly WorkflowEvent[]): { steps: PhaseAfterRow[]; last: WorkflowStateView } {
   const steps: PhaseAfterRow[] = [];
   let view = workflowStateProjection.init();
@@ -116,7 +123,7 @@ describe('MixedHistoryGolden', () => {
     const failures: string[] = [];
     let dataChecks = 0;
     elements.forEach((element, index) => {
-      const base = WorkflowEventBase.safeParse(element);
+      const base = StoredFixtureRow.safeParse(element);
       if (!base.success) {
         failures.push(`element ${index + 1}: ${base.error.message}`);
         return;
@@ -133,12 +140,15 @@ describe('MixedHistoryGolden', () => {
     expect(failures).toEqual([]);
   });
 
-  /** `state.patched` has no data schema. Each other type of the walk has one, so the base schema is not its only check. */
-  it('MixedHistoryGolden_TheTypesWithNoDataSchema_AreOnlyStatePatched', () => {
-    const types = [...new Set(fixtureRows().map((row) => row.type))];
+  it('MixedHistoryGolden_OnlyTheStoredGroupEntryAndStatePatchHaveNoDataSchema', () => {
+    const rows = fixtureRows();
+    const types = new Set(rows.map((row) => row.type));
+    const archived = rows.filter((row) => row.type === ARCHIVED_GROUP_ENTRY);
 
-    expect(types.length).toBeGreaterThan(1);
-    expect(types.filter((type) => dataSchemaOf(type) === undefined)).toEqual(['state.patched']);
+    expect(archived).toHaveLength(1);
+    expect(WorkflowEventBase.safeParse(archived[0]).success).toBe(false);
+    expect([...types].filter((type) => dataSchemaOf(type) === undefined))
+      .toEqual(['state.patched', ARCHIVED_GROUP_ENTRY]);
   });
 
   /** The denominator of the golden: each settlement kind and at least three transition rows. */

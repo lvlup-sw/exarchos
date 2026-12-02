@@ -29,7 +29,7 @@ import {
   summarizePreparedCapsuleReceipt,
   type PreparedCapsuleReceiptSummary,
 } from '../../../../src/verbs/prepare/economy.js';
-import { lowerBuiltInDefinition } from '../../../../src/verbs/prepare/pin-definition.js';
+import { fixtureStageKernel } from '../../../helpers/capsule/stage-kernel.js';
 import { partitionDelegationBatch } from '../../../../src/verbs/prepare/partition-tasks.js';
 import { preparedBundleArtifactId } from '../../../../src/verbs/prepare/prepared-record.js';
 import type { PreparedCapsuleReceipt, PreparedRecompile } from '../../../../src/verbs/prepare/types.js';
@@ -62,7 +62,7 @@ function longTaskIdOf(index: number): string {
  * under its next design version.
  */
 function receiptOf(recompile?: PreparedRecompile): PreparedCapsuleReceipt {
-  const lowered = lowerBuiltInDefinition('feature');
+  const lowered = fixtureStageKernel();
   if (lowered === undefined) throw new Error('the feature workflow did not lower');
   const partition = partitionDelegationBatch(
     Array.from({ length: LARGE_BATCH }, (_, index) => ({

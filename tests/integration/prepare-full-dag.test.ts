@@ -25,7 +25,6 @@ import { ContentDigestV1Schema } from '../../src/workflow/admission/types.js';
 import { createInMemoryResolver } from '../../src/workflow/capabilities/resolver.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
 import { approvedProfileDigest, task, textOf } from '../helpers/capsule/prepared-authority.js';
-import { releaseCheckDefinition } from '../helpers/definitions/user-definition.js';
 
 const STREAM = 'full-graph';
 const BASE = 'codex/integration';
@@ -41,22 +40,18 @@ function digest(text: string): string {
   return createHash('sha256').update(text).digest('hex');
 }
 
-async function fixture(text: string, user = false) {
+async function fixture(text: string) {
   const root = makeTempDir('prepare-full-graph-');
   cleanup.push(() => rmrfAsync(root));
   const checkout = path.join(root, 'checkout');
   await mkdir(checkout);
   await writeFile(path.join(checkout, 'plan.md'), text);
-  if (user) {
-    await mkdir(path.join(checkout, '.remit/workflows'), { recursive: true });
-    await writeFile(path.join(checkout, '.remit/workflows/release-check.workflow.json'), JSON.stringify(releaseCheckDefinition()));
-  }
   const stateDir = path.join(root, 'state');
   const events = new EventStore(stateDir);
   await events.initialize();
   cleanup.push(() => events.close());
   await events.append(STREAM, { type: 'workflow.started', schemaVersion: '1.1', data: {
-    featureId: STREAM, workflowType: user ? 'release-check' : 'feature', initialPhase: user ? 'build' : 'delegate',
+    featureId: STREAM, workflowType: 'feature', initialPhase: 'delegate',
   } });
   await events.append(STREAM, { type: 'state.patched', data: { patch: { 'synthesis.integrationBranch': BASE } } });
   const deps: PrepareDeps = {
@@ -177,11 +172,6 @@ describe('complete approved graph compilation', () => {
     expect(stored.capsule).toEqual(receipt.capsule);
   });
 
-  it('UserStep_StageFromPin_DoesNotAssumeDelegate', async () => {
-    const s = await fixture(textOf(threeWaves()), true);
-    const receipt = await s.prepare();
-    expect(receipt.capsule.graph.tasks.map(node => node.stage)).toEqual(Array(4).fill({ kind: 'task-batch', stepId: 'build' }));
-  });
 
   it('HistoricalCompiler_CannotRecordANewFrontier', async () => {
     const s = await fixture(textOf(threeWaves()));

@@ -1,10 +1,6 @@
 /**
  * `prepare` reads the repository that `repoRoot` names, and never the directory or the project config of the server.
  *
- * The one read of server state is the in-memory read of `ctx.config.workflows`. It reads no file.
- * It can only refuse a type of the `workflows:` key of the server config, and no compile input comes from it.
- * So the guard has no pattern for `ctx.config`.
- *
  * The guard walks each source module under `src/verbs/prepare`, and it names each read of `ctx.cwd`, `process.cwd()` or `ctx.projectConfig`.
  * It reads the code with comments, strings and templates blanked, so a sentence about a read is not a read.
  * It cannot see a read through another name, a destructuring, or a helper outside the directory.
@@ -25,7 +21,7 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const PREPARE_ROOT = path.join(REPO_ROOT, 'src', 'verbs', 'prepare');
 
 /** The source modules under the directory today. A new module changes this pin in the same change. */
-const SCANNED_MODULE_COUNT = 21;
+const SCANNED_MODULE_COUNT = 17;
 
 /** One read of the server directory or its config, by name, with the pattern that finds it in code. */
 interface ServerDirectoryRead {
@@ -81,7 +77,7 @@ describe('prepare reads no server directory', () => {
       'src/verbs/prepare/bootstrap.ts',
       'src/verbs/prepare/handler.ts',
       'src/verbs/prepare/intent.ts',
-      'src/verbs/prepare/pin-definition.ts',
+      'src/verbs/prepare/prepare-scope.ts',
       'src/verbs/prepare/read-prepared-capsule.ts',
     ]));
     const found = modules.flatMap((module) => readsOf(relativeOf(module), readFileSync(module, 'utf8')));

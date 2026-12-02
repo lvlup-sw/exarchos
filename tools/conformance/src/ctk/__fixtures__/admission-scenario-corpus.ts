@@ -2,9 +2,9 @@
  * A deterministic corpus of admission scenarios. The CTK and the admission
  * performance benchmark share it.
  *
- * The corpus covers the three route outcomes, the requirement-resolution lattice
+ * The corpus covers the requirement-resolution lattice
  * (risk, boundary, reliability), the three requirement kinds and the three policy
- * verdicts. Each scenario carries its expected route and verdict. The inputs come from
+ * verdicts. Each scenario carries its expected verdict. The inputs come from
  * the real admission constructors, so a scenario cannot drift out of contract
  * silently. The module is data only: it does no I/O and reads no clock or
  * configuration.
@@ -34,12 +34,6 @@ import {
 } from '../../../../../src/workflow/admission/requirement-context.js';
 import { resolveRequirements } from '../../../../../src/workflow/admission/requirement-resolution.js';
 import { freezeRequirements } from '../../../../../src/workflow/admission/freeze-requirements.js';
-import {
-  compileEdgeCondition,
-  type EdgeConditionDeclaration,
-} from '../../../../../src/workflow/admission/edge-condition.js';
-import type { EdgeConditionFacts } from '../../../../../src/workflow/admission/edge-condition-evaluate.js';
-import type { EdgeCandidate } from '../../../../../src/workflow/admission/edge-condition-select.js';
 import type { ResolvedGate } from '../../../../../src/workflow/phase-kind.js';
 
 import type { AdmissionScenario } from './admission-decision-path.js';
@@ -228,51 +222,17 @@ function satisfyingEvidence(
   return evidence;
 }
 
-const routeDeclaration = {
-  fields: { ready: 'boolean' },
-} as const satisfies EdgeConditionDeclaration;
-
-const legalCondition = compileEdgeCondition(
-  { kind: 'factEquals', field: 'ready', value: true },
-  routeDeclaration,
-);
-const legalEdge: EdgeCandidate = {
-  edgeId: 'ctk->next',
-  condition: legalCondition,
-};
-const legalFacts: EdgeConditionFacts = { fields: { ready: true }, events: [] };
-const illegalFacts: EdgeConditionFacts = { fields: { ready: false }, events: [] };
-
-/**
- * A candidate whose field is not in the facts evaluates to `indeterminate`. Route
- * selection then fails closed as `blocked`.
- */
-const indeterminateDeclaration = {
-  fields: { missing: 'boolean' },
-} as const satisfies EdgeConditionDeclaration;
-const indeterminateCondition = compileEdgeCondition(
-  { kind: 'factEquals', field: 'missing', value: true },
-  indeterminateDeclaration,
-);
-const indeterminateEdge: EdgeCandidate = {
-  edgeId: 'ctk->maybe',
-  condition: indeterminateCondition,
-};
-const emptyFacts: EdgeConditionFacts = { fields: {}, events: [] };
-
 interface ScenarioSpec {
   readonly name: string;
   readonly context: RequirementContextInput;
   readonly authority?: PolicyAuthority;
   readonly evidence: readonly AdmissionEvidenceV1[];
-  readonly route?: { candidates: readonly EdgeCandidate[]; facts: EdgeConditionFacts };
   readonly expect: AdmissionScenario['expect'];
 }
 
 function scenario(spec: ScenarioSpec): AdmissionScenario {
   return {
     name: spec.name,
-    route: spec.route ?? { candidates: [legalEdge], facts: legalFacts },
     requirementContext: buildRequirementContext(spec.context),
     phaseAttemptId,
     subject,
@@ -339,38 +299,38 @@ export const admissionScenarioCorpus: readonly AdmissionScenario[] = Object.free
     name: 'gate/allow/passing-evidence',
     context: gatherContext,
     evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'pass')],
-    expect: { route: 'selected', verdict: 'allow' },
+    expect: { verdict: 'allow' },
   }),
   scenario({
     name: 'gate/deny/missing-evidence',
     context: gatherContext,
     evidence: [],
-    expect: { route: 'selected', verdict: 'deny' },
+    expect: { verdict: 'deny' },
   }),
   scenario({
     name: 'gate/deny/failing-evidence',
     context: gatherContext,
     evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'fail')],
-    expect: { route: 'selected', verdict: 'deny' },
+    expect: { verdict: 'deny' },
   }),
   scenario({
     name: 'gate/indeterminate/evaluator-failed',
     context: gatherContext,
     evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'indeterminate')],
-    expect: { route: 'selected', verdict: 'indeterminate' },
+    expect: { verdict: 'indeterminate' },
   }),
   scenario({
     name: 'gate/deny/stale-evidence',
     context: gatherContext,
     evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'pass', ANCIENT)],
-    expect: { route: 'selected', verdict: 'deny' },
+    expect: { verdict: 'deny' },
   }),
   scenario({
     name: 'gate/deny/unauthorized-producer',
     context: gatherContext,
     authority: DENY_ALL_AUTHORITY,
     evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'pass')],
-    expect: { route: 'selected', verdict: 'deny' },
+    expect: { verdict: 'deny' },
   }),
 
   /** High risk adds an approval obligation. */
@@ -378,7 +338,7 @@ export const admissionScenarioCorpus: readonly AdmissionScenario[] = Object.free
     name: 'high-risk/allow/gate+approval',
     context: highRiskContext,
     evidence: satisfyingEvidence(highRiskRequirements),
-    expect: { route: 'selected', verdict: 'allow' },
+    expect: { verdict: 'allow' },
   }),
   scenario({
     name: 'high-risk/deny/missing-approval',
@@ -386,7 +346,7 @@ export const admissionScenarioCorpus: readonly AdmissionScenario[] = Object.free
     evidence: highRiskRequirements
       .filter((r) => r.kind === 'gate-evidence')
       .map((r) => gateEvidence(r.requirementId, GATE_PRODUCER_A, 'pass')),
-    expect: { route: 'selected', verdict: 'deny' },
+    expect: { verdict: 'deny' },
   }),
 
   /**
@@ -397,7 +357,7 @@ export const admissionScenarioCorpus: readonly AdmissionScenario[] = Object.free
     name: 'unknown-risk/allow/gate+approval+corroboration',
     context: unknownRiskContext,
     evidence: satisfyingEvidence(unknownRiskRequirements),
-    expect: { route: 'selected', verdict: 'allow' },
+    expect: { verdict: 'allow' },
   }),
   scenario({
     name: 'unknown-risk/deny/missing-corroboration',
@@ -409,24 +369,9 @@ export const admissionScenarioCorpus: readonly AdmissionScenario[] = Object.free
           ? [gateEvidence(r.requirementId, GATE_PRODUCER_A, 'pass')]
           : [approvalEvidence(r.requirementId, APPROVER_A, 'approved')],
       ),
-    expect: { route: 'selected', verdict: 'deny' },
+    expect: { verdict: 'deny' },
   }),
 
-  /** Route topology: a leading indeterminate candidate blocks, and all-false facts give no match. */
-  scenario({
-    name: 'route/blocked/indeterminate-candidate',
-    context: gatherContext,
-    evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'pass')],
-    route: { candidates: [indeterminateEdge], facts: emptyFacts },
-    expect: { route: 'blocked' },
-  }),
-  scenario({
-    name: 'route/no-match/all-false',
-    context: gatherContext,
-    evidence: [gateEvidence(gatherRequirementId, GATE_PRODUCER_A, 'pass')],
-    route: { candidates: [legalEdge], facts: illegalFacts },
-    expect: { route: 'no-match' },
-  }),
 ]);
 
 /**
@@ -436,7 +381,7 @@ export const admissionScenarioCorpus: readonly AdmissionScenario[] = Object.free
  */
 export const cleanAllowScenarios: readonly AdmissionScenario[] = Object.freeze(
   admissionScenarioCorpus.filter(
-    (s) => s.expect.route === 'selected' && s.expect.verdict === 'allow',
+    (s) => s.expect.verdict === 'allow',
   ),
 );
 

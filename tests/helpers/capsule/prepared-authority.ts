@@ -1,4 +1,5 @@
 /** Hand-authored records bind a one-frontier capsule to a complete plan. */
+import { fixtureStageKernel } from './stage-kernel.js';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -8,7 +9,6 @@ import { capsuleDigest, contentDigest } from '../../../src/contract/capsule/caps
 import { baseValidCapsule } from '../../../src/contract/capsule/remit-capsule-fixtures.js';
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { WorkflowPreparedData, type WorkflowEvent } from '../../../src/events/schemas.js';
-import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
 import type { DesignTask } from '../../../src/workflow/design-record/schema.js';
 
 /** Approve the profile resolved from a controlled fixture checkout. */
@@ -41,7 +41,7 @@ export function textOf(tasks = [task('task-compile'), task('task-verify', { bloc
   return `## Design & Rationale\n### DR-1: Requirement\nKeep all work.\n## Tasks\n\`\`\`remit-plan-v1\n${JSON.stringify({ version: 1, requirements: ['DR-1'], tasks })}\n\`\`\`\n`;
 }
 export function fixture(text = textOf(), typed = true): PreparedBundleV1 {
-  const definition = builtInDefinition('feature');
+  const definition = fixtureStageKernel().definition;
   const capsule = structuredClone(baseValidCapsule());
   return { definition, capsule: { ...capsule, identity: { ...capsule.identity, definitionVersion: contentDigest(definition) },
     provenance: { ...capsule.provenance, compilerVersion: 'remit-prepare-7', sources: [

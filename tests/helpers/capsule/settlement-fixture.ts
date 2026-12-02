@@ -1,10 +1,10 @@
 /** Builds immutable settlement custody from approved test terms. */
+import { fixtureStageKernel } from './stage-kernel.js';
 import { contentDigest } from '../../../src/contract/capsule/capsule-digest.js';
 import { IMMUTABLE_COMPILER_VERSION } from '../../../src/contract/capsule/compiler-policy.js';
 import type { CapsuleScope, RemitCapsuleV1 } from '../../../src/contract/capsule/remit-capsule.js';
 import type { PreparedBundleV1 } from '../../../src/contract/capsule/prepared-bundle.js';
 import { partitionTypedGraph } from '../../../src/verbs/prepare/partition-tasks.js';
-import { builtInDefinition } from '../../../src/workflow/definitions/built-in.js';
 import { readDesignRecord } from '../../../src/workflow/design-record/read.js';
 import type { DesignTask } from '../../../src/workflow/design-record/schema.js';
 import type { VerificationProfile } from '../../../src/workflow/verification/profile.js';
@@ -25,7 +25,7 @@ interface SettlementFixtureOptions {
 /** Returns a compiler-8 bundle and the digest needed to record its approved plan. */
 export function settlementFixture(options: SettlementFixtureOptions) {
   const { capsule, scope, baseCommit, baseRef, profile, tasks } = options;
-  const definition = options.definition ?? builtInDefinition('feature');
+  const definition = options.definition ?? fixtureStageKernel().definition;
   const stepId = options.stepId ?? 'delegate';
   const designRecord = { reference: 'fixture.md', text: textOf([...tasks]) };
   const read = readDesignRecord(Buffer.from(designRecord.text), designRecord.reference);

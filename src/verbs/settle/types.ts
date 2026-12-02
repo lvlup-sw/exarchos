@@ -5,8 +5,15 @@
  */
 
 import type { BundleRefV1 } from '../../events/bundle/digest-references.js';
-import type { EdgeVerdict } from '../../workflow/decide/decide.js';
 import type { GateAdvisorySkip } from '../gates/gate-utils.js';
+
+/** The verdict of one stage edge. An empty list means the stage did not move. */
+export interface EdgeVerdict {
+  readonly transitionId: string;
+  readonly to: string;
+  readonly verdict: 'allow' | 'deny' | 'indeterminate';
+  readonly falseFacts: readonly string[];
+}
 import type { SettlementFinding, SettlementCensus, SettlementOutcome, UnresolvedTask } from './adjudicate.js';
 
 /** The settlement key: which compilation, and which batch of it. */
@@ -139,10 +146,10 @@ export type SettledStage =
 
 /**
  * What the commit of a batch did to the phase.
- * - `moved`: a walk of plain explicit edges admitted, and the commit appended the rows of each hop before the record.
- *   `from` is the first source, `to` the last target, and `transitionId` the first edge. `path` lists each hop when the walk took more than one.
+ * - `moved`: one or more stage moves admitted, and the commit appended the rows of each hop before the record.
+ *   `from` is the first source, `to` the last target, and `transitionId` the first move. `path` lists each hop when the walk took more than one.
  *   `phaseAttemptId` names the attempt of the last phase.
- * - `stayed`: the commit decided and kept the phase. `edges` holds the verdict of each explicit edge out of the phase.
+ * - `stayed`: the commit decided and kept the phase. `edges` holds historical edge verdicts when present.
  * - `not-decided`: a condition before the decide did not hold, so the commit did not decide.
  */
 export type PhaseMove =
@@ -158,7 +165,7 @@ export type PhaseMove =
   | {
       readonly kind: 'stayed';
       readonly phase: string;
-      readonly reason: 'no-edge-admits' | 'edges-admit' | 'edge-not-plain' | 'phase-blocked';
+      readonly reason: 'no-edge-admits' | 'edges-admit' | 'edge-not-plain' | 'phase-blocked' | 'decision-required';
       readonly edges: readonly EdgeVerdict[];
     }
   | {

@@ -340,29 +340,8 @@ describe('handleStaticAnalysis', () => {
       expect(callArgs.repoRoot).toBe(worktreePath);
     });
 
-    /** Without a `worktreePath` argument, 'auto' uses the `worktree.created` event of the task. */
-    it('CheckStaticAnalysis_RepoRootAuto_ResolvesFromWorktreeCreatedEvent', async () => {
-      mockRunStaticAnalysis.mockReturnValue(makePassingResult());
-      const worktreePath = '/home/user/.worktrees/agent-task-9';
-      mockStore.query.mockResolvedValue([
-        { type: 'worktree.created', data: { taskId: 'task-9', path: worktreePath } },
-      ]);
-
-      const args = {
-        featureId: 'feat-1',
-        repoRoot: 'auto' as const,
-        taskId: 'task-9',
-      };
-
-      await handleStaticAnalysis(args, STATE_DIR, mockStore as unknown as EventStore);
-
-      expect(mockRunStaticAnalysis).toHaveBeenCalledTimes(1);
-      const callArgs = mockRunStaticAnalysis.mock.calls[0][0] as { repoRoot: string };
-      expect(callArgs.repoRoot).toBe(worktreePath);
-    });
-
     /**
-     * Without a `worktreePath` argument and a `worktree.created` event, 'auto' must fail. A silent
+     * Without a `worktreePath` argument, 'auto' must fail. A silent
      * fallback to `process.cwd()` checks a tree that does not hold the changes of the agent.
      */
     it('CheckStaticAnalysis_RepoRootAuto_Unresolvable_ReturnsError', async () => {

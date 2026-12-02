@@ -582,10 +582,7 @@ describe('SqliteBackend rowToEvent Round-Trip', () => {
       correlationId: 'corr-123',
       causationId: 'cause-456',
       agentId: 'agent-789',
-      agentRole: 'implementer',
       source: 'mcp-tool',
-      tenantId: 'tenant-1',
-      organizationId: 'org-1',
       idempotencyKey: 'idem-key-001',
       data: { key: 'value', nested: { a: 1 } },
     });
@@ -606,10 +603,7 @@ describe('SqliteBackend rowToEvent Round-Trip', () => {
     expect(retrieved.correlationId).toBe('corr-123');
     expect(retrieved.causationId).toBe('cause-456');
     expect(retrieved.agentId).toBe('agent-789');
-    expect(retrieved.agentRole).toBe('implementer');
     expect(retrieved.source).toBe('mcp-tool');
-    expect(retrieved.tenantId).toBe('tenant-1');
-    expect(retrieved.organizationId).toBe('org-1');
     expect(retrieved.idempotencyKey).toBe('idem-key-001');
   });
 

@@ -430,62 +430,18 @@ export type ResolveRepoRootResult =
   | { readonly ok: false; readonly error: string };
 
 /**
- * Shape of the `worktree.created` event data carrying a worktree path for a
- * task. Only the fields we read are modelled.
+ * Resolve the gate's checkout. An omitted root uses the working directory.
+ * An `auto` root requires the caller to supply its worktree path.
  */
-interface WorktreeCreatedData {
-  readonly taskId?: string;
-  /** Absolute worktree path. The key must match the `path` field of the canonical schema. */
-  readonly path?: string;
-}
-
-/**
- * Resolves the `repoRoot` input of a gate to a path.
- * - Empty: `process.cwd()`.
- * - A path other than {@link AUTO_REPO_ROOT}: returned as given.
- * - {@link AUTO_REPO_ROOT}: the `worktreePath` argument, then the latest `worktree.created`
- *   event for `taskId` on the `featureId` stream. If neither gives a path, it returns
- *   `{ ok: false }` and does not fall back to `process.cwd()`.
- */
-export async function resolveRepoRoot(
-  args: {
-    readonly repoRoot?: string | undefined;
-    readonly worktreePath?: string | undefined;
-    readonly featureId: string;
-    readonly taskId?: string | undefined;
-  },
-  store: EventStore,
-): Promise<ResolveRepoRootResult> {
-  const { repoRoot, worktreePath, featureId, taskId } = args;
-
-  if (!repoRoot) {
-    return { ok: true, repoRoot: process.cwd() };
-  }
-
-  if (repoRoot !== AUTO_REPO_ROOT) {
-    return { ok: true, repoRoot };
-  }
-
-  if (worktreePath && worktreePath.trim().length > 0) {
-    return { ok: true, repoRoot: worktreePath };
-  }
-
-  if (taskId) {
-    const events = await store.query(featureId, { type: 'worktree.created' });
-    for (let i = events.length - 1; i >= 0; i--) {
-      const data = events[i]?.data as WorktreeCreatedData | undefined;
-      if (data?.taskId === taskId && data.path && data.path.trim().length > 0) {
-        return { ok: true, repoRoot: data.path };
-      }
-    }
-  }
-
-  return {
-    ok: false,
-    error:
-      `repoRoot 'auto' could not be resolved: no worktreePath provided and no ` +
-      `worktree.created event found for taskId '${taskId ?? '<none>'}' on stream '${featureId}'`,
-  };
+export function resolveRepoRoot(args: {
+  readonly repoRoot?: string | undefined;
+  readonly worktreePath?: string | undefined;
+}): ResolveRepoRootResult {
+  const { repoRoot, worktreePath } = args;
+  if (!repoRoot) return { ok: true, repoRoot: process.cwd() };
+  if (repoRoot !== AUTO_REPO_ROOT) return { ok: true, repoRoot };
+  if (worktreePath && worktreePath.trim().length > 0) return { ok: true, repoRoot: worktreePath };
+  return { ok: false, error: "repoRoot 'auto' requires worktreePath" };
 }
 
 /**

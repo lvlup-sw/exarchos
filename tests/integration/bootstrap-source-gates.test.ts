@@ -1,10 +1,9 @@
 /**
  * Authored definitions and captured bytes supply the bootstrap route and gate inputs.
- * @oracle-sources: ../../src/workflow/definitions/feature.workflow.json, ../../src/workflow/definitions/refactor.workflow.json, literal planned row trails in this file
+ * @oracle-sources: ../../src/workflow/stages/template.ts, literal planned row trails in this file
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { foldWorkflowState } from '../../src/projections/guard-input/fold.js';
-import { builtInDefinition } from '../../src/workflow/definitions/built-in.js';
 import { planBootstrapPrefix, type BootstrapPlanInput, type BootstrapPlanResult } from '../../src/workflow/design-record/bootstrap-plan.js';
 import * as checks from '../../src/workflow/design-record/plan-checks.js';
 import { INITIAL_ATTEMPT, prefixInput, snapshot } from '../helpers/capsule/bootstrap-prefix.js';
@@ -27,28 +26,12 @@ function accepted(input: BootstrapPlanInput): Prefix {
 function expectTrail(result: Prefix, trail: string[], phases: string[]): void {
   expect(result.rows.map((row) => row.type)).toEqual(trail);
   expect(result.rows.map((row) => row.sequence)).toEqual(trail.map((_, index) => index + 1));
-  const transitions = result.rows.filter((row) => row.type === 'workflow.transition');
   const entries = result.rows.filter((row) => row.type === 'phase.entered');
-  const exits = result.rows.filter((row) => row.type === 'phase.exited');
-  const attempts = [INITIAL_ATTEMPT, ...transitions.map((row) => row.data?.phaseAttemptId)];
-  expect(attempts).toHaveLength(phases.length);
-  expect(new Set(attempts).size).toBe(phases.length);
   expect(entries.map((row) => row.data?.phase)).toEqual(phases);
-  expect(exits.map((row) => row.data)).toEqual(phases.slice(0, -1).map((phase) => ({ phase, allRequiredGatesPassed: true })));
-  expect(transitions.map((row) => [row.data?.from, row.data?.to])).toEqual(
-    phases.slice(0, -1).map((phase, index) => [phase, phases[index + 1]]),
-  );
-  expect(result.discharges.map(({ phase, phaseAttemptId }) => [phase, phaseAttemptId])).toEqual(
-    phases.slice(0, -1).map((phase, index) => [phase, attempts[index]]),
-  );
-  expect(result.phaseAttemptId).toBe(attempts.at(-1));
-  expect(result.effects).toEqual(['log']);
-  expect(foldWorkflowState(result.rows)).toMatchObject({
-    phase: phases.at(-1), phaseAttemptId: attempts.at(-1), designDepth: 'standard',
-    phaseObligation: { kind: 'IMPLEMENT', resolver: 'verification-ladder', posture: 'task-isolated',
-      exited: false, resolvedGates: [], riskTier: 'unknown', boundaryTouching: true },
-  });
-  expect(entries[0]?.data).toMatchObject({ riskTier: 'unknown', boundaryTouching: true, posture: 'read-only' });
+  expect(result.phase).toBe(phases.at(-1));
+  expect(result.phaseAttemptId).toBe(INITIAL_ATTEMPT);
+  expect(result.discharges.map(({ phase }) => phase)).toEqual(phases);
+  expect(foldWorkflowState(result.rows).phase).toBe(phases.at(-1));
 }
 
 /** Observe the real evaluators without replacing their results. */
@@ -67,36 +50,20 @@ describe('bootstrap source checks', () => {
     const observers = observePlanChecks();
     const input = prefixInput();
     const result = accepted(input);
-    expectTrail(result, [
-      'workflow.started', 'state.patched', 'phase.entered',
-      'workflow.transition', 'phase.exited', 'phase.entered',
-      'workflow.transition', 'workflow.compound-entry', 'phase.exited', 'phase.entered',
-    ], ['plan', 'plan-review', 'delegate']);
-    expect(result.discharges.map(({ gates }) => gates)).toEqual([PLAN_GATES, PLAN_GATES]);
-    expect(result.rows.find((row) => row.type === 'workflow.compound-entry')?.data?.compoundStateId).toBe('implementation');
+    expectTrail(result, ['workflow.started', 'state.patched', 'phase.entered'], ['delegate']);
+    expect(result.discharges.map(({ gates }) => gates)).toEqual([PLAN_GATES]);
     for (const observer of observers) {
-      expect(observer).toHaveBeenCalledTimes(2);
-      expect(observer.mock.calls.map(([record]) => record)).toEqual([input.snapshot, input.snapshot]);
+      expect(observer).toHaveBeenCalledTimes(1);
+      expect(observer.mock.calls.map(([record]) => record)).toEqual([input.snapshot]);
     }
-    expect(observers.flatMap((observer) => observer.mock.invocationCallOrder).slice().sort((a, b) => a - b))
-      .toEqual([0, 1].flatMap((run) => observers.map((observer) => observer.mock.invocationCallOrder[run])));
-    expect(result.rows.filter((row) => row.data?.kind === 'PLAN').map((row) => row.data?.designDepth))
-      .toEqual(['standard', 'standard']);
   });
 
   it('Bootstrap_Overhaul_EvaluatesThreePlanSources', () => {
     const observers = observePlanChecks();
-    const result = accepted(prefixInput('refactor', builtInDefinition('refactor')));
-    expectTrail(result, [
-      'workflow.started', 'state.patched', 'phase.entered',
-      'workflow.transition', 'phase.exited', 'phase.entered',
-      'workflow.transition', 'workflow.compound-entry', 'phase.exited', 'phase.entered',
-      'workflow.transition', 'phase.exited', 'phase.entered',
-      'workflow.transition', 'phase.exited', 'phase.entered',
-    ], ['explore', 'brief', 'overhaul-plan', 'overhaul-plan-review', 'overhaul-delegate']);
-    expect(result.discharges.map(({ gates }) => gates)).toEqual([[], PLAN_GATES, PLAN_GATES, PLAN_GATES]);
-    expect(result.rows.find((row) => row.type === 'workflow.compound-entry')?.data?.compoundStateId).toBe('overhaul-track');
-    for (const observer of observers) expect(observer).toHaveBeenCalledTimes(3);
+    const result = accepted(prefixInput('refactor'));
+    expectTrail(result, ['workflow.started', 'state.patched', 'phase.entered'], ['overhaul-delegate']);
+    expect(result.discharges.map(({ gates }) => gates)).toEqual([PLAN_GATES]);
+    for (const observer of observers) expect(observer).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -107,15 +74,14 @@ describe('bootstrap source checks', () => {
     ['evaluatePlanTraceability', 'generate_traceability'],
     ['evaluatePlanExploration', 'check_exploration_depth'],
   ] as const)('Bootstrap_SecondSourceFailsAt_%s', (evaluator, gate) => {
-    const evaluate = checks[evaluator];
-    vi.spyOn(checks, evaluator).mockImplementationOnce(evaluate).mockImplementationOnce(() => {
+    vi.spyOn(checks, evaluator).mockImplementationOnce(() => {
       throw new Error('Required evaluation failed');
     });
     const result = planBootstrapPrefix({
-      ...prefixInput('feature', builtInDefinition('feature'), snapshot(undefined, EXPLORATION)),
+      ...prefixInput('feature', snapshot(undefined, EXPLORATION)),
       designDepth: 'deep',
     });
-    expect(result).toMatchObject({ ok: false, code: 'PLAN_UNSOUND', source: { phase: 'plan-review' }, gate });
+    expect(result).toMatchObject({ ok: false, code: 'PLAN_UNSOUND', source: { phase: 'delegate' }, gate });
     expect(result).not.toHaveProperty('rows');
   });
 
@@ -125,7 +91,7 @@ describe('bootstrap source checks', () => {
       ...coverage(record), passed: false, reason: 'skipped',
     }));
     expect(planBootstrapPrefix(prefixInput())).toMatchObject({
-      ok: false, source: { phase: 'plan', phaseAttemptId: INITIAL_ATTEMPT }, gate: 'check_plan_coverage',
+      ok: false, source: { phase: 'delegate', phaseAttemptId: INITIAL_ATTEMPT }, gate: 'check_plan_coverage',
     });
   });
 
@@ -135,7 +101,7 @@ describe('bootstrap source checks', () => {
     ['### Exploration\ndocs/research/prefix.md\n', 'a correlationId'],
   ])('Bootstrap_DeepRequiresExplorationCitations_%s', (preamble, reason) => {
     const result = planBootstrapPrefix({
-      ...prefixInput('feature', builtInDefinition('feature'), snapshot(undefined, preamble)),
+      ...prefixInput('feature', snapshot(undefined, preamble)),
       designDepth: 'deep',
     });
     expect(result).toMatchObject({ ok: false, gate: 'check_exploration_depth' });
@@ -145,24 +111,24 @@ describe('bootstrap source checks', () => {
   it('Bootstrap_DeepChecksExplorationOnBothSources', () => {
     const observer = vi.spyOn(checks, 'evaluatePlanExploration');
     const result = accepted({
-      ...prefixInput('feature', builtInDefinition('feature'), snapshot(undefined, EXPLORATION)),
+      ...prefixInput('feature', snapshot(undefined, EXPLORATION)),
       designDepth: 'deep',
     });
-    expect(result.discharges.map(({ gates }) => gates)).toEqual(Array.from({ length: 2 }, () => [...PLAN_GATES, 'check_exploration_depth']));
-    expect(observer).toHaveBeenCalledTimes(2);
+    expect(result.discharges.map(({ gates }) => gates)).toEqual([[...PLAN_GATES, 'check_exploration_depth']]);
+    expect(observer).toHaveBeenCalledTimes(1);
   });
 
   it('Bootstrap_ThinChecksTheThinSequenceOnly', () => {
     const observer = vi.spyOn(checks, 'evaluatePlanExploration');
-    const input = prefixInput('feature', builtInDefinition('feature'), snapshot([]));
+    const input = prefixInput('feature', snapshot([]));
     const result = accepted({ ...input, designDepth: 'thin', profile: pinnedUnresolvedGlobProfile(1).profile });
-    expect(result.discharges.map(({ gates }) => gates)).toEqual([PLAN_GATES.slice(0, 2), PLAN_GATES.slice(0, 2)]);
+    expect(result.discharges.map(({ gates }) => gates)).toEqual([PLAN_GATES.slice(0, 2)]);
     expect(observer).not.toHaveBeenCalled();
   });
 
   it('Bootstrap_StandardUsesResolvedCustomGlobs', () => {
     const observer = vi.spyOn(checks, 'evaluatePlanExploration');
-    const input = prefixInput('feature', builtInDefinition('feature'), snapshot(['checks/cases/compile.fixture']));
+    const input = prefixInput('feature', snapshot(['checks/cases/compile.fixture']));
     const profile = nodeTestProfile();
     expect(planBootstrapPrefix(input)).toMatchObject({ ok: false, gate: 'spec_coverage_check' });
     expect(accepted({ ...input, profile: { ...profile, tests: {
@@ -175,7 +141,7 @@ describe('bootstrap source checks', () => {
     const unresolved = planBootstrapPrefix({ ...prefixInput(), profile: pinnedUnresolvedGlobProfile(1).profile });
     expect(unresolved).toMatchObject({ ok: false, gate: 'spec_coverage_check' });
     if (!unresolved.ok) expect(unresolved.message).toContain(UNRESOLVED_GLOBS_REASON);
-    expect(planBootstrapPrefix(prefixInput('feature', builtInDefinition('feature'), snapshot([]))))
+    expect(planBootstrapPrefix(prefixInput('feature', snapshot([]))))
       .toMatchObject({ ok: false, gate: 'spec_coverage_check' });
   });
 

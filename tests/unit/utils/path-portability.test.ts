@@ -114,14 +114,6 @@ describe('no hardcoded ~/.claude/ path constructions in production code', () => 
 });
 
 describe('schema descriptions are platform-neutral', () => {
-  it('SessionTaggedData.sessionId does not mention Claude Code', async () => {
-    const { SessionTaggedData } = await import('../../../src/events/schemas.js');
-    const shape = SessionTaggedData.shape;
-    const sessionIdDesc = shape.sessionId.description;
-    expect(sessionIdDesc).not.toContain('Claude Code');
-    expect(sessionIdDesc).toBe('Session identifier');
-  });
-
   /** The test reads only the Zod description of `agentId`. When the field has none, the test asserts nothing. */
   it('TaskSchema.agentId comment does not mention Claude Code', async () => {
     const { TaskSchema } = await import('../../../src/workflow/schemas.js');

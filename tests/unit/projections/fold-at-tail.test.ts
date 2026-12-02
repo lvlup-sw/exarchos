@@ -52,7 +52,7 @@ class RacingEventStore extends EventStore {
   ): Promise<Awaited<ReturnType<EventStore['query']>>> {
     this.queries += 1;
     if (this.queries === this.raceOnQuery) {
-      await super.append(this.raceStream, { type: 'task.progressed', data: { raced: true } });
+      await super.append(this.raceStream, { type: 'state.patched', data: { fields: [], patch: {} } });
     }
     return super.query(streamId, filters);
   }
@@ -100,7 +100,7 @@ async function foldWorkflowStateThenAppend(appends: number): Promise<void> {
   const materializer = getOrCreateMaterializer(stateDir);
   await foldToTail<WorkflowStateView>(store, materializer, STREAM, WORKFLOW_STATE_VIEW);
   for (let i = 0; i < appends; i++) {
-    await store.append(STREAM, { type: 'task.progressed', data: { i } });
+    await store.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
   }
 }
 
@@ -111,7 +111,7 @@ describe('#1855 — the wedge', () => {
     await foldWorkflowStateThenAppend(1);
 
     for (let attempt = 0; attempt < 3; attempt++) {
-      await store.append(STREAM, { type: 'task.progressed', data: { attempt } });
+      await store.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
       const result = await handleView({ action: 'inspect', featureId: STREAM }, ctx);
       expect(result.success, `attempt ${attempt}: ${JSON.stringify(result.error)}`).toBe(true);
     }
@@ -204,7 +204,7 @@ describe('#1855 — a read never answers from a fold behind the tail', () => {
 
   it('FoldAtTail_ColdStream_CoversTheTailWithNoWarmFold', async () => {
     await seedWorkflow();
-    await store.append(STREAM, { type: 'task.progressed', data: {} });
+    await store.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
 
     const folded = await foldToTail<WorkflowStateView>(
       store,

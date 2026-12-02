@@ -61,7 +61,7 @@ afterEach(async () => {
 async function seedWorkflow(): Promise<void> {
   await seedWorkflowStart(store, STREAM, { workflowType: 'feature', stateDir });
   for (let i = 0; i < 3; i++) {
-    await store.append(STREAM, { type: 'task.progressed', data: { i } });
+    await store.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
   }
 }
 

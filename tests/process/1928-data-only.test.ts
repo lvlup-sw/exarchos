@@ -15,7 +15,7 @@ import { runCli, runCliAction } from '../helpers/cli-runner.js';
 import { scopedRepository } from '../helpers/scoped-repository.js';
 import { data, prepareRequest, record, withRaceRepository } from '../helpers/capsule/s6-process-race.js';
 import { makeTempDir, rmrfAsync } from '../../tools/test-helpers/temp-dir.js';
-import { seedEvents, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
+import { seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
@@ -115,7 +115,6 @@ it.runIf(process.platform === 'linux')('DataOnly_PackagedEntries_StartNoGitAndRu
     const described = await f.json(['inspect', '--feature-id', 'data-only'], checkout);
     expect(described.envelope, described.stderr).toMatchObject({ success: true });
     expect(described.stderr.split('executable-configuration-retired').length - 1).toBe(1);
-    expect(described.stderr).toContain('.remit/workflows/');
     expect(data(described.envelope)).toMatchObject({ state: { workflowType: 'feature' } });
     expect(JSON.stringify(data(described.envelope))).toContain('workflow.started');
     const status = await f.json(['inspect', '--feature-id', 'data-only'], checkout);
@@ -146,8 +145,12 @@ it.runIf(process.platform === 'linux')('DataOnly_OldTerminalWorkflow_ReadsWithNo
   const repo = await scopedRepository({ integrationBranch: 'integration', files: { 'README.md': 'fixture\n' } });
   try {
     await withSeedStore(f.stateDir, async (store) => {
-      await seedWorkflowStart(store, 'old-terminal', { workflowType: 'feature' });
-      await seedEvents(store, 'old-terminal', [{ type: 'workflow.cancel', data: { featureId: 'old-terminal', reason: 'fixture' } }]);
+      const start = await seedWorkflowStart(store, 'old-terminal', { workflowType: 'feature' });
+      store.getAppender().ensureSqliteBackendSync().appendEvent('old-terminal', {
+        streamId: 'old-terminal', type: 'workflow.cancel', sequence: start.sequence + 1,
+        timestamp: start.timestamp, schemaVersion: '1.0',
+        data: { featureId: 'old-terminal', reason: 'historical row' },
+      });
       await seedTransition(store, 'old-terminal', 'ideate', 'cancelled');
     });
     const elsewhere = join(f.root, 'no-checkout');
@@ -246,7 +249,7 @@ it.runIf(process.platform === 'linux')('DataOnly_WellFormedOldProvisioningFile_R
   }
 }, 240000);
 
-it.runIf(process.platform === 'linux')('DataOnly_FormerExecutableConfigurationType_RefusesAsNoDefinitionAndConfigNeverRuns', async () => {
+it.runIf(process.platform === 'linux')('DataOnly_FormerExecutableConfigurationType_RefusesAndConfigNeverRuns', async () => {
   await withRaceRepository(async fixture => {
     const checkout = fixture.repository.checkout;
     const marker = join(fixture.controls, 'config-evaluated');
@@ -257,8 +260,7 @@ it.runIf(process.platform === 'linux')('DataOnly_FormerExecutableConfigurationTy
     expect(refused.exitCode).not.toBe(0);
     expect(refused.envelope).toMatchObject({ success: false, error: { code: 'WORKFLOW_TYPE_UNSUPPORTED' } });
     const message = JSON.stringify(refused.envelope);
-    expect(message).toContain('finding: no-definition');
-    expect(message).toContain('.remit/workflows');
+    expect(message).toContain("Workflow type 'constructor' has no built-in stage path.");
     expect(refused.stderr.split('executable-configuration-retired').length - 1).toBe(1);
     expect(await exists(marker)).toBe(false);
   });

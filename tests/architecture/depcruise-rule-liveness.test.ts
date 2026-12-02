@@ -60,7 +60,7 @@ describe('DepcruiseRule_AfterRetarget_MatchesNonEmptyModuleSet', () => {
   });
 
   it('the scan itself is not vacuous', () => {
-    expect(modules.length).toBeGreaterThan(500);
+    expect(modules.length).toBeGreaterThanOrEqual(473);
   });
 
   it('the `from` side matches a NON-EMPTY set of live modules', () => {

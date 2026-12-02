@@ -110,8 +110,6 @@ export function gitCommonDirOf(cwd: string): string {
 /**
  * Default canonicalizer. `fs.realpathSync.native` expands Windows 8.3 short names
  * (`RUNNER~1` to `runneradmin`), so test keys and git keys agree on win32.
- * It does not use the shared `defaultRealpath`, because `path-containment.ts`
- * imports {@link toPosix} from this module and that import makes a cycle.
  */
 function defaultNativeRealpath(p: string): string {
   return fs.realpathSync.native(p);

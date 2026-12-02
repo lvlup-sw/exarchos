@@ -58,9 +58,9 @@ export const MULTI_PRIMARY_OWNER_CODE = 'MULTI_PRIMARY_OWNER';
 /**
  * The measured size of the primary-owner population: distinct event types with at least one
  * declared emission edge. It is a floor with the same ratchet rule as
- * {@link EMISSION_DENOMINATOR_FLOOR}. Each new event type with a declared edge adds one.
+ * {@link EMISSION_DENOMINATOR_FLOOR}. The stage catalog includes task failures and fix cycles.
  */
-export const PRIMARY_OWNER_POPULATION_FLOOR = 22;
+export const PRIMARY_OWNER_POPULATION_FLOOR = 23;
 
 /**
  * The measured size of the set that the provider comparison ranges over: declared emission edges
@@ -128,9 +128,8 @@ export const WELD_RESOLUTION_POLICY: Readonly<Record<EventTier, WeldResolutionPo
     'workflow-local': {
       resolvedAt: 'never',
       note:
-        '`WorkflowDefinitionId` keys `RemitConfig.workflows`, which is user-authored per project ' +
-        'and not loaded when this gate runs. There is no registry to resolve against at boot, and a ' +
-        'check that looks at nothing is not a check.',
+        'Historical events retain their stored workflow identifier. The event can be decoded ' +
+        'even if no current stage path uses it.',
     },
     harness: {
       resolvedAt: 'never',

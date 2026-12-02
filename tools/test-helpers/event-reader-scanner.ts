@@ -1,12 +1,5 @@
 // The TypeScript resolver for the census of fold-external event readers.
 //
-// `src/events/partition/reader-census.ts` decides what a fold-external read of an event means for
-// the governance and telemetry partition. It must not decide what TypeScript code means. Whether
-// `{ type: X }` names an event type is a question about bindings, so the compiler answers it.
-//
-// This module is not in `src/`, because `typescript` is a devDependency and the shipped artifact
-// resolves only `dependencies`.
-//
 // Most readers fold a stream unfiltered and compare `.type` later. Thus the scanner reads five
 // forms: a query filter, a `.type` comparison, a switch case, a membership test, and a family prefix.
 // A query with no type filter is an unscoped read, because it depends on every type. The AST
@@ -14,11 +7,52 @@
 // not change the other.
 
 import ts from 'typescript';
-import type {
-  EventReaderScanOptions,
-  EventReaderScanner,
-  EventReaderSite,
-} from '../../src/events/partition/reader-census.js';
+
+/**
+ * What kind of read a site is.
+ *
+ * - `query-discriminant`: the type of `.query(stream, { type: X })` or `.queryByType(X, …)`.
+ * - `type-comparison`: an `event.type === 'x'` or `!== 'x'` comparison.
+ * - `switch-case`: a `case 'x':` arm on a switch over an event type.
+ * - `membership-test`: `SET.has(event.type)` or `ARRAY.includes(event.type)`.
+ * - `prefix-filter`: `event.type.startsWith('family.')`, a read of a whole family.
+ * - `unscoped-query`: a query call with no type discriminant.
+ */
+export type EventReaderKind =
+  | 'query-discriminant'
+  | 'type-comparison'
+  | 'switch-case'
+  | 'membership-test'
+  | 'prefix-filter'
+  | 'unscoped-query';
+
+/** One read site the scanner found. */
+export interface EventReaderSite {
+  /** 1-based line of the read in the scanned source. */
+  readonly line: number;
+  readonly kind: EventReaderKind;
+  /**
+   * The resolved event-type string, or `undefined` when it did not reduce.
+   * For a `prefix-filter` it is the prefix.
+   */
+  readonly discriminant: string | undefined;
+}
+
+/** Inputs a scanner needs beyond the source text. */
+export interface EventReaderScanOptions {
+  /** Only parse diagnostics use this name. It never changes the answer. */
+  readonly fileName?: string;
+  /**
+   * Maps dotted access paths (`ADMISSION_EVENT_TYPES.EVIDENCE_RECORDED`) to their
+   * compile-time values. A discriminant written as the constant resolves like the literal.
+   */
+  readonly knownConstants: ReadonlyMap<string, string>;
+}
+
+export type EventReaderScanner = (
+  source: string,
+  options: EventReaderScanOptions,
+) => readonly EventReaderSite[];
 
 /**
  * `parseDiagnostics` is not on the public `ts.SourceFile` type, but only it tells a clean parse

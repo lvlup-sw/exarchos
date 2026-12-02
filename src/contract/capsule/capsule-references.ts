@@ -13,7 +13,7 @@
 
 import { z } from 'zod';
 import { WorkflowDefinitionV1Schema } from '@lvlup-sw/strategos-contracts';
-import type { IrEdgeConditionNode } from '../ir/admission-ir.js';
+import type { IrEdgeConditionNode } from './condition-schema.js';
 import type { RemitCapsuleV1 } from './remit-capsule.js';
 import { visitDeclaredObjects } from './kernel-derivation.js';
 import { compilerNamespace, compilerPolicy } from './compiler-policy.js';

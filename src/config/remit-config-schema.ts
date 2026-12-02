@@ -82,9 +82,6 @@ export const RETIRED_MUTATION_REVIEW = 'mutation-adequacy';
 /** Stable machine-readable code for the retired `vcs` key. */
 export const VCS_KEY_RETIRED_CODE = 'RETIRED_VCS_KEY';
 
-/** Stable code for the retired workflow registration key. */
-export const WORKFLOWS_KEY_RETIRED_CODE = 'RETIRED_WORKFLOWS_KEY';
-
 /** Stable machine-readable code for the retired `feedback` block. */
 export const FEEDBACK_UPSTREAM_RETIRED_CODE = 'RETIRED_FEEDBACK_UPSTREAM';
 
@@ -145,22 +142,13 @@ export interface FeedbackUpstreamDeprecation {
   readonly message: string;
 }
 
-/** A migration finding for the retired workflow definitions key. */
-export interface WorkflowsKeyDeprecation {
-  readonly code: typeof WORKFLOWS_KEY_RETIRED_CODE;
-  readonly key: 'workflows';
-  readonly replacement: '.remit/workflows/';
-  readonly message: string;
-}
-
 /** One typed `.remit.yml` deprecation. The loader reports it and removes the key from the parsed config. */
 export type ConfigDeprecation =
   | DevCatalogDeprecation
   | MutationCommandDeprecation
   | MutationReviewDeprecation
   | VcsKeyDeprecation
-  | FeedbackUpstreamDeprecation
-  | WorkflowsKeyDeprecation;
+  | FeedbackUpstreamDeprecation;
 
 /** True when `value` is a plain object, not null and not an array. */
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -292,10 +280,10 @@ function collectFeedbackUpstreamFindings(document: Record<string, unknown>): Fee
 /**
  * Removes retired top-level keys after the schema accepts an existing `.remit.yml`.
  */
-export function withoutRetiredTopLevelKeys<T extends { readonly mutation?: unknown; readonly feedback?: unknown; readonly workflows?: unknown }>(
+export function withoutRetiredTopLevelKeys<T extends { readonly mutation?: unknown; readonly feedback?: unknown }>(
   block: T,
-): Omit<T, 'mutation' | 'feedback' | 'workflows'> {
-  const { mutation, feedback, workflows, ...rest } = block;
+): Omit<T, 'mutation' | 'feedback'> {
+  const { mutation, feedback, ...rest } = block;
   return rest;
 }
 
@@ -312,19 +300,7 @@ export function collectConfigDeprecations(document: unknown): ConfigDeprecation[
     ...collectMutationReviewFindings(document),
     ...collectVcsKeyFindings(document),
     ...collectFeedbackUpstreamFindings(document),
-    ...collectWorkflowsKeyFindings(document),
   ];
-}
-
-/** Reports the retired workflow registration key before the parser removes it. */
-function collectWorkflowsKeyFindings(document: Record<string, unknown>): WorkflowsKeyDeprecation[] {
-  if (!Object.hasOwn(document, 'workflows')) return [];
-  return [{
-    code: WORKFLOWS_KEY_RETIRED_CODE,
-    key: 'workflows',
-    replacement: '.remit/workflows/',
-    message: 'The workflows key is retired. Put authored definitions in .remit/workflows/.',
-  }];
 }
 
 /** Collects the finding for the retired `invariants.devCatalog` key, if the document holds it. */
@@ -556,7 +532,6 @@ export const RemitConfigBaseSchema = z
     escalation: EscalationConfigSchema.optional(),
     /** Retired. The schema accepts the key, and the transform removes it. `collectConfigDeprecations` reports it. */
     feedback: FeedbackConfigSchema.optional(),
-    workflows: z.unknown().optional(),
   })
   .strict();
 

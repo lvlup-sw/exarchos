@@ -323,21 +323,6 @@ describe('RemitConfigSchema — retired mutation review settings', () => {
  * The top-level `vcs` key is retired, because Remit builds no VCS provider. A file with the key
  * still parses, the full parse removes it, and the loader reports one migration finding.
  */
-describe('FullRemitConfigSchema — retired workflows key', () => {
-  it('RetiredWorkflowsKey_StillParses_IsRemoved_AndNamesTheDefinitionsDirectory', () => {
-    const document = { workflows: { custom: { initialPhase: 'plan' } }, tools: { 'default-branch': 'main' } };
-    const result = FullRemitConfigSchema.parse(document);
-    expect(result).not.toHaveProperty('workflows');
-    expect(result.tools?.['default-branch']).toBe('main');
-    expect(collectConfigDeprecations(document)).toEqual([{
-      code: 'RETIRED_WORKFLOWS_KEY',
-      key: 'workflows',
-      replacement: '.remit/workflows/',
-      message: expect.stringContaining('.remit/workflows/'),
-    }]);
-  });
-});
-
 describe('FullRemitConfigSchema — retired vcs key', () => {
   it('RetiredVcsKey_StillParses_IsRemoved_AndGetsAMigrationFinding', () => {
     const document = { vcs: { provider: 'github' }, tools: { 'default-branch': 'main' } };

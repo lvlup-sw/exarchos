@@ -284,8 +284,7 @@ function seedLedgerSubject(
       'Re-couple the event (give it a handler-owned append and MOVE its entry to ' +
       'REPORT_COUPLING_RETIRED)',
     zeroState:
-      'An empty seed requires a complete registry census with no report-coupled entries and ' +
-      'all archived seed ids still registered.',
+      'An empty seed requires a complete registry census with no report-coupled entries.',
     annotate: (eventType: string): string => {
       const blockedBy = seed[eventType]?.blockedBy;
       return blockedBy === undefined ? '' : `, blockedBy: ${blockedBy}`;
@@ -311,10 +310,7 @@ export function auditReportCouplingSeed(
   const findings: ReportCouplingSeedFinding[] = [];
 
   const registered = new Set(report.records.map((r) => r.eventType));
-  const reachedFloor =
-    report.ok &&
-    report.reportCoupled.length === 0 &&
-    REPORT_COUPLING_RETIRED_IDS.every((eventType) => registered.has(eventType));
+  const reachedFloor = report.ok && report.total > 0 && report.reportCoupled.length === 0;
   const ledger = auditWaiverLedger(today, seed, horizon, seedLedgerSubject(seed));
   const perEntry: ReportCouplingSeedFinding[] = [];
   for (const finding of ledger.findings) {

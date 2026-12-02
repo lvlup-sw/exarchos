@@ -109,7 +109,7 @@ describe('gate-preflight (DR-10 shared helper)', () => {
       expect(outcome.repoRoot).toBe(process.cwd());
     });
 
-    /** `auto` with no `worktreePath` and no `worktree.created` event gives `INVALID_INPUT` with the message of the resolver. */
+    /** `auto` with no `worktreePath` gives `INVALID_INPUT` with the message of the resolver. */
     it('autoRepoRootUnresolvable_ReturnsInvalidInputWithResolverMessage', async () => {
       const store = await makeStore();
       const outcome = await runGatePreflight(
@@ -119,7 +119,7 @@ describe('gate-preflight (DR-10 shared helper)', () => {
       expect(outcome.ok).toBe(false);
       if (outcome.ok) return;
       expect(outcome.result.error?.code).toBe('INVALID_INPUT');
-      expect(outcome.result.error?.message).toContain("repoRoot 'auto' could not be resolved");
+      expect(outcome.result.error?.message).toContain("repoRoot 'auto' requires worktreePath");
     });
 
     it('autoRepoRootWithExplicitWorktreePath_Resolves', async () => {

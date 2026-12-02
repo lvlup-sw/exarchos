@@ -14,7 +14,6 @@ import {
 } from '../helpers/capsule/s6-process-race.js';
 
 const PROCESS_TIMEOUT = 100_000;
-const WORKFLOW_TYPE = 'release-check';
 
 function taskFiles(id: string, value: number) {
   const module = `src/${id}.js`;
@@ -39,7 +38,7 @@ function transitionRows(fixture: RaceRepository) {
 describe('packaged prepared authority', () => {
   it.each([false, true])('Race_NewPinAfterTaskSegment_NoUnsafeMove (changed pin %s)', async changed => {
     await withRaceRepository(async fixture => {
-      const request = await prepareRequest(fixture, { workflowType: WORKFLOW_TYPE });
+      const request = await prepareRequest(fixture);
       const first = data((await fixture.cli(request.cli)).envelope);
       expect(first).toMatchObject({ capsule: { provenance: { compilerVersion: 'remit-prepare-10' }, graph: { tasks: TASKS.map(taskId => ({ taskId })) }, settlementContract: { requiredResults: TASKS } } });
       const trees = await Promise.all(TASKS.map(id => worktree(fixture, id)));
@@ -58,7 +57,7 @@ describe('packaged prepared authority', () => {
         expect(transitionRows(fixture)).toEqual([]);
         if (changed) {
           await fixture.writePlan(request.bytes.toString() + '\nNewly approved plan text.\n');
-          const updated = await prepareRequest(fixture, { workflowType: WORKFLOW_TYPE, mode: 'compile' });
+          const updated = await prepareRequest(fixture, { mode: 'compile' });
           const next = data((await fixture.cli(updated.cli)).envelope);
           expect(next).toMatchObject({ capsuleVersion: 2, capsule: { provenance: { compilerVersion: 'remit-prepare-10' }, graph: { tasks: TASKS.map(taskId => ({ taskId })) }, settlementContract: { requiredResults: TASKS } } });
           await fixture.writePlan(request.bytes.toString());
@@ -67,7 +66,7 @@ describe('packaged prepared authority', () => {
         await hold.release();
         const settled = data((await pending).envelope);
         expect(settled).toMatchObject({ outcome: 'settled', acceptedTasks: TASKS });
-        const expectedMove = changed ? { kind: 'not-decided', reason: 'prepared-authority-mismatch' } : { kind: 'moved', from: 'build', to: 'verify' };
+        const expectedMove = changed ? { kind: 'not-decided', reason: 'prepared-authority-mismatch' } : { kind: 'moved', from: 'delegate', to: 'review' };
         expect(settled.phaseMove).toMatchObject(expectedMove);
         const final = fixture.ledger();
         expect(final.operations.filter(op => op.key.startsWith('settle-task:'))).toHaveLength(2);
@@ -89,7 +88,7 @@ describe('packaged prepared authority', () => {
         expect(repeated.rows).toEqual(final.rows);
         expect(repeated.operations).toEqual(final.operations);
         expect(final.rows.filter(row => row.type === 'phase.entered').at(-1)?.data?.phase)
-          .toBe(changed ? 'build' : 'verify');
+          .toBe(changed ? 'delegate' : 'review');
         expect(final.document).toBeUndefined();
         expect(repeated.document).toBeUndefined();
       } finally {

@@ -144,7 +144,7 @@ describe('DeclarationBridge — carrying the event catalog through the DR-1 enve
 
     const sibling = openEventDeclarationSeam(annotating({ 'workflow.started': SUBSTRATE })).get(
       'event',
-      'workflow.cancel',
+      'workflow.transition',
     );
     expect(sibling).toBeDefined();
     if (sibling === undefined) return;

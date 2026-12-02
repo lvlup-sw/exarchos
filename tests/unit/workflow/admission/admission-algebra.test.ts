@@ -1,28 +1,19 @@
 /**
  * Tests for the evidence and admission algebra schemas. Bare booleans do not
  * satisfy a requirement, and malformed subjects and content digests fail.
- * Contradiction and reassessment records parse, and a boolean in a typed field
- * fails. The admission event vocabulary is closed, and so is each set of kinds
- * and outcomes.
+ * The admission event vocabulary and its requirements and outcomes are closed.
  */
 import { describe, expect, it } from 'vitest';
 import {
   ADMISSION_EVENT_TYPES,
-  ADMISSION_EVENT_TYPE_VALUES,
   ADMISSION_RUNTIME_CONTRACT_VERSION,
   AdmissionDecisionRecordV1Schema,
   AdmissionEvidenceV1Schema,
   AdmissionRequirementV1Schema,
-  ContradictionRecordV1Schema,
-  ContradictionStatementSchema,
   ContentDigestV1Schema,
   EvidenceSubjectV1Schema,
-  ReassessmentOutcomeV1Schema,
-  ReassessmentRequestV1Schema,
   RequirementIdSchema,
   WaiverProvenanceV1Schema,
-  type AdmissionEventType,
-  type ContradictionRecordV1,
 } from '../../../../src/workflow/admission/types.js';
 import {
   EvidenceSubjectValidationError,
@@ -387,277 +378,13 @@ describe('malformed artifact content digests are rejected', () => {
   });
 });
 
-describe('contradiction records', () => {
-  it('AdmissionAlgebra_ActiveEvidenceContradiction_ParsesCorrectly', () => {
-    const contradiction = {
-      contractVersion: '1.0',
-      source: 'active-evidence',
-      requirementId: 'requirement-001',
-      phaseAttemptId: 'phase-attempt-001',
-      subject,
-      policyDigest: digest(),
-      evidenceIds: ['evidence-001', 'evidence-002'],
-      statements: ['satisfied', 'unsatisfied'],
-    };
-
-    const parsed = ContradictionRecordV1Schema.parse(contradiction);
-    expect(parsed.source).toBe('active-evidence');
-    expect(Object.isFrozen(parsed)).toBe(true);
-    expect(Object.isFrozen(parsed.evidenceIds)).toBe(true);
-  });
-
-  it('AdmissionAlgebra_DownstreamEventContradiction_ParsesCorrectly', () => {
-    const contradiction = {
-      contractVersion: '1.0',
-      source: 'downstream-event',
-      contradictionId: 'contradiction-001',
-      requirementId: 'requirement-001',
-      phaseAttemptId: 'phase-attempt-001',
-      subject,
-      policyDigest: digest(),
-      evidenceIds: ['evidence-001', 'evidence-002'],
-      detectedAt: AT,
-    };
-
-    const parsed = ContradictionRecordV1Schema.parse(contradiction);
-    expect(parsed.source).toBe('downstream-event');
-  });
-
-  /** A contradiction needs at least two evidence IDs. */
-  it('AdmissionAlgebra_ContradictionWithSingleEvidence_IsRejected', () => {
-    const singleEvidence = {
-      contractVersion: '1.0',
-      source: 'active-evidence',
-      requirementId: 'requirement-001',
-      phaseAttemptId: 'phase-attempt-001',
-      subject,
-      policyDigest: digest(),
-      evidenceIds: ['evidence-001'],
-      statements: ['satisfied', 'unsatisfied'],
-    };
-    expect(ContradictionRecordV1Schema.safeParse(singleEvidence).success).toBe(false);
-  });
-
-  it('AdmissionAlgebra_ContradictionStatements_AreClosed', () => {
-    expect(ContradictionStatementSchema.safeParse('satisfied').success).toBe(true);
-    expect(ContradictionStatementSchema.safeParse('unsatisfied').success).toBe(true);
-    expect(ContradictionStatementSchema.safeParse('indeterminate').success).toBe(true);
-    expect(ContradictionStatementSchema.safeParse('unknown').success).toBe(false);
-    expect(ContradictionStatementSchema.safeParse(true).success).toBe(false);
-  });
-
-  it('AdmissionAlgebra_ContradictionWithBooleanSource_IsRejected', () => {
-    expect(
-      ContradictionRecordV1Schema.safeParse({
-        contractVersion: '1.0',
-        source: true,
-        requirementId: 'requirement-001',
-        phaseAttemptId: 'phase-attempt-001',
-        subject,
-        policyDigest: digest(),
-        evidenceIds: ['evidence-001', 'evidence-002'],
-        statements: ['satisfied', 'unsatisfied'],
-      }).success,
-    ).toBe(false);
-  });
-
-  it('AdmissionAlgebra_ContradictionSourceArms_AreExhaustive', () => {
-    const activeEvidence: ContradictionRecordV1 = ContradictionRecordV1Schema.parse({
-      contractVersion: '1.0',
-      source: 'active-evidence',
-      requirementId: 'requirement-001',
-      phaseAttemptId: 'phase-attempt-001',
-      subject,
-      policyDigest: digest(),
-      evidenceIds: ['evidence-001', 'evidence-002'],
-      statements: ['satisfied', 'unsatisfied'],
-    });
-
-    const downstream: ContradictionRecordV1 = ContradictionRecordV1Schema.parse({
-      contractVersion: '1.0',
-      source: 'downstream-event',
-      contradictionId: 'contradiction-001',
-      requirementId: 'requirement-001',
-      phaseAttemptId: 'phase-attempt-001',
-      subject,
-      policyDigest: digest(),
-      evidenceIds: ['evidence-001', 'evidence-002'],
-      detectedAt: AT,
-    });
-
-    const sources = [activeEvidence.source, downstream.source].sort();
-    expect(sources).toEqual(['active-evidence', 'downstream-event']);
-  });
-});
-
-describe('reassessment records', () => {
-  const reassessmentBase = {
-    contractVersion: '1.0',
-    reassessmentId: 'reassessment-001',
-    operationId: 'operation-001',
-    phaseAttemptId: 'phase-attempt-001',
-    priorDecisionId: 'decision-001',
-    policyId: 'policy-001',
-    policyDigest: digest(),
-    inputDigest: digest(SHA256_B),
-    subject,
-    evidenceIds: ['evidence-001'],
-    waiverIds: [],
-    requestedAt: AT,
-    actor,
-    authorization,
-  } as const;
-
-  it('AdmissionAlgebra_ReassessmentRequest_ParsesCorrectly', () => {
-    const parsed = ReassessmentRequestV1Schema.parse(reassessmentBase);
-    expect(parsed.reassessmentId).toBe('reassessment-001');
-    expect(parsed.priorDecisionId).toBe('decision-001');
-    expect(Object.isFrozen(parsed)).toBe(true);
-  });
-
-  it('AdmissionAlgebra_ReassessmentRequest_RequiresActor', () => {
-    const { actor: _actor, ...withoutActor } = reassessmentBase;
-    expect(ReassessmentRequestV1Schema.safeParse(withoutActor).success).toBe(false);
-  });
-
-  it('AdmissionAlgebra_ReassessmentRequest_RequiresAuthorization', () => {
-    const { authorization: _auth, ...withoutAuth } = reassessmentBase;
-    expect(ReassessmentRequestV1Schema.safeParse(withoutAuth).success).toBe(false);
-  });
-
-  it('AdmissionAlgebra_ReassessmentOutcome_ParsesCorrectly', () => {
-    const outcome = {
-      contractVersion: '1.0',
-      reassessmentId: 'reassessment-001',
-      priorDecisionId: 'decision-001',
-      subject,
-      decision: {
-        ...decisionBase,
-        outcome: 'allow',
-        satisfiedRequirementIds: ['requirement-001'],
-        waivedRequirementIds: [],
-      },
-      completedAt: AT,
-      actor,
-      authorization,
-    };
-
-    const parsed = ReassessmentOutcomeV1Schema.parse(outcome);
-    expect(parsed.reassessmentId).toBe('reassessment-001');
-    expect(parsed.decision.outcome).toBe('allow');
-    expect(Object.isFrozen(parsed)).toBe(true);
-  });
-
-  it('AdmissionAlgebra_ReassessmentOutcome_RequiresDecision', () => {
-    const outcomeWithoutDecision = {
-      contractVersion: '1.0',
-      reassessmentId: 'reassessment-001',
-      priorDecisionId: 'decision-001',
-      subject,
-      completedAt: AT,
-      actor,
-      authorization,
-    };
-    expect(
-      ReassessmentOutcomeV1Schema.safeParse(outcomeWithoutDecision).success,
-    ).toBe(false);
-  });
-
-  it('AdmissionAlgebra_ReassessmentOutcome_RejectsBooleanDecision', () => {
-    const outcomeWithBoolDecision = {
-      contractVersion: '1.0',
-      reassessmentId: 'reassessment-001',
-      priorDecisionId: 'decision-001',
-      subject,
-      decision: true,
-      completedAt: AT,
-      actor,
-      authorization,
-    };
-    expect(
-      ReassessmentOutcomeV1Schema.safeParse(outcomeWithBoolDecision).success,
-    ).toBe(false);
-  });
-});
-
 describe('admission event vocabulary', () => {
-  /** The constants and INTERNAL_ADMISSION_EVENT_TYPES hold the same set of types. */
-  it('AdmissionAlgebra_EventTypes_MatchRegisteredEventStoreTypes', () => {
-    const registeredSet = new Set(INTERNAL_ADMISSION_EVENT_TYPES);
-    for (const eventType of ADMISSION_EVENT_TYPE_VALUES) {
-      expect(
-        registeredSet.has(eventType),
-        `${eventType} must be registered in INTERNAL_ADMISSION_EVENT_TYPES`,
-      ).toBe(true);
-    }
-
-    const constantSet = new Set<string>(ADMISSION_EVENT_TYPE_VALUES);
-    for (const registered of INTERNAL_ADMISSION_EVENT_TYPES) {
-      expect(
-        constantSet.has(registered),
-        `${registered} must have a constant in ADMISSION_EVENT_TYPES`,
-      ).toBe(true);
-    }
-  });
-
-  /** The internal-to-external map and its inverse return each admission type unchanged, with no `workflow.` prefix. */
-  it('AdmissionAlgebra_EventTypes_RoundTripThroughTypeMap', () => {
-    for (const eventType of ADMISSION_EVENT_TYPE_VALUES) {
-      const external = mapInternalToExternalType(eventType);
-      expect(external).toBe(eventType);
-
-      const internal = mapExternalToInternalType(eventType);
-      expect(internal).toBe(eventType);
-    }
-  });
-
-  it('AdmissionAlgebra_EventTypeConstants_AreFrozen', () => {
-    expect(Object.isFrozen(ADMISSION_EVENT_TYPE_VALUES)).toBe(true);
-  });
-
-  it('AdmissionAlgebra_EventTypeConstants_AreExhaustive', () => {
-    const expectedKeys = [
-      'REQUIREMENT_RESOLVED',
-      'EVIDENCE_RECORDED',
-      'TRANSITION_DECIDED',
-      'WAIVER_RECORDED',
-      'CONTRADICTION_RECORDED',
-      'REASSESSMENT_REQUESTED',
-      'REASSESSMENT_COMPLETED',
-      'SHADOW_ATTEMPT',
-      'DISAGREEMENT_DISPOSITION',
-      'ROLLOUT_DECISION',
-      'ENFORCEMENT_ENABLED',
-      'CUTOVER_READY',
-    ] as const;
-
-    expect(Object.keys(ADMISSION_EVENT_TYPES).sort()).toEqual(
-      [...expectedKeys].sort(),
-    );
-  });
-
-  it('AdmissionAlgebra_EventTypes_MatchExpectedValues', () => {
-    expect(ADMISSION_EVENT_TYPES.REQUIREMENT_RESOLVED).toBe(
-      'admission.requirement-resolved',
-    );
-    expect(ADMISSION_EVENT_TYPES.EVIDENCE_RECORDED).toBe(
-      'admission.evidence-recorded',
-    );
-    expect(ADMISSION_EVENT_TYPES.TRANSITION_DECIDED).toBe(
-      'admission.transition-decided',
-    );
-    expect(ADMISSION_EVENT_TYPES.WAIVER_RECORDED).toBe(
-      'admission.waiver-recorded',
-    );
-    expect(ADMISSION_EVENT_TYPES.CONTRADICTION_RECORDED).toBe(
-      'admission.contradiction-recorded',
-    );
-    expect(ADMISSION_EVENT_TYPES.REASSESSMENT_REQUESTED).toBe(
-      'admission.reassessment-requested',
-    );
-    expect(ADMISSION_EVENT_TYPES.REASSESSMENT_COMPLETED).toBe(
-      'admission.reassessment-completed',
-    );
+  it('AdmissionAlgebra_EvidenceEvent_MatchesTheRegisteredType', () => {
+    const name = 'admission.evidence-recorded';
+    expect(INTERNAL_ADMISSION_EVENT_TYPES).toEqual([name]);
+    expect(ADMISSION_EVENT_TYPES).toEqual({ EVIDENCE_RECORDED: name });
+    expect(mapInternalToExternalType(name)).toBe(name);
+    expect(mapExternalToInternalType(name)).toBe(name);
   });
 });
 

@@ -27,6 +27,8 @@ const KNOWN_VERDICT_INPUTS: readonly string[] = [
   'execution.settled',
   'gate.executed',
   'task.completed',
+  'task.failed',
+  'workflow.fix-cycle',
   'workflow.prepared',
 ];
 

@@ -1275,6 +1275,18 @@ decisions:
       The CLI calls handleActionRequest directly. There is no MCP server and no MCP SDK. Action ids are plain verbs: doctor, onboard, prepare, read_prepared_capsule, settle, feedback, inspect, export and describe.
     status: "Built on lean-v3/2-CD."
 
+  - date: "2026-12-01"
+    source: "lean v3 slice 3"
+    decision: >-
+      The nine stage paths are a fixed table keyed by workflow type, track and synthesis policy. Each stage is task-batch, single-agent, verify, critic, document or boundary. A stage completion is an ActionGuaranteeV1. Remit evaluates it locally. A true guarantee advances to the next stage. A failed critic or boundary with a remaining rework bound returns to the named stage and writes workflow.fix-cycle. Bootstrap starts at the first stage and runs the plan checks once. Prepare pins the selected stage kernel in the capsule. Settle walks that pinned path by index or by rework. It checks the current stage judgement before retrying and stops the walk at re-entry. Exhausted rework requires a decision. A re-entry keeps every gate that an earlier entry of that phase froze. The fixed roster replaces the authored workflow graphs and checkout definition registry. The runtime edge-condition evaluator is gone. The capsule retains its existing condition schema for stored payloads.
+    status: "Built on lean-v3/3-E."
+
+  - date: "2026-12-01"
+    source: "lean v3 slice 4"
+    decision: >-
+      The event catalog contains the 36 types with live writers. Settle records task.failed for an unresolved task whose verification segment reports a gate failure. It records workflow.fix-cycle when it uses a stage rework allowance. The eval harness writes four eval types, including judge calibration. Prepare and verification use Git ancestry and explicit checkout coordinates for task custody. Removed event types can remain as raw data in a stored stream, and the workflow projection ignores them. The event envelope keeps agentId and drops agentRole, tenantId and organizationId. The writer and reader scans run in conformance tooling.
+    status: "Built on lean-v3/4-B."
+
 build_order:
   original: "kernel -> capsule contract -> prepare/settle -> one runtime adapter -> divergence loop -> #1249 laws -> second adapter"
   legs:
@@ -1285,7 +1297,7 @@ build_order:
       status: "done"
       refs: "#1905"
     - leg: "prepare/settle"
-      status: "done as interim. S6 prepare can start a registered workflow with the approved typed record. Each prepare still compiles one wave of one task-batch step."
+      status: "done. Prepare compiles the stage path of the selected row from its first stage. Settle walks that path by index or by rework."
       refs: "#1906, #1908, #1910"
     - leg: "first runtime adapter (Claude Code delegation)"
       status: "done"

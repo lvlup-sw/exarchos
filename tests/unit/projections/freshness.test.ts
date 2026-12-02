@@ -106,7 +106,7 @@ describe('view chokepoint marks degraded reads (EFF-002)', () => {
 
   async function seedEvents(count: number): Promise<void> {
     for (let i = 0; i < count; i++) {
-      await ctx.eventStore.append(STREAM, { type: 'task.progressed', data: { i } });
+      await ctx.eventStore.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
     }
   }
 
@@ -151,7 +151,7 @@ describe('durable projection-degraded state (DR-4)', () => {
 
   async function seedEvents(count: number): Promise<void> {
     for (let i = 0; i < count; i++) {
-      await store.append(STREAM, { type: 'task.progressed', data: { i } });
+      await store.append(STREAM, { type: 'state.patched', data: { fields: [], patch: {} } });
     }
   }
 

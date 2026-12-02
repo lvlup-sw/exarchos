@@ -154,8 +154,6 @@ describe('prepared detail public dispatch', () => {
 
   it('TelemetryOn_DetailAndRefusalsHaveZeroWrites', async () => {
     const f = await setup();
-    await f.events.append(f.args.streamId, { type: 'workflow.rehydrated', data: {
-      projectionSequence: 1, deliveryPath: 'direct', tokenEstimate: 100, phaseHasPlaybook: false, phasePlaybookComposed: false } });
     const resolver = createInMemoryResolver(['remit:readonly']);
     resolver.snapshot({ capabilities: { elicitation: {}, tasks: {} } });
     const elicit = vi.fn(async () => ({ value: f.args.streamId }));
@@ -173,7 +171,7 @@ describe('prepared detail public dispatch', () => {
     await rm(join(f.events.bundleStore.root, 'sha256', ref.digest.value.slice(0, 2), ref.digest.value.slice(2)));
     expect((await read(f.args)).error?.code).toBe('PREPARED_DETAIL_UNAVAILABLE'); expect(f.snapshot()).toEqual(before);
     await dispatch('inspect', { featureId: f.args.streamId }, f.ctx);
-    expect(f.snapshot().events.length).toBeGreaterThan(before.events.length);
+    expect(f.snapshot()).toEqual(before);
   });
 
   it('Compiler8_DeclaredShapeParity_ClosedInputsAndReadAuthority', async () => {

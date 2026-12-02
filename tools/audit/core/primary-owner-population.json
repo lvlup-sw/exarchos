@@ -1,20 +1,20 @@
 {
   "totals": {
-    "emissionEdges": 36,
-    "edgesCarryingRole": 36,
-    "edgesCarryingOwner": 36,
-    "distinctEventsWithEdges": 22,
+    "emissionEdges": 35,
+    "edgesCarryingRole": 35,
+    "edgesCarryingOwner": 35,
+    "distinctEventsWithEdges": 23,
     "distinctOwners": 3,
-    "registeredEvents": 182,
-    "moduleEmitterRows": 9
+    "registeredEvents": 36,
+    "moduleEmitterRows": 8
   },
   "keys": {
     "per-event-type/primary-edges": {
-      "populationSize": 22,
-      "satisfyingCount": 17,
+      "populationSize": 23,
+      "satisfyingCount": 20,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
-      "multiPrimaryCount": 5,
+      "multiPrimaryCount": 3,
       "zeroPrimary": [],
       "unownedPrimary": [],
       "multiPrimary": [
@@ -63,32 +63,6 @@
             "remit.prepare",
             "remit.settle"
           ]
-        },
-        {
-          "key": "phase.exited",
-          "primaryEdges": 2,
-          "primaryOwners": [
-            "workflow"
-          ],
-          "unattributedPrimaryEdges": 0,
-          "declaringEdges": 2,
-          "declaredBy": [
-            "remit.prepare",
-            "remit.settle"
-          ]
-        },
-        {
-          "key": "workflow.transition",
-          "primaryEdges": 2,
-          "primaryOwners": [
-            "workflow"
-          ],
-          "unattributedPrimaryEdges": 0,
-          "declaringEdges": 2,
-          "declaredBy": [
-            "remit.prepare",
-            "remit.settle"
-          ]
         }
       ],
       "satisfyingKeys": [
@@ -103,12 +77,15 @@
         "feedback.recorded",
         "onboard.executed",
         "onboard.requested",
+        "phase.exited",
         "state.patched",
         "task.assigned",
         "task.completed",
-        "workflow.compound-entry",
+        "task.failed",
+        "workflow.fix-cycle",
         "workflow.prepared",
-        "workflow.started"
+        "workflow.started",
+        "workflow.transition"
       ],
       "arms": {
         "multiArmReachable": true,
@@ -120,8 +97,8 @@
       }
     },
     "per-event-type/primary-owners": {
-      "populationSize": 22,
-      "satisfyingCount": 22,
+      "populationSize": 23,
+      "satisfyingCount": 23,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -147,7 +124,8 @@
         "state.patched",
         "task.assigned",
         "task.completed",
-        "workflow.compound-entry",
+        "task.failed",
+        "workflow.fix-cycle",
         "workflow.prepared",
         "workflow.started",
         "workflow.transition"
@@ -162,8 +140,8 @@
       }
     },
     "per-emission-site/primary-edges": {
-      "populationSize": 36,
-      "satisfyingCount": 34,
+      "populationSize": 35,
+      "satisfyingCount": 33,
       "zeroPrimaryCount": 2,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -216,15 +194,14 @@
         "onboard.requested@remit.onboard",
         "phase.entered@remit.prepare",
         "phase.entered@remit.settle",
-        "phase.exited@remit.prepare",
         "phase.exited@remit.settle",
         "state.patched@remit.prepare",
         "task.assigned@remit.prepare",
         "task.completed@remit.task_complete",
-        "workflow.compound-entry@remit.prepare",
+        "task.failed@remit.settle",
+        "workflow.fix-cycle@remit.settle",
         "workflow.prepared@remit.prepare",
         "workflow.started@remit.prepare",
-        "workflow.transition@remit.prepare",
         "workflow.transition@remit.settle"
       ],
       "arms": {
@@ -237,8 +214,8 @@
       }
     },
     "per-event-and-tool/primary-owners": {
-      "populationSize": 22,
-      "satisfyingCount": 22,
+      "populationSize": 23,
+      "satisfyingCount": 23,
       "zeroPrimaryCount": 0,
       "unownedPrimaryCount": 0,
       "multiPrimaryCount": 0,
@@ -264,7 +241,8 @@
         "state.patched@remit",
         "task.assigned@remit",
         "task.completed@remit",
-        "workflow.compound-entry@remit",
+        "task.failed@remit",
+        "workflow.fix-cycle@remit",
         "workflow.prepared@remit",
         "workflow.started@remit",
         "workflow.transition@remit"
@@ -282,12 +260,13 @@
   "perTier": [
     {
       "tier": "capability",
-      "eventCount": 4,
+      "eventCount": 5,
       "events": [
         "admission.evidence-recorded",
         "gate.executed",
         "task.assigned",
-        "task.completed"
+        "task.completed",
+        "task.failed"
       ],
       "zeroPrimaryEvents": [],
       "multiPrimaryEventsByOwner": []
@@ -310,7 +289,7 @@
         "phase.entered",
         "phase.exited",
         "state.patched",
-        "workflow.compound-entry",
+        "workflow.fix-cycle",
         "workflow.prepared",
         "workflow.started",
         "workflow.transition"
@@ -360,12 +339,6 @@
       "event": "projection.recovered",
       "module": "projections/freshness.ts",
       "trigger": "read-path-publisher",
-      "alsoDeclaredByAnAction": false
-    },
-    {
-      "event": "session.machinery_consumed",
-      "module": "dispatch/core/interceptors/session-machinery.ts",
-      "trigger": "dispatch-interceptor",
       "alsoDeclaredByAnAction": false
     },
     {

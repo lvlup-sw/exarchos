@@ -30,8 +30,7 @@ export type DeclarationKind = (typeof DECLARATION_KINDS)[number];
 /**
  * The identity of a declaration within its kind. It is unique per `(kind, id)` pair, not globally,
  * so events and actions use different id spaces. {@link declarationKey} gives the global key. The
- * id aliases are structural, not nominal brands. Reference integrity is a run-time check, as in
- * `contract/ir/references.ts`.
+ * id aliases are structural, not nominal brands. Reference integrity is a run-time check, performed by the registry.
  */
 export type DeclarationId = string;
 
@@ -137,8 +136,7 @@ function requireNonEmpty(
 
 /**
  * Normalize bound representations: reject blanks, dedupe, and sort. Sorting is
- * what makes two constructions of the same declaration byte-identical, matching
- * `contract/ir/builder.ts`'s lowering rule.
+ * what makes two constructions of the same declaration byte-identical.
  */
 function normalizeBoundTo(
   boundTo: readonly RepresentationId[] | undefined,

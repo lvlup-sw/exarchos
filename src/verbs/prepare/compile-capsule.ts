@@ -2,7 +2,7 @@
  * Compiles one delegation batch into a capsule. The module is pure: the handler reads state, resolves the catalog, and passes in the versions and the timestamp.
  *
  * The stages run in this order:
- * - normalize: the caller pins the registered definition with its `remit` extension. Its digest is the `definitionVersion` of the capsule.
+ * - normalize: the caller pins the stage kernel. Its digest is the `definitionVersion` of the capsule.
  * - bind: the authority of the definition, with the catalog invariants on top.
  * - partition: the outstanding tasks of the plan, already cut into a batch.
  * - lower: the execution profile, which holds the capabilities that the calls of the plane need.
@@ -15,7 +15,7 @@ import type { CapsuleInvariantPolicy } from '../../contract/capsule/invariant-po
 import { z } from 'zod';
 import { preparedDetailDeliverable } from './economy.js';
 
-import { collectConditionRefs, resolveCapsuleReferences } from '../../contract/capsule/capsule-references.js';
+import { resolveCapsuleReferences } from '../../contract/capsule/capsule-references.js';
 import { contentDigest } from '../../contract/capsule/capsule-digest.js';
 import {
   CRITIC_RESULT_CONTRACT_REF,
@@ -27,21 +27,17 @@ import {
   type RemitCapsuleAuthorityV1,
   type RemitCapsuleV1,
 } from '../../contract/capsule/remit-capsule.js';
-import { EdgeConditionNodeSchema } from '../../contract/ir/admission-ir.js';
+import type { IrEdgeConditionNode } from '../../contract/capsule/condition-schema.js';
 import { TaskCompletedData, type DesignRevised } from '../../events/schemas.js';
 import { findInternalStep } from '../../registry.js';
 import { TASK_COMPLETION } from '../../runbooks/definitions.js';
 import { VERIFICATION_GATE_NAMES, type RiskTier } from '../../workflow/verification-policy.js';
 import type { VerificationProfile } from '../../workflow/verification/profile.js';
-import {
-  FACT_DECLARATION,
-  TASKS_COMPLETE_CONDITION,
-} from '../../workflow/admission/built-in-workflow-ir.js';
 import { bindCatalogInvariants, type CatalogInvariant } from './bind-authority.js';
 import { designVersionId } from './design-version.js';
-import type { LoweredDefinition } from './pin-definition.js';
+import type { PinnedStageKernel } from '../../workflow/stages/kernel.js';
 import type { BatchTaskVerification, DelegationBatch } from './partition-tasks.js';
-import type { LocatedStage } from './step-locator.js';
+import type { StageTemplate as LocatedStage } from '../../workflow/stages/template.js';
 import type { PrepareRefusal } from './types.js';
 import { compilerPolicy } from '../../contract/capsule/compiler-policy.js';
 
@@ -186,7 +182,7 @@ export interface ScopePin {
 export interface CompileCapsuleInput {
   readonly workflowId: string;
   readonly capsuleVersion: number;
-  readonly lowered: LoweredDefinition;
+  readonly lowered: PinnedStageKernel;
   readonly batch: DelegationBatch;
   readonly catalogInvariants: readonly CatalogInvariant[];
   /** The workflow's design artifact reference, when it records one. */
@@ -256,7 +252,7 @@ export interface CompileCapsuleInput {
   readonly skipPhases?: readonly string[];
   readonly compiledAt: string;
   /**
-   * The stages of the batch step in definition order, from the step locator. Only compiler 9 and compiler 10 write them into the capsule.
+   * The stages of the batch step in template order. Only compiler 9 and compiler 10 write them into the capsule.
    * A staged compilation with no stages gets the task-batch stage alone. A compiler 10 compilation gets the whole stage path of the workflow.
    */
   readonly stages?: readonly LocatedStage[];
@@ -543,15 +539,13 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
   const authority = bindCatalogInvariants(bindCatalogInvariants(definitionAuthority.data, input.catalogInvariants),
     [...(input.criticCatalogInvariants ?? []), ...criticCatalog]);
 
-  const condition = EdgeConditionNodeSchema.parse(TASKS_COMPLETE_CONDITION.node);
-  const facts: { ref: string; at: string }[] = [];
-  const events: { ref: string; at: string }[] = [];
-  collectConditionRefs(condition, 'condition', facts, events);
-  const declaredFields: Record<string, 'string' | 'number' | 'boolean'> = {};
-  for (const fact of facts) {
-    const type = FACT_DECLARATION.fields[fact.ref];
-    if (type !== undefined) declaredFields[fact.ref] = type;
-  }
+  const condition: IrEdgeConditionNode = {
+    kind: 'all',
+    operands: [
+      { kind: 'counterCompare', field: 'tasks.count', op: 'gte', value: 1 },
+      { kind: 'factEquals', field: 'tasks.allComplete', value: true },
+    ],
+  };
 
   const policy = compilerPolicy(input.compilerVersion);
   const firstStep = batch.tasks[0]?.stepId ?? input.stages?.[0]?.stepId ?? '';
@@ -660,7 +654,7 @@ export function compileDelegationCapsule(input: CompileCapsuleInput): CompileOut
       })),
       completionPredicate: {
         condition,
-        declares: { fields: declaredFields, events: [...new Set(events.map((event) => event.ref))] },
+        declares: { fields: { 'tasks.count': 'number', 'tasks.allComplete': 'boolean' }, events: [] },
       },
       ...(stages === undefined ? {} : { stages }),
     },

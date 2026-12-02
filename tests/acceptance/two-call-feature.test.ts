@@ -67,15 +67,16 @@ const CONFIG = JSON.stringify({ verification: { staticAnalysis: { lint: 'node co
  * The suite fails while the checkout holds a FAIL file.
  */
 const COMMAND = [
-  "const fs=require('node:fs');const cp=require('node:child_process');",
-  "if(process.argv[2]==='integration'){",
-  "const log=process.env.FIXTURE_SUITE_LOG;if(log)fs.appendFileSync(log,cp.execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim()+'\\n');",
+  "const fs=require('node:fs');const run=require('node:util').promisify(require('node:child_process').execFile);",
+  "async function main(){if(process.argv[2]!=='integration')return;",
+  "const log=process.env.FIXTURE_SUITE_LOG;if(log)fs.appendFileSync(log,(await run('git',['rev-parse','HEAD'])).stdout.trim()+'\\n');",
   "const queue=process.env.FIXTURE_SUITE_ACTIONS;",
   "if(queue&&fs.existsSync(queue)){const lines=fs.readFileSync(queue,'utf8').split('\\n').filter(Boolean);const next=lines.shift();",
   "fs.writeFileSync(queue,lines.join('\\n')+(lines.length?'\\n':''));const id=['-c','user.name=Fixture','-c','user.email=fixture@example.invalid'];",
-  "if(next==='commit')cp.execFileSync('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);",
+  "if(next==='commit')await run('git',[...id,'commit','-q','--allow-empty','-m','moved during the suite']);",
   "if(next==='config')fs.writeFileSync('.remit.yaml','# added during integration\\n');}",
-  "if(fs.existsSync('FAIL'))process.exit(1);}",
+  "if(fs.existsSync('FAIL'))process.exitCode=1;}",
+  "main().catch(error=>{console.error(error);process.exitCode=1;});",
 ].join('');
 
 /** A user catalog with one blocking invariant that applies at the review step. */
@@ -198,7 +199,7 @@ async function fixture(ids: readonly string[], options: FixtureOptions = {}) {
       } },
     }, stateDir, fixtureWiring(stateDir, events)));
   };
-  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf, tasks, reprepare };
+  return { calls, capsule, scope, stream, settle, critic, land, commitOnIntegration, rows, phase, suiteTips, queue, bundleOf, tasks, reprepare, events };
 }
 
 /** The phase rows of the stream that settle appended, in order, as `from->to`. */
@@ -291,7 +292,7 @@ describe('the two-call feature workflow', () => {
     expect(first.data).toMatchObject({ outcome: 'corrective-capsule', acceptedTasks: ['alpha'],
       unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }], critic: { verdict: 'NEEDS_FIXES' } });
     expect(await f.phase()).toBe('review');
-    expect(first.data).toMatchObject({ phaseMove: { kind: 'moved', from: 'delegate', to: 'review', transitionId: 'delegate->review' } });
+    expect(first.data).toMatchObject({ phaseMove: { kind: 'moved', from: 'delegate', to: 'review', transitionId: 'delegate-to-review' } });
     expect(first.data).not.toHaveProperty('phaseMove.path');
     expect(settleHops(await f.rows())).toEqual(['delegate->review']);
     const fixed = await f.commitOnIntegration('fix.txt');
@@ -303,6 +304,73 @@ describe('the two-call feature workflow', () => {
     expect(f.calls).toEqual({ prepare: 1, settle: 2 });
     expect(await f.phase()).toBe('completed');
     expect(settleHops(await f.rows())).toEqual(['delegate->review', 'review->synthesize', 'synthesize->completed']);
+  }, 180000);
+
+  it('TwoCallFeature_RepeatedCriticFailure_StopsAfterThreeReworkMoves', async () => {
+    const f = await fixture(['alpha']);
+    const tip = await f.land('alpha');
+    const start = await f.settle(['alpha'], 'at-review');
+    expect(start.data).toMatchObject({
+      phaseMove: { kind: 'moved', from: 'delegate', to: 'review' },
+    });
+    const fail = f.critic(tip, { high: 2 });
+    for (const count of [1, 2, 3]) {
+      const batchId = `rework-${count}`;
+      const rework = await f.settle([], batchId, fail);
+      expect(rework.success, JSON.stringify(rework)).toBe(true);
+      expect(rework.data).toMatchObject({
+        outcome: 'corrective-capsule',
+        critic: { verdict: 'NEEDS_FIXES' },
+        phaseMove: { kind: 'moved', from: 'review', to: 'delegate', transitionId: 'review-rework-delegate' },
+      });
+      expect(rework.data).not.toHaveProperty('phaseMove.path');
+      expect(await f.phase()).toBe('delegate');
+      const rows = await f.rows();
+      expect(rows.filter(row => row.type === 'workflow.fix-cycle').map(row => row.data?.count)).toEqual(
+        Array.from({ length: count }, (_, index) => index + 1),
+      );
+      expect(await f.settle([], batchId, fail)).toEqual(rework);
+      expect(await f.rows()).toEqual(rows);
+      expect((await f.settle([], `review-${count}`, fail)).data).toMatchObject({
+        phaseMove: { kind: 'moved', from: 'delegate', to: 'review' },
+      });
+    }
+    const exhausted = await f.settle([], 'exhausted', fail);
+    expect(exhausted.data).toMatchObject({
+      outcome: 'corrective-capsule',
+      phaseMove: { kind: 'stayed', phase: 'review', reason: 'decision-required' },
+    });
+    expect(await f.phase()).toBe('review');
+    expect((await f.rows()).filter(row => row.type === 'workflow.fix-cycle')).toHaveLength(3);
+  }, 180000);
+
+  it('TwoCallFeature_FirstFailedBoundary_ReturnsToTheEntry', async () => {
+    const f = await fixture(['alpha']);
+    const tip = await f.land('alpha');
+    expect((await f.settle(['alpha'], 'at-review')).data).toMatchObject({
+      phaseMove: { kind: 'moved', from: 'delegate', to: 'review' },
+    });
+    await f.events.append(f.stream, {
+      type: 'workflow.transition',
+      data: { from: 'review', to: 'synthesize', trigger: 'fixture', featureId: f.stream },
+    });
+
+    const stale = await f.settle([], 'stale-at-boundary', f.critic('0'.repeat(40)));
+    expect(stale.data).toMatchObject({ outcome: 'corrective-capsule' });
+    expect(await f.phase()).toBe('synthesize');
+    expect((await f.rows()).filter(row => row.type === 'workflow.fix-cycle')).toHaveLength(0);
+
+    const red = await f.commitOnIntegration('FAIL');
+    expect(red).not.toBe(tip);
+    const failed = await f.settle([], 'failed-boundary', f.critic(red));
+    expect(failed.data).toMatchObject({
+      outcome: 'corrective-capsule',
+      phaseMove: { kind: 'moved', from: 'synthesize', to: 'delegate', transitionId: 'synthesize-rework-delegate' },
+    });
+    expect(await f.phase()).toBe('delegate');
+    expect((await f.rows()).filter(row => row.type === 'workflow.fix-cycle').map(row => row.data)).toMatchObject([
+      { compoundStateId: 'synthesize', count: 1 },
+    ]);
   }, 180000);
 
   /** A critic claim for an older tip is stale: the tasks are accepted, the phase stops at review and no boundary is recorded. */
@@ -465,7 +533,8 @@ describe('the two-call feature workflow', () => {
     expect(second.success, JSON.stringify(second)).toBe(true);
     expect(second.data).toMatchObject({ outcome: 'corrective-capsule', unresolved: [{ taskId: 'review', cause: 'critic-needs-fixes' }],
       critic: { verdict: 'NEEDS_FIXES', tip: removed } });
-    expect(await h.phase()).toBe('review');
+    expect(second.data).toMatchObject({ phaseMove: { kind: 'moved', from: 'review', to: 'delegate' } });
+    expect(await h.phase()).toBe('delegate');
 
     const g = await fixture(['alpha'], { files, config: catalogConfig() });
     const gTip = await g.land('alpha');

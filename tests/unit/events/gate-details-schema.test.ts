@@ -1,15 +1,17 @@
 import { describe, it, expect } from 'vitest';
-import { GateExecutedDetailsSchema } from '../../../src/events/schemas.js';
+import { GateExecutedData } from '../../../src/events/schemas.js';
 
-describe('GateExecutedDetailsSchema', () => {
+const detailsSchema = GateExecutedData.shape.details;
+
+describe('gate.executed details', () => {
   it('GateExecutedDetailsSchema_WithPromptVersion_ParsesSuccessfully', () => {
     const input = { promptVersion: '2.1.0' };
-    const result = GateExecutedDetailsSchema.parse(input);
+    const result = detailsSchema.parse(input);
     expect(result.promptVersion).toBe('2.1.0');
   });
 
   it('GateExecutedDetailsSchema_AllFieldsOptional_EmptyObjectValid', () => {
-    const result = GateExecutedDetailsSchema.parse({});
+    const result = detailsSchema.parse({});
     expect(result).toEqual({});
   });
 
@@ -24,7 +26,7 @@ describe('GateExecutedDetailsSchema', () => {
       attemptNumber: 1,
       promptVersion: '1.0.0',
     };
-    const result = GateExecutedDetailsSchema.parse(input);
+    const result = detailsSchema.parse(input);
     expect(result).toEqual(input);
   });
 });

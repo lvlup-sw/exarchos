@@ -3,7 +3,7 @@
  *
  * The case seeds a refactor in `overhaul-delegate` and approves its typed plan. The capsule
  * names that stage for both tasks and pins the critic stage that follows it.
- * The capsule holds the digest of the lowered refactor kernel as its definition version. It equals the refactor literal of the golden test.
+ * The capsule holds the digest of the selected refactor stage kernel as its definition version.
  *
  * The case tests the `remit` binary on PATH. `npm run test:files` builds the binary of the tree and puts it first on PATH.
  * A binary that compiles only the feature type refuses the refactor workflow with `WORKFLOW_TYPE_UNSUPPORTED`.
@@ -22,6 +22,8 @@ import { withHermeticEnv } from '../helpers/hermetic.js';
 import { runCliAction } from '../helpers/cli-runner.js';
 import { seedPatch, seedTransition, seedWorkflowStart, withSeedStore } from '../helpers/seed-workflow.js';
 
+import { fixtureStageKernel } from '../helpers/capsule/stage-kernel.js';
+
 vi.mock('bun:sqlite', () => import('../../src/storage/__shims__/bun-sqlite-node.js'));
 
 const FEATURE = 'packaged-refactor-overhaul';
@@ -31,9 +33,6 @@ const INTEGRATION_BRANCH = 'integration';
 const OK = 'node -e ""';
 /** The chain runs each call of the drive, one prepare and each git step of the fixture. */
 const CASE_TIMEOUT_MS = 120_000;
-/** The pinned digest of the full refactor definition. It equals the refactor literal of `pin-definition.test.ts`, and both change together. */
-const REFACTOR_DEFINITION_VERSION = 'a6301ce43846f141c86e588ea96669850520de5f49cd301c2d57b2f4f2a06c09';
-
 function git(cwd: string, args: readonly string[]): Promise<string> {
   return execFileAsync('git', args, { cwd, timeout: 30_000 });
 }
@@ -72,7 +71,7 @@ async function seedOverhaulDelegation(stateDir: string): Promise<void> {
   });
 }
 
-describe('the packaged chain of the step locator', () => {
+describe('the packaged refactor stage path', () => {
   it('PackagedChain_ARefactorInOverhaulDelegate_PreparesThatStep', async () => {
     await withHermeticEnv(async (env) => {
       const intent = await checkoutFixture(env.gitDir);
@@ -95,7 +94,7 @@ describe('the packaged chain of the step locator', () => {
         },
         settlementContract: { verificationProfileApproval: intent.approval.verificationProfileDigest },
       });
-      expect(prepared.capsule).toMatchObject({ identity: { definitionVersion: REFACTOR_DEFINITION_VERSION } });
+      expect(prepared.capsule).toMatchObject({ identity: { definitionVersion: fixtureStageKernel('refactor').definitionVersion } });
     });
   }, CASE_TIMEOUT_MS);
 });
