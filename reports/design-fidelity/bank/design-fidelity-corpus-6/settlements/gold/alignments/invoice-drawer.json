@@ -1,0 +1,155 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:invoice-drawer",
+  "itemId": "invoice-drawer",
+  "aligner": {
+    "kind": "automated",
+    "id": "identity"
+  },
+  "pairs": [
+    {
+      "capsuleObligationId": "B1",
+      "goldObligationId": "B1"
+    },
+    {
+      "capsuleObligationId": "B2",
+      "goldObligationId": "B2"
+    },
+    {
+      "capsuleObligationId": "B4",
+      "goldObligationId": "B4"
+    },
+    {
+      "capsuleObligationId": "B5",
+      "goldObligationId": "B5"
+    },
+    {
+      "capsuleObligationId": "B6",
+      "goldObligationId": "B6"
+    },
+    {
+      "capsuleObligationId": "C1",
+      "goldObligationId": "C1"
+    },
+    {
+      "capsuleObligationId": "C2",
+      "goldObligationId": "C2"
+    },
+    {
+      "capsuleObligationId": "C3",
+      "goldObligationId": "C3"
+    },
+    {
+      "capsuleObligationId": "C4",
+      "goldObligationId": "C4"
+    },
+    {
+      "capsuleObligationId": "C5",
+      "goldObligationId": "C5"
+    },
+    {
+      "capsuleObligationId": "C6",
+      "goldObligationId": "C6"
+    },
+    {
+      "capsuleObligationId": "C7",
+      "goldObligationId": "C7"
+    },
+    {
+      "capsuleObligationId": "C8",
+      "goldObligationId": "C8"
+    },
+    {
+      "capsuleObligationId": "C9",
+      "goldObligationId": "C9"
+    },
+    {
+      "capsuleObligationId": "C10",
+      "goldObligationId": "C10"
+    },
+    {
+      "capsuleObligationId": "C11",
+      "goldObligationId": "C11"
+    },
+    {
+      "capsuleObligationId": "C12",
+      "goldObligationId": "C12"
+    },
+    {
+      "capsuleObligationId": "C13",
+      "goldObligationId": "C13"
+    },
+    {
+      "capsuleObligationId": "C14",
+      "goldObligationId": "C14"
+    },
+    {
+      "capsuleObligationId": "C15",
+      "goldObligationId": "C15"
+    },
+    {
+      "capsuleObligationId": "V1",
+      "goldObligationId": "V1"
+    },
+    {
+      "capsuleObligationId": "V2",
+      "goldObligationId": "V2"
+    },
+    {
+      "capsuleObligationId": "V3",
+      "goldObligationId": "V3"
+    },
+    {
+      "capsuleObligationId": "V4",
+      "goldObligationId": "V4"
+    },
+    {
+      "capsuleObligationId": "V5",
+      "goldObligationId": "V5"
+    },
+    {
+      "capsuleObligationId": "V6",
+      "goldObligationId": "V6"
+    },
+    {
+      "capsuleObligationId": "V7",
+      "goldObligationId": "V7"
+    },
+    {
+      "capsuleObligationId": "V8",
+      "goldObligationId": "V8"
+    },
+    {
+      "capsuleObligationId": "V9",
+      "goldObligationId": "V9"
+    },
+    {
+      "capsuleObligationId": "V10",
+      "goldObligationId": "V10"
+    },
+    {
+      "capsuleObligationId": "V11",
+      "goldObligationId": "V11"
+    },
+    {
+      "capsuleObligationId": "S1",
+      "goldObligationId": "S1"
+    },
+    {
+      "capsuleObligationId": "S2",
+      "goldObligationId": "S2"
+    },
+    {
+      "capsuleObligationId": "S3",
+      "goldObligationId": "S3"
+    },
+    {
+      "capsuleObligationId": "S4",
+      "goldObligationId": "S4"
+    },
+    {
+      "capsuleObligationId": "J1",
+      "goldObligationId": "J1"
+    }
+  ]
+}

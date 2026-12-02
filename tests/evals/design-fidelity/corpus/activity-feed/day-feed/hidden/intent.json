@@ -341,19 +341,6 @@
       "severity": 1
     },
     {
-      "id": "V8",
-      "type": "visual",
-      "statement": "The loading state shows the skeleton in a container with data-state=\"loading\" and aria-busy=\"true\", and no filter.",
-      "source": {
-        "file": "mockup.html",
-        "startLine": 135,
-        "endLine": 135,
-        "quote": "The skeleton, in a container with <code>aria-busy=\"true\"</code>."
-      },
-      "origin": "explicit",
-      "severity": 1
-    },
-    {
       "id": "V9",
       "type": "visual",
       "statement": "The empty state shows the text \"No activity yet.\" in an element with data-state=\"empty\", and no filter. The no-match state shows the filters, then the text \"No event matches this filter.\" in an element with data-state=\"no-match\". Each message is centred, #57606a, with 32px of padding above and below.",
@@ -8498,117 +8485,6 @@
       "note": "The rejected side is the reference no-breakpoint."
     },
     {
-      "obligationId": "V8",
-      "accepted": {
-        "kind": "render",
-        "render": "loading",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          "[data-state=\"loading\"]": [
-            {
-              "order": 59,
-              "tag": "div",
-              "attributes": {
-                "class": "dash-activity__loading",
-                "data-state": "loading",
-                "aria-busy": "true"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ],
-          "[data-filter]": []
-        },
-        "unsupported": [
-          "shorthand text-decoration"
-        ]
-      },
-      "rejected": {
-        "kind": "render",
-        "render": "loading",
-        "viewportWidth": 1280,
-        "state": "none",
-        "selections": {
-          "[data-state=\"loading\"]": [
-            {
-              "order": 72,
-              "tag": "div",
-              "attributes": {
-                "class": "dash-activity__loading",
-                "data-state": "loading"
-              },
-              "text": "",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ],
-          "[data-filter]": [
-            {
-              "order": 60,
-              "tag": "a",
-              "attributes": {
-                "class": "kit-chip",
-                "href": "?",
-                "aria-current": "true",
-                "data-filter": "all"
-              },
-              "text": "All0",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            },
-            {
-              "order": 63,
-              "tag": "a",
-              "attributes": {
-                "class": "kit-chip",
-                "href": "?kind=deploy",
-                "data-filter": "deploy"
-              },
-              "text": "Deploys0",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            },
-            {
-              "order": 66,
-              "tag": "a",
-              "attributes": {
-                "class": "kit-chip",
-                "href": "?kind=alert",
-                "data-filter": "alert"
-              },
-              "text": "Alerts0",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            },
-            {
-              "order": 69,
-              "tag": "a",
-              "attributes": {
-                "class": "kit-chip",
-                "href": "?kind=note",
-                "data-filter": "note"
-              },
-              "text": "Notes0",
-              "styles": {},
-              "reordered": false,
-              "hidden": false
-            }
-          ]
-        },
-        "unsupported": [
-          "shorthand text-decoration"
-        ]
-      },
-      "note": "The rejected side is the reference loading-with-filters."
-    },
-    {
       "obligationId": "V9",
       "accepted": {
         "kind": "render",
@@ -10420,31 +10296,6 @@
       "expect": {
         "is": "not-value",
         "value": "12px"
-      }
-    },
-    {
-      "id": "V8-busy",
-      "obligationId": "V8",
-      "kind": "dom-structure",
-      "render": "loading",
-      "select": "[data-state=\"loading\"]",
-      "count": {
-        "min": 1,
-        "max": 1
-      },
-      "attributes": {
-        "aria-busy": "true"
-      }
-    },
-    {
-      "id": "V8-no-filter",
-      "obligationId": "V8",
-      "kind": "dom-structure",
-      "render": "loading",
-      "select": "[data-filter]",
-      "count": {
-        "min": 0,
-        "max": 0
       }
     },
     {

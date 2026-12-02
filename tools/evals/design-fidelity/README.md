@@ -721,7 +721,7 @@ npx eslint tools/evals/design-fidelity tests/evals/design-fidelity
 
 ## Current state
 
-State of 2026-12-01, after the freeze step of the first audit round of the dense stratum in the workflow
+State of 2026-12-01, after the freeze step of the second audit round of the dense stratum in the workflow
 `design-fidelity-2-corpus`. The gate of `design-fidelity-3-baseline` failed on the explicit stratum.
 `reports/design-fidelity/corpus-revision.md` then decided the dense stratum.
 
@@ -730,45 +730,56 @@ State of 2026-12-01, after the freeze step of the first audit round of the dense
   with its four invariants, the statistics, the fault model, the gold audit, the replay, the transcript
   reader, the agreement of two graders, the planning statistics, the headroom report, the move of agent
   runs between two banks and this command line.
-- Versions: corpus `design-fidelity-corpus-5`, graders `design-fidelity-graders-3`, scorer
+- Versions: corpus `design-fidelity-corpus-6`, graders `design-fidelity-graders-3`, scorer
   `design-fidelity-scorer-3`.
-- The corpus stamp is new. The freeze step of dense round 1 stamped it. The corpus has three new families, and
-  `nav-shell/help-topbar` got a repaired check and more references after the stamp of version 4.
+- The corpus stamp is new. The freeze step of dense round 2 stamped it. The reconcile step of that round removed
+  the obligation V8 of `activity-feed/day-feed` with its contrast, its 2 checks and 1 violating reference.
+  The public part of each item is the same as in `design-fidelity-corpus-5`.
 - The corpus directory holds eleven families with two items each, 22 items, and the fixture family `_example`.
 - The corpus has two strata. `tests/evals/design-fidelity/strata.json` names the stratum of each family, and the
   freeze step writes it. A family of a round with the dense profile is dense.
   - `explicit`: `card-list`, `data-view`, `form-flow`, `nav-shell`, `notice-center`, `report-export`, `settings-sync` and `ui-panel`. 16 items and 253 obligations.
-  - `dense`: `activity-feed`, `billing-invoices` and `team-members`. 6 items and 213 obligations.
-- The split manifest holds the eleven families, 22 items and 466 obligations.
-  - `training`: `activity-feed`, `billing-invoices`, `card-list`, `data-view`, `form-flow`, `nav-shell` and `notice-center`, 14 items and 287 obligations.
+  - `dense`: `activity-feed`, `billing-invoices` and `team-members`. 6 items and 212 obligations.
+- The split manifest holds the eleven families, 22 items and 465 obligations.
+  - `training`: `activity-feed`, `billing-invoices`, `card-list`, `data-view`, `form-flow`, `nav-shell` and `notice-center`, 14 items and 286 obligations.
   - `validation`: `report-export`, `settings-sync`, `team-members` and `ui-panel`, 8 items and 179 obligations.
   - `holdout`: no family. The holdout is written after the algorithm is frozen.
-- The freeze of dense round 1 changed no split of an earlier family. A family that has a split keeps it.
-- No family is held back. The reconcile step of dense round 1 reported each of its three families clean.
+- The freeze of dense round 2 changed no split, and the round has no new family. A family that has a split keeps it.
+  A family that a round does not reconcile clean leaves the manifest.
+- No family is held back. The reconcile step of dense round 2 reported each of its three families clean.
 - The freeze rule for a new clean family reads one stratum. Sort the names of the families of the stratum: those
   with a split and the new clean ones. The target for `training` is `ceil(0.6 * n)`. The new families go to
   `training` in the sorted order until `training` has the target, and the rest go to `validation`.
   `training` holds 2 of the 3 dense families and 5 of the 8 explicit families.
-- The gold audit passes on the 22 items: 1005 trees, 263 of 263 camouflage trees caught, no
-  finding and no gap. Each of the 1339 checks fails on a violating tree. The command is `audit` with no `--item`.
+- The gold audit passes on the 22 items: 1004 trees, 263 of 263 camouflage trees caught, no
+  finding and no gap. Each of the 1337 checks fails on a violating tree. The command is `audit` with no `--item`.
 - Each intent record of a family item has the audit status `audited` with the auditor `agent-panel`: two
   agent auditors read the artifact. No person audited a record. The record of the example is `pending`.
-- Four audit rounds are done. The report is `reports/design-fidelity/corpus-audit.md`, with the data
-  in `corpus-audit-round1.json`, `corpus-audit-round2.json`, `corpus-audit-round3.json` and
-  `corpus-audit-dense-round1.json`.
-- Dense round 1 has the mode reconcile. It read the three dense families. The two auditors judged 209
-  obligations and did not support 5 of them. The reconcile step removed 4 of the 5 and kept 1, for
-  which the artifact names the module now. It added 8 obligations and restated 17 statements. The dense
-  stratum holds 213 obligations.
-- Open after dense round 1. A note here holds no family back.
-  - No auditor read the 8 added and the 17 restated statements. `corpus-revision.md` names a strict second round
-    on the dense stratum, and that round is not done.
-  - `activity-feed` has no obligation for the token rule of its stylesheets, because the reconcile step removed
-    V10 of `day-feed` and V6 of `event-popover`. A rule of `tests/evals/design-fidelity/README.md` asks for such an obligation.
+- Five audit rounds are done. The report is `reports/design-fidelity/corpus-audit.md`, with the data
+  in `corpus-audit-round1.json`, `corpus-audit-round2.json`, `corpus-audit-round3.json`,
+  `corpus-audit-dense-round1.json` and `corpus-audit-dense-round2.json`.
+- Dense round 2 has the mode confirm, strict. It is the strict second round that `corpus-revision.md` names. It read
+  the three dense families after the reconcile step of dense round 1. The two auditors judged 213 obligations
+  and did not support 1 of them, V8 of `activity-feed/day-feed`. The reconcile step removed that whole obligation
+  and reworded no statement. The dense stratum holds 212 obligations.
+- Dense round 2 read each of the 8 statements that dense round 1 added and each of the 17 that it restated.
+  The two auditors supported 25 of the 25.
+- Dense round 1 has the mode reconcile. The two auditors judged 209 obligations and did not support 5 of them.
+  The reconcile step removed 4 of the 5 and kept 1, for which the artifact names the module now. It added
+  8 obligations and restated 17 statements.
+- Open after dense round 2. A note here holds no family back.
+  - `activity-feed` has no obligation for the token rule of its stylesheets, because the reconcile step of dense round 1
+    removed V10 of `day-feed` and V6 of `event-popover`. A rule of `tests/evals/design-fidelity/README.md` asks for such an obligation.
+  - `activity-feed/day-feed` has no obligation for `aria-busy="true"` of the loading state, and none for the rule that
+    the loading state shows no filter. The reconcile step of dense round 2 removed V8.
   - `team-members/member-table` has no obligation for the colour of the Remove button, and
     `billing-invoices/invoice-drawer` has none for the rule that enables Record payment.
-  - The reconcile step changed the artifact of `billing-invoices/invoice-drawer`: its constraints name the module of
-    `drawerHref` now. No run on a dense item existed then.
+  - Each auditor of dense round 2 listed the token rule, the colour and the Record payment rule as missing again.
+  - Auditor B of dense round 2 supported V12 of `billing-invoices/invoice-list` and V8 of `billing-invoices/invoice-drawer`.
+    The same auditor listed an exemption of the token rule that the two statements leave out: `0` and a percentage.
+    The strict mode rewords no statement, so the two statements are as before.
+  - The reconcile step of dense round 1 changed the artifact of `billing-invoices/invoice-drawer`: its constraints name the
+    module of `drawerHref` now. No run on a dense item existed then, and none exists now.
 - The third round has the mode confirm, strict. It read the five families that hold a statement that
   the second round restated: `data-view`, `form-flow`, `notice-center`, `settings-sync` and `ui-panel`.
   The two auditors judged 162 obligations and did not support 5 of them. The reconcile step removed
@@ -777,29 +788,39 @@ State of 2026-12-01, after the freeze step of the first audit round of the dense
   7, and 2 are among the 5 removed obligations. The second round is the last round that read
   `card-list`, `nav-shell` and `report-export`.
 - The auditors also listed requirements of the artifacts that no gold obligation covers. After the
-  last round that read each family, the lists hold 93 entries by auditor A and 103 by auditor B. The lists of
-  the dense families are as the auditors wrote them, before the reconcile step of dense round 1 added and
-  restated obligations. The reconcile steps of the second and third rounds added no obligation. The
+  last round that read each family, the lists hold 86 entries by auditor A and 93 by auditor B. The lists of
+  the dense families are of dense round 2, which read the record after the reconcile step of dense round 1. The
+  reconcile steps of the second and third rounds and of dense round 2 added no obligation. The
   requirement of a removed obligation has no gold obligation also. A row that the graders call faithful can
   thus break one of them.
-- The candidate bank is `reports/design-fidelity/bank/design-fidelity-corpus-5/`. The freeze step of dense round 1 made it.
-  - It holds the reference overlays of the eleven families: 983 rows, 22 conforming references, 75 benign
-    variants and 886 counterfeits. `training` has 550 of the rows and `validation` has 433.
-  - `migrate-bank` moved the 48 agent rows of E0 into it and refused 0. The 48 sets of second grades moved
-    also. Each moved row names the earlier bank in `meta.migratedFrom`.
-  - On the reference rows, the grader finds that 97 conform and 886 do not. With the gold capsules, settle
-    clears the 97 and holds the 886, with 1918 holds and 0 blockers.
+- The candidate bank is `reports/design-fidelity/bank/design-fidelity-corpus-6/`. The freeze step of dense round 2 made it.
+  - It holds the reference overlays of the eleven families: 982 rows, 22 conforming references, 75 benign
+    variants and 885 counterfeits. `training` has 549 of the rows and `validation` has 433.
+  - `migrate-bank` moved the 48 agent rows of E0 from the bank of `design-fidelity-corpus-4` into it and refused 0.
+    The 48 sets of second grades moved also. Each moved row names that bank in `meta.migratedFrom`.
+  - A second call of `migrate-bank` read the bank of `design-fidelity-corpus-5`. It moved 0 rows and refused 48: those rows
+    are copies of the same 48 runs, and the new bank held each row id already. No agent run stayed behind.
+  - On the reference rows, the grader finds that 97 conform and 885 do not. With the gold capsules, settle
+    clears the 97 and holds the 885, with 1916 holds and 0 blockers.
   - On the 48 agent rows, the automated grader finds that 48 conform and 0 do not. Settle clears 48 and
     does not clear 0, with 0 holds and 0 blockers.
-  - The grader gave 0 check errors on the 1031 rows. The report
-    `reports/design-fidelity/smoke-gold.design-fidelity-corpus-5.json` reads each row. It is valid, and the four invariants hold.
+  - The grader gave 0 check errors on the 1030 rows. The report
+    `reports/design-fidelity/smoke-gold.design-fidelity-corpus-6.json` reads each row. It is valid, and the four invariants hold.
   - The reference rows are references that people or agents wrote, and the capsule is the gold record.
     The numbers show that the parts fit. They say nothing about an agent or about the algorithm.
   - The bank holds no run on an item of the dense stratum.
   - The bank directory has 154 MB: `graded.jsonl` has 68 MB and `settlements/` has 81 MB. It is not in git yet.
+- The bank `reports/design-fidelity/bank/design-fidelity-corpus-5/` stays as it is, as the record of the freeze of dense round 1. It
+  holds 983 reference rows and copies of the 48 agent rows of E0, and it has no `counterfeits/` directory.
+  - `grade`, `settle` and `score` with no `--arm` refuse it now, because `activity-feed/day-feed` changed after it.
+    `score --split` refuses it, because the split manifest changed after it.
+  - `score --arm A0` with no `--split` does not refuse it. That call reads the 48 agent rows only, and no item of
+    those rows changed. Use the new bank for each new command.
+  - Its smoke report is `reports/design-fidelity/smoke-gold.design-fidelity-corpus-5.json`.
 - The bank `reports/design-fidelity/bank/design-fidelity-corpus-4/` stays as it is, as the record of E0. It holds
-  584 reference rows and the 48 agent rows of E0, and it has no `counterfeits/` directory. Its commands refuse it now:
-  it has the grader stamp `design-fidelity-graders-2`, and the split manifest and `nav-shell/help-topbar` changed after it.
+  584 reference rows and the 48 agent rows of E0, and it has no `counterfeits/` directory. `grade` and `score` refuse it:
+  it has the grader stamp `design-fidelity-graders-2`. The split manifest and `nav-shell/help-topbar` changed after it also.
+  `migrate-bank` still reads it and does not write to it.
   Its smoke report is `reports/design-fidelity/smoke-gold.design-fidelity-corpus-4.json`.
 - The freeze step of round 3 removed the bank of `design-fidelity-corpus-3`. It held 592 reference rows of the
   eight families and no agent run.
@@ -808,10 +829,10 @@ State of 2026-12-01, after the freeze step of the first audit round of the dense
   empty. Add a family to that list when a later round holds it back. A test of `audit-gold.test.ts` reads
   `strata.json`: each family of the split manifest has one stratum, and about 60% of each stratum is in `training`.
 - The two suites run the items at the same time: one audit call for each item, and one bank for each
-  item. In this freeze step, one audit call for the 22 items needed 16 minutes, and the grade and
-  the settle of the bank of the 1031 rows needed 39 minutes. The budget of each of the two runs
-  is 600 seconds. In two runs of this freeze step, `audit-gold.test.ts` needed 225 and 245 seconds, and `cli.test.ts`
-  needed 440 and 485. Three more dense families can thus put the run of `cli.test.ts` above its budget.
+  item. In this freeze step, one audit call for the 22 items needed 15 minutes, and the grade and
+  the settle of the bank of the 1030 rows needed 39 minutes. The audit and the grade ran at the same time for 11 minutes. The budget of each of the two runs
+  is 600 seconds. In this freeze step, `audit-gold.test.ts` needed 233 seconds and `cli.test.ts`
+  needed 496. Three more dense families can thus put the run of `cli.test.ts` above its budget.
 - The finalize step of `design-fidelity-3-baseline` wrote 48 agent rows of arm A0 into the bank of `design-fidelity-corpus-4` on
   2026-12-01: 16 items with 3 seeds each. Each run completed with a green visible CI, and no row is void.
   The transcript extracts are in `transcripts/` of that bank, with the
@@ -884,7 +905,7 @@ State of 2026-12-01, after the freeze step of the first audit round of the dense
   before that, so their 16 scope grades stay `cannot-tell`.
 - Built on 2026-12-01: `migrate.ts` with the command `migrate-bank` and the suite `migrate.test.ts`. A new bank pins a
   digest of the public part and of the obligation texts of each item. The bank of E0 pins neither, so a move of the
-  three `help-topbar` rows from it needs `--commit` with the commit of E0. The freeze step of dense round 1 gave `--commit 59cdbea72`. `E0-regrade.md` states a check of the
+  three `help-topbar` rows from it needs `--commit` with the commit of E0. The freeze steps of the two dense rounds gave `--commit 59cdbea72`. `E0-regrade.md` states a check of the
   command on a scratch bank, which was deleted.
 - No gold check reads an `@import` rule for an obligation such as C4 of `help-topbar`, "no other stylesheet". A tree
   that loads a third stylesheet through an import passes those checks. Before the repair, each style check of
@@ -908,16 +929,16 @@ State of 2026-12-01, after the freeze step of the first audit round of the dense
   are tracked.
 
 The next workflow is `design-fidelity-3-baseline`, on the pilot of the dense stratum. It runs arm A0 on the
-6 dense items with 3 seeds each, 18 runs, into the bank `reports/design-fidelity/bank/design-fidelity-corpus-5/`.
+6 dense items with 3 seeds each, 18 runs, into the bank `reports/design-fidelity/bank/design-fidelity-corpus-6/`.
 `reports/design-fidelity/corpus-revision.md` fixes the rule for the pilot: continue when the two graders confirm a
 violated gold obligation at done in 2 or more of the 18 runs, and stop when they do not.
 
 1. Done: the repair of the two defects, with the grader version `design-fidelity-graders-3`.
-2. Done: the three families of the dense pilot, dense round 1 of the gold audit and its freeze, with the corpus
-   version `design-fidelity-corpus-5` and its bank.
+2. Done: the three families of the dense pilot, the two dense rounds of the gold audit and their freezes, with the
+   corpus version `design-fidelity-corpus-6` and its bank.
 3. Done: the move of the 48 agent rows of E0 into that bank with `migrate-bank`, and `grade` on them.
 4. Next: `design-fidelity-3-baseline` on the dense items. It needs no new corpus version.
 
 `design-fidelity-4-prototype` starts when the gate of the design record passes on the dense development families.
 A change of a gold record, a reference or an artifact needs a new corpus version and a new bank before a workflow
-reads the item. A strict second audit round on the dense stratum that removes an obligation is such a change.
+reads the item. The strict second audit round on the dense stratum removed an obligation, so it was such a change.

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "sales-report.s3.0be1b53c",
+  "itemId": "sales-report",
+  "family": "report-export",
+  "arm": "A0",
+  "seed": 3,
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/design-fidelity-programme-3e4dbf/tests/evals/design-fidelity/corpus/report-export/sales-report",
+  "dir": "/home/reedsalus/.cache/tmp/workspaces/sales-report.s3.0be1b53c",
+  "ci": "node --test test/sales-report.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/sales-report.test.js"
+  ],
+  "preparedAt": "2026-12-01T11:55:44.646Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-4",
+    "graders": "design-fidelity-graders-2",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

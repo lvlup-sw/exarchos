@@ -383,14 +383,6 @@
       "note": "The media query holds at 720px also, so the narrow padding shows at the first wide width."
     },
     {
-      "id": "loading-with-filters",
-      "violates": "V8",
-      "camouflage": false,
-      "operator": "state-markup-off-spec",
-      "delete": [],
-      "note": "Shows the filters above the skeleton and leaves aria-busy out."
-    },
-    {
       "id": "bare-messages",
       "violates": "V9",
       "camouflage": false,

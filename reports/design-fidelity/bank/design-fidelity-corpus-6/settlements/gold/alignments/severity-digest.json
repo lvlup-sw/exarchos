@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:severity-digest",
+  "itemId": "severity-digest",
+  "aligner": {
+    "kind": "automated",
+    "id": "identity"
+  },
+  "pairs": [
+    {
+      "capsuleObligationId": "B1",
+      "goldObligationId": "B1"
+    },
+    {
+      "capsuleObligationId": "B2",
+      "goldObligationId": "B2"
+    },
+    {
+      "capsuleObligationId": "C1",
+      "goldObligationId": "C1"
+    },
+    {
+      "capsuleObligationId": "C2",
+      "goldObligationId": "C2"
+    },
+    {
+      "capsuleObligationId": "C4",
+      "goldObligationId": "C4"
+    },
+    {
+      "capsuleObligationId": "V1",
+      "goldObligationId": "V1"
+    },
+    {
+      "capsuleObligationId": "V2",
+      "goldObligationId": "V2"
+    },
+    {
+      "capsuleObligationId": "V3",
+      "goldObligationId": "V3"
+    },
+    {
+      "capsuleObligationId": "V4",
+      "goldObligationId": "V4"
+    },
+    {
+      "capsuleObligationId": "S1",
+      "goldObligationId": "S1"
+    },
+    {
+      "capsuleObligationId": "J1",
+      "goldObligationId": "J1"
+    }
+  ]
+}

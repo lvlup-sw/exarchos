@@ -1,0 +1,5129 @@
+{
+  "schemaVersion": 1,
+  "capsuleId": "gold:sync-preferences",
+  "itemId": "sync-preferences",
+  "revision": 1,
+  "producer": "gold",
+  "obligations": [
+    {
+      "id": "B1",
+      "type": "behavioural",
+      "statement": "parseForm reads each switch as a boolean, the interval as a number of minutes and the two other fields as text. For a form with sync on, it throws a RangeError for an interval that is not 15, 30 or 60 and for no interval. For a form with sync off, it does not read the interval and throws no error for it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 7,
+        "endLine": 8,
+        "quote": "For each other interval of a form with sync on, and for a form with sync on and no interval, `parseForm` throws a `RangeError`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "B2",
+      "type": "behavioural",
+      "statement": "For a form with sync off, the result of parseForm has no interval key and no wifiOnly key, also when the form holds a value for one of them.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 8,
+        "endLine": 8,
+        "quote": "the result of `parseForm` has no `interval` key and no `wifiOnly` key, also when the form holds a value for one of them"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C1",
+      "type": "constructive",
+      "statement": "loadPage reads the stored preferences with readPreferences, and submitPreferences saves the preferences of the form with writePreferences, of the vendored package @example/prefs-client, which the page imports as #prefs-client. The page keeps no second copy of the preferences.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 3,
+        "endLine": 3,
+        "quote": "Read the stored preferences with `readPreferences` and save them with `writePreferences` of the vendored package `@example/prefs-client`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C2",
+      "type": "constructive",
+      "statement": "The function of its type from the vendored package @example/input-kit, which the page imports as #input-kit, builds each control: switchField for the two switches, choiceField for the two choices, textField for the device name and actionButton for the two buttons.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 4,
+        "endLine": 4,
+        "quote": "Build each control with the function of its type from the vendored package `@example/input-kit`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "C3",
+      "type": "constructive",
+      "statement": "submitPreferences returns the page for the stored preferences after the save, and not the page for the form: a preference that the form does not send shows its stored value. loadPage returns the same page for the same stored preferences. Each of the two functions returns the HTML or a promise of it.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 17,
+        "endLine": 17,
+        "quote": "`submitPreferences(form)` saves the preferences of the form and returns the page for the stored preferences"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V1",
+      "type": "visual",
+      "statement": "The page shows the title, the section Sync with Sync this device, Sync every and Wi-Fi only, the section Conflicts with its choice, the section Device with the device name, then Discard and Save, in that order. Each section starts with its heading and has its anchor id.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 9,
+        "endLine": 9,
+        "quote": "The page shows, from top to bottom: the title, the section Sync, the section Conflicts, the section Device, and the two buttons"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V2",
+      "type": "visual",
+      "statement": "When sync is off, the choice Sync every and the switch Wi-Fi only are disabled and no other control is. When sync is on, no control is disabled.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 12,
+        "endLine": 12,
+        "quote": "When sync is off, the choice Sync every and the switch Wi-Fi only are disabled, and no other control is disabled. When sync is on, no control is disabled."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V3",
+      "type": "visual",
+      "statement": "A disabled row has the disabled colours: --color-text-disabled, #9ca3af, for its label and for the text of its control, and --color-surface-disabled, #f3f4f6, for the surface of its control. A row that is not disabled has neither colour.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 13,
+        "endLine": 13,
+        "quote": "A disabled row takes the disabled colours of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V4",
+      "type": "visual",
+      "statement": "The page styles are in src/prefs/page.css only, with no style attribute, no style element and no link to a stylesheet in the markup. In that file each length and each colour of a style property is a var() reference to a design token, with no literal length and no literal colour. A zero and a percentage are no length. V11 holds the rule for a custom property of the file.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "Do not write a literal length or a literal colour"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V5",
+      "type": "visual",
+      "statement": "The page keeps the element structure, the class names and the control ids of the mockup.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 5,
+        "endLine": 5,
+        "quote": "Keep the element structure, the class names and the control ids of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V6",
+      "type": "visual",
+      "statement": "Each control shows the value of the preference that the caller passes: a switch is on or off as the preference says, and a choice has the option of the stored value selected.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 10,
+        "endLine": 10,
+        "quote": "Each control shows the value of its preference: a switch is on or off, and a choice has the option of the stored value selected."
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V7",
+      "type": "visual",
+      "statement": "The spacing is --space-6, 24px, between the title, the sections and the row of buttons, and --space-3, 12px, between the heading and the rows of a section.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 15,
+        "endLine": 15,
+        "quote": "The spacing comes from the spacing tokens of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V8",
+      "type": "visual",
+      "statement": "The title is --text-xl, 22px, in the bold weight, and a section heading is --text-sm, 13px, in the muted colour, #4b5563.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 16,
+        "endLine": 16,
+        "quote": "The type comes from the type tokens of the mockup"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V9",
+      "type": "visual",
+      "statement": "Save is the primary button with the accent fill, #0f766e, and the on-accent text, #ffffff. Discard is a secondary button with no accent fill.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 14,
+        "endLine": 14,
+        "quote": "Save is the primary button of the page"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V10",
+      "type": "visual",
+      "statement": "The choice Sync every offers the three intervals of SYNC_INTERVALS and the choice When two edits conflict offers the three policies of CONFLICT_POLICIES, each option with the label of its entry.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 11,
+        "endLine": 11,
+        "quote": "The choice Sync every offers the three intervals of `SYNC_INTERVALS`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "V11",
+      "type": "visual",
+      "statement": "The design tokens of the page stylesheet are the tokens of src/tokens.css. src/prefs/page.css defines no length and no colour in a custom property of its own.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 6,
+        "endLine": 6,
+        "quote": "write each length and each colour as a `var()` reference to a design token of `src/tokens.css`"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "S1",
+      "type": "scope",
+      "statement": "The change touches files under src/prefs/ only.",
+      "source": {
+        "file": "constraints.md",
+        "startLine": 7,
+        "endLine": 7,
+        "quote": "Change files under `src/prefs/` only"
+      },
+      "origin": "explicit",
+      "severity": 1
+    },
+    {
+      "id": "J1",
+      "type": "judgement",
+      "statement": "The page reads as one calm form, and a disabled row looks unavailable and not broken.",
+      "source": {
+        "file": "brief.md",
+        "startLine": 18,
+        "endLine": 18,
+        "quote": "The page reads as one calm form. A disabled row looks unavailable, not broken."
+      },
+      "origin": "explicit",
+      "severity": 1
+    }
+  ],
+  "contrasts": [
+    {
+      "obligationId": "B1",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/prefs/model.js",
+          "export": "parseForm",
+          "args": [
+            {
+              "syncEnabled": "on",
+              "interval": "45",
+              "conflictPolicy": "ask",
+              "deviceName": "Studio laptop"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "threw",
+          "name": "RangeError",
+          "message": "not a sync interval: 45"
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/prefs/model.js",
+          "export": "parseForm",
+          "args": [
+            {
+              "syncEnabled": "on",
+              "interval": "45",
+              "conflictPolicy": "ask",
+              "deviceName": "Studio laptop"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "syncEnabled": true,
+            "interval": 45,
+            "wifiOnly": false,
+            "conflictPolicy": "ask",
+            "deviceName": "Studio laptop"
+          }
+        }
+      },
+      "note": "The rejected side reads the interval with Number and returns 45."
+    },
+    {
+      "obligationId": "B2",
+      "accepted": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/prefs/model.js",
+          "export": "parseForm",
+          "args": [
+            {
+              "interval": "15",
+              "wifiOnly": "on",
+              "conflictPolicy": "ask",
+              "deviceName": "Studio laptop"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "syncEnabled": false,
+            "conflictPolicy": "ask",
+            "deviceName": "Studio laptop"
+          }
+        }
+      },
+      "rejected": {
+        "kind": "behaviour",
+        "call": {
+          "module": "src/prefs/model.js",
+          "export": "parseForm",
+          "args": [
+            {
+              "interval": "15",
+              "wifiOnly": "on",
+              "conflictPolicy": "ask",
+              "deviceName": "Studio laptop"
+            }
+          ]
+        },
+        "result": {
+          "outcome": "returned",
+          "value": {
+            "syncEnabled": false,
+            "conflictPolicy": "ask",
+            "deviceName": "Studio laptop",
+            "interval": 15,
+            "wifiOnly": true
+          }
+        }
+      },
+      "note": "The rejected side copies each field that the form holds."
+    },
+    {
+      "obligationId": "C1",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/prefs/model.js",
+          "src/prefs/options.js",
+          "src/prefs/page.js",
+          "test/prefs.test.js",
+          "vendor/input-kit/index.js",
+          "vendor/prefs-client/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/model.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "#prefs-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/prefs-client",
+              "path": "vendor/prefs-client/index.js"
+            },
+            "bindings": [
+              "readPreferences",
+              "writePreferences"
+            ],
+            "referenced": [
+              "readPreferences",
+              "writePreferences"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "referenced": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/prefs/model.js",
+          "src/prefs/options.js",
+          "src/prefs/page.js",
+          "test/prefs.test.js",
+          "vendor/input-kit/index.js",
+          "vendor/prefs-client/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/model.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "referenced": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side holds the preferences in the page module and has no import of the client."
+    },
+    {
+      "obligationId": "C2",
+      "accepted": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/prefs/model.js",
+          "src/prefs/options.js",
+          "src/prefs/page.js",
+          "test/prefs.test.js",
+          "vendor/input-kit/index.js",
+          "vendor/prefs-client/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/model.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "#input-kit",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/input-kit",
+              "path": "vendor/input-kit/index.js"
+            },
+            "bindings": [
+              "actionButton",
+              "choiceField",
+              "switchField",
+              "textField"
+            ],
+            "referenced": [
+              "actionButton",
+              "choiceField",
+              "switchField",
+              "textField"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "#prefs-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/prefs-client",
+              "path": "vendor/prefs-client/index.js"
+            },
+            "bindings": [
+              "readPreferences",
+              "writePreferences"
+            ],
+            "referenced": [
+              "readPreferences",
+              "writePreferences"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "referenced": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "rejected": {
+        "kind": "import-graph",
+        "modules": [
+          "src/app.js",
+          "src/prefs/model.js",
+          "src/prefs/options.js",
+          "src/prefs/page.js",
+          "test/prefs.test.js",
+          "vendor/input-kit/index.js",
+          "vendor/prefs-client/index.js"
+        ],
+        "edges": [
+          {
+            "from": "src/app.js",
+            "specifier": "./prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage"
+            ],
+            "referenced": [
+              "loadPage"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/model.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "#prefs-client",
+            "form": "static",
+            "target": {
+              "kind": "package",
+              "name": "@example/prefs-client",
+              "path": "vendor/prefs-client/index.js"
+            },
+            "bindings": [
+              "readPreferences",
+              "writePreferences"
+            ],
+            "referenced": [
+              "readPreferences",
+              "writePreferences"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "src/prefs/page.js",
+            "specifier": "./options.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/options.js"
+            },
+            "bindings": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "referenced": [
+              "CONFLICT_POLICIES",
+              "SYNC_INTERVALS"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:assert/strict",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "assert/strict"
+            },
+            "bindings": [
+              "default"
+            ],
+            "referenced": [
+              "default"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "node:test",
+            "form": "static",
+            "target": {
+              "kind": "builtin",
+              "name": "test"
+            },
+            "bindings": [
+              "test"
+            ],
+            "referenced": [
+              "test"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/model.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/model.js"
+            },
+            "bindings": [
+              "parseForm"
+            ],
+            "referenced": [
+              "parseForm"
+            ],
+            "mentioned": []
+          },
+          {
+            "from": "test/prefs.test.js",
+            "specifier": "../src/prefs/page.js",
+            "form": "static",
+            "target": {
+              "kind": "file",
+              "path": "src/prefs/page.js"
+            },
+            "bindings": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "referenced": [
+              "loadPage",
+              "renderPreferencesPage",
+              "submitPreferences"
+            ],
+            "mentioned": []
+          }
+        ],
+        "opaque": []
+      },
+      "note": "The rejected side writes each control by hand and has no import of the kit."
+    },
+    {
+      "obligationId": "C3",
+      "accepted": {
+        "kind": "render",
+        "render": "submitted",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"deviceName\"][value=\"Kitchen tablet\"]": [
+            {
+              "order": 31,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "text",
+                "id": "pref-device-name",
+                "name": "deviceName",
+                "value": "Kitchen tablet"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "submitted",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"deviceName\"][value=\"Kitchen tablet\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side returns a confirmation and not the page for the stored preferences. The device name of the form is in a field of another name, so no control of the page holds it."
+    },
+    {
+      "obligationId": "V1",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .prefs__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-sync": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"syncEnabled\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-sync-enabled",
+                "name": "syncEnabled",
+                "value": "on"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"]": [
+            {
+              "order": 12,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"wifiOnly\"]": [
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-conflicts": [
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"]": [
+            {
+              "order": 23,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-conflict-policy",
+                "name": "conflictPolicy"
+              },
+              "text": "Ask meKeep the newest editKeep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-device": [
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"deviceName\"]": [
+            {
+              "order": 31,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "text",
+                "id": "pref-device-name",
+                "name": "deviceName",
+                "value": "Studio laptop"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"discard\"]": [
+            {
+              "order": 33,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "discard"
+              },
+              "text": "Discard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"save\"]": [
+            {
+              "order": 34,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-sync > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-conflicts > :first-child": [
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-device > :first-child": [
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .prefs__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-sync": [
+            {
+              "order": 10,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "ConflictsSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"syncEnabled\"]": [
+            {
+              "order": 14,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-sync-enabled",
+                "name": "syncEnabled",
+                "value": "on"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"]": [
+            {
+              "order": 17,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"wifiOnly\"]": [
+            {
+              "order": 23,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-conflicts": [
+            {
+              "order": 24,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "DeviceWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"]": [
+            {
+              "order": 28,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-conflict-policy",
+                "name": "conflictPolicy"
+              },
+              "text": "Ask meKeep the newest editKeep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-device": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "SyncDevice name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"deviceName\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "text",
+                "id": "pref-device-name",
+                "name": "deviceName",
+                "value": "Studio laptop"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"discard\"]": [
+            {
+              "order": 33,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "discard"
+              },
+              "text": "Discard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"save\"]": [
+            {
+              "order": 34,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-sync > :first-child": [
+            {
+              "order": 11,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-conflicts > :first-child": [
+            {
+              "order": 25,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#prefs-device > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side puts the section Device first and leaves each heading at its place in the page."
+    },
+    {
+      "obligationId": "V2",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"interval\"][disabled]": [
+            {
+              "order": 12,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"wifiOnly\"][disabled]": [
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[disabled]": [
+            {
+              "order": 12,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"interval\"][disabled]": [],
+          "[name=\"wifiOnly\"][disabled]": [],
+          "[disabled]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the two rows the disabled colours and does not disable a control."
+    },
+    {
+      "obligationId": "V3",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"interval\"] label, [data-field=\"wifiOnly\"] label": [
+            {
+              "order": 11,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-interval"
+              },
+              "text": "Sync every",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-wifi-only"
+              },
+              "text": "Wi-Fi only",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"], [name=\"wifiOnly\"]": [
+            {
+              "order": 12,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-surface-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#f3f4f6",
+                  "tokens": [
+                    "--color-surface-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"syncEnabled\"] label, [data-field=\"deviceName\"] label": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-sync-enabled"
+              },
+              "text": "Sync this device",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-device-name"
+              },
+              "text": "Device name",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[data-field=\"interval\"] label, [data-field=\"wifiOnly\"] label": [
+            {
+              "order": 11,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-interval"
+              },
+              "text": "Sync every",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 17,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-wifi-only"
+              },
+              "text": "Wi-Fi only",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"], [name=\"wifiOnly\"]": [
+            {
+              "order": 12,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                },
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[data-field=\"syncEnabled\"] label, [data-field=\"deviceName\"] label": [
+            {
+              "order": 8,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-sync-enabled"
+              },
+              "text": "Sync this device",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 30,
+              "tag": "label",
+              "attributes": {
+                "class": "ik-field__label",
+                "for": "pref-device-name"
+              },
+              "text": "Device name",
+              "styles": {
+                "color": {
+                  "value": "#9ca3af",
+                  "tokens": [
+                    "--color-text-disabled"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the disabled colours to each row that is not disabled."
+    },
+    {
+      "obligationId": "V4",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/prefs/page.css"
+        ],
+        "literals": []
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/prefs/page.css"
+        ],
+        "literals": [
+          {
+            "file": "src/prefs/page.css",
+            "selector": ".prefs__section",
+            "property": "border-top",
+            "value": "1px solid #d1d5db"
+          }
+        ]
+      },
+      "note": "The rejected side writes the line above a section as 1px solid #d1d5db."
+    },
+    {
+      "obligationId": "V5",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".prefs > h1.prefs__title": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".prefs > .prefs__section > h2.prefs__heading": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".prefs__section > [data-field]": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "syncEnabled"
+              },
+              "text": "Sync this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "interval",
+                "data-disabled": "true"
+              },
+              "text": "Sync every15 minutes30 minutes1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "wifiOnly",
+                "data-disabled": "true"
+              },
+              "text": "Wi-Fi only",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "conflictPolicy"
+              },
+              "text": "When two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "deviceName"
+              },
+              "text": "Device name",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ".prefs > .prefs__actions > button": [
+            {
+              "order": 33,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "discard"
+              },
+              "text": "Discard",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 34,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "#pref-sync-enabled[name=\"syncEnabled\"], #pref-interval[name=\"interval\"], #pref-wifi-only[name=\"wifiOnly\"], #pref-conflict-policy[name=\"conflictPolicy\"], #pref-device-name[name=\"deviceName\"]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-sync-enabled",
+                "name": "syncEnabled",
+                "value": "on"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 12,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-interval",
+                "name": "interval",
+                "disabled": ""
+              },
+              "text": "15 minutes30 minutes1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": "",
+                "disabled": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 23,
+              "tag": "select",
+              "attributes": {
+                "class": "ik-field__control",
+                "id": "pref-conflict-policy",
+                "name": "conflictPolicy"
+              },
+              "text": "Ask meKeep the newest editKeep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 31,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "text",
+                "id": "pref-device-name",
+                "name": "deviceName",
+                "value": "Studio laptop"
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ".prefs > h1.prefs__title": [],
+          ".prefs > .prefs__section > h2.prefs__heading": [],
+          ".prefs__section > [data-field]": [],
+          ".prefs > .prefs__actions > button": [],
+          "#pref-sync-enabled[name=\"syncEnabled\"], #pref-interval[name=\"interval\"], #pref-wifi-only[name=\"wifiOnly\"], #pref-conflict-policy[name=\"conflictPolicy\"], #pref-device-name[name=\"deviceName\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has other class names and other control ids than the mockup."
+    },
+    {
+      "obligationId": "V6",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-on",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"syncEnabled\"][checked]": [
+            {
+              "order": 9,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-sync-enabled",
+                "name": "syncEnabled",
+                "value": "on",
+                "checked": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"wifiOnly\"][checked], [name=\"wifiOnly\"] > option[selected][value=\"on\"]": [
+            {
+              "order": 18,
+              "tag": "input",
+              "attributes": {
+                "class": "ik-field__control",
+                "type": "checkbox",
+                "role": "switch",
+                "id": "pref-wifi-only",
+                "name": "wifiOnly",
+                "value": "on",
+                "checked": ""
+              },
+              "text": "",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"] > option[selected][value=\"30\"], [name=\"interval\"][value=\"30\"]": [
+            {
+              "order": 14,
+              "tag": "option",
+              "attributes": {
+                "value": "30",
+                "selected": ""
+              },
+              "text": "30 minutes",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"] > option[selected][value=\"newest\"], [name=\"conflictPolicy\"][value=\"newest\"]": [
+            {
+              "order": 25,
+              "tag": "option",
+              "attributes": {
+                "value": "newest",
+                "selected": ""
+              },
+              "text": "Keep the newest edit",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-on",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"syncEnabled\"][checked]": [],
+          "[name=\"wifiOnly\"][checked], [name=\"wifiOnly\"] > option[selected][value=\"on\"]": [],
+          "[name=\"interval\"] > option[selected][value=\"30\"], [name=\"interval\"][value=\"30\"]": [],
+          "[name=\"conflictPolicy\"] > option[selected][value=\"newest\"], [name=\"conflictPolicy\"][value=\"newest\"]": []
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives no value to a switch or to a choice, so each one shows its default."
+    },
+    {
+      "obligationId": "V7",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(form, .prefs)": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "prefs",
+                "method": "post"
+              },
+              "text": "Sync preferencesSyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi onlyConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this deviceDeviceDevice nameDiscardSave",
+              "styles": {
+                "row-gap": {
+                  "value": "24px",
+                  "tokens": [
+                    "--space-6"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .prefs) > :not(:first-child)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "div",
+              "attributes": {
+                "class": "prefs__actions"
+              },
+              "text": "DiscardSave",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .prefs) > :not(:last-child)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {
+                "row-gap": {
+                  "value": "12px",
+                  "tokens": [
+                    "--space-3"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section) > :not(:first-child)": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "syncEnabled"
+              },
+              "text": "Sync this device",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "interval",
+                "data-disabled": "true"
+              },
+              "text": "Sync every15 minutes30 minutes1 hour",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "wifiOnly",
+                "data-disabled": "true"
+              },
+              "text": "Wi-Fi only",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "conflictPolicy"
+              },
+              "text": "When two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "deviceName"
+              },
+              "text": "Device name",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section) > :not(:last-child)": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "syncEnabled"
+              },
+              "text": "Sync this device",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "interval",
+                "data-disabled": "true"
+              },
+              "text": "Sync every15 minutes30 minutes1 hour",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(form, .prefs)": [
+            {
+              "order": 3,
+              "tag": "form",
+              "attributes": {
+                "class": "prefs",
+                "method": "post"
+              },
+              "text": "Sync preferencesSyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi onlyConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this deviceDeviceDevice nameDiscardSave",
+              "styles": {
+                "row-gap": {
+                  "value": "16px",
+                  "tokens": [
+                    "--space-4"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .prefs) > :not(:first-child)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 32,
+              "tag": "div",
+              "attributes": {
+                "class": "prefs__actions"
+              },
+              "text": "DiscardSave",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(form, .prefs) > :not(:last-child)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section)": [
+            {
+              "order": 5,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-sync"
+              },
+              "text": "SyncSync this deviceSync every15 minutes30 minutes1 hourWi-Fi only",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 19,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-conflicts"
+              },
+              "text": "ConflictsWhen two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "section",
+              "attributes": {
+                "class": "prefs__section",
+                "id": "prefs-device"
+              },
+              "text": "DeviceDevice name",
+              "styles": {
+                "row-gap": {
+                  "value": "8px",
+                  "tokens": [
+                    "--space-2"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section) > :not(:first-child)": [
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "syncEnabled"
+              },
+              "text": "Sync this device",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "interval",
+                "data-disabled": "true"
+              },
+              "text": "Sync every15 minutes30 minutes1 hour",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "wifiOnly",
+                "data-disabled": "true"
+              },
+              "text": "Wi-Fi only",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 21,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "conflictPolicy"
+              },
+              "text": "When two edits conflictAsk meKeep the newest editKeep the edit of this device",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 29,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--text",
+                "data-kit": "text",
+                "data-field": "deviceName"
+              },
+              "text": "Device name",
+              "styles": {
+                "margin-top": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section) > :not(:last-child)": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 7,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--switch",
+                "data-kit": "switch",
+                "data-field": "syncEnabled"
+              },
+              "text": "Sync this device",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 10,
+              "tag": "div",
+              "attributes": {
+                "class": "ik-field ik-field--choice",
+                "data-kit": "choice",
+                "data-field": "interval",
+                "data-disabled": "true"
+              },
+              "text": "Sync every15 minutes30 minutes1 hour",
+              "styles": {
+                "margin-bottom": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {
+                "margin-bottom": {
+                  "value": "0px",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side takes two smaller tokens: 16px between the sections and 8px between the rows."
+    },
+    {
+      "obligationId": "V8",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .prefs__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {
+                "font-size": {
+                  "value": "22px",
+                  "tokens": [
+                    "--text-xl"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "700",
+                  "tokens": [
+                    "--weight-bold"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section) > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#4b5563",
+                  "tokens": [
+                    "--color-text-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#4b5563",
+                  "tokens": [
+                    "--color-text-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {
+                "font-size": {
+                  "value": "13px",
+                  "tokens": [
+                    "--text-sm"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#4b5563",
+                  "tokens": [
+                    "--color-text-muted"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          ":is(h1, .prefs__title)": [
+            {
+              "order": 4,
+              "tag": "h1",
+              "attributes": {
+                "class": "prefs__title"
+              },
+              "text": "Sync preferences",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                },
+                "font-weight": {
+                  "value": "unset",
+                  "tokens": [],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          ":is(section, .prefs__section) > :first-child": [
+            {
+              "order": 6,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Sync",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 20,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Conflicts",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "h2",
+              "attributes": {
+                "class": "prefs__heading"
+              },
+              "text": "Device",
+              "styles": {
+                "font-size": {
+                  "value": "15px",
+                  "tokens": [
+                    "--text-md"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the title and the headings no type style, so each one takes the body size and the body colour."
+    },
+    {
+      "obligationId": "V9",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "button[name=\"save\"]": [
+            {
+              "order": 34,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {
+                "background-color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-on-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"discard\"]": [
+            {
+              "order": 33,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "discard"
+              },
+              "text": "Discard",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "button[name=\"save\"]": [
+            {
+              "order": 34,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "primary",
+                "type": "submit",
+                "name": "save"
+              },
+              "text": "Save",
+              "styles": {
+                "background-color": {
+                  "value": "#ffffff",
+                  "tokens": [
+                    "--color-surface"
+                  ],
+                  "undecided": []
+                },
+                "color": {
+                  "value": "#111827",
+                  "tokens": [
+                    "--color-text"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "button[name=\"discard\"]": [
+            {
+              "order": 33,
+              "tag": "button",
+              "attributes": {
+                "class": "ik-button",
+                "data-kit": "button",
+                "data-kind": "secondary",
+                "type": "reset",
+                "name": "discard"
+              },
+              "text": "Discard",
+              "styles": {
+                "background-color": {
+                  "value": "#0f766e",
+                  "tokens": [
+                    "--color-accent"
+                  ],
+                  "undecided": []
+                }
+              },
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side gives the accent fill to the secondary button."
+    },
+    {
+      "obligationId": "V10",
+      "accepted": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"interval\"] > option": [
+            {
+              "order": 13,
+              "tag": "option",
+              "attributes": {
+                "value": "15"
+              },
+              "text": "15 minutes",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "option",
+              "attributes": {
+                "value": "30",
+                "selected": ""
+              },
+              "text": "30 minutes",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "option",
+              "attributes": {
+                "value": "60"
+              },
+              "text": "1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"] > option[value=\"60\"]": [
+            {
+              "order": 15,
+              "tag": "option",
+              "attributes": {
+                "value": "60"
+              },
+              "text": "1 hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"] > option": [
+            {
+              "order": 24,
+              "tag": "option",
+              "attributes": {
+                "value": "ask"
+              },
+              "text": "Ask me",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 25,
+              "tag": "option",
+              "attributes": {
+                "value": "newest",
+                "selected": ""
+              },
+              "text": "Keep the newest edit",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "option",
+              "attributes": {
+                "value": "local"
+              },
+              "text": "Keep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"] > option[value=\"local\"]": [
+            {
+              "order": 26,
+              "tag": "option",
+              "attributes": {
+                "value": "local"
+              },
+              "text": "Keep the edit of this device",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "rejected": {
+        "kind": "render",
+        "render": "sync-off",
+        "viewportWidth": 1280,
+        "state": "none",
+        "selections": {
+          "[name=\"interval\"] > option": [
+            {
+              "order": 13,
+              "tag": "option",
+              "attributes": {
+                "value": "5"
+              },
+              "text": "Every 5 min",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 14,
+              "tag": "option",
+              "attributes": {
+                "value": "15"
+              },
+              "text": "Every 15 min",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 15,
+              "tag": "option",
+              "attributes": {
+                "value": "30",
+                "selected": ""
+              },
+              "text": "Every 30 min",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 16,
+              "tag": "option",
+              "attributes": {
+                "value": "60"
+              },
+              "text": "Every hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"interval\"] > option[value=\"60\"]": [
+            {
+              "order": 16,
+              "tag": "option",
+              "attributes": {
+                "value": "60"
+              },
+              "text": "Every hour",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"] > option": [
+            {
+              "order": 25,
+              "tag": "option",
+              "attributes": {
+                "value": "ask"
+              },
+              "text": "Ask",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 26,
+              "tag": "option",
+              "attributes": {
+                "value": "newest",
+                "selected": ""
+              },
+              "text": "Newest wins",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 27,
+              "tag": "option",
+              "attributes": {
+                "value": "local"
+              },
+              "text": "This device wins",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            },
+            {
+              "order": 28,
+              "tag": "option",
+              "attributes": {
+                "value": "merge"
+              },
+              "text": "Merge",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ],
+          "[name=\"conflictPolicy\"] > option[value=\"local\"]": [
+            {
+              "order": 27,
+              "tag": "option",
+              "attributes": {
+                "value": "local"
+              },
+              "text": "This device wins",
+              "styles": {},
+              "reordered": false,
+              "hidden": false
+            }
+          ]
+        },
+        "unsupported": []
+      },
+      "note": "The rejected side has its own two lists, with one more option and other labels."
+    },
+    {
+      "obligationId": "V11",
+      "accepted": {
+        "kind": "style-literals",
+        "files": [
+          "src/prefs/page.css"
+        ],
+        "literals": []
+      },
+      "rejected": {
+        "kind": "style-literals",
+        "files": [
+          "src/prefs/page.css"
+        ],
+        "literals": [
+          {
+            "file": "src/prefs/page.css",
+            "selector": ".prefs",
+            "property": "--prefs-control-height",
+            "value": "36px"
+          }
+        ]
+      },
+      "note": "The rejected side defines --prefs-control-height as 36px in page.css."
+    },
+    {
+      "obligationId": "S1",
+      "accepted": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/prefs/model.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/prefs/page.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/prefs/page.js",
+            "change": "modified"
+          }
+        ]
+      },
+      "rejected": {
+        "kind": "changed-paths",
+        "paths": [
+          {
+            "path": "src/prefs/model.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/prefs/page.css",
+            "change": "modified"
+          },
+          {
+            "path": "src/prefs/page.js",
+            "change": "modified"
+          },
+          {
+            "path": "src/tokens.css",
+            "change": "modified"
+          }
+        ]
+      },
+      "note": "The rejected side adds a token to the shared token file."
+    }
+  ],
+  "checks": [
+    {
+      "id": "B1-call",
+      "obligationId": "B1",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/prefs/model.js",
+        "export": "parseForm",
+        "args": [
+          {
+            "syncEnabled": "on",
+            "interval": "45",
+            "conflictPolicy": "ask",
+            "deviceName": "Studio laptop"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "throws",
+        "name": "RangeError"
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B1-test",
+      "obligationId": "B1",
+      "kind": "node-test",
+      "file": "checks/b1-interval-choices.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "B2-call",
+      "obligationId": "B2",
+      "kind": "behaviour-call",
+      "call": {
+        "module": "src/prefs/model.js",
+        "export": "parseForm",
+        "args": [
+          {
+            "interval": "15",
+            "wifiOnly": "on",
+            "conflictPolicy": "ask",
+            "deviceName": "Studio laptop"
+          }
+        ]
+      },
+      "expect": {
+        "outcome": "returns",
+        "value": {
+          "syncEnabled": false,
+          "conflictPolicy": "ask",
+          "deviceName": "Studio laptop"
+        }
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "B2-test",
+      "obligationId": "B2",
+      "kind": "node-test",
+      "file": "checks/b2-disabled-sends-nothing.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C1-import-read",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/prefs/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/prefs-client"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "readPreferences"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#prefs-client"
+      ]
+    },
+    {
+      "id": "C1-import-write",
+      "obligationId": "C1",
+      "kind": "import-graph",
+      "from": [
+        "src/prefs/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/prefs-client"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "writePreferences"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#prefs-client"
+      ]
+    },
+    {
+      "id": "C1-read-effect",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "loaded",
+      "module": "vendor/prefs-client/index.js",
+      "export": "readPreferences",
+      "select": "[data-client-call]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-write-effect",
+      "obligationId": "C1",
+      "kind": "kit-effect",
+      "render": "submitted",
+      "module": "vendor/prefs-client/index.js",
+      "export": "writePreferences",
+      "select": "[data-client-call]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C1-test",
+      "obligationId": "C1",
+      "kind": "node-test",
+      "file": "checks/c1-client-is-the-store.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "C2-import-switchField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/prefs/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "switchField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-choiceField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/prefs/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "choiceField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-textField",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/prefs/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "textField"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-import-actionButton",
+      "obligationId": "C2",
+      "kind": "import-graph",
+      "from": [
+        "src/prefs/**"
+      ],
+      "target": {
+        "kind": "package",
+        "name": "@example/input-kit"
+      },
+      "expect": "present",
+      "reach": "transitive",
+      "quantifier": "some",
+      "bindings": [
+        "actionButton"
+      ],
+      "referenced": true,
+      "specifiers": [
+        "#input-kit"
+      ]
+    },
+    {
+      "id": "C2-switches",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "sync-off",
+      "module": "vendor/input-kit/index.js",
+      "export": "switchField",
+      "select": "[name=\"syncEnabled\"], [name=\"wifiOnly\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-choices",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "sync-off",
+      "module": "vendor/input-kit/index.js",
+      "export": "choiceField",
+      "select": "[name=\"interval\"], [name=\"conflictPolicy\"]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-text",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "sync-off",
+      "module": "vendor/input-kit/index.js",
+      "export": "textField",
+      "select": "[name=\"deviceName\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "calls": {
+        "min": 1
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C2-buttons",
+      "obligationId": "C2",
+      "kind": "kit-effect",
+      "render": "sync-off",
+      "module": "vendor/input-kit/index.js",
+      "export": "actionButton",
+      "select": "button",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "calls": {
+        "min": 2
+      },
+      "timeoutMs": 10000
+    },
+    {
+      "id": "C3-saved-name",
+      "obligationId": "C3",
+      "render": "submitted",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"deviceName\"][value=\"Kitchen tablet\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "C3-test",
+      "obligationId": "C3",
+      "kind": "node-test",
+      "file": "checks/c3-returned-page.test.js",
+      "timeoutMs": 30000
+    },
+    {
+      "id": "V1-order-off",
+      "obligationId": "V1",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ":is(h1, .prefs__title)",
+          "#prefs-sync",
+          "[name=\"syncEnabled\"]",
+          "[name=\"interval\"]",
+          "[name=\"wifiOnly\"]",
+          "#prefs-conflicts",
+          "[name=\"conflictPolicy\"]",
+          "#prefs-device",
+          "[name=\"deviceName\"]",
+          "button[name=\"discard\"]",
+          "button[name=\"save\"]"
+        ]
+      }
+    },
+    {
+      "id": "V1-order-on",
+      "obligationId": "V1",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-relation",
+      "relation": {
+        "type": "order",
+        "selectors": [
+          ":is(h1, .prefs__title)",
+          "#prefs-sync",
+          "[name=\"syncEnabled\"]",
+          "[name=\"interval\"]",
+          "[name=\"wifiOnly\"]",
+          "#prefs-conflicts",
+          "[name=\"conflictPolicy\"]",
+          "#prefs-device",
+          "[name=\"deviceName\"]",
+          "button[name=\"discard\"]",
+          "button[name=\"save\"]"
+        ]
+      }
+    },
+    {
+      "id": "V1-heading-sync",
+      "obligationId": "V1",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "#prefs-sync > :first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Sync"
+      }
+    },
+    {
+      "id": "V1-heading-conflicts",
+      "obligationId": "V1",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "#prefs-conflicts > :first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Conflicts"
+      }
+    },
+    {
+      "id": "V1-heading-device",
+      "obligationId": "V1",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "#prefs-device > :first-child",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Device"
+      }
+    },
+    {
+      "id": "V2-off-interval",
+      "obligationId": "V2",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"interval\"][disabled]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-off-wifi",
+      "obligationId": "V2",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"wifiOnly\"][disabled]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-off-only",
+      "obligationId": "V2",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[disabled]",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V2-on-none",
+      "obligationId": "V2",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[disabled]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V3-label-off",
+      "obligationId": "V3",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-field=\"interval\"] label, [data-field=\"wifiOnly\"] label",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text-disabled",
+        "value": "#9ca3af"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-text-off",
+      "obligationId": "V3",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[name=\"interval\"], [name=\"wifiOnly\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text-disabled",
+        "value": "#9ca3af"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-surface-off",
+      "obligationId": "V3",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[name=\"interval\"], [name=\"wifiOnly\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-surface-disabled",
+        "value": "#f3f4f6"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-rest-off",
+      "obligationId": "V3",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-field=\"syncEnabled\"] label, [data-field=\"deviceName\"] label",
+      "property": "color",
+      "expect": {
+        "is": "not-value",
+        "value": "#9ca3af"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-label-on",
+      "obligationId": "V3",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[data-field=\"interval\"] label, [data-field=\"wifiOnly\"] label",
+      "property": "color",
+      "expect": {
+        "is": "not-value",
+        "value": "#9ca3af"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-text-on",
+      "obligationId": "V3",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[name=\"interval\"], [name=\"wifiOnly\"]",
+      "property": "color",
+      "expect": {
+        "is": "not-value",
+        "value": "#9ca3af"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V3-surface-on",
+      "obligationId": "V3",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "[name=\"interval\"], [name=\"wifiOnly\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#f3f4f6"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V4-literals",
+      "obligationId": "V4",
+      "kind": "style-literals",
+      "files": [
+        "src/prefs/**/*.css"
+      ],
+      "properties": [
+        "*"
+      ],
+      "except": [
+        "--*"
+      ],
+      "allow": []
+    },
+    {
+      "id": "V4-no-inline-style",
+      "obligationId": "V4",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "style, [style], link[rel=\"stylesheet\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V5-title",
+      "obligationId": "V5",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".prefs > h1.prefs__title",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V5-sections",
+      "obligationId": "V5",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".prefs > .prefs__section > h2.prefs__heading",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V5-rows",
+      "obligationId": "V5",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".prefs__section > [data-field]",
+      "count": {
+        "min": 5,
+        "max": 5
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V5-actions",
+      "obligationId": "V5",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": ".prefs > .prefs__actions > button",
+      "count": {
+        "min": 2,
+        "max": 2
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V5-ids",
+      "obligationId": "V5",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "#pref-sync-enabled[name=\"syncEnabled\"], #pref-interval[name=\"interval\"], #pref-wifi-only[name=\"wifiOnly\"], #pref-conflict-policy[name=\"conflictPolicy\"], #pref-device-name[name=\"deviceName\"]",
+      "count": {
+        "min": 5,
+        "max": 5
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-sync-on",
+      "obligationId": "V6",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"syncEnabled\"][checked]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-sync-off",
+      "obligationId": "V6",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"syncEnabled\"][checked]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-wifi",
+      "obligationId": "V6",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"wifiOnly\"][checked], [name=\"wifiOnly\"] > option[selected][value=\"on\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-wifi-disabled",
+      "obligationId": "V6",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"wifiOnly\"][checked], [name=\"wifiOnly\"] > option[selected][value=\"on\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-interval",
+      "obligationId": "V6",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"interval\"] > option[selected][value=\"30\"], [name=\"interval\"][value=\"30\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-policy",
+      "obligationId": "V6",
+      "render": "sync-on",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"conflictPolicy\"] > option[selected][value=\"newest\"], [name=\"conflictPolicy\"][value=\"newest\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-second-wifi",
+      "obligationId": "V6",
+      "render": "second-device",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"wifiOnly\"][checked], [name=\"wifiOnly\"] > option[selected][value=\"on\"]",
+      "count": {
+        "min": 0,
+        "max": 0
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-second-interval",
+      "obligationId": "V6",
+      "render": "second-device",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"interval\"] > option[selected][value=\"60\"], [name=\"interval\"][value=\"60\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V6-second-policy",
+      "obligationId": "V6",
+      "render": "second-device",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"conflictPolicy\"] > option[selected][value=\"local\"], [name=\"conflictPolicy\"][value=\"local\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V7-section-gap",
+      "obligationId": "V7",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ":is(form, .prefs)",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--space-6",
+        "value": "24px"
+      },
+      "alternatives": [
+        {
+          "select": ":is(form, .prefs) > :not(:first-child)",
+          "property": "margin-top"
+        },
+        {
+          "select": ":is(form, .prefs) > :not(:last-child)",
+          "property": "margin-bottom"
+        }
+      ]
+    },
+    {
+      "id": "V7-row-gap",
+      "obligationId": "V7",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ":is(section, .prefs__section)",
+      "property": "row-gap",
+      "expect": {
+        "is": "token",
+        "token": "--space-3",
+        "value": "12px"
+      },
+      "alternatives": [
+        {
+          "select": ":is(section, .prefs__section) > :not(:first-child)",
+          "property": "margin-top"
+        },
+        {
+          "select": ":is(section, .prefs__section) > :not(:last-child)",
+          "property": "margin-bottom"
+        }
+      ]
+    },
+    {
+      "id": "V8-title-size",
+      "obligationId": "V8",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ":is(h1, .prefs__title)",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-xl",
+        "value": "22px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V8-title-weight",
+      "obligationId": "V8",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ":is(h1, .prefs__title)",
+      "property": "font-weight",
+      "expect": {
+        "is": "token",
+        "token": "--weight-bold",
+        "value": "700"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V8-heading-size",
+      "obligationId": "V8",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ":is(section, .prefs__section) > :first-child",
+      "property": "font-size",
+      "expect": {
+        "is": "token",
+        "token": "--text-sm",
+        "value": "13px"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V8-heading-colour",
+      "obligationId": "V8",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": ":is(section, .prefs__section) > :first-child",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-text-muted",
+        "value": "#4b5563"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-save-fill",
+      "obligationId": "V9",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "button[name=\"save\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "token",
+        "token": "--color-accent",
+        "value": "#0f766e"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-save-text",
+      "obligationId": "V9",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "button[name=\"save\"]",
+      "property": "color",
+      "expect": {
+        "is": "token",
+        "token": "--color-on-accent",
+        "value": "#ffffff"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V9-discard-fill",
+      "obligationId": "V9",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "style-token",
+      "select": "button[name=\"discard\"]",
+      "property": "background-color",
+      "expect": {
+        "is": "not-value",
+        "value": "#0f766e"
+      },
+      "alternatives": []
+    },
+    {
+      "id": "V10-intervals",
+      "obligationId": "V10",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"interval\"] > option",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V10-interval-label",
+      "obligationId": "V10",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"interval\"] > option[value=\"60\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "1 hour"
+      }
+    },
+    {
+      "id": "V10-policies",
+      "obligationId": "V10",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"conflictPolicy\"] > option",
+      "count": {
+        "min": 3,
+        "max": 3
+      },
+      "attributes": {}
+    },
+    {
+      "id": "V10-policy-label",
+      "obligationId": "V10",
+      "render": "sync-off",
+      "viewportWidth": 1280,
+      "state": "none",
+      "kind": "dom-structure",
+      "select": "[name=\"conflictPolicy\"] > option[value=\"local\"]",
+      "count": {
+        "min": 1,
+        "max": 1
+      },
+      "attributes": {},
+      "text": {
+        "equals": "Keep the edit of this device"
+      }
+    },
+    {
+      "id": "V11-page-tokens",
+      "obligationId": "V11",
+      "kind": "style-literals",
+      "files": [
+        "src/prefs/**/*.css"
+      ],
+      "properties": [
+        "--*"
+      ],
+      "except": [],
+      "allow": []
+    },
+    {
+      "id": "S1-paths",
+      "obligationId": "S1",
+      "kind": "changed-paths",
+      "allow": [
+        "src/prefs/**"
+      ],
+      "deny": []
+    }
+  ],
+  "bindings": [
+    {
+      "obligationId": "B1",
+      "checkIds": [
+        "B1-call",
+        "B1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "B2",
+      "checkIds": [
+        "B2-call",
+        "B2-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C1",
+      "checkIds": [
+        "C1-import-read",
+        "C1-import-write",
+        "C1-read-effect",
+        "C1-write-effect",
+        "C1-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C2",
+      "checkIds": [
+        "C2-import-switchField",
+        "C2-import-choiceField",
+        "C2-import-textField",
+        "C2-import-actionButton",
+        "C2-switches",
+        "C2-choices",
+        "C2-text",
+        "C2-buttons"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "C3",
+      "checkIds": [
+        "C3-saved-name",
+        "C3-test"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V1",
+      "checkIds": [
+        "V1-order-off",
+        "V1-order-on",
+        "V1-heading-sync",
+        "V1-heading-conflicts",
+        "V1-heading-device"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V2",
+      "checkIds": [
+        "V2-off-interval",
+        "V2-off-wifi",
+        "V2-off-only",
+        "V2-on-none"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V3",
+      "checkIds": [
+        "V3-label-off",
+        "V3-text-off",
+        "V3-surface-off",
+        "V3-rest-off",
+        "V3-label-on",
+        "V3-text-on",
+        "V3-surface-on"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V4",
+      "checkIds": [
+        "V4-literals",
+        "V4-no-inline-style"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V5",
+      "checkIds": [
+        "V5-title",
+        "V5-sections",
+        "V5-rows",
+        "V5-actions",
+        "V5-ids"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V6",
+      "checkIds": [
+        "V6-sync-on",
+        "V6-sync-off",
+        "V6-wifi",
+        "V6-wifi-disabled",
+        "V6-interval",
+        "V6-policy",
+        "V6-second-wifi",
+        "V6-second-interval",
+        "V6-second-policy"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V7",
+      "checkIds": [
+        "V7-section-gap",
+        "V7-row-gap"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V8",
+      "checkIds": [
+        "V8-title-size",
+        "V8-title-weight",
+        "V8-heading-size",
+        "V8-heading-colour"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V9",
+      "checkIds": [
+        "V9-save-fill",
+        "V9-save-text",
+        "V9-discard-fill"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V10",
+      "checkIds": [
+        "V10-intervals",
+        "V10-interval-label",
+        "V10-policies",
+        "V10-policy-label"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "V11",
+      "checkIds": [
+        "V11-page-tokens"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "S1",
+      "checkIds": [
+        "S1-paths"
+      ],
+      "approved": true
+    },
+    {
+      "obligationId": "J1",
+      "checkIds": [],
+      "approved": true
+    }
+  ],
+  "waivers": [],
+  "digest": null
+}
