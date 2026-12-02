@@ -180,18 +180,18 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
 <main>
 
 <header>
-  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; proposed, not validated</p>
+  <p class="eyebrow">Design proposal &middot; Remit &middot; 2026-12-02 &middot; approved, not validated</p>
   <h1>Differential settlement</h1>
   <p class="dek">A policy engine that learns the design from the spread of blind attempts. It asks the operator only where the attempts differ, and it holds work only on a value the operator already rejected.</p>
-  <p class="note">Proposed to supersede <a href="https://github.com/lvlup-sw/remit/issues/2349">#2349</a> as workstream P of <a href="https://github.com/lvlup-sw/remit/issues/2348">#2348</a>, and to rework two more workstreams (section 6). Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
+  <p class="note">The maintainer approved this design on 2026-12-02. <a href="https://github.com/lvlup-sw/remit/issues/2356">#2356</a> tracks it. It supersedes <a href="https://github.com/lvlup-sw/remit/issues/2349">#2349</a> as workstream P of <a href="https://github.com/lvlup-sw/remit/issues/2348">#2348</a> (section 6). Evidence from the benchmark in <a href="https://github.com/lvlup-sw/remit/pull/2340">#2340</a>.</p>
 </header>
 
 <section id="decision">
   <div class="decision">
     <div>
-      <h3>Decision asked</h3>
+      <h3>Decision, approved 2026-12-02</h3>
       <ol>
-        <li>Adopt differential settlement as workstream P of #2348. It keeps the clause, the row and the trust boundary of #2349, and it replaces the rest of that design.</li>
+        <li>Adopt differential settlement as workstream P of #2348, tracked in #2356. It keeps the clause, the row and the trust boundary of #2349, and it replaces the rest of that design.</li>
         <li>Approve experiment D0 (a replay on the 198 banked runs, with no new agent run), then D1 and D2 on the ambiguous handoffs.</li>
         <li>Accept the stop rule: if D0 to D2 miss their margins, workstream P returns to #2349 as written and this proposal ends.</li>
       </ol>
@@ -523,13 +523,13 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   <h2>6. The policy engine, redesigned</h2>
   <div class="wide">
   <table>
-    <thead><tr><th></th><th>Today</th><th>Proposed</th></tr></thead>
+    <thead><tr><th></th><th>On main after #2353</th><th>Proposed</th></tr></thead>
     <tbody>
-      <tr><td class="k">Reads</td><td>Unified diff text</td><td>Fact tables from pinned probes: base, candidates, final</td></tr>
-      <tr><td class="k">Rule</td><td>A hand-written RE2 pattern tree</td><td>Set membership over facts, compiled from an answer</td></tr>
-      <tr><td class="k">Runs</td><td>Inside the critic stage, when a critic claim exists</td><td>At prepare (diverge) and at settle (evaluate)</td></tr>
-      <tr><td class="k">Outcome</td><td>A result for a subset of the rules</td><td>One row for each clause. The default is unresolved</td></tr>
-      <tr><td class="k">Default policy</td><td>Empty</td><td>The process facts of #2349 section 12</td></tr>
+      <tr><td class="k">Reads</td><td>Unified diff text, and one record of the integration suite</td><td>Fact tables from pinned probes: base, candidates, final</td></tr>
+      <tr><td class="k">Rule</td><td>A hand-written RE2 pattern tree, or one evidence check</td><td>Set membership over facts, compiled from an answer</td></tr>
+      <tr><td class="k">Runs</td><td>With a critic claim at the reviewed tip</td><td>At prepare (diverge) and at settle (evaluate)</td></tr>
+      <tr><td class="k">Outcome</td><td>One result for each pinned rule, with four outcomes</td><td>The same result, with the observed value and the cited exemplar. The default is unresolved</td></tr>
+      <tr><td class="k">Default policy</td><td>Two shipped checks: suite evidence and conflict markers</td><td>Those two, and the process facts of #2349 section 12</td></tr>
       <tr><td class="k">Model calls</td><td>A critic judges each audit rule</td><td>Remit makes no model call</td></tr>
     </tbody>
   </table>
@@ -547,18 +547,18 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </table>
   </div>
   <h3 id="relation-2348">Relation to the plan of #2348</h3>
-  <p>The proposal supersedes one workstream, reworks two and builds on three. The other three do not change. It cannot supersede the removal work of #2348, because that work deletes machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
+  <p>The proposal supersedes workstream P, follows up on F and reworks H. Workstreams A to G merged on 2026-12-02 in #2351, #2352 and #2353, so this design starts from that tree. It cannot supersede that removal work, because the work deleted machinery that this design does not touch, and workstream E supplies the evaluator that this design runs on.</p>
   <div class="wide">
   <table>
     <thead><tr><th>Workstream</th><th>Plan in #2348</th><th>Relation</th><th>What changes</th></tr></thead>
     <tbody>
       <tr><td class="k">P</td><td>The design contract of #2349: clauses, three check forms, contrasts, rows, calibration.</td><td><strong>Superseded</strong></td><td>Kept: the clause, the row with four outcomes, Kleene logic, the trust boundary, the binding of each requirement, the task frame, the process defaults. Replaced: the items of the next table.</td></tr>
-      <tr><td class="k">F</td><td>Move the policy engine (1.7k lines) to <code>src/workflow/policy/</code>. Ship check defaults. One row for each rule.</td><td><strong>Reworked</strong></td><td>Delete the pattern evaluator and do not move it. A text rule becomes a grep probe that gives a count fact, so the engine has one rule form. The defaults and the row rule stay.</td></tr>
+      <tr><td class="k">F</td><td>Move the policy engine to <code>src/workflow/policy/</code>. Ship check defaults. One result for each rule. Merged in #2353.</td><td><strong>Follow-up</strong></td><td>The moved pattern evaluator becomes a pattern-count probe, so the engine has one rule form. The defaults and the results of #2353 stay.</td></tr>
       <tr><td class="k">H</td><td>Revision diff (#2341), harness attribution (#2345), verifiable receipt (#2343).</td><td><strong>Reworked</strong></td><td>The revision diff is the extension order of the ledger, which the Lean file proves exact. Attribution also names the producer of each pool member. The receipt hash covers the rows and the spec digest.</td></tr>
-      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Prerequisite</td><td>Rows use that evaluator. The pool is a task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
-      <tr><td class="k">A</td><td>One store schema, one compiler, no legacy.</td><td>Prerequisite</td><td>The one schema gains the row table and the spec digest. The typed plan cites obligation ids of the spec.</td></tr>
-      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Prerequisite</td><td>Settle accepts the pool and returns its splits as decision requests, so the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
-      <tr><td class="k">B, G, I</td><td>Events, the importer gate, <code>inspect</code>, tests and docs.</td><td>Unchanged</td><td>&mdash;</td></tr>
+      <tr><td class="k">E</td><td>Stage templates, and one evaluator for <code>ActionPredicateV1</code>.</td><td>Merged, built on</td><td>Rows use that evaluator. The pool is a task batch, and a repair is a declared rework. The critic stage narrows to judgement obligations.</td></tr>
+      <tr><td class="k">A</td><td>One store schema, one compiler, no legacy.</td><td>Merged, built on</td><td>The one schema gains the row table and the spec digest. The typed plan cites obligation ids of the spec.</td></tr>
+      <tr><td class="k">C+D</td><td>CLI only, plain verbs, no MCP.</td><td>Merged, built on</td><td>Settle accepts the pool and returns its splits as decision requests, so the plan needs no new verb. An answer is an operator decision, and the next prepare pins the larger ledger.</td></tr>
+      <tr><td class="k">B, G, I</td><td>Events, the importer gate, <code>inspect</code>, tests and docs.</td><td>Merged, unchanged</td><td>&mdash;</td></tr>
     </tbody>
   </table>
   </div>
@@ -578,9 +578,9 @@ footer { font: 12px/1.5 var(--mono); color: var(--muted); border-top: 1px solid 
   </table>
   </div>
   <ul>
-    <li><strong>Order of work.</strong> The baseline slice, then A, C+D, E and B as planned. Then this workstream, before F, so that F does not move an evaluator that this workstream deletes. Then G and H.</li>
-    <li><strong>Size.</strong> The pattern evaluator and its two callers are about 1,100 lines of the 2,400 lines that hold policy code today. The probe kinds exist in the benchmark tool as about 3,900 lines, which nothing ships. So this workstream adds more code than it deletes unless the probe library stays small, and #2349 asks for the opposite. The first probe set must be chosen with that limit.</li>
-    <li><strong>Not decided here.</strong> The issues are not changed. A new issue text for workstream P and the edits to #2348 need the maintainer.</li>
+    <li><strong>Order of work.</strong> A to G are merged. This workstream comes next, and H follows it. #2356 gives the order inside the workstream.</li>
+    <li><strong>Size.</strong> The policy directory on main is about 1,700 lines, and the pattern evaluator is about 460 of them. The probe kinds exist in the benchmark tool as about 3,900 lines, which nothing ships. So this workstream adds more code than it deletes unless the probe library stays small, and #2349 asked for the opposite. The first probe set must be chosen with that limit.</li>
+    <li><strong>Issues.</strong> #2356 holds this workstream. #2348, #2341, #2343, #2345 and #2350 name it, and #2349 is closed.</li>
   </ul>
 </section>
 

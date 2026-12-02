@@ -1,6 +1,6 @@
 # State of the design-fidelity programme
 
-Date: 2026-12-02. An agent wrote this record. It gives the state at commit `4b33315b1` of the
+Date: 2026-12-02. An agent wrote this record. It gives the state at and after commit `4b33315b1` of the
 branch `codex/design-intent-pilot-findings` (draft PR #2340). Read it before `RESULTS.md`, which
 describes the first pass only.
 
@@ -38,6 +38,17 @@ checks and the blind grader mark the same obligation.
   has a gap.
 - The three claims of the design record (V1, V2, V3) are "not shown". Hypotheses H1 to H9 are
   "not tested".
+
+## After the baseline: differential settlement
+
+On 2026-12-02 the maintainer approved a new design for the design contract. It is not validated.
+
+- The proposal is `reports/differential-settlement/index.html`. Charter holds it as `art_9GVD7M923W9MN6FXSTYD28VRW0`.
+- `tools/formal/Differential.lean` proves the four ledger guarantees: 39 theorems with no `sorry`.
+- Epic #2356 tracks the work. It supersedes #2349 as workstream P of #2348, and #2349 is closed.
+- Workstreams A to G of #2348 merged to `main` on 2026-12-02 (#2351, #2352, #2353). This branch is older than that merge.
+- The next step of #2356 is experiment D0: a replay on the 198 banked runs with no new agent run.
+- The stop rule: if D0 to D2 miss their margins, #2356 closes and #2349 reopens.
 
 ## Where each record is
 
