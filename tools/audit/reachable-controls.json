@@ -216,6 +216,15 @@
           "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
           "keeps": "withShippedTreeObserver("
         }
+      },
+      {
+        "file": "tests/unit/verbs/prepare/prepared-detail.test.ts",
+        "default": "git-tree-observer",
+        "twin": {
+          "file": "tests/acceptance/settle-scope.test.ts",
+          "test": "SettleScope_AnInScopeWorktreeAndAnOutOfScopeWorktree_VerifyOnlyTheFirst",
+          "keeps": "withShippedTreeObserver("
+        }
       }
     ],
     "contextSchema": {

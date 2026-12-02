@@ -39,7 +39,7 @@ v3 reads only v3 state directories. It refuses any other store with one message:
 - Close all older Remit processes and back up the state directory. Use the signed v3.0.0-rc.1 installer for your platform.
 - For an old plugin-managed store, run `remit doctor --migrate-store`. For a custom store, set `WORKFLOW_STATE_DIR` to that directory before using the CLI. The v3 store upgrade is one-way. Use the backup in a separate directory to return to v2.15.0.
 - Run `remit doctor --fix` in each affected project to remove old Remit and Testgen MCP registrations and old Remit hooks. Update the Remit plugin to get the shared skill stubs.
-- Catalog check rules use the Strategos Contracts 0.17.0 key `file-glob`. In a source checkout, run `node --import tsx tools/migrations/strategos-catalog.ts --check <catalog.md>` to find old keys. Review the changes, then use `--write` to convert the catalog.
+- Catalog check rules use the Strategos Contracts 0.17.0 key `file-glob`. Rename each old key in your catalog to `file-glob`.
 - Historical prepare and settle receipts replay unchanged. `remit export` includes the original bundles. To resume an old workflow with new work, approve a typed plan and its verification profile, run `remit prepare` again, and settle a new batch.
 - An independent check needs the exact approved rule, evaluator version, Git subject, and input that the receipt records. Use the saved result for older receipts that lack those inputs. Record new judgments separately from the original receipt.
 - The harness runs Git and lands work. The normal workflow uses one `prepare` and one `settle`. Install the optional matching Testgen helper with `remit testgen get`.

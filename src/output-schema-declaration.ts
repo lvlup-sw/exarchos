@@ -1,6 +1,6 @@
 /**
  * The `outputSchema` declaration surface. A built-in action cannot declare a vacuous output schema
- * such as `EnvelopeSchema(z.unknown())` unless the vacuity allowlist names it.
+ * such as `EnvelopeSchema(z.unknown())` unless {@link VACUITY_WAIVERS} names it.
  *
  * Two brands control construction. {@link DeclaredOutputSchema} comes only from
  * {@link withCappedShape} and {@link vacuityWaiver}, and `BuiltinToolAction` accepts only that
@@ -9,19 +9,27 @@
  *
  * The brand is a `unique symbol` property that `Object.assign` attaches. This needs no type
  * assertion, keeps object identity, and lets tests observe the brand at run time. The run-time
- * checks are `auditVacuityAllowlist` and `auditVacuitySeedIntegrity` in
- * `tools/conformance/src/output-schema-census.ts`.
+ * check is the vacuity rule in `tools/conformance/src/output-schema-census.test.ts`.
  */
 import { z } from 'zod';
 import { EnvelopeSchema } from './contract/schemas/envelope.js';
 import { extractEnvelopeDataSchema } from './verbs/worktree/schemas.js';
 import { acceptsEveryValue } from './contract/schemas/schema-totality.js';
-export type VacuityWaiverId = 'remit.doctor' | 'remit.onboard';
+
+/**
+ * The verbs whose success `data` schema is still vacuous. The vacuity rule refuses every other
+ * vacuous verb, and it refuses a verb here that is no longer vacuous. Remove an id when its verb
+ * gets a real schema. Never add one.
+ */
+export const VACUITY_WAIVERS = Object.freeze({ 'remit.doctor': true, 'remit.onboard': true });
+
+/** The ids of {@link VACUITY_WAIVERS}. {@link vacuityWaiver} accepts no other id. */
+export type VacuityWaiverId = keyof typeof VACUITY_WAIVERS;
 
 /**
  * The nominal marker on each schema that this module brands. It is exported only because
  * `declaration: true` cannot emit a `.d.ts` for {@link DeclaredOutputSchema} with a private symbol.
- * A forged brand needs a visible `Object.assign`, and `auditVacuityAllowlist` still reports the
+ * A forged brand needs a visible `Object.assign`, and the vacuity rule still reports the
  * vacuity.
  */
 export const OUTPUT_SCHEMA_BRAND: unique symbol = Symbol('remit.outputSchema.declared');
@@ -70,15 +78,6 @@ function declareExtensionOutputSchema(schema: z.ZodType): ExtensionOutputSchema 
 /** Runtime counterpart of the registry brand, so tests can observe the closed set. */
 export function isDeclaredOutputSchema(schema: z.ZodType): schema is DeclaredOutputSchema {
   return OUTPUT_SCHEMA_BRAND in schema && schema[OUTPUT_SCHEMA_BRAND] === DECLARED_BRAND;
-}
-
-/**
- * The run-time check for the extension brand. The two predicates are mutually exclusive, so a test
- * can observe the split. Each live `TOOL_REGISTRY` declaration gives `true` for
- * {@link isDeclaredOutputSchema} and `false` here.
- */
-export function isExtensionOutputSchema(schema: z.ZodType): schema is ExtensionOutputSchema {
-  return OUTPUT_SCHEMA_BRAND in schema && schema[OUTPUT_SCHEMA_BRAND] === EXTENSION_BRAND;
 }
 
 /**
@@ -138,13 +137,13 @@ export function withCappedShape(
 }
 
 /**
- * Declares a known-vacuous `outputSchema` against its allowlist entry. The `id` type is
- * {@link VacuityWaiverId}, the literal union of the seeded ids, so a new declaration cannot get a
- * waiver. The run-time audit fails when a waived declaration stops being vacuous.
+ * Declares a known-vacuous `outputSchema` against its waiver. The `id` type is
+ * {@link VacuityWaiverId}, the literal union of the waived ids, so a new declaration cannot get a
+ * waiver. The vacuity rule fails when a waived declaration stops being vacuous.
  *
  * `schema` defaults to `EnvelopeSchema(z.unknown())`. A declaration with a named vacuous schema
  * passes it, so the action keeps its advertised shape. The function reads nothing from `id` at run
- * time, because the audit resolves ids from the census.
+ * time, because the rule resolves ids from the census.
  */
 export function vacuityWaiver(
   id: VacuityWaiverId,
@@ -160,7 +159,7 @@ export function vacuityWaiver(
  * (`contract/oracle/fixtures.ts`). No client reads the output of an internal step, and the probe name comes from a fixture.
  *
  * It returns an {@link ExtensionOutputSchema}, so a registry action that uses it fails
- * `npm run typecheck`. `auditVacuityAllowlist` still reports vacuity that reaches the registry by
+ * `npm run typecheck`. The vacuity rule still reports vacuity that reaches the registry by
  * another path, such as a forged brand.
  */
 export function unregisteredActionOutputSchema(): ExtensionOutputSchema {
@@ -196,7 +195,7 @@ export type _OutputSchemaBareZodTypeIsNotDeclared = Expect<
   IsNotAssignable<z.ZodType, DeclaredOutputSchema>
 >;
 /**
- * An id that is not seeded cannot get a waiver, so the allowlist can only shrink.
+ * An id that is not waived cannot get a waiver, so the waiver list can only shrink.
  * @proof
  */
 export type _OutputSchemaUnseededIdCannotBeWaived = Expect<

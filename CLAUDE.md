@@ -23,9 +23,12 @@ The `process` tier runs the `remit` binary on PATH. To test the working tree, bu
 
 **PR validation** runs on Buildkite when a maintainer posts `/bk`. The lane is
 `tools/ci/pr-lane.mjs` + `tools/ci/pr-lane.json`. It selects tests by diff and never collects
-coverage. The coverage ratchet and the full suite run on the push-to-main `ci.yml`. A new
-`ci.yml` step fails `tests/scripts/pr-lane-parity.test.ts` until `pr-lane.json` maps it to a
-lane step or gives a post-merge reason. A stacked PR must be in a GitHub stack (`gh stack link`)
+coverage. Buildkite is the only check on a change to `main`: no workflow runs on a push to
+`main`. The full suite and the coverage ratchet run in `release.yml` on a release tag, and in
+`ci.yml` only when a maintainer dispatches it. A new `ci.yml` step fails
+`tests/scripts/pr-lane-parity.test.ts` until `pr-lane.json` maps it to a lane step or gives a
+reason. `npm run measure:tree-ratio` prints the `src/`, `tests/` and `tools/` line counts and the
+test-to-source ratio that a size report compares. A stacked PR must be in a GitHub stack (`gh stack link`)
 before `/bk` admits it. A merge to `main` needs Buildkite and one approval, which a repository
 admin gives with an `/approve` comment.
 
@@ -95,7 +98,7 @@ them locally.
 
 - **All tests live in `tests/`** — never beside their subject. Pick the tier by what the
   test *is*, then let the tier decide its runtime policy: `acceptance`, `architecture`,
-  `benchmarks`, `core`, `e2e`, `evals`, `helpers`, `integration`, `migration`, `outcome`,
+  `benchmarks`, `core`, `e2e`, `helpers`, `integration`, `migration`, `outcome`,
   `process`, `scripts`, `smoke`, `support`, `unit`. Vitest
   (`import { describe, it, expect, vi } from 'vitest'`); shell suites are `*.test.sh`.
   Tier → vitest project is declared in `tests/architecture/test-tree-contract.test.ts`, which
@@ -128,10 +131,10 @@ them locally.
   `.remit/comment-policy.json`. `npm run lint:comments` enforces all three rules. Existing
   violations sit in `tools/audit/comment-quality/baseline.tsv`, which only shrinks: an edited
   comment must pass.
-- **Pinned counts are regenerated, not hand-edited** — a new verb moves the action snapshot,
-  the verb-registration baseline, the call-shape census, the packaged-proof baseline and the
-  prefix fingerprint. Regenerate each with its own script and record the prefix fingerprint in
-  its own commit.
+- **Pinned counts are regenerated, not hand-edited** — the verb set has one checked-in pin,
+  `tools/audit/registered-actions-snapshot.json`. A new verb moves only that file. Regenerate it
+  with `npx tsx tools/audit/registered-actions-denominator.ts`.
+  `tests/acceptance/action-contract-projections.test.ts` compares it with `src/registry/`.
 
 ## Workflow Dispatch
 

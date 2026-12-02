@@ -3,12 +3,13 @@
 // dependency-cruiser is the only acceptance instrument. With the default
 // `tsPreCompilationDeps: false`, the graph counts runtime edges only: TS emit drops `import type`,
 // and a dynamic `import()` counts. The gate runs depcruise over `src`, finds strongly connected
-// components (Tarjan), and asserts no runtime cycle outside `tools/audit/cycle-baseline.json`.
+// components (Tarjan), and fails on any runtime cycle. No baseline accepts a cycle.
 //
-// The run uses `spawnCommandSync`, which resolves the `npx` shim on win32. A depcruise test skips
-// when the local binary is absent, when the spawn fails, or when depcruise prints nothing.
+// The `conformance` lane step runs this file, and no other step runs depcruise for cycles. A
+// depcruise test fails when the local binary is absent, when the spawn fails, or when depcruise
+// prints nothing. A missing graph is not a clean graph.
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { spawnAsync } from '../../test-helpers/spawn.js';
 import { REPO_ROOT, SUBJECT_PACKAGE_ROOT } from './subject-root.js';
@@ -17,20 +18,16 @@ import {
   scanRuntimeCycleGraph,
   EmptyCycleGraphError,
   runtimeEdgeExists,
-  unbaselinedCycleEdges,
-  phantomBaselineEntries,
   edgeKey,
   runForbiddenEdgeCensus,
   firstPartyModules,
   FORBIDDEN_RUNTIME_EDGES,
-  type CycleBaseline,
   type ForbiddenEdgeRule,
 } from './import-cycles.js';
 
 /** depcruise runs from the subject package, so its graph paths stay `src/…`. */
 const MCP_PACKAGE_ROOT = SUBJECT_PACKAGE_ROOT;
 const DEPCRUISE_CONFIG = path.join(REPO_ROOT, '.dependency-cruiser.cjs');
-const CYCLE_BASELINE_PATH = path.join(REPO_ROOT, 'tools', 'audit', 'cycle-baseline.json');
 
 /** Paths in the depcruise graph are relative to the run directory, so first-party modules are `src/…`. */
 const SRC_PREFIX = 'src';
@@ -46,65 +43,50 @@ function depcruiseBinPath(): string {
   return path.join(MCP_PACKAGE_ROOT, 'node_modules', '.bin', bin);
 }
 
-interface Capture {
-  readonly available: boolean;
-  readonly json: string;
-}
-
-let cached: Capture | undefined;
+let cached: string | undefined;
 
 /**
  * Runs depcruise once (memoized) and returns its JSON stdout. It runs from the subject package
  * root, so `npx` resolves the local binary and the paths start with `src/`. The repo-root config
- * supplies the `.js` to `.ts` resolver. A spawn failure or an empty stdout makes the capture
- * unavailable, because a real graph always prints a `{ "modules": [...] }` document.
+ * supplies the `.js` to `.ts` resolver. A missing binary, a spawn failure or an empty stdout
+ * throws, because a real graph always prints a `{ "modules": [...] }` document.
  */
-async function captureGraph(): Promise<Capture> {
-  if (cached) return cached;
+async function captureGraph(): Promise<string> {
+  if (cached !== undefined) return cached;
   if (!existsSync(depcruiseBinPath())) {
-    cached = { available: false, json: '' };
-    return cached;
+    throw new Error(
+      `dependency-cruiser is not installed at ${depcruiseBinPath()}. Run \`npm ci\` at the repo root.`,
+    );
   }
   const result = await spawnAsync(
     'npx',
     ['depcruise', '--config', DEPCRUISE_CONFIG, '--output-type', 'json', SRC_PREFIX],
     { cwd: MCP_PACKAGE_ROOT },
   );
-  const json = result.stdout;
-  const available = result.error == null && json.trim().length > 0;
-  cached = { available, json };
+  if (result.error != null || result.stdout.trim().length === 0) {
+    throw new Error(
+      `depcruise produced no graph (error: ${String(result.error)}; stderr head: ` +
+        `${JSON.stringify(result.stderr.slice(0, 160))}).`,
+    );
+  }
+  cached = result.stdout;
   return cached;
-}
-
-function loadBaseline(): CycleBaseline {
-  const raw = JSON.parse(readFileSync(CYCLE_BASELINE_PATH, 'utf8')) as {
-    entries?: CycleBaseline['entries'];
-  };
-  return { entries: raw.entries ?? [] };
 }
 
 describe('runtime import cycles (dependency-cruiser acceptance)', () => {
   /**
-   * The failure names every runtime cycle edge that is not in the baseline. The fix is to break
-   * the edge or to add a tracked baseline entry.
+   * The failure names every runtime cycle edge. The fix is to break the cycle, usually with a leaf
+   * extraction. No baseline accepts a cycle.
    */
   it(
-    'importGraph_DepcruiseRuntimeEdges_ZeroUnbaselinedCycles',
-    async (ctx) => {
-      const capture = await captureGraph();
-      if (!capture.available) {
-        ctx.skip();
-        return;
-      }
-      const cycles = detectRuntimeCycles(capture.json, SRC_PREFIX);
-      const baseline = loadBaseline();
-      const unbaselined = unbaselinedCycleEdges(cycles, baseline);
+    'importGraph_DepcruiseRuntimeEdges_ZeroCycles',
+    async () => {
+      const json = await captureGraph();
+      const cycles = detectRuntimeCycles(json, SRC_PREFIX);
 
       expect(
-        unbaselined.map(edgeKey),
-        `Unbaselined runtime import cycle(s) detected. Break the cycle by ` +
-          `extraction (preferred) or add a tracked entry to ` +
-          `tools/audit/cycle-baseline.json. Cycles: ` +
+        cycles.flatMap((cycle) => cycle.edges.map(edgeKey)),
+        `Runtime import cycle(s) detected. Break each cycle. Cycles: ` +
           JSON.stringify(cycles, null, 2),
       ).toEqual([]);
     },
@@ -117,19 +99,15 @@ describe('runtime import cycles (dependency-cruiser acceptance)', () => {
    */
   it(
     'eventFoldProjectionSeam_NoRuntimeBackEdge',
-    async (ctx) => {
-      const capture = await captureGraph();
-      if (!capture.available) {
-        ctx.skip();
-        return;
-      }
+    async () => {
+      const json = await captureGraph();
       expect(
-        runtimeEdgeExists(capture.json, PROJECTION, FOLD, SRC_PREFIX),
+        runtimeEdgeExists(json, PROJECTION, FOLD, SRC_PREFIX),
         `${PROJECTION} must not runtime-import ${FOLD}.`,
       ).toBe(false);
 
       expect(
-        runtimeEdgeExists(capture.json, FOLD, PROJECTION, SRC_PREFIX),
+        runtimeEdgeExists(json, FOLD, PROJECTION, SRC_PREFIX),
       ).toBe(true);
     },
     DEPCRUISE_TIMEOUT_MS,
@@ -141,13 +119,9 @@ describe('runtime import cycles (dependency-cruiser acceptance)', () => {
    */
   it(
     'forbiddenRuntimeEdges_LiveGraph_NoPresentOrStaleRule',
-    async (ctx) => {
-      const capture = await captureGraph();
-      if (!capture.available) {
-        ctx.skip();
-        return;
-      }
-      const result = runForbiddenEdgeCensus(capture.json, FORBIDDEN_RUNTIME_EDGES, SRC_PREFIX);
+    async () => {
+      const json = await captureGraph();
+      const result = runForbiddenEdgeCensus(json, FORBIDDEN_RUNTIME_EDGES, SRC_PREFIX);
       expect(
         result.diagnostics,
         `Forbidden-edge census failed. Break the offending edge, or fix a stale ` +
@@ -156,7 +130,7 @@ describe('runtime import cycles (dependency-cruiser acceptance)', () => {
       ).toEqual([]);
       expect(result.ok).toBe(true);
 
-      const nodes = firstPartyModules(capture.json, SRC_PREFIX);
+      const nodes = firstPartyModules(json, SRC_PREFIX);
       for (const rule of FORBIDDEN_RUNTIME_EDGES) {
         expect(nodes.has(rule.from), `${rule.from} absent from graph`).toBe(true);
         expect(nodes.has(rule.to), `${rule.to} absent from graph`).toBe(true);
@@ -299,71 +273,6 @@ describe('detectRuntimeCycles', () => {
       ['node_modules/zod/index.ts', 'src/a.ts'],
     ]);
     expect(detectRuntimeCycles(json, 'src')).toEqual([]);
-  });
-
-  it('UnbaselinedCycleEdges_BaselineCoversEdges_ReturnsEmpty', () => {
-    const json = graph([
-      ['src/a.ts', 'src/b.ts'],
-      ['src/b.ts', 'src/a.ts'],
-    ]);
-    const cycles = detectRuntimeCycles(json, 'src');
-    const baseline: CycleBaseline = {
-      entries: [
-        { rule: 'no-circular', from: 'src/a.ts', to: 'src/b.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-        { rule: 'no-circular', from: 'src/b.ts', to: 'src/a.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-      ],
-    };
-    expect(unbaselinedCycleEdges(cycles, baseline)).toEqual([]);
-  });
-
-  it('UnbaselinedCycleEdges_PartialBaseline_ReturnsUncoveredEdge', () => {
-    const json = graph([
-      ['src/a.ts', 'src/b.ts'],
-      ['src/b.ts', 'src/a.ts'],
-    ]);
-    const cycles = detectRuntimeCycles(json, 'src');
-    const baseline: CycleBaseline = {
-      entries: [
-        { rule: 'no-circular', from: 'src/a.ts', to: 'src/b.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-      ],
-    };
-    expect(unbaselinedCycleEdges(cycles, baseline).map(edgeKey)).toEqual(['src/b.ts -> src/a.ts']);
-  });
-
-  /**
-   * A baselined edge that no current cycle uses is a phantom. It is stale cover that permits a
-   * future cycle on that seam.
-   */
-  it('PhantomBaselineEntries_EdgeMatchesNoLiveCycle_ReportsEntry', () => {
-    const json = graph([
-      ['src/a.ts', 'src/b.ts'],
-      ['src/b.ts', 'src/a.ts'],
-    ]);
-    const cycles = detectRuntimeCycles(json, 'src');
-    const phantom = { rule: 'no-circular', from: 'src/x.ts', to: 'src/y.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true as const };
-    const baseline: CycleBaseline = {
-      entries: [
-        { rule: 'no-circular', from: 'src/a.ts', to: 'src/b.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-        { rule: 'no-circular', from: 'src/b.ts', to: 'src/a.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-        phantom,
-      ],
-    };
-    expect(phantomBaselineEntries(cycles, baseline)).toEqual([phantom]);
-  });
-
-  it('PhantomBaselineEntries_EveryEntryLive_ReturnsEmpty', () => {
-    const json = graph([
-      ['src/a.ts', 'src/b.ts'],
-      ['src/b.ts', 'src/a.ts'],
-    ]);
-    const cycles = detectRuntimeCycles(json, 'src');
-    const baseline: CycleBaseline = {
-      entries: [
-        { rule: 'no-circular', from: 'src/a.ts', to: 'src/b.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-        { rule: 'no-circular', from: 'src/b.ts', to: 'src/a.ts', owner: 'x', rationale: 'y', issue: '#0', permanent: true },
-      ],
-    };
-    expect(phantomBaselineEntries(cycles, baseline)).toEqual([]);
   });
 });
 

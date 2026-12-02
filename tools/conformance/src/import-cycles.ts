@@ -41,7 +41,7 @@ export interface RuntimeCycle {
   readonly edges: readonly ImportEdge[];
 }
 
-/** Canonical, order-stable key for an edge — used to match against the baseline. */
+/** The canonical, order-stable key of an edge, for a failure message. */
 export function edgeKey(edge: ImportEdge): string {
   return `${edge.from} -> ${edge.to}`;
 }
@@ -94,7 +94,6 @@ function buildAdjacency(
  * Thrown when the graph resolves zero first-party nodes under `srcPrefix`.
  * A prefix that matches nothing gives an empty cycle list, the same value as a clean tree.
  * A moved tree, a renamed directory, a wrong depcruise scope, or a leading `./` can cause it.
- * The phantom check of the baseline does not cover this case, because it reads only baselined entries.
  */
 export class EmptyCycleGraphError extends Error {
   constructor(
@@ -234,87 +233,9 @@ export function runtimeEdgeExists(
   return adj.get(toPosix(from))?.has(toPosix(to)) ?? false;
 }
 
-/** A baselined (accepted, tracked) runtime cycle edge. */
-export interface CycleBaselineEntry {
-  /** The depcruise rule that flagged the edge (for example `no-circular`). */
-  readonly rule: string;
-  /** Repo-relative source of the back-edge. */
-  readonly from: string;
-  /** Repo-relative target of the back-edge. */
-  readonly to: string;
-  /** Owning team/person accountable for retiring the edge. */
-  readonly owner: string;
-  /** Why the edge is tolerated for now. */
-  readonly rationale: string;
-  /** Tracking issue for the fix. */
-  readonly issue: string;
-  /**
-   * ISO date the waiver lapses, XOR `permanent`.
-   * The type includes `undefined`, because `cycle-gate.ts` passes entries from `z.infer`.
-   * Under `exactOptionalPropertyTypes`, those `.optional()` fields are `T | undefined`.
-   */
-  readonly expires?: string | undefined;
-  /** `true` when the edge is an accepted permanent exception (no expiry). */
-  readonly permanent?: boolean | undefined;
-}
-
-/** The `cycle-baseline.json` document shape. */
-export interface CycleBaseline {
-  readonly entries: readonly CycleBaselineEntry[];
-}
-
-/** The set of baselined edge keys, for O(1) membership tests. */
-export function baselineEdgeKeys(baseline: CycleBaseline): Set<string> {
-  return new Set(
-    baseline.entries.map((e) => edgeKey({ from: toPosix(e.from), to: toPosix(e.to) })),
-  );
-}
-
-/**
- * The cycle edges NOT covered by the baseline — the acceptance signal. Zero
- * means every detected runtime cycle is acknowledged in `cycle-baseline.json`.
- */
-export function unbaselinedCycleEdges(
-  cycles: readonly RuntimeCycle[],
-  baseline: CycleBaseline,
-): ImportEdge[] {
-  const allowed = baselineEdgeKeys(baseline);
-  const out: ImportEdge[] = [];
-  for (const cycle of cycles) {
-    for (const edge of cycle.edges) {
-      if (!allowed.has(edgeKey(edge))) out.push(edge);
-    }
-  }
-  return out;
-}
-
-/** The set of edge keys exercised by the currently-detected runtime cycles. */
-function liveCycleEdgeKeys(cycles: readonly RuntimeCycle[]): Set<string> {
-  const live = new Set<string>();
-  for (const cycle of cycles) {
-    for (const edge of cycle.edges) live.add(edgeKey(edge));
-  }
-  return live;
-}
-
-/**
- * Returns the phantom baseline entries: those whose `from -> to` edge matches no live runtime cycle edge.
- * This is the partner of {@link unbaselinedCycleEdges}. A phantom entry pre-authorizes a future cycle on
- * that edge, so the gate fails on it.
- */
-export function phantomBaselineEntries(
-  cycles: readonly RuntimeCycle[],
-  baseline: CycleBaseline,
-): CycleBaselineEntry[] {
-  const live = liveCycleEdgeKeys(cycles);
-  return baseline.entries.filter(
-    (entry) => !live.has(edgeKey({ from: toPosix(entry.from), to: toPosix(entry.to) })),
-  );
-}
-
 /**
  * A declared runtime edge that must never exist, because it closes a cycle.
- * The baseline accepts existing cycles. These rules stop specific back-edges from forming.
+ * The cycle check refuses each cycle. These rules also name the specific back-edges that must not form.
  */
 export interface ForbiddenEdgeRule {
   /** Source module (scan-root-relative, forward-slashed, matching `srcPrefix`). */

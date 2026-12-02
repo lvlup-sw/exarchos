@@ -74,13 +74,13 @@ export interface WaiverLedgerEntry {
 export interface WaiverLedgerSubject {
   /** The name of the requirement that this ledger enforces. */
   readonly authority: string;
-  /** The name of the ledger, such as `vacuity allowlist`. */
+  /** The name of the ledger, such as `CLI-derivation allowlist`. */
   readonly ledger: string;
   /** The singular noun for an entry, such as `waiver`. */
   readonly entry: string;
   /** The plural noun for entries, such as `waivers`. */
   readonly entries: string;
-  /** Where the horizon is pinned, such as `VACUITY_EXPIRY_HORIZON in output-schema-seed-pin.ts`. */
+  /** Where the horizon is pinned, such as `CLI_DERIVATION_EXPIRY_HORIZON in cli-derivation-seed-pin.ts`. */
   readonly horizonSource: string;
   /** How an expired entry is legitimately cleared. A complete sentence. */
   readonly paydown: string;

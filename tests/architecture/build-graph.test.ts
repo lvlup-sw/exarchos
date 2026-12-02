@@ -32,11 +32,6 @@ const DECLARED_PACKAGES: Readonly<
     disposition: 'retained',
     why: 'The remit CLI, the MCP server, and their build/test entry points — the one package a user installs. Task 019 dissolved the nested `servers/remit-mcp` workspace into this manifest; its dependency closure merged in, and the vitest policy it carried became the root `core` project rather than being dropped.',
   },
-  'tools/evals-pkg/package.json': {
-    role: 'tool',
-    disposition: 'retained',
-    why: 'RETAINED (task 011a). Opt-in promptfoo eval harness, isolated so the heavy eval-only dependency stays OUT of the default product install (DR-3). The graders resolve promptfoo from THIS package at runtime, and the eval lane of `ci.yml` runs them on each push to main. Retiring it would delete a live eval capability.',
-  },
 };
 
 async function trackedManifests(): Promise<string[]> {
@@ -52,7 +47,7 @@ const coreConfig = readFileSync(CORE_CONFIG, 'utf8');
 describe('BuildGraph_AfterUnification_DeclaredPackageSetMatchesTheManifestSet', () => {
   it('every tracked manifest is declared, and every declaration is tracked', async () => {
     const tracked = await trackedManifests();
-    expect(tracked.length).toBeGreaterThan(1);
+    expect(tracked.length).toBeGreaterThan(0);
     expect(
       tracked,
       'The manifest set changed. Add the new package to DECLARED_PACKAGES with its role and ' +
@@ -117,43 +112,6 @@ describe('ManifestSet_EveryTrackedPackageJson_IsClassifiedRetainedOrRetired', ()
         const stale = entries.filter((glob) => glob === dir || glob.startsWith(`${dir}/`));
         expect(stale, `${manifest} is retired but ${list} still names ${dir}`).toEqual([]);
       }
-    }
-  });
-
-  /**
-   * The package states its purpose, and `ci.yml` still runs the eval lane that uses it.
-   * If one of the two disappears, the eval lane stops silently. The `private` flag keeps
-   * the package off the registry.
-   */
-  it('evals-pkg is retained, and the eval lane that depends on it still runs', () => {
-    const meta = DECLARED_PACKAGES['tools/evals-pkg/package.json'];
-    expect(meta?.disposition).toBe('retained');
-    expect(readFileSync(path.join(REPO_ROOT, '.github/workflows/ci.yml'), 'utf8')).toContain(
-      'tools/evals/evals/harness.test.ts',
-    );
-
-    const manifest = JSON.parse(
-      readFileSync(path.join(REPO_ROOT, 'tools/evals-pkg/package.json'), 'utf8'),
-    ) as { private?: boolean; description?: string; dependencies?: Record<string, string> };
-    expect(manifest.private).toBe(true);
-    expect(manifest.dependencies?.promptfoo).toBeDefined();
-    expect((manifest.description ?? '').length).toBeGreaterThan(40);
-  });
-
-  /**
-   * The eval package exists to isolate promptfoo. If the product manifest
-   * names promptfoo, each product install pays for it.
-   */
-  it('the heavy eval dependency stays out of the product install closure', () => {
-    for (const productManifest of ['package.json']) {
-      const pkg = JSON.parse(readFileSync(path.join(REPO_ROOT, productManifest), 'utf8')) as {
-        dependencies?: Record<string, string>;
-        devDependencies?: Record<string, string>;
-      };
-      expect(
-        { ...pkg.dependencies, ...pkg.devDependencies }.promptfoo,
-        `${productManifest} pulls promptfoo into the product install closure`,
-      ).toBeUndefined();
     }
   });
 });
@@ -227,10 +185,10 @@ describe('BuildGraph_CoreTestTier_RetainsItsDeclaredTimeoutPolicy', () => {
     expect(coreConfig).toMatch(/pool:\s*'forks'/);
   });
 
-  /** The bench tree lives under `tools/`, outside the product. The `core` project must still collect it. */
+  /** The EventStore benches live under `tests/unit/`, outside `src/`. The `core` project must still collect them. */
   it('keeps the type-test and bench includes', () => {
     expect(coreConfig).toContain('*.type-test.ts');
-    expect(coreConfig).toContain('tools/evals/bench/**/*.bench.ts');
+    expect(coreConfig).toContain('tests/unit/**/*.bench.ts');
   });
 
   /**

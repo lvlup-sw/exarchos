@@ -28,8 +28,8 @@ export type _OutputSchemaNewActionDeclaringVacuousIsNotRegistered = ExpectTrue<
   NotAssignableTo<ReturnType<typeof EnvelopeSchema<z.ZodUnknown>>, ToolAction['outputSchema']>
 >;
 /**
- * An id that is not in the shrink-only allowlist is not a `VacuityWaiverId`. So a waiver for a new
- * action needs an edit to the generated seed file, which a reviewer sees.
+ * An id that is not in `VACUITY_WAIVERS` is not a `VacuityWaiverId`. So a waiver for a new action
+ * needs an edit to that list, which a reviewer sees.
  * @proof
  */
 export type _OutputSchemaNewActionCannotBeWaived = ExpectTrue<

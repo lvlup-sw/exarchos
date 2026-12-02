@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { spawnAsync } from '../../tools/test-helpers/spawn.js';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
@@ -23,6 +23,7 @@ import {
   testsPlan,
   workerCount,
 } from '../../tools/ci/pr-lane.mjs';
+import { ADVISORY_REGISTRY } from '../../tools/conformance/src/install/advisory-registry.js';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const CI_TEXT = readFileSync(join(REPO_ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
@@ -152,11 +153,11 @@ describe('pull request lane parity with ci.yml', () => {
     const seeded = structuredClone(MANIFEST);
     delete seeded.ciCoverage['grep-gates: node tools/audit/gates/check-no-state-json.mjs'];
     seeded.ciCoverage['grep-gates: node tools/audit/gates/check-removed.mjs'] = 'static:no-state-json';
-    seeded.ciCoverage['test-root: npm run desc:budget-guard'] = 'static:no-such-step';
+    seeded.ciCoverage['test-root: npm run render:guard'] = 'static:no-such-step';
     const problems = parityProblems(CI_TEXT, seeded);
     expect(problems).toContain('unmapped ci.yml step: grep-gates: node tools/audit/gates/check-no-state-json.mjs');
     expect(problems).toContain('stale manifest entry: grep-gates: node tools/audit/gates/check-removed.mjs');
-    expect(problems).toContain('unknown lane target static:no-such-step for test-root: npm run desc:budget-guard');
+    expect(problems).toContain('unknown lane target static:no-such-step for test-root: npm run render:guard');
   });
 
   it('reports a self-test that maps to a lane step that runs another command', () => {
@@ -347,5 +348,109 @@ describe('pull request lane selection', () => {
     expect(staticIds).not.toContain('validate-no-legacy');
     const testIds = testsPlan(MANIFEST, { base: 'b', mode: 'selected', changed: [], present: [], limits: MEDIUM, binDir: '/b', scratch: '/s', forced: [] }).map((step) => step.id);
     expect(testIds).toContain('validate-no-legacy');
+  });
+});
+
+/**
+ * Gates that run outside the pull request lane, each with the reason. A gate that is in no lane
+ * step and not in this map fails the wiring check.
+ */
+const OFF_LANE_GATES: Readonly<Record<string, string>> = {
+  'tools/audit/gates/check-benchmark-regression.sh': 'benchmark-gate.yml runs it on its own trigger.',
+  'tools/audit/gates/check-golden-fixture-note.mjs': 'pr-body-check.yml reads the pull request body.',
+  'tools/audit/gates/check-coverage-ratchet.mjs': 'The release workflow and CI Diagnostics collect coverage.',
+};
+
+/** The gate scripts and guard modules that a lane step must name. */
+function gatePopulation(): string[] {
+  const gates = readdirSync(join(REPO_ROOT, 'tools/audit/gates'))
+    .filter((name) => /^(check|lint)-.*\.(mjs|sh)$/.test(name) && !name.includes('.test.'))
+    .map((name) => `tools/audit/gates/${name}`);
+  const guards = readdirSync(join(REPO_ROOT, 'tools/audit/core'))
+    .filter((name) => name.endsWith('-guard.ts'))
+    .map((name) => `tools/audit/core/${name}`);
+  return [...gates, ...guards];
+}
+
+/** The `package.json` scripts, by name. */
+const SCRIPTS = (JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }).scripts;
+
+/** A command term whose exit code `|| true` or `|| :` swallows. */
+const SOFTENED = /([^()&|;]+?)\s*\|\|\s*(?:true|:)(?=\s|$|;|\))/g;
+
+/**
+ * The files whose exit code a line swallows. A softened `npm run` term resolves to the text of
+ * its script, so the result names the gate and not the script.
+ */
+function softenedTargets(line: string): string[] {
+  return [...line.matchAll(SOFTENED)].flatMap((match) => {
+    const term = match[1] ?? '';
+    const script = /npm run(?: -s| --silent)? ([\w:.-]+)/.exec(term)?.[1];
+    const text = script === undefined ? term : SCRIPTS[script] ?? term;
+    return [...text.matchAll(/\b(?:tools|tests|scripts|src)\/[\w./-]+\.(?:mjs|cjs|js|ts|sh)\b/g)].map((m) => m[0]);
+  });
+}
+
+/** Every command of a full-mode lane, with each `npm run` script expanded to its text, transitively. */
+function fullLaneText(): string {
+  const scripts = SCRIPTS;
+  const plan = staticPlan(MANIFEST, { base: 'b', mode: 'full', changed: [], limits: SMALL });
+  const tests = testsPlan(MANIFEST, { base: 'b', mode: 'full', changed: [], present: [], limits: MEDIUM, binDir: '/b', scratch: '/s', forced: [] });
+  const commands = [
+    ...plan.build, ...plan.selfTests, ...MANIFEST.static.gates, ...tests,
+  ].map((step) => step.run);
+  const paths = MANIFEST.static.selfTests.flatMap((test) => test.paths);
+  const seen = new Set<string>();
+  const queue = [...commands];
+  const out: string[] = [...commands, ...paths];
+  while (queue.length > 0) {
+    const command = queue.pop() ?? '';
+    for (const match of command.matchAll(/npm run(?: -s| --silent)? ([\w:.-]+)/g)) {
+      const name = match[1] ?? '';
+      const text = scripts[name];
+      if (text === undefined || seen.has(name)) continue;
+      seen.add(name);
+      out.push(text);
+      queue.push(text);
+    }
+  }
+  return out.join('\n');
+}
+
+describe('Lane wiring', () => {
+  const lane = fullLaneText();
+
+  /** A gate that nothing runs passes forever, so each gate needs a lane step or an off-lane reason. */
+  it('names every gate script and guard module in a lane step', () => {
+    const population = gatePopulation();
+    expect(population.length).toBeGreaterThan(10);
+    expect(population.filter((gate) => !lane.includes(gate) && OFF_LANE_GATES[gate] === undefined)).toEqual([]);
+    expect(Object.keys(OFF_LANE_GATES).filter((gate) => !existsSync(join(REPO_ROOT, gate)))).toEqual([]);
+  });
+
+  /**
+   * A softened exit code turns a gate into a warning. The lane allows it only for an advisory
+   * that the advisory registry governs with an owner, an expiry and a kill fixture.
+   */
+  it('swallows an exit code only for a governed advisory', () => {
+    const claimed = new Set(ADVISORY_REGISTRY.flatMap((entry) => entry.softening.map((ref) => ref.target)));
+    const softened = lane.split('\n').flatMap(softenedTargets);
+    expect(softened.length).toBeGreaterThan(0);
+    expect(softened.filter((target) => !claimed.has(target))).toEqual([]);
+    expect(softenedTargets('(node tools/audit/gates/x.mjs || true) && y')).toEqual(['tools/audit/gates/x.mjs']);
+  });
+
+  /** A step that names a deleted file fails only when it runs, so each named file must exist now. */
+  it('names only files that exist', () => {
+    const named = [...new Set([...lane.matchAll(/\b(?:tools|tests|scripts|src)\/[\w./-]+\.(?:mjs|cjs|js|ts|sh|json)\b/g)].map((m) => m[0]))];
+    expect(named.length).toBeGreaterThan(20);
+    expect(named.filter((file) => !existsSync(join(REPO_ROOT, file)))).toEqual([]);
+  });
+
+  /** A vitest project that no step runs passes because it never runs. */
+  it('runs every vitest project', () => {
+    const projects = [...readFileSync(join(REPO_ROOT, 'vitest.config.ts'), 'utf8').matchAll(/^\s+name: '([\w-]+)',$/gm)].map((m) => m[1]);
+    expect(projects.length).toBeGreaterThan(4);
+    expect(projects.filter((name) => !new RegExp(`--project ${name}\\b`).test(lane))).toEqual([]);
   });
 });

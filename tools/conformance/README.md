@@ -43,8 +43,6 @@ Relocating the subject tree — task 019 folds `servers/remit-mcp/src/` up to
 
 ## What is here, and what stayed behind
 
-The extraction is partial, deliberately. `tools/audit/conformance-extraction-exceptions.md`
-is the measurement: which modules moved, which stayed, and why each one that
-stayed could not move. A third of the original `architecture/` directory is not
+The extraction is partial, deliberately. A third of the original `architecture/` directory is not
 conformance code at all — it is shared infrastructure that production imports —
 so moving it would have inverted the dependency direction.

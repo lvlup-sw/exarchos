@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * lint-envelopes runs `eslint --config eslint.envelopes.config.js`. Its `lint-*.mjs` name lets the
- * enforcer-wiring checker see it. The dedicated config replaces the shared `eslint.config.js`.
+ * lint-envelopes runs `eslint --config eslint.envelopes.config.js`. The dedicated config replaces
+ * the shared `eslint.config.js`.
  *
  * The `envelopes/no-handler-throw` rule requires a registered MCP action handler to return
  * `ToolResult.error` and not let a throw escape. This wrapper holds no rule logic.

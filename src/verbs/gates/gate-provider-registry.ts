@@ -5,8 +5,7 @@ import {
 
 /**
  * The five mechanical gate classes. This module declares them because it resolves a provider for each one.
- * The taxonomy has one authority. The seeded-defect `corpus.ts` extends this union with its hidden-oracle class (`dropped-edge-case`).
- * This direction keeps the benchmark corpus independent of the runtime registry.
+ * The taxonomy has one authority.
  */
 export type MechanicalGateClass =
   | 'test-adequacy'
@@ -18,7 +17,6 @@ export type MechanicalGateClass =
 /**
  * The phase outcome producers on the durable runner. The runner resolves a provider by class, so each gate that records durable gate evidence needs its class here.
  * A bare `gate.executed` row is not that evidence. The postcondition observer reads `admission.evidence-recorded`.
- * The hidden-oracle class of the seeded-defect corpus is ungated, so it is absent here. `corpus.ts` adds it.
  */
 export type PhaseGateClass =
   | 'plan-coverage'

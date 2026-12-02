@@ -3,15 +3,13 @@
  * runtime maps and the binding directive.
  *
  * The codegen that embeds the runtime maps in the binary must find its inputs
- * there. A runner must also collect the test of the hand-authored git hook in
- * `tools/git-hooks/`.
+ * there.
  */
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { execFileAsync } from '../../tools/test-helpers/spawn.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(__dirname, '../../');
@@ -52,34 +50,5 @@ describe('HarnessOnRamps', () => {
     for (const stale of ['runtimes', 'hooks-src', 'binding-src']) {
       expect(existsSync(join(REPO_ROOT, stale)), `${stale}/ still exists`).toBe(false);
     }
-  });
-});
-
-describe('GitHookSample', () => {
-  const HOOK_DIR = join(REPO_ROOT, 'tools/git-hooks');
-
-  /**
-   * A test that no vitest project collects passes because it never runs. This
-   * test asks the runner what it collects and does not trust the config.
-   */
-  it('AfterRelocation_IsStillCollectedAndPasses', async () => {
-    const sample = join(HOOK_DIR, 'pre-push.ship-gate.sample');
-    const test = join(HOOK_DIR, 'pre-push.test.ts');
-    expect(existsSync(sample), 'the shipped hook sample is missing').toBe(true);
-    expect(existsSync(test), 'the hook test is missing').toBe(true);
-
-    const listed = await execFileAsync(
-      'npx',
-      ['vitest', 'list', '--filesOnly', 'tools/git-hooks/pre-push.test.ts'],
-      { cwd: REPO_ROOT, timeout: 120_000 },
-    );
-    expect(String(listed), 'no vitest project collects the relocated hook test').toContain(
-      'pre-push.test.ts',
-    );
-  });
-
-  /** The hook sample is hand-authored, so it does not belong in the generated `hooks/` tree. */
-  it('IsNotPublishedAsPartOfTheGeneratedHooksTree', () => {
-    expect(existsSync(join(REPO_ROOT, 'hooks'))).toBe(false);
   });
 });

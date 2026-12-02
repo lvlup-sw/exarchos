@@ -76,8 +76,7 @@ describe('Phase2_CiStillDeclaresTheJobsThatWouldFindOut', () => {
    * stays green when the other platform stops.
    *
    * Knip runs in the `validate-no-legacy` rollup and has no npm script name.
-   * `quality-check` is not a CI job. CI runs its two parts: `lint:invariants`
-   * directly, and `lint:test-first-drift` through `render:guard`.
+   * `quality-check` is not a CI job. CI runs `lint:invariants` directly.
    */
   it('CI still invokes the gates the phase depends on before ci-gate', () => {
     const requiredInvocations = [

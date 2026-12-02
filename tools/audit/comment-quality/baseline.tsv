@@ -17,10 +17,6 @@ src/runtime/lib/plugin-compat.ts	f5ce873a9055	1
 src/runtime/lib/plugin-compat.ts	f87ff77892d7	1
 src/runtime/lib/plugin-compat.ts	f931f97c3679	1
 tests/core/integration/suite-invariants/legacy-shape-debt.ts	4059d56f7a1f	1
-tests/core/integration/suite-invariants/legacy-shape-debt.ts	99e699bf4ddd	1
-tests/evals/quality-ab/tasks/csv-line/impl.stub.ts	d98f847c7ba1	1
-tests/evals/quality-ab/tasks/parse-duration/impl.stub.ts	d98f847c7ba1	1
-tests/evals/quality-ab/tasks/token-bucket/impl.stub.ts	d98f847c7ba1	2
 tools/test-helpers/live-checkout-writes.ts	088cc04f2a81	1
 tools/test-helpers/live-checkout-writes.ts	124d40433a28	1
 tools/test-helpers/live-checkout-writes.ts	7c0aba6e20b9	1

@@ -1,134 +1,48 @@
-// Measures the prescribed call shape from the live tree. It writes the census
-// and its summary. With `--check` it writes nothing and exits 1 on drift.
+// Measures the prescribed call shape from the live tree.
 //
-// Usage:
-//   npx tsx tools/audit/core/call-shape/measure.ts
-//   npx tsx tools/audit/core/call-shape/measure.ts --check
-//
-// The output holds no timestamp and no commit, so an unchanged tree gives the
-// same bytes. The census pins its source files by sha256. An edit to a pinned
-// file fails the drift guard until you regenerate the census.
+// The census reads each skill that a workflow model names and the live registry.
+// It writes no file. The tests assert the call counts of each workflow directly.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import {
-  buildCallShapeCensus,
-  renderCallShapeSummary,
-  serializeCallShapeCensus,
-  type CallShapeCensus,
-  type CensusInputs,
-} from './census.js';
-import type { RegistrySnapshot, RegistryTool } from './extract.js';
+import { fileURLToPath } from 'node:url';
+import { buildCallShapeCensus, type CallShapeCensus, type CensusInputs } from './census.js';
+import type { RegistrySnapshot } from './extract.js';
 import { CALL_SHAPE_MODEL } from './intent-models.js';
-import { digestIdentifierSet } from '../../../../src/contract/authority-digest.js';
 import { TOOL_REGISTRY } from '../../../../src/registry.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 
-export const CALL_SHAPE_BASELINE = 'tools/audit/core/call-shape/call-shape-census.json';
-export const CALL_SHAPE_SUMMARY = 'tools/audit/core/call-shape/call-shape-census.md';
-export const CALL_SHAPE_REGENERATE = 'npx tsx tools/audit/core/call-shape/measure.ts';
-
-const REGISTRY_SNAPSHOT = 'tools/audit/registered-actions-snapshot.json';
-const LIVE_REGISTRY = 'src/registry/tools.ts';
-
-function field(value: unknown, key: string): unknown {
-  if (typeof value !== 'object' || value === null) return undefined;
-  const inner: unknown = Reflect.get(value, key);
-  return inner;
-}
-
-export function readRegistry(text: string): RegistrySnapshot {
-  const parsed: unknown = JSON.parse(text);
-  const counts = field(parsed, 'counts');
-  const count = (key: string): number => {
-    const value = field(counts, key);
-    if (typeof value !== 'number') throw new Error(`${REGISTRY_SNAPSHOT}: counts.${key} is not a number`);
-    return value;
-  };
-  const tools = field(parsed, 'tools');
-  if (!Array.isArray(tools)) throw new Error(`${REGISTRY_SNAPSHOT}: tools is not an array`);
-  const parsedTools: RegistryTool[] = tools.map((tool: unknown, index: number) => {
-    const name = field(tool, 'name');
-    const hidden = field(tool, 'hidden');
-    const actions = field(tool, 'actions');
-    if (
-      typeof name !== 'string' ||
-      typeof hidden !== 'boolean' ||
-      !Array.isArray(actions) ||
-      !actions.every((action: unknown): action is string => typeof action === 'string')
-    ) {
-      throw new Error(`${REGISTRY_SNAPSHOT}: tools[${index}] is malformed`);
-    }
-    return { name, hidden, actions };
-  });
+/** The tool names and the action roster of the live registry. */
+function liveRegistry(): RegistrySnapshot {
+  const tools = TOOL_REGISTRY.map((tool) => ({
+    name: tool.name,
+    hidden: tool.hidden === true,
+    actions: tool.actions.map((action) => action.name),
+  }));
   return {
-    counts: { tools: count('tools'), visibleTools: count('visibleTools'), actions: count('actions') },
-    tools: parsedTools,
+    counts: {
+      tools: tools.length,
+      visibleTools: tools.filter((tool) => !tool.hidden).length,
+      actions: tools.reduce((count, tool) => count + tool.actions.length, 0),
+    },
+    tools,
   };
 }
 
 export function readLiveCallShapeInputs(root: string = REPO_ROOT): CensusInputs {
-  const read = (rel: string): string => readFileSync(path.join(root, rel), 'utf8');
-  const pinnedFiles: Record<string, string> = {};
+  const sourceTexts: Record<string, string> = {};
   for (const file of Object.values(CALL_SHAPE_MODEL.sources)) {
-    pinnedFiles[file] = read(file);
+    sourceTexts[file] = readFileSync(path.join(root, file), 'utf8');
   }
-  return {
-    pinnedFiles,
-    registry: readRegistry(read(REGISTRY_SNAPSHOT)),
-    registrySource: REGISTRY_SNAPSHOT,
-    liveRegistrySource: LIVE_REGISTRY,
-    actionIdRegistryDigest: digestIdentifierSet(
-      TOOL_REGISTRY.flatMap(tool => tool.actions.map(action => `${tool.name}.${action.name}`)),
-    ),
-  };
+  return { sourceTexts, registry: liveRegistry() };
 }
 
 export interface MeasuredCallShape {
   readonly census: CallShapeCensus;
   readonly errors: readonly string[];
-  readonly json: string;
-  readonly markdown: string;
 }
 
 export function measureLiveCallShape(root: string = REPO_ROOT): MeasuredCallShape {
-  const { census, errors } = buildCallShapeCensus(readLiveCallShapeInputs(root), CALL_SHAPE_MODEL);
-  return { census, errors, json: serializeCallShapeCensus(census), markdown: renderCallShapeSummary(census) };
-}
-
-function main(args: readonly string[]): number {
-  const measured = measureLiveCallShape();
-  if (measured.errors.length > 0) {
-    console.error(
-      `call-shape census refused (${measured.errors.length}):\n${measured.errors.map((error) => `  - ${error}`).join('\n')}`,
-    );
-    return 2;
-  }
-  const targets: readonly { readonly rel: string; readonly content: string }[] = [
-    { rel: CALL_SHAPE_BASELINE, content: measured.json },
-    { rel: CALL_SHAPE_SUMMARY, content: measured.markdown },
-  ];
-  if (args.includes('--check')) {
-    const drifted = targets.filter(({ rel, content }) => {
-      try {
-        return readFileSync(path.join(REPO_ROOT, rel), 'utf8') !== content;
-      } catch {
-        return true;
-      }
-    });
-    for (const { rel } of drifted) {
-      console.error(`drift: ${rel} does not match the live tree; regenerate with ${CALL_SHAPE_REGENERATE}`);
-    }
-    return drifted.length === 0 ? 0 : 1;
-  }
-  for (const { rel, content } of targets) writeFileSync(path.join(REPO_ROOT, rel), content);
-  console.log(`wrote ${targets.map(({ rel }) => rel).join(' and ')}`);
-  return 0;
-}
-
-const invokedAs = process.argv[1];
-if (invokedAs !== undefined && import.meta.url === pathToFileURL(path.resolve(invokedAs)).href) {
-  process.exitCode = main(process.argv.slice(2));
+  return buildCallShapeCensus(readLiveCallShapeInputs(root), CALL_SHAPE_MODEL);
 }

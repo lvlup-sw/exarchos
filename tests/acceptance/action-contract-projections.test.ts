@@ -16,7 +16,10 @@ describe('registered-actions snapshot denominator', () => {
   it('RegisteredActionsSnapshot_EqualsLiveRegistry', () => {
     const live = measureLiveRegisteredActions();
     const recorded = readRegisteredActionsSnapshot();
-    expect(snapshotMatchesLiveRegistry(recorded, live)).toBe(true);
+    expect(
+      snapshotMatchesLiveRegistry(recorded, live),
+      'the verb set changed; regenerate with npx tsx tools/audit/registered-actions-denominator.ts',
+    ).toBe(true);
 
     const mutilated = {
       ...recorded,

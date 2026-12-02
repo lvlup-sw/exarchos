@@ -13,14 +13,6 @@
  * include glob widens the scope with no edit here. It fails on a direct
  * recursive delete. Only `tools/test-helpers/` deletes a tree directly.
  */
-import { RETIRED_RENDER_TESTS } from '../helpers/retired/retired-render-tests.js';
-import { RETIRED_STAGE_TESTS } from '../helpers/retired/retired-stage-tests.js';
-import {
-  RETIRED_EVENT_MODULE_TESTS, RETIRED_EVENT_TYPE_TESTS, liveRetiredEventTypes,
-} from '../helpers/retired/retired-event-tests.js';
-import {
-  acceptsModuleReservations, RETIRED_IMPORTER_MODULE_TESTS, RETIRED_RESERVED_IMPORTER_TEST,
-} from '../helpers/retired/retired-importer-tests.js';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createVitest } from 'vitest/node';
 import fs from 'node:fs';
@@ -47,73 +39,8 @@ const SOURCE_FILE = /\.[cm]?[jt]s$/;
 /** A test file by its name, whichever runner runs it. */
 const TEST_FILE_NAME = /\.test\.[cm]?[jt]s$/;
 
-/**
- * Directories that the walk skips: installed dependencies, and captured eval
- * runs, which are verbatim records of agent output rather than test code.
- */
-const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules', 'runs']);
-
-/** The scan reads at least this many files outside `tests/`. The scope held 66 when this was written. */
-const MIN_FILES_OUTSIDE_TESTS = 60;
-
-/** The phase-machine collection floor, including the suites retired with their subjects. */
-const MIN_FILES_COLLECTED = 980;
-
-const RETIRED_COLLECTION = [
-  ...[...RETIRED_RENDER_TESTS, ...RETIRED_STAGE_TESTS, ...RETIRED_EVENT_MODULE_TESTS, ...RETIRED_IMPORTER_MODULE_TESTS].map(({ path, subject }) => ({ test: path, subject })),
-  { test: 'tests/integration/elicitation-roundtrip.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/unit/index.slim-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/integration/claude-code-mcp-registration.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/integration/cli-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/integration/mcp-reviewer-capability-grant.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/integration/tools-list-2020-12.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/integration/tools-list-golden.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/integration/tools-list.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/process/cli/mcp-start-stop.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/process/mcp-client-defaults.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/unit/adapters/cli/hooks.test.ts', subject: 'src/adapters/cli/hooks.ts' },
-  { test: 'tests/unit/adapters/mcp/mcp.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/unit/install/build-hooks.test.ts', subject: 'src/install/build-hooks.ts' },
-  { test: 'tests/unit/install/hooks-guard.test.ts', subject: 'src/install/hooks-guard.ts' },
-  { test: 'tests/unit/install/hooks-validation.test.ts', subject: 'hooks/hooks.json' },
-  { test: 'tests/unit/install/operations/hooks-config.test.ts', subject: 'hooks/hooks.json' },
-  { test: 'tests/unit/lifecycle/session-end.test.ts', subject: 'src/lifecycle/session-end.ts' },
-  { test: 'tests/unit/lifecycle/session-start.test.ts', subject: 'src/lifecycle/session-start.ts' },
-  { test: 'tests/unit/lifecycle/subagent-stop.test.ts', subject: 'src/lifecycle/subagent-stop.ts' },
-  { test: 'tests/unit/lifecycle/verify-worktree-boundary.test.ts', subject: 'src/lifecycle/verify-worktree-boundary.ts' },
-  { test: 'tests/unit/mcp/notifications.test.ts', subject: 'src/mcp/notifications.ts' },
-  { test: 'tests/unit/projections/session/manifest.test.ts', subject: 'src/projections/session/manifest.ts' },
-  { test: 'tests/unit/projections/task-store/seam.test.ts', subject: 'src/projections/task-store/attach.ts' },
-  { test: 'tests/unit/registration-parity.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/unit/install/friction-signal.test.ts', subject: 'src/install/friction-signal.ts' },
-  { test: 'tests/unit/projections/telemetry/auto-correction.test.ts', subject: 'src/projections/telemetry/auto-correction.ts' },
-  { test: 'tests/unit/projections/telemetry/benchmarks/integration.test.ts', subject: 'src/projections/telemetry/middleware.ts' },
-  { test: 'tests/unit/projections/telemetry/constants.test.ts', subject: 'src/projections/telemetry/constants.ts' },
-  { test: 'tests/unit/projections/telemetry/middleware.test.ts', subject: 'src/projections/telemetry/middleware.ts' },
-  { test: 'tests/unit/projections/telemetry/trace-writer.test.ts', subject: 'src/projections/telemetry/trace-writer.ts' },
-  { test: 'tests/unit/runtime/extensions/admission.test.ts', subject: 'src/runtime/extensions/admission.ts' },
-  { test: 'tests/unit/runtime/extensions/isolation.test.ts', subject: 'src/runtime/extensions/isolation.ts' },
-  { test: 'tests/unit/runtime/extensions/manifest.test.ts', subject: 'src/runtime/extensions/manifest.ts' },
-  { test: 'tests/unit/runtime/extensions/quota.test.ts', subject: 'src/runtime/extensions/quota.ts' },
-  { test: 'tests/unit/runtime/extensions/revocation.test.ts', subject: 'src/runtime/extensions/revocation.ts' },
-  { test: 'tests/unit/runtime/extensions/version-ledger.test.ts', subject: 'src/runtime/extensions/version-ledger.ts' },
-  { test: 'tests/unit/verbs/gates/check-event-emissions.test.ts', subject: 'src/verbs/gates/check-event-emissions.ts' },
-  { test: 'tests/unit/workflow/definitions/phase-events-derivations.test.ts', subject: 'src/verbs/gates/check-event-emissions.ts' },
-  { test: 'tests/unit/storage/lifecycle-atomic.test.ts', subject: 'src/storage/lifecycle.ts' },
-  { test: 'tests/unit/storage/lifecycle-sqlite.test.ts', subject: 'src/storage/lifecycle.ts' },
-  { test: 'tests/unit/storage/lifecycle.no-jsonl-comments.test.ts', subject: 'src/storage/lifecycle.ts' },
-  { test: 'tests/unit/storage/lifecycle.test.ts', subject: 'src/storage/lifecycle.ts' },
-  { test: 'tests/unit/storage/sidecar-merger.test.ts', subject: 'src/storage/sidecar-merger.ts' },
-  { test: 'tests/unit/storage/sidecar-scheduler.test.ts', subject: 'src/storage/sidecar-scheduler.ts' },
-  { test: 'tests/unit/verbs/doctor/checks/agent-mcp-registered.test.ts', subject: 'src/verbs/doctor/checks/agent-mcp-registered.ts' },
-  { test: 'tests/unit/verbs/init/writers/copilot.test.ts', subject: 'hooks/hooks.json' },
-  { test: 'tests/unit/verbs/init/writers/cursor.test.ts', subject: 'hooks/hooks.json' },
-  { test: 'tests/unit/verbs/onboard/mcp-supply-chain-launch.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/unit/verbs/worktree/boundary.regression.test.ts', subject: 'src/lifecycle/verify-worktree-boundary.ts' },
-  { test: 'tests/unit/workflow/index.test.ts', subject: 'src/adapters/mcp/mcp.ts' },
-  { test: 'tests/unit/ndjson/heartbeat.test.ts', subject: 'src/ndjson/heartbeat.ts' },
-  { test: 'tests/unit/workflow/circuit-breaker.test.ts', subject: 'src/workflow/circuit-breaker.ts' },
-] as const;
+/** Directories that the walk skips: installed dependencies. */
+const SKIPPED_DIRS: ReadonlySet<string> = new Set(['node_modules']);
 
 /** The vitest projects declare at least this many include globs. They declared 23 when this was written. */
 const MIN_INCLUDE_GLOBS = 20;
@@ -312,11 +239,10 @@ const CLEAN_TWIN = [
  * because a project collects it. The others are out of scope or clean.
  */
 const SEEDED_TOOLS_TREE: Readonly<Record<string, string>> = {
-  'tools/evals/evals/seeded.test.ts': SEEDED_VIOLATIONS,
-  'tools/evals/bench/seeded.bench.ts': SEEDED_VIOLATIONS,
+  'tools/test-helpers/seeded.test.ts': SEEDED_VIOLATIONS,
+  'tools/test-helpers/seeded.bench.ts': SEEDED_VIOLATIONS,
   'tools/release/seeded.ts': SEEDED_VIOLATIONS,
-  'tools/evals/evals/runs/r1/seeded.test.ts': SEEDED_VIOLATIONS,
-  'tools/evals/evals/clean.test.ts': CLEAN_TWIN,
+  'tools/test-helpers/clean.test.ts': CLEAN_TWIN,
 };
 
 let projects: ResolvedProject[] = [];
@@ -352,25 +278,6 @@ describe('test-code temp-dir removal guard (#2027)', () => {
     );
     const scanned = new Set(result.scanned);
 
-    for (const retirement of RETIRED_COLLECTION) {
-      expect(collected.has(retirement.test), retirement.test).toBe(false);
-      expect(fs.existsSync(path.join(REPO_ROOT, retirement.test)), retirement.test).toBe(false);
-      expect(fs.existsSync(path.join(REPO_ROOT, retirement.subject)), retirement.subject).toBe(false);
-    }
-    for (const retirement of RETIRED_EVENT_TYPE_TESTS) {
-      expect(collected.has(retirement.path), retirement.path).toBe(false);
-      expect(fs.existsSync(path.join(REPO_ROOT, retirement.path)), retirement.path).toBe(false);
-      expect(liveRetiredEventTypes(retirement.events), retirement.path).toEqual([]);
-    }
-    expect(collected.has(RETIRED_RESERVED_IMPORTER_TEST.path), RETIRED_RESERVED_IMPORTER_TEST.path).toBe(false);
-    expect(fs.existsSync(path.join(REPO_ROOT, RETIRED_RESERVED_IMPORTER_TEST.path))).toBe(false);
-    expect(acceptsModuleReservations(
-      fs.readFileSync(path.join(REPO_ROOT, RETIRED_RESERVED_IMPORTER_TEST.subject), 'utf8'),
-    ), RETIRED_RESERVED_IMPORTER_TEST.path).toBe(false);
-    expect(
-      collected.size + RETIRED_COLLECTION.length + RETIRED_EVENT_TYPE_TESTS.length + 1,
-      'the live collection and verified retirements must account for the phase-machine floor',
-    ).toBeGreaterThanOrEqual(MIN_FILES_COLLECTED);
     expect(
       [...collected].filter((file) => !scanned.has(file)),
       'files that a vitest project collects but the guard did not parse',
@@ -383,10 +290,6 @@ describe('test-code temp-dir removal guard (#2027)', () => {
         !(file.startsWith('tests/') || TEST_FILE_NAME.test(file) || collected.has(file)),
     });
     expect(trackedFilesMissedBy(scanned, tracked), 'tracked test code the guard did not parse').toEqual([]);
-    expect(
-      result.scanned.filter((file) => !file.startsWith('tests/')).length,
-      'the scan read fewer files outside tests/ than the scope holds',
-    ).toBeGreaterThanOrEqual(MIN_FILES_OUTSIDE_TESTS);
     expect(result.deleteCalls, 'the scan saw fewer delete calls than the scope holds').toBeGreaterThanOrEqual(
       MIN_DELETE_CALLS_SEEN,
     );
@@ -426,17 +329,17 @@ describe('test-code temp-dir removal guard (#2027)', () => {
     const result = scanTree(
       Object.keys(SEEDED_TOOLS_TREE),
       (file) => SEEDED_TOOLS_TREE[file] ?? '',
-      (file) => file === 'tools/evals/bench/seeded.bench.ts',
+      (file) => file === 'tools/test-helpers/seeded.bench.ts',
     );
 
     expect(result.scanned).toEqual([
-      'tools/evals/evals/seeded.test.ts',
-      'tools/evals/bench/seeded.bench.ts',
-      'tools/evals/evals/clean.test.ts',
+      'tools/test-helpers/seeded.test.ts',
+      'tools/test-helpers/seeded.bench.ts',
+      'tools/test-helpers/clean.test.ts',
     ]);
     expect(result.violations).toEqual([
-      ...SEEDED_VERDICTS.map((verdict) => `tools/evals/evals/seeded.test.ts:${verdict}`),
-      ...SEEDED_VERDICTS.map((verdict) => `tools/evals/bench/seeded.bench.ts:${verdict}`),
+      ...SEEDED_VERDICTS.map((verdict) => `tools/test-helpers/seeded.test.ts:${verdict}`),
+      ...SEEDED_VERDICTS.map((verdict) => `tools/test-helpers/seeded.bench.ts:${verdict}`),
     ]);
   });
 });

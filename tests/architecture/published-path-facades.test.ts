@@ -44,11 +44,5 @@ describe('published-path facades', () => {
 
     const sqlite = read('src/storage/sqlite-backend.ts');
     expect(sqlite).toMatch(/export class SqliteBackend implements StorageBackend/);
-
-    const inventory = read('tools/audit/gates/guard-inventory.ts');
-    expect(inventory).toMatch(/export \{ buildGuardInventory/);
-    expect(inventory).toMatch(/from '\.\/guard-inventory\//);
-    expect(inventory).not.toMatch(/\bexport class\b/);
-    expect(inventory).not.toMatch(/\bexport (async )?function\b/);
   });
 });

@@ -9,7 +9,6 @@ import { describe, it, expect } from 'vitest';
 import { extractSites, type RegistrySnapshot } from '../../tools/audit/core/call-shape/extract.js';
 import {
   buildCallShapeCensus,
-  serializeCallShapeCensus,
   type CensusInputs,
   type CensusModel,
   type WorkflowModel,
@@ -85,13 +84,7 @@ function modelWith(workflow: WorkflowModel, authoring: readonly string[] = []): 
 }
 
 function inputsFor(text: string): CensusInputs {
-  return {
-    pinnedFiles: { [SKILL_PATH]: text },
-    registry: REGISTRY,
-    registrySource: 'fixture/registry.json',
-    liveRegistrySource: 'fixture/registry.ts',
-    actionIdRegistryDigest: null,
-  };
+  return { sourceTexts: { [SKILL_PATH]: text }, registry: REGISTRY };
 }
 
 describe('call-shape extractor', () => {
@@ -316,28 +309,5 @@ describe('call-shape census', () => {
   it('CallShapeCensus_RemitCallInAnAuthoringSkill_IsRefused', () => {
     const { errors } = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(WORKFLOW, ['fx']));
     expect(errors).toEqual(['AUTHORING_REMIT_CALL fx: authoring must use only harness calls']);
-  });
-
-  it('CallShapeCensus_RosterDisagreeingWithTheContractLock_IsRefused', () => {
-    const matching = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(WORKFLOW)).census.pins.registry.actionIdsSha256;
-    const agreeing = buildCallShapeCensus(
-      { ...inputsFor(CENSUS_FIXTURE), actionIdRegistryDigest: `sha256:${matching}` },
-      modelWith(WORKFLOW),
-    );
-    expect(agreeing.errors).toEqual([]);
-    const diverging = buildCallShapeCensus(
-      { ...inputsFor(CENSUS_FIXTURE), actionIdRegistryDigest: `sha256:${'0'.repeat(64)}` },
-      modelWith(WORKFLOW),
-    );
-    expect(diverging.errors.some((error) => error.startsWith('REGISTRY_DIVERGES_FROM_LIVE_VERBS'))).toBe(true);
-  });
-
-  it('CallShapeCensus_Serialization_SortsKeysAndIsStable', () => {
-    const { census } = buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(WORKFLOW));
-    const first = serializeCallShapeCensus(census);
-    expect(serializeCallShapeCensus(buildCallShapeCensus(inputsFor(CENSUS_FIXTURE), modelWith(WORKFLOW)).census)).toBe(first);
-    const keys = Object.keys(JSON.parse(first) as Record<string, unknown>);
-    expect(keys).toEqual([...keys].sort());
-    expect(first.endsWith('}\n')).toBe(true);
   });
 });

@@ -159,15 +159,6 @@ describe('EXIT PROOF — live VCS-ownership census', () => {
 const COMPLEMENT_EXEMPTIONS: readonly { module: string; owner: string; rationale: string }[] =
   Object.freeze([
     {
-      module: 'tests/outcome/_helpers/tmp-git.ts',
-      owner: 'remit-core',
-      rationale:
-        'Outcome-test harness. Creates a throwaway repo under os.tmpdir() and adds/removes ' +
-        'sibling worktrees INSIDE it, never in this repository. It stands in for the harness, ' +
-        'which owns worktree and branch mutation, and the whole tree is discarded when the ' +
-        'test ends.',
-    },
-    {
       module: 'tests/helpers/scoped-repository.ts',
       owner: 'remit-core',
       rationale:

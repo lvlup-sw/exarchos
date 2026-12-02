@@ -271,7 +271,7 @@ describe('EventTypes', () => {
    * The membership assertions catch a swap of one type for a different type, which keeps the count.
    */
   it('EventTypes_CountMatchesRegisteredTypes', () => {
-    expect(EventTypes).toHaveLength(36);
+    expect(EventTypes).toHaveLength(32);
     expect(EventTypes).toContain('admission.evidence-recorded');
     expect(EventTypes).toContain('onboard.requested');
     expect(EventTypes).toContain('onboard.executed');

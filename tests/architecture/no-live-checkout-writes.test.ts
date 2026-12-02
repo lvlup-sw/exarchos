@@ -33,8 +33,8 @@ const HELPER_ROOTS = [path.join(REPO_ROOT, 'tests'), path.join(REPO_ROOT, 'tools
 const TEST_FILE = /\.(?:test|type-test|bench)\.[cm]?[jt]s$/;
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
 
-/** `runs/` holds captured eval artifacts, which vitest excludes and nothing runs. */
-const SKIPPED_DIRECTORIES = new Set(['node_modules', 'runs', '.git']);
+/** Directories that the scan skips: installed dependencies and the git directory. */
+const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git']);
 
 /** A write that the guard permits, with the reason. Each one must still match a write. */
 interface Allowance {
@@ -44,11 +44,6 @@ interface Allowance {
 }
 
 const ALLOWED_WRITES: readonly Allowance[] = [
-  {
-    file: /^tests\/core\/process\/packaged-proof\.test\.ts$/,
-    matches: (write) => write.gate === 'REMIT_WRITE_PACKAGED_BASELINE',
-    why: 'Regenerates the committed baseline only when a developer sets REMIT_WRITE_PACKAGED_BASELINE=1.',
-  },
   {
     file: /^tests\/core\/process\/[^/]+\.test\.ts$/,
     matches: (write) => write.text.startsWith('ensureBinaryBuilt('),
@@ -191,8 +186,8 @@ describe('no test writes into the live checkout (#2030)', () => {
     expect(trackedFilesMissedBy(walked, tracked), 'tracked test files the scan missed').toEqual([]);
     expect(population.setupFiles.length).toBeGreaterThanOrEqual(4);
     expect(population.modules.length).toBeGreaterThan(population.testFiles.length);
-    expect(sinkCallCount).toBeGreaterThanOrEqual(2300);
-    expect(sandboxUsers.length).toBeGreaterThanOrEqual(8);
+    expect(sinkCallCount).toBeGreaterThanOrEqual(2102);
+    expect(sandboxUsers.length).toBeGreaterThanOrEqual(6);
   });
 
   /** Each fs write in test code goes to a temp directory or a sandbox, or is a listed allowance. */

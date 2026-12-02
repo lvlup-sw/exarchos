@@ -63,11 +63,6 @@ export const SUBJECT_SRC_ROOT: string = path.join(REPO_ROOT, SUBJECT_SRC_REL);
  */
 export const SUBJECT_PACKAGE_ROOT: string = path.dirname(SUBJECT_SRC_ROOT);
 
-/** Resolve a path relative to the subject's package root. */
-export function fromSubjectPackage(...segments: readonly string[]): string {
-  return path.join(SUBJECT_PACKAGE_ROOT, ...segments);
-}
-
 /** Resolve a path relative to the repository root. */
 export function fromRepoRoot(...segments: readonly string[]): string {
   return path.join(REPO_ROOT, ...segments);

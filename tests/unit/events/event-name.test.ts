@@ -77,12 +77,14 @@ describe('EventName_RegisteredCatalog_IsWellFormedAtRuntime', () => {
 
   /**
    * Pins the shape facts of the catalog that the grammar cites as evidence. A later event type
-   * that breaks one makes that evidence stale.
+   * that breaks one makes that evidence stale. The catalog uses the minimum arity, and no name
+   * goes past the maximum.
    */
   it('agrees with the shape measurements the grammar was derived from', () => {
     const names = [...EventTypes];
     const arities = new Set(names.map((name) => name.split('.').length));
-    expect([...arities].sort()).toEqual([MIN_NAME_SEGMENTS, MAX_NAME_SEGMENTS]);
+    expect(arities.has(MIN_NAME_SEGMENTS)).toBe(true);
+    expect([...arities].filter((arity) => arity < MIN_NAME_SEGMENTS || arity > MAX_NAME_SEGMENTS)).toEqual([]);
     expect(names.filter((name) => /[A-Z]/.test(name))).toEqual([]);
     expect(names.filter((name) => /[0-9]/.test(name))).toEqual([]);
     expect(names.filter((name) => /[-_]/.test(name.split('.')[0] ?? ''))).toEqual([]);

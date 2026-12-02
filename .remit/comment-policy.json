@@ -483,15 +483,6 @@
         "comment-prose"
       ],
       "reason": "Kill fixtures carry verbatim offender text. A guard that flags its own fixtures cannot be tested."
-    },
-    {
-      "glob": "tests/evals/**/runs/**",
-      "rules": [
-        "comment-content",
-        "comment-placement",
-        "comment-prose"
-      ],
-      "reason": "Verbatim captured agent output. It is evidence of what an agent produced, not authored code: rewriting it would destroy the record."
     }
   ]
 }

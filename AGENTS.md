@@ -10,7 +10,7 @@ For changes to product visuals, use the root DESIGN.md in the source checkout an
 
 - **Languages:** TypeScript (strict mode, ESM), Bash, Markdown (structured with YAML frontmatter)
 - **Runtime:** Node.js >= 20, Bun (bundler)
-- **Testing:** Vitest `*.test.ts` and bash `*.test.sh`, all under `tests/` in one tier per kind — never beside their subject. Tiers: `acceptance`, `architecture`, `benchmarks`, `core`, `e2e`, `evals`, `helpers`, `integration`, `migration`, `outcome`, `process`, `scripts`, `smoke`, `support`, `unit`
+- **Testing:** Vitest `*.test.ts` and bash `*.test.sh`, all under `tests/` in one tier per kind — never beside their subject. Tiers: `acceptance`, `architecture`, `benchmarks`, `core`, `e2e`, `helpers`, `integration`, `migration`, `outcome`, `process`, `scripts`, `smoke`, `support`, `unit`
 - **Request contract:** the linked MCP SDK transport and `zod`
 - **Build:** `tsc` for type checking, `bun build` for bundling the CLI
 - **Tools:** Claude Code CLI, GitHub CLI (`gh`) for PRs
