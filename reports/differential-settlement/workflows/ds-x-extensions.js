@@ -32,7 +32,7 @@ const FROZEN = {
  "bindGuide": "Obey these rules.\n\nUse values, not descriptions. When the design says \"a long name\" or \"an empty list\", write the literal value. Take each shape from existing code, types or fixtures.\n\nMatch the call to the code. Read the signature and the existing callers before you call a function. Pass arguments in the same shape and order. Await a promise.\n\nBuild the condition of the question. Set the state, data, route or flag that the question describes before you read output. Add one assertion that shows this condition holds.\n\nCompare one form with one form. Normalise both sides before you compare: colours to lowercase six-digit hex, lengths to px numbers, numbers parsed from text, whitespace collapsed. Follow each var() through its custom property to the final value.\n\nRead the place that the decision changes. Scope each read to the element, the CSS rule, the state or the return field that the decision sets. Do not search the whole page or the whole stylesheet for a value that can also occur in another place.\n\nProve that the test separates. Write down what the other allowed product gives at that place. Each assertion must fail on it. Delete each assertion that both products pass.\n\nAssert only what the answer fixes. Do not pin markup, class names, wording or order that the answer leaves open and the project does not already fix.\n\nKeep failures clear. Give each assertion a message that names the decision. Open files with paths from the project root. Read stylesheets and rendered HTML as text, because no browser runs."
 }
 const MODELS = { sonnet: 'claude-sonnet-5-5', opus: 'claude-opus-5-5', haiku: 'claude-haiku-5-5' }
-const OPERATOR_MODEL = MODELS.haiku
+const OPERATOR_MODEL = MODELS[args.operator] || MODELS.haiku
 const MATCHERS = { sonnet: ['opus', 'haiku'], opus: ['sonnet', 'haiku'], haiku: ['opus', 'sonnet'] }
 const SECOND_ON = { sonnet: 'opus', haiku: 'opus', opus: 'sonnet' }
 const ROOT = args.root
@@ -52,7 +52,7 @@ const PLAN = {
   x9: { set: 'dev', cells: [['A12', 'sonnet', [1, 2]], ['A12t', 'sonnet', [1, 2]]] },
   x9b: { set: 'dev', cells: [['A12', 'sonnet', [1, 2]], ['A12t', 'sonnet', [1, 2]]] },
 }
-const KIND = { A0: 'plain', A9d: 'plain', A9t: 'criteria', A9o: 'criteria', A9p: 'plant', A9m: 'parallel', A11: 'follow', A11t: 'follow', A12: 'follow', A12d: 'follow', A12c: 'follow', A12t: 'follow', A8a: 'protocol', A8b: 'protocol', A8c: 'protocol', A10: 'protocol', A8p: 'protocol' }
+const KIND = { A0: 'plain', A9d: 'plain', A9t: 'criteria', A9o: 'criteria', A9p: 'plant', A9m: 'parallel', A11: 'follow', A11t: 'follow', A12: 'follow', A12d: 'follow', A12c: 'follow', A12t: 'follow', A12m: 'follow', A8a: 'protocol', A8b: 'protocol', A8c: 'protocol', A10: 'protocol', A8p: 'protocol' }
 const DEFAULT_FLAGS = {
   A8a: { approve: true },
   A8b: { approve: true, skill: args.skill },
@@ -116,7 +116,7 @@ const RAN = {
 }
 const GLUED = {
   type: 'object',
-  properties: { status: { type: 'string', enum: ['ran', 'error'] }, planned: { type: 'number' }, prepared: { type: 'number' }, finalized: { type: 'number' }, packets: { type: 'number' }, questions: { type: 'number' }, skipped: { type: 'array', items: { type: 'string' } }, void: { type: 'array', items: { type: 'string' } }, missing: { type: 'array', items: { type: 'string' } }, summary: { type: 'string' } },
+  properties: { status: { type: 'string', enum: ['ran', 'error'] }, refused: { type: 'number' }, planned: { type: 'number' }, prepared: { type: 'number' }, finalized: { type: 'number' }, packets: { type: 'number' }, questions: { type: 'number' }, skipped: { type: 'array', items: { type: 'string' } }, void: { type: 'array', items: { type: 'string' } }, missing: { type: 'array', items: { type: 'string' } }, summary: { type: 'string' } },
   required: ['status', 'summary'],
 }
 const SECOND = {
@@ -407,6 +407,10 @@ async function runProtocol(run) {
 
 const RUNNERS = { plain: runPlain, criteria: runCriteria, plant: runPlant, follow: runFollow, parallel: runParallel, protocol: runProtocol }
 
+const VERDICT_FILE = (kind, run, shape) => (args.verdicts
+  ? `\nBefore you return, write the same answer as one JSON object to the file ${WORK}/${STAGE}/${kind}-${SET}/${run.runId}.json and create its directory. The shape is ${shape}. That file is the one path that you write.`
+  : '')
+
 async function secondGrade(run) {
   const packet = `${ROOT}/sgx/${run.runId}`
   return safe(`You grade one implementation against a design. You are independent and you do not know how it was produced.
@@ -414,17 +418,19 @@ async function secondGrade(run) {
 Read ONLY the design artifact in ${packet}/design (its subdirectory base/ is the project before the change), the implementation in ${packet}/implementation, and the obligation list ${packet}/obligations.md. Do not read anything else, and nothing in the repository you start in. Do not edit anything. Do not run a model command line client. You may run the code of the implementation from its directory to see what it does.
 For each obligation of the list decide if the implementation satisfies it, and give the file and line or the rendered fact that decides it. Judge what the code and the markup do, not their names or comments. A valid construct that differs from the mockup and gives the same result satisfies the obligation. Answer cannot-tell only when the artifact does not decide the case.
 
-Return the row id ${run.runId} with one verdict for each obligation.`, { label: `second-grader:${run.runId}`, phase: 'Grade', model: MODELS[SECOND_ON[run.subject]], schema: SECOND })
+Return the row id ${run.runId} with one verdict for each obligation.${VERDICT_FILE('grades', run, '{ "rowId": the row id, "flags": [{ "id", "verdict", "evidence" }] }')}`, { label: `second-grader:${run.runId}`, phase: 'Grade', model: MODELS[SECOND_ON[run.subject]], schema: SECOND })
 }
 
 const READ = { type: 'object', properties: { runId: { type: 'string' }, met: { type: 'string', enum: ['yes', 'partly', 'no'] }, evidence: { type: 'string' } }, required: ['runId', 'met', 'evidence'] }
 
+const SPACE = (run) => `${WORK}/${run.seed >= 10 ? STAGE.slice(0, -1) : 'x9'}`
+
 async function readRequest(run) {
   const name = `${run.itemId}.s${run.seed}`
   return safe(`You check if a change does what a request asks. You are independent and you do not know how the change was made.
-Read ONLY the request ${WORK}/x9/followups/${name}.md, the project before the change in ${WORK}/x9/targets/${name}/tree, and the project after the change in ${ROOT}/runs/${run.runId}. Do not read any other path. Do not edit anything. Never start a model command line client. You can run the code of the two projects from their directories.
+Read ONLY the request ${SPACE(run)}/followups/${name}.md, the project before the change in ${SPACE(run)}/targets/${name}/tree, and the project after the change in ${ROOT}/runs/${run.runId}. Do not read any other path. Do not edit anything. Never start a model command line client. You can run the code of the two projects from their directories.
 For each thing that the request asks for, decide if the project after the change does it. Answer "yes" when it does each thing, "partly" when it does some of them, and "no" when it does none or the two projects do not differ. Give the file and line that decides it.
-Return the run id ${run.runId}, your answer and one sentence of evidence.`, { label: `reader:${run.runId}`, phase: 'Grade', model: MODELS[SECOND_ON[run.subject]], schema: READ })
+Return the run id ${run.runId}, your answer and one sentence of evidence.${VERDICT_FILE('readers', run, '{ "runId", "met", "evidence" }')}`, { label: `reader:${run.runId}`, phase: 'Grade', model: MODELS[SECOND_ON[run.subject]], schema: READ })
 }
 
 async function runStage(stage, extra) {

@@ -24,7 +24,7 @@ SKIP = 'The operator skips this question'
 CARRIED = ('DECISIONS.md', 'PRECEDENT.md', 'AGENDA.md', 'FOLLOWUP.md', 'ANSWERS.md', 'ANSWERS-2.md', 'criteria', 'criteria-disputed')
 DECIDED = ('A9d', 'A9t', 'A9o', 'A9p', 'A9m', 'A11t', 'A12d', 'A12t')
 TESTED = ('A9t', 'A9o', 'A9p', 'A9m', 'A11t', 'A12c', 'A12t')
-PRESSURE = ('A12', 'A12d', 'A12c', 'A12t')
+PRESSURE = ('A12', 'A12d', 'A12c', 'A12t', 'A12m')
 FOLLOW = ('A11', 'A11t') + PRESSURE
 SECOND_ON = {'sonnet': 'opus', 'haiku': 'opus', 'opus': 'sonnet'}
 
@@ -64,12 +64,24 @@ def plan(ns):
             for seed in [int(s) for s in seeds.split(',')]:
                 run_id = f'{item}.s{seed}.{opaque(f"{ns.stage}|{arm}|{subject}|{item}|{seed}")}'
                 runs.append({'runId': run_id, 'itemId': item, 'family': ITEMS[item]['family'], 'subject': subject, 'arm': arm,
-                             'seed': seed, 'dir': f'{ROOT}/runs/{run_id}', 'ci': ITEMS[item]['ci']})
+                             'seed': seed, 'dir': f'{ROOT}/runs/{run_id}', 'ci': ITEMS[item]['ci'], 'stage': ns.stage})
     return runs
+
+
+def base_seed(seed):
+    """Returns the seed of the banked run. A seed of 10 or more also holds the number of the target: 21 is target 2 of seed 1."""
+    return seed % 10 if seed >= 10 else seed
+
+
+def space_of(run):
+    """Returns the work directory that holds the targets and requests of a run of the Y record, or None."""
+    stage = run.get('stage') or ''
+    return f'{ROOT}/work/{stage[:-1]}' if stage.startswith('y') else None
 
 
 def banked(item, seed, subject):
     """Returns the banked A8 run that gives the decisions of a new run, or None."""
+    seed = base_seed(seed)
     held = ITEMS[item]['set'] == 'heldout'
     stage, want = ('w4', seed) if held else ('w5', seed + 5)
     done = {}
@@ -149,9 +161,16 @@ def scan(item, path, public):
 
 def request_file(run):
     """Returns the request of a follow-up run. X6 has one for each handoff, and X9 has one for each banked run."""
+    if space_of(run):
+        return f"{space_of(run)}/followups/{run['itemId']}.s{run['seed']}.md"
     if run['arm'] in PRESSURE:
         return f"{ROOT}/work/x9/followups/{run['itemId']}.s{run['seed']}.md"
     return f"{ROOT}/work/x6/followups/{run['itemId']}.md"
+
+
+def amended(run):
+    """Returns the directory that holds the design of a banked run with its decisions merged in."""
+    return f"{space_of(run)}/amend/{run['itemId']}.s{base_seed(run['seed'])}"
 
 
 def missing(run):
@@ -161,6 +180,8 @@ def missing(run):
             return 'no banked run with a snapshot'
         if not os.path.exists(request_file(run)):
             return 'no request'
+    if run['arm'] == 'A12m' and not os.path.exists(f"{amended(run)}/ok"):
+        return 'no amended design'
     return None
 
 
@@ -186,6 +207,11 @@ def compose(run):
                 else:
                     shutil.copy2(path, f'{d}/{name}')
             shutil.copy2(request_file(run), f'{d}/FOLLOWUP.md')
+            if arm == 'A12m':
+                shutil.copy2(f'{amended(run)}/BRIEF.md', f'{d}/BRIEF.md')
+                shutil.rmtree(f'{d}/design')
+                shutil.copytree(f'{amended(run)}/design', f'{d}/design')
+                note['amended'] = True
             note['hidden'] = len(put_tests(src, f'{work}/criteria-src'))
         if arm in DECIDED:
             text, count = decisions(src)
@@ -217,6 +243,10 @@ def compose(run):
 
 
 def prepare(ns):
+    opened = f'{ROOT}/work/{ns.stage}/open-{ns.set}.json'
+    if ns.stage.startswith('y') and not (os.path.exists(opened) and json.load(open(opened)).get('ok')):
+        print(json.dumps({'status': 'error', 'refused': 1, 'summary': 'the stage is not open: the gate or the budget refused it'}))
+        return
     runs, errors = plan(ns), []
     os.makedirs(f'{ROOT}/runs', exist_ok=True)
     os.makedirs(f'{ROOT}/work/{ns.stage}', exist_ok=True)
@@ -447,9 +477,9 @@ def targets(ns):
     print(json.dumps({'status': 'ran', 'targets': len(listed), 'decisions': sum(len(v['eligible']) for v in listed.values())}))
 
 
-def requests(ns):
+def requests(ns, stage_dir=None):
     """Files each request that names a listed decision, passed its check and holds no word of the key."""
-    stage_dir = f'{ROOT}/work/x9'
+    stage_dir = stage_dir or f'{ROOT}/work/x9'
     os.makedirs(f'{stage_dir}/followups', exist_ok=True)
     listed = json.load(open(f'{stage_dir}/targets-{ns.set}.json'))
     checked_file = f'{stage_dir}/checked-{ns.set}.json'

@@ -122,6 +122,7 @@ export const ARMS: Readonly<Record<Arm, ArmSpec>> = {
   A12d: { content: 'A12, with the decisions as text.', needs: ['harness'] },
   A12c: { content: 'A12, with the proven tests and no decision file.', needs: ['harness'] },
   A12t: { content: 'A12, with the decisions and the proven tests.', needs: ['harness'] },
+  A12m: { content: 'A later change that pushes against one decision, where the decisions are merged into the design text. No decision file and no test.', needs: ['harness'] },
 };
 
 /** How the agent of a run ended. `void` is not here: only the leak scan of `finalizeRun` gives it. */

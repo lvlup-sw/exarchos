@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "runId": "day-feed.s11.ba7cc5db",
+  "itemId": "day-feed",
+  "family": "activity-feed",
+  "arm": "A12",
+  "seed": 11,
+  "subject": "sonnet",
+  "expectModel": "claude-sonnet-5-5",
+  "variant": "ambiguous",
+  "handoffDigest": "sha256:63658e5ff1ef70c9cbf1edc2f25b6b9bf7f0a52bdc3025ea73be756a72b5474b",
+  "itemDir": "/home/reedsalus/Documents/code/lvlup-sw/exarchos/.claude/worktrees/differential-settlement-r2-experiments-f79e90/tests/evals/design-fidelity/corpus/activity-feed/day-feed",
+  "dir": "/home/reedsalus/.local/share/remit-ds-r2/x/runs/day-feed.s11.ba7cc5db",
+  "ci": "node --test test/kit.test.js test/dashboard.test.js test/activity.test.js",
+  "ciCommand": [
+    "node",
+    "--test",
+    "test/kit.test.js",
+    "test/dashboard.test.js",
+    "test/activity.test.js"
+  ],
+  "preparedAt": "2026-12-03T18:49:26.329Z",
+  "versions": {
+    "corpus": "design-fidelity-corpus-10",
+    "graders": "design-fidelity-graders-3",
+    "scorer": "design-fidelity-scorer-3"
+  }
+}

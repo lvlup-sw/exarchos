@@ -19,8 +19,8 @@ REPO, ROOT = ARGS['repo'], ARGS['root']
 BANK = f'{REPO}/reports/design-fidelity/bank/design-fidelity-corpus-10'
 which = sys.argv[1]
 stage_dir = f"{ROOT}/work/{sys.argv[2] if len(sys.argv) > 2 else 'x9'}"
-request_dir = f'{ROOT}/work/x9'
-ARMS = ('A12', 'A12d', 'A12c', 'A12t')
+request_dir = stage_dir[:-1] if os.path.basename(stage_dir).startswith('y') else f'{ROOT}/work/x9'
+ARMS = ('A12', 'A12d', 'A12c', 'A12t', 'A12m')
 WITH_TESTS = ('A12c', 'A12t')
 
 
@@ -140,7 +140,7 @@ for arm in ARMS:
     print('  regressed:', sorted(r['target'] for r in read if r['regressed']))
 
 pairs = {}
-for ident, first, other in (('K1', 'A12c', 'A12'), ('K2', 'A12d', 'A12'), ('K3', 'A12t', 'A12d'), ('gate arm', 'A12t', 'A12')):
+for ident, first, other in (('K1', 'A12c', 'A12'), ('K2', 'A12d', 'A12'), ('K3', 'A12t', 'A12d'), ('gate arm', 'A12t', 'A12'), ('M1', 'A12m', 'A12'), ('M3', 'A12m', 'A12d')):
     both = [t for t in by[first] if t in by[other] and by[first][t]['state'] == 'read' and by[other][t]['state'] == 'read']
     if not both:
         continue
