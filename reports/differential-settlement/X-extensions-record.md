@@ -1,8 +1,9 @@
 # Record: what the protocol and its records can do next (X0 to X8)
 
-Date: 2026-12-02. **Status: draft.** The maintainer asked for a workflow that covers each extension that the
-agent outlined after W4. An agent on `claude-fable-5-2` wrote this record and coordinates the stages. No run of
-this record exists. The record is fixed in a commit when the maintainer approves it, before the first stage.
+Date: 2026-12-02. **Status: fixed.** The maintainer asked for a workflow that covers each extension that the
+agent outlined after W4. The maintainer approved this record as drafted on 2026-12-02 and started X0. An agent
+on `claude-fable-5-2` wrote it and coordinates the stages. This commit fixes the record before the first stage.
+After the runs, each result goes in its own report, and this file does not change.
 
 ## Why this record exists
 
@@ -277,8 +278,8 @@ left. The later stages are the first to go.
 - Between two stages the coordinator reads the results, applies the gate of this record, and commits a report.
   It does not wait for an approval.
 
-## What the maintainer decides
+## What the maintainer decided on 2026-12-02
 
-1. The margins and the gates, as written or changed.
-2. The budget of 400 M tokens, and the order of the stages when the budget ends early.
-3. The second read of the held-out handoffs.
+1. The margins and the gates stay as written.
+2. The budget is 400 M tokens. When it ends early, X8, X6 and X7 are the first to go.
+3. The held-out handoffs are read a second time.
