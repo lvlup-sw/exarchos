@@ -17,9 +17,8 @@ code here is TypeScript like `src/`, and none of it is in the tarball.
 - `conformance/` — a real package with its own tsconfig, holding the censuses
   that audit the product's contracts. Its suites are co-located under `src/`
   because that is the directory the `conformance` vitest project collects.
-- `tools/eslint-rules/`, `tools/renovate-config/`, `tools/migrations/`,
-  `tools/test-helpers/` — the rest of the automation, one
-  directory per concern. Named with their prefix because several of them used
+- `tools/eslint-rules/`, `tools/migrations/`, `tools/test-helpers/` — the rest
+  of the automation, one directory per concern. Named with their prefix because several of them used
   to sit at the repository root, and a bare name here would read as the old
   location.
 

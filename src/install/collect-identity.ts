@@ -172,7 +172,7 @@ export function detectInstallPosture(deps: IdentityDeps = {}): InstallPosture {
  * Read the {@link InstallIdentity} on disk under `pluginRoot`.
  *
  *   - binary: the `version` and a digest of `package.json`.
- *   - plugin: `.claude-plugin/plugin.json`, else `manifest.json`, else an empty string.
+ *   - plugin: `.claude-plugin/plugin.json`, else an empty string.
  *   - skill: the `skills/<runtime>` tree.
  *   - schema: {@link SCHEMA_VERSION} of the running binary.
  *   - cache: the resolved cache dir and its stable descriptor, never the payload.
@@ -189,9 +189,7 @@ export function collectInstallIdentity(pluginRoot: string, deps: IdentityDeps = 
     pkgText !== undefined ? [{ path: 'package.json', content: pkgText }] : [];
 
   const pluginManifest =
-    readFileText(path.join(pluginRoot, '.claude-plugin', 'plugin.json')) ??
-    readFileText(path.join(pluginRoot, 'manifest.json')) ??
-    '';
+    readFileText(path.join(pluginRoot, '.claude-plugin', 'plugin.json')) ?? '';
 
   const skillEntries = readTree(path.join(pluginRoot, 'skills', skillsRuntime));
 

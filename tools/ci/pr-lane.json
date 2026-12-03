@@ -77,7 +77,7 @@
     "gates": [
       { "id": "validate-no-legacy", "run": "bash tools/audit/gates/validate-no-legacy.sh", "why": "knip parses with oxc raw transfer, which reserves a buffer of several GiB. The 4 GiB agent of the static suite refuses it." }
     ],
-    "acceptanceFullGlobs": ["content/**", "rendered/**", "hooks/**", "binding/**", "manifest.json", "settings.json", "tests/acceptance/**"],
+    "acceptanceFullGlobs": ["content/**", "rendered/**", "hooks/**", "binding/**", "tests/acceptance/**"],
     "binaryTierGlobs": ["src/**", "tests/process/**", "tests/outcome/**", "tools/release/build-binary.ts", "tools/release/build-binary-targets.ts", "tools/release/build-release-manifest.ts", "tools/release/codegen-runtimes.ts", "hooks/**", "binding/**"],
     "signedInstallerGlobs": [
       "src/install/release/*.ts",

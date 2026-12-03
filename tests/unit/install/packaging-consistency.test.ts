@@ -2,7 +2,7 @@
  * Packaging consistency checks that run with no network access.
  *
  *  1. Version fan-out. The root `package.json` is the single source of the version.
- *     `tools/release/sync-versions.sh` writes it to both plugin manifests and `manifest.json`.
+ *     `tools/release/sync-versions.sh` writes it to each plugin manifest.
  *  2. Plugin manifest coherence. Each path that `plugin.json` declares exists on disk.
  *     Each shipped `SKILL.md` has YAML frontmatter with a `name` and a `description`.
  */
@@ -29,7 +29,6 @@ const rootVersion = readJson('package.json').version as string;
 describe('versioned packaging (Task 022, DR-4)', () => {
   it('versionCheck_AllSinksMatchRootPackageJson', () => {
     const plugin = readJson('.claude-plugin/plugin.json');
-    const manifest = readJson('manifest.json');
     const portable = readJson('plugin.json');
 
     const metadata = plugin.metadata as { compat?: { minBinaryVersion?: string } } | undefined;
@@ -39,7 +38,6 @@ describe('versioned packaging (Task 022, DR-4)', () => {
       metadata?.compat?.minBinaryVersion,
       'plugin.json .metadata.compat.minBinaryVersion',
     ).toBe(rootVersion);
-    expect(manifest.version, 'manifest.json .version').toBe(rootVersion);
     expect(portable.version, 'portable plugin.json .version').toBe(rootVersion);
   });
 

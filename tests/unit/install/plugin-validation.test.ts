@@ -58,35 +58,13 @@ describe('Core Plugin Structure', () => {
     expect(existsSync(join(repoRoot, 'hooks', 'hooks.json'))).toBe(false);
   });
 
-  describe('settings.json', () => {
-    it('settings_permissions_rationalizedToMinimalSet', () => {
-      const settingsPath = join(repoRoot, 'settings.json');
-      const settings = JSON.parse(readFileSync(settingsPath, 'utf-8'));
-      const allow = settings.permissions.allow;
-
-      expect(allow).toContain('Read');
-      expect(allow).toContain('Write');
-      expect(allow).toContain('Edit');
-      expect(allow).toContain('mcp__*');
-
-      expect(allow).not.toContain('Bash(dotnet:*)');
-      expect(allow).not.toContain('Bash(cargo:*)');
-      expect(allow).not.toContain('Bash(python:*)');
-      expect(allow).not.toContain('Bash(ruby:*)');
-      expect(allow).not.toContain('Bash(java:*)');
-      expect(allow).not.toContain('Bash(terraform:*)');
-      expect(allow).not.toContain('Bash(kubectl:*)');
-
-      expect(allow.length).toBeLessThan(50);
-    });
-  });
-
   describe('package.json', () => {
     it('packageJson_filesArray_includesPluginDirectories', () => {
       const pkgPath = join(repoRoot, 'package.json');
       const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
       expect(pkg.files).toContain('.claude-plugin');
       expect(pkg.files).not.toContain('hooks');
+      expect(pkg.files).not.toContain('settings.json');
       expect(pkg.files).toContain('binding');
     });
 

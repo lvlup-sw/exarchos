@@ -71,48 +71,6 @@ describe('PluginManifest', () => {
   });
 });
 
-describe('Manifest', () => {
-  /**
-   * Only some component groups install from a directory. The others (MCP
-   * servers, plugins, rule sets) are selections and have no payload path.
-   */
-  it('EveryComponentSource_ExistsOnDisk', () => {
-    const manifest = readJson('manifest.json') as {
-      components: Record<string, Array<{ id?: string; source?: string; target?: string }>>;
-    };
-    const withSource = Object.values(manifest.components)
-      .flat()
-      .filter((c): c is { id?: string; source: string; target: string } =>
-        typeof c.source === 'string',
-      );
-    expect(withSource.length, 'no manifest component declares a source').toBeGreaterThan(0);
-
-    for (const c of withSource) {
-      expect(
-        existsSync(join(REPO_ROOT, c.source)),
-        `manifest component '${c.id ?? '?'}' source '${c.source}' does not exist`,
-      ).toBe(true);
-    }
-  });
-
-  it('EveryRuleSetFile_ExistsInTheRenderedRules', () => {
-    const manifest = readJson('manifest.json') as {
-      components: { ruleSets?: Array<{ id: string; files?: string[] }> };
-    };
-    const ruleSets = manifest.components.ruleSets ?? [];
-    expect(ruleSets.length).toBeGreaterThan(0);
-
-    for (const set of ruleSets) {
-      for (const file of set.files ?? []) {
-        expect(
-          existsSync(join(REPO_ROOT, 'rendered/rules', file)),
-          `rule set '${set.id}' names ${file}, absent from rendered/rules/`,
-        ).toBe(true);
-      }
-    }
-  });
-});
-
 describe('FilesArray', () => {
   it('EveryShippedDirectory_ResolvesAfterTheMove', () => {
     const pkg = readJson('package.json') as { files?: string[] };

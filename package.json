@@ -16,7 +16,6 @@
     "dist/release-verify.js",
     "rendered",
     "binding",
-    "settings.json",
     ".claude-plugin",
     ".codex-plugin",
     "plugin.json",

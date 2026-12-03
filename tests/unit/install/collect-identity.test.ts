@@ -163,18 +163,6 @@ describe('collectInstallIdentity', () => {
     expect(changed.binary).toEqual(base.binary);
   });
 
-  /** The same manifest content under either file name must give the same plugin digest. */
-  it('falls back to manifest.json when .claude-plugin/plugin.json is absent', () => {
-    const files = new Map<string, string>([
-      [path.join(PLUGIN_ROOT, 'package.json'), JSON.stringify({ version: '2.11.0' })],
-      [path.join(PLUGIN_ROOT, 'manifest.json'), JSON.stringify({ name: 'mkt' })],
-      [cacheDescriptorPath(), '{}'],
-    ]);
-    const withManifest = collectInstallIdentity(PLUGIN_ROOT, { env: ENV, homedir: '/home/u', ...readSeams(files) });
-    const viaPlugin = collectFrom(coherentFiles({ manifest: JSON.stringify({ name: 'mkt' }) }));
-    expect(withManifest.plugin).toEqual(viaPlugin.plugin);
-  });
-
   it('substitutes a deterministic sentinel version when package.json is missing', () => {
     const files = new Map<string, string>([[cacheDescriptorPath(), '{}']]);
     const id = collectInstallIdentity(PLUGIN_ROOT, { env: ENV, homedir: '/home/u', ...readSeams(files) });

@@ -98,7 +98,7 @@ export interface RawInstallInputs {
   readonly binaryVersion: string;
   /** Content-addressing entries for the distributed binary artifact(s). */
   readonly binaryEntries: ReadonlyArray<DigestEntry>;
-  /** Raw plugin manifest text (`plugin.json` / `manifest.json`). */
+  /** Raw plugin manifest text (`.claude-plugin/plugin.json`). */
   readonly pluginManifest: string;
   /** Rendered skill-tree entries (`skills/<runtime>/<name>/…`). */
   readonly skillEntries: ReadonlyArray<DigestEntry>;
