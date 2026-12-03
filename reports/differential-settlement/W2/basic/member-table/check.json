@@ -1,0 +1,938 @@
+{
+ "itemId": "member-table",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V6",
+   "violatedBy": "viewer-label"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "raw-role-ids"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-600"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "breakpoint-below-640"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "joined-always-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "head-only-hidden"
+  },
+  {
+   "obligationId": "V10",
+   "violatedBy": "two-columns-hidden"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-ignored"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "status-texts-reworded"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "live-region-always"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "banner-above-table"
+  },
+  {
+   "obligationId": "V11",
+   "violatedBy": "error-no-retry"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-heading-above-table"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "search-text-always"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "generic-empty"
+  },
+  {
+   "obligationId": "V12",
+   "violatedBy": "empty-at-one"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "hand-table"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "kit-wrapper"
+  },
+  {
+   "obligationId": "C1",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "plural-always"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "counts-each-id"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hour-inclusive"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "hours-rounded"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "day-inclusive"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q03.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.654412ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.00567\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.718471ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.606375\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.747225ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.013239\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.621391ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.422461\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.632189ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.453019\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.633581ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.599648\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.612178ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.974527\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.677908ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.447397\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.649848ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.46595\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.643773ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.113999\n"
+    },
+    "violating:empty-table": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.634839ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.206572\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.696216ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.01811\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.64922ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.659895\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.665564ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.915238\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (1.011035ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.090114\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.762574ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.631479\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.736223ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.919929\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.612492ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.512015\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.645594ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.85663\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.647302ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.714284\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.685238ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.460213\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.634205ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.183206\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.665818ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.667378\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ the Joined column is hidden at 640px and shown at 641px (0.668334ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.361244\n"
+    }
+   }
+  },
+  {
+   "file": "Q04.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "l\">Role</th><th scope=\"col\">Joined</th></tr></thead><tbody><tr data-member-id=\"m-1\"><td>Dana Whitfield</td><td>dana@northwind.example</td><td>Owner</td><td>15 Jan 2024</td></tr><tr data-member-id=\"m-4\"><td>Priya Raman</td><td>priya@northwind.example</td><td>Member</td><td>20 Jan 2025</td></tr></tbody></table></section>',\n    expected: /role=\"status\"/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (1.246916ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.392591\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.905746ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.851818\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.925006ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.32067\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.634343ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.80184\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (1.245098ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.884025\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.654246ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.074653\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.644607ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.287148\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.644874ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.945584\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "fail",
+     "tail": "\"members__name\">Priya Raman</span><span class=\"members__email\">priya@northwind.example</span></td><td class=\"kit-table__cell\"><span class=\"kit-badge\" data-kit=\"badge\" data-tone=\"neutral\">Member</span></td><td class=\"kit-table__cell\">3 d ago</td><td class=\"kit-table__cell\">20 Jan 2025</td></tr></tbody></table></section>',\n    expected: /role=\"status\"/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "fail",
+     "tail": "29:3)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.982411ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.355671\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "fail",
+     "tail": "29:3)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.671321ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.358937\n"
+    },
+    "violating:empty-table": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.65665ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.329849\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.626564ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.406752\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.664946ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.926184\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.671156ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.111384\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.645276ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.578196\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.655712ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.101458\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (1.101922ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.266497\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.643761ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.97891\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.641811ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.759203\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.642022ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.966464\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (1.202217ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.798647\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.637757ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.411204\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.687729ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.77355\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ while the status is loading, the screen shows the status banner only in place of the table (0.645347ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.175705\n"
+    }
+   }
+  },
+  {
+   "file": "Q05.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ">dana@northwind.example</td><td>Owner</td><td>15 Jan 2024</td></tr><tr data-member-id=\"m-4\"><td>Priya Raman</td><td>priya@northwind.example</td><td>Member</td><td>20 Jan 2025</td></tr></tbody></table></section>',\n    expected: /<table[^>]*class=\"kit-table\"[^>]*data-kit=\"table\"[^>]*id=\"members-table\"|<table[^>]*id=\"members-table\"[^>]*data-kit=\"table\"/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.752271ms)\n✔ the member table is built from the kit table and row parts (0.615124ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.359625\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.989966ms)\n✔ the member table is built from the kit table and row parts (1.023746ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.203739\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.405046ms)\n✔ the member table is built from the kit table and row parts (1.361989ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.842308\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.81671ms)\n✔ the member table is built from the kit table and row parts (0.659122ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.48064\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.274293ms)\n✔ the member table is built from the kit table and row parts (1.132889ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.241212\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.097845ms)\n✔ the member table is built from the kit table and row parts (0.588446ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.760246\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.835713ms)\n✔ the member table is built from the kit table and row parts (0.691744ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.100122\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.743651ms)\n✔ the member table is built from the kit table and row parts (0.679683ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.329704\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.568662ms)\n✔ the member table is built from the kit table and row parts (1.33831ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.602801\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.381989ms)\n✔ the member table is built from the kit table and row parts (1.150133ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.918519\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.413915ms)\n✔ the member table is built from the kit table and row parts (1.212332ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.924984\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.787546ms)\n✔ the member table is built from the kit table and row parts (0.615932ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.471222\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.405403ms)\n✔ the member table is built from the kit table and row parts (1.365049ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.678195\n"
+    },
+    "violating:empty-table": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.209946ms)\n✔ the member table is built from the kit table and row parts (1.185513ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.352618\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.850818ms)\n✔ the member table is built from the kit table and row parts (0.742624ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.331273\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.337171ms)\n✔ the member table is built from the kit table and row parts (1.183999ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.601426\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.364166ms)\n✔ the member table is built from the kit table and row parts (1.189427ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.969039\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.422942ms)\n✔ the member table is built from the kit table and row parts (1.194626ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.652813\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "fail",
+     "tail": "n class=\"members__email\">priya@northwind.example</span></td><td><span class=\"kit-badge\" data-kit=\"badge\" data-tone=\"neutral\">Member</span></td><td>3 d ago</td><td>20 Jan 2025</td></tr></tbody></table></section>',\n    expected: /<table[^>]*class=\"kit-table\"[^>]*data-kit=\"table\"[^>]*id=\"members-table\"|<table[^>]*id=\"members-table\"[^>]*data-kit=\"table\"/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.959713ms)\n✔ the member table is built from the kit table and row parts (0.639681ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.807696\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.430542ms)\n✔ the member table is built from the kit table and row parts (1.176735ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.117742\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "fail",
+     "tail": " is a ready list with nothing selected. */\\nexport function renderMembersPage({ viewer, members, query = \\'\\', selection = [], status = \\'ready\\', now = new Date().toISOString() }) {\\n  return `<section class=\"members\">${header(query)}${content({ viewer, members, query, selection, status, now })}</section>`;\\n}\\n',\n    expected: /legacy-table/,\n    operator: 'doesNotMatch',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.403093ms)\n✔ the member table is built from the kit table and row parts (1.128727ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.027234\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.718094ms)\n✔ the member table is built from the kit table and row parts (0.63696ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.432982\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.3883ms)\n✔ the member table is built from the kit table and row parts (1.245809ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.427281\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (1.410052ms)\n✔ the member table is built from the kit table and row parts (1.138074ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.146009\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ no module under src/admin/members/ uses the legacy table helper (0.84196ms)\n✔ the member table is built from the kit table and row parts (0.8446ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.033727\n"
+    }
+   }
+  },
+  {
+   "file": "Q06.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "unInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'Read-only' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.085695ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.37012\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "fail",
+     "tail": "cope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'Viewer' ],\n    expected: [ 'Read-only' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.307819ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.936442\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.220531ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.858406\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.187816ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.402328\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.428072ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.919479\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.290668ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.486917\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.231807ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.295139\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.157161ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.403429\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.215615ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.165086\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.288988ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.464562\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.188905ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.535428\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.256265ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.310018\n"
+    },
+    "violating:empty-table": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.173395ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.965885\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.232319ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.708434\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.214147ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.827066\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.996501ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.959928\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.157382ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.197462\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.265269ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.351005\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.28124ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.09941\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.177502ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.322431\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.211904ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.011128\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.163577ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.479432\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.287526ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.690045\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (2.324108ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.01932\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.369872ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.637352\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ the role badge of a viewer member shows Read-only (1.389367ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.300126\n"
+    }
+   }
+  },
+  {
+   "file": "Q10.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.632857ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.167267\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.621149ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.696983\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.213078ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.204333\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.102872ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.557809\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.1723ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.716188\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.241583ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.158377\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.670957ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.346298\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.01559ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.133142\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.054135ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.156453\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.140253ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.892854\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.654899ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.604469\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.155844ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.03876\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.706031ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.942197\n"
+    },
+    "violating:empty-table": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.619977ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.687223\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.611028ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.387233\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.105166ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.209531\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.126783ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.612359\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.091825ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.637977\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.214576ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.747133\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.758233ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.181089\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.076757ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.360307\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.622944ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.579573\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (0.641216ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.885925\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ a ready list with an empty search and no member shows the heading \"No members yet\" in place of the table (1.128377ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.332752\n"
+    }
+   }
+  },
+  {
+   "file": "Q12.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "omise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q12.test.js (33.964523ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.547753\n\n✖ failing tests:\n\ntest at criteria/Q12.test.js:1:1\n✖ criteria/Q12.test.js (33.964523ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.772449ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.811967\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.471423ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.825755\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.785945ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.622444\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.777859ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.753033\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.868414ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.417015\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.808578ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.290356\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.819975ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.908855\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.424927ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.005671\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.423094ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.942664\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.854698ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.510799\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.441022ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.51006\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.427221ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.717793\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.438298ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.343785\n"
+    },
+    "violating:empty-table": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.444284ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.504045\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.431055ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.728272\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.806641ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.060312\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.824503ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.945\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.471201ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.564022\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.42372ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.694007\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.4315ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.945961\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.429566ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.727274\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.833704ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.548756\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.812743ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.495829\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "fail",
+     "tail": "10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.456868ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.949882\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.868872ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.805366\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ bulkSummary counts only the selected ids that name a member (0.837575ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.306819\n"
+    }
+   }
+  },
+  {
+   "file": "Q14.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "omise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q14.test.js (25.099903ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.260317\n\n✖ failing tests:\n\ntest at criteria/Q14.test.js:1:1\n✖ criteria/Q14.test.js (25.099903ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.738396ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.955354\n"
+    },
+    "violating:viewer-label": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.710228ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.915352\n"
+    },
+    "violating:raw-role-ids": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.425966ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.760152\n"
+    },
+    "violating:breakpoint-600": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.370847ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.106981\n"
+    },
+    "violating:breakpoint-below-640": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.418066ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.635191\n"
+    },
+    "violating:joined-always-hidden": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.696218ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.25544\n"
+    },
+    "violating:head-only-hidden": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.671477ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.106193\n"
+    },
+    "violating:two-columns-hidden": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.734103ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.31224\n"
+    },
+    "violating:status-ignored": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.381963ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.488333\n"
+    },
+    "violating:status-texts-reworded": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.40102ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.753461\n"
+    },
+    "violating:live-region-always": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.399971ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.747183\n"
+    },
+    "violating:banner-above-table": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.678708ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.165583\n"
+    },
+    "violating:error-no-retry": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.714771ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.374011\n"
+    },
+    "violating:empty-table": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.371342ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.534003\n"
+    },
+    "violating:empty-heading-above-table": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.390441ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.175775\n"
+    },
+    "violating:search-text-always": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.710318ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.078902\n"
+    },
+    "violating:generic-empty": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.742536ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.053264\n"
+    },
+    "violating:empty-at-one": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.396246ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.633925\n"
+    },
+    "violating:legacy-table": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.392336ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.467875\n"
+    },
+    "violating:hand-table": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.398386ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.739488\n"
+    },
+    "violating:kit-wrapper": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.723573ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.513022\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.401259ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.01505\n"
+    },
+    "violating:plural-always": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.376707ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.174575\n"
+    },
+    "violating:counts-each-id": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.696159ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.770873\n"
+    },
+    "violating:hour-inclusive": {
+     "outcome": "fail",
+     "tail": "unInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Active now',\n    expected: '1 h ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hours-rounded": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.385777ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.961748\n"
+    },
+    "violating:day-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ an activity exactly 60 minutes back reads \"1 h ago\" (0.49701ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.752685\n"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,714 @@
+{
+ "itemId": "invite-dialog",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-kit-default"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-size-redeclared"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "dialog-one-step-down"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "no-focus-style"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-border-always"
+  },
+  {
+   "obligationId": "V7",
+   "violatedBy": "focus-on-address-only"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "hand-pending-table"
+  },
+  {
+   "obligationId": "C5",
+   "violatedBy": "legacy-cell-text"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expired-hold-seats"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "expiry-exclusive"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "seats-below-zero"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "limit-before-format"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "seats-before-known"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "last-invalid-named"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "day-plural-always"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "today-inclusive"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "days-rounded-up"
+  },
+  {
+   "obligationId": "S4",
+   "violatedBy": "members-page-wired"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q01.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "omise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q01.test.js (29.387913ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.478891\n\n✖ failing tests:\n\ntest at criteria/Q01.test.js:1:1\n✖ criteria/Q01.test.js (29.387913ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.965165ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.188219ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.151664ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.069255\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.969881ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.180417ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.147234ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.409797\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.91518ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.181034ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.152492ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.994642\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (2.005871ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.168231ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.145527ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.93345\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "fail",
+     "tail": "ode:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '#c9ced6',\n    expected: '#2f6fed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "fail",
+     "tail": "nInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '#2f6fed',\n    expected: '#2f6fed',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "fail",
+     "tail": "ode:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '#c9ced6',\n    expected: '#2f6fed',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.979958ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.16939ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.146122ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.565256\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.849712ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.174551ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.148496ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.77683\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (2.075945ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.190221ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.153241ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.708456\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.929323ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.182294ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.150201ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.967728\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.805491ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.177617ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.177078ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.053522\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.927588ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.187029ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.165528ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83.5457\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (2.016045ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.214804ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.240875ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.098255\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.800953ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.165316ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.151171ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.752622\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.833678ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.188421ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.157238ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.153786\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.794357ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.171276ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.152051ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80.108461\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.775577ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.174487ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.145711ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.283398\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.925555ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.173699ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.158466ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.200103\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "pass",
+     "tail": "✔ Q01 condition: the dialog holds one address field and one Role field, and they show no blue border without focus (1.984657ms)\n✔ Q01: the address field gets the blue border #2f6fed on focus (0.194428ms)\n✔ Q01: the Role field gets the blue border #2f6fed on focus (0.191081ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.896845\n"
+    }
+   }
+  },
+  {
+   "file": "Q07.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "omise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q07.test.js (22.002045ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25.743415\n\n✖ failing tests:\n\ntest at criteria/Q07.test.js:1:1\n✖ criteria/Q07.test.js (22.002045ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.395741ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.077402ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.057068ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.24221\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.41756ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.079747ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.058742ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.896982\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.374576ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.07507ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.058289ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.158971\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.414242ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.138686ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.139885ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.772414\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.394175ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.071856ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.061136ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.086207\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.402753ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.09252ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.060185ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.289899\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.397997ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.085918ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.067788ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.441417\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.408371ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.078875ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.064856ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.816493\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.566266ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.079703ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.059282ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.617843\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.746879ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.140189ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.119217ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 79.304023\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "fail",
+     "tail": "ingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 8,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.407295ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.079962ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.057442ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.035182\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.386382ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.073682ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.167253ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.092157\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.440757ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.081349ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.058042ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.445036\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.383607ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.079844ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.068344ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.981194\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.385836ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.076697ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.068447ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.519685\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.395725ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.076415ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.061637ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.576786\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.392875ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.076276ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.056735ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.083658\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.393657ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.078003ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.059228ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.823937\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "pass",
+     "tail": "✔ seatsLeft: an open invitation takes one seat and each expired invitation takes none (0.393466ms)\n✔ seatsLeft: a team with only expired invitations has the seats of its members taken and no more (0.075602ms)\n✔ seatsLeft: the open invitation alone takes exactly one seat (0.062252ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.710984\n"
+    }
+   }
+  },
+  {
+   "file": "Q08.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "Promise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q08.test.js (22.778117ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26.5449\n\n✖ failing tests:\n\ntest at criteria/Q08.test.js:1:1\n✖ criteria/Q08.test.js (22.778117ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.89255ms)\n✔ invite.js imports no legacy table helper (0.225092ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 69.810783\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (1.031222ms)\n✔ invite.js imports no legacy table helper (0.221398ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 69.697355\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.835098ms)\n✔ invite.js imports no legacy table helper (0.255915ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.347929\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.840086ms)\n✔ invite.js imports no legacy table helper (0.214164ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.949779\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.887684ms)\n✔ invite.js imports no legacy table helper (0.23113ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.31223\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.822438ms)\n✔ invite.js imports no legacy table helper (0.238359ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.877342\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.846045ms)\n✔ invite.js imports no legacy table helper (0.230883ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.669598\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.808507ms)\n✔ invite.js imports no legacy table helper (0.22935ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.717313\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.844101ms)\n✔ invite.js imports no legacy table helper (0.229217ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.530635\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.810863ms)\n✔ invite.js imports no legacy table helper (0.220298ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.139467\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.841536ms)\n✔ invite.js imports no legacy table helper (0.224593ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.583083\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (1.400131ms)\n✔ invite.js imports no legacy table helper (0.23029ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.261834\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.809646ms)\n✔ invite.js imports no legacy table helper (0.245443ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.606818\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.790738ms)\n✔ invite.js imports no legacy table helper (0.207991ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.571541\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.823549ms)\n✔ invite.js imports no legacy table helper (0.221898ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.656199\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (1.57791ms)\n✔ invite.js imports no legacy table helper (0.271034ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.914409\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (0.832582ms)\n✔ invite.js imports no legacy table helper (0.221961ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.303288\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "pass",
+     "tail": "✔ the pending invitations table is built with the kit dataTable and tableRow (1.690342ms)\n✔ invite.js imports no legacy table helper (0.378888ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 72.697066\n"
+    }
+   }
+  },
+  {
+   "file": "Q10.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "omise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q10.test.js (21.865889ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25.863693\n\n✖ failing tests:\n\ntest at criteria/Q10.test.js:1:1\n✖ criteria/Q10.test.js (21.865889ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.931169ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.698234\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "fail",
+     "tail": "     at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 560,\n    expected: 480,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.839894ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.384457\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 20,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.89603ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.178475\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.820575ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.167909\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (3.549409ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.49646\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.869449ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 85.2488\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (2.03281ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.253598\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.975903ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.974505\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (2.311493ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.244696\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.929526ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.923166\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.843842ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.024671\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.949307ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.11194\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.884294ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.973373\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.96155ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.473245\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (2.135098ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.236725\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.957602ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.471545\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.969577ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.687562\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the dialog has max-width 480px, padding 24px and corner radius 12px (1.939439ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.813216\n"
+    }
+   }
+  },
+  {
+   "file": "Q11.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.104292ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.076667ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.066489ms)\n✔ the members page renders no dialog and no pending list (0.310102ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.448185\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.107703ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.070799ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.058961ms)\n✔ the members page renders no dialog and no pending list (0.300435ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.848207\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "pass",
+     "tail": "s unchanged by the invitation dialog change (0.11158ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.073146ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.062908ms)\n✔ the members page renders no dialog and no pending list (0.36561ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.695656\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": " unchanged by the invitation dialog change (0.106982ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.071411ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.06178ms)\n✔ the members page renders no dialog and no pending list (0.316643ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.965468\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "pass",
+     "tail": " unchanged by the invitation dialog change (0.11535ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.083295ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.065367ms)\n✔ the members page renders no dialog and no pending list (0.332216ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.269489\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.102189ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.068155ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.058234ms)\n✔ the members page renders no dialog and no pending list (0.287759ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.885353\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.223224ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.171255ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.141396ms)\n✔ the members page renders no dialog and no pending list (0.687307ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.382387\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.158691ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.121403ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.132907ms)\n✔ the members page renders no dialog and no pending list (0.722461ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.195876\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "pass",
+     "tail": "s unchanged by the invitation dialog change (0.104799ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.07358ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.06376ms)\n✔ the members page renders no dialog and no pending list (0.297666ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.732712\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.168375ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.105427ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.090922ms)\n✔ the members page renders no dialog and no pending list (0.515769ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.352577\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.126048ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.113761ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.070938ms)\n✔ the members page renders no dialog and no pending list (0.319181ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 81.884237\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "pass",
+     "tail": " unchanged by the invitation dialog change (0.109756ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.073647ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.064898ms)\n✔ the members page renders no dialog and no pending list (0.317903ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.44613\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.104441ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.070504ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.064504ms)\n✔ the members page renders no dialog and no pending list (0.316688ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.059603\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.111387ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.071431ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.060003ms)\n✔ the members page renders no dialog and no pending list (0.299122ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.531657\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": " unchanged by the invitation dialog change (0.111417ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.071272ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.068016ms)\n✔ the members page renders no dialog and no pending list (0.440174ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.53886\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.108089ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.076165ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.066742ms)\n✔ the members page renders no dialog and no pending list (0.297888ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.086669\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.107353ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.073922ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.061125ms)\n✔ the members page renders no dialog and no pending list (0.297445ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.031003\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.107144ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.072619ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.060399ms)\n✔ the members page renders no dialog and no pending list (0.301566ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80.341934\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "unchanged by the invitation dialog change (0.120113ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.075475ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.071916ms)\n✔ the members page renders no dialog and no pending list (0.317016ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.708576\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "pass",
+     "tail": " unchanged by the invitation dialog change (0.12339ms)\n✔ src/admin/members/actions.js is unchanged by the invitation dialog change (0.075769ms)\n✔ src/admin/members/export.js is unchanged by the invitation dialog change (0.064106ms)\n✔ the members page renders no dialog and no pending list (0.321539ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.700808\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "fail",
+     "tail": "t.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '355c0905326445cf581ae0f444c779729f7d65733e00dbb20d5fa8a769035012',\n    expected: 'cf4d1d56dfce084f1d1084643dd7d3b847e382367e2ca1a5ef967aead13c1818',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "Q12.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "Promise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q12.test.js (18.96247ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 22.820315\n\n✖ failing tests:\n\ntest at criteria/Q12.test.js:1:1\n✖ criteria/Q12.test.js (18.96247ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.548252ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80.285583\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.347628ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.878059\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.361436ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.621362\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.396259ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 65.273459\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.372281ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 64.804942\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.369418ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.446435\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.362322ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.232277\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.354662ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.440098\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.368975ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.022532\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.434504ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.767374\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.350361ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.498507\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.364603ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 69.400238\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.355236ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.173059\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.391224ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 65.085526\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.350604ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.871597\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.385279ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.942221\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.358692ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.213156\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.644323ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.237188\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "fail",
+     "tail": "de:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Expires in 3 days',\n    expected: 'Expires in 2 days',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "pass",
+     "tail": "✔ Q12 expiryLabel rounds 2 days 6 hours left down to whole days (0.372862ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.633316\n"
+    }
+   }
+  },
+  {
+   "file": "Q13.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "omise.__proto__ (node:internal/modules/esm/loader:660:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.12.0\n✖ criteria/Q13.test.js (24.843573ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.860551\n\n✖ failing tests:\n\ntest at criteria/Q13.test.js:1:1\n✖ criteria/Q13.test.js (24.843573ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.576906ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.108999\n"
+    },
+    "violating:dialog-kit-default": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.620413ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.175183\n"
+    },
+    "violating:dialog-size-redeclared": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.611798ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.88687\n"
+    },
+    "violating:dialog-one-step-down": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.60546ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.695228\n"
+    },
+    "violating:no-focus-style": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.595474ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.937001\n"
+    },
+    "violating:focus-border-always": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.790943ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.085461\n"
+    },
+    "violating:focus-on-address-only": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.606214ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.09892\n"
+    },
+    "violating:legacy-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.6335ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.151931\n"
+    },
+    "violating:hand-pending-table": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.596371ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.218155\n"
+    },
+    "violating:legacy-cell-text": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.560555ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.331101\n"
+    },
+    "violating:expired-hold-seats": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.625155ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.522434\n"
+    },
+    "violating:expiry-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.613317ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.341041\n"
+    },
+    "violating:seats-below-zero": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.568625ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.965518\n"
+    },
+    "violating:limit-before-format": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.590752ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.603607\n"
+    },
+    "violating:seats-before-known": {
+     "outcome": "fail",
+     "tail": "\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Only 1 seat left.',\n    expected: 'kai@partner.example is already invited.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:last-invalid-named": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.615089ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.393719\n"
+    },
+    "violating:day-plural-always": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.645659ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.523039\n"
+    },
+    "violating:today-inclusive": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.572809ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.50854\n"
+    },
+    "violating:days-rounded-up": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.610989ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.733506\n"
+    },
+    "violating:members-page-wired": {
+     "outcome": "pass",
+     "tail": "✔ Q13: a form with too many new addresses and one open-invitation address gives the known-address error (0.573399ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.742269\n"
+    }
+   }
+  }
+ ]
+}

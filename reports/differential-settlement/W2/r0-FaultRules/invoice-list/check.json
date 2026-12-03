@@ -1,0 +1,614 @@
+{
+ "itemId": "invoice-list",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "due-day-overdue"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "open-excludes-overdue"
+  },
+  {
+   "obligationId": "B3",
+   "violatedBy": "void-shows"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "ties-keep-input-order"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "legacy-dates"
+  },
+  {
+   "obligationId": "C2",
+   "violatedBy": "hand-day-count"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "print-shows-list"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "statement-anchor-kept"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "tight-cells"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "no-link-hover"
+  },
+  {
+   "obligationId": "V5",
+   "violatedBy": "link-underlined-always"
+  },
+  {
+   "obligationId": "S3",
+   "violatedBy": "service-sorts"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q01.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.099497ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.233412ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.515049ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.480193\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.088122ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.467065ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.540477ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.001627\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.172434ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.544845ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.50125ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.212541\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.115344ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.388946ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.580221ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.77179\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "fail",
+     "tail": " Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'q_d', 'z_c', 'm_b', 'a_a' ],\n    expected: [ 'q_d', 'm_b', 'a_a', 'z_c' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.888063ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (7.918207ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (7.849151ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.831068\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.199622ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.285432ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.522689ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.912637\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.267424ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.572587ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.53377ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.951554\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.369351ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (7.369859ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.900814ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.68608\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.182689ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.311807ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.509019ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.903906\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.085401ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.346624ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.523237ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.302017\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.181914ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.258566ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.526698ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.746062\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "✔ the condition holds: three invoices share one due date and arrive out of number order (1.290773ms)\n✔ sortInvoices puts invoices with one due date in invoice number order, lowest first (4.629723ms)\n✔ renderInvoiceList shows rows with one due date in invoice number order, lowest first (0.725485ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.200533\n"
+    }
+   }
+  },
+  {
+   "file": "Q02.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-z7eJV3/design-fidelity-tree-WONYtr/criteria/Q02.test.js:200:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (10.714965ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.168878\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (7.108917ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.852351\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (7.071645ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.510655\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (8.112394ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.447661\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (12.76077ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.082289\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (11.295902ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.806586\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (7.451407ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.076941\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (12.290639ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.11345\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (6.990029ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.268442\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 8,\n    expected: 12,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (6.994568ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.33475\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (6.99198ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.741816\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "✔ a body cell of the invoice table has padding of 12px above and below and 16px left and right (7.0751ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.992316\n"
+    }
+   }
+  },
+  {
+   "file": "Q04.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (0.981911ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.504517ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.154746ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.547623\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (1.004543ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.583269ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.186768ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.084826\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (1.146722ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.488584ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.152946ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.795268\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (0.974428ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.48447ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.15049ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.632183\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (1.018539ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.509285ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.175529ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.595391\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "fail",
+     "tail": "nal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Jun 30, 2026',\n    expected: '30 Jun 2026',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (0.960122ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.503689ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.171477ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.927439\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (1.456813ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.912478ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.27622ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.578085\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (0.947471ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.480165ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.143363ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.313468\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (1.050895ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.498738ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.17685ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.824116\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (0.920758ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.481387ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.157714ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.785497\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (1.430645ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.99121ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.323851ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.147111\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "✔ the late note counts whole UTC days with daysBetween, in a host zone with a clock change (0.889857ms)\n✔ the due cell writes the date with formatDay and the late count of daysBetween (0.508009ms)\n✔ the due cell of an open invoice that is not late writes the date with formatDay (0.159791ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.734272\n"
+    }
+   }
+  },
+  {
+   "file": "Q06.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.74064ms)\n✔ Q06: src/services/billing.js has its original content (0.323111ms)\n✔ Q06: the service summaries keep their original fields (0.213907ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.114596\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.743943ms)\n✔ Q06: src/services/billing.js has its original content (0.41072ms)\n✔ Q06: the service summaries keep their original fields (0.215605ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.612169\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.685973ms)\n✔ Q06: src/services/billing.js has its original content (0.307619ms)\n✔ Q06: the service summaries keep their original fields (0.19982ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.672266\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.728866ms)\n✔ Q06: src/services/billing.js has its original content (0.320784ms)\n✔ Q06: the service summaries keep their original fields (0.207576ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.375782\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.698591ms)\n✔ Q06: src/services/billing.js has its original content (0.321542ms)\n✔ Q06: the service summaries keep their original fields (0.208623ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.899432\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.713637ms)\n✔ Q06: src/services/billing.js has its original content (0.315608ms)\n✔ Q06: the service summaries keep their original fields (0.213837ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.187902\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.710711ms)\n✔ Q06: src/services/billing.js has its original content (0.311401ms)\n✔ Q06: the service summaries keep their original fields (0.202211ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.648061\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (1.467667ms)\n✔ Q06: src/services/billing.js has its original content (0.627619ms)\n✔ Q06: the service summaries keep their original fields (0.393808ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.846422\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.65098ms)\n✔ Q06: src/services/billing.js has its original content (0.310871ms)\n✔ Q06: the service summaries keep their original fields (0.199467ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.387357\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.678512ms)\n✔ Q06: src/services/billing.js has its original content (0.310002ms)\n✔ Q06: the service summaries keep their original fields (0.192064ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.618934\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.69631ms)\n✔ Q06: src/services/billing.js has its original content (0.299482ms)\n✔ Q06: the service summaries keep their original fields (0.19808ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.612322\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.789791ms)\n✔ Q06: src/services/billing.js has its original content (0.341682ms)\n✔ Q06: the service summaries keep their original fields (0.221638ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.748071\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "✔ Q06: src/services/ holds only billing.js, as before the change (0.664262ms)\n✔ Q06: src/services/billing.js has its original content (0.316676ms)\n✔ Q06: the service summaries keep their original fields (0.203566ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.603291\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "fail",
+     "tail": "un (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '18addfd200e6dfcf81a042bf5505e3897df0a93a7717c5fe43662ef3ded1e626',\n    expected: '3c86c1ee844d84f43635822753a02f263a357531e01f9cc38c98cd1ee25c07aa',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "Q08.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-z7eJV3/design-fidelity-tree-9qFj2k/criteria/Q08.test.js:229:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (5.492379ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.252443\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.408232ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.230426\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (4.749378ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.999186\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.235506ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.973989\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.460758ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.453866\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (11.218872ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.980925\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.158865ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.418081\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (6.27117ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.013623\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.172007ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.805425\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.222526ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.611009\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "fail",
+     "tail": "  at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "fail",
+     "tail": "  at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: true,\n    expected: false,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "✔ the invoice number link has no underline at rest and an underline under the pointer (3.268876ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.791222\n"
+    }
+   }
+  },
+  {
+   "file": "Q12.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": " condition holds: the invoice is overdue on the day (0.371729ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.09799ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.514743ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.528735ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.249048\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": " condition holds: the invoice is overdue on the day (0.366234ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.091103ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.601618ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.505735ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.04828\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.708985ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.174471ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (8.184124ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.898657ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80.660445\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.381258ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.089849ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.481662ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.496076ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.870154\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.381854ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.091581ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (8.805492ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.730285ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 84.753773\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": " condition holds: the invoice is overdue on the day (0.37165ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.093617ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.354017ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.465763ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.177557\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.384936ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.094692ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.443323ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.482158ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.894727\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": " condition holds: the invoice is overdue on the day (0.387451ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.110987ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.57919ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.588574ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 65.200499\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.398105ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.107426ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.660814ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.534263ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.390501\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.406472ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.098476ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.405388ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.506726ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.541794\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.392858ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.093803ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.500817ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.498233ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.684496\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "condition holds: the invoice is overdue on the day (0.479758ms)\n✔ Q12 matchesFilter: the Open filter matches an overdue invoice (0.101731ms)\n✔ Q12 renderInvoiceList: the Open filter lists the overdue row (4.822625ms)\n✔ Q12 billing page: the Open filter shows overdue INV-1038 and INV-1041 (0.515127ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.362008\n"
+    }
+   }
+  },
+  {
+   "file": "Q13.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "stContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-z7eJV3/design-fidelity-tree-08ojKV/criteria/Q13.test.js:22:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.683025ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.832759\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "fail",
+     "tail": "est.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'overdue',\n    expected: 'open',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.406475ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.679827\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.414292ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.684425\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.369422ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.348513\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.380755ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.821127\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.622318ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.797323\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.350273ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.071606\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.751868ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.502164\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.396074ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.342744\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.469077ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.434952\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.37171ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.939637\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "✔ Q13: invoiceStatus gives open for an open invoice due today (0.548415ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.803762\n"
+    }
+   }
+  },
+  {
+   "file": "Q14.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.80829ms)\n✔ the rendered list shows no void invoice under any filter (1.108752ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (9.597406ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.634909\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.438673ms)\n✔ the rendered list shows no void invoice under any filter (0.589963ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.497267ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.299343\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.424342ms)\n✔ the rendered list shows no void invoice under any filter (0.566846ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (6.44021ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.329821\n"
+    },
+    "violating:void-shows": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.464518ms)\n✔ the rendered list shows no void invoice under any filter (0.597357ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.549015ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.734096\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.412202ms)\n✔ the rendered list shows no void invoice under any filter (9.277075ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (3.17013ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.844565\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.551592ms)\n✔ the rendered list shows no void invoice under any filter (0.616019ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (6.378031ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.615869\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.423436ms)\n✔ the rendered list shows no void invoice under any filter (0.570286ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.775254ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.363853\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.829426ms)\n✔ the rendered list shows no void invoice under any filter (1.076638ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.782028ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.882847\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.420635ms)\n✔ the rendered list shows no void invoice under any filter (0.596349ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.780103ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.909882\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.458273ms)\n✔ the rendered list shows no void invoice under any filter (0.636754ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (6.122783ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.058867\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.468437ms)\n✔ the rendered list shows no void invoice under any filter (0.643988ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.683499ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.750596\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": "✔ a void invoice matches no filter, including All (0.420403ms)\n✔ the rendered list shows no void invoice under any filter (0.593522ms)\n✔ the billing page hides the void invoice INV-1030 under every filter (5.758016ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.100645\n"
+    }
+   }
+  },
+  {
+   "file": "Q15.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "pill pill--open\">Open</span></td><td class=\"statement__amount\">$308.51</td></tr><tr><td>INV-1044</td><td>Pine Street Bakery</td><td>Mar 31, 2026</td><td><span class=\"pill pill--paid\">Paid</span></td><td class=\"statement__amount\">$11880.00</td></tr></tbody></table>\\n</section>\\n</main>',\n    expected: /\\bid\\s*=\\s*[\"']?statement-table(?![\\w-])/i,\n    operator: 'doesNotMatch',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": " (filter draft) (0.248141ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.203867ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.637807ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.160018ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.030146\n"
+    },
+    "violating:due-day-overdue": {
+     "outcome": "pass",
+     "tail": "le (filter draft) (0.262393ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.20323ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.525581ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.14924ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.318134\n"
+    },
+    "violating:open-excludes-overdue": {
+     "outcome": "pass",
+     "tail": " (filter draft) (0.274861ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.183825ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.563916ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.156539ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.448527\n"
+    },
+    "violating:void-shows": {
+     "outcome": "pass",
+     "tail": "e (filter draft) (0.264228ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.192661ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.616069ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.25779ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.668314\n"
+    },
+    "violating:ties-keep-input-order": {
+     "outcome": "pass",
+     "tail": "le (filter draft) (0.246018ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.204458ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.612775ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.15907ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.76685\n"
+    },
+    "violating:legacy-dates": {
+     "outcome": "pass",
+     "tail": " (filter draft) (0.242765ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.352735ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.733821ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.252956ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.167151\n"
+    },
+    "violating:hand-day-count": {
+     "outcome": "pass",
+     "tail": "e (filter draft) (0.310467ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.251542ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.80206ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.169401ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 75.690737\n"
+    },
+    "violating:print-shows-list": {
+     "outcome": "pass",
+     "tail": "e (filter draft) (0.362751ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.321573ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.87026ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.297642ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.122952\n"
+    },
+    "violating:statement-anchor-kept": {
+     "outcome": "fail",
+     "tail": "/td><td data-col=\"due\">31 Mar 2026</td><td data-col=\"status\"><span class=\"tk-badge\" data-kit=\"badge\" data-tone=\"success\">Paid</span></td><td data-col=\"amount\">¥1,188,000</td></tr></tbody></table></div>\\n<table id=\"statement-table\" class=\"statement\" hidden></table>\\n</section>\\n</main>',\n    expected: /\\bid\\s*=\\s*[\"']?statement-table(?![\\w-])/i,\n    operator: 'doesNotMatch',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tight-cells": {
+     "outcome": "pass",
+     "tail": "e (filter draft) (0.277953ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.218878ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.621182ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.16013ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.223178\n"
+    },
+    "violating:no-link-hover": {
+     "outcome": "pass",
+     "tail": " (filter draft) (0.248358ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.207005ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.628214ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.145491ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.559348\n"
+    },
+    "violating:link-underlined-always": {
+     "outcome": "pass",
+     "tail": "e (filter draft) (0.246956ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.205387ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.63713ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.173536ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.121014\n"
+    },
+    "violating:service-sorts": {
+     "outcome": "pass",
+     "tail": " (filter draft) (0.246103ms)\n✔ the screen view holds no element with the id statement-table (filter open) (0.234072ms)\n✔ the screen view holds no element with the id statement-table (filter overdue) (0.542763ms)\n✔ the screen view holds no element with the id statement-table (filter paid) (0.151006ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.620249\n"
+    }
+   }
+  }
+ ]
+}

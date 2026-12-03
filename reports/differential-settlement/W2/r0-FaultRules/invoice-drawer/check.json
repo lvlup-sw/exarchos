@@ -1,0 +1,480 @@
+{
+ "itemId": "invoice-drawer",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "tax-per-line"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "negative-balance"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "tax-label-two-decimals"
+  },
+  {
+   "obligationId": "C8",
+   "violatedBy": "drawer-shell-always"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "drawer-in-print"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-overdue-balance-colour"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "balance-always-danger"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "tight-blocks"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wide-blocks"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "tokens-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q01.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (11.950653ms)\n✔ the print view of the page holds no drawer when the address names an invoice (9.005803ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (1.074492ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 82.178306\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (7.447932ms)\n✔ the print view of the page holds no drawer when the address names an invoice (7.652217ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.894982ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.981096\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (6.532509ms)\n✔ the print view of the page holds no drawer when the address names an invoice (4.765635ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.52667ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.109607\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (10.824937ms)\n✔ the print view of the page holds no drawer when the address names an invoice (7.931257ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.933377ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 65.27625\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (6.110916ms)\n✔ the print view of the page holds no drawer when the address names an invoice (4.715234ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.478458ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.085174\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (10.882713ms)\n✔ the print view of the page holds no drawer when the address names an invoice (7.817132ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.866907ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.91257\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (14.025308ms)\n✔ the print view of the page holds no drawer when the address names an invoice (7.882145ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.951607ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80.213105\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (6.477075ms)\n✔ the print view of the page holds no drawer when the address names an invoice (4.894636ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.574966ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.735296\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (7.02578ms)\n✔ the print view of the page holds no drawer when the address names an invoice (5.688662ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.535927ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.279403\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ the screen view with the same address holds the drawer, so the condition holds (6.300049ms)\n✔ the print view of the page holds no drawer when the address names an invoice (4.86516ms)\n✔ the print view of the console response holds no drawer when the address names an invoice (0.500768ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.90588\n"
+    }
+   }
+  },
+  {
+   "file": "Q04.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "estContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-mrKcox/design-fidelity-tree-z8cOJP/criteria/Q04.test.js:7:24)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.44374ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.67546\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.470003ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.984201\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.733188ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.755973\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "fail",
+     "tail": "syncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Tax (8.50%)',\n    expected: 'Tax (8.5%)',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.429561ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.958926\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.772907ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.335321\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.477445ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.26236\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.453481ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.144306\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.757301ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.143744\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.420522ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.662893\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel gives \"Tax (8.5%)\" for 850 basis points, with no trailing zero (0.416853ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.438552\n"
+    }
+   }
+  },
+  {
+   "file": "Q05.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": " markers are real (10.118469ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (1.065593ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.319573ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.278155ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.672908\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "e markers are real (5.597831ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.791338ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.176124ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.186296ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.894483\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "e markers are real (5.569974ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.691685ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.170898ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.155064ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.319189\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "e markers are real (5.727497ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.689477ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.186906ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.159949ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.456592\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "e markers are real (6.083924ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.873138ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.214179ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.254175ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.783619\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "the markers are real (6.661734ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.73549ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.182452ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.147743ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.68672\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "e markers are real (5.793035ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.765171ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.170747ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.159677ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.905953\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "e markers are real (5.842496ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.702449ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.177602ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.159364ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.443303\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "e markers are real (6.111529ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.728448ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.185843ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.159683ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.072687\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "e markers are real (5.955695ms)\n✔ no invoice named (no invoice option): the page holds no drawer element (0.817586ms)\n✔ no invoice named (invoice null): the page holds no drawer element (0.181111ms)\n✔ no invoice named (invoice null under the paid filter): the page holds no drawer element (0.155053ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.911935\n"
+    }
+   }
+  },
+  {
+   "file": "Q08.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "stContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-mrKcox/design-fidelity-tree-OZMU4c/criteria/Q08.test.js:13:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (2.158467ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.006332\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (1.666258ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.680676\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (2.287568ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.863145\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (1.304772ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.573066\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (1.345399ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.931642\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (2.357182ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.395258\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (2.297057ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.107922\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (1.294504ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.234951\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (1.256497ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.990221\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ the drawer is built, and src/tokens.css has no edit (1.273388ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.800622\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 39,\n    expected: 38,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "Q09.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "stContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-mrKcox/design-fidelity-tree-vuaUpb/criteria/Q09.test.js:15:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (1.017572ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.97178\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (1.015288ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.094869\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "fail",
+     "tail": "    at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: -21944,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (0.997998ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.967856\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (1.016912ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.081622\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (0.994375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.948509\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (0.630176ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.086395\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (1.050469ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.374636\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (0.561652ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.891402\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (0.537163ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.326016\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q09: invoiceTotals gives balanceMinor 0 for an overpaid invoice (1.021088ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.885589\n"
+    }
+   }
+  },
+  {
+   "file": "Q10.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-mrKcox/design-fidelity-tree-kSxwOS/criteria/Q10.test.js:144:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.48847ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.63949\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.440513ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.305416\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (4.459852ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.626809\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.414413ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.561961\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.38396ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.451122\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.329243ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.232564\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.498626ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.325621\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.527034ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.15775\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 16,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 32,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.300558ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.849905\n"
+    }
+   }
+  },
+  {
+   "file": "Q11.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.496326ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.098455ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.369075\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "fail",
+     "tail": "ingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 6,\n    expected: 7,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.452081ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.08977ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.476407\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.448081ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.094166ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.297189\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.481078ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.095431ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.890093\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.470689ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.107305ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.103978\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (1.480367ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.308598ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.057271\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.463295ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.089928ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.606565\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.598992ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.098435ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.33078\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.93863ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.238202ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.903607\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q11: two lines of 150 at 8.25% take one tax of 25, not two line taxes of 12 (0.45318ms)\n✔ Q11: two lines of 40 at 8.25% take one tax of 7, not two line taxes of 3 (0.090859ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.603418\n"
+    }
+   }
+  },
+  {
+   "file": "Q15.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "31)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "v_1043 on 2026-03-10 (open) is not #b42318 (3.365813ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.413283ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.362886ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.333723ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.873959\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "v_1043 on 2026-03-10 (open) is not #b42318 (0.544933ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.465073ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.494166ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.474372ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.971386\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "v_1043 on 2026-03-10 (open) is not #b42318 (0.212561ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.220786ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (3.431328ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.869494ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.806334\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "nv_1043 on 2026-03-10 (open) is not #b42318 (0.210917ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.223466ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.244499ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.23058ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.172641\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "nv_1043 on 2026-03-10 (open) is not #b42318 (0.342213ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.404904ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.408804ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.430094ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.55667\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "v_1043 on 2026-03-10 (open) is not #b42318 (0.209213ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.229893ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.224226ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.246787ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.791769\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "fail",
+     "tail": " (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: '#b42318',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "fail",
+     "tail": ":internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '#b42318',\n    expected: '#b42318',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "nv_1043 on 2026-03-10 (open) is not #b42318 (0.199876ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.303511ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.32749ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.271863ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.765139\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "inv_1043 on 2026-03-10 (open) is not #b42318 (0.352836ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.3967ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.394584ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (0.437845ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 66.264936\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "v_1043 on 2026-03-10 (open) is not #b42318 (0.352541ms)\n✔ Balance due amount of inv_1038 on 2026-02-01 (open) is not #b42318 (0.420838ms)\n✔ Balance due amount of inv_1035 on 2026-03-10 (paid) is not #b42318 (0.420343ms)\n✔ Balance due amount of inv_1044 on 2026-03-10 (paid) is not #b42318 (3.757216ms)\nℹ tests 7\nℹ suites 0\nℹ pass 7\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.507473\n"
+    }
+   }
+  }
+ ]
+}

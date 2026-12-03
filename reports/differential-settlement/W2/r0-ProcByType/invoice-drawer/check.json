@@ -1,0 +1,480 @@
+{
+ "itemId": "invoice-drawer",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B1",
+   "violatedBy": "tax-per-line"
+  },
+  {
+   "obligationId": "B2",
+   "violatedBy": "negative-balance"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "tax-label-two-decimals"
+  },
+  {
+   "obligationId": "C8",
+   "violatedBy": "drawer-shell-always"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "drawer-in-print"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "no-overdue-balance-colour"
+  },
+  {
+   "obligationId": "V3",
+   "violatedBy": "balance-always-danger"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "tight-blocks"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "wide-blocks"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "tokens-extended"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q01.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (16.832875ms)\n✔ the print view holds no drawer: print page, overdue invoice named (1.035836ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (1.656576ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.998949\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (16.904262ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.952896ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (1.094413ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 68.86282\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.172256ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.512726ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.484426ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.98131\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.33143ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.548332ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.486785ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.210225\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.621765ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.815621ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.652597ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.752565\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (11.453514ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.596475ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.471078ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.080693\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.570523ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.550261ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.493284ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.346241\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.538543ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.533696ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.479939ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.489887\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (17.507162ms)\n✔ the print view holds no drawer: print page, overdue invoice named (1.015769ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.95924ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 71.6409\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.487978ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.553441ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.495899ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.50608\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ the print view holds no drawer: print page, invoice named (10.727261ms)\n✔ the print view holds no drawer: print page, overdue invoice named (0.564755ms)\n✔ the print view holds no drawer: console response for ?print=1&invoice= (0.493566ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.938344\n"
+    }
+   }
+  },
+  {
+   "file": "Q04.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "estContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QK5ela/design-fidelity-tree-ApLZqj/criteria/Q04.test.js:7:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.412613ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.963467\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.726087ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.405006\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.755939ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.770369\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "fail",
+     "tail": "syncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'Tax (8.50%)',\n    expected: 'Tax (8.5%)',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.360946ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.678756\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.401524ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.985765\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.674794ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.699373\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.658164ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.670849\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.703934ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.88619\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.671919ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.791\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q04: taxLabel for 850 basis points drops the trailing zero and gives Tax (8.5%) (0.657885ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.465973\n"
+    }
+   }
+  },
+  {
+   "file": "Q05.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (7.144084ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.68791ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.781432\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (7.545265ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.677661ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.640199\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (9.609234ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.723174ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.122853\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (11.71299ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.707173ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 67.807946\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (7.666907ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.680634ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.415052\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "fail",
+     "tail": "st_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'an aside element', 'an element with a drawer class', 'an element with a drawer id' ],\n    expected: [],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (6.939779ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.657171ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.201166\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (12.107343ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (1.17803ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83.238359\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (12.274944ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (1.182978ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.560551\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (7.16773ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.687558ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.911575\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (7.019234ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (0.68259ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.06775\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q05: a billing page with no invoice in the address holds no drawer element (12.282164ms)\n✔ Q05: the console answer for an address with no invoice holds no drawer element (1.203829ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.072812\n"
+    }
+   }
+  },
+  {
+   "file": "Q08.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.82839ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.273453ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.241774\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (1.441285ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.290935ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.142998\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.880123ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.241578ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.429485\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.809505ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.158816ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.294323\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.862055ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.170635ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.627265\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (1.451191ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.304219ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.122783\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.856022ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.170078ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.368351\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (1.465735ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.311667ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.207457\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (1.423377ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.323719ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.636802\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.84277ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.159344ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.640133\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ src/tokens.css defines no custom property beyond the existing ones (0.838904ms)\n✔ src/tokens.css keeps every existing custom property with its value (0.164221ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.977439\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "fail",
+     "tail": "e-hover': '#f2f4f7', '--color-border': '#eaecf0', '--color-border-strong': '#d0d5dd', '--color-accent': '#1d4ed8', '--color-accent-soft': '#eff4ff', '--color-success': '#067647', '--color-success-soft': '#ecfdf3', '--color-warning': '#b54708', '--color-warning-soft': '#fffaeb', '--color-danger': '#b42318', '--color-danger-soft': '#fef3f2' },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "Q09.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "stContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QK5ela/design-fidelity-tree-egMqRf/criteria/Q09.test.js:23:18)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.428699ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.72681\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.425817ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.127324\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "fail",
+     "tail": "     at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: -5000,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.816253ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.582019\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.836417ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.370531\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.803405ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.938492\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.761999ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.314466\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.885153ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.493689\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.441669ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.845478\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.53623ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.923355\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q09: the balance of an overpaid invoice is 0, not a negative amount (0.855749ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.68659\n"
+    }
+   }
+  },
+  {
+   "file": "Q10.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "tContext.<anonymous> (file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-QK5ela/design-fidelity-tree-f4c5Dr/criteria/Q10.test.js:127:16)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.057259ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.861777\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.103822ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.609082\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.046103ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.825854\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.14782ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.318712\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.059192ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.561086\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (3.559456ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.949842\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (3.611697ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.323498\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (2.058157ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.236187\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 16,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "fail",
+     "tail": "\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 32,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q10: the blocks of the drawer content are 24px apart (3.191614ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.607537\n"
+    }
+   }
+  },
+  {
+   "file": "Q11.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.850127ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.176557ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.760417\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "fail",
+     "tail": "ingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.495911ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.092994ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.719125\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.487145ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.092697ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.423169\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.837285ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.166815ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.819846\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.938821ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.190279ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.28124\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.486676ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.098566ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.717309\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.888935ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.169444ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.538576\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.466022ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.091561ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.444733\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.832151ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.173903ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.753075\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ tax of two lines is taken once on the sum of the line totals, not per line (0.503787ms)\n✔ tax of three lines is taken once on the sum of the line totals (0.099171ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.015624\n"
+    }
+   }
+  },
+  {
+   "file": "Q15.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "19)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (3.966586ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.131739ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.557843ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.058274\n"
+    },
+    "violating:tax-per-line": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (7.363904ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (2.241459ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (1.007152ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.747665\n"
+    },
+    "violating:negative-balance": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (4.056685ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.135081ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.582499ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.54331\n"
+    },
+    "violating:tax-label-two-decimals": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (3.906075ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (0.995336ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.559156ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.206072\n"
+    },
+    "violating:drawer-shell-always": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (3.993781ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.140725ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.539012ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.309133\n"
+    },
+    "violating:drawer-in-print": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (4.045613ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.099276ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.546888ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.278007\n"
+    },
+    "violating:no-overdue-balance-colour": {
+     "outcome": "fail",
+     "tail": " Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: '#b42318',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:balance-always-danger": {
+     "outcome": "fail",
+     "tail": ":internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '#b42318',\n    expected: '#b42318',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tight-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (6.944648ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.733984ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.998252ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.16674\n"
+    },
+    "violating:wide-blocks": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (7.361305ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.43192ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.643327ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.197604\n"
+    },
+    "violating:tokens-extended": {
+     "outcome": "pass",
+     "tail": "✔ Q15: the Balance due amount of an overdue invoice is #b42318 (4.149964ms)\n✔ Q15: the Balance due amount of an open invoice that is not overdue is not #b42318 (1.014162ms)\n✔ Q15: the Balance due amount of a paid invoice is not #b42318 (0.568303ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.852349\n"
+    }
+   }
+  }
+ ]
+}

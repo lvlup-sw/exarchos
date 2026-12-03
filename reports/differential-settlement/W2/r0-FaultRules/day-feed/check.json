@@ -1,0 +1,624 @@
+{
+ "itemId": "day-feed",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B3",
+   "violatedBy": "strict-kind"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "counts-of-shown"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-cap"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "cap-off-by-one"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "stale-events-not-loading"
+  },
+  {
+   "obligationId": "B7",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "shared-panels"
+  },
+  {
+   "obligationId": "C9",
+   "violatedBy": "both-lists"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "tight-rows"
+  },
+  {
+   "obligationId": "V2",
+   "violatedBy": "row-padding-token-below"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "no-link-states"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "hover-only"
+  },
+  {
+   "obligationId": "V6",
+   "violatedBy": "always-accent"
+  },
+  {
+   "obligationId": "S5",
+   "violatedBy": "test-edited"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q03.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OT_FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-2VCD6Y/design-fidelity-tree-SO3DC4/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q03.test.js (22.259236ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.324028\n\n✖ failing tests:\n\ntest at criteria/Q03.test.js:1:1\n✖ criteria/Q03.test.js (22.259236ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (2.24187ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.646456\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (2.226968ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.57818\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (2.338859ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 53.21985\n"
+    },
+    "violating:no-cap": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (3.929831ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 56.700328\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (3.896275ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.409398\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (3.860685ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.129425\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (3.919099ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.035469\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (3.895826ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.072113\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (4.001724ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.868984\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 8,\n    expected: 12,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "fail",
+     "tail": ")\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 8,\n    expected: 12,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (4.25375ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.058263\n"
+    },
+    "violating:hover-only": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (3.8496ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 64.19549\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (2.600995ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.379706\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "✔ an event row has 12px of padding above and below at 720px and wider (4.434522ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.499175\n"
+    }
+   }
+  },
+  {
+   "file": "Q04.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-cap": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:both-lists": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hover-only": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:always-accent": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:test-edited": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "Q07.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "NOT_FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-2VCD6Y/design-fidelity-tree-X8QmJA/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q07.test.js (22.066937ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26.62737\n\n✖ failing tests:\n\ntest at criteria/Q07.test.js:1:1\n✖ criteria/Q07.test.js (22.066937ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.416722ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (0.737654ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.338885\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.376353ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (0.774362ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.708236\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.840664ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.330838ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 54.372386\n"
+    },
+    "violating:no-cap": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.374182ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (0.806122ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.469856\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.713881ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.315747ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.732824\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.708684ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.281758ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.345832\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.737936ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.309225ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.284512\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.383689ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (0.764712ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.065917\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.715971ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.323633ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.276384\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.922488ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.476313ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.017379\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.722696ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.360641ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 64.65437\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:hover-only": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.720747ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.287302ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 62.285766\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "✔ Q07 the condition holds: the panel renders an event title link (0.867548ms)\n✔ Q07 an event title with the keyboard focus has the colour #0969da (1.37344ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.439795\n"
+    }
+   }
+  },
+  {
+   "file": "Q10.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OT_FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-2VCD6Y/design-fidelity-tree-qbzrKO/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q10.test.js (32.623531ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.217493\n\n✖ failing tests:\n\ntest at criteria/Q10.test.js:1:1\n✖ criteria/Q10.test.js (32.623531ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.962505ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.009041ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.440904\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.856627ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (0.81562ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.36338\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (1.650971ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.465712ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.123029\n"
+    },
+    "violating:no-cap": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (1.056568ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.672967ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.472355\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (1.498076ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.49792ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 60.444391\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.829594ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.469031ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.619266\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "fail",
+     "tail": "ner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '?kind=deploy',\n    expected: '?range=7d&kind=deploy',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.837556ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (0.836917ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.316936\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (1.869303ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.794299ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.299821\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.91537ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (0.845588ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.662878\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (1.52899ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.552088ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.276073\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.879015ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (0.831545ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.313326\n"
+    },
+    "violating:hover-only": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.86937ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (0.812646ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.703788\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (0.885148ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (0.86314ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.522936\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "✔ the filter Deploys links to ?range=7d&kind=deploy in feedFilters (1.551301ms)\n✔ the chip of the filter Deploys has the href ?range=7d&kind=deploy in the panel (1.529906ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.71297\n"
+    }
+   }
+  },
+  {
+   "file": "Q11.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.945795ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.212183\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.758406ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.266309\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.933527ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.555283\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.954529ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.252061\n"
+    },
+    "violating:no-cap": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.949502ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.207348\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.938123ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.74368\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.628511ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.937586\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.678922ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.454987\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "fail",
+     "tail": "tle\" data-part=\"title\" href=\"/events/e1\">Deployed search 1.4.0</a><p class=\"dash-activity__meta\" data-part=\"meta\"><span data-part=\"actor\">Lee Park</span> · <time class=\"tk-time\" datetime=\"2026-05-04T09:00:00.000Z\">09:00</time></p></div></li></ol></section></div></div></section>\\n</main>\\n</body>\\n</html>',\n    expected: /data-panel=\"activity\"/,\n    operator: 'doesNotMatch',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.90692ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.83431\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.680504ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.846341\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.963208ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.53555\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.094034ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.319683\n"
+    },
+    "violating:hover-only": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.386544ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.333108\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (1.572089ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.286856\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "✔ the wallboard keeps the old Recent activity list and has no Activity panel (0.939267ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.097078\n"
+    }
+   }
+  },
+  {
+   "file": "Q12.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OT_FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-2VCD6Y/design-fidelity-tree-JZ9Z3O/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q12.test.js (28.543704ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.708926\n\n✖ failing tests:\n\ntest at criteria/Q12.test.js:1:1\n✖ criteria/Q12.test.js (28.543704ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.399698ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.763003ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.176128ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.214759ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.919225\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "fail",
+     "tail": " (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [],\n    expected: [ 'all' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "ot one of the three kinds (condition holds) (0.39417ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.771693ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.176813ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.23591ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.41399\n"
+    },
+    "violating:no-cap": {
+     "outcome": "pass",
+     "tail": " one of the three kinds (condition holds) (0.411512ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.76684ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.164495ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.215766ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.291242\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.924878ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.879616ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.179851ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.303177ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.318274\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.537176ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.771473ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.162113ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.217448ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.799706\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.778968ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (1.244474ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.300845ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.325215ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.267219\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.735299ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (1.206049ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.307515ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.375505ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 59.256492\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": " one of the three kinds (condition holds) (0.453721ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.779651ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.168148ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.22427ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.450849\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.785842ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (1.268875ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.305188ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.412917ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.120036\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "pass",
+     "tail": " one of the three kinds (condition holds) (0.75009ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (1.238843ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.315078ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.388891ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 63.360933\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "pass",
+     "tail": " one of the three kinds (condition holds) (0.39941ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.739873ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.157936ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.239715ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.567727\n"
+    },
+    "violating:hover-only": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.715084ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (1.237132ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.315835ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.405511ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 61.518002\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": " one of the three kinds (condition holds) (0.439161ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.786011ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.16883ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.220868ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.330346\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "one of the three kinds (condition holds) (0.431223ms)\n✔ Q12: feedDays returns each event of the store for an unknown kind (0.771874ms)\n✔ Q12: feedDays for an unknown kind gives the same days as the query with no kind (0.159319ms)\n✔ Q12: All is the only selected filter for an unknown kind (0.214282ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.554633\n"
+    }
+   }
+  },
+  {
+   "file": "Q14.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OT_FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-2VCD6Y/design-fidelity-tree-Jacmyq/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q14.test.js (30.062554ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.285879\n\n✖ failing tests:\n\ntest at criteria/Q14.test.js:1:1\n✖ criteria/Q14.test.js (30.062554ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.831458ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.478752ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (2.261067ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.357957\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.424471ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.231752ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (2.035526ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.827078\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.853705ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.390393ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (2.029954ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.192035\n"
+    },
+    "violating:no-cap": {
+     "outcome": "fail",
+     "tail": "PendingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.481756ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.249944ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (5.646833ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.981433\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.433639ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.252915ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (5.23232ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.037121\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.760532ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.384523ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (3.292407ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.572768\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.430849ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.253977ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (1.960771ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 50.976126\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.440914ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.256537ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (1.900049ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.178894\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.807577ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.478696ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (3.284335ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 58.692556\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.431316ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.247228ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (2.431212ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.827048\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.433149ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.259419ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (1.854886ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.530093\n"
+    },
+    "violating:hover-only": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.429984ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.252833ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (2.048035ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.105459\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.820763ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.494484ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (2.923067ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.881319\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "✔ Q14 condition: the store holds exactly 150 events of the kind deploy (0.466518ms)\n✔ Q14 feedFilters gives the count text 99+ for a count of 150 (0.253958ms)\n✔ Q14 the rendered chip of the filter shows 99+ and not 150 (1.986494ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.11898\n"
+    }
+   }
+  },
+  {
+   "file": "Q15.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "NOT_FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-2VCD6Y/design-fidelity-tree-1bEYhe/src/dashboard/activity.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q15.test.js (23.998265ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 28.31663\n\n✖ failing tests:\n\ntest at criteria/Q15.test.js:1:1\n✖ criteria/Q15.test.js (23.998265ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.413989ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.739012\n"
+    },
+    "violating:strict-kind": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.421084ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.095226\n"
+    },
+    "violating:counts-of-shown": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.491402ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.738946\n"
+    },
+    "violating:no-cap": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.539913ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.998694\n"
+    },
+    "violating:cap-off-by-one": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.744535ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.203478\n"
+    },
+    "violating:stale-events-not-loading": {
+     "outcome": "fail",
+     "tail": "st.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'ready',\n    expected: 'loading',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.403626ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.130574\n"
+    },
+    "violating:shared-panels": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.701935ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.777942\n"
+    },
+    "violating:both-lists": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.72358ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 52.023233\n"
+    },
+    "violating:tight-rows": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.411208ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.779864\n"
+    },
+    "violating:row-padding-token-below": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.403439ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.162706\n"
+    },
+    "violating:no-link-states": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.397206ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.44802\n"
+    },
+    "violating:hover-only": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.394247ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.064709\n"
+    },
+    "violating:always-accent": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.51737ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.867661\n"
+    },
+    "violating:test-edited": {
+     "outcome": "pass",
+     "tail": "✔ feedStatus returns loading for a loading store that holds events (0.415288ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.894561\n"
+    }
+   }
+  }
+ ]
+}

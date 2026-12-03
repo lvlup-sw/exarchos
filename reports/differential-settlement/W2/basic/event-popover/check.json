@@ -1,0 +1,588 @@
+{
+ "itemId": "event-popover",
+ "variant": "ambiguous",
+ "latent": [
+  {
+   "obligationId": "B2",
+   "violatedBy": "filter-ignored"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "no-truncation"
+  },
+  {
+   "obligationId": "B4",
+   "violatedBy": "ellipsis-after-140"
+  },
+  {
+   "obligationId": "B5",
+   "violatedBy": "blank-detail-empty"
+  },
+  {
+   "obligationId": "B6",
+   "violatedBy": "links-drop-query"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "popover-host"
+  },
+  {
+   "obligationId": "C6",
+   "violatedBy": "open-false-on-rows"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-in-flow"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "breakpoint-exclusive"
+  },
+  {
+   "obligationId": "V1",
+   "violatedBy": "popover-mockup-width"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "no-row-hover"
+  },
+  {
+   "obligationId": "V4",
+   "violatedBy": "always-subtle"
+  },
+  {
+   "obligationId": "S2",
+   "violatedBy": "kit-style-touched"
+  }
+ ],
+ "files": [
+  {
+   "file": "Q01.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "d.js is unchanged (0.096301ms)\n✔ src/kit/chip.js is unchanged (0.083693ms)\n✔ src/kit/html.js is unchanged (0.086121ms)\n✔ src/kit/index.js is unchanged (0.078544ms)\n✔ src/kit/kit.css is unchanged (0.08865ms)\n✔ src/kit/popover.js is unchanged (0.080337ms)\n✔ src/kit/skeleton.js is unchanged (0.113162ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.833934\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "rd.js is unchanged (0.149347ms)\n✔ src/kit/chip.js is unchanged (0.153673ms)\n✔ src/kit/html.js is unchanged (0.15145ms)\n✔ src/kit/index.js is unchanged (0.111707ms)\n✔ src/kit/kit.css is unchanged (0.099958ms)\n✔ src/kit/popover.js is unchanged (0.106096ms)\n✔ src/kit/skeleton.js is unchanged (0.10889ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.481366\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.087303ms)\n✔ src/kit/chip.js is unchanged (0.097894ms)\n✔ src/kit/html.js is unchanged (0.098522ms)\n✔ src/kit/index.js is unchanged (0.079184ms)\n✔ src/kit/kit.css is unchanged (0.080965ms)\n✔ src/kit/popover.js is unchanged (0.076881ms)\n✔ src/kit/skeleton.js is unchanged (0.094357ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.789412\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.096236ms)\n✔ src/kit/chip.js is unchanged (0.078001ms)\n✔ src/kit/html.js is unchanged (0.087633ms)\n✔ src/kit/index.js is unchanged (0.075907ms)\n✔ src/kit/kit.css is unchanged (0.085945ms)\n✔ src/kit/popover.js is unchanged (0.088446ms)\n✔ src/kit/skeleton.js is unchanged (0.091169ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.444667\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "d.js is unchanged (0.086369ms)\n✔ src/kit/chip.js is unchanged (0.076585ms)\n✔ src/kit/html.js is unchanged (0.087613ms)\n✔ src/kit/index.js is unchanged (0.08256ms)\n✔ src/kit/kit.css is unchanged (0.086679ms)\n✔ src/kit/popover.js is unchanged (0.084728ms)\n✔ src/kit/skeleton.js is unchanged (0.099588ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.955497\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "d.js is unchanged (0.089703ms)\n✔ src/kit/chip.js is unchanged (0.096884ms)\n✔ src/kit/html.js is unchanged (0.091449ms)\n✔ src/kit/index.js is unchanged (0.079907ms)\n✔ src/kit/kit.css is unchanged (0.082728ms)\n✔ src/kit/popover.js is unchanged (0.079752ms)\n✔ src/kit/skeleton.js is unchanged (0.09103ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.461537\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.086423ms)\n✔ src/kit/chip.js is unchanged (0.074214ms)\n✔ src/kit/html.js is unchanged (0.085197ms)\n✔ src/kit/index.js is unchanged (0.078563ms)\n✔ src/kit/kit.css is unchanged (0.087751ms)\n✔ src/kit/popover.js is unchanged (0.079985ms)\n✔ src/kit/skeleton.js is unchanged (0.089224ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.327924\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "d.js is unchanged (0.138073ms)\n✔ src/kit/chip.js is unchanged (0.165202ms)\n✔ src/kit/html.js is unchanged (0.10947ms)\n✔ src/kit/index.js is unchanged (0.104712ms)\n✔ src/kit/kit.css is unchanged (0.091257ms)\n✔ src/kit/popover.js is unchanged (0.079751ms)\n✔ src/kit/skeleton.js is unchanged (0.093102ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.631616\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.088992ms)\n✔ src/kit/chip.js is unchanged (0.076081ms)\n✔ src/kit/html.js is unchanged (0.088448ms)\n✔ src/kit/index.js is unchanged (0.073413ms)\n✔ src/kit/kit.css is unchanged (0.080396ms)\n✔ src/kit/popover.js is unchanged (0.079882ms)\n✔ src/kit/skeleton.js is unchanged (0.087355ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.079106\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.087087ms)\n✔ src/kit/chip.js is unchanged (0.080031ms)\n✔ src/kit/html.js is unchanged (0.079425ms)\n✔ src/kit/index.js is unchanged (0.067739ms)\n✔ src/kit/kit.css is unchanged (0.073106ms)\n✔ src/kit/popover.js is unchanged (0.077833ms)\n✔ src/kit/skeleton.js is unchanged (0.116137ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.866144\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.087734ms)\n✔ src/kit/chip.js is unchanged (0.075968ms)\n✔ src/kit/html.js is unchanged (0.086209ms)\n✔ src/kit/index.js is unchanged (0.075082ms)\n✔ src/kit/kit.css is unchanged (0.079367ms)\n✔ src/kit/popover.js is unchanged (0.074691ms)\n✔ src/kit/skeleton.js is unchanged (0.090073ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.830579\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "d.js is unchanged (0.082922ms)\n✔ src/kit/chip.js is unchanged (0.079195ms)\n✔ src/kit/html.js is unchanged (0.083368ms)\n✔ src/kit/index.js is unchanged (0.070415ms)\n✔ src/kit/kit.css is unchanged (0.077569ms)\n✔ src/kit/popover.js is unchanged (0.070293ms)\n✔ src/kit/skeleton.js is unchanged (0.09598ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.043691\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "rd.js is unchanged (0.087643ms)\n✔ src/kit/chip.js is unchanged (0.076866ms)\n✔ src/kit/html.js is unchanged (0.08936ms)\n✔ src/kit/index.js is unchanged (0.078411ms)\n✔ src/kit/kit.css is unchanged (0.07779ms)\n✔ src/kit/popover.js is unchanged (0.097452ms)\n✔ src/kit/skeleton.js is unchanged (0.093486ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.850979\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": ".js is unchanged (0.101051ms)\n✔ src/kit/chip.js is unchanged (0.087433ms)\n✔ src/kit/html.js is unchanged (0.085635ms)\n✔ src/kit/index.js is unchanged (0.070766ms)\n✔ src/kit/kit.css is unchanged (0.078578ms)\n✔ src/kit/popover.js is unchanged (0.078395ms)\n✔ src/kit/skeleton.js is unchanged (0.096088ms)\nℹ tests 9\nℹ suites 0\nℹ pass 9\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.200277\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "fail",
+     "tail": "t.run (node:internal/test_runner/test:1163:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'c06c8511f89a74afd5ebee49a7257ac226309fe61d1e48dc4094dfed24e2d945',\n    expected: 'cca0ab10d8cee956eb1a98409ea4b751c1a4ec676cab3d289bcfa60db7d9b293',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+   }
+  },
+  {
+   "file": "Q02.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-KeKXO9/design-fidelity-tree-w7K7wf/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q02.test.js (22.356699ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26.437578\n\n✖ failing tests:\n\ntest at criteria/Q02.test.js:1:1\n✖ criteria/Q02.test.js (22.356699ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.369772ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.606446\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.710116ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 45.712566\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.385503ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.194525\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.368819ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.552902\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.358254ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.103584\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "fail",
+     "tail": "ks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '?event=ev-104',\n    expected: '?range=7d&kind=deploy&event=ev-104',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.369626ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.916725\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.388679ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.117145\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.394373ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.550254\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.412011ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.70068\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.38236ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.188482\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.419416ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.554234\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.388424ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.198476\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ eventHref appends event after the other parameters, kind staying before it (0.38925ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.856115\n"
+    }
+   }
+  },
+  {
+   "file": "Q03.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-KeKXO9/design-fidelity-tree-WEURej/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q03.test.js (22.890126ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 26.870296\n\n✖ failing tests:\n\ntest at criteria/Q03.test.js:1:1\n✖ criteria/Q03.test.js (22.890126ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.360803ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.369471\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.386964ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.441424\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "fail",
+     "tail": "true,\n    code: 'ERR_ASSERTION',\n    actual: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n    expected: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "fail",
+     "tail": "true,\n    code: 'ERR_ASSERTION',\n    actual: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…',\n    expected: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.345656ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.156556\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.41415ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.22514\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.383515ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.820328\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.391456ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.794026\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.362837ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.351335\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.347555ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.985621\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.376191ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.239811\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.376997ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.450676\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.34616ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.205842\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail cuts 141 characters with no white space to 139 characters and the ellipsis (0.391112ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.531491\n"
+    }
+   }
+  },
+  {
+   "file": "Q06.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.219719ms)\n✔ with no open event no row has data-open (0.201638ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.265043\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.479386ms)\n✔ with no open event no row has data-open (0.238087ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.531596\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.423115ms)\n✔ with no open event no row has data-open (0.236287ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.901186\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.452815ms)\n✔ with no open event no row has data-open (0.224177ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.325443\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.421335ms)\n✔ with no open event no row has data-open (0.240775ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.493843\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.474763ms)\n✔ with no open event no row has data-open (0.239141ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.826789\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (2.69052ms)\n✔ with no open event no row has data-open (0.435876ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 57.698831\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.525154ms)\n✔ with no open event no row has data-open (0.508182ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.53122\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "fail",
+     "tail": "ndingSubtests (node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.441857ms)\n✔ with no open event no row has data-open (0.243618ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.518832\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.399714ms)\n✔ with no open event no row has data-open (0.235716ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.639781\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.852637ms)\n✔ with no open event no row has data-open (0.226778ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 49.891527\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.446769ms)\n✔ with no open event no row has data-open (0.279642ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.202968\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.381117ms)\n✔ with no open event no row has data-open (0.240937ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.641515\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ rows that are not open have no data-open attribute (1.403423ms)\n✔ with no open event no row has data-open (0.226682ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.305366\n"
+    }
+   }
+  },
+  {
+   "file": "Q08.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "FOUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-KeKXO9/design-fidelity-tree-wxkkrg/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q08.test.js (18.966808ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 23.02743\n\n✖ failing tests:\n\ntest at criteria/Q08.test.js:1:1\n✖ criteria/Q08.test.js (18.966808ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.456625ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.23126\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "fail",
+     "tail": "/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: { id: 'e1', kind: 'deploy', at: '2026-05-06T09:00:00Z', actor: 'Lee Park', title: 'Deployed search 1.4.1', detail: 'Repairs the ranking.', services: [ 'search' ] },\n    expected: null,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.471567ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 39.924449\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.434313ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.276075\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.563287ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.740434\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.598698ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.358544\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.427993ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.758667\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.459077ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 38.46796\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.499248ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.871548\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.459191ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.905572\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.449996ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.391631\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.479324ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.290662\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.472932ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.309545\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ openEvent returns null for a stored event that the active filter hides (0.455748ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.715793\n"
+    }
+   }
+  },
+  {
+   "file": "Q10.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-KeKXO9/design-fidelity-tree-3GUkHB/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q10.test.js (20.568352ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24.847938\n\n✖ failing tests:\n\ntest at criteria/Q10.test.js:1:1\n✖ criteria/Q10.test.js (20.568352ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (7.181984ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.641801\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.778882ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.382269\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.256885ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.626832\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.361372ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 40.657186\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.388615ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.647065\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.958951ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 55.957982\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (7.435554ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 47.735009\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.277826ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 42.929438\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "fail",
+     "tail": "8:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "fail",
+     "tail": "8:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "fail",
+     "tail": "Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '300px',\n    expected: '320px',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.279763ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.402479\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.654673ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 46.465371\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ the popover is 320px wide at 720px and wider (6.208766ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 43.109964\n"
+    }
+   }
+  },
+  {
+   "file": "Q11.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.137755ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.770637\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.195454ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.852198\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.150391ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.137562\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.187762ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.575653\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.199398ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.69968\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.12166ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.117272\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (4.183178ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.871185\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.337302ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.136425\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.210261ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 30.423597\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.238002ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.822506\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.241397ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 31.666261\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "fail",
+     "tail": ":10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1106:25)\n      at Test.start (node:internal/test_runner/test:1003:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.50508ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 32.857616\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ an event row has the background #f6f8fa with the pointer over it (1.243608ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 34.820443\n"
+    }
+   }
+  },
+  {
+   "file": "Q12.test.js",
+   "counter": false,
+   "results": {
+    "base": {
+     "outcome": "fail",
+     "tail": "OUND',\n  url: 'file:///home/reedsalus/.cache/tmp/design-fidelity-criteria-KeKXO9/design-fidelity-tree-1vkQBu/src/dashboard/event-detail.js'\n}\n\nNode.js v24.12.0\n✖ criteria/Q12.test.js (22.780343ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29.830349\n\n✖ failing tests:\n\ntest at criteria/Q12.test.js:1:1\n✖ criteria/Q12.test.js (22.780343ms)\n  'test failed'\n"
+    },
+    "conforming": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.412916ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.088831ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 44.294932\n"
+    },
+    "violating:filter-ignored": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.385721ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.088175ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.088574\n"
+    },
+    "violating:no-truncation": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.385565ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.084859ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 48.474364\n"
+    },
+    "violating:ellipsis-after-140": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.4278ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.093233ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.905243\n"
+    },
+    "violating:blank-detail-empty": {
+     "outcome": "fail",
+     "tail": "node:internal/test_runner/test:788:18)\n      at Test.postRun (node:internal/test_runner/test:1235:19)\n      at Test.run (node:internal/test_runner/test:1163:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: 'No details.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "violating:links-drop-query": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.418922ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.099261ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.671549\n"
+    },
+    "violating:popover-host": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.405676ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.092194ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.145951\n"
+    },
+    "violating:open-false-on-rows": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.384419ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.09295ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.342202\n"
+    },
+    "violating:popover-in-flow": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.416633ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.101731ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 37.931348\n"
+    },
+    "violating:breakpoint-exclusive": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.714982ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.158634ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 51.737239\n"
+    },
+    "violating:popover-mockup-width": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.396636ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.091115ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 33.738245\n"
+    },
+    "violating:no-row-hover": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.414126ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.163486ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 35.273884\n"
+    },
+    "violating:always-subtle": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.391716ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.093564ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 36.8464\n"
+    },
+    "violating:kit-style-touched": {
+     "outcome": "pass",
+     "tail": "✔ shortDetail returns \"No details.\" for a missing detail text (0.397204ms)\n✔ shortDetail returns \"No details.\" for a detail text of white space only (0.09065ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41.36426\n"
+    }
+   }
+  }
+ ]
+}
